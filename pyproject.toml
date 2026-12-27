@@ -6,9 +6,9 @@ authors = [{ name = "Mark Zwart", email = "mark.zwart@pobox.com" }]
 readme = "README.md"
 # What the code uses itself, and what runs it; uv.lock pins these and all they need in turn
 dependencies = [
-    "celery==5.4.0",
+    "celery==5.7.0",
     "duckdb==1.2.0",
-    "duckdb_engine==0.15.0",
+    "duckdb_engine==0.17.0",
     "Flask>=3.1.1",
     "gunicorn==27.0.1",
     "honcho==2.0.0",
@@ -20,7 +20,7 @@ dependencies = [
     "python-dateutil==2.9.0.post0",
     "python-dotenv>=1.2.2",
     "python-json-logger==3.2.1",
-    "python3-discogs-client==2.7.1",
+    "python3-discogs-client==2.11",
     "PyYAML==6.0.2",
     "redis==5.2.1",
     "requests>=2.33.0",
