@@ -1,7 +1,7 @@
 ---
 services:
   groove-atlas:
-    image: ghcr.io/mark-me/groove-atlas:v0.0.1
+    image: ghcr.io/mark-me/groove-atlas:latest
     container_name: groove-atlas
     restart: unless-stopped
     environment:

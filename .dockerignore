@@ -8,3 +8,6 @@ log.json*
 docs-site
 site
 tests
+assets
+docker-compose*.yml
+*.subdomain.conf

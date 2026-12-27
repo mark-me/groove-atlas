@@ -31,21 +31,26 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
 
     To have the app ask for a password, fill in `GROOVE_ATLAS_PASSWORD` too.
 
-4. Build the image, under the name that `docker-compose.yml` uses:
+4. In `docker-compose.yml`, set `GROOVE_ATLAS_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
 
-    ```bash
-    docker build -t ghcr.io/mark-me/groove-atlas:v0.0.1 .
-    ```
-
-5. In `docker-compose.yml`, set `GROOVE_ATLAS_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
-
-6. Start the containers:
+5. Start the containers. The first time, Docker gets the image:
 
     ```bash
     docker compose up -d
     ```
 
-7. Open that address. Without a collection, the app opens its settings page.
+6. Open that address. Without a collection, the app opens its settings page.
+
+## ⬆️ Update {#update}
+
+Get the newest release, and start it:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+`latest` is the newest release. To stay on one, put its version in `docker-compose.yml`, such as `ghcr.io/mark-me/groove-atlas:0.1.0`; the [versions](https://github.com/mark-me/groove-atlas/pkgs/container/groove-atlas) are on GitHub. A restart ends a load that is running; it can [go on](connect-discogs.md#resume) afterwards.
 
 ## 💾 What is stored where {#storage}
 
