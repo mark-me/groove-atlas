@@ -54,6 +54,7 @@ Everything is in `/data/groove-atlas` on the host.
 | Path | Holds |
 | ---- | ----- |
 | `collection.db` | Your collection |
+| `collection_load.db` | The load that is running, or that [did not finish](connect-discogs.md#resume) |
 | `secrets.yml` | The access token for your Discogs account, as plain text |
 | `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. |
 | `redis/` | The data of Redis |

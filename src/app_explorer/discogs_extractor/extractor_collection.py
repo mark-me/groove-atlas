@@ -40,7 +40,9 @@ class ETLCollection(DiscogsETL):
         logger.info("Started ETL for collection")
         self.db.drop_table(name_table="collection_items")
         create_tables(self.db)
-        self.collection_value(target_table="collection_value")
+        if not self._is_done("collection_value"):
+            self.collection_value(target_table="collection_value")
+            self._set_done("collection_value")
         self.collection_items(target_table="collection_items")
 
     def collection_value(self, target_table: str) -> None:
@@ -105,7 +107,8 @@ class ETLCollection(DiscogsETL):
 
         This method retrieves details for a specific collection item, such as
         release ID, date added, title, and rating, and stores them in the specified table.
-        It also triggers the extraction of release details.
+        It also triggers the extraction of release details, unless this load did that before it was
+        stopped.
 
         Args:
             collection_item (models.CollectionItemInstance): The collection item object.
@@ -129,6 +132,9 @@ class ETLCollection(DiscogsETL):
         }
         df = pl.DataFrame([dict_item])
         self.db.store_append(df, name_table=target_table)
+        part = f"release {dict_item['id_release']}"
+        if self._is_done(part):
+            return
         try:
             release = ETLRelease(
                 collection_item.release,
@@ -137,6 +143,7 @@ class ETLCollection(DiscogsETL):
                 progress=self.progress,
             )
             release.process()
+            self._set_done(part)
         except (HTTPError, JSONDecodeError) as e:
             # One record that Discogs can't give should not end a load of hours
             logger.error(f"Could not extract release '{dict_item['title']}': {e}")

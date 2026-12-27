@@ -23,7 +23,13 @@ Choose **Start** on the settings page. Two bars show the progress: one for your 
 
 The first load can take hours. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new.
 
-The pages keep showing the old collection until the load is done. When a load fails, they keep it, and the next one starts again from there.
+The pages keep showing the old collection until the load is done.
+
+### When a load stops halfway {#resume}
+
+A load can fail, or stop because the computer does. The settings page then shows **Continue** instead of **Start**: it goes on with the artist where the load stopped, and what was fetched before stays.
+
+To start from the beginning instead, delete `collection_load.db` and `collection_load.db.wal`, if it is there, from `/data/groove-atlas` while no load is running.
 
 !!! note "A record that Discogs cannot give"
     The load skips the details of such a record and goes on. It is in the lists, but its own page says "Not found". The log of the app names it.

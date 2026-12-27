@@ -1,5 +1,7 @@
 """Tests for loading a collection, from the answers of Discogs to the pages."""
 
+import shutil
+
 import pytest
 from fake_discogs import UNKNOWN_RELEASE
 
@@ -122,3 +124,142 @@ def test_a_load_leaves_only_the_database_and_a_backup(load, app_dir):
 
     assert [file.name for file in app_dir.glob("collection*")] == ["collection.db"]
     assert list((app_dir / "backup").iterdir())
+
+
+class Stopped(Exception):
+    """What ends a load halfway in these tests."""
+
+
+def stop_at(address: str, then=lambda: None):
+    """Ends a load when it asks for this address."""
+
+    def before(url):
+        if address in url:
+            then()
+            raise Stopped
+
+    return before
+
+
+def everything(query) -> dict:
+    """All that a load stores, but for the moment it did so."""
+    from app_explorer.discogs_extractor.schema import TABLES
+
+    return {
+        table: sorted(query(f"SELECT COLUMNS(c -> c NOT LIKE 'dt_%') FROM {table}"), key=repr)
+        for table in TABLES
+    }
+
+
+# In the middle of an artist, between two pages of releases, of a release, and in the list itself
+@pytest.mark.parametrize(
+    "address", ["/artists/3", "/artists/1/releases?page=2", "/releases/13", "/marketplace/stats/12", "/value"]
+)
+def test_a_load_that_was_stopped_goes_on_and_ends_as_if_it_was_not(load, query, app_dir, address):
+    load(11, 12, 13, 14)
+    whole = everything(query)
+    for file in app_dir.glob("collection*"):
+        file.unlink()
+
+    with pytest.raises(Stopped):
+        load(11, 12, 13, 14, before=stop_at(address))
+    load(11, 12, 13, 14)
+
+    assert everything(query) == whole
+
+
+@pytest.mark.parametrize("table", ["release_videos", "release", "artist_groups", "artist"])
+def test_what_was_stored_halfway_is_not_there_twice(load, query, app_dir, monkeypatch, table):
+    from db_operations import DBStorage
+
+    load(13, 12)
+    whole = everything(query)
+    for file in app_dir.glob("collection*"):
+        file.unlink()
+    store = DBStorage.store_append
+
+    def store_until(self, df, name_table):
+        if name_table == table:
+            raise Stopped
+        store(self, df, name_table)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(DBStorage, "store_append", store_until)
+        with pytest.raises(Stopped):
+            load(13, 12)
+    load(13, 12)
+
+    assert everything(query) == whole
+
+
+def test_a_load_that_goes_on_does_not_ask_again_for_what_it_has(load):
+    asked = []
+    with pytest.raises(Stopped):
+        load(11, 12, 13, 14, before=stop_at("/releases/13"))
+
+    load(11, 12, 13, 14, before=asked.append)
+
+    assert any("/releases/13" in url for url in asked)
+    assert not [url for url in asked if any(part in url for part in ("/releases/11", "/releases/12", "stats/11", "/artists/1", "/value"))]
+
+
+def test_a_load_goes_on_after_the_worker_was_killed(load, query, app_dir, tmp_path):
+    files = [app_dir / "collection_load.db", app_dir / "collection_load.db.wal"]
+
+    def keep():
+        for file in filter(lambda file: file.exists(), files):
+            shutil.copy(file, tmp_path)
+
+    with pytest.raises(Stopped):
+        load(11, 12, 13, before=stop_at("/releases/13", then=keep))
+    # As a killed worker leaves them: the last changes only in the .wal
+    for file in files:
+        file.unlink(missing_ok=True)
+    assert (tmp_path / "collection_load.db.wal").exists()
+    for file in tmp_path.iterdir():
+        shutil.copy(file, app_dir)
+    asked = []
+    load(11, 12, 13, before=asked.append)
+
+    assert query("SELECT id_release, count(*) FROM release GROUP BY 1 ORDER BY 1") == [(11, 1), (12, 1), (13, 1)]
+    assert not [url for url in asked if "/releases/11" in url]
+
+
+def test_a_load_that_failed_while_deriving_goes_on(load, query, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr("app_explorer.discogs_extractor.derive.DeriveArtistNetwork.process", lambda self: 1 / 0)
+        with pytest.raises(ZeroDivisionError):
+            load(11, 13)
+
+    load(11, 13)
+
+    assert query("SELECT count(*) FROM artist_vertex")[0][0] > 0
+    assert query("SELECT id_artist, count(*) FROM artist GROUP BY 1 HAVING count(*) > 1") == []
+
+
+@pytest.mark.parametrize("content", [b"", b"not a database"])
+def test_a_leftover_that_cannot_be_used_is_replaced(load, query, app_dir, content):
+    (app_dir / "collection_load.db").write_bytes(content)
+
+    load(11)
+
+    assert query("SELECT id_release FROM release") == [(11,)]
+
+
+def test_a_new_load_asks_for_each_record_again(load, query):
+    load(11)
+    load(11)
+
+    assert query("SELECT count(*) FROM release_stats") == query("SELECT count(*) FROM collection_value") == [(2,)]
+
+
+def test_the_settings_offer_to_go_on_after_a_load_that_did_not_finish(load, web, client, monkeypatch):
+    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+    load(11)
+    assert ">Start<" in client.get("/config").text
+
+    with pytest.raises(Stopped):
+        load(11, 12, before=stop_at("/releases/12"))
+
+    page = client.get("/config").text
+    assert ">Continue<" in page and "did not finish" in page

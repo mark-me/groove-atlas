@@ -7,7 +7,10 @@
     <div class="card-body">
       {% if config.credentials_ok %}
         Retrieve Discogs data &nbsp;
-        <button type="button" class="btn btn-primary btn-sm" id="btn_start_etl">Start</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn_start_etl">{{ "Continue" if config.load_unfinished else "Start" }}</button>
+        {% if config.load_unfinished %}
+        <p id="load_unfinished" class="mt-3 mb-0">The last load did not finish. It goes on where it stopped.</p>
+        {% endif %}
         <br />
         <br />
         <div id="loadingCard" class="card" style="display: none">

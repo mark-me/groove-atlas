@@ -15,7 +15,18 @@ The task `tasks.discogs_etl` works on a copy, so the pages keep their data until
 3. `DiscogsDerive` adds the derived data.
 4. `ManageDB` moves the copy to the place of the database, in one step.
 
-When a step fails, the database stays as it was. The next load throws the unfinished copy away.
+When a step fails or the worker stops, the database stays as it was, and the next load goes on in the unfinished copy.
+
+## ⏯️ Going on after a stop {#resume}
+
+The copy says for itself what is in it, so a load can stop at any moment:
+
+- **What this load has finished** is in the table `load_done`: `collection_value`, and `release <id>` for each record. A part that is in it is skipped, without asking Discogs. The list of records is always read again.
+- **A release or an artist is complete** when it has its row in `release` or `artist`, as that is stored last. Without that row, what is there of it is removed and fetched again.
+
+So a stop costs at most the work on one artist. A record that Discogs could not give is not in `load_done`, and is tried again.
+
+`ManageDB` makes the copy under the name `collection_load_new.db`, and gives it its real name once it is whole and has an empty `load_done`. A leftover without that table, or one that cannot be read, is replaced by a new copy. When another process has it open, the load fails and the leftover stays.
 
 ## 📥 Extracting
 
@@ -30,7 +41,7 @@ flowchart TB
 ```
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time.
-- **Release:** when Discogs cannot give it, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already.
+- **Release:** when Discogs cannot give it, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
 - **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. The releases of "Various" are left out: there is no end to them.
 
 So a second load only fetches the details of what is new.

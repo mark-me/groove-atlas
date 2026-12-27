@@ -24,7 +24,7 @@ erDiagram
     role ||--o{ release_credits : "role"
 ```
 
-`collection_value` stands apart: one row per load, with the number of records and their lowest, median and highest value.
+`collection_value` stands apart: one row per load, with the number of records and their lowest, median and highest value. So does `load_done`, with what the last load has finished: see [Going on after a stop](discogs-etl.md#resume).
 
 ## 🎤 Artists
 

@@ -13,6 +13,16 @@ from .schema import VARIOUS
 
 logger = logging.getLogger(__name__)
 
+# What is stored of an artist, next to the row in `artist`
+TABLES_ARTIST = (
+    "artist_masters",
+    "artist_images",
+    "artist_aliases",
+    "artist_groups",
+    "artist_members",
+    "artist_urls",
+)
+
 
 class ETLArtist(DiscogsETL):
     """Extracts, transforms, and loads Discogs artist data.
@@ -52,7 +62,10 @@ class ETLArtist(DiscogsETL):
             )
             if not exists:
                 logger.info(f"Started processing data for artist '{artist.name}'")
-                self.artist(artist=artist, target_table="artist")
+                profile = self.profile(artist=artist)
+                if profile is None:
+                    continue
+                self._clear(TABLES_ARTIST, name_column="id_artist", value=artist.id)
                 # Fetching everything by "Various" would never end
                 if self.process_masters and artist.id != VARIOUS:
                     self.masters(artist=artist, target_table="artist_masters")
@@ -61,31 +74,32 @@ class ETLArtist(DiscogsETL):
                 self.groups(artist=artist, target_table="artist_groups")
                 self.members(artist=artist, target_table="artist_members")
                 self.urls(artist=artist, target_table="artist_urls")
+                # Last, as this row says that the artist is complete
+                self.db.store_append(df=profile, name_table="artist")
             else:
                 logger.info(f"Previously processed data for artist '{artist.name}', skipping")
 
-    def artist(self, artist: models.Artist, target_table: str) -> None:
-        """Extracts and stores basic artist information.
-
-        This method retrieves the artist's profile and stores it along with their ID and name
-        in the specified table.
+    def profile(self, artist: models.Artist) -> pl.DataFrame | None:
+        """Extracts basic artist information.
 
         Args:
             artist (models.Artist): The artist object.
-            target_table (str): The name of the table to store the data in.
+
+        Returns:
+            pl.DataFrame | None: The row for `artist`: ID, name and profile. None if Discogs cannot
+                give the artist.
         """
         try:
             profile = artist.profile
         except HTTPError:
             logger.error(f"Could not find artist '{artist.name}' on Discogs")
-            return
+            return None
         except JSONDecodeError:
             logger.error(f"Could not parse artist profile of '{artist.name}' on Discogs")
-            return
-        df = pl.DataFrame(
+            return None
+        return pl.DataFrame(
             [{"id_artist": artist.id, "name_artist": artist.name, "profile": profile}]
         )
-        self.db.store_append(df=df, name_table=target_table)
 
     def masters(self, artist: models.Artist, target_table: str) -> None:
         """Extracts and stores artist's master releases.

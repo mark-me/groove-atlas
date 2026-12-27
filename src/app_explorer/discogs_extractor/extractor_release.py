@@ -12,6 +12,19 @@ from .extractor_master import ETLMaster
 
 logger = logging.getLogger(__name__)
 
+# What is stored of a release once, next to its row in `release`
+TABLES_RELEASE = (
+    "release_artists",
+    "release_labels",
+    "release_formats",
+    "release_genres",
+    "release_styles",
+    "release_credits",
+    "release_tracks",
+    "release_track_artists",
+    "release_videos",
+)
+
 
 class ETLRelease(ETLMaster):
     """Extracts, transforms, and loads Discogs release data.
@@ -41,16 +54,16 @@ class ETLRelease(ETLMaster):
 
         This method extracts and stores various information related to a release,
         including release details, artists, labels, formats, genres, styles, credits,
-        tracks, track artists, videos, and marketplace stats, only if the release
-        has not been processed before. It also triggers the artist extraction process.
+        tracks, track artists and videos, only if the release has not been processed before.
+        It also triggers the artist extraction process, which skips the artists that are there,
+        and adds the marketplace stats of this moment.
         """
         logger.info(f"Extracting info from release {self.obj_discogs.title}")
-        self.extract_stats(target_table="release_stats")
         exists = self.db.is_value_present(
             name_table="release", name_column="id_release", value=self.obj_discogs.id
         )
         if not exists:
-            self.extract_release(target_table="release")
+            self._clear(TABLES_RELEASE, name_column="id_release", value=self.obj_discogs.id)
             self.extract_artists(target_table="release_artists")
             self.extract_labels(target_table="release_labels")
             self.extract_formats(target_table="release_formats")
@@ -60,7 +73,10 @@ class ETLRelease(ETLMaster):
             self.extract_tracks(target_table="release_tracks")
             self.extract_track_artists(target_table="release_track_artists")
             self.extract_videos(target_table="release_videos")
-            self.artist_etl.process()
+            # Last, as this row says that the release is complete
+            self.extract_release(target_table="release")
+        self.artist_etl.process()
+        self.extract_stats(target_table="release_stats")
 
     def extract_release(self, target_table: str) -> None:
         """Extracts and stores basic release information.
