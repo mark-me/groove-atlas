@@ -31,10 +31,9 @@ git push origin v0.1.0
 | `0.1.0` | That release, and never another image |
 | `0.1`, and from 1.0.0 on `1` | The newest release that starts with it |
 | `latest` | The newest release |
+| `test` | The branch `test`, for amd64 only, to try work before it is released |
 
-Nothing is published when a test fails, or when [Trivy](https://trivy.dev) finds a serious vulnerability that has a fix. Every Monday the newest release is built again, so `latest` gets the security fixes of Debian; the version itself stays as it was released. The same can be started by hand, on the **Actions** page.
-
-`image-check.yml` builds, starts and scans the image for every pull request.
+Nothing is published when a test fails, or when a [check](checks.md) finds a serious vulnerability that has a fix. Every Monday the newest release is built again, so `latest` gets the security fixes of Debian; the version itself stays as it was released. The same can be started by hand, on the **Actions** page.
 
 ## 🧩 The files
 

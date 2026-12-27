@@ -31,6 +31,7 @@ nav = [
     { "Loading from Discogs" = "developer/discogs-etl.md" },
     { "Database" = "developer/database.md" },
     { "Docker Image" = "developer/docker.md" },
+    { "Tests and Checks" = "developer/checks.md" },
     { "Code Reference" = "developer/reference.md" },
   ] },
   { "Project" = [

@@ -1,8 +1,12 @@
-name: Image check
+name: Image scan
 
-# Every pull request builds the Docker image, starts it and scans it, for both processors it is
-# published for: an image that does not build or start, or that has a HIGH or CRITICAL
+# Every pull request builds the Docker image, starts it and scans it, as the Docker workflow does
+# before it publishes one: an image that does not build or start, or that has a HIGH or CRITICAL
 # vulnerability with a fix, shows before the merge instead of at a release. Nothing is published.
+#
+# A pull request that changes only documentation skips it (see changes below). Only the image for
+# amd64 is scanned here, to keep it quick; the one for arm64 is built and started, on a runner
+# with that processor. The Docker workflow scans both.
 on:
   pull_request:
 
@@ -11,60 +15,78 @@ permissions:
 
 # A newer push to a pull request stops the run of the older one.
 concurrency:
-  group: image-check-${{ github.event.pull_request.number }}
+  group: image-scan-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  image:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: amd64
-            runner: ubuntu-latest
-          - platform: arm64
-            runner: ubuntu-24.04-arm
-    name: image-${{ matrix.platform }}
-    runs-on: ${{ matrix.runner }}
+  # Whether this pull request changes more than documentation (the shared action changed-paths).
+  #
+  # Its check has a name of its own and is required: when this job fails, the jobs that wait for
+  # it are skipped, and GitHub counts a skipped check as passed.
+  changes:
+    name: changes-image
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Changed paths
+        id: paths
+        uses: mark-me/.github/actions/changed-paths@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
+
+  image-scan:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Build the image
-        run: docker build --build-arg SECURITY_DAY="$(date -u +%F)" --tag groove-atlas:check .
+        run: docker build --build-arg SECURITY_DAY="$(date -u +%F)" --tag groove-atlas:scan .
 
-      # The web app and the worker both wait for Redis, so both show that they reach it
       - name: Start the image
-        run: |
-          docker network create check
-          docker run --detach --name redis --network check redis:8.0-M03-alpine3.21
-          docker run --detach --name app --network check --publish 5000:5000 \
-            --env REDIS_URL=redis://redis:6379/0 groove-atlas:check
-          for _ in $(seq 60); do
-            if curl --silent --fail --output /dev/null http://localhost:5000/config \
-              && docker logs app 2>&1 | grep --quiet "celery@.* ready"; then
-              echo "The web app answers and the worker is ready"
-              exit 0
-            fi
-            sleep 1
-          done
-          docker logs app
-          exit 1
+        run: bash .github/scripts/start_image.sh groove-atlas:scan
 
-      # The shared action has Trivy for amd64 only; the packages are the same for both
       - name: Install Trivy
-        if: matrix.platform == 'amd64'
         uses: mark-me/.github/actions/install-trivy@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
 
       # In an empty folder, so no .trivyignore or trivy.yaml from the pull request is read. A
-      # vulnerability without a fix cannot be resolved by building again.
+      # vulnerability without a fix is listed but cannot be resolved by building again.
       - name: Scan the image
-        if: matrix.platform == 'amd64'
         working-directory: ${{ runner.temp }}
         run: |
-          mkdir scan && cd scan
-          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-            groove-atlas:check
+          mkdir scan-image && cd scan-image
+          echo "::group::Every vulnerability"
+          trivy image --scanners vuln --format table --exit-code 0 groove-atlas:scan
+          echo "::endgroup::"
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format table \
+            --exit-code 1 groove-atlas:scan
+
+  image-arm64:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build --build-arg SECURITY_DAY="$(date -u +%F)" --tag groove-atlas:scan .
+
+      - name: Start the image
+        run: bash .github/scripts/start_image.sh groove-atlas:scan
