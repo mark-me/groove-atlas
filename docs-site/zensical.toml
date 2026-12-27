@@ -1,6 +1,6 @@
 [project]
 site_name = "Music Explorer"
-site_description = "Self-hosted web app to rediscover your Discogs music collection"
+site_description = "Self-hosted web app to explore the music around your Discogs collection"
 site_author = "Mark Zwart"
 site_url = "https://mark-me.github.io/music-explorer/"
 docs_dir = "docs"

@@ -1,14 +1,12 @@
-# Music Explorer: Rediscover Your Music Collection
+# Music Explorer: The Music Around Your Collection
 
-Do you ever feel like you're listening to the same albums over and over? With this app, you can breathe new life into your Discogs collection by getting random recommendations for artists or records you own.
+Music Explorer starts from the records you own and shows you the music around them. It is a self-hosted web app for a collection on [Discogs](https://www.discogs.com).
 
-🎵 Explore Your Collection Differently – Let the app surprise you with albums you may have forgotten.
+🎵 **What you do not have yet** – See what your artists also released, and what of it is not in your collection.
 
-🔀 Randomized Suggestions – Get inspired by unexpected picks from your collection.
+🕸️ **Connections** – See who played with whom, and find the way from one artist to another.
 
-📀 Perfect for Large Collections – No more decision fatigue—just hit refresh and start listening!
-
-Start rediscovering your music today!
+🔀 **A place to start** – Get five artists or records at random from your own collection.
 
 ## Documentation
 

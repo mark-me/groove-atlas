@@ -8,9 +8,8 @@ import polars as pl
 from db_operations import DBStorage
 
 from .roles import on_the_record, plays
+from .schema import VARIOUS
 
-# Discogs' own artist for a compilation: it would tie artists that have nothing in common
-VARIOUS = 194
 # From this many records, someone without a record of their own in the collection is in the network
 MUSICIAN_RECORDS = 5
 # How much a kind of tie weighs when the artists are divided into communities

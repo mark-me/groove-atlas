@@ -9,6 +9,7 @@ from discogs_client.exceptions import HTTPError
 from log_config import logging
 
 from .extractor import DiscogsETL
+from .schema import VARIOUS
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +53,8 @@ class ETLArtist(DiscogsETL):
             if not exists:
                 logger.info(f"Started processing data for artist '{artist.name}'")
                 self.artist(artist=artist, target_table="artist")
-                if self.process_masters:
+                # Fetching everything by "Various" would never end
+                if self.process_masters and artist.id != VARIOUS:
                     self.masters(artist=artist, target_table="artist_masters")
                 self.images(artist=artist, target_table="artist_images")
                 self.aliases(artist=artist, target_table="artist_aliases")
@@ -97,7 +99,9 @@ class ETLArtist(DiscogsETL):
         """
         lst_masters = []
         try:
-            qty_pages = artist.releases.pages
+            releases = artist.releases
+            releases.per_page = 100  # The most that Discogs gives at once
+            qty_pages = releases.pages
         except HTTPError:
             logger.error(f"Could not find artist '{artist.name}' on Discogs")
             return
@@ -106,7 +110,7 @@ class ETLArtist(DiscogsETL):
             return
         for page_no in range(1, qty_pages + 1):
             try:
-                page = artist.releases.page(page_no)
+                page = releases.page(page_no)
             except (HTTPError, JSONDecodeError):
                 logger.error(f"Couldn't process response for masters of artist '{artist.name}'")
                 return
@@ -124,7 +128,9 @@ class ETLArtist(DiscogsETL):
                 meta=self.progress,
             )
             lst_masters = lst_masters + [master.data for master in page]
-        lst_masters = [dict(item, id_artist=artist.id) for item in lst_masters]
+        lst_masters = [
+            dict(item, id_artist=artist.id, **self._community(item)) for item in lst_masters
+        ]
         lst_masters = [dict(item, dt_loaded=dt.datetime.now()) for item in lst_masters]
         if lst_masters:
             df = self._to_frame(
@@ -140,9 +146,25 @@ class ETLArtist(DiscogsETL):
                     "year": "year",
                     "thumb": "url_thumb",
                     "dt_loaded": "dt_loaded",
+                    "format": "name_format",
+                    "in_collection": "qty_has",
+                    "in_wantlist": "qty_want",
                 },
             )
             self.db.store_append(df=df, name_table=target_table)
+
+    @staticmethod
+    def _community(item: dict) -> dict:
+        """How many people at Discogs have a release, and how many want it.
+
+        Args:
+            item (dict): The release as Discogs lists it with an artist.
+
+        Returns:
+            dict: The numbers that Discogs gives, by its own names for them.
+        """
+        community = (item.get("stats") or {}).get("community") or {}
+        return {key: community.get(key) for key in ("in_collection", "in_wantlist")}
 
     def images(self, artist: models.Artist, target_table: str) -> None:
         """Extracts and stores artist images.

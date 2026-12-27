@@ -4,7 +4,7 @@ icon: lucide/disc-3
 
 # Exploring Your Collection
 
-What each page shows once there is a collection in the database.
+Your own records are the way in; from an artist you go on to what they also made and who they played with. This is what each page shows once your collection is loaded.
 
 ## 🎤 Artists
 
@@ -18,12 +18,23 @@ What each page shows once there is a collection in the database.
 | ---- | ----- |
 | **Profile** | The text from Discogs |
 | **Collection items** | The records you own, by year, each with its tracks |
+| **Not in your collection** | What else the artist released: see [below](#not-in-your-collection) |
 | **Group members** | Who is or was in the group |
 | **Member of groups** | The groups the artist plays or played in |
 | **Offshoots** | Other groups that members of this group play in |
 | **Similar artists** | Artists in your collection that share genres and styles |
 
 The three parts about groups are only there when there is something to show.
+
+### Not in your collection {#not-in-your-collection}
+
+The releases under the artist's own name that you do not have, those that most people on Discogs have first. Choose one to open it on Discogs.
+
+- **Any version counts.** With one pressing of an album you have the album, so its other versions are not listed.
+- **Singles are listed too**, as Discogs does not say in its list which release is an album and which is a single.
+- **Left out** are records the artist only appears on, and unofficial releases.
+
+The list is as old as the moment the artist was first loaded.
 
 ## 💿 Collection items
 

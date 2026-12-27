@@ -14,6 +14,7 @@ ARTISTS = {
     4: ("Bob", [], [1], [], 0),
     5: ("Solo", [], [], [], 1),
     7: ("Annie", [], [], [3], 1),
+    194: ("Various", [], [], [], 1),
 }
 # id: title, artists, genres, styles, credits
 RELEASES = {
@@ -23,8 +24,26 @@ RELEASES = {
     14: ("Fourth", [5], ["Electronic"], ["Ambient"], []),
     15: ("Fifth", [1], ["Rock"], ["Punk"], [(3, "Vocals")]),
     16: ("Sixth", [7], ["Rock"], ["Punk"], []),
+    17: ("Hits", [194], ["Rock"], ["Punk"], []),
 }
 UNKNOWN_RELEASE = 99
+
+
+def _by_solo(id_: int, title: str, kind: str = "master", role: str = "Main", has: int | None = None) -> dict:
+    row = {"id": id_, "title": title, "type": kind, "artist": "Solo", "role": role, "year": 1990, "thumb": ""}
+    return row if has is None else row | {"stats": {"community": {"in_collection": has, "in_wantlist": 1}}}
+
+
+# Of artist 5, who has release 14 in the collection: a version of master 114
+DISCOGRAPHY = [
+    _by_solo(114, "Fourth"),
+    _by_solo(14, "Fourth again", "release"),
+    _by_solo(201, "Little known", has=3),
+    _by_solo(202, "Well known", has=5000),
+    _by_solo(203, "One version", "release"),
+    _by_solo(204, "Bootleg", role="UnofficialRelease"),
+    _by_solo(205, "Someone else's", role="Appearance"),
+]
 
 
 def _artist_ref(id_artist: int, **fields) -> dict:
@@ -131,6 +150,10 @@ def respond(url: str, collection: list) -> dict:
         case ["artists", id_artist] if int(id_artist) in ARTISTS:
             return _artist(int(id_artist))
         case ["artists", id_artist, "releases"] if int(id_artist) in ARTISTS:
+            if int(id_artist) == 194:
+                raise AssertionError("The releases of Various are never asked for")
+            if int(id_artist) == 5:
+                return {"pagination": {"pages": 1, "items": len(DISCOGRAPHY)}, "releases": DISCOGRAPHY}
             pages = ARTISTS[int(id_artist)][4]
             row = {"id": int(id_artist) * 100 + page, "title": "R", "type": "release", "artist": "A", "role": "Main", "year": 1990, "thumb": ""}
             return {"pagination": {"pages": pages, "items": pages}, "releases": [row] if pages else []}
