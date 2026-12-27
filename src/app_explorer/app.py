@@ -1,3 +1,5 @@
+"""The routes of the web app."""
+
 import contextlib
 import hmac
 import os
@@ -62,7 +64,7 @@ COLLECTION_PAGES = {
 id_task_etl = None
 
 def celery_tasks_running() -> str:
-    """Get task id of active task
+    """Gives the task id of the load that runs.
 
     Returns:
         str: Task id
@@ -353,7 +355,6 @@ def accept_user_token():
     This route receives the OAuth verifier from Discogs, saves the user token,
     and redirects to the configuration page.
     """
-
     # Without a verifier the user has refused
     if verifier := request.args.get("oauth_verifier"):
         discogs.save_user_token(verifier)

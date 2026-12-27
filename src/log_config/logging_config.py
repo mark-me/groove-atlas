@@ -1,3 +1,5 @@
+"""Sets up the logging: JSON, to the console and to log.json."""
+
 import logging.config
 
 
@@ -31,4 +33,3 @@ LOGGING = {
 
 
 logging.config.dictConfig(LOGGING)
-

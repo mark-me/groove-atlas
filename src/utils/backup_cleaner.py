@@ -1,3 +1,5 @@
+"""Removes old backups."""
+
 import datetime
 import os
 

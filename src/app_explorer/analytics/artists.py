@@ -1,3 +1,5 @@
+"""The queries behind the pages of artists."""
+
 import polars as pl
 
 from db_operations import DBStorage
@@ -187,20 +189,29 @@ class Artists(DBStorage):
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         return lst_artists
 
-    def top_collected(self) -> list:
-        df = self.all()
-        df.sort("qty_collection_items", descending=True)
-        lst_artists = df.to_dicts()
-        lst_artists = self._add_nested_information(lst_artists=lst_artists)
-        return lst_artists
-
     def random(self, qty_sample: int = 20) -> list:
+        """Gives artists at random.
+
+        Args:
+            qty_sample (int): The most artists to give.
+
+        Returns:
+            list: The artists.
+        """
         df = self.read_sql(sql=self.sql_all)
         lst_artists = df.sample(n=min(qty_sample, df.height)).to_dicts()
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         return lst_artists
 
     def search(self, text_search: str) -> list:
+        """Gives the artists with this text in their name.
+
+        Args:
+            text_search (str): The text.
+
+        Returns:
+            list: The artists.
+        """
         sql_search = """
             SELECT
                 a.id_artist,
@@ -243,6 +254,14 @@ class Artists(DBStorage):
         return lst_artists
 
     def similar_genre_style(self, id_artist: int) -> list:
+        """Gives the artists that share the most genres and styles with this one.
+
+        Args:
+            id_artist (int): The artist.
+
+        Returns:
+            list: The artists that are alike.
+        """
         sql_similarity_threshold = f"""
             SELECT
                 AVG((asg.similarity_jaccard + IFNULL(ass.similarity_jaccard, 0)) / 2) as perc_similarity_genre_style

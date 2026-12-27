@@ -1,3 +1,5 @@
+"""Loads the collection: its value, and its records one by one."""
+
 import datetime as dt
 from json.decoder import JSONDecodeError
 
@@ -54,7 +56,6 @@ class ETLCollection(DiscogsETL):
         Args:
             target_table (str): The name of the table to store the data in.
         """
-
         logger.info("Retrieve collection value")
         self.progress.update({"collection_value": {"current": 0, "total": 1, "item": ""}})
         self.celery.update_state(state="PROGRESS", meta=self.progress)

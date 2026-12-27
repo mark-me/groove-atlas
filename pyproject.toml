@@ -33,6 +33,7 @@ dev = ["black"]
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
+    "ruff>=0.17",
 ]
 # The documentation site in docs-site/, built apart from the app
 docs = [
@@ -54,6 +55,26 @@ pythonpath = ["src", "tests"]
 [tool.ruff]
 line-length = 100
 indent-width = 4
+
+[tool.ruff.lint]
+# Unused and undefined names, docstrings, and how complex a function may be.
+select = ["F", "D", "C901"]
+# A class says what its __init__ takes, as the Google style has it.
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# What a package offers, for others to import
+"__init__.py" = ["F401"]
+# The name of a test says what it checks
+"tests/*" = ["D101", "D102", "D103", "D205", "D212", "D415"]
+# Its match has a case for each address at Discogs
+"tests/fake_discogs.py" = ["C901", "D101", "D102", "D103", "D205", "D212", "D415"]
 
 [tool.ruff.format]
 quote-style = "double"

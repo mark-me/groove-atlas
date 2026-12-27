@@ -1,3 +1,5 @@
+"""The queries behind the pages of the records in the collection."""
+
 import polars as pl
 
 from db_operations import DBStorage

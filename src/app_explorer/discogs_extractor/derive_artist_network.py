@@ -1,3 +1,5 @@
+"""Derives the network of artists behind the Connections page."""
+
 import random
 import re
 from collections import defaultdict

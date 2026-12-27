@@ -1,3 +1,5 @@
+"""The queries on genres and styles."""
+
 from db_operations import DBStorage
 
 class Genre_Styles(DBStorage):

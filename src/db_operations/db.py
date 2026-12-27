@@ -1,3 +1,5 @@
+"""The connections to the DuckDB files, and the operations on them."""
+
 import os
 from collections import defaultdict
 import polars as pl

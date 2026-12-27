@@ -1,3 +1,5 @@
+"""What the parts of a load have in common."""
+
 import polars as pl
 from celery import Celery
 

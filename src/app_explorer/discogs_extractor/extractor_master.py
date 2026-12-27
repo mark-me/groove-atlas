@@ -1,3 +1,5 @@
+"""Loads what records and master releases have in common."""
+
 import datetime as dt
 
 import polars as pl
@@ -55,7 +57,7 @@ class ETLMaster(DiscogsETL):
             logger.info(f"Already extract master info for '{self.obj_discogs.title}', skipped")
 
     def master(self) -> None:
-        pass
+        """Stores the master release itself: not written yet."""
 
     def extract_stats(self, target_table: str) -> None:
         """Extracts and stores master release statistics.

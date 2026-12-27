@@ -1,3 +1,5 @@
+"""The queries behind the Connections page."""
+
 from dataclasses import dataclass, field
 
 import igraph as ig

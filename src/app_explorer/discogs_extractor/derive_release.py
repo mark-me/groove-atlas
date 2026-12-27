@@ -1,3 +1,5 @@
+"""Derives the roles in the credits of records."""
+
 import polars as pl
 
 from db_operations import DBStorage

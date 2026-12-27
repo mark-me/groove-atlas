@@ -1,3 +1,5 @@
+"""Loads the details of a record."""
+
 import datetime as dt
 from json.decoder import JSONDecodeError
 
