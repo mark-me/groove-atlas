@@ -4,7 +4,7 @@ icon: lucide/app-window
 
 # Web App
 
-The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX, Font Awesome, jQuery and SweetAlert come from a CDN. [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
+The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX, Font Awesome and SweetAlert come from a CDN, each in a [fixed version](checks.md#cdn). [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
 
 ## 🛣️ Routes
 

@@ -1,0 +1,81 @@
+---
+icon: lucide/scale
+---
+
+# Decisions
+
+The choices that shape Groove Atlas, and why. Each says what it rules out: a change that does one of those things clashes with the decision. Such a change is not made quietly. Either it is dropped, or the decision is reconsidered first, here, with the reason it changed.
+
+A decision that a test checks names the test. The others are checked when a change is reviewed.
+
+## What the app is
+
+### D1 · The collection is where it begins {#d1}
+
+**Decided:** The app starts from the records you own and shows the music around them: what your artists also made, and who they played with.
+
+**Why:** Loading fetches much more than the collection itself: every release, group, member and other name of its artists. That is what the app can show and a list of your records cannot.
+
+**Rules out:** arranging the records, or keeping track of where they stand; a page that only repeats what the collection at Discogs already shows.
+
+### D2 · Discogs is read, never changed {#d2}
+
+**Decided:** The collection is kept at Discogs. The app reads it and changes nothing there.
+
+**Why:** There is then one place to add or remove a record, and a mistake in the app cannot harm the collection.
+
+**Rules out:** adding, removing or rating records from the app; editing what came from Discogs, as the next load would not know about it.
+
+### D3 · One owner, at most one password {#d3}
+
+**Decided:** An installation shows one collection, of one Discogs account. It has one password for every page, or none.
+
+**Why:** It is an app to run at home, for one collection.
+
+**Rules out:** user accounts and roles; more than one collection in one installation.
+
+**Checked by:** `tests/test_pages.py`, `test_a_password_closes_every_address`.
+
+## What it shows
+
+### D4 · Any version of an album counts as having it {#d4}
+
+**Decided:** An album is only listed under **Not in your collection** when you have no version of it at all.
+
+**Why:** The list is for music you do not have, not for pressings you do not have.
+
+**Rules out:** listing other pressings of an album you own as something missing.
+
+**Checked by:** `tests/test_not_in_collection.py`, `test_an_artist_shows_what_is_not_in_the_collection_the_best_known_first`.
+
+### D5 · Playing makes a tie, other work does not {#d5}
+
+**Decided:** A credit ties two artists when it is for playing, singing, arranging, conducting or producing. Writing, recording, mastering and design do not. "Various" is never an artist in the network.
+
+**Why:** The network is about who made music together. "Various" would tie artists that have nothing in common.
+
+**Rules out:** ties by songwriters, engineers or designers; "Various" in the network.
+
+**Checked by:** `tests/test_network.py`, `test_only_some_roles_put_someone_on_the_record`; `tests/test_loading.py`, `test_who_plays_counts_as_a_tie_and_who_wrote_or_drew_does_not`.
+
+## How it treats the data
+
+### D6 · A load never costs what is there {#d6}
+
+**Decided:** A load works in a copy. The pages keep the old collection until the new one is complete, and a load that stops goes on where it was.
+
+**Why:** The first load can take hours, and can stop at any moment.
+
+**Rules out:** changing the database that the pages read while loading; starting from the beginning after a stop.
+
+**Checked by:** `tests/test_loading.py`, `test_a_load_that_fails_keeps_the_database` and `test_a_load_that_was_stopped_goes_on_and_ends_as_if_it_was_not`.
+
+### D7 · An image per release {#d7}
+
+**Decided:** A Docker image is published for a release, not for a merge. The tag of a version always names the same image; `latest` is the newest release.
+
+**Why:** Who runs the app chooses when it changes, and can go back to a version that worked.
+
+**Rules out:** publishing from `main`; changing a version after its release.
+
+**Checked by:** `tests/test_image_tags.py`.

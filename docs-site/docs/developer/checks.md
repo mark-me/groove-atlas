@@ -9,12 +9,12 @@ GitHub runs these on every pull request. They are in `.github/workflows/`.
 | Workflow | Checks |
 | -------- | ------ |
 | `tests.yml` | The tests, and the code with ruff |
-| `docs.yml` | That this site builds without a warning |
+| `docs.yml` | That this site builds without a warning, and that its pages, pictures and settings are complete |
 | `image-scan.yml` | That the Docker image builds and starts, on amd64 and arm64, and has no serious vulnerability |
 | `security.yml` | The Python packages, the libraries that the pages load from a CDN, the workflows, and the whole history for secrets |
 | `codeql.yml` | The Python code, the JavaScript and the workflows, for unsafe code |
 
-A serious vulnerability fails a check only when it has a fix. When a pull request changes nothing but documentation, the tests and the image are skipped.
+A serious vulnerability fails a check only when it has a fix. When a pull request changes nothing but documentation, the image and the tests are skipped, except those of the pages.
 
 How to run the tests and ruff yourself is in [Running from Source](setup.md#tests).
 

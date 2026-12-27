@@ -6,13 +6,13 @@ icon: lucide/disc-3
 
 Your own records are the way in; from an artist you go on to what they also made and who they played with. This is what each page shows once your collection is loaded.
 
-## 🎤 Artists
+## 🎤 Artists {#artists}
 
 **Artists** in the menu shows five random artists from your collection, and below them the first ten by name. **Refresh** picks five others. The number on a picture is how many of your records the artist is on.
 
 **All** opens the full list, with a search field that filters while you type.
 
-### An artist's page
+### An artist's page {#artists-page}
 
 | Part | Shows |
 | ---- | ----- |
@@ -36,7 +36,7 @@ The releases under the artist's own name that you do not have, those that most p
 
 The list is as old as the moment the artist was first loaded.
 
-## 💿 Collection items
+## 💿 Collection items {#collection-items}
 
 **Collection items** works the same way for records: five at random, the first ten by title, and **All** with search.
 
