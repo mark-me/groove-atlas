@@ -28,6 +28,8 @@ So a stop costs at most the work on one artist. A record that Discogs could not 
 
 `ManageDB` makes the copy under the name `collection_load_new.db`, and gives it its real name once it is whole and has an empty `load_done`. A leftover without that table, or one that cannot be read, is replaced by a new copy. When another process has it open, the load fails and the leftover stays.
 
+Each load runs in a new process of the worker (`worker_max_tasks_per_child`). After an internal error, DuckDB refuses to open the file again in the process where it happened.
+
 ## 📥 Extracting
 
 `schema.py` makes the tables first, and adds columns that an older database lacks, so each has its columns whatever the collection holds.

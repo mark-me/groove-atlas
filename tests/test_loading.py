@@ -263,3 +263,16 @@ def test_the_settings_offer_to_go_on_after_a_load_that_did_not_finish(load, web,
 
     page = client.get("/config").text
     assert ">Continue<" in page and "did not finish" in page
+
+
+def test_joins_do_not_hand_filters_to_a_scan(load, query):
+    """It makes DuckDB fail now and then; see `CONFIG` in `db_operations.db`."""
+    load(11)
+
+    assert query("SELECT current_setting('disabled_optimizers')") == [("join_filter_pushdown",)]
+
+
+def test_each_load_gets_a_process_of_its_own(app_dir):
+    from app_explorer.celery_config import celery_app
+
+    assert celery_app.conf.worker_max_tasks_per_child == 1

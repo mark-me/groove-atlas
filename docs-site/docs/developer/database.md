@@ -60,3 +60,5 @@ How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
 ## 🔌 Connections
 
 `DBStorage` shares one connection pool per file within a process. When it sees that a load has put a new file in place, it closes the old one and opens the new one.
+
+It opens each file with the optimizer `join_filter_pushdown` of DuckDB off. With it, a query with several joins can end now and then in an internal error, as one thread reads a filter while another changes it.
