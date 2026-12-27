@@ -1,7 +1,11 @@
+"""An example of a graph in DuckDB, which the app does not use."""
+
 from db_operations import DBStorage
 
 
 class DBStorageGraph(DBStorage):
+    """A database with a property graph of who is in which group."""
+
     def __init__(self, file_db, schema = "main"):
         super().__init__(file_db, schema)
         self._install_extension()
@@ -37,6 +41,7 @@ class DBStorageGraph(DBStorage):
         self.execute_sql(sql=sql)
 
     def group_members(self):
+        """Gives the pairs of a group and a member."""
         sql = """
         FROM GRAPH_TABLE (snb
             MATCH (a:artist_vertices)-[k:member_of]->(b:artist_vertices)
@@ -47,6 +52,7 @@ class DBStorageGraph(DBStorage):
         return lst
 
     def connected(self):
+        """Gives the pairs of artists that are at most three steps apart."""
         sql = """
         FROM GRAPH_TABLE (snb
             MATCH p = ANY SHORTEST (a:artist_vertices)-[k:member_of]->{1,3}(b:artist_vertices)

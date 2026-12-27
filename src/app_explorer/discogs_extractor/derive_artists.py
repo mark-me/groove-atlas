@@ -1,3 +1,5 @@
+"""Derives what the pages show of artists, such as their relations and who is alike."""
+
 import polars as pl
 
 from db_operations import DBStorage

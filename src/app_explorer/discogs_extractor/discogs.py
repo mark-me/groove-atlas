@@ -1,3 +1,5 @@
+"""The login at Discogs, and the start of a load."""
+
 from celery import Celery
 from discogs_client import Client
 from discogs_client.exceptions import HTTPError
@@ -96,7 +98,6 @@ class Discogs:
         Returns:
             str: The authorization URL.
         """
-
         logger.info(f"Requesting user access to Discogs account with callback {url_callback}")
         self._user_token, self._user_secret, url = self.client_discogs.get_authorize_url(
             callback_url=url_callback
@@ -116,7 +117,6 @@ class Discogs:
             dict: A dictionary containing the status code and message indicating
                 success or failure of the authentication process.
         """
-
         oauth_verifier = verification_code
         try:
             logger.info("Receiving confirmation of access to the user's Discogs account")

@@ -1,3 +1,5 @@
+"""Runs the steps that derive data after a load, in their order."""
+
 from .derive_artist_network import DeriveArtistNetwork
 from .derive_artists import DeriveArtist
 from .derive_release import DeriveRelease

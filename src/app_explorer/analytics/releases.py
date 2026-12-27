@@ -1,3 +1,5 @@
+"""The queries behind the page of one record."""
+
 from db_operations import DBStorage
 
 

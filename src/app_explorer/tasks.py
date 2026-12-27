@@ -1,3 +1,5 @@
+"""The tasks that the worker runs."""
+
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.settings import load_settings

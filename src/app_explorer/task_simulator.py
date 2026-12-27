@@ -1,31 +1,14 @@
+"""A made-up load, for working on the progress bars."""
+
 import random
 import time
 
 
 class TaskSimulator:
+    """Reports progress as a load does, without loading anything."""
+
     def __init__(self, celery_app):
         self.celery = celery_app
-        dict_status = {
-            "collection_value": {"status": "waiting"},
-            "collection_items": {
-                "status": "waiting",
-                "progress_items": [
-                    {"name": "Collection items", "current": 1, "total": 1, "item": ""},
-                    {"name": "Artist data", "current": 1, "total": 1, "item": ""},
-                ],
-            },
-            "derive_data": {
-                "status": "waiting",
-                "progress_items": [{"name": "Derive data", "current": 1, "total": 1, "item": ""}],
-            },
-            "artist_network": {
-                "status": "waiting",
-                "progress_items": [
-                    {"name": "Build network", "current": 1, "total": 1, "item": ""},
-                    {"name": "Network artist", "current": 1, "total": 1, "item": ""},
-                ],
-            },
-        }
         self.dict_status = {
             "collection_value": {"current": 1, "total": 1, "item": "None"},
             "collection_items": {"current": 1, "total": 1, "item": "None"},
@@ -33,12 +16,14 @@ class TaskSimulator:
         }
 
     def start(self):
+        """Runs the made-up load."""
         self.celery.update_state(state="PROGRESS")
         self.start_collection_value()
         self.start_collection_items()
         self.celery.update_state(state="SUCCESS")
 
     def start_collection_value(self):
+        """Pretends to load the value of the collection."""
         i = 0
         total = 1
         self.dict_status.update({"collection_value": {"current": i, "total": total, "item": ""}})
@@ -66,6 +51,11 @@ class TaskSimulator:
             time.sleep(1)
 
     def start_artist(self, artist: str):
+        """Pretends to load an artist.
+
+        Args:
+            artist (str): The name to report.
+        """
         message = artist
         total = random.randint(3, 7)
         for i in range(total):

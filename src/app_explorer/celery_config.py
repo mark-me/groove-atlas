@@ -1,3 +1,5 @@
+"""The Celery app, with its connection to Redis."""
+
 from celery import Celery
 
 from app_explorer.settings import load_settings
@@ -17,7 +19,7 @@ celery_app.conf.update(
 )
 
 
-import app_explorer.tasks  # Import tasks module to register tasks
+import app_explorer.tasks  # noqa: F401  Importing the module registers its tasks
 
 # Check Redis connection
 with celery_app.connection() as connection:

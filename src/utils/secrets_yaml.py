@@ -1,3 +1,5 @@
+"""The file with the login at Discogs."""
+
 import yaml
 import os
 

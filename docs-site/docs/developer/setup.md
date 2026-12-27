@@ -45,13 +45,14 @@ uv run celery --app=app_explorer.celery_config worker --loglevel=info
 
 Open `/simulate_etl` to run a fake load. It tests Redis, the worker and the progress bars without Discogs or a database.
 
-## 🧪 Tests
+## 🧪 Tests {#tests}
 
 ```bash
 uv run python -m pytest
+uv run python -m ruff check src tests
 ```
 
-They load small made-up collections and open the pages on the result; `.github/workflows/tests.yml` runs them on every pull request. `tests/fake_discogs.py` answers in place of the Discogs API, so they need no Redis, login or internet.
+The tests load small made-up collections and open the pages on the result. `tests/fake_discogs.py` answers in place of the Discogs API, so they need no Redis, login or internet. Ruff finds unused names, missing docstrings and functions that are too complex; its rules are in `pyproject.toml`. GitHub runs both, and [more](checks.md), on every pull request.
 
 ## 📚 The documentation
 
