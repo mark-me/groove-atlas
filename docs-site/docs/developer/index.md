@@ -25,6 +25,7 @@ The web app and the worker are two processes with the same code. [honcho](https:
 | Path | Holds |
 | ---- | ----- |
 | `src/app_explorer/app.py` | The routes: see [Web App](web-app.md) |
+| `src/app_explorer/settings.py` | The settings: see [Configuration](configuration.md) |
 | `src/app_explorer/analytics/` | The queries behind the pages |
 | `src/app_explorer/tasks.py`, `celery_config.py` | The Celery tasks and the connection to Redis |
 | `src/app_explorer/discogs_extractor/` | Loading and deriving data: see [Loading from Discogs](discogs-etl.md) |
@@ -32,5 +33,5 @@ The web app and the worker are two processes with the same code. [honcho](https:
 | `src/db_operations/` | `DBStorage`, the base class for everything that touches the database |
 | `src/utils/` | The secrets file, and copies and backups of the database |
 | `src/log_config/` | Logging as JSON, to the console and `log.json` |
-| `tests/` | Tests of loading a collection, with a made-up Discogs |
+| `tests/` | Tests of loading a collection and of the pages, with a made-up Discogs |
 | `src/boilerplates/` | An example that the app does not use |

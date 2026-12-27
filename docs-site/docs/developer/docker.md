@@ -22,7 +22,7 @@ There is no workflow that builds the image.
 | File | For |
 | ---- | --- |
 | `docker-compose.yml` | The app and Redis: see [Installation](../user/installation.md) |
-| `docker-compose-redis.yml` | Redis alone, for [running from source](setup.md) |
+| `docker-compose-redis.yml` | Redis alone, reachable from this computer only, for [running from source](setup.md) |
 | `music-explorer.subdomain.conf` | An nginx configuration for a reverse proxy on a subdomain |
 
 Both compose files name their Redis container `redis`, so they cannot run at the same time.

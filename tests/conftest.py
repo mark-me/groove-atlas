@@ -1,6 +1,7 @@
 """The app without Redis, Discogs or /data."""
 
 import os
+import sys
 from pathlib import Path
 
 import kombu
@@ -26,6 +27,11 @@ def app_dir(tmp_path_factory):
     with pytest.MonkeyPatch.context() as patch:
         # Importing the app waits for Redis, and makes the folder of the secrets file
         patch.setattr(kombu.Connection, "ensure_connection", lambda *args, **kwargs: None)
+        # Nor what the environment or a .env of whoever runs the tests says
+        for name in ("MUSIC_EXPLORER_URL", "MUSIC_EXPLORER_PASSWORD", "REDIS_URL"):
+            patch.delenv(name, raising=False)
+        patch.setenv("DISCOGS_CONSUMER_KEY", "key")
+        patch.setenv("DISCOGS_CONSUMER_SECRET", "secret")
         patch.setattr("utils.secrets_yaml.SecretsYAML._SecretsYAML__create_path", lambda self: None)
         yield folder
     os.chdir(before)
@@ -57,8 +63,14 @@ def query(app_dir):
 
 
 @pytest.fixture
-def client(app_dir):
-    from app_explorer.app import app
+def web(app_dir):
+    """The module with the routes; `app_explorer.app` by itself is the Flask app."""
+    import app_explorer  # noqa: F401
 
-    app.config["PROPAGATE_EXCEPTIONS"] = True
-    return app.test_client()
+    return sys.modules["app_explorer.app"]
+
+
+@pytest.fixture
+def client(web):
+    web.app.config["PROPAGATE_EXCEPTIONS"] = True
+    return web.app.test_client()

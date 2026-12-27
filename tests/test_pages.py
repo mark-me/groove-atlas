@@ -1,0 +1,131 @@
+"""Tests for the pages, the settings they use and the backups."""
+
+import os
+import time
+from base64 import b64encode
+
+import pytest
+from fake_discogs import UNKNOWN_RELEASE
+
+from utils.backup_cleaner import BackupCleaner
+
+
+def test_a_search_with_an_apostrophe_finds_the_artist(load, client):
+    load(11, 13)
+
+    page = client.get("/artists_search", query_string={"query": "o'neil"})
+
+    assert "Ann O&#39;Neil" in page.text
+    assert "The Duo" not in page.text
+
+
+@pytest.mark.parametrize("page", ["/artists_search", "/collection_items_search"])
+@pytest.mark.parametrize("text", ["nothing", "%", "' OR 1=1 --", ":x"])
+def test_a_search_without_a_match_is_empty(load, client, page, text):
+    load(11)
+
+    answer = client.get(page, query_string={"query": text})
+
+    assert answer.status_code == 200
+    assert "card" not in answer.text
+
+
+def test_a_collection_of_one_has_all_its_pages(load, client):
+    load(14)
+
+    for page in ("/artists", "/collection_items", "/artist/5", "/collection_item/14"):
+        assert client.get(page).status_code == 200
+
+
+def test_what_is_not_in_the_collection_is_not_found(load, client):
+    load(11, UNKNOWN_RELEASE)
+
+    for page in ("/artist/12345", "/collection_item/12345", f"/collection_item/{UNKNOWN_RELEASE}", "/x"):
+        answer = client.get(page)
+        assert answer.status_code == 404
+        assert "Not found" in answer.text
+
+
+def test_an_artist_shows_genres_and_styles_and_a_picture_when_there_is_none(load, client):
+    load(14)
+
+    page = client.get("/artist/5").text
+
+    assert "Electronic</span>" in page and "Ambient</span>" in page
+    assert client.get("/static/images/default_artist.png").status_code == 200
+    assert '<img src="/static/images/default_artist.png"' in page
+
+
+def test_without_a_collection_the_pages_go_to_the_settings(app_dir, client):
+    (app_dir / "collection.db").unlink(missing_ok=True)
+
+    for page in ("/", "/artists", "/collection_item/1"):
+        assert client.get(page).location == "/config"
+    assert not (app_dir / "collection.db").exists()
+
+
+def test_the_files_for_installing_the_app_are_there(client):
+    manifest = client.get("/manifest.json")
+
+    assert manifest.mimetype == "application/manifest+json"
+    assert client.get("/" + manifest.json["icons"][0]["src"]).status_code == 200
+    assert client.get("/service-worker.js").status_code == 200
+    assert client.get("/offline.html").status_code == 200
+
+
+def test_discogs_sends_the_user_back_to_the_address_of_the_settings(web, client, monkeypatch):
+    asked = []
+    monkeypatch.setitem(web.config, "url", "https://music.example.org/")
+    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: False)
+    monkeypatch.setattr(
+        web.discogs, "request_user_access", lambda url_callback: asked.append(url_callback) or "https://login"
+    )
+
+    assert "https://login" in client.get("/config").text
+    assert asked == ["https://music.example.org/receive-token"]
+
+
+def test_the_settings_say_so_without_a_key_for_discogs(web, client, monkeypatch):
+    monkeypatch.setattr(web.discogs, "consumer_key", None)
+
+    assert "DISCOGS_CONSUMER_KEY" in client.get("/config").text
+
+
+def test_a_password_closes_every_address(web, client, monkeypatch):
+    monkeypatch.setitem(web.config, "password", "sésame")
+
+    def with_password(password):
+        token = b64encode(f"me:{password}".encode()).decode()
+        return client.get("/about", headers={"Authorization": f"Basic {token}"}).status_code
+
+    assert {client.get(page).status_code for page in ("/", "/about", "/discogs_etl", "/static/app.js")} == {401}
+    assert with_password("wrong") == 401
+    assert with_password("sésame") == 200
+
+
+def test_the_environment_replaces_a_setting(app_dir, monkeypatch):
+    from app_explorer.settings import load_settings
+
+    monkeypatch.setenv("REDIS_URL", "redis://redis:6379/0")
+    monkeypatch.setenv("MUSIC_EXPLORER_URL", "https://music.example.org")
+
+    settings = load_settings()
+
+    assert settings["celery_broker_url"] == settings["celery_result_backend"] == "redis://redis:6379/0"
+    assert settings["url"] == "https://music.example.org"
+
+
+def test_old_backups_go_and_recent_ones_and_other_files_stay(tmp_path):
+    day = 24 * 3600
+    for age in range(0, 800, 2):
+        file = tmp_path / f"collection_{age:03}.db"
+        file.touch()
+        os.utime(file, (time.time() - age * day,) * 2)
+    (tmp_path / "notes.txt").touch()
+    os.utime(tmp_path / "notes.txt", (0, 0))
+
+    BackupCleaner(dir_backup=str(tmp_path)).clean_old_backups()
+
+    left = {file.name for file in tmp_path.iterdir()}
+    assert {"collection_000.db", "collection_002.db", "collection_004.db", "notes.txt"} <= left
+    assert 10 < len(left) < 40

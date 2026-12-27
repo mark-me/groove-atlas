@@ -19,6 +19,10 @@
             <div id="progressArtistDiv" class="w-100 p-3"></div>
           </div>
         </div>
+      {% elif not config.keys_ok %}
+        <p>The app has no key to identify itself to Discogs. Set <code>DISCOGS_CONSUMER_KEY</code> and <code>DISCOGS_CONSUMER_SECRET</code>, and start the app again.</p>
+      {% elif not config.url_discogs %}
+        <p>Discogs does not answer, or does not accept the key of the app. The log says what went wrong.</p>
       {% else %}
         <p>Welcome to your first setup. You first need to login to your discogs account, so we can start loading your collection data.</p>
 

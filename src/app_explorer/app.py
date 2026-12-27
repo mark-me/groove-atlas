@@ -1,21 +1,32 @@
 import contextlib
+import hmac
 import os
 from pathlib import Path
 
-import yaml
-from flask import Flask, jsonify, redirect, render_template, request, url_for
+from discogs_client.exceptions import DiscogsAPIError
+from flask import (
+    Flask,
+    Response,
+    abort,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
+from requests.exceptions import RequestException
 
 from app_explorer.analytics import Artists, Collection, Release
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
+from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
 
 logger = logging.getLogger(__name__)
 
-# Read configuration
-with open(r"config/config.yml") as file:
-    config = yaml.load(file, Loader=yaml.FullLoader)
+config = load_settings()
 file_db = config["db_file"]
 
 app = Flask(
@@ -24,7 +35,25 @@ app = Flask(
     static_folder=f"{os.getcwd()}/src/app_explorer/static",
 )
 
-discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db)  # Setup for discogs extraction
+discogs = Discogs(  # Setup for discogs extraction
+    file_secrets="/data/secrets.yml",
+    file_db=file_db,
+    consumer_key=config["discogs_consumer_key"],
+    consumer_secret=config["discogs_consumer_secret"],
+)
+
+# The pages that show the collection
+COLLECTION_PAGES = {
+    "home",
+    "artists",
+    "artists_all",
+    "artists_search",
+    "artist",
+    "collection_items",
+    "collection_items_all",
+    "collection_items_search",
+    "collection_item",
+}
 
 # ETL task id
 id_task_etl = None
@@ -48,13 +77,41 @@ def celery_tasks_running() -> str:
     return id_task_etl
 
 
+@app.before_request
+def ask_password():
+    """Asks for the password, when the settings have one; any user name will do."""
+    password = config["password"]
+    if not password:
+        return None
+    given = request.authorization.password if request.authorization else None
+    if given and hmac.compare_digest(given.encode(), password.encode()):
+        return None
+    return Response("Password needed", 401, {"WWW-Authenticate": 'Basic realm="Music Explorer"'})
+
+
+@app.before_request
+def go_to_settings_without_a_collection():
+    """Sends the pages of the collection to the settings, as long as there is no collection."""
+    if request.endpoint in COLLECTION_PAGES and not Path(file_db).exists():
+        return redirect(url_for("config_page"))
+    return None
+
+
+@app.errorhandler(404)
+def not_found(error):
+    """Says that a page, artist or record is not there."""
+    return render_template("404.html", title="Not found"), 404
+
+
 @app.route("/manifest.json")
 def serve_manifest():
     """Serves the web app manifest file.
 
     This route serves the `manifest.json` file, which provides metadata about the web application.
     """
-    return app.send_static_file("manifest.json", mimetype="application/manifest+json")
+    return send_from_directory(
+        app.static_folder, "manifest.json", mimetype="application/manifest+json"
+    )
 
 
 @app.route("/service-worker.js")
@@ -84,10 +141,7 @@ def home():
 
     This route renders the home page of the application.
     """
-    if Path(file_db).exists():
-        return render_template("home.html")
-    else:
-        return redirect(url_for("config_page"))
+    return render_template("home.html")
 
 
 @app.route("/artists")
@@ -141,6 +195,8 @@ def artist(id_artist):
     db_collection = Collection(file_db=file_db)
     artists = Artists(file_db=file_db)
     dict_artist = artists.artist(id_artist=id_artist)
+    if dict_artist is None:
+        abort(404)
     lst_all = db_collection.artist(id_artist=id_artist)
     return render_template(
         "artists/artist.html",
@@ -208,6 +264,8 @@ def collection_item(id_release: int):
         id_release (int): The ID of the release.
     """
     release = Release(id_release=id_release, file_db=file_db).data()
+    if release is None:
+        abort(404)
     return render_template("collection_items/collection_item.html", item=release)
 
 
@@ -218,14 +276,19 @@ def config_page():
     This route renders the configuration page, allowing the user to manage Discogs credentials
     and initiate the Discogs data extraction process.
     """
-    try:
-        url = os.environ("MUSIC_EXPLORER_URL", config['url'])
-    except TypeError as e:
-        url = "http://localhost:5000"
     dict_config = {
+        "keys_ok": discogs.has_keys(),
         "credentials_ok": discogs.check_user_tokens(),
-        "url_discogs": discogs.request_user_access(url_callback=f"{url}/receive-token"),
+        "url_discogs": None,
     }
+    if dict_config["keys_ok"] and not dict_config["credentials_ok"]:
+        try:
+            url = config["url"].rstrip("/")
+            dict_config["url_discogs"] = discogs.request_user_access(
+                url_callback=f"{url}/receive-token"
+            )
+        except (DiscogsAPIError, RequestException) as e:
+            logger.error(f"Discogs does not give a login: {e}")
     return render_template("config.html", config=dict_config)
 
 
@@ -237,7 +300,9 @@ def accept_user_token():
     and redirects to the configuration page.
     """
 
-    discogs.save_user_token(request.args["oauth_verifier"])
+    # Without a verifier the user has refused
+    if verifier := request.args.get("oauth_verifier"):
+        discogs.save_user_token(verifier)
     return redirect(url_for("config_page"))
 
 

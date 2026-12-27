@@ -1,7 +1,6 @@
-import yaml
-
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
+from app_explorer.settings import load_settings
 from app_explorer.task_simulator import TaskSimulator
 from utils import ManageDB
 
@@ -22,15 +21,19 @@ def discogs_etl(self):
     Returns:
         dict: A dictionary indicating task completion status.
     """
-    with open(r"config/config.yml") as file:
-        config = yaml.load(file, Loader=yaml.FullLoader)
+    config = load_settings()
 
     # Creating a copy of the DB for loading and create a backup
     db = ManageDB(file_db=config["db_file"])
     file_db_load = db.create_load_copy()
     db.create_backup()
 
-    discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db_load)
+    discogs = Discogs(
+        file_secrets="/data/secrets.yml",
+        file_db=file_db_load,
+        consumer_key=config["discogs_consumer_key"],
+        consumer_secret=config["discogs_consumer_secret"],
+    )
     discogs.start_ETL(app_celery=self)
     db.replace_db()
     return {"current": 100, "total": 100, "status": "Task completed!", "result": 42}

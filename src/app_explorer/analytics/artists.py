@@ -45,7 +45,7 @@ class Artists(DBStorage):
                 img.width_image
         """
 
-    def artist(self, id_artist: int) -> dict:
+    def artist(self, id_artist: int) -> dict | None:
         """Retrieves a specific artist by ID.
 
         This method retrieves a single artist from the database based on their ID.
@@ -56,10 +56,13 @@ class Artists(DBStorage):
             id_artist (int): The ID of the artist to retrieve.
 
         Returns:
-            dict: A dictionary containing information about the artist.
+            dict | None: A dictionary containing information about the artist, or None when the
+                collection has nothing by them.
         """
         df = self.read_sql(sql=self.sql_all)
         lst_artists = df.filter(pl.col("id_artist") == id_artist).to_dicts()
+        if not lst_artists:
+            return None
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         lst_artists = lst_artists[0]
         # Add urls
@@ -132,12 +135,12 @@ class Artists(DBStorage):
 
     def random(self, qty_sample: int = 20) -> list:
         df = self.read_sql(sql=self.sql_all)
-        lst_artists = df.sample(n=qty_sample).to_dicts()
+        lst_artists = df.sample(n=min(qty_sample, df.height)).to_dicts()
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         return lst_artists
 
     def search(self, text_search: str) -> list:
-        sql_search = f"""
+        sql_search = """
             SELECT
                 a.id_artist,
                 a.name_artist,
@@ -156,7 +159,7 @@ class Artists(DBStorage):
             LEFT JOIN collection.main.release_formats rf
             ON rf.id_release = ci.id_release
             WHERE ( img.type = 'primary' OR img.type IS NULL )
-            AND a.name_artist ILIKE '%{text_search}%'
+            AND contains(LOWER(a.name_artist), LOWER(:text_search))
             GROUP BY
                 a.id_artist,
                 a.name_artist,
@@ -174,7 +177,7 @@ class Artists(DBStorage):
                         ), '"'
                         )
         """
-        lst_artists = self.read_sql(sql=sql_search).to_dicts()
+        lst_artists = self.read_sql(sql=sql_search, text_search=text_search).to_dicts()
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         return lst_artists
 
@@ -190,6 +193,8 @@ class Artists(DBStorage):
                 asg.id_artist={id_artist}
         """
         similarity_threshold = self.read_sql(sql=sql_similarity_threshold).item(0, 0)
+        if similarity_threshold is None:  # The only artist in the collection
+            return []
         sql_similarity = f"""
             SELECT
                 asg.id_artist_1 as id_artist,
@@ -237,6 +242,8 @@ class Artists(DBStorage):
         Returns:
             list: Artist dicts with added information
         """
+        if not lst_artists:
+            return []
         str_artist_ids = ", ".join([str(i["id_artist"]) for i in lst_artists])
         dict_formats = self._formats(str_artist_ids=str_artist_ids)
         dict_genres = self._genres(str_artist_ids=str_artist_ids)

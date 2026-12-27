@@ -17,7 +17,7 @@ class Releases(DBStorage):
         """
         super().__init__(file_db, schema)
 
-    def get_release(self, id_release: int) -> dict:
+    def get_release(self, id_release: int) -> dict | None:
         """Retrieves a specific release by ID.
 
         This method retrieves detailed information about a single release from the database,
@@ -27,7 +27,7 @@ class Releases(DBStorage):
             id_release (int): The ID of the release to retrieve.
 
         Returns:
-            dict: A dictionary containing the release information.
+            dict | None: None when the release is not there, otherwise a dictionary containing the release information.
         """
         release = Release(id_release=id_release, file_db=self.file_db)
         dict_release = release.data()
@@ -52,17 +52,18 @@ class Release(DBStorage):
         super().__init__(file_db, schema)
         self.id_release = id_release
 
-    def data(self) -> dict:
+    def data(self) -> dict | None:
         """Retrieves comprehensive data for the release.
 
         This method retrieves all details associated with the release, including
         basic information, artists, videos, tracks, formats, labels, genres, and styles.
 
         Returns:
-            dict: A dictionary containing the complete release data.
+            dict | None: None when the release is not there, otherwise a dictionary containing the complete release data.
         """
-        dict_release = {}
         dict_release = self.release()
+        if dict_release is None:
+            return None
         dict_release.update(
             {
                 "artists": self.artists(),
@@ -76,14 +77,14 @@ class Release(DBStorage):
         )
         return dict_release
 
-    def release(self) -> dict:
+    def release(self) -> dict | None:
         """Retrieves basic information for the release.
 
         This method retrieves core details about the release, such as title, year,
         thumbnail URL, cover URL, and country, from the 'release' table.
 
         Returns:
-            dict: A dictionary containing the basic release information.
+            dict | None: None when the release is not there, otherwise a dictionary containing the basic release information.
         """
         sql = f"""
             SELECT
@@ -96,8 +97,8 @@ class Release(DBStorage):
             FROM collection.main.release r
             WHERE r.id_release = {self.id_release}
         """
-        dict_release = self.read_sql(sql=sql).to_dicts()[0]
-        return dict_release
+        lst_release = self.read_sql(sql=sql).to_dicts()
+        return lst_release[0] if lst_release else None
 
     def artists(self) -> list:
         """Retrieves artists associated with the release.

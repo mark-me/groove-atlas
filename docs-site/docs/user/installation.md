@@ -6,10 +6,7 @@ icon: lucide/download
 
 Music Explorer runs as two Docker containers: the app, and [Redis](https://redis.io), which passes the loading job from the web pages to the background worker.
 
-!!! warning
-    The app container does not reach Redis with the configuration that is in the image, and then does not answer. Step 3 below works around that. See [Known Issues](../project/known-issues.md#deployment).
-
-## 📦 Install with Docker Compose
+## 📦 Install with Docker Compose {#install-with-docker-compose}
 
 1. Get the repository:
 
@@ -24,20 +21,15 @@ Music Explorer runs as two Docker containers: the app, and [Redis](https://redis
     sudo mkdir -p /data/music-explorer
     ```
 
-3. In `config/config.yml`, point both Redis addresses at the `redis` container:
+3. Make a key for the app at Discogs: open [Settings → Developers](https://www.discogs.com/settings/developers) and choose **Create an application**. Only a name is needed.
 
-    ```yaml
-    celery_broker_url: 'redis://redis:6379/0'
-    celery_result_backend: 'redis://redis:6379/0'
+    Copy `.env.example` to `.env`, and fill in the key and the secret:
+
+    ```bash
+    cp .env.example .env
     ```
 
-    Then add that file to the volumes of `music-explorer` in `docker-compose.yml`:
-
-    ```yaml
-        volumes:
-          - /data/music-explorer:/data
-          - ./config/config.yml:/app/config/config.yml:ro
-    ```
+    To have the app ask for a password, fill in `MUSIC_EXPLORER_PASSWORD` too.
 
 4. Build the image, under the name that `docker-compose.yml` uses:
 
@@ -45,13 +37,15 @@ Music Explorer runs as two Docker containers: the app, and [Redis](https://redis
     docker build -t ghcr.io/mark-me/music_explorer:v0.0.1 .
     ```
 
-5. Start the containers:
+5. In `docker-compose.yml`, set `MUSIC_EXPLORER_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
+
+6. Start the containers:
 
     ```bash
     docker compose up -d
     ```
 
-6. Open `http://localhost:5000`. Without a database, the app opens its settings page.
+7. Open that address. Without a collection, the app opens its settings page.
 
 ## 💾 What is stored where {#storage}
 
@@ -61,8 +55,8 @@ Everything is in `/data/music-explorer` on the host.
 | ---- | ----- |
 | `collection.db` | Your collection |
 | `secrets.yml` | The access token for your Discogs account, as plain text |
-| `backup/` | A copy of the database from before each load. Old copies are not removed. |
+| `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. |
 | `redis/` | The data of Redis |
 
-!!! warning "Keep the app off the internet"
-    The app has no login. Anyone who can open it can see your collection and start a load.
+!!! warning "Before you open the app to the internet"
+    Set `MUSIC_EXPLORER_PASSWORD`, and put the app behind a reverse proxy with HTTPS: without it, the password can be read along the way. Without a password, anyone who can open the app can see your collection and start a load.

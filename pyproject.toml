@@ -85,8 +85,7 @@ docs = [
 ]
 
 [project.scripts]
-load = "app_loader.main:main"
-app = "app_explorer.wsgi:app"
+app = "app_explorer.wsgi:main"
 
 [build-system]
 requires = ["setuptools", "wheel"]

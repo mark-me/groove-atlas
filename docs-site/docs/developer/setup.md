@@ -4,12 +4,12 @@ icon: lucide/terminal
 
 # Running from Source
 
-You need Python 3.12, [uv](https://docs.astral.sh/uv/), and Docker for Redis. The pinned package versions were checked on Python 3.12.
+You need [uv](https://docs.astral.sh/uv/), which gets the right version of Python, and Docker for Redis.
 
 1. Install the packages:
 
     ```bash
-    uv sync --python 3.12
+    uv sync
     ```
 
 2. Make a data folder that you can write to:
@@ -19,19 +19,21 @@ You need Python 3.12, [uv](https://docs.astral.sh/uv/), and Docker for Redis. Th
     sudo chown "$USER" /data
     ```
 
-3. Start Redis. Without it, the web app and the worker wait for it at startup and do not answer.
+3. Copy `.env.example` to `.env`, and fill in the key and secret of an [application at Discogs](https://www.discogs.com/settings/developers).
+
+4. Start Redis. Without it, the web app and the worker wait for it at startup and do not answer.
 
     ```bash
     docker compose -f docker-compose-redis.yml up -d
     ```
 
-4. Start the web app and the worker, from the root of the repository. The app looks for its configuration, templates and static files from there.
+5. Start the web app and the worker, from the root of the repository. The app looks for its configuration, templates and static files from there.
 
     ```bash
     uv run honcho start
     ```
 
-5. Open `http://localhost:5000`.
+6. Open `http://localhost:5000`.
 
 ## 🐞 Debugging
 
@@ -49,7 +51,7 @@ Open `/simulate_etl` to run a fake load. It tests Redis, the worker and the prog
 uv run python -m pytest
 ```
 
-They load small made-up collections and open the pages on the result. `tests/fake_discogs.py` answers in place of the Discogs API, so they need no Redis, login or internet.
+They load small made-up collections and open the pages on the result; `.github/workflows/tests.yml` runs them on every pull request. `tests/fake_discogs.py` answers in place of the Discogs API, so they need no Redis, login or internet.
 
 ## 📚 The documentation
 

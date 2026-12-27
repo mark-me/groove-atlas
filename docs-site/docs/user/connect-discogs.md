@@ -14,8 +14,8 @@ The app reads your collection with your permission, which you give once on the D
 
 The settings page now shows **Retrieve Discogs data** instead.
 
-!!! note "Do this on the computer that runs the app"
-    Discogs always sends you back to `http://localhost:5000`, whatever address is configured. From another device you end up on a page that does not exist. See [Known Issues](../project/known-issues.md#deployment).
+!!! note "Back on a page that does not exist?"
+    Discogs sends you to the address in `MUSIC_EXPLORER_URL`. See step 5 of the [installation](installation.md#install-with-docker-compose).
 
 ## 📥 Load your collection
 
@@ -26,7 +26,7 @@ The first load can take hours. The app asks Discogs for each record, each artist
 The pages keep showing the old collection until the load is done. When a load fails, they keep it, and the next one starts again from there.
 
 !!! note "A record that Discogs cannot give"
-    The load skips the details of such a record and goes on. It is in the lists, but its own page gives an error. The log of the app names it.
+    The load skips the details of such a record and goes on. It is in the lists, but its own page says "Not found". The log of the app names it.
 
 ## 🚪 Withdraw access
 

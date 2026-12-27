@@ -1,8 +1,8 @@
-import yaml
 from celery import Celery
 
-with open(r"config/config.yml") as file:
-    config = yaml.load(file, Loader=yaml.FullLoader)
+from app_explorer.settings import load_settings
+
+config = load_settings()
 
 celery_app = Celery(
     "main", broker=config["celery_broker_url"], backend=config["celery_result_backend"]

@@ -87,7 +87,7 @@ class Collection(DBStorage):
             list: A list of dictionaries, each representing a collection item.
         """
         df = self.read_sql(sql=self.sql_all)
-        lst_items = df.sample(n=qty_sample).to_dicts()
+        lst_items = df.sample(n=min(qty_sample, df.height)).to_dicts()
         lst_items = self._add_nested_information(lst_items=lst_items)
         return lst_items
 
@@ -104,7 +104,7 @@ class Collection(DBStorage):
         Returns:
             list: A list of dictionaries, each representing a matching collection item.
         """
-        sql = f"""
+        sql = """
             SELECT
                 ci.id_release,
                 ci.title,
@@ -113,11 +113,11 @@ class Collection(DBStorage):
                 ci.year_released,
                 ci.id_master
             FROM collection.main.collection_items ci
-            WHERE ci.title ILIKE '%{text_search}%'
+            WHERE contains(LOWER(ci.title), LOWER(:text_search))
             ORDER BY
                 REGEXP_REPLACE(UPPER(ci.title), '([.''"])', '')
         """
-        lst_items = self.read_sql(sql=sql).to_dicts()
+        lst_items = self.read_sql(sql=sql, text_search=text_search).to_dicts()
         lst_items = self._add_nested_information(lst_items=lst_items)
         return lst_items
 
@@ -173,7 +173,7 @@ class Collection(DBStorage):
 
         # Embed tracks in releases
         for i, release in enumerate(lst_items):
-            lst_items[i].update({"tracks": dict_tracks[str(release["id_release"])]})
+            lst_items[i].update({"tracks": dict_tracks.get(str(release["id_release"]), [])})
 
         return lst_items
 
@@ -215,6 +215,8 @@ class Collection(DBStorage):
         Returns:
             list: The updated list of collection item dictionaries with nested information.
         """
+        if not lst_items:
+            return []
         str_release_ids = ", ".join([str(i["id_release"]) for i in lst_items])
         dict_artists = self._artists(str_release_ids=str_release_ids)
         dict_formats = self._formats(str_release_ids=str_release_ids)

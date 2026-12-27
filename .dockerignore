@@ -1,1 +1,10 @@
 .venv
+.env
+.git
+.github
+.mypy_cache
+**/__pycache__
+log.json*
+docs-site
+site
+tests

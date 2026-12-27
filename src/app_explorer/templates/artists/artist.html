@@ -1,5 +1,5 @@
 {% extends 'layout.html' %}
-{% import 'macro_cards.j2' as card_macro -%}
+{% import 'macro_cards.html' as card_macro -%}
 {% block content %}
   <div class="card">
     <div class="card-header">
@@ -9,15 +9,15 @@
       <div class="col-auto">
         <div class="row">
           <div class="position-relative d-inline-block">
-            <img src="{{ artist.url_image }}" class="rounded" width="400" /><br />
+            <img src="{{ artist.url_image or '/static/images/default_artist.png' }}" class="rounded" width="400" /><br />
           </div>
         </div>
         <div class="row">
           <div class="d-flex flex-wrap gap-1 my-2">
-            {% for genre in artist.collection_genres %}
+            {% for genre in artist.genres_collection %}
               <span class="badge bg-primary">{{ genre.name_genre }}</span>
             {% endfor %}
-            {% for style in artist.collection_styles %}
+            {% for style in artist.styles_collection %}
               <span class="badge bg-success">{{ style.name_style }}</span>
             {% endfor %}
           </div>

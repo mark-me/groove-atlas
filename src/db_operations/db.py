@@ -232,17 +232,21 @@ class DBStorage:
             df = pl.read_database(sql, connection=con)
         return df
 
-    def read_sql(self, sql: str) -> pl.DataFrame:
+    def read_sql(self, sql: str, **parameters) -> pl.DataFrame:
         """Reads data from the database using a SQL query.
 
         Args:
             sql (str): The SQL query to execute.
+            **parameters: The value of each `:name` in the query. Text from a user goes in here,
+                never into the query itself.
 
         Returns:
             pl.DataFrame: A DataFrame containing the results of the query.
         """
         with self.engine.connect() as con:
-            df = pl.read_database(sql, connection=con)
+            df = pl.read_database(
+                sql, connection=con, execute_options={"parameters": parameters}
+            )
         return df
 
     def is_value_present(self, name_table: str, name_column: str, value: str) -> bool:

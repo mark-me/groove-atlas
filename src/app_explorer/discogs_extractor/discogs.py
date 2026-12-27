@@ -18,7 +18,13 @@ class Discogs:
     checking for existing tokens, requesting user access, and saving user tokens.
     It also starts the ETL process for extracting and processing Discogs data.
     """
-    def __init__(self, file_secrets: str, file_db: str) -> None:
+    def __init__(
+        self,
+        file_secrets: str,
+        file_db: str,
+        consumer_key: str | None,
+        consumer_secret: str | None,
+    ) -> None:
         """Initializes Discogs API client and checks for user tokens.
 
         This method sets up the Discogs API client with consumer key and secret,
@@ -27,10 +33,12 @@ class Discogs:
         Args:
             file_secrets (str): File containing user secrets
             file_db (str): File location of the duckdb
+            consumer_key (str | None): The key of this app at Discogs
+            consumer_secret (str | None): The secret that belongs to the key
         """
         self.file_db = file_db
-        self.consumer_key = "zvHFpFQWJrdDfCwoLalG"
-        self.consumer_secret = "FzRxDEGBbvWZpAmkQKBYHYeNdIjKxnVO"
+        self.consumer_key = consumer_key
+        self.consumer_secret = consumer_secret
         self.secrets = {"name": None, "secret": None, "token": None, "user": None}
         self.user_secrets_file = SecretsYAML(
             file_path=file_secrets,
@@ -45,6 +53,14 @@ class Discogs:
         )
         self.check_user_tokens()
 
+    def has_keys(self) -> bool:
+        """Checks whether the app has the key and secret to identify itself to Discogs.
+
+        Returns:
+            bool: True if both are there.
+        """
+        return bool(self.consumer_key and self.consumer_secret)
+
     def check_user_tokens(self) -> bool:
         """Checks for existing user tokens and sets them in the Discogs client.
 
@@ -54,9 +70,12 @@ class Discogs:
         Returns:
             bool: True if user tokens are found and set, False otherwise.
         """
+        if not self.has_keys():
+            logger.warning("No key and secret for Discogs, set DISCOGS_CONSUMER_KEY and _SECRET")
+            return False
         result = self.user_secrets_file.read_secrets()
         if result is not None:
-            logger.info("Found user token in config file config/secrets.yml")
+            logger.info("Found user token in the secrets file")
             self.client_discogs.set_token(token=result["token"], secret=result["secret"])
             return True
         else:

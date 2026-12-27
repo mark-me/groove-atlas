@@ -63,6 +63,4 @@ class ManageDB:
                 os.makedirs(dir_backup)
             file_backup = f"{dir_backup}/{self._db_file}_" + time.strftime("%Y%m%d_%H%M%S") + ".db"
             shutil.copyfile(self._db_path, file_backup)
-            # TODO: Add retention policy
-            # backup_cleaner = BackupCleaner(dir_backup=dir_backup)
-            # backup_cleaner.clean_old_backups()
+            BackupCleaner(dir_backup=dir_backup).clean_old_backups()

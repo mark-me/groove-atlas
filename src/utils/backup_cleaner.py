@@ -1,6 +1,5 @@
 import datetime
 import os
-import subprocess
 
 from dateutil.relativedelta import relativedelta
 
@@ -20,10 +19,7 @@ class BackupCleaner:
                 Defaults to keeping 5 yearly, 12 monthly, 5 weekly, and 5 daily backups.
         """
         self.folder = dir_backup
-        if not options:
-            self.options = {"yearly": 5, "monthly": 12, "weekly": 5, "daily": 5}
-        else:
-            self.options.update(options)
+        self.options = {"yearly": 5, "monthly": 12, "weekly": 5, "daily": 5} | (options or {})
 
     def list_yearly_backups(self) -> list:
         """Lists yearly backups to keep.
@@ -52,7 +48,6 @@ class BackupCleaner:
         for i in range(self.options["monthly"] + 1):
             month_start = datetime.datetime.now().replace(day=1) - relativedelta(months=i)
             next_month = month_start + relativedelta(months=1)
-            print(f"Checking for backups between {month_start} and {next_month}")  # Debugging
             backups.extend(
                 sorted(self.get_files_in_date_range(month_start, next_month))[:1]
             )
@@ -69,7 +64,6 @@ class BackupCleaner:
             today = datetime.datetime.now()
             monday = today - datetime.timedelta(days=today.weekday()) - datetime.timedelta(weeks=i)
             next_monday = monday + datetime.timedelta(days=7)
-            print(f"Looking for Monday backups from {monday} to {next_monday}")  # Debugging
             backups.extend(sorted(self.get_files_in_date_range(monday, next_monday))[:1])
         return backups
 
@@ -135,7 +129,11 @@ class BackupCleaner:
             list: A list of backup filenames to delete.
         """
         all_backups = self.get_all_backups()
-        return [f for f in os.listdir(self.folder) if f not in all_backups]
+        return [
+            f
+            for f in os.listdir(self.folder)
+            if f.endswith(".db") and f not in all_backups
+        ]
 
     def clean_old_backups(self) -> None:
         """Cleans up old backup files.
@@ -146,4 +144,4 @@ class BackupCleaner:
         backups_to_delete = self.list_backups_to_delete()
         for file_to_delete in backups_to_delete:
             file_path = os.path.join(self.folder, file_to_delete)
-            subprocess.run(["rm", "-rf", file_path])
+            os.remove(file_path)

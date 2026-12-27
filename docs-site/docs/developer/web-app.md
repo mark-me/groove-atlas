@@ -26,9 +26,13 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
 | `/about` | About |
 
+Before each request, the app asks for the password when there is one, and sends the pages of the collection to `/config` as long as there is no database.
+
+The service worker keeps only the offline page, not the pages themselves: those would show an old collection after a load.
+
 ## 🔎 Queries
 
-The routes get their data from the classes in `analytics/`: `Artists`, `Collection` and `Release`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind.
+The routes get their data from the classes in `analytics/`: `Artists`, `Collection` and `Release`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
@@ -51,7 +55,7 @@ sequenceDiagram
     App-->>User: redirect to /config
 ```
 
-Every visit to `/config` asks Discogs for a new token, also when the user is connected already.
+The callback address is `MUSIC_EXPLORER_URL` with `/receive-token`: see [Configuration](configuration.md).
 
 ## 📊 Progress
 
