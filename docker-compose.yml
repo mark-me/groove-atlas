@@ -1,17 +1,17 @@
 ---
 services:
-  music-explorer:
-    image: ghcr.io/mark-me/music_explorer:v0.0.1
-    container_name: music-explorer
+  groove-atlas:
+    image: ghcr.io/mark-me/groove-atlas:v0.0.1
+    container_name: groove-atlas
     restart: unless-stopped
     environment:
       - TZ=Europe/Amsterdam
-      - MUSIC_EXPLORER_URL=https://music-explorer.mr-black.net
+      - GROOVE_ATLAS_URL=https://groove-atlas.mr-black.net
       - REDIS_URL=redis://redis:6379/0
     env_file:
       - .env
     volumes:
-      - /data/music-explorer:/data
+      - /data/groove-atlas:/data
     ports:
       - 5000:5000
     depends_on:
@@ -23,5 +23,5 @@ services:
     environment:
       - TZ=Europe/Amsterdam
     volumes:
-      - /data/music-explorer/redis:/data
+      - /data/groove-atlas/redis:/data
 

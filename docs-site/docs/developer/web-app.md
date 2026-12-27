@@ -61,7 +61,7 @@ sequenceDiagram
     App-->>User: redirect to /config
 ```
 
-The callback address is `MUSIC_EXPLORER_URL` with `/receive-token`: see [Configuration](configuration.md).
+The callback address is `GROOVE_ATLAS_URL` with `/receive-token`: see [Configuration](configuration.md).
 
 ## 📊 Progress
 

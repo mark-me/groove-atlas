@@ -15,7 +15,7 @@ The app reads your collection with your permission, which you give once on the D
 The settings page now shows **Retrieve Discogs data** instead.
 
 !!! note "Back on a page that does not exist?"
-    Discogs sends you to the address in `MUSIC_EXPLORER_URL`. See step 5 of the [installation](installation.md#install-with-docker-compose).
+    Discogs sends you to the address in `GROOVE_ATLAS_URL`. See step 5 of the [installation](installation.md#install-with-docker-compose).
 
 ## 📥 Load your collection
 
@@ -30,4 +30,4 @@ The pages keep showing the old collection until the load is done. When a load fa
 
 ## 🚪 Withdraw access
 
-Remove the app from the list of applications in your Discogs account settings, and delete `/data/music-explorer/secrets.yml`.
+Remove the app from the list of applications in your Discogs account settings, and delete `/data/groove-atlas/secrets.yml`.

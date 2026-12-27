@@ -19,14 +19,14 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Pull docker images
-docker pull ghcr.io/mark-me/music_explorer:$VERSION_ID
-docker pull ghcr.io/mark-me/music_explorer:latest
+docker pull ghcr.io/mark-me/groove-atlas:$VERSION_ID
+docker pull ghcr.io/mark-me/groove-atlas:latest
 
 # App
-docker build -t ghcr.io/mark-me/music_explorer:$VERSION_ID -t ghcr.io/mark-me/music_explorer:latest .
+docker build -t ghcr.io/mark-me/groove-atlas:$VERSION_ID -t ghcr.io/mark-me/groove-atlas:latest .
 
 # Optionally push Docker images
 if [ "$PUSH_IMAGES" = true ]; then
-    docker push ghcr.io/mark-me/music_explorer:$VERSION_ID
-    docker push ghcr.io/mark-me/music_explorer:latest
+    docker push ghcr.io/mark-me/groove-atlas:$VERSION_ID
+    docker push ghcr.io/mark-me/groove-atlas:latest
 fi

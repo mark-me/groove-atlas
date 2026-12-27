@@ -1,14 +1,15 @@
 ---
 icon: lucide/house
-title: Music Explorer
+title: Groove Atlas
 description: Self-hosted web app to explore the music around the collection you keep on Discogs.
 ---
 
-# Music Explorer
+# Groove Atlas { .home-title }
 
-![Music Explorer](images/logo.svg){ align=right width="120" }
+![Groove Atlas: the music around your collection](images/banner-light.svg#only-light){ .home-banner width="1200" height="300" }
+![Groove Atlas: the music around your collection](images/banner.svg#only-dark){ .home-banner width="1200" height="300" }
 
-Music Explorer starts from the records you own and shows you the music around them: what your artists also made, and who they played with. It is a self-hosted web app for people who keep their collection on [Discogs](https://www.discogs.com).
+Groove Atlas starts from the records you own and shows you the music around them: what your artists also made, and who they played with. It is a self-hosted web app for people who keep their collection on [Discogs](https://www.discogs.com).
 
 Your collection is where it begins, not where it ends. For every artist on your records, the app also fetches their other releases, groups, members and other names, into a database of its own.
 

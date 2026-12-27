@@ -88,7 +88,7 @@ def ask_password():
     given = request.authorization.password if request.authorization else None
     if given and hmac.compare_digest(given.encode(), password.encode()):
         return None
-    return Response("Password needed", 401, {"WWW-Authenticate": 'Basic realm="Music Explorer"'})
+    return Response("Password needed", 401, {"WWW-Authenticate": 'Basic realm="Groove Atlas"'})
 
 
 @app.before_request
