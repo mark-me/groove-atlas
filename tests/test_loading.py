@@ -146,7 +146,7 @@ def everything(query) -> dict:
     from app_explorer.discogs_extractor.schema import TABLES
 
     return {
-        table: sorted(query(f"SELECT COLUMNS(c -> c NOT LIKE 'dt_%') FROM {table}"), key=repr)
+        table: sorted(query(f"SELECT COLUMNS(lambda c: c NOT LIKE 'dt_%') FROM {table}"), key=repr)
         for table in TABLES
     }
 
