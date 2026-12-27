@@ -14,7 +14,7 @@ dependencies = [
     "honcho==2.0.0",
     "igraph==1.0.0",
     # pandas and pyarrow are not imported: polars writes to the database with them
-    "pandas==2.2.3",
+    "pandas==3.1.2",
     "polars==1.22.0",
     "pyarrow>=23.0.1",
     "python-dateutil==2.9.0.post0",
