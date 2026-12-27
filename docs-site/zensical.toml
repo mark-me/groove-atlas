@@ -36,7 +36,20 @@ nav = [
   ] },
   { "Project" = [
     { "Overview" = "project/index.md" },
+    { "Roadmap" = "project/roadmap.md" },
+    { "Functional Design" = [
+      { "Overview" = "project/features/index.md" },
+      { "Loading a Collection" = "project/features/loading.md" },
+      { "Artists" = "project/features/artists.md" },
+      { "Not in Your Collection" = "project/features/not-in-your-collection.md" },
+      { "Collection Items" = "project/features/records.md" },
+      { "Connections" = "project/features/connections.md" },
+      { "The User Guide in the App" = "project/features/help.md" },
+    ] },
     { "Known Issues" = "project/known-issues.md" },
+    { "Decisions" = "project/decisions.md" },
+    { "Changelog" = "project/changelog.md" },
+    { "Ideas" = "project/ideas.md" },
   ] },
 ]
 

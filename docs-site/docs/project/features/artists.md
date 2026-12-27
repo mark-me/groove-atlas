@@ -1,0 +1,29 @@
+---
+icon: lucide/mic-vocal
+---
+
+# Artists
+
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/exploring.md#artists-page) · [D1](../decisions.md#d1) |
+
+## Why
+
+An artist you like is the way to music you do not know yet.
+
+## What you see
+
+A list with five artists at random and the first ten by name, a list of all of them with search, and a page per artist. The [user guide](../../user/exploring.md#artists-page) names each part of that page.
+
+## Rules
+
+- **Only artists of a record you own** are in the lists and have a page. For another one the app says "Not found".
+- **Search** looks for the text anywhere in the name, while you type.
+- **A part without anything to show** is left out: members, groups and offshoots.
+- **Similar artists** share genres and styles, and are in your collection.
+- **Without a picture** at Discogs, an artist has a standard one.
+
+## Not included
+
+Pages for artists you have no record of.

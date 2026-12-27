@@ -1,0 +1,31 @@
+---
+icon: lucide/database-zap
+---
+
+# Loading a collection
+
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/connect-discogs.md) · [Loading from Discogs](../../developer/discogs-etl.md) · [D2](../decisions.md#d2) · [D6](../decisions.md#d6) |
+
+## Why
+
+The pages need more than Discogs gives at once: every record, its artists, and all that those artists released. Fetching that takes hours, so it is done once and kept.
+
+## What you see
+
+The settings page connects the app to Discogs, starts a load and shows how far it is. The [user guide](../../user/connect-discogs.md) describes it.
+
+## Rules
+
+- **The old collection stays** on the pages until the new one is complete, also when a load fails.
+- **After a stop**, the button says **Continue**, and the load goes on with the artist where it was. It does not start by itself.
+- **A later load** fetches only the details of records and artists that are new. The market data of each record is added every time.
+- **A record that is gone** from the collection at Discogs is gone from the lists after the next load.
+- **A record that Discogs cannot give** is skipped. It is in the lists, but has no page. The next load tries again.
+- **One load at a time**: starting a second one shows the first.
+- **Before each new load** the database is copied to a backup.
+
+## Not included
+
+Loading at set times, or choosing a part of the collection to load.

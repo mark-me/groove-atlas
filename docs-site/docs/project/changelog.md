@@ -1,0 +1,48 @@
+---
+icon: lucide/history
+---
+
+# Changelog
+
+What changed for who uses the app, the newest first.
+
+## 🚧 Unreleased
+
+### 🔄 Changed
+
+- The app runs on Python 3.13 and DuckDB 2, with newer versions of the other packages. It reads the database you have.
+
+### 🩹 Fixed
+
+- The search no longer depends on the newest version of a library from outside, which could have broken it.
+
+### 🔒 Security
+
+- Each library that the pages load from outside has a fixed version, and the browser refuses one that was changed. The old jQuery is gone.
+
+## 📦 v0.1.0 {#v010}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-28
+
+The first release, and the first under the name Groove Atlas. The app was called Music Explorer before.
+
+### ⚠️ Update notes
+
+Who ran Music Explorer from its source has to rename these:
+
+| Old | New |
+| --- | --- |
+| `MUSIC_EXPLORER_URL`, `MUSIC_EXPLORER_PASSWORD` | `GROOVE_ATLAS_URL`, `GROOVE_ATLAS_PASSWORD` |
+| `/data/music-explorer` on the host | `/data/groove-atlas` |
+| The image `ghcr.io/mark-me/music_explorer` | `ghcr.io/mark-me/groove-atlas` |
+
+### ✨ Added
+
+- [Loading a collection](features/loading.md) from Discogs, which goes on where it was after a stop.
+- [Artists](features/artists.md) and [records](features/records.md): five at random, all of them, search, and a page for each.
+- [Not in your collection](features/not-in-your-collection.md): what an artist also released and you do not have.
+- [Connections](features/connections.md): who played with whom, and the way from one artist to another.
+- A password for every page, when you set one.
+- A Docker image for amd64 and arm64.

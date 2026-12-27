@@ -31,6 +31,10 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+      # The tests of the pages: tests.yml skips a pull request that changes only documentation
+      - name: Check the pages
+        run: uv run --locked python -m pytest tests/test_docs.py
+
       # Only the docs group: Zensical at the version uv.lock pins, not the app
       - name: Build docs
         working-directory: docs-site
