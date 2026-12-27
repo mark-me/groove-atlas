@@ -1,0 +1,34 @@
+# Working in this repository
+
+Groove Atlas: a self-hosted Flask app that loads a record collection from Discogs and shows the music around it. Mark owns it and decides; you work in it as an assistant. Mark writes in Dutch: reply in Dutch. Code, docs, texts in the app, commits and pull requests are in English.
+
+Follows the playbook, version 2.8 ([PLAYBOOK.md](https://github.com/mark-me/.github/blob/main/PLAYBOOK.md)). Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and the project board, and how to work here. What follows is particular to this repository.
+
+- Main branch: `main`. Project board: [Groove Atlas](https://github.com/users/mark-me/projects/6).
+- Branches that stay: `main`, and `test` when there is one (its push builds the `test` image). Others go once merged, as the playbook says.
+- Decisions: [docs-site/docs/project/decisions.md](docs-site/docs/project/decisions.md). A decision names the test that checks it, where there is one.
+- Tests: `uv run python -m pytest` and `uv run python -m ruff check src tests`. They need no Redis, Discogs or `/data`; the fixtures `app_dir`, `load` and `client` in `tests/conftest.py` see to that. A test that imports `app_explorer` without `app_dir` waits for Redis and hangs.
+- Docs: `docs-site/docs`, built with Zensical. Check a change with `uv run --only-group docs python -m zensical build --strict` from `docs-site`, in a copy without `docs-site/.cache`.
+- Its own issue forms are in [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE). The pull request template comes from `mark-me/.github`.
+
+## The code
+
+For the review before a release. How it works is in the [developer guide](docs-site/docs/developer/index.md).
+
+| Part of `src/` | What it does | Uses, besides the log and the settings |
+| -------------- | ------------ | ---- |
+| `app_explorer/app.py`, `templates/`, `static/` | The pages; starts a load | `analytics`, `discogs_extractor`, `tasks`, `utils` |
+| `app_explorer/analytics/` | Reads what the pages show | `db_operations` |
+| `app_explorer/tasks.py`, `celery_config.py` | The load as a task of the worker | `discogs_extractor`, `utils` |
+| `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest | `db_operations`, `utils` |
+| `db_operations/`, `utils/`, `log_config/` | The database; its copies and backups, and the secrets file; the log | nothing of `app_explorer`; `utils` uses `db_operations` |
+
+A mistake costs the most in the load: `tasks.py`, `utils/manage_db.py` and the order in which `discogs_extractor` stores things. A load takes hours, and has to survive a stop at any moment ([D6](docs-site/docs/project/decisions.md#d6)).
+
+## Easy to get wrong
+
+- **Packages that belong together**: DuckDB, Polars, pandas, pyarrow and SQLAlchemy only work in versions that fit each other. Update them together. redis comes with `celery[redis]`, without a version of its own.
+- **The Python version** is in `.python-version` and twice in the `Dockerfile`. Move them together.
+- **A library from a CDN** needs a fixed version and an `integrity` hash in its template.
+- **`/data`** on the owner's computer holds a real collection, or an unfinished load. Never delete or change it to try something out.
+- **`.env` and `secrets.yml`** hold keys. Never commit or print them.

@@ -6,7 +6,7 @@ icon: lucide/circle-help
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| Not planned yet | Planned | — | [Roadmap](../roadmap.md#not-planned) |
+| [v0.3.0](../roadmap.md#v030) | Planned | [#21](https://github.com/mark-me/groove-atlas/issues/21) | [Installation](../../user/installation.md) |
 
 ## Why
 
