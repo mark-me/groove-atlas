@@ -32,7 +32,7 @@ def test_a_second_load_adds_what_is_new_and_drops_what_is_gone(load, query):
     assert query("SELECT id_release FROM collection_items ORDER BY 1") == [(12,), (16,)]
     assert query("SELECT id_release, count(*) FROM release GROUP BY 1 ORDER BY 1") == [(11, 1), (12, 1), (16, 1)]
     assert query("SELECT count(*) FROM collection_value") == [(2,)]
-    assert query("SELECT role FROM role ORDER BY 1") == [("Artwork",), ("Guitar",), ("Written-By",)]
+    assert query("SELECT role FROM role ORDER BY 1") == [("Artwork",), ("Bass",), ("Guitar",), ("Written-By",)]
 
 
 def test_a_release_that_discogs_does_not_have_does_not_end_the_load(load, query):
@@ -53,10 +53,15 @@ def test_all_pages_of_an_artists_releases_are_read(load, query):
     assert query("SELECT id_artist, count(*) FROM artist_masters GROUP BY 1 ORDER BY 1") == [(1, 2), (5, 1)]
 
 
-def test_a_role_counts_as_a_tie_whatever_its_case(load, query):
+def test_who_plays_counts_as_a_tie_and_who_wrote_or_drew_does_not(load, query):
     load(11, 12)
 
-    assert query("SELECT role, as_edge FROM role ORDER BY 1") == [("Artwork", 0), ("Guitar", 1), ("Written-By", 1)]
+    assert query("SELECT role, as_edge FROM role ORDER BY 1") == [
+        ("Artwork", 0),
+        ("Bass", 1),
+        ("Guitar", 1),
+        ("Written-By", 0),
+    ]
 
 
 def test_an_artist_has_the_thumbnail_a_group_gives(load, query):

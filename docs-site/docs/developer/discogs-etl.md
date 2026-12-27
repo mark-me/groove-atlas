@@ -45,5 +45,24 @@ In this order, as the ties between artists use the roles:
 | ----- | ----- |
 | `DeriveRelease` | `role`: the roles in the credits, and which count as a tie between artists |
 | `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The tables `artist_relations`, `group_membership` and the two for similarity |
+| `DeriveArtistNetwork` | The network behind [Connections](../user/exploring.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
 
-`DeriveArtistNetwork` is meant to divide the artists into communities with [igraph](https://python.igraph.org). It is not finished, and no load runs it: see [Known Issues](../project/known-issues.md#loading).
+### The network of artists {#network}
+
+The points are the artists with a record in the collection, and those outside it who tie them together:
+
+- who is a member, group or other name of at least two artists in the collection;
+- who plays on five records or more, of more than one artist (`MUSICIAN_RECORDS`).
+
+"Various" is never a point, as it would tie artists that have nothing in common.
+
+| `relation_type` | Two artists are tied when |
+| --------------- | ------------------------- |
+| `name` | One is another name of the other |
+| `member` | One is or was a member of the other |
+| `together` | A record of the collection is by both |
+| `credit` | One is credited on a record of the other, unless they are a member or another name of it |
+
+`roles.py` decides which credits count: playing, singing, arranging, conducting and producing do; writing, recording, mastering and design do not.
+
+[igraph](https://python.igraph.org) then divides the artists into communities, with more ties inside than to others, using the fast greedy method. A community is named after its three most central artists, those in the collection first. igraph also works out where each artist is drawn, as doing that in the browser would hold up the page. With 1,100 artists the network takes about six seconds. The same collection gives the same network.

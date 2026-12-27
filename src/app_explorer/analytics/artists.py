@@ -45,6 +45,23 @@ class Artists(DBStorage):
                 img.width_image
         """
 
+    def has_connections(self, id_artist: int) -> bool:
+        """Whether something ties the artist to another one in the network.
+
+        Args:
+            id_artist (int): The ID of the artist.
+
+        Returns:
+            bool: False too when the database is from before there was a network.
+        """
+        if not self.table_exists("artist_community"):
+            return False
+        sql = """
+            SELECT 1 FROM artist_edge
+            WHERE id_artist_from = :id_artist OR id_artist_to = :id_artist LIMIT 1
+        """
+        return not self.read_sql(sql, id_artist=id_artist).is_empty()
+
     def artist(self, id_artist: int) -> dict | None:
         """Retrieves a specific artist by ID.
 

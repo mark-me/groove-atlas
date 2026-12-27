@@ -51,7 +51,9 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `thumbnails` | A picture per alias, member and group | `artist` |
 | `group_membership` | Which artist is in which group | The artist pages |
 | `artist_similarity_genres`, `artist_similarity_styles` | How alike two artists are, by shared genres and styles | **Similar artists** |
-| `artist_vertex`, `artist_edge`, `artist_community_hierarchy`, `community_*` | The network and its communities; [not made](discogs-etl.md#deriving) | No page |
+| `artist_vertex` | The artists in the network, with their community and where they are drawn | **Connections** |
+| `artist_edge` | The ties between them: a row per kind and record, the lower id first | **Connections** |
+| `artist_community` | The communities, with a name and size | **Connections** |
 
 How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
 

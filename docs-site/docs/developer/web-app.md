@@ -4,7 +4,7 @@ icon: lucide/app-window
 
 # Web App
 
-The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX, Font Awesome, jQuery and SweetAlert come from a CDN.
+The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX, Font Awesome, jQuery and SweetAlert come from a CDN. [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
 
 ## 🛣️ Routes
 
@@ -17,6 +17,8 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/collection_items` | Five random records and the first ten |
 | `/collection_items_all`, `/collection_items_search?query=` | All records; the search results as a fragment |
 | `/collection_item/<id_release>` | One record |
+| `/connections` | The network of artists: all of it, or around `artist=<id_artist>` with `steps=2` for two steps. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
+| `/connections/network.json` | The whole network, for the script that draws it |
 | `/config` | Connecting to Discogs, or starting a load |
 | `/receive-token` | Where Discogs sends the user back with a verifier |
 | `/discogs_etl` | Starts a load, or returns the id of the one that runs |
@@ -32,9 +34,13 @@ The service worker keeps only the offline page, not the pages themselves: those 
 
 ## 🔎 Queries
 
-The routes get their data from the classes in `analytics/`: `Artists`, `Collection` and `Release`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
+The routes get their data from the classes in `analytics/`: `Artists`, `Collection`, `Release` and `Network`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
+
+## 🕸️ Drawing the network
+
+`static/connections.js` fetches the whole network once and picks the part to show: everything, the artists around one, or the way that the server found. The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their colours are in `static/css/connections.css`. A pair is drawn as one line, in the colour of its closest tie that is switched on.
 
 ## 🔑 Connecting to Discogs
 

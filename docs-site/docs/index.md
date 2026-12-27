@@ -15,6 +15,7 @@ Music Explorer is a self-hosted web app for people who keep their record collect
 - Random picks from your artists and from your records
 - All artists and all records, with search
 - Per artist: profile, records you own, group members, groups, offshoots and similar artists
+- How your artists are connected: shared members, records made together, and who plays on whose record
 - Per record: artists, tracks and videos
 
 ## 🧭 Where to go

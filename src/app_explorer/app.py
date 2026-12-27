@@ -17,7 +17,7 @@ from flask import (
 )
 from requests.exceptions import RequestException
 
-from app_explorer.analytics import Artists, Collection, Release
+from app_explorer.analytics import TIES, Artists, Collection, Network, Release
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.settings import load_settings
@@ -53,6 +53,8 @@ COLLECTION_PAGES = {
     "collection_items_all",
     "collection_items_search",
     "collection_item",
+    "connections",
+    "connections_network",
 }
 
 # ETL task id
@@ -202,6 +204,7 @@ def artist(id_artist):
         "artists/artist.html",
         all_items=lst_all,
         artist=dict_artist,
+        has_connections=artists.has_connections(id_artist=id_artist),
         title="Collection items",
     )
 
@@ -267,6 +270,54 @@ def collection_item(id_release: int):
     if release is None:
         abort(404)
     return render_template("collection_items/collection_item.html", item=release)
+
+
+@app.route("/connections")
+def connections():
+    """Connections page.
+
+    This route renders the network of artists: the whole of it, or around one artist. The query
+    has the artist to put in the middle (`artist`, or `q` for a name), how many steps to show
+    around it (`steps`), the kinds of tie that count (`ties`), and the artist to find the way to
+    (`to`, or `to_q` for a name).
+    """
+    network = Network(file_db=file_db)
+    given = request.args.get("ties")
+    ties = [tie for tie in TIES if given is None or tie in given.split(",")]
+
+    def chosen(key_id: str, key_name: str) -> tuple:
+        """The artist asked for by id or name, and the candidates when a name fits several."""
+        if key_id in request.args:
+            artist = network.artists.get(request.args.get(key_id, type=int))
+            return artist or abort(404), []
+        found = network.find(request.args.get(key_name, ""))
+        return (found[0], []) if len(found) == 1 else (None, found)
+
+    centre, candidates = chosen("artist", "q")
+    target, target_candidates = chosen("to", "to_q") if centre else (None, [])
+    way = network.way(centre["id_artist"], target["id_artist"], set(ties)) if target else []
+    return render_template(
+        "connections/connections.html",
+        network=network,
+        tie_names=TIES,
+        ties=ties,
+        ties_given=given is not None,
+        centre=centre,
+        candidates=candidates,
+        target=target,
+        target_candidates=target_candidates,
+        way=way,
+        # All of them: the switches on the page show and hide them
+        around=network.around(centre["id_artist"], set(TIES)) if centre and not target else [],
+        steps=2 if request.args.get("steps") == "2" else 1,
+        title="Connections",
+    )
+
+
+@app.route("/connections/network.json")
+def connections_network():
+    """The network of artists, for the script that draws it."""
+    return jsonify(Network(file_db=file_db).for_drawing())
 
 
 @app.route("/config")
