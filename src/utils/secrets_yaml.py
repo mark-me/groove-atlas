@@ -23,10 +23,8 @@ class SecretsYAML:
 
     def __create_path(self) -> None:
         """Creates the directory path for the secrets file if it doesn't exist."""
-        path = os.path.dirname(self._file)
-        isExist = os.path.isdir(path)
-        if not isExist:  # Create a new directory because it does not exist
-            os.makedirs(path)
+        # The web app and the worker start together, so the other can make it at the same moment
+        os.makedirs(os.path.dirname(self._file), exist_ok=True)
 
     def is_complete(self) -> tuple[bool, str]:
         """Checks if the secrets file is complete.

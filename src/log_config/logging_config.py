@@ -3,7 +3,8 @@ import logging.config
 
 LOGGING = {
     "version": 1,
-    "disable_existing_loggers": True,
+    # Gunicorn and Celery say in theirs why the app does not start
+    "disable_existing_loggers": False,
     "formatters": {
         "json": {
             "format": "%(asctime)s %(levelname)s %(message)s %(module)s %(funcName)s %(process)d",
