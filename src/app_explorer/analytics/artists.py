@@ -45,6 +45,50 @@ class Artists(DBStorage):
                 img.width_image
         """
 
+    def not_in_collection(self, id_artist: int) -> dict:
+        """What the artist made that is not in the collection.
+
+        A master stands for all versions of an album: having one version is having the album. What
+        came out in one version only has no master, and is listed as the release itself. Records
+        the artist only appears on, and unofficial ones, are left out.
+
+        Args:
+            id_artist (int): The ID of the artist.
+
+        Returns:
+            dict: The `missing` ones, those that most people at Discogs have first, and how many
+                there are `in_collection`.
+        """
+        sql = """
+            SELECT
+                am.*,
+                EXISTS (
+                    SELECT 1 FROM collection_items ci
+                    LEFT JOIN release r ON r.id_release = ci.id_release
+                    WHERE CASE am.type
+                        WHEN 'master' THEN am.id_master IN (r.id_master, ci.id_master)
+                        ELSE am.id_master = ci.id_release
+                    END
+                ) AS is_owned
+            FROM artist_masters am
+            WHERE am.id_artist = :id_artist AND am.role = 'Main'
+        """
+        rows = self.read_sql(sql, id_artist=id_artist).unique(["type", "id_master"]).to_dicts()
+        missing = [row for row in rows if not row["is_owned"]]
+        for row in missing:
+            row["url_discogs"] = f"https://www.discogs.com/{row['type']}/{row['id_master']}"
+        missing.sort(
+            key=lambda row: (
+                # A database from before the numbers were kept has no such column
+                -(row.get("qty_has") or 0),
+                row["type"] != "master",
+                row["year"] or 9999,
+                row["title"] or "",
+                row["id_master"],
+            )
+        )
+        return {"missing": missing, "in_collection": len(rows) - len(missing)}
+
     def has_connections(self, id_artist: int) -> bool:
         """Whether something ties the artist to another one in the network.
 

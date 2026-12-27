@@ -6,6 +6,9 @@ and its columns do not depend on which record happens to come first.
 
 from db_operations import DBStorage
 
+# Discogs' own artist for a compilation, with releases beyond counting
+VARIOUS = 194
+
 TABLES = {
     "collection_value": "dt_loaded TIMESTAMP, qty_collection_items BIGINT, amt_maximum VARCHAR, "
     "amt_median VARCHAR, amt_minimum VARCHAR",
@@ -35,7 +38,7 @@ TABLES = {
     "artist": "id_artist BIGINT, name_artist VARCHAR, profile VARCHAR",
     "artist_masters": "id_artist BIGINT, id_master BIGINT, title VARCHAR, type VARCHAR, "
     "id_main_release BIGINT, name_artist VARCHAR, role VARCHAR, year BIGINT, url_thumb VARCHAR, "
-    "dt_loaded TIMESTAMP",
+    "dt_loaded TIMESTAMP, name_format VARCHAR, qty_has BIGINT, qty_want BIGINT",
     "artist_images": "id_artist BIGINT, type VARCHAR, url_image VARCHAR, url_image_150 VARCHAR, "
     "width_image BIGINT, height_image BIGINT, dt_loaded TIMESTAMP",
     "artist_aliases": "id_artist BIGINT, id_alias BIGINT, name_alias VARCHAR, api_alias VARCHAR, "
@@ -49,10 +52,14 @@ TABLES = {
 
 
 def create_tables(db: DBStorage) -> None:
-    """Makes the tables that are not there yet.
+    """Makes the tables, and the columns, that are not there yet.
 
     Args:
         db (DBStorage): The database to make them in.
     """
     for name_table, columns in TABLES.items():
         db.execute_sql(f"CREATE TABLE IF NOT EXISTS {name_table} ({columns})")
+        # A table from before a column was added here
+        for column in columns.split(", "):
+            name_column, type_data = column.split()
+            db.column_add(name_table=name_table, name_column=name_column, type_data=type_data)

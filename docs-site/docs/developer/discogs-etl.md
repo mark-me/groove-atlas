@@ -19,7 +19,7 @@ When a step fails, the database stays as it was. The next load throws the unfini
 
 ## 📥 Extracting
 
-`schema.py` makes the tables first, so each has its columns whatever the collection holds.
+`schema.py` makes the tables first, and adds columns that an older database lacks, so each has its columns whatever the collection holds.
 
 ```mermaid
 flowchart TB
@@ -31,7 +31,7 @@ flowchart TB
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time.
 - **Release:** when Discogs cannot give it, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already.
-- **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored.
+- **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. The releases of "Various" are left out: there is no end to them.
 
 So a second load only fetches the details of what is new.
 
