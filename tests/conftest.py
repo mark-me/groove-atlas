@@ -42,9 +42,15 @@ def load(app_dir, monkeypatch):
     """Loads a collection with these releases, as the worker does; returns the progress reported."""
     from app_explorer.tasks import discogs_etl
 
-    def run(*collection: int) -> list:
+    def run(*collection: int, before=lambda url: None) -> list:
+        """`before` gets each address that is asked for, and can make the load fail there."""
         reported = []
-        monkeypatch.setattr(Client, "_request", lambda self, method, url, data=None: respond(url, collection))
+
+        def request(self, method, url, data=None):
+            before(url)
+            return respond(url, collection)
+
+        monkeypatch.setattr(Client, "_request", request)
         monkeypatch.setattr(discogs_etl, "update_state", lambda **state: reported.append(state))
         discogs_etl.run()
         return reported

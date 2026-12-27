@@ -2,9 +2,17 @@ import os
 import shutil
 import time
 
-from db_operations import close_database
+from sqlalchemy.exc import DBAPIError
+
+from db_operations import DBStorage, close_database
+from log_config import logging
 
 from .backup_cleaner import BackupCleaner
+
+logger = logging.getLogger(__name__)
+
+# In the copy that is loaded into: the parts of the collection that this load has finished
+TABLE_DONE = "load_done"
 
 
 class ManageDB:
@@ -25,22 +33,57 @@ class ManageDB:
         filename, self.__db_ext = os.path.splitext(file_db)
         self._db_file = os.path.basename(filename)
         self._db_load = f"{filename}_load{self.__db_ext}"
+        self._db_new = f"{filename}_load_new{self.__db_ext}"
         self._exists = os.path.exists(self._db_path)
 
-    def create_load_copy(self) -> str:
-        """Creates a copy of the database for loading data.
+    @property
+    def path_load(self) -> str:
+        """The path of the copy that is loaded into."""
+        return self._db_load
+
+    def has_unfinished_load(self) -> bool:
+        """Tells whether an earlier load has left a copy behind, without opening it.
 
         Returns:
-            str: The path to the newly created database copy.
+            bool: True if there is one.
         """
-        close_database(self._db_load)
-        # What a load that failed has left behind
-        for leftover in (self._db_load, f"{self._db_load}.wal"):
-            if os.path.exists(leftover):
-                os.remove(leftover)
+        return os.path.exists(self._db_load)
+
+    def can_resume(self) -> bool:
+        """Checks whether a load can go on in the copy that an earlier one has left behind.
+
+        Returns:
+            bool: True if there is a copy that says what is in it, False if a new one is needed.
+        """
+        if not self.has_unfinished_load():
+            return False
+        try:
+            return DBStorage(self._db_load).table_exists(TABLE_DONE)
+        except DBAPIError as e:
+            # Another process has it open: that is no reason to throw it away
+            if "lock" in str(e).lower():
+                raise
+            logger.error(f"Cannot read what the unfinished load has left, starting again: {e}")
+            return False
+
+    def create_load_copy(self) -> None:
+        """Creates a copy of the database for loading data, in place of what is left of another."""
+        for path in (self._db_load, self._db_new):
+            close_database(path)
+            for leftover in (path, f"{path}.wal"):
+                if os.path.exists(leftover):
+                    os.remove(leftover)
         if self._exists:
-            shutil.copyfile(self._db_path, self._db_load)
-        return self._db_load
+            shutil.copyfile(self._db_path, self._db_new)
+        # The list of the load before this one came along with the copy
+        DBStorage(self._db_new).execute_sql(f"CREATE OR REPLACE TABLE {TABLE_DONE} (part VARCHAR)")
+        close_database(self._db_new)
+        # Only now under its own name, so a copy that is there is a whole one
+        os.replace(self._db_new, self._db_load)
+
+    def close_load_copy(self) -> None:
+        """Closes the copy, so the next load can open it, also from another process."""
+        close_database(self._db_load)
 
     def replace_db(self) -> None:
         """Replaces the original database with the loaded copy.

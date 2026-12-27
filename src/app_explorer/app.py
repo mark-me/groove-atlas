@@ -23,6 +23,7 @@ from app_explorer.discogs_extractor import Discogs
 from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
+from utils import ManageDB
 
 logger = logging.getLogger(__name__)
 
@@ -332,6 +333,7 @@ def config_page():
         "keys_ok": discogs.has_keys(),
         "credentials_ok": discogs.check_user_tokens(),
         "url_discogs": None,
+        "load_unfinished": ManageDB(file_db=file_db).has_unfinished_load(),
     }
     if dict_config["keys_ok"] and not dict_config["credentials_ok"]:
         try:

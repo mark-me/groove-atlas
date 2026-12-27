@@ -2,7 +2,10 @@ from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.settings import load_settings
 from app_explorer.task_simulator import TaskSimulator
+from log_config import logging
 from utils import ManageDB
+
+logger = logging.getLogger(__name__)
 
 
 @celery_app.task(name="tasks.discogs_etl", bind=True)
@@ -10,7 +13,8 @@ def discogs_etl(self):
     """Performs the Discogs ETL process.
 
     This Celery task orchestrates the entire ETL process for Discogs data:
-    1. Creates a copy of the database for loading and a backup of the original.
+    1. Creates a copy of the database for loading and a backup of the original, or goes on in the
+       copy of a load that was stopped or failed.
     2. Initializes the Discogs extractor.
     3. Starts the ETL process.
     4. Replaces the original database with the loaded copy.
@@ -25,16 +29,22 @@ def discogs_etl(self):
 
     # Creating a copy of the DB for loading and create a backup
     db = ManageDB(file_db=config["db_file"])
-    file_db_load = db.create_load_copy()
-    db.create_backup()
+    if db.can_resume():
+        logger.info("Going on with the load that did not finish")
+    else:
+        db.create_load_copy()
+        db.create_backup()
 
-    discogs = Discogs(
-        file_secrets="/data/secrets.yml",
-        file_db=file_db_load,
-        consumer_key=config["discogs_consumer_key"],
-        consumer_secret=config["discogs_consumer_secret"],
-    )
-    discogs.start_ETL(app_celery=self)
+    try:
+        discogs = Discogs(
+            file_secrets="/data/secrets.yml",
+            file_db=db.path_load,
+            consumer_key=config["discogs_consumer_key"],
+            consumer_secret=config["discogs_consumer_secret"],
+        )
+        discogs.start_ETL(app_celery=self)
+    finally:
+        db.close_load_copy()
     db.replace_db()
     return {"current": 100, "total": 100, "status": "Task completed!", "result": 42}
 

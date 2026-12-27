@@ -24,6 +24,7 @@ function followTask(url) {
 function showProgress(taskId) {
     btnStart.classList.replace('btn-primary', 'btn-secondary');
     btnStart.textContent = 'Data retrieval in progress...';
+    document.getElementById('load_unfinished')?.remove();
     statusDiv.textContent = 'This can take hours for a large collection.';
     loadingCard.style.display = 'block';
 
@@ -39,11 +40,11 @@ function showProgress(taskId) {
                 showStage(data.collection_items, 'Collection item', collectionItemDiv, progressCollectionDiv);
                 showStage(data.collection_artists, 'Collection artist data for', collectionArtistDiv, progressArtistDiv);
                 if (data.status === 'SUCCESS') {
-                    finish(intervalId);
+                    finish(intervalId, 'Start');
                     Swal.fire('Discogs ETL done!', 'Your collection information has been collected!', 'success');
                 } else if (data.status === 'FAILURE') {
-                    finish(intervalId);
-                    Swal.fire('Discogs ETL failed', 'The log of the worker says what went wrong.', 'error');
+                    finish(intervalId, 'Continue');
+                    Swal.fire('Discogs ETL failed', 'The log of the worker says what went wrong. Continue goes on where the load stopped.', 'error');
                 }
             })
             .catch(() => { statusDiv.textContent = 'The app does not answer, trying again...'; })
@@ -61,10 +62,10 @@ function showStage(stage, label, labelDiv, progressDiv) {
     progressDiv.replaceChildren(bar);
 }
 
-function finish(intervalId) {
+function finish(intervalId, nextStep) {
     clearInterval(intervalId);
     btnStart.disabled = false;
     btnStart.classList.replace('btn-secondary', 'btn-primary');
-    btnStart.textContent = 'Start';
+    btnStart.textContent = nextStep;
     loadingCard.style.display = 'none';
 }
