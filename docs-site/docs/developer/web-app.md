@@ -1,0 +1,62 @@
+---
+icon: lucide/app-window
+---
+
+# Web App
+
+The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX, Font Awesome, jQuery and SweetAlert come from a CDN.
+
+## 🛣️ Routes
+
+| Route | Does |
+| ----- | ---- |
+| `/`, `/home` | Home page, or `/config` when there is no database |
+| `/artists` | Five random artists and the first ten |
+| `/artists_all`, `/artists_search?query=` | All artists; the search results as a fragment |
+| `/artist/<id_artist>` | One artist |
+| `/collection_items` | Five random records and the first ten |
+| `/collection_items_all`, `/collection_items_search?query=` | All records; the search results as a fragment |
+| `/collection_item/<id_release>` | One record |
+| `/config` | Connecting to Discogs, or starting a load |
+| `/receive-token` | Where Discogs sends the user back with a verifier |
+| `/discogs_etl` | Starts a load, or returns the id of the one that runs |
+| `/simulate_etl` | Starts a fake load |
+| `/task_etl_id` | The id of the running load |
+| `/check_task/<task_id>` | Its state and progress |
+| `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
+| `/about` | About |
+
+## 🔎 Queries
+
+The routes get their data from the classes in `analytics/`: `Artists`, `Collection` and `Release`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind.
+
+`Genre_Styles` counts records and artists per genre and style. No page uses it.
+
+## 🔑 Connecting to Discogs
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant App
+    participant Discogs
+    User->>App: /config
+    App->>Discogs: request a token, with the callback address
+    Discogs-->>App: authorization address
+    App-->>User: page with "Allow Discogs access"
+    User->>Discogs: approves
+    Discogs-->>User: redirect to /receive-token
+    User->>App: /receive-token?oauth_verifier=…
+    App->>Discogs: exchange the verifier for an access token
+    App->>App: write secrets.yml
+    App-->>User: redirect to /config
+```
+
+Every visit to `/config` asks Discogs for a new token, also when the user is connected already.
+
+## 📊 Progress
+
+`static/progress_etl.js` asks `/check_task/<task_id>` for the progress every half second. The worker reports it with `update_state`, as a dictionary per stage:
+
+```json
+{"collection_items": {"current": 12, "total": 340, "item": "Title of the record"}}
+```
