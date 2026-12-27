@@ -1,0 +1,69 @@
+name: Bug
+description: Something in the app doesn't work as it should, or as the guides say
+labels: ["bug"]
+projects: ["mark-me/6"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [known issues](https://mark-me.github.io/groove-atlas/project/known-issues/) first: the problem may be there already. For a **security problem**, do not use this form: report it privately, as SECURITY.md says.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong
+      description: What you did, what you expected, and what happened instead.
+      placeholder: "1. Went to Connections\n2. Chose an artist\n3. …"
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who notices it, and what they see.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Artists and collection items
+        - Not in your collection
+        - Connections
+        - Loading from Discogs
+        - Running and updating
+        - The documentation
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      description: How likely it is to bite, and how bad it is when it does. The owner of the project may change it.
+      options:
+        - High
+        - Medium
+        - Low
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The tag of the image you run, or the commit when you run it from the source.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: running
+    attributes:
+      label: How you run it
+      options:
+        - Docker image
+        - From the source with uv
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: The browser and device, steps to reproduce, screenshots, and lines from the log (`docker logs groove-atlas`). Please leave out anything private.
