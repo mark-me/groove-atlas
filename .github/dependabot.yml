@@ -11,6 +11,10 @@ updates:
       interval: "weekly"
       day: "monday"
     groups:
+      # These only work in versions that fit each other: together, also for a new major version.
+      # The first group that names a package takes it.
+      database:
+        patterns: ["duckdb*", "pandas", "polars", "pyarrow", "sqlalchemy"]
       python:
         update-types: ["minor", "patch"]
 
@@ -25,7 +29,7 @@ updates:
       actions:
         update-types: ["minor", "patch"]
 
-  # The base images in the Dockerfile. A new Python version (3.12 to 3.13) is not
+  # The base images in the Dockerfile. A new Python version (3.13 to 3.14) is not
   # proposed: it goes together with .python-version, on which the tests run, so it is done
   # by hand.
   - package-ecosystem: "docker"
