@@ -3,6 +3,11 @@ from collections import defaultdict
 import polars as pl
 from sqlalchemy import Engine, create_engine, text
 
+# While one join hands a filter to the scan of a table, DuckDB can read that filter in another thread,
+# without a lock. Now and then that ends a query with an internal error, and then the database
+# refuses everything until the process is started again. Queries give the same without these filters.
+CONFIG = {"disabled_optimizers": "join_filter_pushdown"}
+
 # The open databases: per file its engine, and which file on disk that was
 _engines: dict[str, tuple[Engine, int | None]] = {}
 
@@ -27,7 +32,7 @@ def _get_engine(file_db: str) -> Engine:
         if file_id == _file_id(file_db):
             return engine
         close_database(file_db)
-    engine = create_engine(f"duckdb:///{file_db}")
+    engine = create_engine(f"duckdb:///{file_db}", connect_args={"config": CONFIG})
     with engine.connect():  # Makes the file when it is not there yet
         pass
     _engines[file_db] = (engine, _file_id(file_db))
