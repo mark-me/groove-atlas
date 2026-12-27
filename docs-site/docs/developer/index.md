@@ -4,7 +4,7 @@ icon: lucide/layers
 
 # Architecture
 
-Music Explorer is a Flask app that reads a DuckDB database, and a Celery worker that fills that database from the Discogs API.
+Groove Atlas is a Flask app that reads a DuckDB database, and a Celery worker that fills that database from the Discogs API.
 
 ```mermaid
 flowchart LR

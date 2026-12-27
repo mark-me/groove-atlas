@@ -8,7 +8,7 @@ The `Dockerfile` installs the app with uv on Python 3.12, in the versions of `uv
 
 ## 🏗️ Building
 
-`build_image.sh` pulls the published images, builds `ghcr.io/mark-me/music_explorer` with the tags `latest` and the version at the top of the script, and pushes both with `--push`:
+`build_image.sh` pulls the published images, builds `ghcr.io/mark-me/groove-atlas` with the tags `latest` and the version at the top of the script, and pushes both with `--push`:
 
 ```bash
 ./build_image.sh
@@ -23,6 +23,6 @@ There is no workflow that builds the image.
 | ---- | --- |
 | `docker-compose.yml` | The app and Redis: see [Installation](../user/installation.md) |
 | `docker-compose-redis.yml` | Redis alone, reachable from this computer only, for [running from source](setup.md) |
-| `music-explorer.subdomain.conf` | An nginx configuration for a reverse proxy on a subdomain |
+| `groove-atlas.subdomain.conf` | An nginx configuration for a reverse proxy on a subdomain |
 
 Both compose files name their Redis container `redis`, so they cannot run at the same time.

@@ -4,7 +4,7 @@ icon: lucide/book-open
 
 # User Guide
 
-How to install Music Explorer, connect it to your Discogs account and look through your collection.
+How to install Groove Atlas, connect it to your Discogs account and look through your collection.
 
 1. [Install the app](installation.md) with Docker.
 2. [Connect it to Discogs](connect-discogs.md) and load your collection.

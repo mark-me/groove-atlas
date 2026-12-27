@@ -9,9 +9,9 @@ icon: lucide/settings
 | In `config.yml` | In the environment | Meaning |
 | --------------- | ------------------ | ------- |
 | `db_file` | | The database. Its name has to be `collection.db`: the queries name the DuckDB catalog `collection`, which DuckDB takes from the file name. |
-| `url` | `MUSIC_EXPLORER_URL` | The address of the app, to which Discogs sends the user back |
+| `url` | `GROOVE_ATLAS_URL` | The address of the app, to which Discogs sends the user back |
 | `celery_broker_url`, `celery_result_backend` | `REDIS_URL`, for both | Redis, for passing on tasks, and for progress and results |
 | | `DISCOGS_CONSUMER_KEY`, `DISCOGS_CONSUMER_SECRET` | The key and secret with which the app identifies itself to Discogs. Without them, the settings page says so. |
-| | `MUSIC_EXPLORER_PASSWORD` | The password for every page, asked for by the browser (HTTP Basic). Without it, there is no login. |
+| | `GROOVE_ATLAS_PASSWORD` | The password for every page, asked for by the browser (HTTP Basic). Without it, there is no login. |
 
 The login of the user at Discogs is in `/data/secrets.yml`, a path that is fixed in `app.py` and `tasks.py`.

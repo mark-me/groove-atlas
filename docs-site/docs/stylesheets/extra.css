@@ -37,11 +37,16 @@
 }
 
 [data-md-color-primary="custom"] {
-  --md-primary-fg-color:           #455a64;
-  --md-primary-fg-color--light:    #78909c;
-  --md-primary-fg-color--dark:     #263238;
+  --md-primary-fg-color:           #0f3d44;
+  --md-primary-fg-color--light:    #267a85;
+  --md-primary-fg-color--dark:     #06191c;
 }
 
 [data-md-color-accent="custom"] {
-  --md-accent-fg-color:            #78909c;
+  --md-accent-fg-color:            #2f8c97;
+}
+
+/* The primary colour is too dark for a link on a dark page. */
+[data-md-color-scheme="slate"][data-md-color-primary="custom"] {
+  --md-typeset-a-color:            #8fe3cf;
 }

@@ -1,20 +1,7 @@
 {% extends 'layout.html' %}
 {% block content %}
-<div class="position-relative text-center">
-    <img src="static/images/vinyl_record.jpg" class="img-fluid rounded" alt="Vinyl Record" />
-    <!-- Overlay for heading -->
-    <div class="position-absolute top-0 start-0 text-light mx-4 my-4">
-      <h2 class="text-shadow">The Music Around Your Collection</h2>
-    </div>
-    <!-- Overlay for buttons -->
-    <div class="position-absolute bottom-0 end-0">
-      <div class="btn-group">
-        <a href="/artists" class="btn btn-lg text-shadow btn-link custom-btn link-hover"><h4>Artists</h4></a>
-        <a href="/collection_items" class="btn btn-link custom-btn btn-lg text-shadow link-hover"><h4>Collection items</h4></a>
-      </div>
-    </div>
-  </div>
-  <br>
+<h1 class="visually-hidden">Groove Atlas: the music around your collection</h1>
+<img src="/static/images/banner.svg" class="img-fluid rounded w-100 mb-4" alt="" width="1200" height="300" />
   <p>
     Start from the records you own, and find the music around them.
 <br><br>

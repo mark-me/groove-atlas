@@ -28,7 +28,7 @@ def app_dir(tmp_path_factory):
         # Importing the app waits for Redis, and makes the folder of the secrets file
         patch.setattr(kombu.Connection, "ensure_connection", lambda *args, **kwargs: None)
         # Nor what the environment or a .env of whoever runs the tests says
-        for name in ("MUSIC_EXPLORER_URL", "MUSIC_EXPLORER_PASSWORD", "REDIS_URL"):
+        for name in ("GROOVE_ATLAS_URL", "GROOVE_ATLAS_PASSWORD", "REDIS_URL"):
             patch.delenv(name, raising=False)
         patch.setenv("DISCOGS_CONSUMER_KEY", "key")
         patch.setenv("DISCOGS_CONSUMER_SECRET", "secret")

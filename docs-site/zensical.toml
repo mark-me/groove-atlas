@@ -1,19 +1,19 @@
 [project]
-site_name = "Music Explorer"
+site_name = "Groove Atlas"
 site_description = "Self-hosted web app to explore the music around your Discogs collection"
 site_author = "Mark Zwart"
-site_url = "https://mark-me.github.io/music-explorer/"
+site_url = "https://mark-me.github.io/groove-atlas/"
 docs_dir = "docs"
 site_dir = "site"
 use_directory_urls = true
 
 copyright = "Mark Zwart"
 
-repo_url = "https://github.com/mark-me/music-explorer"
-repo_name = "mark-me/music-explorer"
+repo_url = "https://github.com/mark-me/groove-atlas"
+repo_name = "mark-me/groove-atlas"
 edit_uri = "edit/main/docs-site/docs/"
 
-extra_css = ["stylesheets/extra.css"]
+extra_css = ["stylesheets/extra.css", "stylesheets/home.css"]
 
 nav = [
   { "Introduction" = "index.md" },
@@ -40,8 +40,8 @@ nav = [
 ]
 
 [project.theme]
-logo = "images/logo.svg"
-favicon = "images/logo.svg"
+logo = "images/icon-small.svg"
+favicon = "images/icon-small.svg"
 language = "en"
 # The fonts come with the site, from stylesheets/extra.css, instead of from Google.
 font = false
@@ -87,7 +87,7 @@ toggle.name = "Switch to light mode"
 
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
-link = "https://github.com/mark-me/music-explorer"
+link = "https://github.com/mark-me/groove-atlas"
 name = "GitHub Repository"
 
 [project.markdown_extensions]

@@ -1,6 +1,7 @@
 """Tests for the pages, the settings they use and the backups."""
 
 import os
+import re
 import time
 from base64 import b64encode
 
@@ -68,9 +69,20 @@ def test_the_files_for_installing_the_app_are_there(client):
     manifest = client.get("/manifest.json")
 
     assert manifest.mimetype == "application/manifest+json"
-    assert client.get("/" + manifest.json["icons"][0]["src"]).status_code == 200
+    for icon in manifest.json["icons"]:
+        assert client.get("/" + icon["src"]).status_code == 200
     assert client.get("/service-worker.js").status_code == 200
     assert client.get("/offline.html").status_code == 200
+
+
+def test_the_pictures_of_the_brand_are_there(load, client):
+    load(11)
+
+    pictures = set(re.findall(r'(?:src|href)="(/static/(?:icons|images)/[^"]+)"', client.get("/").text))
+
+    assert {"/static/images/banner.svg", "/static/images/logo-on-dark.svg", "/static/icons/favicon.ico"} <= pictures
+    for picture in pictures:
+        assert client.get(picture).status_code == 200
 
 
 def test_discogs_sends_the_user_back_to_the_address_of_the_settings(web, client, monkeypatch):
@@ -107,7 +119,7 @@ def test_the_environment_replaces_a_setting(app_dir, monkeypatch):
     from app_explorer.settings import load_settings
 
     monkeypatch.setenv("REDIS_URL", "redis://redis:6379/0")
-    monkeypatch.setenv("MUSIC_EXPLORER_URL", "https://music.example.org")
+    monkeypatch.setenv("GROOVE_ATLAS_URL", "https://music.example.org")
 
     settings = load_settings()
 

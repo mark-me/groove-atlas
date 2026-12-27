@@ -7,8 +7,8 @@ from dotenv import load_dotenv
 
 # The environment variables that replace a setting in config.yml
 FROM_ENVIRONMENT = {
-    "MUSIC_EXPLORER_URL": "url",
-    "MUSIC_EXPLORER_PASSWORD": "password",
+    "GROOVE_ATLAS_URL": "url",
+    "GROOVE_ATLAS_PASSWORD": "password",
     "DISCOGS_CONSUMER_KEY": "discogs_consumer_key",
     "DISCOGS_CONSUMER_SECRET": "discogs_consumer_secret",
 }

@@ -1,6 +1,6 @@
 // Shows the offline page when the app cannot be reached. The pages themselves are not kept: they
 // would show an old collection after a load. Raise the number when offline.html changes.
-const cacheName = 'music-explorer-v2';
+const cacheName = 'groove-atlas-v1';
 const offlinePage = '/offline.html';
 
 self.addEventListener('install', event => {
