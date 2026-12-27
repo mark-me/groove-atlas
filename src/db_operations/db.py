@@ -1,6 +1,48 @@
+import os
 from collections import defaultdict
 import polars as pl
-from sqlalchemy import create_engine, text
+from sqlalchemy import Engine, create_engine, text
+
+# The open databases: per file its engine, and which file on disk that was
+_engines: dict[str, tuple[Engine, int | None]] = {}
+
+
+def _file_id(file_db: str) -> int | None:
+    return os.stat(file_db).st_ino if os.path.exists(file_db) else None
+
+
+def _get_engine(file_db: str) -> Engine:
+    """Gives the engine for a database file, shared as opening a file for each query is slow.
+
+    When a load has put a new file in place, the old one is closed and the new one opened.
+
+    Args:
+        file_db (str): The path to the DuckDB database file.
+
+    Returns:
+        Engine: The engine.
+    """
+    if file_db in _engines:
+        engine, file_id = _engines[file_db]
+        if file_id == _file_id(file_db):
+            return engine
+        close_database(file_db)
+    engine = create_engine(f"duckdb:///{file_db}")
+    with engine.connect():  # Makes the file when it is not there yet
+        pass
+    _engines[file_db] = (engine, _file_id(file_db))
+    return engine
+
+
+def close_database(file_db: str) -> None:
+    """Closes a database file, which writes everything to it, so it can be moved or removed.
+
+    Args:
+        file_db (str): The path to the DuckDB database file.
+    """
+    if file_db in _engines:
+        engine, _ = _engines.pop(file_db)
+        engine.dispose()
 
 
 class DBStorage:
@@ -18,7 +60,7 @@ class DBStorage:
         """
         self.file_db = file_db
         self.schema = schema
-        self.engine = create_engine(f"duckdb:///{file_db}")
+        self.engine = _get_engine(file_db)
 
     def create_view(self, name_view: str, sql_definition: str) -> None:
         """Creates a database view.
@@ -82,7 +124,8 @@ class DBStorage:
             bool: True if the table exists, False otherwise.
         """
         sql = f"SELECT count(name) AS is_present FROM sqlite_master WHERE type='table' AND name='{name_table}'"
-        df = pl.read_database(sql, connection=self.engine.connect())
+        with self.engine.connect() as con:
+            df = pl.read_database(sql, connection=con)
         does_exist = df.item(0, 0) > 0
         return does_exist
 
@@ -97,7 +140,8 @@ class DBStorage:
             bool: True if the column exists, False otherwise.
         """
         sql = f"PRAGMA table_info({name_table})"
-        series_names = pl.read_database(sql, connection=self.engine.connect())["name"]
+        with self.engine.connect() as con:
+            series_names = pl.read_database(sql, connection=con)["name"]
         columns = series_names.to_list()
         exists = name_column in columns
         return exists
@@ -126,7 +170,8 @@ class DBStorage:
             bool: True if the view exists, False otherwise.
         """
         sql = f"SELECT count(name) FROM sqlite_master WHERE type='view' AND name='{name_view}'"
-        df = pl.read_database(sql, connection=self.engine.connect())
+        with self.engine.connect() as con:
+            df = pl.read_database(sql, connection=con)
         does_exist = not df.is_empty()
         return does_exist
 
@@ -149,9 +194,8 @@ class DBStorage:
             df (pl.DataFrame): The DataFrame to store.
             name_table (str): The name of the table to store the data in.
         """
-        df.write_database(
-            table_name=name_table, con=self.engine.connect(), if_table_exists="replace"
-        )
+        with self.engine.connect() as con:
+            df.write_database(table_name=name_table, connection=con, if_table_exists="replace")
 
     def store_append(self, df: pl.DataFrame, name_table: str) -> None:
         """Stores a DataFrame into a table, appending to existing data.
@@ -160,11 +204,8 @@ class DBStorage:
             df (pl.DataFrame): The DataFrame to store.
             name_table (str): The name of the table to store the data in.
         """
-        df.write_database(
-            table_name=name_table,
-            connection=self.engine.connect(),
-            if_table_exists="append",
-        )
+        with self.engine.connect() as con:
+            df.write_database(table_name=name_table, connection=con, if_table_exists="append")
 
     def read_view(self, name_view: str) -> pl.DataFrame:
         """Reads data from a database view.
@@ -187,7 +228,8 @@ class DBStorage:
             pl.DataFrame: A DataFrame containing the data from the table.
         """
         sql = f"SELECT * FROM {name_table}"
-        df = pl.read_database(sql, connection=self.engine.connect())
+        with self.engine.connect() as con:
+            df = pl.read_database(sql, connection=con)
         return df
 
     def read_sql(self, sql: str) -> pl.DataFrame:
@@ -199,7 +241,8 @@ class DBStorage:
         Returns:
             pl.DataFrame: A DataFrame containing the results of the query.
         """
-        df = pl.read_database(sql, connection=self.engine.connect())
+        with self.engine.connect() as con:
+            df = pl.read_database(sql, connection=con)
         return df
 
     def is_value_present(self, name_table: str, name_column: str, value: str) -> bool:
@@ -219,7 +262,8 @@ class DBStorage:
                 sql = f"SELECT COUNT(*) AS qty_present FROM {name_table} WHERE {name_column}='{value}'"
             elif isinstance(value, int):
                 sql = f"SELECT COUNT(*) AS qty_present FROM {name_table} WHERE {name_column}={value}"
-            df = pl.read_database(sql, connection=self.engine.connect())
+            with self.engine.connect() as con:
+                df = pl.read_database(sql, connection=con)
             is_present = df.item(0, 0) > 0
         return is_present
 

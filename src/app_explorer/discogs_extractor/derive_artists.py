@@ -23,13 +23,15 @@ class DeriveArtist(DBStorage):
         """Processes artist data derivations.
 
         This method executes a series of derivations, including identifying groups,
-        adding thumbnails, calculating collection item counts, and creating artist
-        relationship tables.
+        adding thumbnails, calculating collection item counts, and creating the tables with
+        artist relationships, similarities and group memberships.
         """
         self._add_column_is_groups()
         self._add_column_thumbnails()
         self._add_column_qty_collection_items()
         self._create_table_relationships()
+        self._create_tables_genre_style_similarity()
+        self.create_artist_group_network()
 
     def _add_column_is_groups(self) -> None:
         """Adds 'is_group' column to the 'artist' table.
@@ -72,7 +74,9 @@ class DeriveArtist(DBStorage):
         self.execute_sql(sql=sql_statement)
         sql_statement = """
             UPDATE artist
-            SET url_thumbnail = ( SELECT url_thumbnail WHERE id_artist = artist.id_artist );
+            SET url_thumbnail = ( SELECT MAX(thumbnails.url_thumbnail)
+                                  FROM thumbnails
+                                  WHERE thumbnails.id_artist = artist.id_artist );
         """
         self.execute_sql(sql=sql_statement)
 
@@ -350,10 +354,7 @@ class DeriveArtist(DBStorage):
         self.execute_sql(sql=sql)
         self.drop_table(name_table="group_membership")
         sql = """
-            CREATE TABLE # The code `group_membership` appears to be a placeholder or a variable name
-            # in Python. It is not performing any specific action in the provided
-            # context.
-            group_membership AS
+            CREATE TABLE group_membership AS
             SELECT DISTINCT
                 id_group,
                 id_member

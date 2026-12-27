@@ -32,16 +32,15 @@ class DeriveRelease(DBStorage):
         This method creates and populates the 'role' table with distinct roles from release credits,
         marking specific roles as edges in the artist collaboration network.
         """
-        has_table = self.table_exists(name_table="role")
-        if not has_table:
-            sql_statement = """
-            CREATE TABLE role AS
-                SELECT DISTINCT
-                    role,
-                    0 AS as_edge
-                FROM release_credits
-            """
-            self.execute_sql(sql=sql_statement)
+        self.drop_table(name_table="role")
+        sql_statement = """
+        CREATE TABLE role AS
+            SELECT DISTINCT
+                role,
+                0 AS as_edge
+            FROM release_credits
+        """
+        self.execute_sql(sql=sql_statement)
         list_value_part = [
             "piano",
             "vocal",
@@ -129,9 +128,9 @@ class DeriveRelease(DBStorage):
         sql_statement = (
             sql_start
             + "".join(
-                f"""role LIKE "%{value_part}%" OR """ for value_part in list_value_part
+                f"""role ILIKE '%{value_part}%' OR """ for value_part in list_value_part
             )
-            + f"""role LIKE "%{last_value}%" """
+            + f"""role ILIKE '%{last_value}%' """
         )
         self.execute_sql(sql=sql_statement)
 

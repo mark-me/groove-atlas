@@ -80,28 +80,19 @@ class ETLRelease(ETLMaster):
                 "dt_loaded": dt.datetime.now(),
             }
         )
-        df_release = pl.DataFrame([data])
-        cols_release = [
-            "id",
-            "master_id",
-            "title",
-            "thumb",
-            "cover_image",
-            "year",
-            "uri",
-            "country",
-        ]
-        cols = list(set(cols_release) & set(df_release.columns))
-        df_release = df_release[cols]
-        dict_rename = {
-            "id": "id_release",
-            "master_id": "id_master",
-            "cover_image": "url_cover",
-            "uri": "url_release",
-        }
-        if "thumb" in df_release.columns:
-            dict_rename["thumb"] = "url_thumbnail"
-        df_release = df_release.rename(dict_rename)
+        df_release = self._to_frame(
+            [data],
+            {
+                "id": "id_release",
+                "master_id": "id_master",
+                "title": "title",
+                "thumb": "url_thumbnail",
+                "cover_image": "url_cover",
+                "year": "year",
+                "uri": "url_release",
+                "country": "country",
+            },
+        )
         self.db.store_append(df=df_release, name_table=target_table)
 
     def extract_artists(self, target_table: str) -> None:

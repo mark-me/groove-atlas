@@ -9,11 +9,6 @@ celery_app = Celery(
 )
 celery_app.autodiscover_tasks(["app_explorer.tasks"])
 
-# Task routing
-celery_app.conf.task_routes = {
-    "tasks.discogs_etl": {"queue": "cloud_queue"},
-}
-
 celery_app.conf.update(
     result_expires=60,
 )

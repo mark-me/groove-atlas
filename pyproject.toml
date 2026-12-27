@@ -75,6 +75,9 @@ dependencies = [
 dev = ["black"]
 
 [dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
 # The documentation site in docs-site/, built apart from the app
 docs = [
     "zensical>=0.0.74",
@@ -88,6 +91,10 @@ app = "app_explorer.wsgi:app"
 [build-system]
 requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
 
 [tool.ruff]
 line-length = 100

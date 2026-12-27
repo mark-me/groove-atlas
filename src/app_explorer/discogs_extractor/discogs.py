@@ -142,8 +142,7 @@ class Discogs:
             app_celery=app_celery,
             progress=progress,
         )
-        self.celery.update_state(state="PROGRESS")
+        app_celery.update_state(state="PROGRESS", meta=progress)
         collection.process()
         derive = DiscogsDerive(file_db=self.file_db)
         derive.start()
-        self.celery.update_state(state="SUCCESS")

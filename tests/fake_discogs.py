@@ -1,0 +1,137 @@
+"""The Discogs API with a made-up collection: what the client library gets back per address."""
+
+from urllib.parse import parse_qs, urlsplit
+
+from discogs_client.exceptions import HTTPError
+
+API = "https://api.discogs.com"
+
+# id: name, members, groups, aliases, pages of releases
+ARTISTS = {
+    1: ("The Duo", [3, 4], [], [], 2),
+    2: ("Other Band", [3], [], [], 1),
+    3: ("Ann O'Neil", [], [1, 2], [7], 1),
+    4: ("Bob", [], [1], [], 0),
+    5: ("Solo", [], [], [], 1),
+    7: ("Annie", [], [], [3], 1),
+}
+# id: title, artists, genres, styles, credits
+RELEASES = {
+    11: ("First", [1], ["Rock"], ["Indie Rock"], [(3, "Guitar"), (4, "Artwork")]),
+    12: ("Second", [2], ["Rock"], ["Indie Rock", "Punk"], [(2, "Written-By")]),
+    13: ("Third", [3, 4], ["Jazz"], None, []),
+    14: ("Fourth", [5], ["Electronic"], ["Ambient"], []),
+    15: ("Fifth", [1], ["Rock"], ["Punk"], [(3, "Vocals")]),
+    16: ("Sixth", [7], ["Rock"], ["Punk"], []),
+}
+UNKNOWN_RELEASE = 99
+
+
+def _artist_ref(id_artist: int, **fields) -> dict:
+    name = ARTISTS[id_artist][0]
+    return {"id": id_artist, "name": name, "resource_url": f"{API}/artists/{id_artist}", **fields}
+
+
+def _artist(id_artist: int) -> dict:
+    _, members, groups, aliases, _ = ARTISTS[id_artist]
+    data = _artist_ref(id_artist, releases_url=f"{API}/artists/{id_artist}/releases")
+    data |= {"uri": "https://www.discogs.com/artist", "profile": "A profile"}
+    # As at Discogs: a part without anything in it is left out, and so is a missing thumbnail
+    if members:
+        data["members"] = [_artist_ref(i, active=True) for i in members]
+    if groups:
+        data["groups"] = [_artist_ref(i, active=False, thumbnail_url=f"thumb-{i}") for i in groups]
+    if aliases:
+        data["aliases"] = [_artist_ref(i) for i in aliases]
+    if id_artist != 5:
+        data["urls"] = ["https://example.org"]
+        data["images"] = [
+            {"type": kind, "uri": f"{kind}.jpg", "resource_url": "", "uri150": "", "width": 6, "height": 6}
+            for kind in ("primary", "secondary")
+        ]
+    return data
+
+
+def _release(id_release: int) -> dict:
+    title, artists, genres, styles, credits = RELEASES[id_release]
+    data = {
+        "id": id_release,
+        "title": title,
+        "year": 1990,
+        "uri": f"https://www.discogs.com/release/{id_release}",
+        "artists": [_artist_ref(i, role="", join="") for i in artists],
+        "extraartists": [_artist_ref(i, role=role) for i, role in credits],
+        "genres": genres,
+        "labels": [{"id": 1, "name": "Label", "catno": "none", "resource_url": ""}],
+        "formats": [{"name": "Vinyl", "qty": "1", "descriptions": ["LP"]}],
+        "tracklist": [
+            {"position": "A1", "type_": "track", "title": "One", "duration": "", "extraartists": [_artist_ref(3, role="Bass")]},
+            {"position": "A2", "type_": "track", "title": "Two", "duration": "3:10"},
+        ],
+        "community": {"have": 3, "want": 2, "rating": {"average": 4.5, "count": 2}},
+    }
+    if styles:
+        data["styles"] = styles
+    if id_release != 11:
+        data |= {"master_id": 100 + id_release, "country": "Netherlands"}
+        data["videos"] = [{"uri": "https://example.org/v", "title": "Video", "duration": 100, "description": "", "embed": True}]
+    return data
+
+
+def _collection_item(id_release: int) -> dict:
+    title = RELEASES[id_release][0] if id_release in RELEASES else "Gone"
+    return {
+        "id": id_release,
+        "instance_id": 1000 + id_release,
+        "date_added": "2020-01-01T00:00:00-08:00",
+        "rating": 0,
+        "folder_id": 1,
+        "basic_information": {
+            "id": id_release,
+            "title": title,
+            "year": 1990,
+            "master_id": 0,
+            "master_url": None,
+            "resource_url": f"{API}/releases/{id_release}",
+            "thumb": "thumb.jpg",
+            "cover_image": "cover.jpg",
+        },
+    }
+
+
+def respond(url: str, collection: list) -> dict:
+    """What Discogs answers for an address.
+
+    Args:
+        url (str): The address.
+        collection (list): The ids of the releases in the user's collection.
+
+    Returns:
+        dict: The answer.
+    """
+    path = urlsplit(url).path.strip("/").split("/")
+    page = int(parse_qs(urlsplit(url).query).get("page", ["1"])[0])
+    user = f"{API}/users/tester"
+    match path:
+        case ["oauth", "identity"]:
+            return {"id": 1, "username": "tester", "resource_url": user}
+        case ["users", "tester"]:
+            return {"id": 1, "username": "tester", "name": "Tester", "num_collection": len(collection), "collection_folders_url": f"{user}/collection/folders"}
+        case ["users", "tester", "collection", "value"]:
+            return {"maximum": "€30.00", "median": "€20.00", "minimum": "€10.00"}
+        case ["users", "tester", "collection", "folders"]:
+            return {"folders": [{"id": 0, "name": "All", "count": len(collection), "resource_url": f"{user}/collection/folders/0"}]}
+        case ["users", "tester", "collection", "folders", "0", "releases"]:
+            return {"pagination": {"pages": 1, "items": len(collection)}, "releases": [_collection_item(i) for i in collection]}
+        case ["releases", id_release] if int(id_release) in RELEASES:
+            return _release(int(id_release))
+        case ["marketplace", "stats", id_release] if int(id_release) in RELEASES:
+            price = None if id_release == "11" else {"currency": "EUR", "value": 12.5}
+            return {"lowest_price": price, "num_for_sale": 0 if price is None else 4, "blocked_from_sale": False}
+        case ["artists", id_artist] if int(id_artist) in ARTISTS:
+            return _artist(int(id_artist))
+        case ["artists", id_artist, "releases"] if int(id_artist) in ARTISTS:
+            pages = ARTISTS[int(id_artist)][4]
+            row = {"id": int(id_artist) * 100 + page, "title": "R", "type": "release", "artist": "A", "role": "Main", "year": 1990, "thumb": ""}
+            return {"pagination": {"pages": pages, "items": pages}, "releases": [row] if pages else []}
+    raise HTTPError("Not found.", 404)

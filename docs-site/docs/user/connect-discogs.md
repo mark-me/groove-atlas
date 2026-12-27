@@ -19,7 +19,14 @@ The settings page now shows **Retrieve Discogs data** instead.
 
 ## 📥 Load your collection
 
-Loading does not work. The **Start** button on the settings page runs a simulation that shows progress bars and stores nothing. The real load is not behind a button, and stops with an error. See [Known Issues](../project/known-issues.md#loading).
+Choose **Start** on the settings page. Two bars show the progress: one for your records, and one for the artist that is being read. You can close the page; the load goes on, and the bars are back when you open the settings again.
+
+The first load can take hours. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new.
+
+The pages keep showing the old collection until the load is done. When a load fails, they keep it, and the next one starts again from there.
+
+!!! note "A record that Discogs cannot give"
+    The load skips the details of such a record and goes on. It is in the lists, but its own page gives an error. The log of the app names it.
 
 ## 🚪 Withdraw access
 

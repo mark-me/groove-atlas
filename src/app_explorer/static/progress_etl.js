@@ -1,52 +1,70 @@
-btn_start_etl.addEventListener('click', showProgress);
-window.onload = showProgress;
+// The button is only there once the app is connected to Discogs
+const btnStart = document.getElementById('btn_start_etl');
 
-function showProgress() {
-    fetch('/task_etl_id')
+if (btnStart) {
+    btnStart.addEventListener('click', () => followTask('/discogs_etl'));
+    // A load that runs already, for instance after opening the page again
+    followTask('/task_etl_id');
+}
+
+function followTask(url) {
+    btnStart.disabled = true;
+    fetch(url)
         .then(response => response.json())
         .then(data => {
-            let taskId = data.task_id;
-            if (taskId) {
-                btn_start_etl.disabled = true;  // Disable the trigger button
-                btn_start_etl.classList.remove('btn-primary');  // Remove the blue background
-                btn_start_etl.classList.add('btn-secondary');  // Add a gray background
-                btn_start_etl.textContent = "Data retrieval in progress...";  // Change the button text
-                statusDiv.textContent = "Be patient, it won't be long...";  // Set the initial status
-                loadingCard.style.display = "block"
-                // Set the initial status
-                let isFetching = false;  // Add a flag to indicate whether a fetch request is in progress
-                let intervalId = setInterval(() => {
-                    if (!isFetching) {  // Only send a new request if the previous one has completed
-                        isFetching = true;  // Set the flag to true before sending the request
-                        fetch(`/check_task/${taskId}`)
-                            .then(response => response.json())
-                            .then(data => {
-                                let currentTime = new Date();
-                                statusDiv.textContent = `${currentTime.toLocaleTimeString('nl-NL', { hour12: false })}: ${data.status}`;
-                                if (data.collection_items) {
-                                    collectionItemDiv.textContent = `Collection item: ${data.collection_items.item}`
-                                    progressCollectionDiv.innerHTML = `<progress id="collection_item" class="w-100" value="${data.collection_items.current}" max="${data.collection_items.total}"></progress>`;
-                                    collectionArtistDiv.textContent = `Collection artist data for: ${data.collection_artists.item}`
-                                    progressArtistDiv.innerHTML = `<progress id="collection_artist" class="w-100" value="${data.collection_artists.current}" max="${data.collection_artists.total}"></progress>`;
-                                }
-                                if (data.status === 'SUCCESS') {
-                                    clearInterval(intervalId);
-                                    Swal.fire(
-                                        'Discogs ETL done!',
-                                        'Your collection information has been collected!',
-                                        'success'
-                                    );
-                                    btn_start_etl.disabled = false;  // Re-enable the trigger button
-                                    btn_start_etl.classList.remove('btn-secondary');  // Remove the gray background
-                                    btn_start_etl.classList.add('btn-primary');  // Add the blue background
-                                    btn_start_etl.textContent = "Start";  // Change the button text
-                                    loadingCard.style.display = "none";
-                                }
-                                isFetching = false;  // Set the flag to false after the request has completed
-                            });
-                    }
-                }, 500);  // Poll every 1/2 second
+            if (data.task_id) {
+                showProgress(data.task_id);
+            } else {
+                btnStart.disabled = false;
             }
-        });
+        })
+        .catch(() => { btnStart.disabled = false; });
+}
 
+function showProgress(taskId) {
+    btnStart.classList.replace('btn-primary', 'btn-secondary');
+    btnStart.textContent = 'Data retrieval in progress...';
+    statusDiv.textContent = 'This can take hours for a large collection.';
+    loadingCard.style.display = 'block';
+
+    let isFetching = false;  // Only send a new request when the previous one has completed
+    const intervalId = setInterval(() => {
+        if (isFetching) return;
+        isFetching = true;
+        fetch(`/check_task/${taskId}`)
+            .then(response => response.json())
+            .then(data => {
+                const time = new Date().toLocaleTimeString('nl-NL', { hour12: false });
+                statusDiv.textContent = `${time}: ${data.status}`;
+                showStage(data.collection_items, 'Collection item', collectionItemDiv, progressCollectionDiv);
+                showStage(data.collection_artists, 'Collection artist data for', collectionArtistDiv, progressArtistDiv);
+                if (data.status === 'SUCCESS') {
+                    finish(intervalId);
+                    Swal.fire('Discogs ETL done!', 'Your collection information has been collected!', 'success');
+                } else if (data.status === 'FAILURE') {
+                    finish(intervalId);
+                    Swal.fire('Discogs ETL failed', 'The log of the worker says what went wrong.', 'error');
+                }
+            })
+            .catch(() => { statusDiv.textContent = 'The app does not answer, trying again...'; })
+            .finally(() => { isFetching = false; });
+    }, 500);
+}
+
+function showStage(stage, label, labelDiv, progressDiv) {
+    if (!stage) return;
+    labelDiv.textContent = `${label}: ${stage.item}`;
+    const bar = document.createElement('progress');
+    bar.className = 'w-100';
+    bar.max = stage.total;
+    bar.value = stage.current;
+    progressDiv.replaceChildren(bar);
+}
+
+function finish(intervalId) {
+    clearInterval(intervalId);
+    btnStart.disabled = false;
+    btnStart.classList.replace('btn-secondary', 'btn-primary');
+    btnStart.textContent = 'Start';
+    loadingCard.style.display = 'none';
 }

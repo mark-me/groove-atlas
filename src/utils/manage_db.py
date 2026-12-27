@@ -2,6 +2,8 @@ import os
 import shutil
 import time
 
+from db_operations import close_database
+
 from .backup_cleaner import BackupCleaner
 
 
@@ -31,6 +33,11 @@ class ManageDB:
         Returns:
             str: The path to the newly created database copy.
         """
+        close_database(self._db_load)
+        # What a load that failed has left behind
+        for leftover in (self._db_load, f"{self._db_load}.wal"):
+            if os.path.exists(leftover):
+                os.remove(leftover)
         if self._exists:
             shutil.copyfile(self._db_path, self._db_load)
         return self._db_load
@@ -38,11 +45,11 @@ class ManageDB:
     def replace_db(self) -> None:
         """Replaces the original database with the loaded copy.
 
-        This method copies the contents of the load database to the original database path
-        and then removes the load database file.
+        This method moves the load database to the original database path in one step, so a page
+        that reads the database at that moment gets either the old or the new one.
         """
-        shutil.copyfile(self._db_load, self._db_path)
-        os.remove(self._db_load)
+        close_database(self._db_load)
+        os.replace(self._db_load, self._db_path)
 
     def create_backup(self) -> None:
         """Creates a backup of the database.

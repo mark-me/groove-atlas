@@ -1,4 +1,6 @@
+import polars as pl
 from celery import Celery
+
 from db_operations import DBStorage
 from log_config import logging
 
@@ -21,3 +23,20 @@ class DiscogsETL:
         self.celery = app_celery
         self.progress = progress
         self.db = DBStorage(file_db=file_db)
+
+    def _to_frame(self, rows: list, columns: dict) -> pl.DataFrame:
+        """Turns rows from Discogs into a DataFrame with the columns of a table.
+
+        Discogs leaves out a field that has no value, so a missing one becomes empty.
+
+        Args:
+            rows (list): The rows as dictionaries.
+            columns (dict): The name of each field at Discogs, with its column in the table.
+
+        Returns:
+            pl.DataFrame: The rows, with only those columns.
+        """
+        return pl.DataFrame(
+            [{column: row.get(field) for field, column in columns.items()} for row in rows],
+            infer_schema_length=None,
+        )

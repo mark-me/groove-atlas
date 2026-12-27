@@ -43,6 +43,14 @@ uv run celery --app=app_explorer.celery_config worker --loglevel=info
 
 Open `/simulate_etl` to run a fake load. It tests Redis, the worker and the progress bars without Discogs or a database.
 
+## 🧪 Tests
+
+```bash
+uv run python -m pytest
+```
+
+They load small made-up collections and open the pages on the result. `tests/fake_discogs.py` answers in place of the Discogs API, so they need no Redis, login or internet.
+
 ## 📚 The documentation
 
 This site is built with [Zensical](https://zensical.org) from `docs-site/`:

@@ -292,9 +292,11 @@ def check_task(task_id):
         task_id: The ID of the Celery task.
     """
     task = celery_app.AsyncResult(task_id)
-    task_status = {"status": task.state}
+    task_status = {}
     with contextlib.suppress(TypeError):
         task_status |= task.result
+    # Last, as the result of a finished task has a status of its own
+    task_status["status"] = task.state
     response = jsonify(task_status)
     return response
 

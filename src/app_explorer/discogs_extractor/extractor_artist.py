@@ -104,17 +104,17 @@ class ETLArtist(DiscogsETL):
         except JSONDecodeError:
             logger.error(f"Couldn't process response for masters of artist '{artist.name}'")
             return
-        for page_no in range(1, qty_pages):
+        for page_no in range(1, qty_pages + 1):
             try:
                 page = artist.releases.page(page_no)
-            except JSONDecodeError:
+            except (HTTPError, JSONDecodeError):
                 logger.error(f"Couldn't process response for masters of artist '{artist.name}'")
                 return
             self.progress.update(
                 {
                     "collection_artists": {
                         "current": page_no,
-                        "total": qty_pages - 1,
+                        "total": qty_pages,
                         "item": f"{artist.name} - Masters",
                     }
                 }
@@ -126,30 +126,22 @@ class ETLArtist(DiscogsETL):
             lst_masters = lst_masters + [master.data for master in page]
         lst_masters = [dict(item, id_artist=artist.id) for item in lst_masters]
         lst_masters = [dict(item, dt_loaded=dt.datetime.now()) for item in lst_masters]
-        df = pl.DataFrame(lst_masters)
         if lst_masters:
-            df = df[
-                [
-                    "id_artist",
-                    "id",
-                    "title",
-                    "type",
-                    "main_release",
-                    "artist",
-                    "role",
-                    "year",
-                    "thumb",
-                    "dt_loaded",
-                ]
-            ]
-            dict_rename = {
-                "id": "id_master",
-                "main_release": "id_main_release",
-                "artist": "name_artist",
-            }
-            if "thumb" in df.columns:
-                dict_rename["thumb"] = "url_thumb"
-            df = df.rename(dict_rename)
+            df = self._to_frame(
+                lst_masters,
+                {
+                    "id_artist": "id_artist",
+                    "id": "id_master",
+                    "title": "title",
+                    "type": "type",
+                    "main_release": "id_main_release",
+                    "artist": "name_artist",
+                    "role": "role",
+                    "year": "year",
+                    "thumb": "url_thumb",
+                    "dt_loaded": "dt_loaded",
+                },
+            )
             self.db.store_append(df=df, name_table=target_table)
 
     def images(self, artist: models.Artist, target_table: str) -> None:
@@ -206,16 +198,18 @@ class ETLArtist(DiscogsETL):
             logger.warning(f"Group not found for '{artist.name}'")
             return
         if lst_groups:
-            df = pl.DataFrame(lst_groups)
-            dict_rename = {
-                "id": "id_group",
-                "name": "name_group",
-                "resource_url": "api_group",
-                "active": "is_active",
-            }
-            if "thumbnail_url" in df.columns:
-                dict_rename["thumbnail_url"] = "url_thumbnail"
-            df = df.rename(dict_rename)
+            df = self._to_frame(
+                lst_groups,
+                {
+                    "id_artist": "id_artist",
+                    "id": "id_group",
+                    "name": "name_group",
+                    "resource_url": "api_group",
+                    "active": "is_active",
+                    "thumbnail_url": "url_thumbnail",
+                    "dt_loaded": "dt_loaded",
+                },
+            )
             self.db.store_append(df=df, name_table=target_table)
 
     def aliases(self, artist: models.Artist, target_table: str) -> None:
@@ -238,15 +232,17 @@ class ETLArtist(DiscogsETL):
             logger.error(f"Could not find artist {artist.name} for aliases.")
             return
         if lst_aliases:
-            df = pl.DataFrame(lst_aliases)
-            dict_rename = {
-                "id": "id_alias",
-                "name": "name_alias",
-                "resource_url": "api_alias",
-            }
-            if "thumbnail_url" in df.columns:
-                dict_rename["thumbnail_url"] = "url_thumbnail"
-            df = df.rename(dict_rename)
+            df = self._to_frame(
+                lst_aliases,
+                {
+                    "id_artist": "id_artist",
+                    "id": "id_alias",
+                    "name": "name_alias",
+                    "resource_url": "api_alias",
+                    "thumbnail_url": "url_thumbnail",
+                    "dt_loaded": "dt_loaded",
+                },
+            )
             self.db.store_append(df=df, name_table=target_table)
 
     def members(self, artist: models.Artist, target_table: str) -> None:
@@ -269,16 +265,18 @@ class ETLArtist(DiscogsETL):
             logger.error(f"Could not find artist {artist.name} for members.")
             return
         if lst_members:
-            df = pl.DataFrame(lst_members)
-            dict_rename = {
-                "id": "id_member",
-                "name": "name_member",
-                "resource_url": "api_member",
-                "active": "is_active",
-            }
-            if "thumbnail_url" in df.columns:
-                dict_rename["thumbnail_url"] = "url_thumbnail"
-            df = df.rename(dict_rename)
+            df = self._to_frame(
+                lst_members,
+                {
+                    "id_artist": "id_artist",
+                    "id": "id_member",
+                    "name": "name_member",
+                    "resource_url": "api_member",
+                    "active": "is_active",
+                    "thumbnail_url": "url_thumbnail",
+                    "dt_loaded": "dt_loaded",
+                },
+            )
             self.db.store_append(df=df, name_table=target_table)
 
     def urls(self, artist: models.Artist, target_table: str) -> None:

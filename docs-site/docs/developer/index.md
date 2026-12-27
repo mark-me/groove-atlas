@@ -20,9 +20,6 @@ flowchart LR
 
 The web app and the worker are two processes with the same code. [honcho](https://honcho.readthedocs.io) starts both from the `Procfile`.
 
-!!! warning
-    The path from **starts a load** to **writes** is designed and written, but does not run from start to finish. These pages describe the design; [Known Issues](../project/known-issues.md) lists where the code falls short of it.
-
 ## 📁 The code
 
 | Path | Holds |
@@ -35,4 +32,5 @@ The web app and the worker are two processes with the same code. [honcho](https:
 | `src/db_operations/` | `DBStorage`, the base class for everything that touches the database |
 | `src/utils/` | The secrets file, and copies and backups of the database |
 | `src/log_config/` | Logging as JSON, to the console and `log.json` |
+| `tests/` | Tests of loading a collection, with a made-up Discogs |
 | `src/boilerplates/` | An example that the app does not use |

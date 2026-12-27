@@ -1,5 +1,4 @@
 from .derive_artists import DeriveArtist
-from .derive_artist_network import DeriveArtistNetwork
 from .derive_release import DeriveRelease
 
 
@@ -7,12 +6,13 @@ class DiscogsDerive:
     """Orchestrates the derivation of Discogs data.
 
     This class initializes and runs derivation processes for artists and releases,
-    generating derived data like artist statistics and release details.
+    generating derived data like artist statistics and release details. The artist network
+    (DeriveArtistNetwork) is not finished, and is left out.
     """
     def __init__(self, file_db: str) -> None:
         """Initializes DiscogsDerive with database information.
 
-        This method sets up the derivation classes for artists, releases, and artist networks,
+        This method sets up the derivation classes for artists and releases,
         preparing for data derivation processes.
 
         Args:
@@ -20,13 +20,12 @@ class DiscogsDerive:
         """
         self.artist = DeriveArtist(file_db=file_db)
         self.release = DeriveRelease(file_db=file_db)
-        self.artist_network = DeriveArtistNetwork(file_db=file_db)
 
     def start(self):
         """Starts the derivation processes.
 
-        This method triggers the data derivation for artists, releases, and artist networks.
+        This method triggers the data derivation for releases and artists. The releases go first: the
+        relations between artists use their roles.
         """
-        self.artist.process()
         self.release.process()
-        self.artist_network.process()
+        self.artist.process()

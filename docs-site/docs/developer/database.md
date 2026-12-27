@@ -4,7 +4,7 @@ icon: lucide/database
 
 # Database
 
-One DuckDB file, `collection.db`. There is no schema file: a table gets its columns from the first rows that a load writes, and there are no keys or constraints. The relations below are the ones the queries use.
+One DuckDB file, `collection.db`. The tables a load fills are in `discogs_extractor/schema.py`, without keys or constraints. The relations below are the ones the queries use.
 
 ## 💿 Records
 
@@ -46,11 +46,15 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 
 | Table | Holds | Used by |
 | ----- | ----- | ------- |
-| `artist_relations` | Pairs of artists, with the kind of tie | The network |
+| `artist_relations` | Pairs of artists, with the kind of tie | No page |
 | `role` | Roles, and whether they count as a tie | `artist_relations` |
 | `thumbnails` | A picture per alias, member and group | `artist` |
 | `group_membership` | Which artist is in which group | The artist pages |
 | `artist_similarity_genres`, `artist_similarity_styles` | How alike two artists are, by shared genres and styles | **Similar artists** |
-| `artist_vertex`, `artist_edge`, `artist_community_hierarchy`, `community_*` | The network and its communities | No page |
+| `artist_vertex`, `artist_edge`, `artist_community_hierarchy`, `community_*` | The network and its communities; [not made](discogs-etl.md#deriving) | No page |
 
-Which of these a load makes is in [Loading from Discogs](discogs-etl.md#deriving).
+How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
+
+## 🔌 Connections
+
+`DBStorage` shares one connection pool per file within a process. When it sees that a load has put a new file in place, it closes the old one and opens the new one.

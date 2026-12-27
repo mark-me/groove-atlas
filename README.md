@@ -10,8 +10,6 @@ Do you ever feel like you're listening to the same albums over and over? With th
 
 Start rediscovering your music today!
 
-> **Loading a collection does not work.** The app starts and connects to Discogs, but the step that loads your collection fails. The [known issues](https://mark-me.github.io/music-explorer/project/known-issues/) say what is broken.
-
 ## Documentation
 
 The documentation is at [mark-me.github.io/music-explorer](https://mark-me.github.io/music-explorer/):

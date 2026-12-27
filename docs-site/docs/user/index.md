@@ -11,6 +11,3 @@ How to install Music Explorer, connect it to your Discogs account and look throu
 3. [Explore your collection](exploring.md).
 
 You need a Discogs account with records in its collection, and a computer that runs Docker with Docker Compose.
-
-!!! warning
-    Step 2 stops at loading the collection. See [Known Issues](../project/known-issues.md#loading).
