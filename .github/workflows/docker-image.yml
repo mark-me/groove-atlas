@@ -1,0 +1,127 @@
+name: Build and publish the Docker image
+
+# An image is published for a release, not for a merge to main: :latest is the newest release.
+on:
+  # A release: the image gets the version as its tag, such as :0.1.0
+  push:
+    tags: [ "v*.*.*" ]
+  # Builds the newest release again every Monday, for Debian's security fixes
+  schedule:
+    - cron: "0 4 * * 1"
+  # The same, by hand
+  workflow_dispatch:
+
+# One build at a time, so an older one never publishes its tags last.
+concurrency:
+  group: docker-image
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # What to build, and under which tags. A version is only published when it is released, so it
+  # always names the same image; :0.1, from 1.0.0 on :1, and :latest move to the newest release
+  # of each. A tag such as v2.0.0-rc.1 gets its version only.
+  target:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.target.outputs.ref }}
+      version: ${{ steps.target.outputs.version }}
+      tags: ${{ steps.target.outputs.tags }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: What to build, and its tags
+        id: target
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: bash .github/scripts/image_tags.sh
+
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  publish:
+    needs: [target, tests]
+    if: needs.target.outputs.ref != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.target.outputs.ref }}
+          fetch-depth: 0
+
+      # A release went through a pull request; this guards against a tag on the wrong commit.
+      - name: Check that the release is on main
+        id: commit
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The tag points to a commit that is not on main"
+            exit 1
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Scanned before anything is published. The builder keeps what it made, so the build
+      # below that publishes takes amd64 from there.
+      - name: Build the image to scan
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: groove-atlas:scan
+          build-args: SECURITY_DAY=${{ steps.commit.outputs.day }}
+
+      - name: Install Trivy
+        uses: mark-me/.github/actions/install-trivy@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
+
+      - name: Scan the image
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir scan && cd scan
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            groove-atlas:scan
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ needs.target.outputs.tags }}
+          build-args: SECURITY_DAY=${{ steps.commit.outputs.day }}
+          labels: |
+            org.opencontainers.image.title=Groove Atlas
+            org.opencontainers.image.description=The music around your collection
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.target.outputs.version }}
+            org.opencontainers.image.revision=${{ steps.commit.outputs.sha }}
+            org.opencontainers.image.licenses=GPL-3.0
+          annotations: |
+            index:org.opencontainers.image.title=Groove Atlas
+            index:org.opencontainers.image.description=The music around your collection
+            index:org.opencontainers.image.source=https://github.com/${{ github.repository }}

@@ -5,6 +5,8 @@ name: Tests
 on:
   pull_request:
   workflow_dispatch:
+  # By docker-image.yml, before it publishes
+  workflow_call:
 
 permissions:
   contents: read
