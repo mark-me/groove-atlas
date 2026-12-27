@@ -4,7 +4,18 @@ from db_operations import DBStorage
 
 
 class Artists(DBStorage):
+    """Provides methods for accessing and analyzing artist data.
+
+    This class interacts with the database to retrieve and process artist information,
+    including details like names, images, collection items, related artists, and similarity metrics.
+    """
     def __init__(self, file_db, schema="main"):
+        """Initializes the Artists class with database connection details.
+
+        Args:
+            file_db: Path to the database file.
+            schema (str, optional): The database schema to use. Defaults to "main".
+        """
         super().__init__(file_db, schema)
         self.sql_all = """
             SELECT
@@ -25,7 +36,6 @@ class Artists(DBStorage):
             LEFT JOIN collection.main.release_formats rf
             ON rf.id_release = ci.id_release
             WHERE ( img.type = 'primary' OR img.type IS NULL )
-            AND (rf.name_format = 'Vinyl' or rf.name_format IS NULL)
             GROUP BY
                 a.id_artist,
                 a.name_artist,
@@ -35,9 +45,41 @@ class Artists(DBStorage):
                 img.width_image
         """
 
-    def artist(self, id_artist: int) -> dict:
+    def has_connections(self, id_artist: int) -> bool:
+        """Whether something ties the artist to another one in the network.
+
+        Args:
+            id_artist (int): The ID of the artist.
+
+        Returns:
+            bool: False too when the database is from before there was a network.
+        """
+        if not self.table_exists("artist_community"):
+            return False
+        sql = """
+            SELECT 1 FROM artist_edge
+            WHERE id_artist_from = :id_artist OR id_artist_to = :id_artist LIMIT 1
+        """
+        return not self.read_sql(sql, id_artist=id_artist).is_empty()
+
+    def artist(self, id_artist: int) -> dict | None:
+        """Retrieves a specific artist by ID.
+
+        This method retrieves a single artist from the database based on their ID.
+        It includes nested information like formats, genres, styles, relationships, URLs,
+        and similar artists based on shared genres and styles.
+
+        Args:
+            id_artist (int): The ID of the artist to retrieve.
+
+        Returns:
+            dict | None: A dictionary containing information about the artist, or None when the
+                collection has nothing by them.
+        """
         df = self.read_sql(sql=self.sql_all)
         lst_artists = df.filter(pl.col("id_artist") == id_artist).to_dicts()
+        if not lst_artists:
+            return None
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         lst_artists = lst_artists[0]
         # Add urls
@@ -50,6 +92,14 @@ class Artists(DBStorage):
         return lst_artists
 
     def all(self) -> list:
+        """Retrieves all artists.
+
+        This method retrieves all artists from the database, ordered alphabetically by name,
+        and includes nested information such as formats, genres, styles, and relationships.
+
+        Returns:
+            list: A list of dictionaries, each containing information about an artist.
+        """
         sql = (
             self.sql_all
             + """
@@ -68,6 +118,14 @@ class Artists(DBStorage):
         return lst_artists
 
     def all_top_10(self) -> list:
+        """Retrieves the top 10 artists.
+
+        This method retrieves the first 10 artists from the database, ordered alphabetically by name,
+        and includes nested information such as formats, genres, styles, and relationships.
+
+        Returns:
+            list: A list of dictionaries, each containing information about an artist.
+        """
         sql = (
             self.sql_all
             + """
@@ -94,12 +152,12 @@ class Artists(DBStorage):
 
     def random(self, qty_sample: int = 20) -> list:
         df = self.read_sql(sql=self.sql_all)
-        lst_artists = df.sample(n=qty_sample).to_dicts()
+        lst_artists = df.sample(n=min(qty_sample, df.height)).to_dicts()
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         return lst_artists
 
     def search(self, text_search: str) -> list:
-        sql_search = f"""
+        sql_search = """
             SELECT
                 a.id_artist,
                 a.name_artist,
@@ -118,7 +176,7 @@ class Artists(DBStorage):
             LEFT JOIN collection.main.release_formats rf
             ON rf.id_release = ci.id_release
             WHERE ( img.type = 'primary' OR img.type IS NULL )
-            AND a.name_artist ILIKE '%{text_search}%'
+            AND contains(LOWER(a.name_artist), LOWER(:text_search))
             GROUP BY
                 a.id_artist,
                 a.name_artist,
@@ -136,7 +194,7 @@ class Artists(DBStorage):
                         ), '"'
                         )
         """
-        lst_artists = self.read_sql(sql=sql_search).to_dicts()
+        lst_artists = self.read_sql(sql=sql_search, text_search=text_search).to_dicts()
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         return lst_artists
 
@@ -152,6 +210,8 @@ class Artists(DBStorage):
                 asg.id_artist={id_artist}
         """
         similarity_threshold = self.read_sql(sql=sql_similarity_threshold).item(0, 0)
+        if similarity_threshold is None:  # The only artist in the collection
+            return []
         sql_similarity = f"""
             SELECT
                 asg.id_artist_1 as id_artist,
@@ -199,11 +259,15 @@ class Artists(DBStorage):
         Returns:
             list: Artist dicts with added information
         """
+        if not lst_artists:
+            return []
         str_artist_ids = ", ".join([str(i["id_artist"]) for i in lst_artists])
         dict_formats = self._formats(str_artist_ids=str_artist_ids)
         dict_genres = self._genres(str_artist_ids=str_artist_ids)
         dict_styles = self._styles(str_artist_ids=str_artist_ids)
-        dict_relations = self._related(str_artist_ids=str_artist_ids)
+        dict_member_of_group = self._member_of_group(str_artist_ids=str_artist_ids)
+        dict_group_members = self._group_members(str_artist_ids=str_artist_ids)
+        dict_offshoots = self._offshoots(str_artist_ids=str_artist_ids)
 
         # Adding nested information
         for i, artist in enumerate(lst_artists):
@@ -214,11 +278,21 @@ class Artists(DBStorage):
                 lst_artists[i].update({"genres_collection": dict_genres[id_artist]})
             if id_artist in dict_styles:
                 lst_artists[i].update({"styles_collection": dict_styles[id_artist]})
-            if id_artist in dict_relations:
-                lst_artists[i].update({"artists_related": dict_relations[id_artist]})
-                lst_artists[i].update({"qty_artists_related": len(dict_relations[id_artist])})
+            if id_artist in dict_member_of_group:
+                lst_artists[i].update({"member_of_group": dict_member_of_group[id_artist]})
+                lst_artists[i].update({"qty_member_of_group": len(dict_member_of_group[id_artist])})
             else:
-                lst_artists[i].update({"qty_artists_related": 0})
+                lst_artists[i].update({"qty_member_of_group": 0})
+            if id_artist in dict_group_members:
+                lst_artists[i].update({"group_members": dict_group_members[id_artist]})
+                lst_artists[i].update({"qty_group_members": len(dict_group_members[id_artist])})
+            else:
+                lst_artists[i].update({"qty_group_members": 0})
+            if id_artist in dict_offshoots:
+                lst_artists[i].update({"offshoots": dict_offshoots[id_artist]})
+                lst_artists[i].update({"qty_offshoots": len(dict_offshoots[id_artist])})
+            else:
+                lst_artists[i].update({"qty_offshoots": 0})
         return lst_artists
 
     def _formats(self, str_artist_ids: str) -> dict:
@@ -308,7 +382,74 @@ class Artists(DBStorage):
         for key, artists in dict_relations.items():
             new_list = []
             for artist in artists:
-                artist['id_artist'] = artist.pop('id_artist_to')
+                artist["id_artist"] = artist.pop("id_artist_to")
                 new_list.append(artist)
             dict_relations.update({key: new_list})
         return dict_relations
+
+    def _member_of_group(self, str_artist_ids: str) -> dict:
+        sql = f"""
+            SELECT
+                ag.id_member,
+                ag.id_group AS id_artist,
+                g.name_artist AS name_artist,
+                ai.url_image,
+                ai.url_image_150,
+                ai.width_image,
+            FROM group_membership ag
+            INNER JOIN artist g
+            ON g.id_artist = ag.id_group
+            LEFT JOIN artist_images ai
+            ON ai.id_artist = ag.id_group
+            WHERE ( ag.id_member IN ({str_artist_ids}))
+            AND ( ai.type = 'primary' OR ai.type IS NULL )
+        """
+        lst_groups = self.read_sql(sql=sql).to_dicts()
+        dict_groups = self._dicts_to_dict(key_field="id_member", lst_dicts=lst_groups)
+        return dict_groups
+
+    def _group_members(self, str_artist_ids: str) -> dict:
+        sql = f"""
+            SELECT
+                am.id_artist AS id_group,
+                am.id_member AS id_artist,
+                m.name_artist AS name_artist,
+                ai.url_image,
+                ai.url_image_150,
+                ai.width_image
+            FROM artist_members am
+            INNER JOIN artist m
+            ON m.id_artist = am.id_member
+            LEFT JOIN artist_images ai
+            ON ai.id_artist = m.id_artist
+            WHERE ( am.id_artist IN ({str_artist_ids}))
+            AND  ( ai.type = 'primary' OR ai.type IS NULL )
+        """
+        lst_members = self.read_sql(sql=sql).to_dicts()
+        dict_groups = self._dicts_to_dict(key_field="id_group", lst_dicts=lst_members)
+        return dict_groups
+
+    def _offshoots(self, str_artist_ids: str) -> dict:
+        sql = f"""
+            SELECT DISTINCT
+                am.id_artist AS id_main,
+                gm.id_group AS id_artist,
+                a.name_artist,
+                ai.url_image,
+                ai.url_image_150,
+                ai.width_image,
+                qty_collection_items
+            FROM artist_members am
+            INNER JOIN group_membership gm
+            ON gm.id_member = am.id_member
+            INNER JOIN artist a
+            ON a.id_artist = gm.id_group
+            LEFT JOIN artist_images ai
+            ON ai.id_artist = gm.id_group
+            WHERE am.id_artist <> gm.id_group
+            AND ( am.id_artist IN ({str_artist_ids}))
+            AND ( ai.type = 'primary' OR ai.type IS NULL )
+        """
+        lst_projects = self.read_sql(sql=sql).to_dicts()
+        dict_projects = self._dicts_to_dict(key_field="id_main", lst_dicts=lst_projects)
+        return dict_projects

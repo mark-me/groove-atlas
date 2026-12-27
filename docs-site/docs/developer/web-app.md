@@ -1,0 +1,72 @@
+---
+icon: lucide/app-window
+---
+
+# Web App
+
+The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX, Font Awesome, jQuery and SweetAlert come from a CDN. [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
+
+## 🛣️ Routes
+
+| Route | Does |
+| ----- | ---- |
+| `/`, `/home` | Home page, or `/config` when there is no database |
+| `/artists` | Five random artists and the first ten |
+| `/artists_all`, `/artists_search?query=` | All artists; the search results as a fragment |
+| `/artist/<id_artist>` | One artist |
+| `/collection_items` | Five random records and the first ten |
+| `/collection_items_all`, `/collection_items_search?query=` | All records; the search results as a fragment |
+| `/collection_item/<id_release>` | One record |
+| `/connections` | The network of artists: all of it, or around `artist=<id_artist>` with `steps=2` for two steps. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
+| `/connections/network.json` | The whole network, for the script that draws it |
+| `/config` | Connecting to Discogs, or starting a load |
+| `/receive-token` | Where Discogs sends the user back with a verifier |
+| `/discogs_etl` | Starts a load, or returns the id of the one that runs |
+| `/simulate_etl` | Starts a fake load |
+| `/task_etl_id` | The id of the running load |
+| `/check_task/<task_id>` | Its state and progress |
+| `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
+| `/about` | About |
+
+Before each request, the app asks for the password when there is one, and sends the pages of the collection to `/config` as long as there is no database.
+
+The service worker keeps only the offline page, not the pages themselves: those would show an old collection after a load.
+
+## 🔎 Queries
+
+The routes get their data from the classes in `analytics/`: `Artists`, `Collection`, `Release` and `Network`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
+
+`Genre_Styles` counts records and artists per genre and style. No page uses it.
+
+## 🕸️ Drawing the network
+
+`static/connections.js` fetches the whole network once and picks the part to show: everything, the artists around one, or the way that the server found. The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their colours are in `static/css/connections.css`. A pair is drawn as one line, in the colour of its closest tie that is switched on.
+
+## 🔑 Connecting to Discogs
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant App
+    participant Discogs
+    User->>App: /config
+    App->>Discogs: request a token, with the callback address
+    Discogs-->>App: authorization address
+    App-->>User: page with "Allow Discogs access"
+    User->>Discogs: approves
+    Discogs-->>User: redirect to /receive-token
+    User->>App: /receive-token?oauth_verifier=…
+    App->>Discogs: exchange the verifier for an access token
+    App->>App: write secrets.yml
+    App-->>User: redirect to /config
+```
+
+The callback address is `MUSIC_EXPLORER_URL` with `/receive-token`: see [Configuration](configuration.md).
+
+## 📊 Progress
+
+`static/progress_etl.js` asks `/check_task/<task_id>` for the progress every half second. The worker reports it with `update_state`, as a dictionary per stage:
+
+```json
+{"collection_items": {"current": 12, "total": 340, "item": "Title of the record"}}
+```

@@ -10,12 +10,12 @@ Do you ever feel like you're listening to the same albums over and over? With th
 
 Start rediscovering your music today!
 
-## Start guide
+## Documentation
 
-### Preconditions
+The documentation is at [mark-me.github.io/music-explorer](https://mark-me.github.io/music-explorer/):
 
-* Discogs account you use to register your collection information
-* `data` directory in your root directory which should be writeable en readable to the user running the script
-* Docker and Docker Compose V2 installed
+* [Installation](https://mark-me.github.io/music-explorer/user/installation/) with Docker
+* [Running from source](https://mark-me.github.io/music-explorer/developer/setup/), to change the code
+* [Architecture](https://mark-me.github.io/music-explorer/developer/)
 
-### How to start using this
+Its source is in [docs-site/](docs-site/).

@@ -1,11 +1,13 @@
 FROM python:3.12.3-slim-bookworm
 
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv
+
 WORKDIR /app
-
 COPY . /app
-RUN python3 -m venv /opt/venv
 
-RUN . /opt/venv/bin/activate && pip install --no-cache-dir --upgrade .
+# The versions of uv.lock, the same as the tests run with
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON_DOWNLOADS=never
+RUN uv sync --locked --no-dev --no-editable --no-cache
 
 EXPOSE 5000
-CMD . /opt/venv/bin/activate && exec gunicorn --bind 0.0.0.0:5000 app_explorer:app
+CMD . /opt/venv/bin/activate && exec honcho start

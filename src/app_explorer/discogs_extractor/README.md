@@ -1,162 +1,199 @@
-# Discogs ETL
+# Discogs extractor
 
-## Data extraction and enrichment process
+**```discogs.py```** manages interaction with the Discogs API for extracting and processing music collection data. It handles user authentication, including token management and initiating the Extract, Transform, Load (ETL) process for fetching and storing collection details in a database.
 
-To create insights from your music collection, first the data needs to be extracted from Discogs and stored in a database. The first step in this process is allowing the script to extract your data by using an authentication mechanism. Then we kick of the data collection part that is described below in the _Discogs ETL_ section. After this extraction process,
-
-```mermaid
-flowchart LR
-    Discogs_Auth["`
-        _**Discogs**_
-        Authentication
-    `"]
-    Discogs_ETL["`
-        _**Discogs**_
-        Start
-    `"]
-    ETL_Collection["Collection"]
-    ETL_CollectionItem["Collection Item"]
-    ETL_Release["Release"]
-    ETL_Artist["Artist"]
-    ETL_Artist_Masters["Artist Masters"]
-    Derive_Artist_Group["Is band indicator"]
-    Derive_Artist_Collection["\# Collection items"]
-    Derive_Artist_Relations["Relationships between artists"]
-    Derive_Release_Roles["Artist's relationship to a release"]
-    Discogs_Auth --> Discogs_ETL
-    Discogs_ETL --> ETL_Collection
-    Discogs_ETL --> Derive_Artist_Group
-    subgraph Derive from extracted data
-        direction LR
-        subgraph Artist
-            Derive_Artist_Group --> Thumbnail
-            Thumbnail --> Derive_Artist_Collection
-            Derive_Artist_Collection --> Derive_Artist_Relations
-        end
-        subgraph Release
-            Derive_Artist_Relations --> Derive_Release_Roles
-        end
-        subgraph Artist network
-            Derive_Release_Roles --> Me
-        end
-    end
-    subgraph Discogs ETL
-        direction LR
-        ETL_Collection --> ETL_CollectionItem
-        ETL_CollectionItem --> ETL_Release
-        ETL_Release --> ETL_Artist
-        ETL_Artist --> ETL_Artist_Masters
-        ETL_Artist_Masters --> ETL_Collection
-    end
-
-
-```
-
-## Class diagram
-
-To achieve the extraction and deriving information process described above the following classes are implemented.
+ **```extractor_collection.py```** defines the ```ETLCollection``` class, which is responsible for extracting, transforming, and loading (ETL) data related to a user's Discogs record collection. It interacts with the Discogs API to fetch collection data, processes it, and stores it in a local database. The ETL process covers collection value statistics (minimum, median, maximum) and detailed information about each item in the collection, including release details. It uses Celery for asynchronous task management and Polars for data manipulation.
 
 ```mermaid
-classDiagram
-    Discogs *-- SecretsYAML
-    Discogs *-- ETLCollection
-    Discogs *-- DiscogsDerive
-    DiscogsDerive *-- DeriveArtist
-    DiscogsDerive *-- DeriveRelease
-    DiscogsDerive *-- DeriveNetwork
-    DBStorage <-- DeriveArtist
-    DBStorage <-- DeriveRelease
-    DBStorage <-- DeriveNetwork
-    ETLCollection *-- ETLRelease
-    ETLRelease *-- ETLArtists
-    DiscogsETL *-- DBStorage
-    DiscogsETL <-- ETLCollection
-    DiscogsETL <-- ETLMaster
-    ETLMaster <-- ETLRelease
-    DiscogsETL <-- ETLArtists
-    note for Discogs "Discogs authentication and kicking off ETL process"
-    note for DiscogsETL "Contains bare bones for any ETL process"
-    note for DiscogsDerive "Kicks off data derivation based on loaded Discogs data"
+sequenceDiagram
+    participant Discogs
+    participant ETLCollection
+    participant ETLRelease
+    participant ETLArtist
+    participant DiscogsDerive
+    participant DeriveArtist
+    participant DeriveRelease
+    participant DeriveArtistNetwork
+
+    Discogs->>ETLCollection: process()
+    ETLCollection->>ETLRelease: collection_items()
+    ETLRelease->>ETLArtist: __init__()
+    ETLArtist-->>Discogs: completion
+    Discogs->>DiscogsDerive: start()
+    DiscogsDerive->>DeriveArtist: process()
+    DiscogsDerive->>DeriveRelease: process()
+    DiscogsDerive->>DeriveArtistNetwork: process()
+    DeriveArtistNetwork-->>DiscogsDerive: completion
 ```
 
-## Storage diagram
+## Sequence diagrams
 
-This section describes the data storage in a diagram.
-
-```mermaid
-erDiagram
-
-    collection_value
-    collection_items ||--o{ master_stats : has
-    collection_items ||--o{ master_styles: has
-    collection_items ||--o{ master_genres : has
-    collection_items ||--o{ master_tracks: has
-    collection_items ||--o{ master_videos: has
-    master_tracks ||--o{ master_track_artists: "performs on"
-    artist ||--o{ artist_images: "depicted in"
-    artist ||--o{ artist_masters: has
-    artist ||--o{ artist_groups : "part of"
-    artist ||--o{ artist_aliases : "aka"
-    artist ||--o{ artist_members : "group members"
-    artist ||--o{ artist_urls : "info on"
-    artist_masters ||--o{ master_stats : has
-    artist_masters ||--o{ master_styles: has
-    artist_masters ||--o{ master_genres : has
-    artist_masters ||--o{ master_tracks: contains
-    artist_masters ||--o{ master_videos: associated
-```
-
-```mermaid
-erDiagram
-    collection_value
-    collection_items ||--|| release : is
-    release ||--o{ release_credits : has
-    release ||--o{ release_artists : has
-    release ||--o{ release_labels : has
-    release ||--o{ release_formats : has
-    release ||--o{ release_genres : has
-    release ||--o{ release_styles : has
-    release ||--o{ release_tracks : has
-    release ||--o{ release_videos : has
-    role ||--o{ release_credits :role
-    release_tracks ||--o{ release_track_artists : performs
-    artist ||--o{ release_track_artists: "performs on"
-    master ||--|| release: isa
-    master ||--o{ master_styles: has
-    master ||--o{ master_genres : has
-    master ||--o{ master_tracks: has
-    master ||--o{ master_videos: has
-    master_tracks ||--o{ master_track_artists: "performs on"
-    artist ||--o{ master_track_artists: "performs on"
-    artist ||--o{ artist_masters: has
-    artist ||--o{ artist_images: "depicted in"
-    artist ||--o{ artist_groups : "part of"
-    artist ||--o{ artist_aliases : "aka"
-    artist ||--o{ artist_members : "group members"
-    artist ||--o{ artist_urls : "info on"
-    artist ||--o{ artist_relations : "part of"
-    artist ||--o{ artist_vertex : "as"
-    master ||--o{ artist_masters : ""
-```
-
-## Discogs authentication flow
+### Discogs Authentication
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant App
-    participant Discogs
+    participant DiscogsClass as Discogs
+    participant DiscogsAPI as Discogs API
+    participant SecretsFile as Secrets File
 
-    User->>App: Navigates to /config
-    App->>App: Renders config.html (credentials_ok=false)
-    User->>App: Clicks "Allow Discogs access" (/get-user-access)
-    App->>Discogs: request_user_access(callback_url)
-    Discogs-->>App: Returns authorization URL
-    App->>User: Redirects to Discogs authorization URL
-    User->>Discogs: Authorizes App
-    Discogs-->>User: Redirects to App's /receive-token with oauth_verifier
-    User->>App: Navigates to /receive-token?oauth_verifier=...
-    App->>Discogs: save_user_token(oauth_verifier)
-    Discogs-->>App: Returns confirmation
-    App->>User: Redirects to /config (credentials_ok=true)
+    User->>Discogs: request_user_access(callback_url)
+    Discogs->>DiscogsAPI: get_authorize_url(callback_url)
+    DiscogsAPI-->>Discogs: authorization_url
+    Discogs-->>User: authorization_url
+
+    User->>DiscogsAPI: Authenticate and Authorize
+    DiscogsAPI-->>User: verification_code
+
+    User->>Discogs: save_user_token(verification_code)
+    Discogs->>DiscogsAPI: get_access_token(verification_code)
+    DiscogsAPI-->>Discogs: user_token, user_secret
+    Discogs->>DiscogsAPI: identity()
+    DiscogsAPI-->>Discogs: user_data
+    Discogs->>SecretsFile: write_secrets(user_data)
+    SecretsFile-->>Discogs: confirmation
+    Discogs-->>User: status_code, message
+```
+
+### ETLCollection process
+
+```mermaid
+sequenceDiagram
+    participant ETLCollection
+    participant collection_value
+    participant collection_items
+
+    ETLCollection->>collection_value: collection_value(target_table="collection_value")
+    activate collection_value
+    collection_value-->>ETLCollection: returns
+    deactivate collection_value
+    ETLCollection->>collection_items: collection_items(target_table="collection_items")
+    activate collection_items
+    collection_items-->>ETLCollection: returns
+    deactivate collection_items
+```
+
+#### ETLCollection Collection items
+
+```mermaind
+sequenceDiagram
+    participant ETLCollection
+    participant User
+    participant CollectionFolder
+    participant ETLRelease
+
+    ETLCollection->>User: user.collection_folders[0].count
+    activate User
+    User-->>ETLCollection: returns qty_items
+    deactivate User
+    ETLCollection->>CollectionFolder: user.collection_folders[0].releases
+    activate CollectionFolder
+    CollectionFolder-->>ETLCollection: returns lst_releases
+    deactivate CollectionFolder
+    loop for each item in lst_releases
+        ETLCollection->>ETLCollection: _collection_item(collection_item=item, target_table=target_table)
+        activate ETLCollection
+        ETLCollection->>ETLRelease: release = ETLRelease(collection_item.release, file_db=self.file_db)
+        ETLCollection->>ETLRelease: release.process()
+        deactivate ETLCollection
+    end
+```
+
+### ETLArtist
+
+```extractor_artist.py``` defines the ```ETLArtist``` class, which is responsible for extracting, transforming, and loading (ETL) artist data from the Discogs API. It retrieves various information about artists, such as their profile, master releases, images, aliases, groups, members, and URLs, and stores it in a database. The class uses the discogs_client library to interact with the Discogs API and polars for data manipulation. It also integrates with Celery for task management and logging for status updates.
+
+Processing Artists
+
+```mermaid
+sequenceDiagram
+    participant ETLArtist
+    participant Database
+    participant DiscogsAPI
+
+    loop For each artist
+        ETLArtist->Database: is_value_present(id_artist)
+        alt not exists
+            ETLArtist->ETLArtist: artist()
+            ETLArtist->ETLArtist: masters()
+            ETLArtist->ETLArtist: images()
+            ETLArtist->ETLArtist: aliases()
+            ETLArtist->ETLArtist: groups()
+            ETLArtist->ETLArtist: members()
+            ETLArtist->ETLArtist: urls()
+        else exists
+            ETLArtist->ETLArtist: Skip
+        end
+    end
+```
+
+#### Processing artist masters
+
+```mermaid
+sequenceDiagram
+    participant ETLArtist
+    participant DiscogsAPI
+    participant Database
+
+    ETLArtist->DiscogsAPI: artist.releases.pages
+    loop For each page
+        ETLArtist->DiscogsAPI: artist.releases.page(page_no)
+        ETLArtist->ETLArtist: Extract master data
+        ETLArtist->ETLArtist: Add artist ID and timestamp
+    end
+    ETLArtist->Database: store_append(df, target_table)
+```
+
+### ETLMaster
+
+ ```extractor_master.py``` defines the ```ETLMaster``` class, which is responsible for extracting, transforming, and loading (ETL) data for Discogs master releases into a database. It handles various aspects of a master release, including general information, statistics, genres, styles, tracks, track artists, and videos. The class uses the ```discogs_client``` library to interact with the Discogs API and ```polars``` for data manipulation. It also integrates with Celery for task management. The ETL process is designed to avoid redundant data extraction by checking if a master release has already been processed.
+
+ Processing masters
+
+ ```mermaid
+ sequenceDiagram
+  participant ETLMaster
+  participant Database as DB
+
+  ETLMaster->>ETLMaster: extract_stats(target_table="master_stats")
+  ETLMaster->>DB: is_value_present(name_table="master", name_column="id_master", value=self.obj_discogs.id)
+  DB-->>ETLMaster: exists: bool
+  alt not exists
+    ETLMaster->>ETLMaster: master()
+    ETLMaster->>ETLMaster: extract_genres(target_table="master_genres")
+    ETLMaster->>ETLMaster: extract_styles(target_table="master_styles")
+    ETLMaster->>ETLMaster: extract_tracks(target_table="master_tracks")
+    ETLMaster->>ETLMaster: extract_track_artists(target_table="master_track_artists")
+    ETLMaster->>ETLMaster: extract_videos(target_table="master_videos")
+  else exists
+    ETLMaster->>ETLMaster: Skip extraction
+  end
+ ```
+
+ ### ETLRelease
+
+```extractor_release.py``` defines the ```ETLRelease``` class, which is responsible for extracting, transforming, and loading (ETL) data for music releases from the Discogs API. It retrieves comprehensive information about each release, including details about the release itself, artists, labels, formats, genres, styles, credits, tracks, videos, and marketplace statistics. The extracted data is then stored in a database. This class interacts with other ETL classes, like ```ETLArtist``` and ```ETLMaster```, suggesting a modular design for the data extraction pipeline.
+
+```mermaid
+sequenceDiagram
+    participant ETLRelease
+    participant Database
+    participant ETLArtist
+
+    ETLRelease->>ETLRelease: extract_stats(target_table="release_stats")
+    ETLRelease->>Database: is_value_present(name_table="release", name_column="id_release", value=self.obj_discogs.id)
+    Database-->>ETLRelease: exists
+    alt not exists
+        ETLRelease->>ETLRelease: extract_release(target_table="release")
+        ETLRelease->>ETLRelease: extract_artists(target_table="release_artists")
+        ETLRelease->>ETLRelease: extract_labels(target_table="release_labels")
+        ETLRelease->>ETLRelease: extract_formats(target_table="release_formats")
+        ETLRelease->>ETLRelease: extract_genres(target_table="release_genres")
+        ETLRelease->>ETLRelease: extract_styles(target_table="release_styles")
+        ETLRelease->>ETLRelease: extract_credits(target_table="release_credits")
+        ETLRelease->>ETLRelease: extract_tracks(target_table="release_tracks")
+        ETLRelease->>ETLRelease: extract_track_artists(target_table="release_track_artists")
+        ETLRelease->>ETLRelease: extract_videos(target_table="release_videos")
+        ETLRelease->>ETLArtist: process()
+    end
 ```

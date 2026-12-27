@@ -20,7 +20,7 @@
           {% if artist.url_image %}
             <img src="{{ artist.url_image }}" class="rounded" height="150" />
           {% else %}
-            <img src="images/default_artist.png" class="rounded" height="150" />
+            <img src="/static/images/default_artist.png" class="rounded" height="150" />
           {% endif %}
         </a>
         <a href="/artist/{{ artist.id_artist }}">

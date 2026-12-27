@@ -1,0 +1,62 @@
+---
+icon: lucide/database
+---
+
+# Database
+
+One DuckDB file, `collection.db`. The tables a load fills are in `discogs_extractor/schema.py`, without keys or constraints. The relations below are the ones the queries use.
+
+## 💿 Records
+
+```mermaid
+erDiagram
+    collection_items ||--|| release : "id_release"
+    release ||--o{ release_artists : ""
+    release ||--o{ release_credits : ""
+    release ||--o{ release_labels : ""
+    release ||--o{ release_formats : ""
+    release ||--o{ release_genres : ""
+    release ||--o{ release_styles : ""
+    release ||--o{ release_tracks : ""
+    release ||--o{ release_track_artists : ""
+    release ||--o{ release_videos : ""
+    release ||--o{ release_stats : "one per load"
+    role ||--o{ release_credits : "role"
+```
+
+`collection_value` stands apart: one row per load, with the number of records and their lowest, median and highest value.
+
+## 🎤 Artists
+
+```mermaid
+erDiagram
+    artist ||--o{ release_artists : "id_artist"
+    artist ||--o{ artist_images : ""
+    artist ||--o{ artist_urls : ""
+    artist ||--o{ artist_masters : ""
+    artist ||--o{ artist_aliases : "id_alias"
+    artist ||--o{ artist_members : "id_member"
+    artist ||--o{ artist_groups : "id_group"
+    artist ||--o{ artist_relations : "from, to"
+```
+
+In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the artist the row was found with, and the other id is who it points at.
+
+## 🧮 Derived tables
+
+| Table | Holds | Used by |
+| ----- | ----- | ------- |
+| `artist_relations` | Pairs of artists, with the kind of tie | No page |
+| `role` | Roles, and whether they count as a tie | `artist_relations` |
+| `thumbnails` | A picture per alias, member and group | `artist` |
+| `group_membership` | Which artist is in which group | The artist pages |
+| `artist_similarity_genres`, `artist_similarity_styles` | How alike two artists are, by shared genres and styles | **Similar artists** |
+| `artist_vertex` | The artists in the network, with their community and where they are drawn | **Connections** |
+| `artist_edge` | The ties between them: a row per kind and record, the lower id first | **Connections** |
+| `artist_community` | The communities, with a name and size | **Connections** |
+
+How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
+
+## 🔌 Connections
+
+`DBStorage` shares one connection pool per file within a process. When it sees that a load has put a new file in place, it closes the old one and opens the new one.

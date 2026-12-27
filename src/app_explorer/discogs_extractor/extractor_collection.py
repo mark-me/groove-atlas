@@ -1,32 +1,61 @@
 import datetime as dt
+from json.decoder import JSONDecodeError
 
 import polars as pl
+from celery import Celery
 from discogs_client import Client, models
-from tqdm import tqdm
+from discogs_client.exceptions import HTTPError
 
 from log_config import logging
 
 from .extractor import DiscogsETL
 from .extractor_release import ETLRelease
+from .schema import create_tables
 
 logger = logging.getLogger(__name__)
 
 
 class ETLCollection(DiscogsETL):
-    def __init__(self, discogs_client: Client, file_db: str):
-        super().__init__(file_db)
+    """Extracts, transforms, and loads Discogs collection data.
+
+    This class handles the ETL process for a user's Discogs collection,
+    including collection value, items, and artists.
+    """
+    def __init__(self, discogs_client: Client, file_db: str, app_celery: Celery, progress: dict):
+        """Initializes ETLCollection with Discogs client and database information.
+
+        This method sets up the Discogs client, database connection, Celery app,
+        and progress dictionary for collection data extraction.
+        """
+        super().__init__(file_db, app_celery=app_celery, progress=progress)
         self.discogs_client = discogs_client
         self.user = discogs_client.identity()
 
     def process(self):
-        """Starting point of all collection"""
+        """Processes collection value and items.
+
+        This method orchestrates the extraction and loading of collection value
+        and collection items data.
+        """
         logger.info("Started ETL for collection")
+        self.db.drop_table(name_table="collection_items")
+        create_tables(self.db)
         self.collection_value(target_table="collection_value")
         self.collection_items(target_table="collection_items")
 
     def collection_value(self, target_table: str) -> None:
-        """Collection value"""
+        """Extracts and stores the user's collection value.
+
+        This method retrieves the user's collection value statistics, such as
+        minimum, median, and maximum values, and stores them in the specified table.
+
+        Args:
+            target_table (str): The name of the table to store the data in.
+        """
+
         logger.info("Retrieve collection value")
+        self.progress.update({"collection_value": {"current": 0, "total": 1, "item": ""}})
+        self.celery.update_state(state="PROGRESS", meta=self.progress)
         collection_value = self.user.collection_value
         df_stats = pl.DataFrame(
             [
@@ -40,29 +69,50 @@ class ETLCollection(DiscogsETL):
             ]
         )
         self.db.store_append(df=df_stats, name_table=target_table)
+        self.progress.update({"collection_value": {"current": 1, "total": 1, "item": ""}})
+        self.celery.update_state(state="PROGRESS", meta=self.progress)
 
     def collection_items(self, target_table: str) -> None:
-        """Process the user's collection items"""
-        logger.info("Process collection items")
-        name_table = "collection_items"
-        self.db.drop_table(name_table=name_table)
-        qty_items = self.user.collection_folders[0].count
-        lst_releases = self.user.collection_folders[0].releases
-        for item in tqdm(
-            lst_releases,
-            total=qty_items,
-            desc="Collection items",
-        ):
-            self._collection_item(collection_item=item, target_table=target_table)
+        """Extracts and stores the user's collection items.
 
-    def _collection_item(self, collection_item: models.CollectionItemInstance, target_table: str) -> None:
-        """Extract data for collection item
+        This method retrieves the user's collection items, including details like
+        release ID, date added, title, and rating, and stores them in the specified table.
 
         Args:
-            collection_item (models.CollectionItemInstance): A Discogs API representation of a collection item
+            target_table (str): The name of the table to store the data in.
+        """
+        logger.info("Process collection items")
+        folder_all = self.user.collection_folders[0]
+        qty_items = folder_all.count
+        lst_releases = folder_all.releases
+        for i, item in enumerate(lst_releases):
+            self.progress.update(
+                {
+                    "collection_items": {
+                        "current": i + 1,
+                        "total": qty_items,
+                        "item": item.data["basic_information"]["title"],
+                    }
+                }
+            )
+            self.celery.update_state(state="PROGRESS", meta=self.progress)
+            self._collection_item(collection_item=item, target_table=target_table)
+
+    def _collection_item(
+        self, collection_item: models.CollectionItemInstance, target_table: str
+    ) -> None:
+        """Extracts and stores a single collection item.
+
+        This method retrieves details for a specific collection item, such as
+        release ID, date added, title, and rating, and stores them in the specified table.
+        It also triggers the extraction of release details.
+
+        Args:
+            collection_item (models.CollectionItemInstance): The collection item object.
+            target_table (str): The name of the table to store the data in.
         """
         data = collection_item.data
-        logging.info(f"Extracting collection item {data['basic_information']['title']}")
+        logger.info(f"Extracting collection item {data['basic_information']['title']}")
         dict_item = {
             "id_release": data["id"],
             "date_added": data["date_added"],
@@ -79,5 +129,14 @@ class ETLCollection(DiscogsETL):
         }
         df = pl.DataFrame([dict_item])
         self.db.store_append(df, name_table=target_table)
-        release = ETLRelease(collection_item.release, file_db=self.file_db)
-        release.process()
+        try:
+            release = ETLRelease(
+                collection_item.release,
+                file_db=self.file_db,
+                app_celery=self.celery,
+                progress=self.progress,
+            )
+            release.process()
+        except (HTTPError, JSONDecodeError) as e:
+            # One record that Discogs can't give should not end a load of hours
+            logger.error(f"Could not extract release '{dict_item['title']}': {e}")

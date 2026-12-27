@@ -1,0 +1,70 @@
+// The button is only there once the app is connected to Discogs
+const btnStart = document.getElementById('btn_start_etl');
+
+if (btnStart) {
+    btnStart.addEventListener('click', () => followTask('/discogs_etl'));
+    // A load that runs already, for instance after opening the page again
+    followTask('/task_etl_id');
+}
+
+function followTask(url) {
+    btnStart.disabled = true;
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data.task_id) {
+                showProgress(data.task_id);
+            } else {
+                btnStart.disabled = false;
+            }
+        })
+        .catch(() => { btnStart.disabled = false; });
+}
+
+function showProgress(taskId) {
+    btnStart.classList.replace('btn-primary', 'btn-secondary');
+    btnStart.textContent = 'Data retrieval in progress...';
+    statusDiv.textContent = 'This can take hours for a large collection.';
+    loadingCard.style.display = 'block';
+
+    let isFetching = false;  // Only send a new request when the previous one has completed
+    const intervalId = setInterval(() => {
+        if (isFetching) return;
+        isFetching = true;
+        fetch(`/check_task/${taskId}`)
+            .then(response => response.json())
+            .then(data => {
+                const time = new Date().toLocaleTimeString('nl-NL', { hour12: false });
+                statusDiv.textContent = `${time}: ${data.status}`;
+                showStage(data.collection_items, 'Collection item', collectionItemDiv, progressCollectionDiv);
+                showStage(data.collection_artists, 'Collection artist data for', collectionArtistDiv, progressArtistDiv);
+                if (data.status === 'SUCCESS') {
+                    finish(intervalId);
+                    Swal.fire('Discogs ETL done!', 'Your collection information has been collected!', 'success');
+                } else if (data.status === 'FAILURE') {
+                    finish(intervalId);
+                    Swal.fire('Discogs ETL failed', 'The log of the worker says what went wrong.', 'error');
+                }
+            })
+            .catch(() => { statusDiv.textContent = 'The app does not answer, trying again...'; })
+            .finally(() => { isFetching = false; });
+    }, 500);
+}
+
+function showStage(stage, label, labelDiv, progressDiv) {
+    if (!stage) return;
+    labelDiv.textContent = `${label}: ${stage.item}`;
+    const bar = document.createElement('progress');
+    bar.className = 'w-100';
+    bar.max = stage.total;
+    bar.value = stage.current;
+    progressDiv.replaceChildren(bar);
+}
+
+function finish(intervalId) {
+    clearInterval(intervalId);
+    btnStart.disabled = false;
+    btnStart.classList.replace('btn-secondary', 'btn-primary');
+    btnStart.textContent = 'Start';
+    loadingCard.style.display = 'none';
+}

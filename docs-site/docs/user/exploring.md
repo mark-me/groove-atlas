@@ -1,0 +1,58 @@
+---
+icon: lucide/disc-3
+---
+
+# Exploring Your Collection
+
+What each page shows once there is a collection in the database.
+
+## 🎤 Artists
+
+**Artists** in the menu shows five random artists from your collection, and below them the first ten by name. **Refresh** picks five others. The number on a picture is how many of your records the artist is on.
+
+**All** opens the full list, with a search field that filters while you type.
+
+### An artist's page
+
+| Part | Shows |
+| ---- | ----- |
+| **Profile** | The text from Discogs |
+| **Collection items** | The records you own, by year, each with its tracks |
+| **Group members** | Who is or was in the group |
+| **Member of groups** | The groups the artist plays or played in |
+| **Offshoots** | Other groups that members of this group play in |
+| **Similar artists** | Artists in your collection that share genres and styles |
+
+The three parts about groups are only there when there is something to show.
+
+## 💿 Collection items
+
+**Collection items** works the same way for records: five at random, the first ten by title, and **All** with search.
+
+A record's page shows its cover, format, genres and styles, and opens to its artists, tracks and videos. A video opens on the site where it is hosted.
+
+## 🕸️ Connections {#connections}
+
+**Connections** shows how the artists in your collection are tied to each other. The network is made when you load your collection. If yours was loaded before the app had this page, load it again.
+
+| Tie | Means |
+| --- | ----- |
+| **Other name** | The same person or group under another name |
+| **Member** | One is or was a member of the other |
+| **Together on a record** | One of your records is by both |
+| **On the record** | One plays, sings, arranges, conducts or produces on a record of the other |
+
+The switches above the network show and hide each kind.
+
+A circle is an artist with records in your collection, larger for more records. A diamond is someone without, who ties your artists together: a member of two of your bands, or a musician on many of your records.
+
+The colours are communities: artists with more ties to each other than to the rest. Each is named after its most connected artists. Open **Communities** below the network and choose one to light it up.
+
+### Finding your way
+
+- **Tap an artist** to light up its ties. **Tap it again**, or choose **Put in the middle**, to see only the artists around it.
+- **Tap a line** to read what ties the two, and on which records.
+- **Two steps** also shows the artists tied to those around the one in the middle.
+- **The way from … to** finds the shortest way to another artist, along the ties that are switched on.
+
+With an artist in the middle, the list below the network has every tie with its records. **Connections** on an artist's page opens the network around that artist.

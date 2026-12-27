@@ -1,1 +1,1 @@
-from .db import DBStorage
+from .db import DBStorage, close_database

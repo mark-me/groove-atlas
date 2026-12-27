@@ -1,0 +1,58 @@
+"""The tables a load fills.
+
+They are made before the load, so that a table is there when a collection has nothing for it,
+and its columns do not depend on which record happens to come first.
+"""
+
+from db_operations import DBStorage
+
+TABLES = {
+    "collection_value": "dt_loaded TIMESTAMP, qty_collection_items BIGINT, amt_maximum VARCHAR, "
+    "amt_median VARCHAR, amt_minimum VARCHAR",
+    "collection_items": "id_release BIGINT, date_added VARCHAR, id_instance BIGINT, title VARCHAR, "
+    "id_master BIGINT, api_master VARCHAR, api_release VARCHAR, url_thumbnail VARCHAR, "
+    "url_cover VARCHAR, year_released BIGINT, rating BIGINT, dt_loaded TIMESTAMP",
+    "release": "id_release BIGINT, id_master BIGINT, title VARCHAR, url_thumbnail VARCHAR, "
+    "url_cover VARCHAR, year BIGINT, url_release VARCHAR, country VARCHAR",
+    "release_artists": "id_artist BIGINT, id_release BIGINT, dt_loaded TIMESTAMP",
+    "release_labels": "id_release BIGINT, id_label BIGINT, name_label VARCHAR, catno VARCHAR, "
+    "dt_loaded TIMESTAMP",
+    "release_formats": "id_release BIGINT, name_format VARCHAR, qty_format VARCHAR, "
+    "dt_loaded TIMESTAMP",
+    "release_genres": "id_release BIGINT, name_genre VARCHAR, dt_loaded TIMESTAMP",
+    "release_styles": "id_release BIGINT, name_style VARCHAR, dt_loaded TIMESTAMP",
+    "release_credits": "id_release BIGINT, name_artist VARCHAR, role VARCHAR, id_artist BIGINT, "
+    "api_artist VARCHAR, dt_loaded TIMESTAMP",
+    "release_tracks": "id_release BIGINT, position VARCHAR, title VARCHAR, duration VARCHAR, "
+    "dt_loaded TIMESTAMP",
+    "release_track_artists": "id_release BIGINT, name_artist VARCHAR, role VARCHAR, "
+    "id_artist BIGINT, api_artist VARCHAR, position VARCHAR, dt_loaded TIMESTAMP",
+    "release_videos": "id_release BIGINT, url_video VARCHAR, title VARCHAR, duration BIGINT, "
+    "dt_loaded TIMESTAMP",
+    "release_stats": "id_release BIGINT, dt_loaded TIMESTAMP, qty_for_sale BIGINT, "
+    "amt_price_lowest DOUBLE, qty_has BIGINT, qty_want BIGINT, avg_rating DOUBLE, "
+    "qty_ratings BIGINT",
+    "artist": "id_artist BIGINT, name_artist VARCHAR, profile VARCHAR",
+    "artist_masters": "id_artist BIGINT, id_master BIGINT, title VARCHAR, type VARCHAR, "
+    "id_main_release BIGINT, name_artist VARCHAR, role VARCHAR, year BIGINT, url_thumb VARCHAR, "
+    "dt_loaded TIMESTAMP",
+    "artist_images": "id_artist BIGINT, type VARCHAR, url_image VARCHAR, url_image_150 VARCHAR, "
+    "width_image BIGINT, height_image BIGINT, dt_loaded TIMESTAMP",
+    "artist_aliases": "id_artist BIGINT, id_alias BIGINT, name_alias VARCHAR, api_alias VARCHAR, "
+    "url_thumbnail VARCHAR, dt_loaded TIMESTAMP",
+    "artist_groups": "id_artist BIGINT, id_group BIGINT, name_group VARCHAR, api_group VARCHAR, "
+    "is_active BOOLEAN, url_thumbnail VARCHAR, dt_loaded TIMESTAMP",
+    "artist_members": "id_artist BIGINT, id_member BIGINT, name_member VARCHAR, "
+    "api_member VARCHAR, is_active BOOLEAN, url_thumbnail VARCHAR, dt_loaded TIMESTAMP",
+    "artist_urls": "id_artist BIGINT, url VARCHAR, dt_loaded TIMESTAMP",
+}
+
+
+def create_tables(db: DBStorage) -> None:
+    """Makes the tables that are not there yet.
+
+    Args:
+        db (DBStorage): The database to make them in.
+    """
+    for name_table, columns in TABLES.items():
+        db.execute_sql(f"CREATE TABLE IF NOT EXISTS {name_table} ({columns})")

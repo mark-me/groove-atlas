@@ -1,398 +1,325 @@
+import random
+import re
+from collections import defaultdict
+
 import igraph as ig
 import polars as pl
 
 from db_operations import DBStorage
 
+from .roles import on_the_record, plays
+
+# Discogs' own artist for a compilation: it would tie artists that have nothing in common
+VARIOUS = 194
+# From this many records, someone without a record of their own in the collection is in the network
+MUSICIAN_RECORDS = 5
+# How much a kind of tie weighs when the artists are divided into communities
+WEIGHTS = {"name": 3, "member": 3, "together": 2, "credit": 1}
+# How far apart artists with a tie are drawn, more or less, in pixels
+DISTANCE = 60
+
 
 class DeriveArtistNetwork(DBStorage):
-    def __init__(self, db_file) -> None:
-        super().__init__(db_file)
+    """Derives the network of artists, and the communities in it.
+
+    The points are the artists of the collection, and those outside it who tie them together: a
+    person in two of the bands, a group two of the artists were in, or a musician on many of the
+    records. The ties are other names, memberships, records made together, and credits.
+    """
+
+    def __init__(self, file_db: str) -> None:
+        """Initializes DeriveArtistNetwork with database information.
+
+        Args:
+            file_db (str): The path to the database file.
+        """
+        super().__init__(file_db)
 
     def process(self) -> None:
-        self._create_artist_vertices()
-        self._create_artist_edges()
-        self._create_clusters()
-        self._create_community_dendrogram()
+        """Makes the tables artist_vertex, artist_edge and artist_community."""
+        names = self._names()
+        collection = self._collection()
+        relations = self._relations()
+        credits = self._credits(relations)
+        outside = self._outside(collection, relations, credits)
+        points = set(collection) | outside
 
-    def _create_artist_vertices(self) -> None:
-        """Retrieve artists in order to determine where to stop discogs extraction"""
-        self.drop_existing_table(name_table="artist_vertex")
-        sql_statement = """
-            CREATE TABLE artist_vertex AS
-                SELECT id_artist, MAX(in_collection) AS in_collection
-                FROM (  SELECT id_artist, IIF(qty_collection_items > 0, 1, 0) AS in_collection FROM artist
-                            UNION
-                        SELECT id_alias, 0 as in_collection from artist_aliases
-                            UNION
-                        SELECT id_member, 0 FROM artist_members
-                            UNION
-                        SELECT id_group, 0 FROM artist_groups
-                            UNION
-                        SELECT id_artist, 0 FROM artist_masters WHERE role IN ('Main', 'Appearance', 'TrackAppearance')
-                            UNION
-                        SELECT release_artists.id_artist, MAX(IIF(date_added IS NULL, 0, 1))
-                        FROM release_artists
-                        INNER JOIN release
-                            ON release.id_release = release_artists.id_release
-                        LEFT JOIN collection_items
-                            ON collection_items.id_release = release.id_release
-                        GROUP BY release_artists.id_artist )
-                GROUP BY id_artist"""
-        self.execute_sql(sql=sql_statement)
+        edges = [
+            (one, other, kind, None, None)
+            for (one, other), kinds in relations.items()
+            for kind in sorted(kinds)
+            if one in points and other in points
+        ]
+        edges += [
+            (*sorted(pair), "together", id_release, None) for pair, id_release in self._together()
+        ]
+        edges += [
+            (*sorted((person, artist)), "credit", id_release, f"{names[person]}: {', '.join(roles)}")
+            for (person, artist, id_release), roles in credits.items()
+            if person in points and artist in points
+        ]
+        graph = self._graph(points, edges)
+        communities, centrality = self._communities(graph)
+        places = self._places(graph, communities)
+        edges = sorted(set(edges), key=str)
+        self._store(names, collection, points, edges, communities, centrality, places)
 
-    def _create_artist_edges(self) -> None:
-        """Retrieve artist cooperations in order to determine where to stop discogs extraction"""
-        self.drop_existing_table(name_table="artist_edge")
-        sql_statement = """
-            CREATE TABLE artist_edge AS
-                SELECT DISTINCT id_artist_from, id_artist_to, relation_type
-                FROM (  SELECT id_member AS id_artist_from, id_artist as id_artist_to, 'group_member' as relation_type
-                        FROM artist_members
-                    UNION
-                        SELECT id_artist, id_group, 'group_member' FROM artist_groups
-                    UNION
-                        SELECT a.id_alias, a.id_artist, 'artist_alias'
-                        FROM artist_aliases a
-                        LEFT JOIN artist_aliases b
-                            ON a.id_artist = b.id_alias AND
-                                a.id_alias = b.id_artist
-                        WHERE a.id_artist > b.id_artist OR b.id_artist IS NULL
-                    UNION
-                        SELECT a.id_artist, b.id_artist, 'co_appearance'
-                        FROM release_artists a
-                        INNER JOIN release_artists b
-                            ON b.id_release = a.id_release
-                        WHERE a.id_artist != b.id_artist )
-                GROUP BY id_artist_from, id_artist_to, relation_type;"""
-        self.execute_sql(sql=sql_statement)
-
-    def _extract_artist_to_ignore(self) -> None:
-        """Define which artists to exclude from discogs extraction"""
-        df_vertices = self.read_table(name_table="artist_vertex")
-        df_edges = self.read_table(name_table="artist_edge")
-        graph = ig.Graph.DataFrame(
-            edges=df_edges,
-            directed=False,
-            vertices=df_vertices,
+    def _names(self) -> dict[int, str]:
+        """The name of everyone Discogs mentions, without the number that tells namesakes apart."""
+        # The later ones win, so an artist's own record comes last
+        sources = (
+            ("release_track_artists", "id_artist", "name_artist"),
+            ("release_credits", "id_artist", "name_artist"),
+            ("artist_aliases", "id_alias", "name_alias"),
+            ("artist_groups", "id_group", "name_group"),
+            ("artist_members", "id_member", "name_member"),
+            ("artist", "id_artist", "name_artist"),
         )
-        # Select relevant vertices
-        vtx_collection = graph.vs.select(in_collection_eq=1)
-        vtx_relevant = []
-        for vtx in vtx_collection:
-            vtx_neighbors = graph.neighborhood(
-                vertices=vtx, order=2
-            )  # Only query those that have less than 3 steps
-            vtx_neighbors = list(set(vtx_neighbors))
-            vtx_relevant = list(set(vtx_neighbors + vtx_relevant))
-            vtx_connectors = graph.get_shortest_paths(
-                vtx, to=vtx_collection
-            )  # Vertices that connect artists in the collection
-            vtx_connectors = [x for l in vtx_connectors for x in l]
-            vtx_relevant = list(set(vtx_connectors + vtx_relevant))
-        # Get vertices to ignore
-        vtx_to_exclude = list(set(graph.vs.indices) - set(vtx_relevant))
-        df_ignore = pl.DataFrame({"id_artist": graph.vs[vtx_to_exclude]["name"]})
-        self.store_replace(df=df_ignore, name_table="artist_ignore")
+        names = {}
+        for table, id_column, name_column in sources:
+            sql = f"SELECT DISTINCT {id_column}, {name_column} FROM {table} ORDER BY ALL"
+            names |= {i: re.sub(r" \(\d+\)$", "", name or "?") for i, name in self.read_sql(sql).rows()}
+        return names
 
-    def _get_artist_graph(self) -> None:
-        lst_edges = self.read_sql(
-            sql="SELECT * FROM artist_relations WHERE id_artist_from != id_artist_to"
-        ).to_dict(orient="records")
-        lst_vertices = self.read_sql(
-            sql="SELECT *, IIF(qty_collection_items > 0, 1, 0) AS in_collection FROM artist"
-        ).to_dict(orient="records")
-        graph = ig.Graph.DictList(
-            vertices=lst_vertices,
-            edges=lst_edges,
-            vertex_name_attr="id_artist",
-            edge_foreign_keys=("id_artist_from", "id_artist_to"),
-        )
-        vtx_collection = graph.vs.select(in_collection_eq=1)
-        vtx_connectors_all = []
-        for vtx in vtx_collection:
-            # Only query those that have less than 3 steps
-            vtx_neighbors = graph.neighborhood(vertices=vtx, order=2)
-            vtx_neighbors = list(set(vtx_neighbors))
-            vtx_connectors_all = list(set(vtx_neighbors + vtx_connectors_all))
-            # Integrate connectors
-            vtx_connectors = graph.get_shortest_paths(vtx, to=vtx_collection)
-            vtx_connectors = [x for l in vtx_connectors for x in l]
-            vtx_connectors_all = list(set(vtx_connectors + vtx_connectors_all))
-        vtx_to_exclude = list(set(graph.vs.indices) - set(vtx_connectors_all))
-        graph.delete_vertices(vtx_to_exclude)
+    def _collection(self) -> dict[int, int]:
+        """The artists of the collection, with their number of records."""
+        sql = f"""
+            SELECT ra.id_artist, COUNT(DISTINCT ra.id_release)
+            FROM release_artists ra
+            INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+            INNER JOIN artist a ON a.id_artist = ra.id_artist
+            WHERE ra.id_artist <> {VARIOUS}
+            GROUP BY ra.id_artist
+        """
+        return dict(self.read_sql(sql).rows())
+
+    def _relations(self) -> dict[tuple[int, int], set[str]]:
+        """Who is another name of whom, and who is a member of what, the lower id first."""
+        sql = """
+            SELECT id_artist, id_alias, 'name' FROM artist_aliases
+            UNION
+            SELECT id_artist, id_member, 'member' FROM artist_members
+            UNION
+            SELECT id_artist, id_group, 'member' FROM artist_groups
+        """
+        relations = defaultdict(set)
+        for one, other, kind in self.read_sql(sql).rows():
+            if one != other:
+                relations[tuple(sorted((one, other)))].add(kind)
+        return relations
+
+    def _together(self) -> list[tuple[tuple[int, int], int]]:
+        """The pairs of artists that a record of the collection is by."""
+        sql = f"""
+            SELECT DISTINCT a.id_artist, b.id_artist AS id_other, a.id_release
+            FROM release_artists a
+            INNER JOIN release_artists b
+                ON b.id_release = a.id_release AND a.id_artist < b.id_artist
+            INNER JOIN collection_items ci ON ci.id_release = a.id_release
+            WHERE a.id_artist IN (SELECT id_artist FROM artist)
+                AND b.id_artist IN (SELECT id_artist FROM artist)
+                AND a.id_artist <> {VARIOUS} AND b.id_artist <> {VARIOUS}
+        """
+        return [((one, other), id_release) for one, other, id_release in self.read_sql(sql).rows()]
+
+    def _credits(self, relations: dict) -> dict[tuple[int, int, int], list[str]]:
+        """Who is on whose record, with the roles; not a member on a record of their own band.
+
+        Args:
+            relations (dict): Who belongs to whom, from _relations.
+
+        Returns:
+            dict: The roles per person, artist of the record, and record.
+        """
+        sql = f"""
+            SELECT DISTINCT c.id_artist, ra.id_artist AS id_owner, c.id_release, c.role
+            FROM (
+                SELECT id_artist, id_release, role FROM release_credits
+                UNION
+                SELECT id_artist, id_release, role FROM release_track_artists
+            ) c
+            INNER JOIN collection_items ci ON ci.id_release = c.id_release
+            INNER JOIN release_artists ra ON ra.id_release = c.id_release
+            WHERE c.id_artist NOT IN (0, {VARIOUS}) AND ra.id_artist <> {VARIOUS}
+                AND NOT EXISTS (
+                    SELECT 1 FROM release_artists own
+                    WHERE own.id_release = c.id_release AND own.id_artist = c.id_artist
+                )
+            ORDER BY ALL
+        """
+        credits = defaultdict(list)
+        for person, owner, id_release, role in self.read_sql(sql).rows():
+            if tuple(sorted((person, owner))) in relations:
+                continue
+            for part in on_the_record(role):
+                if part not in credits[person, owner, id_release]:
+                    credits[person, owner, id_release].append(part)
+        return {key: roles for key, roles in credits.items() if roles}
+
+    def _outside(self, collection: dict, relations: dict, credits: dict) -> set[int]:
+        """Those outside the collection who tie artists in it together.
+
+        Args:
+            collection (dict): The artists of the collection.
+            relations (dict): Who belongs to whom.
+            credits (dict): Who is on whose record.
+
+        Returns:
+            set[int]: Who belongs to two artists of the collection, or plays on enough records, of
+                more than one artist.
+        """
+        related, records, played_with = defaultdict(set), defaultdict(set), defaultdict(set)
+        for one, other in relations:
+            for outsider, artist in ((one, other), (other, one)):
+                if outsider not in collection and artist in collection:
+                    related[outsider].add(artist)
+        for (person, artist, id_release), roles in credits.items():
+            if person not in collection and artist in collection and plays(", ".join(roles)):
+                records[person].add(id_release)
+                played_with[person].add(artist)
+        found = {i for i, artists in related.items() if len(artists) > 1}
+        found |= {
+            i
+            for i, on in records.items()
+            if len(on) >= MUSICIAN_RECORDS and len(played_with[i]) > 1
+        }
+        return found - {VARIOUS}
+
+    def _graph(self, points: set, edges: list) -> ig.Graph:
+        """The artists with a tie, as a graph with one weighted line per pair.
+
+        Args:
+            points (set): The artists.
+            edges (list): What ties them.
+
+        Returns:
+            ig.Graph: The graph, with id_artist on the points and weight on the lines.
+        """
+        weights = defaultdict(int)
+        for one, other, kind in {edge[:3] for edge in edges}:
+            weights[one, other] += WEIGHTS[kind]
+        pairs = sorted(weights)
+        ids = sorted({i for pair in pairs for i in pair} & points)
+        index = {id_artist: i for i, id_artist in enumerate(ids)}
+        graph = ig.Graph(n=len(ids), edges=[(index[a], index[b]) for a, b in pairs])
+        graph.vs["id_artist"] = ids
+        graph.es["weight"] = [weights[pair] for pair in pairs]
         return graph
 
-    def _extract_artist_to_ignore(self) -> None:
-        """Define which artists to exclude from discogs extraction
+    def _communities(self, graph: ig.Graph) -> tuple[dict[int, int], dict[int, float]]:
+        """Divides the artists into communities: groups with more ties inside than to others.
 
-        Pruning the graph to avoid pulling too much Discogs information, that is so far
-        in the tree from collected artists to be relevant.
+        Args:
+            graph (ig.Graph): The artists with a tie.
+
+        Returns:
+            tuple: Per artist its community, the largest being 1, and how central it is in there.
         """
-        lst_vertices = self.read_table(name_table="artist_vertex").to_dict(
-            orient="records"
-        )
-        lst_edges = self.read_table(name_table="artist_edge").to_dict(orient="records")
-        graph = ig.Graph.DictList(
-            vertices=lst_vertices,
-            edges=lst_edges,
-            vertex_name_attr="id_artist",
-            edge_foreign_keys=("id_artist_from", "id_artist_to"),
-        )
-        # Select relevant vertices
-        vtx_collection = graph.vs.select(in_collection_eq=1)
-        vtx_relevant = []
-        for vtx in vtx_collection:
-            vtx_neighbors = graph.neighborhood(
-                vertices=vtx, order=2
-            )  # Only query those that have less than 3 steps
-            vtx_neighbors = list(set(vtx_neighbors))
-            vtx_relevant = list(set(vtx_neighbors + vtx_relevant))
-            vtx_connectors = graph.get_shortest_paths(
-                vtx, to=vtx_collection
-            )  # Vertices that connect artists in the collection
-            vtx_connectors = [x for l in vtx_connectors for x in l]
-            vtx_relevant = list(set(vtx_connectors + vtx_relevant))
-        # Get vertices to ignore
-        vtx_to_exclude = list(set(graph.vs.indices) - set(vtx_relevant))
-        df_ignore = pl.DataFrame({"id_artist": graph.vs[vtx_to_exclude]["name"]})
-        self.store_replace(df=df_ignore, name_table="artist_ignore")
+        groups = []
+        for component in graph.decompose():
+            clusters = component.community_fastgreedy(weights="weight").as_clustering()
+            groups += clusters.subgraphs()
+        groups.sort(key=lambda group: (-group.vcount(), min(group.vs["id_artist"])))
+        communities, centrality = {}, {}
+        for number, group in enumerate(groups, start=1):
+            communities |= dict.fromkeys(group.vs["id_artist"], number)
+            strength = group.strength(weights="weight")
+            centrality |= dict(zip(group.vs["id_artist"], map(float, strength)))
+        return communities, centrality
 
-    def _cluster_component(self, graph_component: ig.Graph) -> pl.DataFrame:
-        idx_community_start = 0
-        graph_component.vs["id_community_from"] = idx_community_start
-        # Queue for processing graphs, keeping track level in community tree and relationships between branches
-        lst_processing_queue = [{"graph": graph_component, "tree_level": 0}]
-        # For each sub graph until none in the list
-        qty_graphs_queued = len(
-            lst_processing_queue
-        )  # Number of graphs in the community tree
-        lst_communities = []  # Data-frames with data for a processed graph
-        while qty_graphs_queued > 0:
-            dict_queue = lst_processing_queue.pop(0)
-            graph = (
-                dict_queue.get("graph")
-            ).simplify()  # Remove self referential and double links
-            tree_level = dict_queue.get("tree_level")
-            qty_collection_items = sum(graph.vs["in_collection"])
-            if (
-                qty_collection_items > 2
-            ):  # Only determine communities if the number of vertices is higher than x
-                cluster_hierarchy = graph.community_fastgreedy()  # communities
-                # Setting maximum and minimum of number of clusters
-                qty_clusters = (
-                    15
-                    if cluster_hierarchy.optimal_count > 15
-                    else cluster_hierarchy.optimal_count
-                )
-                qty_clusters = qty_clusters if qty_clusters > 2 else 2
-                cluster_communities = cluster_hierarchy.as_clustering(
-                    n=qty_clusters
-                )  # Determine communities
-                community_membership = cluster_communities.membership
-                communities = set(community_membership)
-                eigenvalue = []
-                for community in communities:
-                    graph_sub = cluster_communities.subgraph(community)
-                    graph_sub.vs["id_community_from"] = [
-                        community + (idx_community_start + 1)
-                    ] * len(graph_sub.vs)
-                    lst_processing_queue.append(
-                        {"graph": graph_sub.copy(), "tree_level": tree_level + 1}
-                    )
-                    eigenvalue = eigenvalue + graph_sub.eigenvector_centrality(
-                        directed=False
-                    )  # Calculate eigenvalue per sub_graph
-                # Make sure community numbers are unique
-                community_membership = [
-                    i + (idx_community_start + 1) for i in community_membership
-                ]
-                idx_community_start = max(community_membership)
-                lst_communities.append(
-                    pl.DataFrame(
-                        {
-                            "id_artist": graph.vs["id_artist"],
-                            "name_artist": graph.vs["name_artist"],
-                            "in_collection": graph.vs["in_collection"],
-                            "qty_collection_items": graph.vs["qty_collection_items"],
-                            "id_hierarchy": [tree_level] * len(graph.vs),
-                            "id_community_from": graph.vs["id_community_from"],
-                            "id_community": community_membership,
-                            "eigenvalue": eigenvalue,
-                        }
-                    )
-                )
-            qty_graphs_queued = len(lst_processing_queue)
-            df_communities = pl.concat(lst_communities, axis=0, ignore_index=True)
-        return df_communities
+    def _places(self, graph: ig.Graph, communities: dict) -> dict[int, tuple[float, float]]:
+        """Where to draw each artist when the whole network is shown.
 
-    def _create_clusters(self) -> None:
-        graph_all = self._get_artist_graph()
-        # Cluster all components
-        lst_components = graph_all.decompose()  # Decompose graph
-        lst_dendrogram = []
-        for component in lst_components:
-            if sum(component.vs["in_collection"]) <= 2:
-                qty_vertices = len(component.vs)
-                df_dendrogram = pl.DataFrame(
-                    {
-                        "id_artist": component.vs["id_artist"],
-                        "name_artist": component.vs["name_artist"],
-                        "in_collection": component.vs["in_collection"],
-                        "qty_collection_items": component.vs["qty_collection_items"],
-                        "id_hierarchy": [0] * qty_vertices,
-                        "id_community_from": [0] * qty_vertices,
-                        "id_community": [1] * qty_vertices,
-                        "eigenvalue": component.eigenvector_centrality(directed=False),
-                    }
-                )
-            else:
-                df_dendrogram = self._cluster_component(component)
-            lst_dendrogram.append(df_dendrogram)
-        # Making all community id's unique across the dendrograms and add root to connect to components
-        community_max = 0
-        for i in range(len(lst_dendrogram)):
-            df_component = lst_dendrogram[i]
-            df_component["id_community"] = (
-                df_component["id_community"] + community_max + 1
+        Done here and not in the browser, which it would hold up for half a minute.
+
+        Args:
+            graph (ig.Graph): The artists with a tie.
+            communities (dict): The community per artist, which are drawn together.
+
+        Returns:
+            dict: The x and y per artist.
+        """
+        if not graph.vcount():
+            return {}
+        ids = graph.vs["id_artist"]
+        # Ties within a community pull harder, so that it stands out as a group
+        pull = [
+            weight * (3 if communities[ids[edge.source]] == communities[ids[edge.target]] else 0.3)
+            for edge, weight in zip(graph.es, graph.es["weight"])
+        ]
+        # The same places for the same collection
+        ig.set_random_number_generator(random.Random(1))
+        try:
+            layout = graph.layout_fruchterman_reingold(weights=pull, niter=1000, grid=False)
+        finally:
+            ig.set_random_number_generator(random)
+        return {i: (x * DISTANCE, y * DISTANCE) for i, (x, y) in zip(ids, layout.coords)}
+
+    def _store(
+        self,
+        names: dict,
+        collection: dict,
+        points: set,
+        edges: list,
+        communities: dict,
+        centrality: dict,
+        places: dict,
+    ) -> None:
+        """Stores the network. A community is named after its most central artists.
+
+        Args:
+            names (dict): The name per artist.
+            collection (dict): The number of records per artist of the collection.
+            points (set): The artists in the network.
+            edges (list): What ties them.
+            communities (dict): The community per artist.
+            centrality (dict): How central each artist is in its community.
+            places (dict): Where to draw each artist.
+        """
+        members = defaultdict(list)
+        for id_artist, id_community in communities.items():
+            members[id_community].append(id_artist)
+        labels = {
+            id_community: ", ".join(
+                names[i]
+                for i in sorted(
+                    ids, key=lambda i: (i not in collection, -centrality[i], names[i])
+                )[:3]
             )
-            # If a component has multiple sub communities add an extra vertex so they will not be added to the root directly
-            if len(set(df_component["id_community_from"])) > 1:
-                df_component.loc[:, "id_community_from"] = (
-                    df_component.loc[:, "id_community_from"] + community_max + 1
-                )
-                df_root = df_component.loc[df_component["id_hierarchy"] == 0].copy()
-                df_root["id_community"] = df_root["id_community_from"]
-                df_root["id_community_from"] = 0
-                df_component.loc[:, "id_hierarchy"] = (
-                    df_component.loc[:, "id_hierarchy"] + 1
-                )
-                df_component = pl.concat(
-                    [df_component, df_root], axis=0, ignore_index=True
-                )
-            community_max = max(df_component["id_community"])
-            lst_dendrogram[i] = df_component
-        df_hierarchy = pl.concat(lst_dendrogram, axis=0, ignore_index=True)
-        self.store_replace(df=df_hierarchy, name_table="artist_community_hierarchy")
-
-    def _create_community_labels(self) -> None:
-        self.drop_existing_table(name_table="artist_collection_ranked_eigenvalue")
-        sql_statement = """
-            CREATE TABLE artist_collection_ranked_eigenvalue AS
-                SELECT id_community,
-                    name_artist,
-                    ROW_NUMBER() OVER (PARTITION BY id_community ORDER BY eigenvalue DESC) AS rank_eigenvalue
-                FROM artist_community_hierarchy
-                WHERE in_collection = 1;
-        """
-        self.execute_sql(sql=sql_statement)
-        self.drop_existing_table(name_table="community_collection_label")
-        sql_statement = """
-            CREATE TABLE community_collection_label AS
-                SELECT id_community,
-                    GROUP_CONCAT(name_artist) AS label_community_collection
-                FROM artist_collection_ranked_eigenvalue
-                WHERE rank_eigenvalue <= 3
-                GROUP BY id_community;
-        """
-        self.execute_sql(sql=sql_statement)
-        self.drop_existing_table(name_table="artist_ranked_eigenvalue")
-        sql_statement = """
-            CREATE TABLE artist_ranked_eigenvalue AS
-                SELECT id_community,
-                    name_artist,
-                    ROW_NUMBER() OVER (PARTITION BY id_community ORDER BY eigenvalue DESC) AS rank_eigenvalue
-                FROM artist_community_hierarchy;
-        """
-        self.execute_sql(sql=sql_statement)
-        self.drop_existing_table(name_table="community_label")
-        sql_statement = """
-            CREATE TABLE community_label AS
-                SELECT id_community,
-                    GROUP_CONCAT(name_artist) AS label_community
-                FROM artist_ranked_eigenvalue
-                WHERE rank_eigenvalue <= 3
-                GROUP BY id_community;
-        """
-        self.execute_sql(sql=sql_statement)
-
-    def _create_community_dendrogram(self) -> None:
-        self._create_community_labels()
-        self.drop_existing_table(name_table="community_dendrogram_vertices")
-        sql_statement = """
-            CREATE TABLE community_dendrogram_vertices AS
-                SELECT a.id_community,
-                    id_hierarchy AS id_hierarchy,
-                    label_community,
-                    label_community_collection,
-                    SUM(in_collection) AS qty_artists_collection,
-                    COUNT(*) as qty_artists
-                FROM artist_community_hierarchy a
-                LEFT JOIN community_label  b
-                    ON b.id_community = a.id_community
-                LEFT JOIN community_collection_label c
-                    ON c.id_community = a.id_community
-                GROUP BY a.id_community, id_hierarchy
-                UNION
-                SELECT 0 as id_community,
-                    0 AS id_hierarchy,
-                    label_community,
-                    label_community_collection,
-                    SUM(in_collection) AS qty_artists_collection,
-                    COUNT(*) as qty_artists
-                FROM artist_community_hierarchy a
-                LEFT JOIN community_label  b
-                    ON b.id_community = a.id_community
-                LEFT JOIN community_collection_label c
-                    ON c.id_community = a.id_community
-                WHERE a.id_hierarchy = 0;
-        """
-        self.execute_sql(sql=sql_statement)
-        self.drop_existing_table(name_table="community_dendrogram_edges")
-        sql_statement = """
-            CREATE TABLE community_dendrogram_edges AS
-                SELECT id_community_from as id_from,
-                    id_community as id_to, id_hierarchy,
-                    MAX(in_collection) AS to_collection_artists
-                FROM artist_community_hierarchy
-                GROUP BY id_community_from,
-                    id_community,
-                    id_hierarchy;
-        """
-        self.execute_sql(sql=sql_statement)
-
-    def artists_from_group_and_membership(self) -> None:
-        """Process artist information derived from groups and memberships"""
-        # db_reader = _db_reader.Collection(db_file=self.db_file)
-        # db_writer = _db_writer.Collection(db_file=self.db_file)
-        self._extract_artist_to_ignore()
-        qty_artists_not_added = self.read_sql(
-            sql="SELECT COUNT(*) as qty FROM vw_artists_not_added;"
-        )[0]["qty"]
-        while qty_artists_not_added > 0:
-            df_write_attempts = self.read_table(name_table="artist_write_attempts")
-            df_artists_new = self.read_table(name_table="vw_artists_not_added")
-            artists = []
-            for index, row in df_artists_new.iterrows():
-                artists.append(self.client_discogs.artist(id=row["id_artist"]))
-                df_write_attempts = pl.concat(
-                    [
-                        df_write_attempts,
-                        pl.DataFrame.from_records(
-                            [{"id_artist": row["id_artist"], "qty_attempts": 1}]
-                        ),
-                    ]
-                )
-                # df_write_attempts = df_write_attempts.append({'id_artist': row['id_artist'], 'qty_attempts': 1}, ignore_index=True)
-            derive = _derive.Artists(artists=artists, db_file=self.file_db)
-            derive.process_masters = False
-            derive.process()
-            self._extract_artist_to_ignore()
-            df_write_attempts = (
-                df_write_attempts.groupby(["id_artist"])["qty_attempts"]
-                .sum()
-                .reset_index()
-            )
-            db_writer.artist_write_attempts(df_write_attempts=df_write_attempts)
-            qty_artists_not_added = self.read_sql(
-                sql="SELECT COUNT(*) as qty FROM vw_artists_not_added;"
-            )[0]["qty"]
+            for id_community, ids in members.items()
+        }
+        tables = {
+            "artist_vertex": (
+                "id_artist BIGINT, name_artist VARCHAR, in_collection INT, "
+                "qty_collection_items INT, id_community INT, centrality DOUBLE, "
+                "x DOUBLE, y DOUBLE",
+                [
+                    (
+                        i,
+                        names[i],
+                        int(i in collection),
+                        collection.get(i, 0),
+                        communities.get(i),
+                        centrality.get(i),
+                        *places.get(i, (None, None)),
+                    )
+                    for i in sorted(points)
+                ],
+            ),
+            "artist_edge": (
+                "id_artist_from BIGINT, id_artist_to BIGINT, relation_type VARCHAR, "
+                "id_release BIGINT, detail VARCHAR",
+                edges,
+            ),
+            "artist_community": (
+                "id_community INT, name_community VARCHAR, qty_artists INT",
+                [(i, labels[i], len(members[i])) for i in sorted(members)],
+            ),
+        }
+        for name_table, (columns, rows) in tables.items():
+            self.drop_table(name_table=name_table)
+            self.execute_sql(f"CREATE TABLE {name_table} ({columns})")
+            if rows:
+                names_columns = [column.split()[0] for column in columns.split(", ")]
+                df = pl.DataFrame(rows, schema=names_columns, orient="row", infer_schema_length=None)
+                self.store_append(df=df, name_table=name_table)

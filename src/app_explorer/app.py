@@ -1,63 +1,157 @@
+import contextlib
+import hmac
 import os
+from pathlib import Path
 
-import redis
-import socketio
-import yaml
-from flask import Flask, redirect, render_template, request, url_for
+from discogs_client.exceptions import DiscogsAPIError
+from flask import (
+    Flask,
+    Response,
+    abort,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
+from requests.exceptions import RequestException
 
-from app_explorer.analytics import Artists, Collection, Release
+from app_explorer.analytics import TIES, Artists, Collection, Network, Release
+from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
+from app_explorer.settings import load_settings
+from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
-from app_explorer.worker import task
 
 logger = logging.getLogger(__name__)
 
-app = Flask(
-    __name__,
-    template_folder=os.getcwd() + "/src/app_explorer/templates",
-    static_folder=os.getcwd() + "/src/app_explorer/static",
-)
-
-# Communication about redis worker progress
-redis_manager = socketio.AsyncRedisManager("redis://localhost:6379")
-socketio_server = socketio.AsyncServer(async_mode="asgi", client_manager=redis_manager)
-socketio_app = socketio.ASGIApp(socketio_server=socketio_server, other_asgi_app=app)
-db = redis.from_url("redis://localhost:6379/1", decode_responses=True)
-
-# Read configuration
-with open(r"config/config.yml") as file:
-    config = yaml.load(file, Loader=yaml.FullLoader)
+config = load_settings()
 file_db = config["db_file"]
 
-# Setup for discogs extraction
-discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db)
+app = Flask(
+    __name__,
+    template_folder=f"{os.getcwd()}/src/app_explorer/templates",
+    static_folder=f"{os.getcwd()}/src/app_explorer/static",
+)
+
+discogs = Discogs(  # Setup for discogs extraction
+    file_secrets="/data/secrets.yml",
+    file_db=file_db,
+    consumer_key=config["discogs_consumer_key"],
+    consumer_secret=config["discogs_consumer_secret"],
+)
+
+# The pages that show the collection
+COLLECTION_PAGES = {
+    "home",
+    "artists",
+    "artists_all",
+    "artists_search",
+    "artist",
+    "collection_items",
+    "collection_items_all",
+    "collection_items_search",
+    "collection_item",
+    "connections",
+    "connections_network",
+}
+
+# ETL task id
+id_task_etl = None
+
+def celery_tasks_running() -> str:
+    """Get task id of active task
+
+    Returns:
+        str: Task id
+    """
+    id_task_etl = None
+    i = celery_app.control.inspect()
+    dict_tasks = i.active()
+    if not dict_tasks:
+        logger.error("Could not inspect Celery: it may be down.")
+        return []
+    lst_tasks = sum(dict_tasks.values(), [])
+    for task in lst_tasks:
+        if task["name"] in ["tasks.simulator", "tasks.discogs_etl"]:
+            id_task_etl = task["id"]
+    return id_task_etl
+
+
+@app.before_request
+def ask_password():
+    """Asks for the password, when the settings have one; any user name will do."""
+    password = config["password"]
+    if not password:
+        return None
+    given = request.authorization.password if request.authorization else None
+    if given and hmac.compare_digest(given.encode(), password.encode()):
+        return None
+    return Response("Password needed", 401, {"WWW-Authenticate": 'Basic realm="Music Explorer"'})
+
+
+@app.before_request
+def go_to_settings_without_a_collection():
+    """Sends the pages of the collection to the settings, as long as there is no collection."""
+    if request.endpoint in COLLECTION_PAGES and not Path(file_db).exists():
+        return redirect(url_for("config_page"))
+    return None
+
+
+@app.errorhandler(404)
+def not_found(error):
+    """Says that a page, artist or record is not there."""
+    return render_template("404.html", title="Not found"), 404
 
 
 @app.route("/manifest.json")
 def serve_manifest():
-    return app.send_static_file("manifest.json", mimetype="application/manifest+json")
+    """Serves the web app manifest file.
+
+    This route serves the `manifest.json` file, which provides metadata about the web application.
+    """
+    return send_from_directory(
+        app.static_folder, "manifest.json", mimetype="application/manifest+json"
+    )
 
 
 @app.route("/service-worker.js")
 def serve_sw():
+    """Serves the service worker file.
+
+    This route serves the `service-worker.js` file, which handles caching and offline functionality
+    for the web application.
+    """
     return app.send_static_file("service-worker.js")
 
 
 @app.route("/offline.html")
 def offline():
+    """Serves the offline page.
+
+    This route serves the `offline.html` file, which is displayed when the web application
+    is offline.
+    """
     return app.send_static_file("offline.html")
 
 
 @app.route("/")
 @app.route("/home")
 def home():
-    """Home page"""
+    """Home page.
+
+    This route renders the home page of the application.
+    """
     return render_template("home.html")
 
 
 @app.route("/artists")
 def artists():
-    """Artists"""
+    """Artists page.
+
+    This route renders the artists page, displaying a selection of random artists and the top 10 artists.
+    """
     db_artists = Artists(file_db=file_db)
     lst_random = db_artists.random(qty_sample=5)
     lst_all = db_artists.all_top_10()
@@ -68,7 +162,10 @@ def artists():
 
 @app.route("/artists_all")
 def artists_all():
-    """Artists"""
+    """All artists page.
+
+    This route renders the all artists page, displaying all artists from the database.
+    """
     db_artists = Artists(file_db=file_db)
     lst_artists = db_artists.all()
     return render_template("artists/artists_all.html", all_artists=lst_artists, title="Artists")
@@ -76,32 +173,49 @@ def artists_all():
 
 @app.route("/artists_search")
 def artists_search():
+    """Searches for artists.
+
+    This route handles artist searches, querying the database based on the provided query parameter.
+    If no query is provided, it returns all artists.
+    """
     query = request.args.get("query")
     db_artists = Artists(file_db=file_db)
-    if query:
-        lst_artists = db_artists.search(query)
-    else:
-        lst_artists = db_artists.all()
+    lst_artists = db_artists.search(query) if query else db_artists.all()
     return render_template("artists/artists_search_results.html", artists=lst_artists)
 
 
 @app.route("/artist/<int:id_artist>")
 def artist(id_artist):
+    """Artist details page.
+
+    This route renders the artist details page, displaying information about a specific artist
+    and their releases in the user's collection.
+
+    Args:
+        id_artist (int): The ID of the artist.
+    """
     db_collection = Collection(file_db=file_db)
     artists = Artists(file_db=file_db)
     dict_artist = artists.artist(id_artist=id_artist)
+    if dict_artist is None:
+        abort(404)
     lst_all = db_collection.artist(id_artist=id_artist)
     return render_template(
         "artists/artist.html",
         all_items=lst_all,
         artist=dict_artist,
+        has_connections=artists.has_connections(id_artist=id_artist),
         title="Collection items",
     )
 
 
 @app.route("/collection_items")
 def collection_items():
-    """Collection"""
+    """Collection items page.
+
+    This route renders the main collection items page, displaying a selection of random items
+    and the top 10 items from the user's collection.
+    """
     collection = Collection(file_db=file_db)
     lst_random = collection.random(qty_sample=5)
     lst_all = collection.all_top_10()
@@ -115,7 +229,10 @@ def collection_items():
 
 @app.route("/collection_items_all")
 def collection_items_all():
-    """Collection"""
+    """All collection items page.
+
+    This route renders the all collection items page, displaying all items from the database.
+    """
     collection = Collection(file_db=file_db)
     lst_all = collection.all()
     return render_template(
@@ -127,12 +244,14 @@ def collection_items_all():
 
 @app.route("/collection_items_search")
 def collection_items_search():
+    """Searches for collection items.
+
+    This route handles searches within the user's collection, querying the database based on
+    the provided query parameter. If no query is provided, it returns all collection items.
+    """
     query = request.args.get("query")
     db_collection = Collection(file_db=file_db)
-    if query:
-        lst_all = db_collection.search(query)
-    else:
-        lst_all = db_collection.all()
+    lst_all = db_collection.search(query) if query else db_collection.all()
     return render_template(
         "collection_items/collection_items_search_results.html", all_items=lst_all
     )
@@ -140,44 +259,170 @@ def collection_items_search():
 
 @app.route("/collection_item/<int:id_release>")
 def collection_item(id_release: int):
+    """Collection item details page.
+
+    This route renders the collection item details page for a given release ID.
+
+    Args:
+        id_release (int): The ID of the release.
+    """
     release = Release(id_release=id_release, file_db=file_db).data()
+    if release is None:
+        abort(404)
     return render_template("collection_items/collection_item.html", item=release)
+
+
+@app.route("/connections")
+def connections():
+    """Connections page.
+
+    This route renders the network of artists: the whole of it, or around one artist. The query
+    has the artist to put in the middle (`artist`, or `q` for a name), how many steps to show
+    around it (`steps`), the kinds of tie that count (`ties`), and the artist to find the way to
+    (`to`, or `to_q` for a name).
+    """
+    network = Network(file_db=file_db)
+    given = request.args.get("ties")
+    ties = [tie for tie in TIES if given is None or tie in given.split(",")]
+
+    def chosen(key_id: str, key_name: str) -> tuple:
+        """The artist asked for by id or name, and the candidates when a name fits several."""
+        if key_id in request.args:
+            artist = network.artists.get(request.args.get(key_id, type=int))
+            return artist or abort(404), []
+        found = network.find(request.args.get(key_name, ""))
+        return (found[0], []) if len(found) == 1 else (None, found)
+
+    centre, candidates = chosen("artist", "q")
+    target, target_candidates = chosen("to", "to_q") if centre else (None, [])
+    way = network.way(centre["id_artist"], target["id_artist"], set(ties)) if target else []
+    return render_template(
+        "connections/connections.html",
+        network=network,
+        tie_names=TIES,
+        ties=ties,
+        ties_given=given is not None,
+        centre=centre,
+        candidates=candidates,
+        target=target,
+        target_candidates=target_candidates,
+        way=way,
+        # All of them: the switches on the page show and hide them
+        around=network.around(centre["id_artist"], set(TIES)) if centre and not target else [],
+        steps=2 if request.args.get("steps") == "2" else 1,
+        title="Connections",
+    )
+
+
+@app.route("/connections/network.json")
+def connections_network():
+    """The network of artists, for the script that draws it."""
+    return jsonify(Network(file_db=file_db).for_drawing())
 
 
 @app.route("/config")
 def config_page():
-    url_callback = f"{config['url']}/receive-token"
+    """Configuration page.
+
+    This route renders the configuration page, allowing the user to manage Discogs credentials
+    and initiate the Discogs data extraction process.
+    """
     dict_config = {
+        "keys_ok": discogs.has_keys(),
         "credentials_ok": discogs.check_user_tokens(),
-        "url_discogs": discogs.request_user_access(url_callback=url_callback)
+        "url_discogs": None,
     }
+    if dict_config["keys_ok"] and not dict_config["credentials_ok"]:
+        try:
+            url = config["url"].rstrip("/")
+            dict_config["url_discogs"] = discogs.request_user_access(
+                url_callback=f"{url}/receive-token"
+            )
+        except (DiscogsAPIError, RequestException) as e:
+            logger.error(f"Discogs does not give a login: {e}")
     return render_template("config.html", config=dict_config)
 
 
 @app.route("/receive-token", methods=["GET"])
 def accept_user_token():
-    """Callback function to process the user authentication result"""
-    discogs.save_user_token(request.args["oauth_verifier"])
+    """Handles the Discogs OAuth token callback.
+
+    This route receives the OAuth verifier from Discogs, saves the user token,
+    and redirects to the configuration page.
+    """
+
+    # Without a verifier the user has refused
+    if verifier := request.args.get("oauth_verifier"):
+        discogs.save_user_token(verifier)
     return redirect(url_for("config_page"))
 
 
-@app.route("/start_etl")
+@app.route("/discogs_etl")
 def start_ETL():
-    db.set("progress", 0)
-    task.s().apply_async()
+    """Starts the Discogs ETL task.
+
+    This route triggers the Discogs ETL process using Celery.
+    If a task is already running, it returns the existing task ID.
+    """
+    global id_task_etl
+    id_task_etl = celery_tasks_running()
+    if not id_task_etl:
+        task = discogs_etl.delay()
+        id_task_etl = task.id
+    return jsonify({"success": True, "task_id": id_task_etl})
+
+
+@app.route("/task_etl_id")
+def get_task_ETL_id():
+    """Retrieves the ID of the current ETL task.
+
+    This route returns the ID of the currently running ETL task, or None if no task is active.
+    """
+    global id_task_etl
+    id_task_etl = celery_tasks_running()
+    return jsonify({"success": True, "task_id": id_task_etl})
+
+
+@app.route("/simulate_etl")
+def start_simulate_ETL():
+    """Starts a simulated ETL task.
+
+    This route initiates a simulated ETL task using Celery and redirects to the configuration page.
+    If a task is already running, it reuses the existing task ID.
+    """
+    global id_task_etl
+    id_task_etl = celery_tasks_running()
+    if not id_task_etl:
+        task = simulate_etl.delay()
+        id_task_etl = task.id
     return redirect(url_for("config_page"))
 
 
-@app.get("/progress")
-def progress(request: request):
-    progress = 100 * float(db.get("progress") or 0)
-    return render_template(
-        "progressbar.html", {"request": request, "progress": progress}
-    )
+@app.route("/check_task/<task_id>", methods=["GET"])
+def check_task(task_id):
+    """Checks the status of a Celery task.
+
+    This route retrieves the status and result of a Celery task by its ID.
+
+    Args:
+        task_id: The ID of the Celery task.
+    """
+    task = celery_app.AsyncResult(task_id)
+    task_status = {}
+    with contextlib.suppress(TypeError):
+        task_status |= task.result
+    # Last, as the result of a finished task has a status of its own
+    task_status["status"] = task.state
+    response = jsonify(task_status)
+    return response
+
 
 @app.route("/about")
 def about():
-    """About page"""
+    """About page.
+
+    This route renders the about page of the application.
+    """
     return render_template("about.html", title="About")
 
 

@@ -1,0 +1,62 @@
+---
+icon: lucide/download
+---
+
+# Installation
+
+Music Explorer runs as two Docker containers: the app, and [Redis](https://redis.io), which passes the loading job from the web pages to the background worker.
+
+## 📦 Install with Docker Compose {#install-with-docker-compose}
+
+1. Get the repository:
+
+    ```bash
+    git clone https://github.com/mark-me/music-explorer.git
+    cd music-explorer
+    ```
+
+2. Make the folder that holds the database and your Discogs login:
+
+    ```bash
+    sudo mkdir -p /data/music-explorer
+    ```
+
+3. Make a key for the app at Discogs: open [Settings → Developers](https://www.discogs.com/settings/developers) and choose **Create an application**. Only a name is needed.
+
+    Copy `.env.example` to `.env`, and fill in the key and the secret:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    To have the app ask for a password, fill in `MUSIC_EXPLORER_PASSWORD` too.
+
+4. Build the image, under the name that `docker-compose.yml` uses:
+
+    ```bash
+    docker build -t ghcr.io/mark-me/music_explorer:v0.0.1 .
+    ```
+
+5. In `docker-compose.yml`, set `MUSIC_EXPLORER_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
+
+6. Start the containers:
+
+    ```bash
+    docker compose up -d
+    ```
+
+7. Open that address. Without a collection, the app opens its settings page.
+
+## 💾 What is stored where {#storage}
+
+Everything is in `/data/music-explorer` on the host.
+
+| Path | Holds |
+| ---- | ----- |
+| `collection.db` | Your collection |
+| `secrets.yml` | The access token for your Discogs account, as plain text |
+| `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. |
+| `redis/` | The data of Redis |
+
+!!! warning "Before you open the app to the internet"
+    Set `MUSIC_EXPLORER_PASSWORD`, and put the app behind a reverse proxy with HTTPS: without it, the password can be read along the way. Without a password, anyone who can open the app can see your collection and start a load.

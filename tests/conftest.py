@@ -1,0 +1,76 @@
+"""The app without Redis, Discogs or /data."""
+
+import os
+import sys
+from pathlib import Path
+
+import kombu
+import pytest
+import yaml
+from discogs_client import Client
+from fake_discogs import respond
+
+ROOT = Path(__file__).parent.parent
+
+
+@pytest.fixture(scope="session")
+def app_dir(tmp_path_factory):
+    """A folder to run the app from: it reads its configuration from the folder it starts in."""
+    folder = tmp_path_factory.mktemp("app")
+    (folder / "config").mkdir()
+    config = yaml.safe_load((ROOT / "config" / "config.yml").read_text())
+    config["db_file"] = str(folder / "collection.db")
+    (folder / "config" / "config.yml").write_text(yaml.safe_dump(config))
+    (folder / "src").symlink_to(ROOT / "src")
+    before = os.getcwd()
+    os.chdir(folder)
+    with pytest.MonkeyPatch.context() as patch:
+        # Importing the app waits for Redis, and makes the folder of the secrets file
+        patch.setattr(kombu.Connection, "ensure_connection", lambda *args, **kwargs: None)
+        # Nor what the environment or a .env of whoever runs the tests says
+        for name in ("MUSIC_EXPLORER_URL", "MUSIC_EXPLORER_PASSWORD", "REDIS_URL"):
+            patch.delenv(name, raising=False)
+        patch.setenv("DISCOGS_CONSUMER_KEY", "key")
+        patch.setenv("DISCOGS_CONSUMER_SECRET", "secret")
+        patch.setattr("utils.secrets_yaml.SecretsYAML._SecretsYAML__create_path", lambda self: None)
+        yield folder
+    os.chdir(before)
+
+
+@pytest.fixture
+def load(app_dir, monkeypatch):
+    """Loads a collection with these releases, as the worker does; returns the progress reported."""
+    from app_explorer.tasks import discogs_etl
+
+    def run(*collection: int) -> list:
+        reported = []
+        monkeypatch.setattr(Client, "_request", lambda self, method, url, data=None: respond(url, collection))
+        monkeypatch.setattr(discogs_etl, "update_state", lambda **state: reported.append(state))
+        discogs_etl.run()
+        return reported
+
+    for file in app_dir.glob("collection*"):
+        file.unlink()
+    return run
+
+
+@pytest.fixture
+def query(app_dir):
+    """Runs a query on the database that the pages read."""
+    from db_operations import DBStorage
+
+    return lambda sql: DBStorage(str(app_dir / "collection.db")).read_sql(sql).rows()
+
+
+@pytest.fixture
+def web(app_dir):
+    """The module with the routes; `app_explorer.app` by itself is the Flask app."""
+    import app_explorer  # noqa: F401
+
+    return sys.modules["app_explorer.app"]
+
+
+@pytest.fixture
+def client(web):
+    web.app.config["PROPAGATE_EXCEPTIONS"] = True
+    return web.app.test_client()

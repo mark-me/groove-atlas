@@ -5,19 +5,33 @@
       <b>Discogs settings</b>
     </div>
     <div class="card-body">
-      <p>
-        Discogs authentication &nbsp;
-        {% if config.credentials_ok %}
-          <i class="fa-solid fa-square-check text-success"></i><br /><br />
-          Retrieve Discogs data &nbsp;
-          <a href="/start_etl" class="btn btn-primary btn-sm">Start</a>
-          <div class="progress" role="progressbar" hx-get="/progress" hx-trigger="load, progress from:body" hx-target="this" hx-swap="innerHTML">
+      {% if config.credentials_ok %}
+        Retrieve Discogs data &nbsp;
+        <button type="button" class="btn btn-primary btn-sm" id="btn_start_etl">Start</button>
+        <br />
+        <br />
+        <div id="loadingCard" class="card" style="display: none">
+          <div id="statusDiv" class="card-header"></div>
+          <div class="card-body">
+            <div id="collectionItemDiv" class="p-3">Collection items</div>
+            <div id="progressCollectionDiv" class="progress-container w-100 p-3"></div>
+            <div id="collectionArtistDiv" class="p-3">Artist progress</div>
+            <div id="progressArtistDiv" class="w-100 p-3"></div>
           </div>
-        {% else %}
-          <i class="fa-solid fa-triangle-exclamation text-warning"></i><br />
-          <a href="{{ config.url_discogs }}" target="_blank" class="btn btn-primary btn-sm">Allow Discogs access</a>
-        {% endif %}
-      </p>
+        </div>
+      {% elif not config.keys_ok %}
+        <p>The app has no key to identify itself to Discogs. Set <code>DISCOGS_CONSUMER_KEY</code> and <code>DISCOGS_CONSUMER_SECRET</code>, and start the app again.</p>
+      {% elif not config.url_discogs %}
+        <p>Discogs does not answer, or does not accept the key of the app. The log says what went wrong.</p>
+      {% else %}
+        <p>Welcome to your first setup. You first need to login to your discogs account, so we can start loading your collection data.</p>
+
+        Discogs authentication &nbsp;
+        <i class="fa-solid fa-triangle-exclamation text-warning"></i><br />
+        <a href="{{ config.url_discogs }}" target="_blank" class="btn btn-primary btn-sm">Allow Discogs access</a>
+      {% endif %}
     </div>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/@magicbruno/swalstrap5@1.0.8/dist/js/swalstrap5_all.min.js"></script>
+  <script src="{{ url_for('static', filename='progress_etl.js') }}"></script>
 {% endblock %}

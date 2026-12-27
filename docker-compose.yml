@@ -6,18 +6,22 @@ services:
     restart: unless-stopped
     environment:
       - TZ=Europe/Amsterdam
+      - MUSIC_EXPLORER_URL=https://music-explorer.mr-black.net
+      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
     volumes:
       - /data/music-explorer:/data
     ports:
       - 5000:5000
+    depends_on:
+      - redis
   redis:
     image: redis:8.0-M03-alpine3.21
     container_name: redis
     restart: unless-stopped
     environment:
       - TZ=Europe/Amsterdam
-    ports:
-      - 6379:6379
     volumes:
       - /data/music-explorer/redis:/data
 

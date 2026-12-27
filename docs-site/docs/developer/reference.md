@@ -1,0 +1,75 @@
+---
+icon: lucide/code
+---
+
+# Code Reference
+
+The classes, from the docstrings in the code.
+
+## Queries
+
+::: app_explorer.analytics.artists.Artists
+    options:
+      heading_level: 3
+
+::: app_explorer.analytics.collection.Collection
+    options:
+      heading_level: 3
+
+::: app_explorer.analytics.releases.Release
+    options:
+      heading_level: 3
+
+::: app_explorer.analytics.network.Network
+    options:
+      heading_level: 3
+
+## Extracting
+
+::: app_explorer.discogs_extractor.discogs.Discogs
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.extractor_collection.ETLCollection
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.extractor_release.ETLRelease
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.extractor_master.ETLMaster
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.extractor_artist.ETLArtist
+    options:
+      heading_level: 3
+
+## Deriving
+
+::: app_explorer.discogs_extractor.derive_artists.DeriveArtist
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.derive_release.DeriveRelease
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.derive_artist_network.DeriveArtistNetwork
+    options:
+      heading_level: 3
+
+## Database and files
+
+::: db_operations.db.DBStorage
+    options:
+      heading_level: 3
+
+::: utils.manage_db.ManageDB
+    options:
+      heading_level: 3
+
+::: utils.secrets_yaml.SecretsYAML
+    options:
+      heading_level: 3
