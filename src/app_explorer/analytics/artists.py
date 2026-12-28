@@ -50,9 +50,7 @@ class Artists(DBStorage):
     def not_in_collection(self, id_artist: int) -> dict:
         """What the artist made that is not in the collection.
 
-        A master stands for all versions of an album: having one version is having the album. What
-        came out in one version only has no master, and is listed as the release itself. Records
-        the artist only appears on, and unofficial ones, are left out.
+        Records the artist only appears on, and unofficial ones, are left out.
 
         Args:
             id_artist (int): The ID of the artist.
@@ -61,25 +59,63 @@ class Artists(DBStorage):
             dict: The `missing` ones, those that most people at Discogs have first, and how many
                 there are `in_collection`.
         """
-        sql = """
-            SELECT
-                am.*,
-                EXISTS (
-                    SELECT 1 FROM collection_items ci
-                    LEFT JOIN release r ON r.id_release = ci.id_release
-                    WHERE CASE am.type
-                        WHEN 'master' THEN am.id_master IN (r.id_master, ci.id_master)
-                        ELSE am.id_master = ci.id_release
-                    END
-                ) AS is_owned
-            FROM artist_masters am
-            WHERE am.id_artist = :id_artist AND am.role = 'Main'
+        rows = [row for row in self._discography(id_artist) if row["is_own"]]
+        missing = [row for row in rows if row["id_release_owned"] is None]
+        return {"missing": missing, "in_collection": len(rows) - len(missing)}
+
+    def appears_on(self, id_artist: int) -> list:
+        """The releases of others that the artist is on, as a guest or on a compilation.
+
+        Args:
+            id_artist (int): The ID of the artist.
+
+        Returns:
+            list: The releases, those that most people at Discogs have first. The ones in the
+                collection have the id of the record there in `id_release_owned`.
         """
-        rows = self.read_sql(sql, id_artist=id_artist).unique(["type", "id_master"]).to_dicts()
-        missing = [row for row in rows if not row["is_owned"]]
-        for row in missing:
+        return [row for row in self._discography(id_artist) if not row["is_own"]]
+
+    def _discography(self, id_artist: int) -> list:
+        """The releases an artist made or appears on, and which of them are in the collection.
+
+        A master stands for all versions of an album: having one version is having the album. What
+        came out in one version only has no master, and is listed as the release itself.
+
+        Args:
+            id_artist (int): The ID of the artist.
+
+        Returns:
+            list: Each release once, those that most people at Discogs have first. `is_own` is for
+                those under the name of the artist, `id_release_owned` for those in the collection.
+        """
+        sql = """
+            WITH owned AS (
+                SELECT 'release' AS type, id_release AS id, id_release FROM collection_items
+                UNION ALL
+                SELECT 'master', id_master, id_release FROM collection_items
+                UNION ALL
+                SELECT 'master', r.id_master, r.id_release FROM release r
+                INNER JOIN collection_items ci ON ci.id_release = r.id_release
+            ),
+            owned_once AS (
+                SELECT type, id, MIN(id_release) AS id_release_owned FROM owned GROUP BY type, id
+            )
+            SELECT am.*, am.role = 'Main' AS is_own, o.id_release_owned
+            FROM artist_masters am
+            LEFT JOIN owned_once o ON o.type = am.type AND o.id = am.id_master
+            WHERE am.id_artist = :id_artist
+                AND am.role IN ('Main', 'Appearance', 'TrackAppearance')
+        """
+        # Discogs lists a release once for each role: one of the artist's own is not a guest role
+        rows = (
+            self.read_sql(sql, id_artist=id_artist)
+            .sort("is_own", descending=True)
+            .unique(["type", "id_master"], keep="first", maintain_order=True)
+            .to_dicts()
+        )
+        for row in rows:
             row["url_discogs"] = f"https://www.discogs.com/{row['type']}/{row['id_master']}"
-        missing.sort(
+        rows.sort(
             key=lambda row: (
                 # A database from before the numbers were kept has no such column
                 -(row.get("qty_has") or 0),
@@ -89,7 +125,7 @@ class Artists(DBStorage):
                 row["id_master"],
             )
         )
-        return {"missing": missing, "in_collection": len(rows) - len(missing)}
+        return rows
 
     def has_connections(self, id_artist: int) -> bool:
         """Whether something ties the artist to another one in the network.

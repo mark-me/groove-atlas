@@ -103,7 +103,7 @@ def test_a_collection_of_one_loads(load, query):
 def test_all_pages_of_an_artists_releases_are_read(load, query):
     load(11, 14)
 
-    assert query("SELECT id_artist, count(*) FROM artist_masters GROUP BY 1 ORDER BY 1") == [(1, 2), (5, 7)]
+    assert query("SELECT id_artist, count(*) FROM artist_masters GROUP BY 1 ORDER BY 1") == [(1, 2), (5, 12)]
 
 
 def test_who_plays_counts_as_a_tie_and_who_wrote_or_drew_does_not(load, query):

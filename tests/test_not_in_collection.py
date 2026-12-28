@@ -4,7 +4,9 @@ import re
 
 
 def missing(page: str) -> list:
-    return re.findall(r'<a href="https://www\.discogs\.com/(\w+/\d+)"[^>]*>([^<]+)</a>', page)
+    """The releases in the part, which ends where the next one begins."""
+    part = page.partition('id="collapseMissing"')[2].partition('class="accordion-item"')[0]
+    return re.findall(r'<a href="https://www\.discogs\.com/(\w+/\d+)"[^>]*>([^<]+)</a>', part)
 
 
 def test_an_artist_shows_what_is_not_in_the_collection_the_best_known_first(load, client):

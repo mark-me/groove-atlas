@@ -19,6 +19,7 @@ Your own records are the way in; from an artist you go on to what they also made
 | **Profile** | The text from Discogs |
 | **Collection items** | The records you own, by year, each with its tracks |
 | **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
+| **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
 | **Group members** | Who is or was in the group |
 | **Member of groups** | The groups the artist plays or played in |
 | **Offshoots** | Other groups that members of this group play in |
@@ -32,9 +33,17 @@ The releases under the artist's own name that you do not have, those that most p
 
 - **Any version counts.** With one pressing of an album you have the album, so its other versions are not listed.
 - **Singles are listed too**, as Discogs does not say in its list which release is an album and which is a single.
-- **Left out** are records the artist only appears on, and unofficial releases.
+- **Left out** are records the artist only appears on, which have [their own part](#also-appears-on), and unofficial releases.
 
 The list is as old as the moment the artist was first loaded.
+
+### Also appears on {#also-appears-on}
+
+The releases of others that the artist plays or sings on as a guest, and the compilations with a track of theirs. Those that most people on Discogs have come first.
+
+One that you have is marked **In your collection**, whichever version you own, and opens its page here. The others open on Discogs. Which track the artist is on is not in the list of Discogs.
+
+What the artist only produced or remixed is left out, and so are unofficial releases.
 
 ## 💿 Collection items {#collection-items}
 

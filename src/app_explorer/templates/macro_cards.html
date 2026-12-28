@@ -50,3 +50,40 @@
     {% endif %}
   </div>
 {%- endmacro -%}
+
+{# A release from the list of an artist at Discogs, which may be in the collection #}
+{% macro card_release(item, show_artist) %}
+  <div class="col-6 col-md-4 col-xl-3 mb-3">
+    <div class="card h-100 text-center">
+      <div class="card-body p-2">
+        <img src="{{ item.url_thumb or '/static/icons/vinyl-record.svg' }}" class="rounded" width="120" height="120" style="object-fit: cover;" loading="lazy" alt="" /><br />
+        {% if item.id_release_owned is not none %}
+          <a href="{{ url_for('collection_item', id_release=item.id_release_owned) }}" class="stretched-link">{{ item.title }}</a>
+        {% else %}
+          <a href="{{ item.url_discogs }}" target="_blank" rel="noopener" class="stretched-link">{{ item.title }}</a>
+        {% endif %}
+        {% if show_artist and item.name_artist %}<br /><i>{{ item.name_artist }}</i>{% endif %}
+        {% if item.id_release_owned is not none %}<br /><span class="badge text-bg-success">In your collection</span>{% endif %}
+      </div>
+      <div class="card-footer small text-secondary">
+        {{- [item.year or none, item.name_format]|select|join(' · ') or 'Year unknown' -}}
+        {% if item.qty_has %}<br />{{ '{:,}'.format(item.qty_has) }} {{ 'person has' if item.qty_has == 1 else 'people have' }} it{% endif %}
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{# The first ones, and the rest behind a line to open: an artist can have thousands #}
+{% macro list_releases(items, show_artist=false, shown=24) %}
+  <div class="row">
+    {% for item in items[:shown] %}{{ card_release(item, show_artist) }}{% endfor %}
+  </div>
+  {% if items|length > shown %}
+    <details>
+      <summary class="mb-3">The other {{ items|length - shown }}</summary>
+      <div class="row">
+        {% for item in items[shown:] %}{{ card_release(item, show_artist) }}{% endfor %}
+      </div>
+    </details>
+  {% endif %}
+{% endmacro %}
