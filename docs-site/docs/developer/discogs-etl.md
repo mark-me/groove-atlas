@@ -37,7 +37,7 @@ The copy says for itself what is in it, so a load can stop at any moment:
 - **What this load has finished** is in the table `load_done`: `collection_value`, `release <id>` for each record, `artist <id>` for each artist that is new, and `refresh <id>` for each list that was refreshed. A part that is in it is skipped, without asking Discogs. The list of records is always read again.
 - **A release or an artist is complete** when it has its row in `release` or `artist`, as that is stored last. Without that row, what is there of it is removed and fetched again.
 
-When the worker starts, and every minute after that, it looks for such a copy that no load is working on, and goes on with it by itself (`continue_load` in `tasks.py`). So a load also goes on when Redis was away, or when only its own process was killed. After five times without finishing it waits for its owner, as something cuts it off each time. The count is in `collection_load.times`, so it survives a restart. It also waits when the load ended with an error: `ManageDB` then puts a file `collection_load.failed` next to the copy, which says where it stopped, and removes it when the owner goes on. An error of Redis does not count, as Redis can be gone a moment before the app when everything stops.
+When the worker starts, and every minute after that, it looks for such a copy that no load is working on, and goes on with it by itself (`look_after_loads` in `tasks.py`). So a load also goes on when Redis was away, or when only its own process was killed. After five times without finishing it waits for its owner, as something cuts it off each time. The count is in `collection_load.times`, so it survives a restart. It also waits when the load ended with an error: `ManageDB` then puts a file `collection_load.failed` next to the copy, which says where it stopped, and removes it when the owner goes on. An error of Redis does not count, as Redis can be gone a moment before the app when everything stops.
 
 When a load is done, or waits for its owner, `message.py` sends a message through ntfy. One that was interrupted and goes on by itself sends none (`ManageDB.was_interrupted`). A message that cannot be sent is logged without its address, as that is as good as a key, and changes nothing about the load.
 
@@ -48,6 +48,12 @@ So a stop costs at most the work on one artist. A record that Discogs could not 
 `ManageDB` makes the copy under the name `collection_load_new.db`, and gives it its real name once it is whole and has an empty `load_done`. A leftover without that table, or one that cannot be read, is replaced by a new copy. When another process has it open, the load fails and the leftover stays.
 
 Each load runs in a new process of the worker (`worker_max_tasks_per_child`). After an internal error, DuckDB refuses to open the file again in the process where it happened.
+
+## 🗓️ Starting by itself {#schedule}
+
+The same look every minute starts the planned load, so no other process is needed for it. `next_load` in `schedule.py` turns `GROOVE_ATLAS_LOAD_AT` into the first moment after now, on the clock of the time zone `TZ`. The worker keeps that moment in its memory only: after a restart it counts from then on, so a moment that passed while the app was off is not made up for.
+
+`start_if_planned` puts the load in the queue as **Start** or **Continue** does, unless one runs or there is no access to Discogs. When Redis does not answer, the next look tries again, until two hours after the moment (`MAX_LATE`).
 
 ## 📥 Extracting
 

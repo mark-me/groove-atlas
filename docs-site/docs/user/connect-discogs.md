@@ -31,6 +31,21 @@ Artists go on making records. Each load therefore also fetches the lists of what
 
 This comes after the records. Artists that are new in this load are not fetched twice, so in a first load there is nothing to do here.
 
+### Load every week {#schedule}
+
+A load can start by itself, once a week. Put the day, in English, and the time in `.env`, and run `docker compose up -d`:
+
+```bash
+GROOVE_ATLAS_LOAD_AT=sunday 03:00
+```
+
+The time is that of the time zone in `docker-compose.yml`: change `TZ` when you live elsewhere than in the Netherlands. The settings page says when the next load is.
+
+- **A load that runs already** at that moment just goes on, and one that had stopped is continued.
+- **When the app is off** at that moment, nothing is loaded until the next week. Choose a time at which the computer is on.
+
+With [a message](#message) you hear when it has worked, and when it has not.
+
 ### Get a message when it is done {#message}
 
 The app can send a message to your phone when a load is done, or has stopped and waits for you. It does so through [ntfy](https://ntfy.sh), which is free and needs no account.

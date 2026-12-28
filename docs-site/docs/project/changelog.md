@@ -12,6 +12,7 @@ What changed for who uses the app, the newest first.
 
 - A [message on your phone](features/load-message.md) when a load is done, or has stopped and waits for you, through ntfy. It is off until you fill in `GROOVE_ATLAS_NTFY_URL`.
 - New releases by your artists [show up](features/refresh-artists.md): each load fetches the lists of what 50 artists released again, the oldest first. The page of an artist says from when its list is. A load after the first one takes longer because of it.
+- A load can [start by itself](features/scheduled-load.md) each week. It is off until you fill in `GROOVE_ATLAS_LOAD_AT`, such as `sunday 03:00`.
 
 ## 📦 v0.3.0 {#v030}
 

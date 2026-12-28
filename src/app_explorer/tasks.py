@@ -1,5 +1,6 @@
 """The tasks that the worker runs."""
 
+import datetime as dt
 import time
 from threading import Thread
 
@@ -12,6 +13,7 @@ from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.discogs_extractor.progress import Progress
 from app_explorer.message import say_done, say_stopped
+from app_explorer.schedule import next_load
 from app_explorer.settings import load_settings
 from app_explorer.task_simulator import TaskSimulator
 from log_config import logging
@@ -24,11 +26,15 @@ logger = logging.getLogger(__name__)
 LOOK_EVERY = 60
 # So a load that is cut off each time, for lack of memory for instance, does not go on forever
 MAX_TIMES = 5
+# A planned load still starts this long after its moment, when Redis was away for instance. After a
+# computer that slept through it, the load waits for the next week. Longer than the hour that the
+# clock skips in spring
+MAX_LATE = dt.timedelta(hours=2)
 
 
 @worker_ready.connect
-def continue_load(**_kwargs) -> None:
-    """Goes on with a load that was interrupted, from the start of the worker until its end.
+def look_after_loads(**_kwargs) -> None:
+    """Starts the planned load, and goes on with one that was interrupted, as long as the worker runs.
 
     The worker itself may live on: when Redis is gone for a while, or only the process of the load
     was killed.
@@ -37,13 +43,80 @@ def continue_load(**_kwargs) -> None:
 
 
 def _keep_looking() -> None:
+    # From now on: a moment that passed while the app was off is not made up for
+    planned = _next_planned()
     while True:
         try:
-            go_on_if_interrupted()
+            before, planned = planned, start_if_planned(planned)
+            # Not in the same look, or the load could be in the queue twice
+            if planned == before:
+                go_on_if_interrupted()
         except Exception:
             # Whatever it is, such as Redis that is away or a full disk: the next look may work
             logger.exception("Cannot look for an interrupted load, trying again later")
         time.sleep(LOOK_EVERY)
+
+
+def _next_planned() -> dt.datetime | None:
+    try:
+        return next_load(load_settings()["load_at"], dt.datetime.now())
+    except ValueError as e:
+        logger.error(f"No load starts by itself, GROOVE_ATLAS_LOAD_AT is wrong: {e}")
+        return None
+
+
+def start_if_planned(planned: dt.datetime | None) -> dt.datetime | None:
+    """Puts the planned load in the queue once its moment is there.
+
+    Args:
+        planned (dt.datetime | None): When the next one starts, or None if none does.
+
+    Returns:
+        dt.datetime | None: When the next one starts after this look. The same as before when it is
+            not time yet.
+    """
+    now = dt.datetime.now()
+    if planned is None or now < planned:
+        return planned
+    if now - planned <= MAX_LATE:
+        _start_planned()
+    else:
+        logger.info(f"The load of {planned} was missed, the next one is a week later")
+    return _next_planned()
+
+
+def _start_planned() -> None:
+    config = load_settings()
+    db = ManageDB(file_db=config["db_file"])
+    if _is_loading(db):
+        logger.info("No load starts by itself, as one is running")
+        return
+    if not _discogs(config, config["db_file"]).check_user_tokens():
+        logger.error("No load starts by itself, as there is no access to Discogs")
+        return
+    logger.info("Starting the planned load")
+    # As when its owner starts it: one that was cut off, or failed, gets all its chances again
+    db.set_times_continued(0)
+    discogs_etl.delay(state=db.state())
+
+
+def _is_loading(db: ManageDB) -> bool:
+    """Whether a load runs, or waits in this worker."""
+    # What this worker has taken from the queue, and is not done with
+    if any(request.name == discogs_etl.name for request in list(reserved_requests)):
+        return True
+    with db.only_load() as is_only:
+        # If not, another process is working on it
+        return not is_only
+
+
+def _discogs(config: dict, file_db: str) -> Discogs:
+    return Discogs(
+        file_secrets="/data/secrets.yml",
+        file_db=file_db,
+        consumer_key=config["discogs_consumer_key"],
+        consumer_secret=config["discogs_consumer_secret"],
+    )
 
 
 def go_on_if_interrupted() -> None:
@@ -53,15 +126,8 @@ def go_on_if_interrupted() -> None:
     """
     config = load_settings()
     db = ManageDB(file_db=config["db_file"])
-    if not db.was_interrupted():
+    if not db.was_interrupted() or _is_loading(db):
         return
-    # What this worker has taken from the queue, and is not done with
-    if any(request.name == discogs_etl.name for request in list(reserved_requests)):
-        return
-    with db.only_load() as is_only:
-        if not is_only:
-            # Another process is working on it
-            return
     times = db.times_continued()
     if times >= MAX_TIMES:
         logger.error(f"The load was interrupted again after going on {times} times, it now waits")
@@ -129,13 +195,7 @@ def _load(task, config: dict, db: ManageDB) -> dict:
     progress.step("start")
 
     try:
-        discogs = Discogs(
-            file_secrets="/data/secrets.yml",
-            file_db=db.path_load,
-            consumer_key=config["discogs_consumer_key"],
-            consumer_secret=config["discogs_consumer_secret"],
-        )
-        result = discogs.start_ETL(progress)
+        result = _discogs(config, db.path_load).start_ETL(progress)
     except RedisError:
         # Redis is gone when all containers stop at once: that is an interruption, not a failure
         raise
