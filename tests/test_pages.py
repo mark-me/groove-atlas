@@ -4,6 +4,7 @@ import os
 import re
 import time
 from base64 import b64encode
+from types import SimpleNamespace
 
 import pytest
 from fake_discogs import UNKNOWN_RELEASE
@@ -113,6 +114,20 @@ def test_a_password_closes_every_address(web, client, monkeypatch):
     assert {client.get(page).status_code for page in ("/", "/about", "/discogs_etl", "/static/app.js")} == {401}
     assert with_password("wrong") == 401
     assert with_password("sésame") == 200
+
+
+@pytest.mark.parametrize("address, task", [("/discogs_etl", "discogs_etl"), ("/simulate_etl", "simulate_etl")])
+def test_only_the_app_itself_starts_a_load(web, client, monkeypatch, address, task):
+    started = []
+    monkeypatch.setattr(web, "celery_tasks_running", lambda: None)
+    monkeypatch.setattr(getattr(web, task), "delay", lambda: started.append(task) or SimpleNamespace(id="1"))
+
+    assert client.get(address).status_code == 405
+    assert client.post(address, headers={"Origin": "https://elsewhere.example"}).status_code == 403
+    assert started == []
+
+    assert client.post(address, headers={"X-Groove-Atlas": "1"}).status_code in (200, 302)
+    assert started == [task]
 
 
 def test_the_environment_replaces_a_setting(app_dir, monkeypatch):

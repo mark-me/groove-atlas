@@ -43,7 +43,13 @@ Start the worker by itself, and run `src/app_explorer/app.py` in the debugger of
 uv run celery --app=app_explorer.celery_config worker --loglevel=info
 ```
 
-Open `/simulate_etl` to run a fake load. It tests Redis, the worker and the progress bars without Discogs or a database.
+To test Redis and the worker without Discogs or a database, run a fake load:
+
+```bash
+curl -X POST -H "X-Groove-Atlas: 1" http://localhost:5000/simulate_etl
+```
+
+Once the app is connected to Discogs, the settings page shows its progress.
 
 ## 🧪 Tests {#tests}
 
