@@ -14,7 +14,7 @@
       <td>
         <a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a>{% if record.year %} <span class="small text-secondary">{{ record.year }}</span>{% endif %}<br />
         {% for artist in record.artists %}
-          {%- if artist.name_artist %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist }}</a></i>
+          {%- if artist.name_artist %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist|plain_name }}</a></i>
           {%- else %}<i>{{ name_without_page(artist) }}</i>{% endif %}{% if not loop.last %}, {% endif %}
         {%- endfor %}
       </td>

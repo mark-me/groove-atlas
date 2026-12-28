@@ -69,6 +69,35 @@ def test_an_artist_shows_genres_and_styles_and_a_picture_when_there_is_none(load
     assert '<img src="/static/images/default_artist.png"' in page
 
 
+@pytest.mark.parametrize(
+    ("name", "plain"),
+    [("Max (2)", "Max"), ("Max (2) & Ann (13)", "Max & Ann"), ("Sunn O)))", "Sunn O)))"), ("(Hed) P.E.", "(Hed) P.E."), (None, "?")],
+)
+def test_the_number_of_a_namesake_is_not_part_of_the_name(name, plain):
+    from app_explorer.names import plain_name
+
+    assert plain_name(name) == plain
+
+
+def test_no_page_shows_the_number_of_a_namesake(load, client, app_dir):
+    from db_operations import DBStorage
+
+    load(11, 12, 13, 14)
+    pages = (
+        "/artists_all", "/artists_search?query=o", "/artist/1", "/artist/2", "/artist/3", "/artist/5", "/collection_items_all",
+        "/collection_items_search?query=i", "/collection_item/13", "/discover", "/people", "/person/3", "/connections?artist=3",
+    )
+    before = [client.get(page).text for page in pages]
+    for table in ("artist", "artist_masters", "release_credits", "release_track_artists"):
+        DBStorage(str(app_dir / "collection.db")).execute_sql(f"UPDATE {table} SET name_artist = name_artist || ' (2)'")
+
+    for page, text in zip(pages, before):
+        after = client.get(page).text
+        assert " (2)" not in after, page
+        # What is equal, such as artists that are as much alike, has no fixed order
+        assert sorted(after.splitlines()) == sorted(text.splitlines()), page
+
+
 def test_an_artist_without_a_primary_picture_is_there_with_another_one(load, client, app_dir):
     from db_operations import DBStorage
 

@@ -22,6 +22,7 @@ A list with five artists at random and the first ten by name, a list of all of t
 - **Search** looks for the text anywhere in the name, while you type.
 - **A part without anything to show** is left out: members, groups and offshoots.
 - **Similar artists** share genres and styles, and are in your collection.
+- **The name** is without the number that Discogs gives a namesake, as on every page: "Nirvana (2)" is "Nirvana".
 - **The picture** is the primary one at Discogs, or another when there is no primary one. Without any, an artist has a standard one.
 
 ## Not included

@@ -4,7 +4,7 @@
 {% block content %}
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-      <b>{{ artist.name_artist }}</b>
+      <b>{{ artist.name_artist|plain_name }}</b>
       {% if has_connections %}
         <a href="{{ url_for('connections', artist=artist.id_artist) }}" class="btn btn-primary btn-sm">Connections</a>
       {% endif %}
