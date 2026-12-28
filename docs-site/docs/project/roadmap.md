@@ -22,6 +22,7 @@ Known issues:
 - [Loading was never tested with a real account](known-issues.md#loading) · [#19](https://github.com/mark-me/groove-atlas/issues/19)
 - ✅ A page elsewhere can start a load · [#20](https://github.com/mark-me/groove-atlas/issues/20)
 - ✅ A short failure of the network ends a load · [#52](https://github.com/mark-me/groove-atlas/issues/52)
+- ✅ An answer of Discogs that cannot be read ends a load · [#62](https://github.com/mark-me/groove-atlas/issues/62)
 - ✅ The first request after a restart of Redis fails · [#24](https://github.com/mark-me/groove-atlas/issues/24)
 - ✅ A load that stops early can skip the backup · [#33](https://github.com/mark-me/groove-atlas/issues/33)
 - ✅ The picture of an artist does not fit on a phone · [#48](https://github.com/mark-me/groove-atlas/issues/48)

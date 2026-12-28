@@ -55,20 +55,22 @@ class PatientFetcher:
             ConnectionError, Timeout, ChunkedEncodingError: When there still is no connection after
                 the last try.
         """
-        tries = 0
+        # Apart, as a lost connection says nothing about the errors that come after it
+        tries_connection = tries_error = 0
         while True:
             try:
                 content, status = self._fetcher.fetch(client, method, url, **kwargs)
-                if status < 500 or tries >= len(WAITS_ERROR):
-                    if tries:
+                if status < 500 or tries_error >= len(WAITS_ERROR):
+                    if tries_connection or tries_error:
                         self._on_wait(False)
                     return content, status
-                problem, wait = f"error {status}", WAITS_ERROR[tries]
+                problem, wait = f"error {status}", WAITS_ERROR[tries_error]
+                tries_error += 1
             except (ConnectionError, Timeout, ChunkedEncodingError) as e:
-                if tries >= len(WAITS_CONNECTION):
+                if tries_connection >= len(WAITS_CONNECTION):
                     raise
-                problem, wait = type(e).__name__, WAITS_CONNECTION[tries]
-            tries += 1
+                problem, wait = type(e).__name__, WAITS_CONNECTION[tries_connection]
+                tries_connection += 1
             logger.warning(f"No answer for {urlsplit(url).path} ({problem}), asking again in {wait} s")
             self._on_wait(True)
             time.sleep(wait)

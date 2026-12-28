@@ -1,15 +1,13 @@
 """Loads the collection: its value, and its records one by one."""
 
 import datetime as dt
-from json.decoder import JSONDecodeError
 
 import polars as pl
 from discogs_client import Client, models
-from discogs_client.exceptions import HTTPError
 
 from log_config import logging
 
-from .extractor import DiscogsETL
+from .extractor import CANNOT_GIVE, DiscogsETL
 from .extractor_release import ETLRelease
 from .progress import Progress
 from .schema import create_tables
@@ -134,6 +132,6 @@ class ETLCollection(DiscogsETL):
             )
             release.process()
             self._set_done(part)
-        except (HTTPError, JSONDecodeError) as e:
+        except CANNOT_GIVE as e:
             # One record that Discogs can't give should not end a load of hours
             logger.error(f"Could not extract release '{dict_item['title']}': {e}")

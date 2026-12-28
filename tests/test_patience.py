@@ -83,6 +83,13 @@ def test_an_error_that_stays_is_given_up_soon_and_a_no_at_once(ask):
     assert isinstance(found, HTTPError) and len(asked) == 1 and waited == []
 
 
+def test_an_error_after_lost_connections_is_tried_again(ask):
+    found, _, waited = ask(ConnectionError(), ConnectionError(), Answer(503), GOOD)
+
+    assert found == {"id": 1}
+    assert waited == [5, 30, 5]
+
+
 def test_a_page_does_not_wait_and_nothing_waits_without_an_end(ask):
     found, asked, waited = ask(ConnectionError(), patient=False)
 

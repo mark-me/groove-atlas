@@ -1,7 +1,7 @@
 """The login at Discogs, and the start of a load."""
 
 from discogs_client import Client
-from discogs_client.exceptions import HTTPError
+from discogs_client.exceptions import DiscogsAPIError
 
 from db_operations import DBStorage
 from log_config import logging
@@ -126,7 +126,7 @@ class Discogs:
             self._user_token, self._user_secret = self.client_discogs.get_access_token(
                 oauth_verifier
             )
-        except HTTPError:
+        except DiscogsAPIError:
             logger.error("Failed to authenticate.")
             return {"status_code": 401, "detail": "Unable to authenticate."}
         user = (
