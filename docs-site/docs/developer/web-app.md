@@ -82,6 +82,8 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `Around` finds who belongs to an artist, and works out where each of them is in the picture, in pixels for a screen of 1,200 or wider. Each orbit is turned until nobody is on top of another. The sizes in `analytics/around.py` and in `static/css/artist.css` belong together; `tests/test_around.py` tries every number of planets. On a smaller screen the same HTML is a row per orbit.
 
+`chart` in `analytics/works.py` works out the picture of an artist's releases in the same way: the height in pixels, the place in time in percent, so it can become wider. The sizes there belong with those in `static/css/artist.css`.
+
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
 ## 🕸️ Drawing the network

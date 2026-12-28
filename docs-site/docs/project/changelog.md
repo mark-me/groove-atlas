@@ -12,6 +12,7 @@ What changed for who uses the app, the newest first.
 
 - [Pictures of the people](features/people-pictures.md) on your records: in **People**, on the page of a record and on their own page. Each load fetches those of 200 people, who is on the most of your records first.
 - [An artist as a solar system](features/solar-system.md): the members, groups, offshoots and similar artists in orbits around them, on their page. Members and groups that you have no record by are there too.
+- [The work of an artist at a glance](features/work-at-a-glance.md), on their page: all releases in time, higher when more people have them, with those you have in yellow.
 - Pictures of the screens in the [user guide](../user/exploring.md), also in the help of the app.
 
 ### 🔄 Changed

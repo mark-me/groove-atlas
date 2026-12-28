@@ -19,7 +19,7 @@ From top to bottom:
 1. **Who it is**: the picture, and next to it the name in large letters, the genres and styles, how many records you have and how many releases you miss, and the button to **Connections**. The profile is below that.
 2. **Your records**, as a row of covers.
 3. **Who belongs to them**: the [solar system](solar-system.md), with the members, groups, offshoots and similar artists.
-4. **What they made**: the place of the [work at a glance](work-at-a-glance.md), with **Not in your collection** below it.
+4. **What they made**: the [work at a glance](work-at-a-glance.md), with **Not in your collection** below it.
 5. **Elsewhere**: **On your records by others** and **Also appears on**.
 
 ## Rules

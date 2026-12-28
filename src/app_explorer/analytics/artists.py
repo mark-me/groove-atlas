@@ -83,12 +83,12 @@ class Artists(DBStorage):
             id_artist (int): The ID of the artist.
 
         Returns:
-            dict: The `missing` ones, those that most people at Discogs have first, and how many
-                there are `in_collection`.
+            dict: The `missing` ones, those that most people at Discogs have first, how many
+                there are `in_collection`, and `all` of them together.
         """
         rows = [row for row in self._discography(id_artist) if row["is_own"]]
         missing = [row for row in rows if row["id_release_owned"] is None]
-        return {"missing": missing, "in_collection": len(rows) - len(missing)}
+        return {"missing": missing, "in_collection": len(rows) - len(missing), "all": rows}
 
     def releases_loaded(self, id_artist: int) -> dt.datetime | None:
         """From when the list of what an artist released is.

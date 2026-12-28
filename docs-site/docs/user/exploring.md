@@ -24,6 +24,7 @@ At the top is who it is: the picture, the genres and styles of your records by t
 | ---- | ----- |
 | **Your records** | The covers of the records you own, by year. Choose one for its tracks and the rest |
 | **Around** the artist | Who belongs to them: see [below](#around) |
+| **The work at a glance** | All releases of the artist in time: see [below](#works) |
 | **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
 | **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](#people) |
 | **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
@@ -46,6 +47,17 @@ A solar system with the artist in the middle. Choose someone to open their page,
 - **Eight on an orbit** at most: those with the most of your records, and the similar artists that are the most alike. When there are more, **All by name** below the picture has everyone.
 - **Someone who fits on two orbits** is on the closest one.
 - **On a small screen** each orbit is a row below the artist.
+
+### The work at a glance {#works}
+
+What the artist released, from left to right in time. The more people on Discogs have a release, the higher it is: each line is ten times as many as the one below it. So you see which years you skipped, and whether the one you miss is the one everybody has.
+
+![The releases of an artist in time: yellow circles for those in the collection, open ones for the others, the best known with their title](../images/screens/works.webp){ .screenshot loading=lazy }
+
+- **Yellow** is in your collection, whichever version you have, and opens your record. **An open circle** is not, and opens on Discogs.
+- **Point at a circle** to read below the picture what it is. On a phone, tap once to read it and again to open it. With the keyboard, the arrows go from one to the next.
+- **It holds the same releases** as the list below it and those you have. One without a year is only in the list.
+- **It is there** from three releases on.
 
 ### Not in your collection {#not-in-your-collection}
 

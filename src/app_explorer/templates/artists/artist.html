@@ -106,6 +106,30 @@
     </section>
   {% endif %}
 
+  {% if works %}
+    <section id="works" class="artist-part">
+      <h2>The work at a glance</h2>
+      <p>
+        {{ works.releases|length }} releases in time, singles included{% if works.has_numbers %}, higher when more people at Discogs have them{% endif %}.
+        <span class="text-nowrap"><span class="artist-dot artist-have"></span>You have it</span>
+        <span class="text-nowrap ms-2"><span class="artist-dot"></span>You miss it</span>
+      </p>
+      <div class="works" tabindex="-1">
+        <div class="works-plot{% if works.is_many %} is-many{% endif %}" style="min-width: {{ works.width }}px; height: {{ works.height }}px">
+          {% for line in works.people %}<span class="works-people" style="bottom: {{ line.y }}px" aria-hidden="true">{{ '{:,}'.format(line.qty) }}</span>{% endfor %}
+          {% for line in works.years %}<span class="works-year" style="left: {{ line.x }}%" aria-hidden="true">{{ line.year }}</span>{% endfor %}
+          {% for item in works.releases %}
+            {% set about = [item.title, item.year, '{:,} {}'.format(item.qty_has, 'person has it' if item.qty_has == 1 else 'people have it') if item.qty_has else none, 'in your collection' if item.id_release_owned is not none]|select|join(' · ') %}
+            <a {% if item.id_release_owned is not none %}href="{{ url_for('collection_item', id_release=item.id_release_owned) }}" class="is-have"{% else %}href="{{ item.url_discogs }}" target="_blank" rel="noopener"{% endif %} style="left: {{ item.x }}%; bottom: {{ item.y }}px" title="{{ about }}" aria-label="{{ about }}">{% if item.side %}<span class="is-{{ item.side }}">{{ item.title|truncate(24, true, '…', 0) }}</span>{% endif %}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <p id="works-about" class="works-about">Point at a release to see what it is.</p>
+      {% if not works.has_numbers %}<p class="small text-body-secondary">How many people have each is not known yet, so all are at one height. A later load adds it.</p>{% endif %}
+      {% if works.without_year %}<p class="small text-body-secondary">{{ works.without_year }} without a year {{ 'is' if works.without_year == 1 else 'are' }} not in the picture.</p>{% endif %}
+    </section>
+  {% endif %}
+
   {% if discography.missing %}
     <section id="missing" class="artist-part">
       <h2>Not in your collection</h2>
