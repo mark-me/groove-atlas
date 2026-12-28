@@ -1,15 +1,12 @@
 """The routes of the web app."""
 
-import contextlib
 import datetime
-import hmac
 import os
 from pathlib import Path
 
 from discogs_client.exceptions import DiscogsAPIError
 from flask import (
     Flask,
-    Response,
     abort,
     jsonify,
     redirect,
@@ -24,6 +21,7 @@ from app_explorer.analytics import TIES, Artists, Collection, Network, Release
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
+from app_explorer.login import add_login
 from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
@@ -39,6 +37,8 @@ app = Flask(
     template_folder=f"{os.getcwd()}/src/app_explorer/templates",
     static_folder=f"{os.getcwd()}/src/app_explorer/static",
 )
+# First, so nothing is answered before someone is logged in
+add_login(app, config)
 app.register_blueprint(help_pages)
 # For the foot of each page. The image knows its version; the app run from source does not.
 app.jinja_env.globals.update(
@@ -70,11 +70,11 @@ COLLECTION_PAGES = {
 # ETL task id
 id_task_etl = None
 
-def celery_tasks_running() -> str:
+def celery_tasks_running() -> str | None:
     """Gives the task id of the load that runs.
 
     Returns:
-        str: Task id
+        str | None: Task id, None if no load runs or the worker does not answer.
     """
     id_task_etl = None
     # A connection of its own: one that Celery kept from an earlier request may have been closed by
@@ -83,24 +83,12 @@ def celery_tasks_running() -> str:
         dict_tasks = celery_app.control.inspect(connection=connection).active()
     if not dict_tasks:
         logger.error("Could not inspect Celery: it may be down.")
-        return []
+        return None
     lst_tasks = sum(dict_tasks.values(), [])
     for task in lst_tasks:
         if task["name"] in ["tasks.simulator", "tasks.discogs_etl"]:
             id_task_etl = task["id"]
     return id_task_etl
-
-
-@app.before_request
-def ask_password():
-    """Asks for the password, when the settings have one; any user name will do."""
-    password = config["password"]
-    if not password:
-        return None
-    given = request.authorization.password if request.authorization else None
-    if given and hmac.compare_digest(given.encode(), password.encode()):
-        return None
-    return Response("Password needed", 401, {"WWW-Authenticate": 'Basic realm="Groove Atlas"'})
 
 
 @app.before_request
@@ -110,6 +98,9 @@ def refuse_a_change_from_elsewhere():
     A browser does not let a page elsewhere send a header of its own to the app. Comparing the
     address of the page instead would fail behind a proxy that changes the name of the host.
     """
+    # The forms to log in and out cannot send it, and change nothing but the login of the browser
+    if request.blueprint == "login":
+        return
     if request.method == "POST" and "X-Groove-Atlas" not in request.headers:
         abort(403)
 
@@ -357,6 +348,7 @@ def config_page():
         "credentials_ok": discogs.check_user_tokens(),
         "url_discogs": None,
         "load_unfinished": ManageDB(file_db=file_db).has_unfinished_load(),
+        "load_failure": ManageDB(file_db=file_db).failure(),
     }
     if dict_config["keys_ok"] and not dict_config["credentials_ok"]:
         try:
@@ -392,7 +384,9 @@ def start_ETL():
     global id_task_etl
     id_task_etl = celery_tasks_running()
     if not id_task_etl:
-        task = discogs_etl.delay()
+        # What is unfinished now may be done once this one gets its turn
+        unfinished = ManageDB(file_db=file_db).has_unfinished_load()
+        task = discogs_etl.delay(only_continue=unfinished)
         id_task_etl = task.id
     return jsonify({"success": True, "task_id": id_task_etl})
 
@@ -432,23 +426,16 @@ def check_task(task_id):
     Args:
         task_id: The ID of the Celery task.
     """
-    task = celery_app.AsyncResult(task_id)
-    task_status = {}
-    with contextlib.suppress(TypeError):
-        task_status |= task.result
-    # Last, as the result of a finished task has a status of its own
-    task_status["status"] = task.state
-    response = jsonify(task_status)
-    return response
-
-
-@app.route("/about")
-def about():
-    """About page.
-
-    This route renders the about page of the application.
-    """
-    return render_template("about.html", title="About")
+    # In one look: the load can end between two, and the parts would not belong together
+    task = celery_app.backend.get_task_meta(task_id)
+    if task["status"] == "FAILURE":
+        # The result is the exception, which means nothing to who reads the page. Celery also calls
+        # it a failure when the worker was stopped, but then the load goes on by itself
+        db = ManageDB(file_db=file_db)
+        answer = {"interrupted": True} if db.was_interrupted() else {"failure": db.failure() or {}}
+    else:
+        answer = task["result"] if isinstance(task["result"], dict) else {}
+    return jsonify(answer | {"status": task["status"]})
 
 
 if __name__ == "__main__":

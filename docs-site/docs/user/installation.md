@@ -29,7 +29,7 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
     cp .env.example .env
     ```
 
-    To have the app ask for a password, fill in `GROOVE_ATLAS_PASSWORD` too.
+    To have the app ask for a password, fill in `GROOVE_ATLAS_PASSWORD` too. You then log in once per browser; **Log out** is in the menu.
 
 4. In `docker-compose.yml`, set `GROOVE_ATLAS_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
 
@@ -60,7 +60,9 @@ Everything is in `/data/groove-atlas` on the host.
 | ---- | ----- |
 | `collection.db` | Your collection |
 | `collection_load.db` | The load that is running, or that [did not finish](connect-discogs.md#resume) |
+| `collection_load.lock` | Empty; it keeps a second load away |
 | `secrets.yml` | The access token for your Discogs account, as plain text |
+| `session.key` | The key that keeps you logged in, when there is a password. |
 | `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. |
 | `redis/` | The data of Redis |
 

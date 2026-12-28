@@ -37,6 +37,10 @@ The copy says for itself what is in it, so a load can stop at any moment:
 - **What this load has finished** is in the table `load_done`: `collection_value`, and `release <id>` for each record. A part that is in it is skipped, without asking Discogs. The list of records is always read again.
 - **A release or an artist is complete** when it has its row in `release` or `artist`, as that is stored last. Without that row, what is there of it is removed and fetched again.
 
+When the worker starts, and every minute after that, it looks for such a copy that no load is working on, and goes on with it by itself (`continue_load` in `tasks.py`). So a load also goes on when Redis was away, or when only its own process was killed. After five times without finishing it waits for its owner, as something cuts it off each time. It also waits when the load ended with an error: `ManageDB` then puts a file `collection_load.failed` next to the copy, which says where it stopped, and removes it when the owner goes on. An error of Redis does not count, as Redis can be gone a moment before the app when everything stops.
+
+Only one load runs at a time: it holds a lock on `collection_load.lock`, which the system lets go of when the process ends. A second one ends at once, and so does one that was meant to go on with a copy that has been finished since.
+
 So a stop costs at most the work on one artist. A record that Discogs could not give is not in `load_done`, and is tried again.
 
 `ManageDB` makes the copy under the name `collection_load_new.db`, and gives it its real name once it is whole and has an empty `load_done`. A leftover without that table, or one that cannot be read, is replaced by a new copy. When another process has it open, the load fails and the leftover stays.
@@ -67,10 +71,12 @@ flowchart TB
 ```
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time.
-- **Release:** when Discogs cannot give it, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
+- **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
 - **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. The releases of "Various" are left out: there is no end to them.
 
 So a second load only fetches the details of what is new.
+
+When Discogs does not answer, `patience.py` asks again: for a quarter of an hour without a connection, and for half a minute after an error 5xx, as that can be about one record. The two are counted apart. Only then the load ends, or skips the record. It is for a load only; a page says at once that Discogs does not answer.
 
 `ETLRelease` extends `ETLMaster`, which holds the parts that records and master releases share. Loading master releases themselves is not finished: `ETLMaster.master` is empty, and nothing starts it.
 

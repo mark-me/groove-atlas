@@ -17,9 +17,9 @@ The settings page now shows **Retrieve Discogs data** instead.
 !!! note "Back on a page that does not exist?"
     Discogs sends you to the address in `GROOVE_ATLAS_URL`. See step 4 of the [installation](installation.md#install-with-docker-compose).
 
-## 📥 Load your collection
+## 📥 Load your collection {#load}
 
-Choose **Start** on the settings page. Two bars show the progress: one for your records, and one for the artist that is being read. You can close the page; the load goes on, and the bars are back when you open the settings again.
+Choose **Start** on the settings page. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again.
 
 The first load can take hours. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new.
 
@@ -27,9 +27,13 @@ The pages keep showing the old collection until the load is done.
 
 ### When a load stops halfway {#resume}
 
-A load can fail, or stop because the computer does. The settings page then shows **Continue** instead of **Start**: it goes on with the artist where the load stopped, and what was fetched before stays.
+When the computer or the app restarts during a load, the load goes on by itself once the app runs again. When it is cut off five times, it waits for you, as after an error.
 
-To start from the beginning instead, delete `collection_load.db` and `collection_load.db.wal`, if it is there, from `/data/groove-atlas` while no load is running.
+After an error it waits for you. The settings page then says at which record it stopped, with the button **Continue**.
+
+Both ways it goes on with the artist where it stopped, and what was fetched before stays.
+
+To start from the beginning instead, stop the app with `docker compose stop`, delete the files whose name starts with `collection_load` from `/data/groove-atlas`, and start the app again.
 
 !!! note "A record that Discogs cannot give"
     The load skips the details of such a record and goes on. It is in the lists, but its own page says "Not found". The log of the app names it.

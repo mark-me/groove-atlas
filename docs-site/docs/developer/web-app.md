@@ -4,7 +4,7 @@ icon: lucide/app-window
 
 # Web App
 
-The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX, Font Awesome and SweetAlert come from a CDN, each in a [fixed version](checks.md#cdn). [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
+The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX and Font Awesome come from a CDN, each in a [fixed version](checks.md#cdn). [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
 
 ## 🛣️ Routes
 
@@ -27,13 +27,19 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/check_task/<task_id>` | Its state and progress |
 | `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
 | `/help/`, and what is under it | The [help](#help) |
-| `/about` | About |
+| `/login`, `/logout` | Logging in with the password, and with POST out again |
 
-Before each request, the app asks for the password when there is one, and sends the pages of the collection to `/config` as long as there is no database.
+Before each request, the app checks the [login](#login) when there is a password, and sends the pages of the collection to `/config` as long as there is no database.
 
 It refuses a POST without the header `X-Groove-Atlas`, which the app's own script sends. A browser does not let a page elsewhere send it, so such a page cannot start a load. A new form or script that sends a POST needs the header too.
 
 The service worker keeps only the offline page, not the pages themselves: those would show an old collection after a load.
+
+## 🔐 Logging in {#login}
+
+`app_explorer/login.py` closes every address when there is a password. Open are only the login page and what it and the installed app need: `static`, the manifest, the service worker and the offline page. A page leads to `/login`; what a script asks for gets a 401, after which the script loads its page again.
+
+A login is a signed cookie, `groove_atlas`, that stays for 30 days after the last visit. It is made from the password, so another password ends every login. The key that signs it is in `session.key`, next to the database; without that file everyone has to log in again, and a new one is made. With HTTPS, also in front of a proxy that sends `X-Forwarded-Proto`, the browser sends the cookie only that way.
 
 ## ❓ The help {#help}
 
@@ -77,10 +83,30 @@ sequenceDiagram
 
 The callback address is `GROOVE_ATLAS_URL` with `/receive-token`: see [Configuration](configuration.md).
 
-## 📊 Progress
+## 📊 Progress {#progress}
 
-`static/progress_etl.js` asks `/check_task/<task_id>` for the progress every half second. The worker reports it with `update_state`, as a dictionary per stage:
+The settings page shows the [loading page](../project/features/loading-page.md) when a load runs or has failed. `templates/load_card.html` is its frame, `static/progress_etl.js` fills it and `static/load_picture.js` draws the picture.
+
+The worker reports with `Progress` in `discogs_extractor/progress.py`, and the script asks `/check_task/<task_id>` every two seconds:
 
 ```json
-{"collection_items": {"current": 12, "total": 340, "item": "Title of the record"}}
+{
+  "status": "PROGRESS",
+  "step": "records",
+  "continued": false,
+  "record": 12,
+  "total": 340,
+  "now": "Name of the artist, releases, page 3 of 12",
+  "waiting": false,
+  "seconds_left": 14400,
+  "seconds_running": 520
+}
 ```
+
+`step` is `start`, `value`, `records` or `connections`. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
+
+- **Done:** the answer has the numbers of `records` and `artists`, and the `seconds` it took, unless the load went on after a stop.
+- **An error:** `failure` says at which record, and whether Discogs did not answer. It comes from `collection_load.failed`, so the page also knows it later.
+- **An interruption:** Celery calls it a failure when the worker is stopped. When there is an unfinished copy without that file, the answer is `interrupted` instead, and the script waits for the load to go on under another id.
+
+When nothing changes for a minute, the script asks which load runs, and loads the page again when there is none.

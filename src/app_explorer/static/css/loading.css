@@ -1,0 +1,142 @@
+/* The loading page: a record with a ring, in the colours of the logo */
+.load-card {
+    max-width: 860px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.load-card svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: linear-gradient(#06191C, #0F3D44);
+}
+
+.load-percentage {
+    flex: none;
+    color: #FFD166;
+    font-variant-numeric: tabular-nums;
+}
+
+.load-card .progress {
+    height: 10px;
+}
+
+.load-card .progress-bar {
+    background-color: #FFD166;
+}
+
+.load-stopped .progress-bar {
+    background-color: #FF7A59;
+}
+
+.load-now {
+    overflow-wrap: anywhere;
+}
+
+.load-now:empty {
+    display: none;
+}
+
+.load-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin: 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--bs-border-color);
+    list-style: none;
+    color: var(--bs-secondary-color);
+}
+
+.load-steps li::before {
+    content: "";
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+
+.load-steps .busy {
+    color: #FFFFFF;
+}
+
+.load-steps .busy::before {
+    border-color: #FFD166;
+    background: #FFD166;
+}
+
+.load-steps .done::before {
+    border-color: #2F8C97;
+    background: #2F8C97;
+}
+
+.load-spin,
+.load-beam,
+.load-star {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.load-spin {
+    animation: load-spin 6s linear infinite;
+}
+
+.load-beam {
+    animation: load-beam 1.8s ease-out infinite;
+}
+
+.load-star {
+    animation: load-star 1.2s ease-out;
+}
+
+#load-lines line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: load-line 1s ease-out forwards;
+}
+
+.load-still .load-spin {
+    animation-play-state: paused;
+}
+
+.load-still .load-beam {
+    animation: none;
+    opacity: 0;
+}
+
+@keyframes load-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes load-beam {
+    from { transform: scale(.4); opacity: .9; }
+    to { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes load-star {
+    from { transform: scale(5); opacity: 0; }
+}
+
+@keyframes load-line {
+    to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .load-spin,
+    .load-beam,
+    .load-star,
+    #load-lines line {
+        animation: none;
+    }
+
+    .load-beam {
+        opacity: 0;
+    }
+
+    #load-lines line {
+        stroke-dashoffset: 0;
+    }
+}

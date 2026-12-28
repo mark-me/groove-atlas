@@ -1,0 +1,47 @@
+{# How far a load is. `static/progress_etl.js` fills it, and shows it when there is something to tell #}
+<div class="card load-card d-none" id="load-card">
+  <svg viewBox="0 0 800 400" role="img" aria-label="A record with a ring, and a satellite that goes round it once during the load">
+    <defs>
+      <clipPath id="load-disc"><circle cx="400" cy="200" r="112"/></clipPath>
+      <g id="load-satellite">
+        <circle class="load-beam" r="16" fill="none" stroke="#ffd166" stroke-width="2"/>
+        <path d="M-34-7h20v14h-20zM14-7h20v14H14z" fill="#2f8c97"/><path d="M-24-7v14M24-7v14M-14 0h28" stroke="#06191c" stroke-width="2"/>
+        <circle r="11" fill="#e9f3f3"/><path d="M0-11a11 11 0 0 1 0 22a15 15 0 0 0 0-22" fill="#9fc3c7"/>
+        <path d="M-3-10l-7-14M3-10l7-14" stroke="#e9f3f3" stroke-width="2" stroke-linecap="round"/><circle r="4" fill="#ff7a59"/>
+      </g>
+    </defs>
+    <g id="load-stars" fill="#e9f3f3"></g>
+    <g id="load-lines" stroke="#ffd166" stroke-width="1.5"></g>
+    <circle cx="696" cy="72" r="30" fill="#ffd166"/><path d="M696 42a30 30 0 0 1 0 60a42 42 0 0 0 0-60" fill="#e8a94a"/>
+    <g transform="rotate(-14 400 200)" fill="none" stroke-width="9" stroke-linecap="round">
+      <path d="M660 200A260 74 0 0 0 140 200" stroke="#1e6873"/><path id="load-ring-back" d="M660 200A260 74 0 0 0 140 200" stroke="#ffd166" pathLength="100"/>
+    </g>
+    <g id="load-behind"></g>
+    <circle cx="400" cy="200" r="118" fill="#2f8c97"/><circle cx="400" cy="200" r="112" fill="#081315"/>
+    <g fill="none" stroke="#1d3b40" stroke-width="1.5"><circle cx="400" cy="200" r="102"/><circle cx="400" cy="200" r="93"/><circle cx="400" cy="200" r="84"/><circle cx="400" cy="200" r="75"/><circle cx="400" cy="200" r="66"/><circle cx="400" cy="200" r="57"/></g>
+    <g clip-path="url(#load-disc)"><g class="load-spin"><circle cx="400" cy="200" r="112" fill="none"/><path d="M400 200L352 88h52zM400 200l48 112h-52z" fill="#7fd0da" opacity=".16"/><circle cx="400" cy="200" r="46" fill="#ff7a59"/><path d="M400 154a46 46 0 0 1 0 92z" fill="#e8623f"/><path d="M372 188h22M372 197h15" stroke="#ffe7c9" stroke-width="4" stroke-linecap="round"/><circle cx="421" cy="218" r="6" fill="#ffd166"/></g></g>
+    <circle cx="400" cy="200" r="6" fill="#06191c"/>
+    <g transform="rotate(-14 400 200)" fill="none" stroke-width="9" stroke-linecap="round">
+      <path d="M140 200A260 74 0 0 0 660 200" stroke="#1e6873"/><path id="load-ring-front" d="M140 200A260 74 0 0 0 660 200" stroke="#ffd166" pathLength="100"/>
+    </g>
+    <g id="load-before"></g>
+  </svg>
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-baseline gap-3">
+      <h1 class="h4 mb-0" id="load-title"></h1>
+      <span class="load-percentage h4 mb-0" id="load-percentage"></span>
+    </div>
+    <div class="progress my-3" id="load-bar" role="progressbar" aria-label="Load" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar" id="load-bar-fill"></div>
+    </div>
+    <p class="text-body-secondary mb-2" id="load-time"></p>
+    <p class="load-now mb-3" id="load-now"></p>
+    <button type="button" class="btn btn-primary mb-3 d-none" id="load-continue" data-start-load>Continue</button>
+    <a class="btn btn-primary mb-3 d-none" id="load-open" href="/">Open your collection</a>
+    <ol class="load-steps">
+      <li data-step="value">Value of the collection</li>
+      <li data-step="records">Records and artists</li>
+      <li data-step="connections">Connections</li>
+    </ol>
+  </div>
+</div>

@@ -1,27 +1,18 @@
 {% extends 'layout.html' %}
 {% block content %}
-  <div class="card">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
+  <div class="card" id="settings-card">
     <div class="card-header">
       <b>Discogs settings</b>
     </div>
     <div class="card-body">
       {% if config.credentials_ok %}
         Retrieve Discogs data &nbsp;
-        <button type="button" class="btn btn-primary btn-sm" id="btn_start_etl">{{ "Continue" if config.load_unfinished else "Start" }}</button>
+        <button type="button" class="btn btn-primary btn-sm" data-start-load disabled>{{ "Continue" if config.load_unfinished else "Start" }}</button>
+        <span class="ms-2 text-warning" id="start-problem" role="alert"></span>
         {% if config.load_unfinished %}
-        <p id="load_unfinished" class="mt-3 mb-0">The last load did not finish. It goes on where it stopped.</p>
+        <p class="mt-3 mb-0 d-none" id="load-unfinished">The last load did not finish. It goes on where it stopped.</p>
         {% endif %}
-        <br />
-        <br />
-        <div id="loadingCard" class="card" style="display: none">
-          <div id="statusDiv" class="card-header"></div>
-          <div class="card-body">
-            <div id="collectionItemDiv" class="p-3">Collection items</div>
-            <div id="progressCollectionDiv" class="progress-container w-100 p-3"></div>
-            <div id="collectionArtistDiv" class="p-3">Artist progress</div>
-            <div id="progressArtistDiv" class="w-100 p-3"></div>
-          </div>
-        </div>
       {% elif not config.keys_ok %}
         <p>The app has no key to identify itself to Discogs. Set <code>DISCOGS_CONSUMER_KEY</code> and <code>DISCOGS_CONSUMER_SECRET</code>, and start the app again.</p>
       {% elif not config.url_discogs %}
@@ -35,6 +26,11 @@
       {% endif %}
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/@magicbruno/swalstrap5@1.0.8/dist/js/swalstrap5_all.min.js" integrity="sha384-MxkpjTqeOVt53LNFRMJbuh10ew0hp0p7uY+Wru6W9h7Vecih3BPh4+Torb7g8wOj" crossorigin="anonymous"></script>
-  <script src="{{ url_for('static', filename='progress_etl.js') }}"></script>
+  {% if config.credentials_ok %}
+  {% include 'load_card.html' %}
+  <script type="module">
+    import { showLoads } from "{{ url_for('static', filename='progress_etl.js') }}";
+    showLoads({{ config.load_failure | tojson }});
+  </script>
+  {% endif %}
 {% endblock %}

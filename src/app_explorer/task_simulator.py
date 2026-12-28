@@ -1,66 +1,44 @@
-"""A made-up load, for working on the progress bars."""
+"""A made-up load, for working on the page that shows one."""
 
 import random
 import time
+
+from app_explorer.discogs_extractor.progress import Progress
+
+ARTISTS = ("Solar Array", "The Orbiters", "Cosmic Ray", "Radiant Bit", "Silent Harmonics")
 
 
 class TaskSimulator:
     """Reports progress as a load does, without loading anything."""
 
-    def __init__(self, celery_app):
-        self.celery = celery_app
-        self.dict_status = {
-            "collection_value": {"current": 1, "total": 1, "item": "None"},
-            "collection_items": {"current": 1, "total": 1, "item": "None"},
-            "collection_artists": {"current": 1, "total": 1, "item": "None"},
-        }
-
-    def start(self):
-        """Runs the made-up load."""
-        self.celery.update_state(state="PROGRESS")
-        self.start_collection_value()
-        self.start_collection_items()
-        self.celery.update_state(state="SUCCESS")
-
-    def start_collection_value(self):
-        """Pretends to load the value of the collection."""
-        i = 0
-        total = 1
-        self.dict_status.update({"collection_value": {"current": i, "total": total, "item": ""}})
-        self.celery.update_state(state="PROGRESS", meta=self.dict_status)
-        time.sleep(1)
-        i = i + 1
-        self.dict_status["collection_value"].update({"current": i, "total": total, "item": ""})
-        self.celery.update_state(state="PROGRESS", meta=self.dict_status)
-
-    def start_collection_items(self):
-        """Background task that runs a long function with progress reports."""
-        verb = ["Starting up", "Booting", "Repairing", "Loading", "Checking"]
-        adjective = ["master", "radiant", "silent", "harmonic", "fast"]
-        noun = ["solar array", "particle reshaper", "cosmic ray", "orbiter", "bit"]
-        message = ""
-        total = random.randint(5, 12)
-        for i in range(total):
-            if not message or random.random() < 0.25:
-                message = "{0} {1}...".format(random.choice(verb), random.choice(adjective))
-            self.dict_status["collection_items"].update(
-                {"current": i, "total": total, "item": message}
-            )
-            self.celery.update_state(state="PROGRESS", meta=self.dict_status)
-            self.start_artist(artist=random.choice(noun))
-            time.sleep(1)
-
-    def start_artist(self, artist: str):
-        """Pretends to load an artist.
+    def __init__(self, progress: Progress, records: int = 40, pause: float = 0.5) -> None:
+        """Initializes TaskSimulator.
 
         Args:
-            artist (str): The name to report.
+            progress (Progress): Where to report how far it is.
+            records (int): The size of the made-up collection.
+            pause (float): How long each part takes, in seconds.
         """
-        message = artist
-        total = random.randint(3, 7)
-        for i in range(total):
-            self.dict_status["collection_artists"].update(
-                {"current": i, "total": total, "item": message}
-            )
-            self.celery.update_state(state="PROGRESS", meta=self.dict_status)
-            time.sleep(1)
+        self.progress = progress
+        self.records = records
+        self.pause = pause
+
+    def start(self) -> dict:
+        """Runs the made-up load.
+
+        Returns:
+            dict: How many records and artists it had.
+        """
+        self.progress.step("value")
+        time.sleep(self.pause)
+        self.progress.step("records")
+        for number in range(1, self.records + 1):
+            self.progress.record(number, self.records, f"Record {number}")
+            artist, pages = random.choice(ARTISTS), random.randint(1, 4)
+            for page in range(1, pages + 1):
+                self.progress.now(f"{artist}, releases, page {page} of {pages}")
+                time.sleep(self.pause)
+        self.progress.step("connections")
+        self.progress.now("who played with whom")
+        time.sleep(self.pause * 10)
+        return {"records": self.records, "artists": len(ARTISTS)}

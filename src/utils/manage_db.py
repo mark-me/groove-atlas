@@ -1,8 +1,12 @@
 """The copy that a load works in, and the backups."""
 
+import fcntl
+import json
 import os
 import shutil
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from sqlalchemy.exc import DBAPIError
 
@@ -36,12 +40,32 @@ class ManageDB:
         self._db_file = os.path.basename(filename)
         self._db_load = f"{filename}_load{self.__db_ext}"
         self._db_new = f"{filename}_load_new{self.__db_ext}"
+        # There when the last load ended with an error, and not when it was interrupted
+        self._mark_failed = f"{filename}_load.failed"
+        self._lock = f"{filename}_load.lock"
         self._exists = os.path.exists(self._db_path)
 
     @property
     def path_load(self) -> str:
         """The path of the copy that is loaded into."""
         return self._db_load
+
+    @contextmanager
+    def only_load(self) -> Iterator[bool]:
+        """Keeps other loads away for as long as this one takes.
+
+        The system lets go of the lock when the process ends, however that happens.
+
+        Yields:
+            bool: False if another load is running.
+        """
+        with open(self._lock, "w") as file:
+            try:
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                yield False
+            else:
+                yield True
 
     def has_unfinished_load(self) -> bool:
         """Tells whether an earlier load has left a copy behind, without opening it.
@@ -50,6 +74,44 @@ class ManageDB:
             bool: True if there is one.
         """
         return os.path.exists(self._db_load)
+
+    def was_interrupted(self) -> bool:
+        """Tells whether an earlier load was cut off, by a restart for instance.
+
+        Returns:
+            bool: False if there is none, or if it ended with an error.
+        """
+        return self.has_unfinished_load() and not os.path.exists(self._mark_failed)
+
+    def set_failed(self, failed: bool, about: dict | None = None) -> None:
+        """Remembers whether the load ended with an error, also after a restart.
+
+        Args:
+            failed (bool): False when a load begins or goes on.
+            about (dict | None): What to tell the owner about it, for `failure`.
+        """
+        if failed:
+            with open(self._mark_failed, "w") as file:
+                json.dump(about or {}, file)
+        elif os.path.exists(self._mark_failed):
+            os.remove(self._mark_failed)
+
+    def failure(self) -> dict | None:
+        """Gives what is known about the error that ended the last load.
+
+        Returns:
+            dict | None: None if it did not end with an error. Empty if nothing is known, as after an
+                error in an older version of the app.
+        """
+        if not self.has_unfinished_load():
+            return None
+        try:
+            with open(self._mark_failed) as file:
+                return json.load(file)
+        except FileNotFoundError:
+            return None
+        except ValueError:
+            return {}
 
     def can_resume(self) -> bool:
         """Checks whether a load can go on in the copy that an earlier one has left behind.

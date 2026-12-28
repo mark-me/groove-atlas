@@ -14,15 +14,17 @@ The pages need more than Discogs gives at once: every record, its artists, and a
 
 ## What you see
 
-The settings page connects the app to Discogs, starts a load and shows how far it is. The [user guide](../../user/connect-discogs.md) describes it.
+The settings page connects the app to Discogs, starts a load and [shows how far it is](loading-page.md). The [user guide](../../user/connect-discogs.md) describes it.
 
 ## Rules
 
 - **The old collection stays** on the pages until the new one is complete, also when a load fails.
-- **After a stop**, the button says **Continue**, and the load goes on with the artist where it was. It does not start by itself.
+- **After an interruption**, such as a restart of the computer or the app, a load goes on by itself, with the artist where it was. When it is cut off again and again, it waits after five times.
+- **After an error**, the load waits: the button says **Continue**. By itself it would run into the same error again and again.
 - **A later load** fetches only the details of records and artists that are new. The market data of each record is added every time.
 - **A record that is gone** from the collection at Discogs is gone from the lists after the next load.
 - **A record that Discogs cannot give** is skipped. It is in the lists, but has no page. The next load tries again.
+- **When Discogs does not answer**, the load tries again for about a quarter of an hour before it stops with an error.
 - **Only the app's own page** starts a load; a page elsewhere cannot.
 - **One load at a time**: starting a second one shows the first.
 - **Before each new load** the database is copied to a backup.

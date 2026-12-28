@@ -3,7 +3,6 @@
 import os
 import re
 import time
-from base64 import b64encode
 from types import SimpleNamespace
 
 import pytest
@@ -104,23 +103,11 @@ def test_the_settings_say_so_without_a_key_for_discogs(web, client, monkeypatch)
     assert "DISCOGS_CONSUMER_KEY" in client.get("/config").text
 
 
-def test_a_password_closes_every_address(web, client, monkeypatch):
-    monkeypatch.setitem(web.config, "password", "sésame")
-
-    def with_password(password):
-        token = b64encode(f"me:{password}".encode()).decode()
-        return client.get("/about", headers={"Authorization": f"Basic {token}"}).status_code
-
-    assert {client.get(page).status_code for page in ("/", "/about", "/discogs_etl", "/static/app.js")} == {401}
-    assert with_password("wrong") == 401
-    assert with_password("sésame") == 200
-
-
 @pytest.mark.parametrize("address, task", [("/discogs_etl", "discogs_etl"), ("/simulate_etl", "simulate_etl")])
 def test_only_the_app_itself_starts_a_load(web, client, monkeypatch, address, task):
     started = []
     monkeypatch.setattr(web, "celery_tasks_running", lambda: None)
-    monkeypatch.setattr(getattr(web, task), "delay", lambda: started.append(task) or SimpleNamespace(id="1"))
+    monkeypatch.setattr(getattr(web, task), "delay", lambda **_: started.append(task) or SimpleNamespace(id="1"))
 
     assert client.get(address).status_code == 405
     assert client.post(address, headers={"Origin": "https://elsewhere.example"}).status_code == 403
@@ -142,6 +129,12 @@ def test_the_worker_is_asked_over_a_new_connection_each_time(web, client, monkey
     assert [client.get("/task_etl_id").json["task_id"] for _ in range(2)] == ["1", "1"]
     assert None not in used
     assert used[0] is not used[1]
+
+
+def test_no_load_runs_when_the_worker_does_not_answer(web, client, monkeypatch):
+    monkeypatch.setattr(web.celery_app.control, "broadcast", lambda *args, **kwargs: None)
+
+    assert client.get("/task_etl_id").json["task_id"] is None
 
 
 def test_the_environment_replaces_a_setting(app_dir, monkeypatch):

@@ -8,21 +8,30 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ⚠️ Update notes
+
+With a password set, you have to log in once more in each browser. A script that gave the password with HTTP Basic no longer works.
+
 ### ✨ Added
 
 - [Help](features/help.md) in the menu: the user guide, for the version that you run. It works without internet.
 - The version of the app at the foot of each page.
 - [Also appears on](features/also-appears-on.md) on the page of an artist: the releases of others that they are on, with those you have marked.
+- A [page to log in](features/login.md), in place of the window of the browser, and **Log out** in the menu. You stay logged in, also when the app restarts.
 
 ### 🔄 Changed
 
+- The [page of a load](features/loading-page.md) shows one bar for the whole load, the time left, and what happened after a restart or an error, under a picture that follows the load.
 - The [menu](features/menu.md) has a word with each icon, and shows which page you are on.
 - The app runs on Python 3.13 and DuckDB 2, with newer versions of the other packages. It reads the database you have.
 
 ### 🩹 Fixed
 
 - After a restart of Redis, the settings page works at once. The first try to start a load, or to see the one that runs, failed before.
+- A load that is interrupted, by a restart of the computer or the app for instance, goes on by itself, and only once. After an error it still waits for you.
 - A load that stops right at its start, or cannot make its backup, no longer leads to a later load without one.
+- On a phone, the picture of an artist and the cover of a record no longer stick out of the page.
+- A short failure of the network or of Discogs no longer ends a load: it tries again for a while. A connection that hangs no longer holds it up, and an answer that cannot be read only costs that one record or artist.
 - The search no longer depends on the newest version of a library from outside, which could have broken it.
 
 ### 🔒 Security
@@ -33,6 +42,7 @@ What changed for who uses the app, the newest first.
 
 ### 🗑️ Removed
 
+- The About page. Who made the app and with what is in the [repository](https://github.com/mark-me/groove-atlas).
 - The example configuration for nginx, `groove-atlas.subdomain.conf`. The app still works behind any reverse proxy.
 
 ## 📦 v0.1.0 {#v010}

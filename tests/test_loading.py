@@ -1,11 +1,16 @@
 """Tests for loading a collection, from the answers of Discogs to the pages."""
 
+import json
 import shutil
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
+from celery.signals import worker_ready
+from discogs_client.exceptions import MalformedResponseError
 from fake_discogs import UNKNOWN_RELEASE
+from redis.exceptions import ConnectionError as RedisConnectionError
+from requests.exceptions import ConnectionError as RequestsConnectionError
 
 
 def test_a_load_fills_the_pages(load, client):
@@ -43,6 +48,27 @@ def test_a_release_that_discogs_does_not_have_does_not_end_the_load(load, query)
     load(11, UNKNOWN_RELEASE, 12)
 
     assert query("SELECT id_release FROM release ORDER BY 1") == [(11,), (12,)]
+
+
+@pytest.mark.parametrize(
+    "address, missing",
+    [
+        ("/releases/12", "release WHERE id_release = 12"),
+        ("/marketplace/stats/12", "release_stats WHERE id_release = 12"),
+        ("/artists/2", "artist WHERE id_artist = 2"),
+        ("/artists/2/releases", "artist_masters WHERE id_artist = 2"),
+    ],
+)
+def test_an_answer_that_cannot_be_read_does_not_end_the_load(load, query, address, missing):
+    def error_page(url):
+        if url.split("?")[0].endswith(address):
+            raise MalformedResponseError(502, b"<html>Bad gateway")
+
+    load(11, 12, 13, before=error_page)
+
+    assert query("SELECT id_release FROM collection_items ORDER BY 1") == [(11,), (12,), (13,)]
+    assert query("SELECT id_release FROM release WHERE id_release <> 12 ORDER BY 1") == [(11,), (13,)]
+    assert query(f"SELECT count(*) FROM {missing}") == [(0,)]
 
 
 def test_a_collection_of_one_loads(load, query):
@@ -87,19 +113,121 @@ def test_a_load_that_fails_keeps_the_database(load, query, monkeypatch):
 def test_a_load_reports_its_progress(load):
     reported = load(11, 12)
 
-    assert {"current": 2, "total": 2, "item": "Second"} in [
-        state["meta"]["collection_items"] for state in reported
-    ]
+    told = [state["meta"] for state in reported]
+    steps = [state["step"] for state in told]
+    assert list(dict.fromkeys(steps)) == ["start", "value", "records", "connections"]
+    assert steps == sorted(steps, key=["start", "value", "records", "connections"].index)
+    assert (2, 2, "Second") in [(state["record"], state["total"], state["now"]) for state in told]
+    assert "The Duo, releases, page 2 of 2" in [state["now"] for state in told]
+    assert not any(state["continued"] for state in told)
 
 
-def test_the_state_of_a_finished_task_is_its_state(client, monkeypatch):
-    class Done:
-        state = "SUCCESS"
-        result = {"status": "Task completed!"}
+def test_a_load_that_goes_on_says_so(load):
+    with pytest.raises(Stopped):
+        load(11, 12, before=stop_at("/releases/12"))
 
-    monkeypatch.setattr("app_explorer.celery_config.celery_app.AsyncResult", lambda task_id: Done())
+    assert all(state["meta"]["continued"] for state in load(11, 12))
 
-    assert client.get("/check_task/x").json["status"] == "SUCCESS"
+
+def test_a_load_tells_what_it_has_loaded(load, app_dir):
+    from app_explorer.tasks import discogs_etl
+
+    load(11)
+    result = discogs_etl.run()
+
+    assert (result["records"], result["artists"]) == (1, 1)
+    assert result["seconds"] >= 0
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """A clock that only goes on when told to."""
+    now = [0]
+    monkeypatch.setattr("app_explorer.discogs_extractor.progress.time.monotonic", lambda: now[0])
+    return lambda seconds: now.__setitem__(0, now[0] + seconds)
+
+
+def test_the_time_left_follows_from_the_records_that_were_fetched(app_dir, clock):
+    from app_explorer.discogs_extractor.progress import RECORDS_MIN, Progress
+
+    progress = Progress(Mock(), continued=True)
+    for number in range(1, 101):
+        progress.record(number, 200, "Loaded before the stop")
+        progress.skip_record()
+    for number in range(101, 101 + RECORDS_MIN):
+        progress.record(number, 200, "New")
+        assert progress.state["seconds_left"] is None
+        clock(30)
+    progress.record(101 + RECORDS_MIN, 200, "New")
+    assert progress.state["seconds_left"] == (100 - RECORDS_MIN) * 30
+
+    # A failure of the network says nothing about the records to come
+    progress.wait(True)
+    clock(900)
+    progress.wait(False)
+    progress.record(102 + RECORDS_MIN, 200, "New")
+    assert progress.state["seconds_left"] == (99 - RECORDS_MIN) * 30
+
+
+@pytest.mark.parametrize(
+    "state, result, answer",
+    [
+        ("SUCCESS", {"records": 3}, {"status": "SUCCESS", "records": 3}),
+        ("PROGRESS", {"step": "records"}, {"status": "PROGRESS", "step": "records"}),
+        ("PENDING", None, {"status": "PENDING"}),
+        ("REVOKED", ValueError("x"), {"status": "REVOKED"}),
+        ("FAILURE", ValueError("x"), {"status": "FAILURE", "failure": {}}),
+    ],
+)
+def test_the_page_hears_how_a_load_goes(load, web, client, monkeypatch, state, result, answer):
+    # Asked twice, the load could have ended in between
+    look = Mock(side_effect=[{"status": state, "result": result}])
+    monkeypatch.setattr(web.celery_app.backend, "get_task_meta", look)
+
+    assert client.get("/check_task/x").json == answer
+
+
+def test_a_worker_that_was_stopped_is_not_a_load_that_failed(load, web, client, monkeypatch, app_dir):
+    load(11)
+    task = {"status": "FAILURE", "result": RuntimeError("Worker exited prematurely")}
+    monkeypatch.setattr(web.celery_app.backend, "get_task_meta", lambda task_id: task)
+    shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
+
+    assert client.get("/check_task/x").json == {"status": "FAILURE", "interrupted": True}
+
+
+@pytest.mark.parametrize("error, no_answer", [(RequestsConnectionError, True), (ZeroDivisionError, False)])
+def test_the_settings_say_where_a_load_failed(load, web, client, monkeypatch, app_dir, error, no_answer):
+    def fail(url):
+        if "/releases/12" in url:
+            raise error
+
+    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+    monkeypatch.setattr("app_explorer.discogs_extractor.patience.time.sleep", lambda seconds: None)
+    with pytest.raises(error):
+        load(11, 12, before=fail)
+
+    failure = {"record": 2, "total": 2, "no_answer": no_answer}
+    assert web.ManageDB(web.file_db).failure() == failure
+    assert f"showLoads({json.dumps(failure, sort_keys=True)})" in client.get("/config").text
+
+    # As an older version of the app left it
+    (app_dir / "collection_load.failed").write_text("")
+    assert "showLoads({})" in client.get("/config").text
+
+    load(11, 12)
+    assert "showLoads(null)" in client.get("/config").text
+
+
+def test_a_made_up_load_reports_as_a_real_one(app_dir):
+    from app_explorer.discogs_extractor.progress import Progress
+    from app_explorer.task_simulator import TaskSimulator
+
+    task = Mock()
+    result = TaskSimulator(Progress(task), records=2, pause=0).start()
+
+    assert result["records"] == 2
+    assert task.update_state.call_args.kwargs["meta"]["step"] == "connections"
 
 
 def test_the_worker_listens_to_the_queue_of_the_load(app_dir):
@@ -124,7 +252,10 @@ def test_a_load_leaves_only_the_database_and_a_backup(load, app_dir):
     load(11)
     load(11)
 
-    assert [file.name for file in app_dir.glob("collection*")] == ["collection.db"]
+    assert sorted(file.name for file in app_dir.glob("collection*")) == [
+        "collection.db",
+        "collection_load.lock",
+    ]
     assert list((app_dir / "backup").iterdir())
 
 
@@ -279,6 +410,106 @@ def test_a_backup_that_fails_halfway_does_not_look_like_one(load, app_dir, monke
     assert not list((app_dir / "backup").glob("*.db"))
     load(11)
     assert [file.suffix for file in (app_dir / "backup").iterdir()] == [".db"]
+
+
+@pytest.fixture
+def started(app_dir, monkeypatch):
+    """How many loads the start of the worker puts in the queue."""
+    from app_explorer import tasks
+
+    def start() -> int:
+        queued = []
+        monkeypatch.setattr(tasks.discogs_etl, "delay", lambda only_continue: queued.append(only_continue))
+        # One look, without waiting for the next
+        monkeypatch.setattr(tasks, "Thread", lambda target, daemon: Mock(start=target))
+        monkeypatch.setattr(tasks, "time", Mock(sleep=Mock(side_effect=Stopped)))
+        worker_ready.send(sender=None)
+        return len(queued)
+
+    return start
+
+
+def test_an_interrupted_load_goes_on_when_the_worker_starts(load, started, app_dir):
+    load(11)
+    assert started() == 0
+
+    # Nothing is told to a process that is killed, so all that is left is the copy
+    shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
+    assert started() == 1
+
+    load(11)
+    assert started() == 0
+
+
+def test_a_load_that_failed_waits_for_its_owner(load, started):
+    def redis_is_gone(url):
+        raise RedisConnectionError
+
+    with pytest.raises(Stopped):
+        load(11, 12, before=stop_at("/releases/12"))
+    assert started() == 0
+
+    # Its owner went on with it, and then everything stopped: Redis a moment before the app
+    with pytest.raises(RedisConnectionError):
+        load(11, 12, before=redis_is_gone)
+    assert started() == 1
+
+
+@pytest.fixture
+def cut_off(load, app_dir, monkeypatch):
+    """A load that was cut off; gives the tasks, and how many loads were put in the queue."""
+    from app_explorer import tasks
+
+    load(11)
+    shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
+    queued = []
+    monkeypatch.setattr(tasks.discogs_etl, "delay", lambda only_continue: queued.append(only_continue))
+    return tasks, queued
+
+
+def test_a_load_goes_on_while_the_worker_lives_but_not_forever(cut_off, web):
+    tasks, queued = cut_off
+    times = 0
+    for _ in range(tasks.MAX_TIMES + 3):
+        times = tasks.go_on_if_interrupted(times)
+
+    assert queued == [True] * tasks.MAX_TIMES
+    # Now it waits for its owner, and the page says so
+    assert web.ManageDB(web.file_db).failure() == {}
+
+
+def test_a_load_that_runs_is_not_an_interrupted_one(cut_off, monkeypatch):
+    tasks, queued = cut_off
+    running = Mock()
+    running.name = "tasks.discogs_etl"
+    monkeypatch.setattr(tasks, "reserved_requests", [running])
+
+    assert tasks.go_on_if_interrupted(2) == 2
+    assert queued == []
+
+
+def test_looking_goes_on_when_redis_is_away(cut_off, monkeypatch):
+    tasks, queued = cut_off
+    monkeypatch.setattr(tasks, "time", Mock(sleep=Mock(side_effect=[None, Stopped])))
+    monkeypatch.setattr(tasks, "go_on_if_interrupted", looks := Mock(side_effect=[RedisConnectionError, 1]))
+
+    with pytest.raises(Stopped):
+        tasks._keep_looking()
+
+    assert looks.call_count == 2
+
+
+def test_a_second_load_in_the_queue_does_nothing(load, query, web):
+    from app_explorer.tasks import discogs_etl
+
+    load(11)
+    assert discogs_etl.run(only_continue=True) == {"skipped": True}
+    with web.ManageDB(web.file_db).only_load() as is_only:
+        assert is_only
+        assert discogs_etl.run() == {"skipped": True}
+    assert query("SELECT count(*) FROM collection_value") == [(1,)]
+
+    assert discogs_etl.run()["records"] == 1
 
 
 def test_a_new_load_asks_for_each_record_again(load, query):

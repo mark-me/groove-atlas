@@ -2,7 +2,6 @@
 
 import re
 import shutil
-from base64 import b64encode
 
 import pytest
 
@@ -41,26 +40,36 @@ def test_without_a_built_help_it_comes_from_the_site(client):
 
 def test_the_help_asks_for_the_password_too(built, web, client, monkeypatch):
     monkeypatch.setitem(web.config, "password", "secret")
-    token = b64encode(b"me:secret").decode()
 
     assert client.get("/help/user/").status_code == 401
-    assert client.get("/help/user/", headers={"Authorization": f"Basic {token}"}).text == "guide"
+    client.post("/login", data={"password": "secret"})
+    assert client.get("/help/user/").text == "guide"
 
 
 def test_the_menu_opens_the_help(client):
-    assert 'href="/help/user/"' in client.get("/about").text
+    assert 'href="/help/user/"' in client.get("/nowhere").text
 
 
-def test_the_menu_says_where_you_are(client):
-    page = client.get("/about").text
+def test_the_menu_says_where_you_are(web, client, monkeypatch):
+    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+    page = client.get("/config").text
 
     assert page.count('aria-current="page"') == 1
-    assert re.search(r'href="/about" aria-current="page"', page)
+    assert re.search(r'href="/config" aria-current="page"', page)
 
 
 def test_the_foot_names_the_version(web, client, monkeypatch):
     monkeypatch.setitem(web.app.jinja_env.globals, "app_version", "1.2.3")
 
-    foot = client.get("/about").text.partition("<footer")[2]
+    foot = client.get("/nowhere").text.partition("<footer")[2]
     assert "Groove Atlas" in foot
     assert "1.2.3" in foot
+
+
+def test_the_large_pictures_become_smaller_with_the_screen(load, client):
+    load(12)
+
+    for address in ("/artist/2", "/collection_item/12"):
+        large = re.findall(r'<img [^>]*width="400"[^>]*>', client.get(address).text)
+        assert len(large) == 1
+        assert "img-fluid" in large[0]
