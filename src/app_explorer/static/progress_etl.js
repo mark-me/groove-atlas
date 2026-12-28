@@ -10,10 +10,16 @@ if (btnStart) {
     followTask('/task_etl_id');
 }
 
+function readAnswer(response) {
+    // Not logged in any more: the page itself leads to the login
+    if (response.status === 401) location.reload();
+    return response.json();
+}
+
 function followTask(url, options) {
     btnStart.disabled = true;
     fetch(url, options)
-        .then(response => response.json())
+        .then(readAnswer)
         .then(data => {
             if (data.task_id) {
                 showProgress(data.task_id);
@@ -36,7 +42,7 @@ function showProgress(taskId) {
         if (isFetching) return;
         isFetching = true;
         fetch(`/check_task/${taskId}`)
-            .then(response => response.json())
+            .then(readAnswer)
             .then(data => {
                 const time = new Date().toLocaleTimeString('nl-NL', { hour12: false });
                 statusDiv.textContent = `${time}: ${data.status}`;

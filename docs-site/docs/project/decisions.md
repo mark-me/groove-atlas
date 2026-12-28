@@ -34,7 +34,7 @@ A decision that a test checks names the test. The others are checked when a chan
 
 **Rules out:** user accounts and roles; more than one collection in one installation.
 
-**Checked by:** `tests/test_pages.py`, `test_a_password_closes_every_address`.
+**Checked by:** `tests/test_login.py`, `test_a_password_closes_every_address`.
 
 ## What it shows
 
