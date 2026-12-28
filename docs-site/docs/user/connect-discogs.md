@@ -29,7 +29,7 @@ The pages keep showing the old collection until the load is done.
 
 When the computer or the app restarts during a load, the load goes on by itself within a minute after the app runs again. When it is cut off again after going on five times, it waits for you, as after an error.
 
-After an error it waits for you. The settings page then says at which record it stopped, with the button **Continue**.
+After an error it waits for you. The settings page then says at which record it stopped, with the button **Continue**. See [The load has stopped](troubleshooting.md#stopped).
 
 Both ways it goes on with the artist where it stopped, and what was fetched before stays.
 

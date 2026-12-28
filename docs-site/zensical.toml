@@ -22,6 +22,7 @@ nav = [
     { "Installation" = "user/installation.md" },
     { "Connecting Discogs" = "user/connect-discogs.md" },
     { "Exploring Your Collection" = "user/exploring.md" },
+    { "When Something Goes Wrong" = "user/troubleshooting.md" },
   ] },
   { "Architecture & Development" = [
     { "Overview" = "developer/index.md" },

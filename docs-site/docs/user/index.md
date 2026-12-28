@@ -37,6 +37,8 @@ You need a Discogs account with records in its collection, and a computer that r
 2. [Connect it to Discogs](connect-discogs.md) and start loading your collection. The first time can take hours, so let it run and come back later.
 3. [Explore your collection](exploring.md).
 
+Does something not work? See [When Something Goes Wrong](troubleshooting.md).
+
 ## 🔭 Good to know
 
 - **Your collection at Discogs stays as it is.** The app only reads it.
