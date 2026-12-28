@@ -1,6 +1,8 @@
 """Tests for loading a collection, from the answers of Discogs to the pages."""
 
 import shutil
+from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from fake_discogs import UNKNOWN_RELEASE
@@ -244,6 +246,39 @@ def test_a_leftover_that_cannot_be_used_is_replaced(load, query, app_dir, conten
     load(11)
 
     assert query("SELECT id_release FROM release") == [(11,)]
+
+
+@pytest.mark.parametrize("failing", ["create_backup", "create_load_copy"])
+def test_a_load_that_stops_before_it_begins_does_not_cost_the_backup(load, app_dir, monkeypatch, failing):
+    load(11)
+    before = (app_dir / "collection.db").read_bytes()
+    shutil.rmtree(app_dir / "backup", ignore_errors=True)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(f"utils.manage_db.ManageDB.{failing}", Mock(side_effect=Stopped))
+        with pytest.raises(Stopped):
+            load(11, 12)
+    load(11, 12)
+
+    assert before in [file.read_bytes() for file in (app_dir / "backup").iterdir()]
+
+
+def test_a_backup_that_fails_halfway_does_not_look_like_one(load, app_dir, monkeypatch):
+    def full_disk(source, target):
+        Path(target).write_bytes(b"half")
+        raise OSError("No space left on device")
+
+    load(11)
+    shutil.rmtree(app_dir / "backup", ignore_errors=True)
+
+    with monkeypatch.context() as patch:
+        patch.setattr("utils.manage_db.shutil.copyfile", full_disk)
+        with pytest.raises(OSError):
+            load(11)
+
+    assert not list((app_dir / "backup").glob("*.db"))
+    load(11)
+    assert [file.suffix for file in (app_dir / "backup").iterdir()] == [".db"]
 
 
 def test_a_new_load_asks_for_each_record_again(load, query):

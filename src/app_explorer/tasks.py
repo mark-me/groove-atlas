@@ -15,8 +15,8 @@ def discogs_etl(self):
     """Performs the Discogs ETL process.
 
     This Celery task orchestrates the entire ETL process for Discogs data:
-    1. Creates a copy of the database for loading and a backup of the original, or goes on in the
-       copy of a load that was stopped or failed.
+    1. Creates a backup of the database and then a copy for loading, or goes on in the copy of a
+       load that was stopped or failed.
     2. Initializes the Discogs extractor.
     3. Starts the ETL process.
     4. Replaces the original database with the loaded copy.
@@ -29,13 +29,13 @@ def discogs_etl(self):
     """
     config = load_settings()
 
-    # Creating a copy of the DB for loading and create a backup
     db = ManageDB(file_db=config["db_file"])
     if db.can_resume():
         logger.info("Going on with the load that did not finish")
     else:
-        db.create_load_copy()
+        # First, as a load that finds a copy goes on in it, without making a backup
         db.create_backup()
+        db.create_load_copy()
 
     try:
         discogs = Discogs(
