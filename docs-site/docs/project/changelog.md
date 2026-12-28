@@ -8,8 +8,14 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- [Help](features/help.md) in the menu: the user guide, for the version that you run. It works without internet.
+- The version of the app at the foot of each page.
+
 ### 🔄 Changed
 
+- The [menu](features/menu.md) has a word with each icon, and shows which page you are on.
 - The app runs on Python 3.13 and DuckDB 2, with newer versions of the other packages. It reads the database you have.
 
 ### 🩹 Fixed

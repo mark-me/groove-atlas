@@ -8,7 +8,10 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 ## v0.2.0 · Ready for a real collection {#v020}
 
-Loading a whole collection works with a real account, and only you can start it.
+Loading a whole collection works with a real account, and only you can start it. The app brings its own help, and says which version it is.
+
+- ✅ The user guide in the app, of the version you run · [Design](features/help.md) · [#21](https://github.com/mark-me/groove-atlas/issues/21)
+- ✅ A clearer menu, and the version at the foot of each page · [Design](features/menu.md) · [#30](https://github.com/mark-me/groove-atlas/issues/30)
 
 Known issues:
 
@@ -16,10 +19,6 @@ Known issues:
 - [Loading was never tested with a real account](known-issues.md#loading) · [#19](https://github.com/mark-me/groove-atlas/issues/19)
 - ✅ A page elsewhere can start a load · [#20](https://github.com/mark-me/groove-atlas/issues/20)
 - ✅ The first request after a restart of Redis fails · [#24](https://github.com/mark-me/groove-atlas/issues/24)
-
-## v0.3.0 · Help in the app {#v030}
-
-- The user guide in the app, of the version you run · [Design](features/help.md) · [#21](https://github.com/mark-me/groove-atlas/issues/21)
 
 ## Ruled out
 

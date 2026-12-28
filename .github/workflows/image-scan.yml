@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
 
       - name: Build the image
-        run: docker build --build-arg SECURITY_DAY="$(date -u +%F)" --tag groove-atlas:scan .
+        run: docker build --build-arg SECURITY_DAY="$(date -u +%F)" --build-arg APP_VERSION=pr --tag groove-atlas:scan .
 
       - name: Start the image
         run: bash .github/scripts/start_image.sh groove-atlas:scan
@@ -86,7 +86,7 @@ jobs:
           persist-credentials: false
 
       - name: Build the image
-        run: docker build --build-arg SECURITY_DAY="$(date -u +%F)" --tag groove-atlas:scan .
+        run: docker build --build-arg SECURITY_DAY="$(date -u +%F)" --build-arg APP_VERSION=pr --tag groove-atlas:scan .
 
       - name: Start the image
         run: bash .github/scripts/start_image.sh groove-atlas:scan

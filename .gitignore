@@ -175,3 +175,6 @@ log.json.*
 test.db
 .gitignore
 config/secrets.yml
+
+# The help, built from the user guide
+/help/
