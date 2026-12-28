@@ -5,6 +5,11 @@
   <a href="{{ url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist) }}">{{ person.name_artist }}</a>
 {%- endmacro %}
 
+{# The name is next to it, so it says nothing to who does not see it #}
+{% macro picture_small(person) -%}
+  <img src="{{ person.url_image_small or '/static/images/default_artist.png' }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;" loading="lazy" alt="" />
+{%- endmacro %}
+
 {% macro list_records(records) %}
   <table class="table table-hover align-middle mb-0">
     <thead class="visually-hidden"><tr><th>Cover</th><th>Record</th><th>What they did</th></tr></thead>

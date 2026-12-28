@@ -39,6 +39,8 @@ TABLES = {
     "dt_loaded TIMESTAMP, name_format VARCHAR, qty_has BIGINT, qty_want BIGINT",
     "artist_images": "id_artist BIGINT, type VARCHAR, url_image VARCHAR, url_image_150 VARCHAR, "
     "width_image BIGINT, height_image BIGINT, dt_loaded TIMESTAMP",
+    # Who is on the records and was asked for a picture, also if Discogs had none
+    "picture_asked": "id_artist BIGINT, dt_asked TIMESTAMP",
     "artist_aliases": "id_artist BIGINT, id_alias BIGINT, name_alias VARCHAR, api_alias VARCHAR, "
     "url_thumbnail VARCHAR, dt_loaded TIMESTAMP",
     "artist_groups": "id_artist BIGINT, id_group BIGINT, name_group VARCHAR, api_group VARCHAR, "

@@ -15,10 +15,11 @@
   <div class="card-body" id="results">
     {% if found.people %}
       <p>{{ '{:,}'.format(found.qty) }} {{ 'person who is' if found.qty == 1 else 'people who are' }} on {{ qty_records }} or more of your records by others, not counting those of their own groups.</p>
-      <table class="table table-hover">
-        <thead><tr><th>Name</th><th class="text-end">Records</th><th>Mostly</th></tr></thead>
+      <table class="table table-hover align-middle">
+        <thead><tr><th><span class="visually-hidden">Picture</span></th><th>Name</th><th class="text-end">Records</th><th>Mostly</th></tr></thead>
         {% for person in found.people %}
         <tr>
+          <td style="width: 3.5rem;">{{ people_macro.picture_small(person) }}</td>
           <td>{{ people_macro.link_person(person) }}</td>
           <td class="text-end">{{ person.qty_records }}</td>
           <td>{{ person.roles|join(', ') }}</td>

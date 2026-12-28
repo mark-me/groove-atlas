@@ -10,6 +10,11 @@
     </div>
   </div>
   <div class="card-body">
+    <div class="row g-4">
+    <div class="col-md-auto">
+      <img src="{{ person.url_image or '/static/images/default_artist.png' }}" class="rounded img-fluid" width="280" alt="" />
+    </div>
+    <div class="col">
     {% if person.records %}
       <h2 class="h6">On {{ person.records|length }} of your records</h2>
       {{ people_macro.list_records(person.records) }}
@@ -18,6 +23,8 @@
       <h2 class="h6{% if person.records %} mt-4{% endif %}">With their own groups, or under another name</h2>
       {{ people_macro.list_records(person.own_records) }}
     {% endif %}
+    </div>
+    </div>
   </div>
 </div>
 {% endblock %}

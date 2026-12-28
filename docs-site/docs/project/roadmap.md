@@ -10,7 +10,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 Most pages are lists. This release shows the collection in pictures instead, in the style of the app, and keeps the lists for searching. What they [share](features/index.md#pictures) is in the functional design. The pictures of people come first, as two others use them.
 
-- Pictures of the people on your records · [Design](features/people-pictures.md) · [#95](https://github.com/mark-me/groove-atlas/issues/95)
+- ✅ Pictures of the people on your records · [Design](features/people-pictures.md) · [#95](https://github.com/mark-me/groove-atlas/issues/95)
 - An artist as a solar system · [Design](features/solar-system.md) · [#98](https://github.com/mark-me/groove-atlas/issues/98)
 - The work of an artist at a glance · [Design](features/work-at-a-glance.md) · [#99](https://github.com/mark-me/groove-atlas/issues/99)
 - Musicians as tracks on a tape · [Design](features/musicians-as-tracks.md) · [#100](https://github.com/mark-me/groove-atlas/issues/100)

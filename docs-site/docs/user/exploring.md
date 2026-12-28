@@ -101,4 +101,5 @@ Choose a name to see those records, and what the person did on each. For an arti
 - **Who counts** is who plays, sings, arranges, conducts or produces, on a whole record or on one track. Writing, recording, mastering and design do not count, as in [Connections](#connections).
 - **Records of their own group** do not count for the list, nor those under another name of theirs. They are apart on the person's page.
 - **The page of a record** names all its people, also those who are on no other record of yours.
+- **Their pictures** come in [over several loads](connect-discogs.md#pictures). Who has none yet gets a standard one.
 - **Left out** is a name that Discogs does not link to an artist, as two people can have it.

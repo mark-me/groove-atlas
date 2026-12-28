@@ -208,36 +208,66 @@ class ETLArtist(DiscogsETL):
     def images(self, artist: models.Artist, target_table: str) -> None:
         """Extracts and stores artist images.
 
-        This method retrieves the artist's images, adds artist ID and load timestamp,
-        and stores them in the specified table.
-
         Args:
             artist (models.Artist): The artist object.
             target_table (str): The name of the table to store the data in.
         """
-        lst_images = []
         try:
-            if artist.images is None:
-                logger.warning(f"No images found for artist '{artist.name}'")
-                return
+            df = self._images(artist)
         except CANNOT_GIVE:
             logger.warning(f"Artist not found '{artist.name}'")
             return
-        for image in artist.images:
-            image.update({"id_artist": artist.id, "dt_loaded": dt.datetime.now()})
-            lst_images.append(image)
-        if lst_images:
-            df = pl.DataFrame(lst_images)
-            df = df[["id_artist", "type", "uri", "uri150", "width", "height", "dt_loaded"]]
-            df = df.rename(
-                {
-                    "uri": "url_image",
-                    "uri150": "url_image_150",
-                    "width": "width_image",
-                    "height": "height_image",
-                }
-            )
-            self.db.store_append(df=df, name_table=target_table)
+        if df is None:
+            logger.warning(f"No images found for artist '{artist.name}'")
+            return
+        self.db.store_append(df=df, name_table=target_table)
+
+    def picture(self, artist: models.Artist) -> None:
+        """Stores the images of someone who is not an artist of the collection.
+
+        That Discogs has none is stored too, so the next load does not ask again.
+
+        Args:
+            artist (models.Artist): The person.
+        """
+        try:
+            df = self._images(artist)
+        except CANNOT_GIVE as e:
+            logger.error(f"Discogs does not give the picture of '{artist.name}': {e}")
+            if not self._is_final(e):
+                return
+            df = None
+        self.db.replace_rows(df, name_table="artist_images", name_column="id_artist", value=artist.id)
+        # Last, so a load that is stopped in between asks again
+        self.db.store_append(
+            pl.DataFrame([{"id_artist": artist.id, "dt_asked": dt.datetime.now()}]),
+            name_table="picture_asked",
+        )
+
+    def _images(self, artist: models.Artist) -> pl.DataFrame | None:
+        """Fetches the images of an artist.
+
+        Args:
+            artist (models.Artist): The artist object.
+
+        Returns:
+            pl.DataFrame | None: The rows for `artist_images`, or None when there are none.
+        """
+        if not artist.images:
+            return None
+        dt_loaded = dt.datetime.now()
+        return self._to_frame(
+            [dict(image, id_artist=artist.id, dt_loaded=dt_loaded) for image in artist.images],
+            {
+                "id_artist": "id_artist",
+                "type": "type",
+                "uri": "url_image",
+                "uri150": "url_image_150",
+                "width": "width_image",
+                "height": "height_image",
+                "dt_loaded": "dt_loaded",
+            },
+        )
 
     def groups(self, artist: models.Artist, target_table: str) -> None:
         """Extracts and stores artist's groups.
