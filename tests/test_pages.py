@@ -130,6 +130,20 @@ def test_only_the_app_itself_starts_a_load(web, client, monkeypatch, address, ta
     assert started == [task]
 
 
+def test_the_worker_is_asked_over_a_new_connection_each_time(web, client, monkeypatch):
+    used = []
+
+    def broadcast(*args, connection=None, **kwargs):
+        used.append(connection)
+        return [{"worker": [{"id": "1", "name": "tasks.discogs_etl"}]}]
+
+    monkeypatch.setattr(web.celery_app.control, "broadcast", broadcast)
+
+    assert [client.get("/task_etl_id").json["task_id"] for _ in range(2)] == ["1", "1"]
+    assert None not in used
+    assert used[0] is not used[1]
+
+
 def test_the_environment_replaces_a_setting(app_dir, monkeypatch):
     from app_explorer.settings import load_settings
 
