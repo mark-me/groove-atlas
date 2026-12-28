@@ -1,6 +1,7 @@
 """Logging in with the one password of the app, on a page of its own."""
 
 import datetime
+import functools
 import hashlib
 import hmac
 import os
@@ -85,16 +86,21 @@ def secret_key(file: Path) -> str:
         return new
 
 
-def _proof(password: str) -> str:
+@functools.lru_cache(maxsize=4)
+def _proof(password: str, key: str) -> str:
     """What a cookie holds for someone who gave this password.
+
+    It is slow on purpose, so nobody can try many passwords on a cookie. Each request needs it, so
+    it is worked out once.
 
     Args:
         password (str): The password.
+        key (str): The key of this installation.
 
     Returns:
         str: Something that another password does not give, and that does not tell the password.
     """
-    return hmac.new(current_app.secret_key.encode(), password.encode(), hashlib.sha256).hexdigest()
+    return hashlib.scrypt(password.encode(), salt=key.encode(), n=2**14, r=8, p=1).hex()
 
 
 def _way_back(address: str | None) -> str:
@@ -107,7 +113,8 @@ def _way_back(address: str | None) -> str:
         str: That page, or the home page when it is not one of this app.
     """
     if address and address.startswith("/") and address[1:2] not in ("/", "\\") and address.isprintable():
-        return address
+        # A slash of our own in front, so it can only be an address of this app
+        return "/" + address[1:]
     return url_for("home")
 
 
@@ -117,7 +124,7 @@ def ask_password():
     password = current_app.config["GROOVE_ATLAS"]["password"]
     if not password or request.endpoint in OPEN:
         return None
-    if hmac.compare_digest(session.get("login", ""), _proof(password)):
+    if hmac.compare_digest(session.get("login", ""), _proof(password, current_app.secret_key)):
         return None
     if request.method == "GET" and "text/html" in request.headers.get("Accept", ""):
         way_back = request.full_path if request.query_string else request.path
@@ -140,7 +147,7 @@ def page():
         logger.warning("Someone tried to log in with a wrong password")
         return render_template("login.html", wrong=True), 401
     session.permanent = True
-    session["login"] = _proof(password)
+    session["login"] = _proof(password, current_app.secret_key)
     return redirect(way_back)
 
 
