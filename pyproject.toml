@@ -20,7 +20,7 @@ dependencies = [
     "pyarrow>=23.0.1",
     "python-dateutil==2.9.0.post0",
     "python-dotenv>=1.2.2",
-    "python-json-logger==3.2.1",
+    "python-json-logger==4.2.0",
     "python3-discogs-client==2.11",
     "PyYAML==6.0.2",
     "requests>=2.33.0",
