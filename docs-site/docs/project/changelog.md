@@ -14,6 +14,7 @@ What changed for who uses the app, the newest first.
 
 ### 🩹 Fixed
 
+- After a restart of Redis, the settings page works at once. The first try to start a load, or to see the one that runs, failed before.
 - The search no longer depends on the newest version of a library from outside, which could have broken it.
 
 ### 🔒 Security

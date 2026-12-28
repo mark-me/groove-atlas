@@ -70,8 +70,10 @@ def celery_tasks_running() -> str:
         str: Task id
     """
     id_task_etl = None
-    i = celery_app.control.inspect()
-    dict_tasks = i.active()
+    # A connection of its own: one that Celery kept from an earlier request may have been closed by
+    # a restart of Redis, and asking the worker does not try again
+    with celery_app.connection_for_write() as connection:
+        dict_tasks = celery_app.control.inspect(connection=connection).active()
     if not dict_tasks:
         logger.error("Could not inspect Celery: it may be down.")
         return []
