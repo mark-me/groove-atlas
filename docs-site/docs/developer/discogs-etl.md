@@ -6,16 +6,27 @@ icon: lucide/database-zap
 
 A load copies the collection from the Discogs API into the database, and then derives what the pages need from it. The code is in `src/app_explorer/discogs_extractor/`.
 
-## 🔄 The steps
+## 🔄 The steps {#the-steps}
 
 The task `tasks.discogs_etl` works on a copy, so the pages keep their data until the load is done:
 
-1. `ManageDB` copies `collection.db` to `collection_load.db`, and makes a backup.
-2. `ETLCollection` extracts the collection into the copy.
-3. `DiscogsDerive` adds the derived data.
-4. `ManageDB` moves the copy to the place of the database, in one step.
+```mermaid
+flowchart TB
+    Button(["Start or Continue"]) --> Running{{"Load running?"}}
+    Running -->|yes| Show["Show its progress"]
+    Running -->|no| Copy{{"Unfinished copy?"}}
+    Copy -->|no| New["Copy the database,<br>make a backup"]
+    Copy -->|yes| Extract["Extract into the copy"]
+    New --> Extract
+    Extract --> Derive["Derive the rest"]
+    Derive --> Replace["Copy replaces<br>the database"]
+    Extract -.->|error or stop| Kept["Database unchanged,<br>copy stays"]
+    Derive -.->|error or stop| Kept
+```
 
-When a step fails or the worker stops, the database stays as it was, and the next load goes on in the unfinished copy.
+`ManageDB` copies `collection.db` to `collection_load.db`, and in the end moves that to the place of the database, in one step. `ETLCollection` extracts and `DiscogsDerive` derives. After an error or a stop, the next load goes on in the unfinished copy.
+
+The first load has no database to copy or back up, and starts with an empty one.
 
 ## ⏯️ Going on after a stop {#resume}
 
@@ -34,12 +45,23 @@ Each load runs in a new process of the worker (`worker_max_tasks_per_child`). Af
 
 `schema.py` makes the tables first, and adds columns that an older database lacks, so each has its columns whatever the collection holds.
 
+After the value of the collection, the load goes through the records one by one:
+
 ```mermaid
 flowchart TB
-    Collection["ETLCollection<br>value and items of the collection"]
-    Release["ETLRelease<br>per item: the record"]
-    Artist["ETLArtist<br>per artist on the record"]
-    Collection --> Release --> Artist
+    Item["Next record:<br>add to collection_items"] --> Finished{{"In load_done?"}}
+    Finished -->|yes| Item
+    Finished -->|no| Release{{"Row in release?"}}
+    Release -->|no| FetchRelease["Fetch the record,<br>row in release last"]
+    Release -->|yes| Artist{{"Artist without a<br>row in artist?"}}
+    FetchRelease --> Artist
+    FetchRelease -.->|Discogs cannot<br>give it| Item
+    Artist -->|yes, each| FetchArtist["Fetch the artist,<br>row in artist last"]
+    FetchArtist --> Stats["Add the market data"]
+    Artist -->|no| Stats
+    Stats --> Remember["Add to load_done"]
+    Remember --> Item
+    Item -->|none left| Derive(["Deriving"])
 ```
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time.
