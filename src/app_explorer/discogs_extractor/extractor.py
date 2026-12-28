@@ -1,6 +1,7 @@
 """What the parts of a load have in common."""
 
 import polars as pl
+from discogs_client.exceptions import HTTPError, MalformedResponseError
 
 from db_operations import DBStorage
 from log_config import logging
@@ -9,6 +10,10 @@ from utils.manage_db import TABLE_DONE
 from .progress import Progress
 
 logger = logging.getLogger(__name__)
+
+# Discogs cannot give this one thing: an error, or an answer that is not JSON. No reason to end a
+# load of hours
+CANNOT_GIVE = (HTTPError, MalformedResponseError)
 
 
 class DiscogsETL:

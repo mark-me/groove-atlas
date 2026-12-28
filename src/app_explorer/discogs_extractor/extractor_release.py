@@ -1,10 +1,10 @@
 """Loads the details of a record."""
 
 import datetime as dt
-from json.decoder import JSONDecodeError
 
 import polars as pl
 from discogs_client import models
+from discogs_client.exceptions import MalformedResponseError
 
 from log_config import logging
 
@@ -228,7 +228,7 @@ class ETLRelease(ETLMaster):
         dict_community = community.data
         try:
             num_for_sale = marketplace.num_for_sale
-        except JSONDecodeError:
+        except MalformedResponseError:
             logger.error(f"Can't extract market qty for sale from {self.obj_discogs.title}")
             return
         dict_stats = {

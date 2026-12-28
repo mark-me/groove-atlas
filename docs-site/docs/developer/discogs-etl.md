@@ -69,12 +69,12 @@ flowchart TB
 ```
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time.
-- **Release:** when Discogs cannot give it, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
+- **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
 - **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. The releases of "Various" are left out: there is no end to them.
 
 So a second load only fetches the details of what is new.
 
-When Discogs does not answer, `patience.py` asks again: for a quarter of an hour without a connection, and for half a minute after an error 5xx, as that can be about one record. Only then the load ends, or skips the record. It is for a load only; a page says at once that Discogs does not answer.
+When Discogs does not answer, `patience.py` asks again: for a quarter of an hour without a connection, and for half a minute after an error 5xx, as that can be about one record. The two are counted apart. Only then the load ends, or skips the record. It is for a load only; a page says at once that Discogs does not answer.
 
 `ETLRelease` extends `ETLMaster`, which holds the parts that records and master releases share. Loading master releases themselves is not finished: `ETLMaster.master` is empty, and nothing starts it.
 

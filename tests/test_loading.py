@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 from celery.signals import worker_ready
+from discogs_client.exceptions import MalformedResponseError
 from fake_discogs import UNKNOWN_RELEASE
 from redis.exceptions import ConnectionError as RedisConnectionError
 from requests.exceptions import ConnectionError as RequestsConnectionError
@@ -47,6 +48,27 @@ def test_a_release_that_discogs_does_not_have_does_not_end_the_load(load, query)
     load(11, UNKNOWN_RELEASE, 12)
 
     assert query("SELECT id_release FROM release ORDER BY 1") == [(11,), (12,)]
+
+
+@pytest.mark.parametrize(
+    "address, missing",
+    [
+        ("/releases/12", "release WHERE id_release = 12"),
+        ("/marketplace/stats/12", "release_stats WHERE id_release = 12"),
+        ("/artists/2", "artist WHERE id_artist = 2"),
+        ("/artists/2/releases", "artist_masters WHERE id_artist = 2"),
+    ],
+)
+def test_an_answer_that_cannot_be_read_does_not_end_the_load(load, query, address, missing):
+    def error_page(url):
+        if url.split("?")[0].endswith(address):
+            raise MalformedResponseError(502, b"<html>Bad gateway")
+
+    load(11, 12, 13, before=error_page)
+
+    assert query("SELECT id_release FROM collection_items ORDER BY 1") == [(11,), (12,), (13,)]
+    assert query("SELECT id_release FROM release WHERE id_release <> 12 ORDER BY 1") == [(11,), (13,)]
+    assert query(f"SELECT count(*) FROM {missing}") == [(0,)]
 
 
 def test_a_collection_of_one_loads(load, query):

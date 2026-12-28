@@ -1,15 +1,14 @@
 """Loads artists."""
 
 import datetime as dt
-from json.decoder import JSONDecodeError
 
 import polars as pl
 from discogs_client import models
-from discogs_client.exceptions import HTTPError
+from discogs_client.exceptions import HTTPError, MalformedResponseError
 
 from log_config import logging
 
-from .extractor import DiscogsETL
+from .extractor import CANNOT_GIVE, DiscogsETL
 from .progress import Progress
 from .schema import VARIOUS
 
@@ -93,11 +92,11 @@ class ETLArtist(DiscogsETL):
         """
         try:
             profile = artist.profile
+        except MalformedResponseError:
+            logger.error(f"Could not parse artist profile of '{artist.name}' on Discogs")
+            return None
         except HTTPError:
             logger.error(f"Could not find artist '{artist.name}' on Discogs")
-            return None
-        except JSONDecodeError:
-            logger.error(f"Could not parse artist profile of '{artist.name}' on Discogs")
             return None
         return pl.DataFrame(
             [{"id_artist": artist.id, "name_artist": artist.name, "profile": profile}]
@@ -118,17 +117,17 @@ class ETLArtist(DiscogsETL):
             releases = artist.releases
             releases.per_page = 100  # The most that Discogs gives at once
             qty_pages = releases.pages
+        except MalformedResponseError:
+            logger.error(f"Couldn't process response for masters of artist '{artist.name}'")
+            return
         except HTTPError:
             logger.error(f"Could not find artist '{artist.name}' on Discogs")
-            return
-        except JSONDecodeError:
-            logger.error(f"Couldn't process response for masters of artist '{artist.name}'")
             return
         for page_no in range(1, qty_pages + 1):
             self.progress.now(f"{artist.name}, releases, page {page_no} of {qty_pages}")
             try:
                 page = releases.page(page_no)
-            except (HTTPError, JSONDecodeError):
+            except CANNOT_GIVE:
                 logger.error(f"Couldn't process response for masters of artist '{artist.name}'")
                 return
             lst_masters = lst_masters + [master.data for master in page]
@@ -185,7 +184,7 @@ class ETLArtist(DiscogsETL):
             if artist.images is None:
                 logger.warning(f"No images found for artist '{artist.name}'")
                 return
-        except HTTPError:
+        except CANNOT_GIVE:
             logger.warning(f"Artist not found '{artist.name}'")
             return
         for image in artist.images:
@@ -220,7 +219,7 @@ class ETLArtist(DiscogsETL):
                 data = group.data
                 data.update({"id_artist": artist.id, "dt_loaded": dt.datetime.now()})
                 lst_groups.append(data)
-        except HTTPError:
+        except CANNOT_GIVE:
             logger.warning(f"Group not found for '{artist.name}'")
             return
         if lst_groups:
@@ -254,7 +253,7 @@ class ETLArtist(DiscogsETL):
                 data = alias.data
                 data.update({"id_artist": artist.id, "dt_loaded": dt.datetime.now()})
                 lst_aliases.append(data)
-        except HTTPError:
+        except CANNOT_GIVE:
             logger.error(f"Could not find artist {artist.name} for aliases.")
             return
         if lst_aliases:
@@ -287,7 +286,7 @@ class ETLArtist(DiscogsETL):
                 data = member.data
                 data.update({"id_artist": artist.id, "dt_loaded": dt.datetime.now()})
                 lst_members.append(data)
-        except HTTPError:
+        except CANNOT_GIVE:
             logger.error(f"Could not find artist {artist.name} for members.")
             return
         if lst_members:
@@ -319,7 +318,7 @@ class ETLArtist(DiscogsETL):
             if artist.urls is None:
                 logger.warning(f"None URLs found for {artist.name}")
                 return
-        except HTTPError:
+        except CANNOT_GIVE:
             logger.error(f"Could not find artist {artist.name} for urls.")
             return
         if lst_urls := [
