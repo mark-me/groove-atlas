@@ -190,18 +190,27 @@ def test_what_discogs_cannot_give_keeps_the_old_list(load, query, refreshed, lim
 
 
 def test_no_connection_while_refreshing_does_not_hold_up_the_new_records(load, query, monkeypatch):
+    says = []
+
     def fail(url):
         if "/artists/1" in url:
+            # As after the last try: it said that it waits, and not that Discogs answers again
+            says[-1](True)
             raise RequestsConnectionError
 
-    monkeypatch.setattr("app_explorer.discogs_extractor.patience.time.sleep", lambda seconds: None)
+    monkeypatch.setattr(
+        "app_explorer.discogs_extractor.discogs.be_patient", lambda client, on_wait: says.append(on_wait)
+    )
     load(11)
     before = ids(query, 1)
 
-    load(11, 14, before=fail)
+    told = [state["meta"] for state in load(11, 14, before=fail)]
 
     assert query("SELECT id_release FROM collection_items ORDER BY 1") == [(11,), (14,)]
     assert ids(query, 1) == before
+    # The page no longer says that the load waits for Discogs
+    assert any(state["waiting"] for state in told if state["step"] == "releases")
+    assert not any(state["waiting"] for state in told if state["step"] == "connections")
 
 
 def test_the_page_shows_how_far_the_refresh_is(load):

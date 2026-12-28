@@ -56,6 +56,7 @@ class ETLCollection(DiscogsETL):
         except RequestException as e:
             # All records are in, and those should not wait for this. The next load tries again
             logger.error(f"Discogs does not answer, so not all lists are refreshed: {e}")
+            self.progress.wait(False)
 
     def collection_value(self, target_table: str) -> None:
         """Extracts and stores the user's collection value.

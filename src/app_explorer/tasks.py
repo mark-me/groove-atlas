@@ -22,7 +22,7 @@ from utils import ManageDB
 logger = logging.getLogger(__name__)
 
 
-# In seconds, between two looks for a load that was cut off
+# In seconds, between two looks for a load that is planned or was cut off
 LOOK_EVERY = 60
 # So a load that is cut off each time, for lack of memory for instance, does not go on forever
 MAX_TIMES = 5
@@ -53,7 +53,7 @@ def _keep_looking() -> None:
                 go_on_if_interrupted()
         except Exception:
             # Whatever it is, such as Redis that is away or a full disk: the next look may work
-            logger.exception("Cannot look for an interrupted load, trying again later")
+            logger.exception("Cannot look for a planned or interrupted load, trying again later")
         time.sleep(LOOK_EVERY)
 
 
