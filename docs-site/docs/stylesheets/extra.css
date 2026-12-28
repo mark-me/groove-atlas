@@ -50,3 +50,9 @@
 [data-md-color-scheme="slate"][data-md-color-primary="custom"] {
   --md-typeset-a-color:            #8fe3cf;
 }
+
+/* The screens of the app in the user guide, made by screenshots.py */
+.md-typeset img.screenshot {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.4rem;
+}

@@ -55,6 +55,21 @@ cd docs-site
 uv run python build_help.py --strict
 ```
 
+### Screenshots in the user guide {#screenshots}
+
+`docs-site/screenshots.py` makes them, from the app with a made-up collection: it answers as Discogs would, loads that, and opens each screen in a browser without a window. Run it by hand when a screen changes, and before each release:
+
+```bash
+uv run --group screenshots playwright install chromium   # Once
+uv run --group screenshots python docs-site/screenshots.py
+```
+
+- **It needs** the internet, for Bootstrap, but no Redis, account at Discogs or `/data`. Everything in the pictures is made up and drawn by the script.
+- **A new one** gets a line in `SCREENS`, and a place in the guide, written as the others there.
+- **One of them** again: `--only <name>`.
+
+They come along with the help, so together they stay below 2 MB. `tests/test_screenshots.py` checks that, and that each one is made by the script, kept and shown.
+
 ## 🔎 Queries
 
 The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Collection`, `Release`, `Discover`, `People` and `Network`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.

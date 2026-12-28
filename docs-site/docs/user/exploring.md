@@ -10,11 +10,15 @@ Your own records are the way in; from an artist you go on to what they also made
 
 **Artists** in the menu shows five random artists from your collection, and below them the first ten by name. **Refresh** picks five others. The number on a picture is how many of your records are by the artist.
 
+![The page Artists: five artists at random, and the first of all artists below them](../images/screens/artists.webp){ .screenshot loading=lazy }
+
 **All** opens the full list, with a search field that filters while you type.
 
 ### An artist's page {#artists-page}
 
 At the top is who it is: the picture, the genres and styles of your records by them, how many you have and how many releases you miss, and the text from Discogs. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](#connections).
+
+![The top of an artist's page: the picture, the genres and styles, the figures, the profile and the covers of your records](../images/screens/artist.webp){ .screenshot loading=lazy }
 
 | Part | Shows |
 | ---- | ----- |
@@ -30,6 +34,8 @@ A part is only there when there is something to show. A long one shows the first
 
 A solar system with the artist in the middle. Choose someone to open their page, with a system of their own.
 
+![An artist in the middle of three orbits, with the members closest by, then the offshoots and the similar artists](../images/screens/around.webp){ .screenshot loading=lazy }
+
 | Orbit | Holds |
 | ----- | ----- |
 | **Group members** or **Member of groups** | Who is or was in the group, or the groups the artist plays or played in |
@@ -44,6 +50,8 @@ A solar system with the artist in the middle. Choose someone to open their page,
 ### Not in your collection {#not-in-your-collection}
 
 The releases under the artist's own name that you do not have, those that most people on Discogs have first. Choose one to open it on Discogs.
+
+![The releases of an artist that you do not have, each with its year and how many people have it](../images/screens/missing.webp){ .screenshot loading=lazy }
 
 - **Any version counts.** With one pressing of an album you have the album, so its other versions are not listed.
 - **Singles are listed too**, as Discogs does not say in its list which release is an album and which is a single.
@@ -63,6 +71,8 @@ What the artist only produced or remixed is left out, and so are unofficial rele
 
 What you do not have by any of your artists, in one list: those that most people on Discogs have first. Choose a release to open it on Discogs, or the name of an artist to open their page here.
 
+![The page Discover: the best known releases by all artists together, with the choice of decade and genre above them](../images/screens/discover.webp){ .screenshot loading=lazy }
+
 It holds the same releases as [Not in your collection](#not-in-your-collection) on the pages of the artists. A release by two of your artists is there once, with both names.
 
 At the top you can narrow the list. Choose **Show** after a change.
@@ -77,9 +87,13 @@ At the top you can narrow the list. Choose **Show** after a change.
 
 A record's page shows its cover, format, genres and styles, and opens to its artists, [people](#people), tracks and videos. A video opens on the site where it is hosted.
 
+![The page of a record: the cover with its format, genres and styles, and the artist next to it](../images/screens/record.webp){ .screenshot loading=lazy }
+
 ## 🕸️ Connections {#connections}
 
 **Connections** shows how the artists in your collection are tied to each other. The network is made when you load your collection. If yours was loaded before the app had this page, load it again.
+
+![The network of artists in three colours, with the switches for each kind of tie above it](../images/screens/connections.webp){ .screenshot loading=lazy }
 
 | Tie | Means |
 | --- | ----- |
@@ -108,6 +122,8 @@ With an artist in the middle, the list below the network has every tie with its 
 ## 🎷 People {#people}
 
 The same drummer or producer can be on ten of your records without you knowing it. **People** lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
+
+![The page People: names with a picture, the number of records and what they mostly do](../images/screens/people.webp){ .screenshot loading=lazy }
 
 Choose a name to see those records, and what the person did on each. For an artist in your collection, that is a part of the artist's page.
 
