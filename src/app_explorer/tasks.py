@@ -2,9 +2,11 @@
 
 from celery.signals import worker_ready
 from redis.exceptions import RedisError
+from requests.exceptions import RequestException
 
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
+from app_explorer.discogs_extractor.progress import Progress
 from app_explorer.settings import load_settings
 from app_explorer.task_simulator import TaskSimulator
 from log_config import logging
@@ -40,18 +42,22 @@ def discogs_etl(self):
         self: The Celery task instance.
 
     Returns:
-        dict: A dictionary indicating task completion status.
+        dict: How many records and artists there are, and the seconds that it took. Not the seconds
+            for a load that went on after a stop, as that took longer.
     """
     config = load_settings()
 
     db = ManageDB(file_db=config["db_file"])
-    if db.can_resume():
+    continued = db.can_resume()
+    if continued:
         logger.info("Going on with the load that did not finish")
     else:
         # First, as a load that finds a copy goes on in it, without making a backup
         db.create_backup()
         db.create_load_copy()
     db.set_failed(False)
+    progress = Progress(self, continued=continued)
+    progress.step("start")
 
     try:
         discogs = Discogs(
@@ -60,17 +66,26 @@ def discogs_etl(self):
             consumer_key=config["discogs_consumer_key"],
             consumer_secret=config["discogs_consumer_secret"],
         )
-        discogs.start_ETL(app_celery=self)
+        result = discogs.start_ETL(progress)
     except RedisError:
         # Redis is gone when all containers stop at once: that is an interruption, not a failure
         raise
-    except Exception:
-        db.set_failed(True)
+    except Exception as e:
+        # For the page, which may be opened long after this
+        db.set_failed(
+            True,
+            {
+                "record": progress.state["record"],
+                "total": progress.state["total"],
+                "no_answer": isinstance(e, RequestException),
+            },
+        )
         raise
     finally:
         db.close_load_copy()
     db.replace_db()
-    return {"current": 100, "total": 100, "status": "Task completed!", "result": 42}
+    return result | {"seconds": None if continued else progress.state["seconds_running"]}
+
 
 @celery_app.task(name="tasks.simulator", bind=True)
 def simulate_etl(self):
@@ -82,8 +97,7 @@ def simulate_etl(self):
         self: The Celery task instance.
 
     Returns:
-        dict: A dictionary indicating task completion status.
+        dict: What a load returns.
     """
-    task = TaskSimulator(celery_app=self)
-    task.start()
-    return {"current": 100, "total": 100, "status": "Task completed!", "result": 42}
+    progress = Progress(self)
+    return TaskSimulator(progress).start() | {"seconds": progress.state["seconds_running"]}

@@ -4,7 +4,6 @@ import datetime as dt
 from json.decoder import JSONDecodeError
 
 import polars as pl
-from celery import Celery
 from discogs_client import Client, models
 from discogs_client.exceptions import HTTPError
 
@@ -12,6 +11,7 @@ from log_config import logging
 
 from .extractor import DiscogsETL
 from .extractor_release import ETLRelease
+from .progress import Progress
 from .schema import create_tables
 
 logger = logging.getLogger(__name__)
@@ -23,13 +23,13 @@ class ETLCollection(DiscogsETL):
     This class handles the ETL process for a user's Discogs collection,
     including collection value, items, and artists.
     """
-    def __init__(self, discogs_client: Client, file_db: str, app_celery: Celery, progress: dict):
+    def __init__(self, discogs_client: Client, file_db: str, progress: Progress):
         """Initializes ETLCollection with Discogs client and database information.
 
-        This method sets up the Discogs client, database connection, Celery app,
-        and progress dictionary for collection data extraction.
+        This method sets up the Discogs client, database connection,
+        and where to report progress for collection data extraction.
         """
-        super().__init__(file_db, app_celery=app_celery, progress=progress)
+        super().__init__(file_db, progress=progress)
         self.discogs_client = discogs_client
         self.user = discogs_client.identity()
 
@@ -57,8 +57,7 @@ class ETLCollection(DiscogsETL):
             target_table (str): The name of the table to store the data in.
         """
         logger.info("Retrieve collection value")
-        self.progress.update({"collection_value": {"current": 0, "total": 1, "item": ""}})
-        self.celery.update_state(state="PROGRESS", meta=self.progress)
+        self.progress.step("value")
         collection_value = self.user.collection_value
         df_stats = pl.DataFrame(
             [
@@ -72,8 +71,6 @@ class ETLCollection(DiscogsETL):
             ]
         )
         self.db.store_append(df=df_stats, name_table=target_table)
-        self.progress.update({"collection_value": {"current": 1, "total": 1, "item": ""}})
-        self.celery.update_state(state="PROGRESS", meta=self.progress)
 
     def collection_items(self, target_table: str) -> None:
         """Extracts and stores the user's collection items.
@@ -87,18 +84,10 @@ class ETLCollection(DiscogsETL):
         logger.info("Process collection items")
         folder_all = self.user.collection_folders[0]
         qty_items = folder_all.count
+        self.progress.step("records")
         lst_releases = folder_all.releases
         for i, item in enumerate(lst_releases):
-            self.progress.update(
-                {
-                    "collection_items": {
-                        "current": i + 1,
-                        "total": qty_items,
-                        "item": item.data["basic_information"]["title"],
-                    }
-                }
-            )
-            self.celery.update_state(state="PROGRESS", meta=self.progress)
+            self.progress.record(i + 1, qty_items, item.data["basic_information"]["title"])
             self._collection_item(collection_item=item, target_table=target_table)
 
     def _collection_item(
@@ -135,12 +124,12 @@ class ETLCollection(DiscogsETL):
         self.db.store_append(df, name_table=target_table)
         part = f"release {dict_item['id_release']}"
         if self._is_done(part):
+            self.progress.skip_record()
             return
         try:
             release = ETLRelease(
                 collection_item.release,
                 file_db=self.file_db,
-                app_celery=self.celery,
                 progress=self.progress,
             )
             release.process()

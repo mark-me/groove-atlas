@@ -1,6 +1,7 @@
 """Tests for a load when Discogs or the network fails for a moment."""
 
 import json
+from unittest.mock import Mock
 
 import pytest
 from requests.exceptions import ConnectionError, ReadTimeout
@@ -94,8 +95,22 @@ def test_a_load_is_patient(load, monkeypatch):
     from app_explorer.discogs_extractor import discogs
 
     patient = []
-    monkeypatch.setattr(discogs, "be_patient", patient.append)
+    monkeypatch.setattr(discogs, "be_patient", lambda client, on_wait: patient.append(client))
 
     load(11)
 
     assert len(patient) == 1
+
+
+def test_the_page_hears_that_discogs_does_not_answer(app_dir, monkeypatch):
+    from app_explorer.discogs_extractor import patience
+
+    told = []
+    fetcher = Mock(fetch=Mock(side_effect=[ConnectionError(), (b"", 502), (b"{}", 200), (b"{}", 200)]))
+    monkeypatch.setattr(patience.time, "sleep", lambda seconds: None)
+    patient = patience.PatientFetcher(fetcher, told.append)
+
+    for _ in range(2):
+        assert patient.fetch(None, "GET", "https://api.discogs.com/releases/1") == (b"{}", 200)
+
+    assert told == [True, True, False]

@@ -1,6 +1,5 @@
 """The routes of the web app."""
 
-import contextlib
 import datetime
 import os
 from pathlib import Path
@@ -71,11 +70,11 @@ COLLECTION_PAGES = {
 # ETL task id
 id_task_etl = None
 
-def celery_tasks_running() -> str:
+def celery_tasks_running() -> str | None:
     """Gives the task id of the load that runs.
 
     Returns:
-        str: Task id
+        str | None: Task id, None if no load runs or the worker does not answer.
     """
     id_task_etl = None
     # A connection of its own: one that Celery kept from an earlier request may have been closed by
@@ -84,7 +83,7 @@ def celery_tasks_running() -> str:
         dict_tasks = celery_app.control.inspect(connection=connection).active()
     if not dict_tasks:
         logger.error("Could not inspect Celery: it may be down.")
-        return []
+        return None
     lst_tasks = sum(dict_tasks.values(), [])
     for task in lst_tasks:
         if task["name"] in ["tasks.simulator", "tasks.discogs_etl"]:
@@ -348,6 +347,7 @@ def config_page():
         "credentials_ok": discogs.check_user_tokens(),
         "url_discogs": None,
         "load_unfinished": ManageDB(file_db=file_db).has_unfinished_load(),
+        "load_failure": ManageDB(file_db=file_db).failure(),
     }
     if dict_config["keys_ok"] and not dict_config["credentials_ok"]:
         try:
@@ -424,13 +424,14 @@ def check_task(task_id):
         task_id: The ID of the Celery task.
     """
     task = celery_app.AsyncResult(task_id)
-    task_status = {}
-    with contextlib.suppress(TypeError):
-        task_status |= task.result
-    # Last, as the result of a finished task has a status of its own
-    task_status["status"] = task.state
-    response = jsonify(task_status)
-    return response
+    if task.state == "FAILURE":
+        # The result is the exception, which means nothing to who reads the page. Celery also calls
+        # it a failure when the worker was stopped, but then the load goes on by itself
+        db = ManageDB(file_db=file_db)
+        answer = {"interrupted": True} if db.was_interrupted() else {"failure": db.failure() or {}}
+    else:
+        answer = task.result if isinstance(task.result, dict) else {}
+    return jsonify(answer | {"status": task.state})
 
 
 if __name__ == "__main__":

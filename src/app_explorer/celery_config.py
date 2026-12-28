@@ -12,7 +12,8 @@ celery_app = Celery(
 celery_app.autodiscover_tasks(["app_explorer.tasks"])
 
 celery_app.conf.update(
-    result_expires=60,
+    # A page that was asleep still hears how a load ended, and how far one is that waits for Discogs
+    result_expires=24 * 60 * 60,
     # A new process for each load: after an internal error DuckDB refuses to open the file again in
     # the process where it happened, so a load could not go on there
     worker_max_tasks_per_child=1,

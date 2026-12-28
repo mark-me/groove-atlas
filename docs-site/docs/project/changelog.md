@@ -20,6 +20,7 @@ With a password set, you have to log in once more in each browser. A script that
 
 ### 🔄 Changed
 
+- The [page of a load](features/loading-page.md) shows one bar for the whole load, the time left, and what happened after a restart or an error, under a picture that follows the load.
 - The [menu](features/menu.md) has a word with each icon, and shows which page you are on.
 - The app runs on Python 3.13 and DuckDB 2, with newer versions of the other packages. It reads the database you have.
 

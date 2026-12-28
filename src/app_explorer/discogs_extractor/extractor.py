@@ -1,11 +1,12 @@
 """What the parts of a load have in common."""
 
 import polars as pl
-from celery import Celery
 
 from db_operations import DBStorage
 from log_config import logging
 from utils.manage_db import TABLE_DONE
+
+from .progress import Progress
 
 logger = logging.getLogger(__name__)
 
@@ -14,16 +15,14 @@ class DiscogsETL:
     """Base class for Discogs ETL processes.
 
     This class provides common functionality for extracting, transforming, and loading
-    Discogs data, including database connection, Celery app integration, and progress tracking.
+    Discogs data, including the database connection and reporting progress.
     """
-    def __init__(self, file_db: str, app_celery: Celery, progress: dict) -> None:
+    def __init__(self, file_db: str, progress: Progress) -> None:
         """Initializes the DiscogsETL class.
 
-        This method sets up the database connection, Celery app, and progress
-        dictionary for the ETL process.
+        This method sets up the database connection, and where to report progress.
         """
         self.file_db = file_db
-        self.celery = app_celery
         self.progress = progress
         self.db = DBStorage(file_db=file_db)
 

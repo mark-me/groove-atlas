@@ -3,6 +3,7 @@
 from .derive_artist_network import DeriveArtistNetwork
 from .derive_artists import DeriveArtist
 from .derive_release import DeriveRelease
+from .progress import Progress
 
 
 class DiscogsDerive:
@@ -25,12 +26,19 @@ class DiscogsDerive:
         self.release = DeriveRelease(file_db=file_db)
         self.artist_network = DeriveArtistNetwork(file_db=file_db)
 
-    def start(self):
+    def start(self, progress: Progress) -> None:
         """Starts the derivation processes.
 
         This method triggers the data derivation for releases and artists. The releases go first: the
         relations between artists use their roles.
+
+        Args:
+            progress (Progress): Where to report how far the load is.
         """
+        progress.step("connections")
+        progress.now("who did what on each record")
         self.release.process()
+        progress.now("which artists belong together")
         self.artist.process()
+        progress.now("who played with whom")
         self.artist_network.process()
