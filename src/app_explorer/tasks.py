@@ -11,6 +11,7 @@ from requests.exceptions import RequestException
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.discogs_extractor.progress import Progress
+from app_explorer.message import say_done, say_stopped
 from app_explorer.settings import load_settings
 from app_explorer.task_simulator import TaskSimulator
 from log_config import logging
@@ -50,7 +51,8 @@ def go_on_if_interrupted() -> None:
 
     One that ended with an error waits for its owner, or it would run into the same error again.
     """
-    db = ManageDB(file_db=load_settings()["db_file"])
+    config = load_settings()
+    db = ManageDB(file_db=config["db_file"])
     if not db.was_interrupted():
         return
     # What this worker has taken from the queue, and is not done with
@@ -65,6 +67,7 @@ def go_on_if_interrupted() -> None:
         logger.error(f"The load was interrupted again after going on {times} times, it now waits")
         db.set_failed(True)
         db.set_times_continued(0)
+        say_stopped(config["ntfy_url"])
         return
     logger.info("The last load was interrupted, starting it again")
     discogs_etl.delay(state=db.state())
@@ -81,6 +84,7 @@ def discogs_etl(self, state: str | None = None):
     2. Initializes the Discogs extractor.
     3. Starts the ETL process.
     4. Replaces the original database with the loaded copy.
+    5. Tells the owner that it is done, or that it has stopped and waits.
 
     Args:
         self: The Celery task instance.
@@ -95,11 +99,20 @@ def discogs_etl(self, state: str | None = None):
     config = load_settings()
 
     db = ManageDB(file_db=config["db_file"])
-    with db.only_load() as is_only:
-        if not is_only or state not in (None, db.state()):
-            logger.info("Another load is running, or came before this one")
-            return {"skipped": True}
-        return _load(self, config, db)
+    try:
+        with db.only_load() as is_only:
+            if not is_only or state not in (None, db.state()):
+                logger.info("Another load is running, or came before this one")
+                return {"skipped": True}
+            result = _load(self, config, db)
+    except Exception:
+        # One that goes on by itself is not over yet
+        if not db.was_interrupted():
+            failure = db.failure() or {}
+            say_stopped(config["ntfy_url"], failure.get("record"), failure.get("total"))
+        raise
+    say_done(config["ntfy_url"], result["records"])
+    return result
 
 
 def _load(task, config: dict, db: ManageDB) -> dict:

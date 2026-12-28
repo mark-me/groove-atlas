@@ -31,6 +31,8 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
 
     To have the app ask for a password, fill in `GROOVE_ATLAS_PASSWORD` too. You then log in once per browser, and stay logged in until 30 days after your last visit. **Log out** is in the menu.
 
+    For a message on your phone when a load is done, fill in `GROOVE_ATLAS_NTFY_URL`: see [Get a message](connect-discogs.md#message).
+
 4. In `docker-compose.yml`, set `GROOVE_ATLAS_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
 
 5. Start the containers. The first time, Docker gets the image:

@@ -61,6 +61,21 @@ Run `docker compose up -d` after a change, and choose **Allow Discogs access** a
 - **"Something went wrong":** choose **Continue** once. When it stops at the same record again, the [log](#log) says why. Please [report it](https://github.com/mark-me/groove-atlas/issues), with the last lines of the log. Read them through first, as they hold names from your collection.
 - **It was cut off five times:** something ends it each time. Look for `signal 9` in the log: the computer, or a limit on the container, then has too little memory.
 
+### No message about a load {#no-message}
+
+A message that cannot be sent is in the [log](#log):
+
+```bash
+docker compose logs groove-atlas | grep "Cannot send the message"
+```
+
+- **`status 401` or `status 403`:** the topic needs an access token, or another one.
+- **`status 301` or another one that starts with 3:** the address leads to another one. Most often it needs `https://`.
+- **`MissingSchema`:** the address has to start with `https://` or `http://`.
+- **`ConnectionError` or `ConnectTimeout`:** the app cannot reach the server.
+
+Nothing there? Then see whether `GROOVE_ATLAS_NTFY_URL` is filled in, and whether you are subscribed to the same topic. [How to set it up](connect-discogs.md#message).
+
 ### A record or an artist is missing {#missing}
 
 - **You added it at Discogs after the last load:** start a new load. It only fetches the details of what is new.
