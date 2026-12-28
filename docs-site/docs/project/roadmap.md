@@ -16,8 +16,9 @@ New records and new releases show up without you thinking of it, and the app say
 
 ## v0.5.0 · The collection in figures {#v050}
 
-How the collection grew, and what it is worth. It comes after the weekly load, as each load adds a point to the line.
+How the collection grew, and what it is worth. It comes after the weekly load, as each load adds a point to the line. The people on your records get a face too.
 
+- Pictures of the people on your records · [Design](features/people-pictures.md) · [#95](https://github.com/mark-me/groove-atlas/issues/95)
 - Through the years · [Design](features/through-the-years.md) · [#43](https://github.com/mark-me/groove-atlas/issues/43)
 - What the collection is worth · [Design](features/collection-value.md) · [#44](https://github.com/mark-me/groove-atlas/issues/44)
 - Rare and wanted · [Design](features/rare-and-wanted.md) · [#45](https://github.com/mark-me/groove-atlas/issues/45)
