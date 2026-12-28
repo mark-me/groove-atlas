@@ -6,7 +6,7 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Planned | [#98](https://github.com/mark-me/groove-atlas/issues/98) | [Artists](artists.md) · [Pictures of the people on your records](people-pictures.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../roadmap.md#v050) | Planned | [#98](https://github.com/mark-me/groove-atlas/issues/98) | [Artists](artists.md) · [A new page for an artist](artist-page.md) · [Pictures of the people on your records](people-pictures.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
