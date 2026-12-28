@@ -5,7 +5,9 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
+from celery.signals import worker_ready
 from fake_discogs import UNKNOWN_RELEASE
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 
 def test_a_load_fills_the_pages(load, client):
@@ -279,6 +281,46 @@ def test_a_backup_that_fails_halfway_does_not_look_like_one(load, app_dir, monke
     assert not list((app_dir / "backup").glob("*.db"))
     load(11)
     assert [file.suffix for file in (app_dir / "backup").iterdir()] == [".db"]
+
+
+@pytest.fixture
+def started(app_dir, monkeypatch):
+    """How many loads the start of the worker puts in the queue."""
+    from app_explorer import tasks
+
+    def start() -> int:
+        queued = []
+        monkeypatch.setattr(tasks.discogs_etl, "delay", lambda: queued.append(1))
+        worker_ready.send(sender=None)
+        return len(queued)
+
+    return start
+
+
+def test_an_interrupted_load_goes_on_when_the_worker_starts(load, started, app_dir):
+    load(11)
+    assert started() == 0
+
+    # Nothing is told to a process that is killed, so all that is left is the copy
+    shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
+    assert started() == 1
+
+    load(11)
+    assert started() == 0
+
+
+def test_a_load_that_failed_waits_for_its_owner(load, started):
+    def redis_is_gone(url):
+        raise RedisConnectionError
+
+    with pytest.raises(Stopped):
+        load(11, 12, before=stop_at("/releases/12"))
+    assert started() == 0
+
+    # Its owner went on with it, and then everything stopped: Redis a moment before the app
+    with pytest.raises(RedisConnectionError):
+        load(11, 12, before=redis_is_gone)
+    assert started() == 1
 
 
 def test_a_new_load_asks_for_each_record_again(load, query):

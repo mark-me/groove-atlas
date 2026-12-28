@@ -1,5 +1,8 @@
 """The tasks that the worker runs."""
 
+from celery.signals import worker_ready
+from redis.exceptions import RedisError
+
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.settings import load_settings
@@ -8,6 +11,18 @@ from log_config import logging
 from utils import ManageDB
 
 logger = logging.getLogger(__name__)
+
+
+@worker_ready.connect
+def continue_load(**_kwargs) -> None:
+    """Goes on with a load that was interrupted, when the worker starts.
+
+    One that ended with an error waits for its owner, or it would run into the same error again
+    after each restart.
+    """
+    if ManageDB(file_db=load_settings()["db_file"]).was_interrupted():
+        logger.info("The last load was interrupted, starting it again")
+        discogs_etl.delay()
 
 
 @celery_app.task(name="tasks.discogs_etl", bind=True)
@@ -36,6 +51,7 @@ def discogs_etl(self):
         # First, as a load that finds a copy goes on in it, without making a backup
         db.create_backup()
         db.create_load_copy()
+    db.set_failed(False)
 
     try:
         discogs = Discogs(
@@ -45,6 +61,12 @@ def discogs_etl(self):
             consumer_secret=config["discogs_consumer_secret"],
         )
         discogs.start_ETL(app_celery=self)
+    except RedisError:
+        # Redis is gone when all containers stop at once: that is an interruption, not a failure
+        raise
+    except Exception:
+        db.set_failed(True)
+        raise
     finally:
         db.close_load_copy()
     db.replace_db()

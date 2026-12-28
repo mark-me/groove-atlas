@@ -37,6 +37,8 @@ The copy says for itself what is in it, so a load can stop at any moment:
 - **What this load has finished** is in the table `load_done`: `collection_value`, and `release <id>` for each record. A part that is in it is skipped, without asking Discogs. The list of records is always read again.
 - **A release or an artist is complete** when it has its row in `release` or `artist`, as that is stored last. Without that row, what is there of it is removed and fetched again.
 
+When the worker starts and finds such a copy, it goes on with it by itself (`continue_load` in `tasks.py`). Not when the load ended with an error: `ManageDB` then puts an empty file `collection_load.failed` next to the copy, and removes it when the owner goes on. An error of Redis does not count, as Redis can be gone a moment before the app when everything stops.
+
 So a stop costs at most the work on one artist. A record that Discogs could not give is not in `load_done`, and is tried again.
 
 `ManageDB` makes the copy under the name `collection_load_new.db`, and gives it its real name once it is whole and has an empty `load_done`. A leftover without that table, or one that cannot be read, is replaced by a new copy. When another process has it open, the load fails and the leftover stays.
