@@ -107,7 +107,7 @@ def test_the_settings_say_so_without_a_key_for_discogs(web, client, monkeypatch)
 def test_only_the_app_itself_starts_a_load(web, client, monkeypatch, address, task):
     started = []
     monkeypatch.setattr(web, "celery_tasks_running", lambda: None)
-    monkeypatch.setattr(getattr(web, task), "delay", lambda: started.append(task) or SimpleNamespace(id="1"))
+    monkeypatch.setattr(getattr(web, task), "delay", lambda **_: started.append(task) or SimpleNamespace(id="1"))
 
     assert client.get(address).status_code == 405
     assert client.post(address, headers={"Origin": "https://elsewhere.example"}).status_code == 403

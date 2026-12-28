@@ -1,9 +1,12 @@
 """The copy that a load works in, and the backups."""
 
+import fcntl
 import json
 import os
 import shutil
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from sqlalchemy.exc import DBAPIError
 
@@ -39,12 +42,30 @@ class ManageDB:
         self._db_new = f"{filename}_load_new{self.__db_ext}"
         # There when the last load ended with an error, and not when it was interrupted
         self._mark_failed = f"{filename}_load.failed"
+        self._lock = f"{filename}_load.lock"
         self._exists = os.path.exists(self._db_path)
 
     @property
     def path_load(self) -> str:
         """The path of the copy that is loaded into."""
         return self._db_load
+
+    @contextmanager
+    def only_load(self) -> Iterator[bool]:
+        """Keeps other loads away for as long as this one takes.
+
+        The system lets go of the lock when the process ends, however that happens.
+
+        Yields:
+            bool: False if another load is running.
+        """
+        with open(self._lock, "w") as file:
+            try:
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                yield False
+            else:
+                yield True
 
     def has_unfinished_load(self) -> bool:
         """Tells whether an earlier load has left a copy behind, without opening it.

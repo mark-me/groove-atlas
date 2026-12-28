@@ -28,6 +28,7 @@ Known issues:
 - ✅ The loading page is silent or stuck in two cases · [#64](https://github.com/mark-me/groove-atlas/issues/64)
 - ✅ The picture of an artist does not fit on a phone · [#48](https://github.com/mark-me/groove-atlas/issues/48)
 - ✅ A load waits for its owner after a restart of the server · [#51](https://github.com/mark-me/groove-atlas/issues/51)
+- ✅ An interrupted load does not always go on by itself, or goes on twice · [#63](https://github.com/mark-me/groove-atlas/issues/63)
 
 ## v0.3.0 · More to discover {#v030}
 

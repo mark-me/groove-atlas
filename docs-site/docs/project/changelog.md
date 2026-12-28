@@ -27,7 +27,7 @@ With a password set, you have to log in once more in each browser. A script that
 ### 🩹 Fixed
 
 - After a restart of Redis, the settings page works at once. The first try to start a load, or to see the one that runs, failed before.
-- A load that is interrupted by a restart of the computer or the app goes on by itself. After an error it still waits for you.
+- A load that is interrupted, by a restart of the computer or the app for instance, goes on by itself, and only once. After an error it still waits for you.
 - A load that stops right at its start, or cannot make its backup, no longer leads to a later load without one.
 - On a phone, the picture of an artist and the cover of a record no longer stick out of the page.
 - A short failure of the network or of Discogs no longer ends a load: it tries again for a while. A connection that hangs no longer holds it up, and an answer that cannot be read only costs that one record or artist.

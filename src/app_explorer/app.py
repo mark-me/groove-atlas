@@ -383,7 +383,9 @@ def start_ETL():
     global id_task_etl
     id_task_etl = celery_tasks_running()
     if not id_task_etl:
-        task = discogs_etl.delay()
+        # What is unfinished now may be done once this one gets its turn
+        unfinished = ManageDB(file_db=file_db).has_unfinished_load()
+        task = discogs_etl.delay(only_continue=unfinished)
         id_task_etl = task.id
     return jsonify({"success": True, "task_id": id_task_etl})
 

@@ -27,7 +27,7 @@ The pages keep showing the old collection until the load is done.
 
 ### When a load stops halfway {#resume}
 
-When the computer or the app restarts during a load, the load goes on by itself once the app runs again.
+When the computer or the app restarts during a load, the load goes on by itself once the app runs again. When it is cut off five times, it waits for you, as after an error.
 
 After an error it waits for you. The settings page then says at which record it stopped, with the button **Continue**.
 

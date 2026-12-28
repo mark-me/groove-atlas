@@ -252,7 +252,10 @@ def test_a_load_leaves_only_the_database_and_a_backup(load, app_dir):
     load(11)
     load(11)
 
-    assert [file.name for file in app_dir.glob("collection*")] == ["collection.db"]
+    assert sorted(file.name for file in app_dir.glob("collection*")) == [
+        "collection.db",
+        "collection_load.lock",
+    ]
     assert list((app_dir / "backup").iterdir())
 
 
@@ -416,7 +419,10 @@ def started(app_dir, monkeypatch):
 
     def start() -> int:
         queued = []
-        monkeypatch.setattr(tasks.discogs_etl, "delay", lambda: queued.append(1))
+        monkeypatch.setattr(tasks.discogs_etl, "delay", lambda only_continue: queued.append(only_continue))
+        # One look, without waiting for the next
+        monkeypatch.setattr(tasks, "Thread", lambda target, daemon: Mock(start=target))
+        monkeypatch.setattr(tasks, "time", Mock(sleep=Mock(side_effect=Stopped)))
         worker_ready.send(sender=None)
         return len(queued)
 
@@ -447,6 +453,63 @@ def test_a_load_that_failed_waits_for_its_owner(load, started):
     with pytest.raises(RedisConnectionError):
         load(11, 12, before=redis_is_gone)
     assert started() == 1
+
+
+@pytest.fixture
+def cut_off(load, app_dir, monkeypatch):
+    """A load that was cut off; gives the tasks, and how many loads were put in the queue."""
+    from app_explorer import tasks
+
+    load(11)
+    shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
+    queued = []
+    monkeypatch.setattr(tasks.discogs_etl, "delay", lambda only_continue: queued.append(only_continue))
+    return tasks, queued
+
+
+def test_a_load_goes_on_while_the_worker_lives_but_not_forever(cut_off, web):
+    tasks, queued = cut_off
+    times = 0
+    for _ in range(tasks.MAX_TIMES + 3):
+        times = tasks.go_on_if_interrupted(times)
+
+    assert queued == [True] * tasks.MAX_TIMES
+    # Now it waits for its owner, and the page says so
+    assert web.ManageDB(web.file_db).failure() == {}
+
+
+def test_a_load_that_runs_is_not_an_interrupted_one(cut_off, monkeypatch):
+    tasks, queued = cut_off
+    running = Mock()
+    running.name = "tasks.discogs_etl"
+    monkeypatch.setattr(tasks, "reserved_requests", [running])
+
+    assert tasks.go_on_if_interrupted(2) == 2
+    assert queued == []
+
+
+def test_looking_goes_on_when_redis_is_away(cut_off, monkeypatch):
+    tasks, queued = cut_off
+    monkeypatch.setattr(tasks, "time", Mock(sleep=Mock(side_effect=[None, Stopped])))
+    monkeypatch.setattr(tasks, "go_on_if_interrupted", looks := Mock(side_effect=[RedisConnectionError, 1]))
+
+    with pytest.raises(Stopped):
+        tasks._keep_looking()
+
+    assert looks.call_count == 2
+
+
+def test_a_second_load_in_the_queue_does_nothing(load, query, web):
+    from app_explorer.tasks import discogs_etl
+
+    load(11)
+    assert discogs_etl.run(only_continue=True) == {"skipped": True}
+    with web.ManageDB(web.file_db).only_load() as is_only:
+        assert is_only
+        assert discogs_etl.run() == {"skipped": True}
+    assert query("SELECT count(*) FROM collection_value") == [(1,)]
+
+    assert discogs_etl.run()["records"] == 1
 
 
 def test_a_new_load_asks_for_each_record_again(load, query):
