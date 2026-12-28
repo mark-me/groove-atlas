@@ -72,7 +72,7 @@ flowchart TB
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time.
 - **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
-- **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. The releases of "Various" are left out: there is no end to them.
+- **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. When Discogs fails to give its releases, the artist gets no row, so the next load tries again. The releases of "Various" are left out: there is no end to them.
 
 So a second load only fetches the details of what is new.
 
