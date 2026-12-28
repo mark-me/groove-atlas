@@ -23,13 +23,13 @@ def ties(query):
     ],
 )
 def test_only_some_roles_put_someone_on_the_record(app_dir, role, parts):
-    from app_explorer.discogs_extractor.roles import on_the_record
+    from app_explorer.roles import on_the_record
 
     assert on_the_record(role) == parts
 
 
 def test_a_producer_does_not_play(app_dir):
-    from app_explorer.discogs_extractor.roles import plays
+    from app_explorer.roles import plays
 
     assert plays("Producer, Vocals")
     assert not plays("Producer")

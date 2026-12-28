@@ -4,7 +4,7 @@ import polars as pl
 
 from db_operations import DBStorage
 
-from .roles import on_the_record
+from app_explorer.roles import on_the_record
 
 
 class DeriveRelease(DBStorage):

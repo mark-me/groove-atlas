@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% import 'macro_cards.html' as card_macro -%}
+{% import 'people/macro_people.html' as people_macro with context -%}
 {% block content %}
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -30,6 +31,7 @@
         <div class="accordion" id="accordionArtist">
           {% include 'artists/artist_profile.html' %}
           {% include 'artists/artist_collection_items.html' %}
+          {% include 'artists/artist_on_records.html' %}
           {% include 'artists/artist_not_in_collection.html' %}
           {% include 'artists/artist_appears_on.html' %}
           {% include 'artists/artist_members.html' %}

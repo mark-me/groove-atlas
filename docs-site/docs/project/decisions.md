@@ -56,7 +56,7 @@ A decision that a test checks names the test. The others are checked when a chan
 
 **Rules out:** ties by songwriters, engineers or designers; "Various" in the network.
 
-**Checked by:** `tests/test_network.py`, `test_only_some_roles_put_someone_on_the_record`; `tests/test_loading.py`, `test_who_plays_counts_as_a_tie_and_who_wrote_or_drew_does_not`.
+**Checked by:** `tests/test_network.py`, `test_only_some_roles_put_someone_on_the_record`; `tests/test_loading.py`, `test_who_plays_counts_as_a_tie_and_who_wrote_or_drew_does_not`; `tests/test_people.py`, `test_who_did_not_make_the_music_is_not_there`.
 
 ## How it treats the data
 

@@ -4,4 +4,5 @@ from .artists import Artists
 from .collection import Collection
 from .discover import QTY_PER_ARTIST, Discover
 from .network import TIES, Network
+from .people import QTY_RECORDS, People
 from .releases import Releases, Release

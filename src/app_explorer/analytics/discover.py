@@ -2,9 +2,8 @@
 
 from db_operations import DBStorage
 
-from .artists import SQL_OWNED
+from .artists import SQL_OWNED, VARIOUS
 
-VARIOUS = 194  # Not an artist: Discogs uses it for compilations
 QTY_PER_ARTIST = 3
 QTY_PER_PAGE = 48
 

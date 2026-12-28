@@ -9,6 +9,8 @@ Groove Atlas starts from the records you own and shows you the music around them
 
 🕸️ **Connections** – See who played with whom, and find the way from one artist to another.
 
+🎷 **People** – See who plays on, sings on or produced several of your records.
+
 🔀 **A place to start** – Get five artists or records at random from your own collection.
 
 ## Documentation

@@ -28,6 +28,7 @@ Nothing in mind? The pages of artists and records each open with five at random.
 | What else did the members of this band do? | **Offshoots** on [the band's page](exploring.md#artists-page) |
 | Who sounds like this, and is on my shelves already? | **Similar artists** on [the artist's page](exploring.md#artists-page) |
 | How do these two know each other? | [Connections](exploring.md#connections), and then **The way from … to** |
+| Who is that drummer, and what else of mine are they on? | **People** on the record's page, or [People](exploring.md#people) in the menu |
 | What shall I play tonight? | [Collection items](exploring.md#collection-items), five at random |
 
 ## 🚀 Getting started

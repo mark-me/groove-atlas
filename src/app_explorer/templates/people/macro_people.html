@@ -1,0 +1,25 @@
+{% from 'macro_cards.html' import name_without_page %}
+
+{# Someone who is an artist in the collection has one page: that of the artist #}
+{% macro link_person(person) -%}
+  <a href="{{ url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist) }}">{{ person.name_artist }}</a>
+{%- endmacro %}
+
+{% macro list_records(records) %}
+  <table class="table table-hover align-middle mb-0">
+    <thead class="visually-hidden"><tr><th>Cover</th><th>Record</th><th>What they did</th></tr></thead>
+    {% for record in records %}
+    <tr>
+      <td style="width: 5rem;"><img src="{{ record.url_thumb or '/static/icons/vinyl-record.svg' }}" class="rounded" width="64" height="64" style="object-fit: cover;" loading="lazy" alt="" /></td>
+      <td>
+        <a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a>{% if record.year %} <span class="small text-secondary">{{ record.year }}</span>{% endif %}<br />
+        {% for artist in record.artists %}
+          {%- if artist.name_artist %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist }}</a></i>
+          {%- else %}<i>{{ name_without_page(artist) }}</i>{% endif %}{% if not loop.last %}, {% endif %}
+        {%- endfor %}
+      </td>
+      <td>{{ record.roles|join(', ') }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+{% endmacro %}
