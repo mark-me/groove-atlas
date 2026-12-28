@@ -14,7 +14,7 @@ The menu showed two bare icons, and did not say which page you were on. Nothing 
 
 ## What you see
 
-A menu in the style of Mnemosynce, in the colours of Groove Atlas: an icon and a word for each page, the music on the left, and **Help**, **Settings** and **About** on the right. The foot of each page has the year, the name of the app and its version, as in Mixtape Society.
+A menu in the style of Mnemosynce, in the colours of Groove Atlas: an icon and a word for each page, the music on the left, and **Help** and **Settings** on the right. The foot of each page has the year, the name of the app and its version, as in Mixtape Society.
 
 ## Rules
 

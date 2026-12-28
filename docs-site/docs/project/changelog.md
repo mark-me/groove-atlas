@@ -40,6 +40,7 @@ With a password set, you have to log in once more in each browser. A script that
 
 ### 🗑️ Removed
 
+- The About page. Who made the app and with what is in the [repository](https://github.com/mark-me/groove-atlas).
 - The example configuration for nginx, `groove-atlas.subdomain.conf`. The app still works behind any reverse proxy.
 
 ## 📦 v0.1.0 {#v010}

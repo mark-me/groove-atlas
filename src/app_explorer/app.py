@@ -433,14 +433,5 @@ def check_task(task_id):
     return response
 
 
-@app.route("/about")
-def about():
-    """About page.
-
-    This route renders the about page of the application.
-    """
-    return render_template("about.html", title="About")
-
-
 if __name__ == "__main__":
     app.run(port=5000)

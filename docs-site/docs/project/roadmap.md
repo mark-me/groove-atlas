@@ -13,6 +13,7 @@ Loading a whole collection works with a real account, and only you can start it.
 - ✅ The user guide in the app, of the version you run · [Design](features/help.md) · [#21](https://github.com/mark-me/groove-atlas/issues/21)
 - ✅ A clearer menu, and the version at the foot of each page · [Design](features/menu.md) · [#30](https://github.com/mark-me/groove-atlas/issues/30)
 - ✅ A page to log in, and a way to log out · [Design](features/login.md) · [#55](https://github.com/mark-me/groove-atlas/issues/55)
+- ✅ No About page any more · [Design](features/menu.md) · [#57](https://github.com/mark-me/groove-atlas/issues/57)
 
 Known issues:
 

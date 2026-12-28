@@ -27,7 +27,6 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/check_task/<task_id>` | Its state and progress |
 | `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
 | `/help/`, and what is under it | The [help](#help) |
-| `/about` | About |
 | `/login`, `/logout` | Logging in with the password, and with POST out again |
 
 Before each request, the app checks the [login](#login) when there is a password, and sends the pages of the collection to `/config` as long as there is no database.
