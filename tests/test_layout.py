@@ -64,3 +64,12 @@ def test_the_foot_names_the_version(web, client, monkeypatch):
     foot = client.get("/about").text.partition("<footer")[2]
     assert "Groove Atlas" in foot
     assert "1.2.3" in foot
+
+
+def test_the_large_pictures_become_smaller_with_the_screen(load, client):
+    load(12)
+
+    for address in ("/artist/2", "/collection_item/12"):
+        large = re.findall(r'<img [^>]*width="400"[^>]*>', client.get(address).text)
+        assert len(large) == 1
+        assert "img-fluid" in large[0]
