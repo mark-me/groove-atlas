@@ -6,14 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.4.0 · A collection that keeps up {#v040}
-
-New records and new releases show up without you thinking of it, and the app says when something went wrong.
-
-- ✅ Say when a load is done · [Design](features/load-message.md) · [#40](https://github.com/mark-me/groove-atlas/issues/40)
-- ✅ Refresh the releases of an artist · [Design](features/refresh-artists.md) · [#41](https://github.com/mark-me/groove-atlas/issues/41)
-- ✅ Load by itself · [Design](features/scheduled-load.md) · [#42](https://github.com/mark-me/groove-atlas/issues/42)
-
 ## v0.5.0 · The collection in figures {#v050}
 
 How the collection grew, and what it is worth. It comes after the weekly load, as each load adds a point to the line. The people on your records get a face too.

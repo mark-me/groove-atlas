@@ -6,7 +6,7 @@ icon: lucide/refresh-cw
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.4.0](../roadmap.md#v040) | Done | [#41](https://github.com/mark-me/groove-atlas/issues/41) | [User guide](../../user/connect-discogs.md#refresh) · [Loading a collection](loading.md) · [Not in your collection](not-in-your-collection.md) |
+| [v0.4.0](../changelog.md#v040) | Released | [#41](https://github.com/mark-me/groove-atlas/issues/41) | [User guide](../../user/connect-discogs.md#refresh) · [Loading a collection](loading.md) · [Not in your collection](not-in-your-collection.md) |
 
 ## Why
 

@@ -8,11 +8,26 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+Nothing yet.
+
+## 📦 v0.4.0 {#v040}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-28
+
+A collection that keeps up: new records and new releases show up without you thinking of it, and the app says when something went wrong. Loading by itself and the messages are off until you set them.
+
 ### ✨ Added
 
 - A [message on your phone](features/load-message.md) when a load is done, or has stopped and waits for you, through ntfy. It is off until you fill in `GROOVE_ATLAS_NTFY_URL`.
-- New releases by your artists [show up](features/refresh-artists.md): each load fetches the lists of what 50 artists released again, the oldest first. The page of an artist says from when its list is. A load after the first one takes longer because of it.
+- New releases by your artists [show up](features/refresh-artists.md): each load fetches the lists of what 50 artists released again, the oldest first. The page of an artist says from when its list is.
 - A load can [start by itself](features/scheduled-load.md) each week. It is off until you fill in `GROOVE_ATLAS_LOAD_AT`, such as `sunday 03:00`.
+
+### 🔄 Changed
+
+- A load after the first one takes longer, as it also fetches those lists: about half an hour, by an estimate for a collection of 737 artists. The page of a load shows it as a step of its own.
+- Discover says that the best known are not all first until each list has the numbers it goes by. Later loads add them.
 
 ## 📦 v0.3.0 {#v030}
 
