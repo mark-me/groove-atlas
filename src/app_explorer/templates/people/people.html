@@ -1,9 +1,6 @@
 {% extends 'layout.html' %}
 {% import 'people/macro_people.html' as people_macro with context -%}
-
-{% macro to_page(number, text) -%}
-  <a class="btn btn-secondary btn-sm" href="{{ url_for('people', page=number, q=text_search or none) }}">{{ text }}</a>
-{%- endmacro %}
+{% import 'macro_paging.html' as paging_macro -%}
 
 {% block content %}
 <div class="card">
@@ -28,13 +25,7 @@
         </tr>
         {% endfor %}
       </table>
-      {% if found.pages > 1 %}
-        <nav class="d-flex justify-content-center align-items-center gap-3" aria-label="Pages">
-          {% if found.page > 1 %}{{ to_page(found.page - 1, 'Previous') }}{% endif %}
-          <span class="small text-secondary">Page {{ found.page }} of {{ found.pages }}</span>
-          {% if found.page < found.pages %}{{ to_page(found.page + 1, 'Next') }}{% endif %}
-        </nav>
-      {% endif %}
+      {{ paging_macro.to_other_pages(found, 'people', {'q': text_search or none}) }}
     {% elif text_search %}
       <p class="mb-0">Nobody on {{ qty_records }} or more of your records by others has “{{ text_search }}” in their name.</p>
     {% else %}

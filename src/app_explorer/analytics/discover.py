@@ -1,8 +1,10 @@
 """The queries behind the page with what is missing from the collection, over all its artists."""
 
+from app_explorer.names import VARIOUS
 from db_operations import DBStorage
 
-from .artists import SQL_OWNED, VARIOUS
+from .artists import SQL_OWNED
+from .paging import divide
 
 QTY_PER_ARTIST = 3
 QTY_PER_PAGE = 48
@@ -93,8 +95,7 @@ class Discover(DBStorage):
         """
         choice = {"decade": decade, "genre": genre, "limit_artist": limit_artist}
         qty = self.read_sql(f"{chosen} SELECT COUNT(*) FROM chosen", **choice).item()
-        pages = max(1, -(-qty // QTY_PER_PAGE))
-        page = min(max(1, page), pages)
+        page, pages = divide(qty, QTY_PER_PAGE, page)
         # From `missing`, for the artists of a release that are not of the genre, or have better known
         # releases of their own
         sql = f"""

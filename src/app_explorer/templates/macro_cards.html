@@ -1,6 +1,6 @@
-{# An artist that Discogs could not give has no name and no page here. "Various", which is 194, never does. #}
+{# An artist that Discogs could not give has no name and no page here. "Various" never does. #}
 {% macro name_without_page(artist) -%}
-  {{ "Various" if artist.id_artist == 194 else "Unknown artist" }}
+  {{ "Various" if artist.id_artist == VARIOUS else "Unknown artist" }}
 {%- endmacro -%}
 
 {% macro card_collection_item(item) -%}
