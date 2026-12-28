@@ -8,8 +8,4 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 
 **Risk** is how likely the problem is to bite, and how bad it is when it does.
 
-## 📥 Loading a collection {#loading}
-
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| Loading was tested with a made-up Discogs, not yet with a real account. | Medium | An answer of Discogs that differs from what was expected can still end a load. | [#19](https://github.com/mark-me/groove-atlas/issues/19) · [What a load does](../developer/discogs-etl.md) |
+None at the moment.
