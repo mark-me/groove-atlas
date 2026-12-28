@@ -6,7 +6,7 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.2.0](../roadmap.md#v020) | In review | [#59](https://github.com/mark-me/groove-atlas/issues/59) | [Loading a collection](loading.md) · [User guide](../../user/connect-discogs.md#load) · [How it works](../../developer/web-app.md#progress) |
+| [v0.2.0](../roadmap.md#v020) | Done | [#59](https://github.com/mark-me/groove-atlas/issues/59) | [Loading a collection](loading.md) · [User guide](../../user/connect-discogs.md#load) · [How it works](../../developer/web-app.md#progress) |
 
 ## Why
 
