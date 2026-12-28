@@ -6,25 +6,22 @@
   <span class="artist-label{% if item.is_genre %} artist-label-genre{% endif %}">{{ item.name }}</span>
 {%- endmacro %}
 
-{# Who belongs to the artist, each with a picture and a name #}
-{% macro list_artists(heading, artists, shown=12) %}
-  {% if artists %}
-    <h3 class="h6 text-body-secondary mt-3">{{ heading }}</h3>
-    <ul class="artist-faces">{% for artist in artists[:shown] %}{{ face(artist) }}{% endfor %}</ul>
-    {% if artists|length > shown %}
-      <details>
-        <summary class="my-2">The other {{ artists|length - shown }}</summary>
-        <ul class="artist-faces">{% for artist in artists[shown:] %}{{ face(artist) }}{% endfor %}</ul>
-      </details>
-    {% endif %}
-  {% endif %}
-{% endmacro %}
+{# The page of someone in the app, or else the one at Discogs #}
+{% macro link_to(artist) -%}
+  {% if artist.page %}href="{{ url_for(artist.page, id_artist=artist.id_artist) }}"
+  {%- else %}href="https://www.discogs.com/artist/{{ artist.id_artist }}" target="_blank" rel="noopener" class="is-elsewhere"{% endif %}
+{%- endmacro %}
 
-{% macro face(artist) %}
-  <li>
-    <a href="{{ url_for('artist', id_artist=artist.id_artist) }}">
-      <img src="{{ artist.url_image_150 or artist.url_image or '/static/images/default_artist.png' }}" width="88" height="88" loading="lazy" alt="" />
-      {{ artist.name_artist|plain_name }}
+{% macro planet(artist) %}
+  <li style="--x: {{ artist.x }}px; --y: {{ artist.y }}px">
+    <a {{ link_to(artist) }}>
+      {% if artist.url_image_small %}
+        <img src="{{ artist.url_image_small }}" width="56" height="56" loading="lazy" alt="" />
+      {% else %}
+        <span class="orbit-initials" aria-hidden="true">{{ artist.initials }}</span>
+      {% endif %}
+      <span class="orbit-name">{{ artist.name_artist }}</span>
+      {% if not artist.page %}<span class="visually-hidden">at Discogs</span>{% endif %}
     </a>
   </li>
 {% endmacro %}
@@ -78,13 +75,34 @@
     </ul>
   </section>
 
-  {% if artist.group_members or artist.member_of_group or artist.offshoots or artist.artists_similar %}
+  {% if orbits %}
     <section id="around" class="artist-part">
       <h2>Around {{ artist.name_artist|plain_name }}</h2>
-      {{ list_artists('Group members', artist.group_members) }}
-      {{ list_artists('Member of groups', artist.member_of_group) }}
-      {{ list_artists('Offshoots', artist.offshoots) }}
-      {{ list_artists('Similar artists', artist.artists_similar) }}
+      {# On a wide screen a picture, on a small one a row per orbit: see artist.css #}
+      <div class="orbits" style="--height: {{ orbits[-1].height_picture }}px">
+        <img src="{{ artist.url_image or '/static/images/default_artist.png' }}" class="orbit-sun" width="130" height="130" alt="" />
+        {% for orbit in orbits %}
+          <div class="orbit" style="--width: {{ orbit.width }}px; --high: {{ orbit.height }}px; --nr: {{ loop.index0 }}">
+            <h3>{{ orbit.parts|map(attribute='name')|join(', ') }}{% if orbit.qty > orbit.shown|length %} <span>{{ orbit.shown|length }} of {{ orbit.qty }}</span>{% endif %}</h3>
+            <ul>{% for artist in orbit.shown %}{{ planet(artist) }}{% endfor %}</ul>
+          </div>
+        {% endfor %}
+      </div>
+      {% if orbits|map(attribute='qty')|max > orbits|map(attribute='shown')|map('length')|max %}
+        <details id="around-all">
+          <summary class="my-2">All {{ orbits|sum(attribute='qty') }} by name</summary>
+          {% for orbit in orbits %}
+            {% for part in orbit.parts %}
+              <h3 class="h6 text-body-secondary mt-3">{{ part.name }}</h3>
+              <ul class="artist-names">
+                {% for artist in part.artists %}
+                  <li><a {{ link_to(artist) }}>{{ artist.name_artist }}{% if not artist.page %}<span class="visually-hidden"> at Discogs</span>{% endif %}</a></li>
+                {% endfor %}
+              </ul>
+            {% endfor %}
+          {% endfor %}
+        </details>
+      {% endif %}
     </section>
   {% endif %}
 

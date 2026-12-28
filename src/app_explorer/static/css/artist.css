@@ -133,8 +133,7 @@
     flex: 0 0 11rem;
 }
 
-.artist-covers a,
-.artist-faces a {
+.artist-covers a {
     display: block;
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -147,24 +146,204 @@
     object-fit: cover;
 }
 
-.artist-faces {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+.artist-names {
     margin: 0;
-    padding: 0;
-    list-style: none;
+    padding-left: 1.25rem;
+    columns: 14rem;
 }
 
-.artist-faces li {
-    width: 6.5rem;
+/* Who is around the artist: a row per orbit, under an arc of it */
+.orbits {
+    padding: 1.5rem 0 .5rem;
+    border-radius: 1rem;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 12% 70%, #FFFFFFB0 0 1px, transparent 2px) 0 0 / 210px 170px,
+        radial-gradient(circle at 70% 25%, #FFFFFF70 0 1px, transparent 2px) 0 0 / 130px 190px,
+        radial-gradient(circle, #0F3D44, #06191C 70%);
+}
+
+/* Coral: what it is about */
+.orbit-sun {
+    display: block;
+    margin: 0 auto 1rem;
+    border: 3px solid #FF7A59;
+    border-radius: 50%;
+    box-shadow: 0 0 2.5rem #FF7A5980;
+    object-fit: cover;
+}
+
+.orbit {
+    padding: .75rem .25rem 0;
+    border-top: 1px solid #3FA9B580;
+    border-radius: 50% 50% 0 0 / 1.75rem 1.75rem 0 0;
+}
+
+.orbit h3 {
+    margin: .25rem 0 .75rem;
     font-size: .875rem;
     text-align: center;
 }
 
-.artist-faces img {
+.orbit h3 span {
+    font-weight: 400;
+    opacity: .75;
+}
+
+.orbit ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem 0;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.orbit li {
+    width: 100px;
+}
+
+@media (max-width: 575px) {
+    .orbit li {
+        width: 25%;
+        min-width: 80px;
+    }
+}
+
+.orbit a {
     display: block;
-    margin: 0 auto .375rem;
+    color: #FFFFFF;
+    font-size: .8125rem;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+}
+
+.orbit img,
+.orbit-initials {
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto .25rem;
+    border: 3px solid #FFD166;
     border-radius: 50%;
     object-fit: cover;
+}
+
+.orbit-initials {
+    background: #0F3D44;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 50px;
+}
+
+/* Only Discogs has a page of them */
+.orbit .is-elsewhere img,
+.orbit .is-elsewhere .orbit-initials {
+    border: 2px dashed #3FA9B5;
+}
+
+.orbit .is-elsewhere .orbit-name::after,
+.artist-names .is-elsewhere::after {
+    content: " \2197\FE0E";  /* As a letter, not as an emoji */
+    content: " \2197\FE0E" / "";
+}
+
+.orbit-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.orbit a:hover .orbit-name,
+.orbit a:focus-visible .orbit-name {
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    text-decoration: underline;
+}
+
+/* Wide enough for the picture. analytics/around.py says where everyone is, for these sizes */
+@media (min-width: 1200px) {
+    .orbits {
+        position: relative;
+        height: var(--height);
+        padding: 0;
+    }
+
+    .orbit-sun {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        margin: 0;
+        translate: -50% -50%;
+    }
+
+    .orbit {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    /* The orbit itself, behind everyone on it */
+    .orbit::before {
+        content: "";
+        position: absolute;
+        width: var(--width);
+        height: var(--high);
+        border: 1px solid #3FA9B580;
+        border-radius: 50%;
+        translate: -50% -50%;
+        pointer-events: none;
+    }
+
+    .orbit h3 {
+        position: absolute;
+        top: calc(var(--height) / -2 + .75rem + var(--nr) * 1.5rem);
+        left: -540px;
+        width: 250px;
+        margin: 0;
+        overflow: hidden;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .orbit h3::before {
+        content: counter(orbit) " · ";
+        content: counter(orbit) " · " / "";
+    }
+
+    .orbits {
+        counter-reset: orbit;
+    }
+
+    .orbit {
+        counter-increment: orbit;
+    }
+
+    .orbit ul {
+        display: block;
+        margin: 0;
+    }
+
+    /* The picture is on the orbit, with the name below it. Pointing at someone brings them to the front */
+    .orbit li {
+        position: absolute;
+        top: calc(var(--y) - 28px);
+        left: calc(var(--x) - 50px);
+        z-index: 1;
+    }
+
+    .orbit li:hover,
+    .orbit li:focus-within {
+        z-index: 2;
+    }
 }

@@ -57,13 +57,15 @@ uv run python build_help.py --strict
 
 ## 🔎 Queries
 
-The routes get their data from the classes in `analytics/`: `Artists`, `Collection`, `Release`, `Discover`, `People` and `Network`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
+The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Collection`, `Release`, `Discover`, `People` and `Network`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
 
 What counts as having a release is in one place, `SQL_OWNED` in `analytics/artists.py`, for the lists on an artist's page and for `Discover`.
 
 `People` reads the credits when a page asks for them, with the rules of `app_explorer/roles.py`, so a change of those needs no load there.
 
 The text about an artist is in the database as Discogs has it, with codes such as `[a=Name]` and `[a123]`. `analytics/profile.py` turns it into HTML when the page asks for it, and escapes everything else in it.
+
+`Around` finds who belongs to an artist, and works out where each of them is in the picture, in pixels for a screen of 1,200 or wider. Each orbit is turned until nobody is on top of another. The sizes in `analytics/around.py` and in `static/css/artist.css` belong together; `tests/test_around.py` tries every number of planets. On a smaller screen the same HTML is a row per orbit.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 

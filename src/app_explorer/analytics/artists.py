@@ -177,7 +177,7 @@ class Artists(DBStorage):
         """Retrieves a specific artist by ID.
 
         This method retrieves a single artist from the database based on their ID.
-        It includes nested information like formats, genres, styles, relationships, URLs,
+        It includes nested information like formats, genres, styles, URLs,
         and similar artists based on shared genres and styles.
 
         Args:
@@ -249,7 +249,7 @@ class Artists(DBStorage):
         """Retrieves all artists.
 
         This method retrieves all artists from the database, ordered alphabetically by name,
-        and includes nested information such as formats, genres, styles, and relationships.
+        and includes nested information such as formats, genres and styles.
 
         Returns:
             list: A list of dictionaries, each containing information about an artist.
@@ -275,7 +275,7 @@ class Artists(DBStorage):
         """Retrieves the top 10 artists.
 
         This method retrieves the first 10 artists from the database, ordered alphabetically by name,
-        and includes nested information such as formats, genres, styles, and relationships.
+        and includes nested information such as formats, genres and styles.
 
         Returns:
             list: A list of dictionaries, each containing information about an artist.
@@ -420,7 +420,7 @@ class Artists(DBStorage):
         return lst_results
 
     def _add_nested_information(self, lst_artists: list) -> list:
-        """Adds artist information with a 1 to n relationship to the artist: formats, genres, styles and artist relationships.
+        """Adds artist information with a 1 to n relationship to the artist: formats, genres and styles.
 
         Args:
             lst_artists (list): Artist dicts to which you want to added information
@@ -434,9 +434,6 @@ class Artists(DBStorage):
         dict_formats = self._formats(str_artist_ids=str_artist_ids)
         dict_genres = self._genres(str_artist_ids=str_artist_ids)
         dict_styles = self._styles(str_artist_ids=str_artist_ids)
-        dict_member_of_group = self._member_of_group(str_artist_ids=str_artist_ids)
-        dict_group_members = self._group_members(str_artist_ids=str_artist_ids)
-        dict_offshoots = self._offshoots(str_artist_ids=str_artist_ids)
 
         # Adding nested information
         for i, artist in enumerate(lst_artists):
@@ -447,21 +444,6 @@ class Artists(DBStorage):
                 lst_artists[i].update({"genres_collection": dict_genres[id_artist]})
             if id_artist in dict_styles:
                 lst_artists[i].update({"styles_collection": dict_styles[id_artist]})
-            if id_artist in dict_member_of_group:
-                lst_artists[i].update({"member_of_group": dict_member_of_group[id_artist]})
-                lst_artists[i].update({"qty_member_of_group": len(dict_member_of_group[id_artist])})
-            else:
-                lst_artists[i].update({"qty_member_of_group": 0})
-            if id_artist in dict_group_members:
-                lst_artists[i].update({"group_members": dict_group_members[id_artist]})
-                lst_artists[i].update({"qty_group_members": len(dict_group_members[id_artist])})
-            else:
-                lst_artists[i].update({"qty_group_members": 0})
-            if id_artist in dict_offshoots:
-                lst_artists[i].update({"offshoots": dict_offshoots[id_artist]})
-                lst_artists[i].update({"qty_offshoots": len(dict_offshoots[id_artist])})
-            else:
-                lst_artists[i].update({"qty_offshoots": 0})
         return lst_artists
 
     def _formats(self, str_artist_ids: str) -> dict:
@@ -554,67 +536,3 @@ class Artists(DBStorage):
                 new_list.append(artist)
             dict_relations.update({key: new_list})
         return dict_relations
-
-    def _member_of_group(self, str_artist_ids: str) -> dict:
-        sql = f"""
-            SELECT
-                ag.id_member,
-                ag.id_group AS id_artist,
-                g.name_artist AS name_artist,
-                ai.url_image,
-                ai.url_image_150,
-                ai.width_image,
-            FROM group_membership ag
-            INNER JOIN artist g
-            ON g.id_artist = ag.id_group
-            LEFT JOIN {SQL_PICTURE} ai
-            ON ai.id_artist = ag.id_group
-            WHERE ( ag.id_member IN ({str_artist_ids}))
-        """
-        lst_groups = self.read_sql(sql=sql).to_dicts()
-        dict_groups = self._dicts_to_dict(key_field="id_member", lst_dicts=lst_groups)
-        return dict_groups
-
-    def _group_members(self, str_artist_ids: str) -> dict:
-        sql = f"""
-            SELECT
-                am.id_artist AS id_group,
-                am.id_member AS id_artist,
-                m.name_artist AS name_artist,
-                ai.url_image,
-                ai.url_image_150,
-                ai.width_image
-            FROM artist_members am
-            INNER JOIN artist m
-            ON m.id_artist = am.id_member
-            LEFT JOIN {SQL_PICTURE} ai
-            ON ai.id_artist = m.id_artist
-            WHERE ( am.id_artist IN ({str_artist_ids}))
-        """
-        lst_members = self.read_sql(sql=sql).to_dicts()
-        dict_groups = self._dicts_to_dict(key_field="id_group", lst_dicts=lst_members)
-        return dict_groups
-
-    def _offshoots(self, str_artist_ids: str) -> dict:
-        sql = f"""
-            SELECT DISTINCT
-                am.id_artist AS id_main,
-                gm.id_group AS id_artist,
-                a.name_artist,
-                ai.url_image,
-                ai.url_image_150,
-                ai.width_image,
-                qty_collection_items
-            FROM artist_members am
-            INNER JOIN group_membership gm
-            ON gm.id_member = am.id_member
-            INNER JOIN artist a
-            ON a.id_artist = gm.id_group
-            LEFT JOIN {SQL_PICTURE} ai
-            ON ai.id_artist = gm.id_group
-            WHERE am.id_artist <> gm.id_group
-            AND ( am.id_artist IN ({str_artist_ids}))
-        """
-        lst_projects = self.read_sql(sql=sql).to_dicts()
-        dict_projects = self._dicts_to_dict(key_field="id_main", lst_dicts=lst_projects)
-        return dict_projects

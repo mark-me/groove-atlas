@@ -19,19 +19,27 @@ At the top is who it is: the picture, the genres and styles of your records by t
 | Part | Shows |
 | ---- | ----- |
 | **Your records** | The covers of the records you own, by year. Choose one for its tracks and the rest |
-| **Around** the artist | See below |
+| **Around** the artist | Who belongs to them: see [below](#around) |
 | **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
 | **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](#people) |
 | **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
 
-**Around** the artist are:
-
-- **Group members:** who is or was in the group
-- **Member of groups:** the groups the artist plays or played in
-- **Offshoots:** other groups that members of this group play in
-- **Similar artists:** artists in your collection that share genres and styles
-
 A part is only there when there is something to show. A long one shows the first, with the others behind a line to open.
+
+### Around the artist {#around}
+
+A solar system with the artist in the middle. Choose someone to open their page, with a system of their own.
+
+| Orbit | Holds |
+| ----- | ----- |
+| **Group members** or **Member of groups** | Who is or was in the group, or the groups the artist plays or played in |
+| **Offshoots** | Other groups in your collection that members of this group play in |
+| **Similar artists** | Artists in your collection that share genres and styles |
+
+- **A yellow circle** is someone with a page in the app. **A dashed one** opens at Discogs, as none of your records are by or with them.
+- **Eight on an orbit** at most: those with the most of your records, and the similar artists that are the most alike. When there are more, **All by name** below the picture has everyone.
+- **Someone who fits on two orbits** is on the closest one.
+- **On a small screen** each orbit is a row below the artist.
 
 ### Not in your collection {#not-in-your-collection}
 

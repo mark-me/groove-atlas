@@ -1,5 +1,6 @@
 """What the pages show: the queries on the collection, without any HTML."""
 
+from .around import Around
 from .artists import Artists
 from .collection import Collection
 from .discover import QTY_PER_ARTIST, Discover

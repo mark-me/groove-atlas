@@ -18,6 +18,7 @@ from flask import (
 from requests.exceptions import RequestException
 
 from app_explorer.analytics import (
+    Around,
     QTY_PER_ARTIST,
     QTY_RECORDS,
     TIES,
@@ -236,6 +237,7 @@ def artist(id_artist):
         "artists/artist.html",
         all_items=lst_all,
         artist=dict_artist,
+        orbits=Around(file_db=file_db).orbits(id_artist, similar=dict_artist["artists_similar"]),
         discography=artists.not_in_collection(id_artist=id_artist),
         appears_on=artists.appears_on(id_artist=id_artist),
         releases_loaded=artists.releases_loaded(id_artist=id_artist),

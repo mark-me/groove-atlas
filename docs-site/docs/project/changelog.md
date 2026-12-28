@@ -11,6 +11,7 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - [Pictures of the people](features/people-pictures.md) on your records: in **People**, on the page of a record and on their own page. Each load fetches those of 200 people, who is on the most of your records first.
+- [An artist as a solar system](features/solar-system.md): the members, groups, offshoots and similar artists in orbits around them, on their page. Members and groups that you have no record by are there too.
 
 ### 🔄 Changed
 
