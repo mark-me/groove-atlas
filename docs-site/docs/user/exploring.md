@@ -135,9 +135,11 @@ With an artist in the middle, the list below the network has every tie with its 
 
 The same drummer or producer can be on ten of your records without you knowing it. **People** lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
 
-![The page People: names with a picture, the number of records and what they mostly do](../images/screens/people.webp){ .screenshot loading=lazy }
+![The page People: a track per musician with a block for each record, and one record chosen that four of them are on](../images/screens/people.webp){ .screenshot loading=lazy }
 
-Choose a name to see those records, and what the person did on each. For an artist in your collection, that is a part of the artist's page.
+Above the list, the first twelve are tracks on a tape. Each block is one of your records, at the year of its music. A record is at the same place on every track, so blocks above each other are people who are on it together. Choose a block to mark them, and to read below the tape which record it is and what each did there.
+
+Choose a name to see the records of that person, and what they did on each. For an artist in your collection, that is a part of the artist's page.
 
 - **Who counts** is who plays, sings, arranges, conducts or produces, on a whole record or on one track. Writing, recording, mastering and design do not count, as in [Connections](#connections).
 - **Records of their own group** do not count for the list, nor those under another name of theirs. They are apart on the person's page.

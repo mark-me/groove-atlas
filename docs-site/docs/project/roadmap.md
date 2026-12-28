@@ -15,7 +15,7 @@ Most pages are lists. This release shows the collection in pictures instead, in 
 - ✅ The page of an artist falls apart with many genres and styles · [#106](https://github.com/mark-me/groove-atlas/issues/106)
 - ✅ An artist as a solar system · [Design](features/solar-system.md) · [#98](https://github.com/mark-me/groove-atlas/issues/98)
 - ✅ The work of an artist at a glance · [Design](features/work-at-a-glance.md) · [#99](https://github.com/mark-me/groove-atlas/issues/99)
-- Musicians as tracks on a tape · [Design](features/musicians-as-tracks.md) · [#100](https://github.com/mark-me/groove-atlas/issues/100)
+- ✅ Musicians as tracks on a tape · [Design](features/musicians-as-tracks.md) · [#100](https://github.com/mark-me/groove-atlas/issues/100)
 - Through the years · [Design](features/through-the-years.md) · [#43](https://github.com/mark-me/groove-atlas/issues/43)
 - Your collection as a starry sky · [Design](features/starry-sky.md) · [#101](https://github.com/mark-me/groove-atlas/issues/101)
 

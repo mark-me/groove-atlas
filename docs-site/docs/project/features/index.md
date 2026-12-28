@@ -40,7 +40,7 @@ The app shows its collection in pictures of its own, in the style of the logo an
 | [v0.5.0](../roadmap.md#v050) | [A new page for an artist](artist-page.md) | Done | [#105](https://github.com/mark-me/groove-atlas/issues/105) |
 | [v0.5.0](../roadmap.md#v050) | [An artist as a solar system](solar-system.md) | Done | [#98](https://github.com/mark-me/groove-atlas/issues/98) |
 | [v0.5.0](../roadmap.md#v050) | [The work of an artist at a glance](work-at-a-glance.md) | Done | [#99](https://github.com/mark-me/groove-atlas/issues/99) |
-| [v0.5.0](../roadmap.md#v050) | [Musicians as tracks on a tape](musicians-as-tracks.md) | Planned | [#100](https://github.com/mark-me/groove-atlas/issues/100) |
+| [v0.5.0](../roadmap.md#v050) | [Musicians as tracks on a tape](musicians-as-tracks.md) | Done | [#100](https://github.com/mark-me/groove-atlas/issues/100) |
 | [v0.5.0](../roadmap.md#v050) | [Through the years](through-the-years.md) | Planned | [#43](https://github.com/mark-me/groove-atlas/issues/43) |
 | [v0.5.0](../roadmap.md#v050) | [Pictures of the people on your records](people-pictures.md) | Done | [#95](https://github.com/mark-me/groove-atlas/issues/95) |
 | [v0.4.0](../changelog.md#v040) | [Say when a load is done](load-message.md) | Released | [#40](https://github.com/mark-me/groove-atlas/issues/40) |

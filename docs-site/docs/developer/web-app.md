@@ -84,6 +84,8 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `chart` in `analytics/works.py` works out the picture of an artist's releases in the same way: the height in pixels, the place in time in percent, so it can become wider. The sizes there belong with those in `static/css/artist.css`.
 
+`tape` in `analytics/tape.py` gives each record its place in time for the tape of **People**. `SQL_YEAR` in `analytics/artists.py` is the year of the music on a record: that of its master in the lists of the artists, or else of the pressing.
+
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
 ## 🕸️ Drawing the network
