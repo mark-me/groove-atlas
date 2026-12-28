@@ -24,6 +24,7 @@ The settings page connects the app to Discogs, starts a load and shows how far i
 - **A later load** fetches only the details of records and artists that are new. The market data of each record is added every time.
 - **A record that is gone** from the collection at Discogs is gone from the lists after the next load.
 - **A record that Discogs cannot give** is skipped. It is in the lists, but has no page. The next load tries again.
+- **When Discogs does not answer**, the load tries again for about a quarter of an hour before it stops with an error.
 - **Only the app's own page** starts a load; a page elsewhere cannot.
 - **One load at a time**: starting a second one shows the first.
 - **Before each new load** the database is copied to a backup.

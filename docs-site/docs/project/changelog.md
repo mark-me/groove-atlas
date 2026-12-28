@@ -24,6 +24,7 @@ What changed for who uses the app, the newest first.
 - A load that is interrupted by a restart of the computer or the app goes on by itself. After an error it still waits for you.
 - A load that stops right at its start, or cannot make its backup, no longer leads to a later load without one.
 - On a phone, the picture of an artist and the cover of a record no longer stick out of the page.
+- A short failure of the network or of Discogs no longer ends a load: it tries again for a while. A connection that hangs no longer holds it up.
 - The search no longer depends on the newest version of a library from outside, which could have broken it.
 
 ### 🔒 Security

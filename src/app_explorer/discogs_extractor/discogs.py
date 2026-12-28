@@ -9,6 +9,7 @@ from utils import SecretsYAML
 
 from .derive import DiscogsDerive
 from .extractor_collection import ETLCollection
+from .patience import TIMEOUTS_PAGE, be_patient
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ class Discogs:
             consumer_key=self.consumer_key,
             consumer_secret=self.consumer_secret,
         )
+        self.client_discogs.set_timeout(*TIMEOUTS_PAGE)
         self.check_user_tokens()
 
     def has_keys(self) -> bool:
@@ -155,6 +157,7 @@ class Discogs:
             "collection_artists": {"current": 0, "total": 1, "item": "None"},
             "derive": {"current": 0, "total": 1, "item": "None"},
         }
+        be_patient(self.client_discogs)
         collection = ETLCollection(
             discogs_client=self.client_discogs,
             file_db=self.file_db,
