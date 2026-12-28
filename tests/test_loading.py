@@ -230,7 +230,7 @@ def test_a_load_leaves_only_the_database_and_a_backup(load, app_dir):
     load(11)
     load(11)
 
-    assert [file.name for file in app_dir.glob("collection*")] == [
+    assert sorted(file.name for file in app_dir.glob("collection*")) == [
         "collection.db",
         "collection_load.lock",
     ]
