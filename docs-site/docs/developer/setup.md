@@ -43,6 +43,8 @@ Start the worker by itself, and run `src/app_explorer/app.py` in the debugger of
 uv run celery --app=app_explorer.celery_config worker --loglevel=info
 ```
 
+With `FLASK_DEBUG=1` in the environment, `app.py` starts in the debug mode of Flask: it restarts when the code changes, and shows an error in the browser. Never use it where others can reach the app, as it lets them run code.
+
 To test Redis and the worker without Discogs or a database, run a fake load:
 
 ```bash
