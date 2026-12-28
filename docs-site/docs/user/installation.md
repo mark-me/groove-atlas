@@ -33,6 +33,8 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
 
     For a message on your phone when a load is done, fill in `GROOVE_ATLAS_NTFY_URL`: see [Get a message](connect-discogs.md#message).
 
+    To have a load start by itself each week, fill in `GROOVE_ATLAS_LOAD_AT`: see [Load every week](connect-discogs.md#schedule).
+
 4. In `docker-compose.yml`, set `GROOVE_ATLAS_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
 
 5. Start the containers. The first time, Docker gets the image:

@@ -76,6 +76,19 @@ docker compose logs groove-atlas | grep "Cannot send the message"
 
 Nothing there? Then see whether `GROOVE_ATLAS_NTFY_URL` is filled in, and whether you are subscribed to the same topic. [How to set it up](connect-discogs.md#message).
 
+### No load started by itself {#no-schedule}
+
+The settings page says when the next load is. When it does not:
+
+- **It says that the setting is wrong:** write a day in English and a time, such as `sunday 03:00`.
+- **It says nothing:** fill in `GROOVE_ATLAS_LOAD_AT` in `.env`, and run `docker compose up -d`. A `docker compose restart` does not read `.env` again.
+
+When the moment has passed without a load:
+
+- **The app was off, or the computer slept:** the load waits for the next week. Choose **Start** to load now.
+- **The time is off by some hours:** set `TZ` in `docker-compose.yml` to your time zone.
+- **The app has no access to Discogs:** the settings page then asks for it.
+
 ### A record or an artist is missing {#missing}
 
 - **You added it at Discogs after the last load:** start a new load. It only fetches the details of what is new.

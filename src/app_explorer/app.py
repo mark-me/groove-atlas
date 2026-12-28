@@ -33,6 +33,7 @@ from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
 from app_explorer.names import VARIOUS, plain_name
+from app_explorer.schedule import next_load
 from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
@@ -449,6 +450,10 @@ def config_page():
             )
         except (DiscogsAPIError, RequestException) as e:
             logger.error(f"Discogs does not give a login: {e}")
+    try:
+        dict_config["next_load"] = next_load(config["load_at"], datetime.datetime.now())
+    except ValueError:
+        dict_config["load_at_wrong"] = True
     return render_template("config.html", config=dict_config)
 
 
