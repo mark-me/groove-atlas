@@ -43,6 +43,8 @@ class ManageDB:
         # There when the last load ended with an error, and not when it was interrupted
         self._mark_failed = f"{filename}_load.failed"
         self._lock = f"{filename}_load.lock"
+        # How often the load went on by itself. In a file, as a load can take the whole app down
+        self._times = f"{filename}_load.times"
         self._exists = os.path.exists(self._db_path)
 
     @property
@@ -66,6 +68,44 @@ class ManageDB:
                 yield False
             else:
                 yield True
+
+    def state(self) -> str:
+        """Tells what a load would begin with, so one can see whether another came in between.
+
+        Returns:
+            str: `unfinished` if there is a copy to go on in. Otherwise which database there is, as
+                each load puts another file in its place.
+        """
+        if self.has_unfinished_load():
+            return "unfinished"
+        try:
+            return str(os.stat(self._db_path).st_ino)
+        except FileNotFoundError:
+            return "empty"
+
+    def times_continued(self) -> int:
+        """Gives how often the load went on by itself, also before a restart of the app.
+
+        Returns:
+            int: 0 for a load that was not interrupted yet, or that its owner went on with.
+        """
+        try:
+            with open(self._times) as file:
+                return int(file.read())
+        except (FileNotFoundError, ValueError):
+            return 0
+
+    def set_times_continued(self, times: int) -> None:
+        """Remembers how often the load went on by itself.
+
+        Args:
+            times (int): 0 when it is finished, or its owner decides about it.
+        """
+        if times:
+            with open(self._times, "w") as file:
+                file.write(str(times))
+        elif os.path.exists(self._times):
+            os.remove(self._times)
 
     def has_unfinished_load(self) -> bool:
         """Tells whether an earlier load has left a copy behind, without opening it.
@@ -157,6 +197,7 @@ class ManageDB:
         """
         close_database(self._db_load)
         os.replace(self._db_load, self._db_path)
+        self.set_times_continued(0)
 
     def create_backup(self) -> None:
         """Creates a backup of the database.
