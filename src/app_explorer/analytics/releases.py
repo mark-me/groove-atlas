@@ -2,6 +2,8 @@
 
 from db_operations import DBStorage
 
+from .artists import SQL_PICTURE
+
 
 class Releases(DBStorage):
     """Provides methods for accessing release data.
@@ -123,11 +125,9 @@ class Release(DBStorage):
         FROM collection.main.release_artists ra
         LEFT JOIN collection.main.artist a
             ON a.id_artist = ra.id_artist
-        LEFT JOIN collection.main.artist_images as ai
+        LEFT JOIN {SQL_PICTURE} ai
             ON ai.id_artist = a.id_artist
-        WHERE
-            ( ai.type = 'primary' OR ai.type IS NULL )
-            AND ra.id_release = {self.id_release}
+        WHERE ra.id_release = {self.id_release}
         """
         lst_artists = self.read_sql(sql=sql).to_dicts()
         return lst_artists

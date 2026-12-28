@@ -14,6 +14,10 @@ What changed for who uses the app, the newest first.
 - [People](features/people.md) in the menu: who plays, sings, arranges, conducts or produces on several of your records by others. A record's page names its people, and each has a page with the records they are on.
 - [Also appears on](features/also-appears-on.md) on the page of an artist: the releases of others that they are on, with those you have marked.
 
+### 🩹 Fixed
+
+- An artist of whom Discogs has pictures but no primary one was missing from the lists and had no page. The artist is there now, with one of the other pictures.
+
 ## 📦 v0.2.0 {#v020}
 
 <span class="md-tag">Release</span>
