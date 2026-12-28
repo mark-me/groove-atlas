@@ -237,6 +237,7 @@ def artist(id_artist):
         artist=dict_artist,
         discography=artists.not_in_collection(id_artist=id_artist),
         appears_on=artists.appears_on(id_artist=id_artist),
+        releases_loaded=artists.releases_loaded(id_artist=id_artist),
         on_records=person["records"] if person else [],
         has_connections=artists.has_connections(id_artist=id_artist),
         title="Collection items",

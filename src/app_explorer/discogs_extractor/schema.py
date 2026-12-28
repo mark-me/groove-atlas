@@ -32,7 +32,8 @@ TABLES = {
     "release_stats": "id_release BIGINT, dt_loaded TIMESTAMP, qty_for_sale BIGINT, "
     "amt_price_lowest DOUBLE, qty_has BIGINT, qty_want BIGINT, avg_rating DOUBLE, "
     "qty_ratings BIGINT",
-    "artist": "id_artist BIGINT, name_artist VARCHAR, profile VARCHAR",
+    # `dt_releases_asked`: when Discogs last answered for `artist_masters`, also if it had nothing
+    "artist": "id_artist BIGINT, name_artist VARCHAR, profile VARCHAR, dt_releases_asked TIMESTAMP",
     "artist_masters": "id_artist BIGINT, id_master BIGINT, title VARCHAR, type VARCHAR, "
     "id_main_release BIGINT, name_artist VARCHAR, role VARCHAR, year BIGINT, url_thumb VARCHAR, "
     "dt_loaded TIMESTAMP, name_format VARCHAR, qty_has BIGINT, qty_want BIGINT",

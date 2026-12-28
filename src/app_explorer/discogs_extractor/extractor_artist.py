@@ -77,6 +77,8 @@ class ETLArtist(DiscogsETL):
                 self.groups(artist=artist, target_table="artist_groups")
                 self.members(artist=artist, target_table="artist_members")
                 self.urls(artist=artist, target_table="artist_urls")
+                # Its releases are new, so this load has no need to refresh them
+                self._set_done(f"artist {artist.id}")
                 # Last, as this row says that the artist is complete
                 self.db.store_append(df=profile, name_table="artist")
             else:
@@ -89,8 +91,8 @@ class ETLArtist(DiscogsETL):
             artist (models.Artist): The artist object.
 
         Returns:
-            pl.DataFrame | None: The row for `artist`: ID, name and profile. None if Discogs cannot
-                give the artist.
+            pl.DataFrame | None: The row for `artist`: ID, name, profile and the moment. None if
+                Discogs cannot give the artist.
         """
         try:
             profile = artist.profile
@@ -101,14 +103,20 @@ class ETLArtist(DiscogsETL):
             logger.error(f"Could not find artist '{artist.name}' on Discogs")
             return None
         return pl.DataFrame(
-            [{"id_artist": artist.id, "name_artist": artist.name, "profile": profile}]
+            [
+                {
+                    "id_artist": artist.id,
+                    "name_artist": artist.name,
+                    "profile": profile,
+                    "dt_releases_asked": dt.datetime.now(),
+                }
+            ]
         )
 
     def masters(self, artist: models.Artist, target_table: str) -> bool:
-        """Extracts and stores artist's master releases.
+        """Extracts and stores what an artist released, in the place of what was there.
 
-        This method retrieves a list of master releases associated with the artist,
-        adds artist ID and load timestamp, and stores them in the specified table.
+        What was there stays until all pages are in, and when Discogs does not give them.
 
         Args:
             artist (models.Artist): The artist object.
@@ -118,47 +126,66 @@ class ETLArtist(DiscogsETL):
             bool: False if Discogs failed to give them, and may do so another time. True also when
                 it says that it does not have them.
         """
-        lst_masters = []
         try:
-            releases = artist.releases
-            releases.per_page = 100  # The most that Discogs gives at once
-            qty_pages = releases.pages
+            df = self._releases(artist)
         except CANNOT_GIVE as e:
             logger.error(f"Discogs does not give the releases of artist '{artist.name}': {e}")
             return self._is_final(e)
+        self.db.replace_rows(df, name_table=target_table, name_column="id_artist", value=artist.id)
+        return True
+
+    def refresh(self, artist: models.Artist) -> None:
+        """Fetches the releases of an artist again, for one that was loaded before.
+
+        Args:
+            artist (models.Artist): The artist object.
+        """
+        if self.masters(artist=artist, target_table="artist_masters"):
+            self.db.execute_sql(
+                f"UPDATE artist SET dt_releases_asked = '{dt.datetime.now()}' "
+                f"WHERE id_artist = {int(artist.id)}"
+            )
+
+    def _releases(self, artist: models.Artist) -> pl.DataFrame | None:
+        """Fetches all pages with the releases of an artist.
+
+        Args:
+            artist (models.Artist): The artist object.
+
+        Returns:
+            pl.DataFrame | None: The rows for `artist_masters`, or None when there are none.
+        """
+        releases = artist.releases
+        releases.per_page = 100  # The most that Discogs gives at once
+        qty_pages = releases.pages
+        rows = []
         for page_no in range(1, qty_pages + 1):
             self.progress.now(f"{artist.name}, releases, page {page_no} of {qty_pages}")
-            try:
-                page = releases.page(page_no)
-            except CANNOT_GIVE as e:
-                logger.error(f"Discogs does not give page {page_no} of artist '{artist.name}': {e}")
-                return self._is_final(e)
-            lst_masters = lst_masters + [master.data for master in page]
-        lst_masters = [
-            dict(item, id_artist=artist.id, **self._community(item)) for item in lst_masters
-        ]
-        lst_masters = [dict(item, dt_loaded=dt.datetime.now()) for item in lst_masters]
-        if lst_masters:
-            df = self._to_frame(
-                lst_masters,
-                {
-                    "id_artist": "id_artist",
-                    "id": "id_master",
-                    "title": "title",
-                    "type": "type",
-                    "main_release": "id_main_release",
-                    "artist": "name_artist",
-                    "role": "role",
-                    "year": "year",
-                    "thumb": "url_thumb",
-                    "dt_loaded": "dt_loaded",
-                    "format": "name_format",
-                    "in_collection": "qty_has",
-                    "in_wantlist": "qty_want",
-                },
-            )
-            self.db.store_append(df=df, name_table=target_table)
-        return True
+            rows += [release.data for release in releases.page(page_no)]
+        if not rows:
+            return None
+        dt_loaded = dt.datetime.now()
+        return self._to_frame(
+            [
+                dict(row, id_artist=artist.id, dt_loaded=dt_loaded, **self._community(row))
+                for row in rows
+            ],
+            {
+                "id_artist": "id_artist",
+                "id": "id_master",
+                "title": "title",
+                "type": "type",
+                "main_release": "id_main_release",
+                "artist": "name_artist",
+                "role": "role",
+                "year": "year",
+                "thumb": "url_thumb",
+                "dt_loaded": "dt_loaded",
+                "format": "name_format",
+                "in_collection": "qty_has",
+                "in_wantlist": "qty_want",
+            },
+        )
 
     @staticmethod
     def _is_final(error: Exception) -> bool:

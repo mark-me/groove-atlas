@@ -39,6 +39,9 @@
           {% include 'artists/artist_offshoots.html' %}
           {% include 'artists/artist_similar.html' %}
         </div>
+        {% if releases_loaded %}
+          <p class="small text-body-secondary mt-2">What this artist released is as Discogs had it on {{ releases_loaded.day }} {{ releases_loaded.strftime('%B %Y') }}.</p>
+        {% endif %}
       </div>
     </div>
   </div>

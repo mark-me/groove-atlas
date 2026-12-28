@@ -103,6 +103,8 @@ The worker reports with `Progress` in `discogs_extractor/progress.py`, and the s
   "continued": false,
   "record": 12,
   "total": 340,
+  "artist": 0,
+  "artists": 0,
   "now": "Name of the artist, releases, page 3 of 12",
   "waiting": false,
   "seconds_left": 14400,
@@ -110,7 +112,7 @@ The worker reports with `Progress` in `discogs_extractor/progress.py`, and the s
 }
 ```
 
-`step` is `start`, `value`, `records` or `connections`. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
+`step` is `start`, `value`, `records`, `releases` or `connections`. During `releases`, `artist` and `artists` say which list is being refreshed, and of how many. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
 
 - **Done:** the answer has the numbers of `records` and `artists`, and the `seconds` it took, unless the load went on after a stop.
 - **An error:** `failure` says at which record, and whether Discogs did not answer. It comes from `collection_load.failed`, so the page also knows it later.

@@ -42,6 +42,8 @@ erDiagram
 
 In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the artist the row was found with, and the other id is who it points at.
 
+`artist.dt_releases_asked` is when Discogs last answered for `artist_masters`, also when it had nothing. A load goes by it to choose [which lists to refresh](discogs-etl.md#refresh). From when a list itself is, is in `artist_masters.dt_loaded`.
+
 ## 🧮 Derived tables
 
 | Table | Holds | Used by |

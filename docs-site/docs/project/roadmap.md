@@ -11,7 +11,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 New records and new releases show up without you thinking of it, and the app says when something went wrong.
 
 - ✅ Say when a load is done · [Design](features/load-message.md) · [#40](https://github.com/mark-me/groove-atlas/issues/40)
-- Refresh the releases of an artist · [Design](features/refresh-artists.md) · [#41](https://github.com/mark-me/groove-atlas/issues/41)
+- ✅ Refresh the releases of an artist · [Design](features/refresh-artists.md) · [#41](https://github.com/mark-me/groove-atlas/issues/41)
 - Load by itself · [Design](features/scheduled-load.md) · [#42](https://github.com/mark-me/groove-atlas/issues/42)
 
 ## v0.5.0 · The collection in figures {#v050}

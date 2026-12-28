@@ -34,7 +34,7 @@ The first load has no database to copy or back up, and starts with an empty one.
 
 The copy says for itself what is in it, so a load can stop at any moment:
 
-- **What this load has finished** is in the table `load_done`: `collection_value`, and `release <id>` for each record. A part that is in it is skipped, without asking Discogs. The list of records is always read again.
+- **What this load has finished** is in the table `load_done`: `collection_value`, `release <id>` for each record, `artist <id>` for each artist that is new, and `refresh <id>` for each list that was refreshed. A part that is in it is skipped, without asking Discogs. The list of records is always read again.
 - **A release or an artist is complete** when it has its row in `release` or `artist`, as that is stored last. Without that row, what is there of it is removed and fetched again.
 
 When the worker starts, and every minute after that, it looks for such a copy that no load is working on, and goes on with it by itself (`continue_load` in `tasks.py`). So a load also goes on when Redis was away, or when only its own process was killed. After five times without finishing it waits for its owner, as something cuts it off each time. The count is in `collection_load.times`, so it survives a restart. It also waits when the load ended with an error: `ManageDB` then puts a file `collection_load.failed` next to the copy, which says where it stopped, and removes it when the owner goes on. An error of Redis does not count, as Redis can be gone a moment before the app when everything stops.
@@ -69,14 +69,26 @@ flowchart TB
     Artist -->|no| Stats
     Stats --> Remember["Add to load_done"]
     Remember --> Item
-    Item -->|none left| Derive(["Deriving"])
+    Item -->|none left| Refresh["Refresh the<br>oldest lists"]
+    Refresh --> Derive(["Deriving"])
 ```
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time.
 - **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load; the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
 - **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. When Discogs fails to give its releases, the artist gets no row, so the next load tries again. Discogs answers "not found" for the artists "Various" and "No Artist", so they get no row, and a page shows "Various" or "Unknown artist" without a link. If it ever gives "Various", its releases are left out: there is no end to them.
 
-So a second load only fetches the details of what is new.
+### Refreshing the releases {#refresh}
+
+After the records, `ETLCollection.refresh_releases` fetches the list of releases of 50 artists again (`LISTS_PER_LOAD`): artists with a record in the collection, those that were asked for longest ago first. `artist.dt_releases_asked` keeps that moment. In a database from before it was kept, the date of the releases counts, and an artist without any goes first.
+
+- **A list is replaced in one transaction** (`DBStorage.replace_rows`), once all its pages are in. So a stop leaves the old list or the new one.
+- **After a stop** the lists in `load_done` count for the 50, so the load does not do more, or the same one again.
+- **An error 5xx or an answer that is not JSON** leaves the moment as it was, so the next load asks for that artist first. A "not found" does change it, or such artists would take the place of others in each load.
+- **No connection** ends this step only. The load goes on with deriving, which does not need Discogs.
+
+So a later load fetches the details of what is new, and a part of the lists.
+
+### When Discogs does not answer {#no-answer}
 
 When Discogs does not answer, `patience.py` asks again: for a quarter of an hour without a connection, and for half a minute after an error 5xx, as that can be about one record. The two are counted apart. Only then the load ends, or skips the record. It is for a load only; a page says at once that Discogs does not answer.
 
