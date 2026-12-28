@@ -19,14 +19,29 @@ Each page has a table with the release, the status, the issue and related pages,
 
 Statuses: **Planned**, **In progress**, **In review**, **Done** (on the main branch), **Released** (with the release; the page then describes what was released).
 
+## 🌌 What the pictures share {#pictures}
+
+The app shows its collection in pictures of its own, in the style of the logo and the [loading page](loading-page.md). They have these rules in common:
+
+- **What you have** is filled and yellow, **what you do not have** is an open circle, and coral marks what it is about. The difference is never in the colour alone.
+- **The list stays**, on the same page, with everything the picture holds: for searching, for a small screen, and for who does not see the picture.
+- **Pointing at something** says what it is, and choosing it opens it. Both work with a finger and with the keyboard.
+- **Who asked their device for less motion** gets a picture that stands still.
+- **Every number comes from the last load.** A picture says so when something is missing in it.
+
 ## 📦 Features by release
 
 | Release | Feature | Status | Issue |
 | ------- | ------- | ------ | ----- |
-| [v0.5.0](../roadmap.md#v050) | [Pictures of the people on your records](people-pictures.md) | Planned | [#95](https://github.com/mark-me/groove-atlas/issues/95) |
+| [v0.6.0](../roadmap.md#v060) | [What the collection is worth](collection-value.md) | Planned | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
+| [v0.6.0](../roadmap.md#v060) | [Rare and wanted](rare-and-wanted.md) | Planned | [#45](https://github.com/mark-me/groove-atlas/issues/45) |
+| [v0.6.0](../roadmap.md#v060) | [Discover as a radar](discover-radar.md) | Planned | [#102](https://github.com/mark-me/groove-atlas/issues/102) |
+| [v0.5.0](../roadmap.md#v050) | [Your collection as a starry sky](starry-sky.md) | Planned | [#101](https://github.com/mark-me/groove-atlas/issues/101) |
+| [v0.5.0](../roadmap.md#v050) | [An artist as a solar system](solar-system.md) | Planned | [#98](https://github.com/mark-me/groove-atlas/issues/98) |
+| [v0.5.0](../roadmap.md#v050) | [The work of an artist at a glance](work-at-a-glance.md) | Planned | [#99](https://github.com/mark-me/groove-atlas/issues/99) |
+| [v0.5.0](../roadmap.md#v050) | [Musicians as tracks on a tape](musicians-as-tracks.md) | Planned | [#100](https://github.com/mark-me/groove-atlas/issues/100) |
 | [v0.5.0](../roadmap.md#v050) | [Through the years](through-the-years.md) | Planned | [#43](https://github.com/mark-me/groove-atlas/issues/43) |
-| [v0.5.0](../roadmap.md#v050) | [What the collection is worth](collection-value.md) | Planned | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
-| [v0.5.0](../roadmap.md#v050) | [Rare and wanted](rare-and-wanted.md) | Planned | [#45](https://github.com/mark-me/groove-atlas/issues/45) |
+| [v0.5.0](../roadmap.md#v050) | [Pictures of the people on your records](people-pictures.md) | Planned | [#95](https://github.com/mark-me/groove-atlas/issues/95) |
 | [v0.4.0](../changelog.md#v040) | [Say when a load is done](load-message.md) | Released | [#40](https://github.com/mark-me/groove-atlas/issues/40) |
 | [v0.4.0](../changelog.md#v040) | [Refresh the releases of an artist](refresh-artists.md) | Released | [#41](https://github.com/mark-me/groove-atlas/issues/41) |
 | [v0.4.0](../changelog.md#v040) | [Load by itself](scheduled-load.md) | Released | [#42](https://github.com/mark-me/groove-atlas/issues/42) |
