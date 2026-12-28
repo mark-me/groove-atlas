@@ -107,5 +107,8 @@ class ManageDB:
             if not os.path.exists(dir_backup):
                 os.makedirs(dir_backup)
             file_backup = f"{dir_backup}/{self._db_file}_" + time.strftime("%Y%m%d_%H%M%S") + ".db"
-            shutil.copyfile(self._db_path, file_backup)
+            # Only a whole backup gets the name of one; what is left of another is written over
+            file_new = f"{dir_backup}/{self._db_file}.part"
+            shutil.copyfile(self._db_path, file_new)
+            os.replace(file_new, file_backup)
             BackupCleaner(dir_backup=dir_backup).clean_old_backups()

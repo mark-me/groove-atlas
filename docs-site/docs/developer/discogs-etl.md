@@ -15,7 +15,7 @@ flowchart TB
     Button(["Start or Continue"]) --> Running{{"Load running?"}}
     Running -->|yes| Show["Show its progress"]
     Running -->|no| Copy{{"Unfinished copy?"}}
-    Copy -->|no| New["Copy the database,<br>make a backup"]
+    Copy -->|no| New["Back up the database,<br>then make the copy"]
     Copy -->|yes| Extract["Extract into the copy"]
     New --> Extract
     Extract --> Derive["Derive the rest"]
@@ -25,6 +25,8 @@ flowchart TB
 ```
 
 `ManageDB` copies `collection.db` to `collection_load.db`, and in the end moves that to the place of the database, in one step. `ETLCollection` extracts and `DiscogsDerive` derives. After an error or a stop, the next load goes on in the unfinished copy.
+
+The backup comes before the copy, as a load that finds a copy does not make one. A backup gets its name once it is whole, so half of one never looks like a backup.
 
 The first load has no database to copy or back up, and starts with an empty one.
 
