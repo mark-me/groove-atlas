@@ -6,7 +6,7 @@ icon: lucide/telescope
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.3.0](../roadmap.md#v030) | Done | [#37](https://github.com/mark-me/groove-atlas/issues/37) | [User guide](../../user/exploring.md#discover) · [Not in your collection](not-in-your-collection.md) · [D4](../decisions.md#d4) |
+| [v0.3.0](../changelog.md#v030) | Released | [#37](https://github.com/mark-me/groove-atlas/issues/37) | [User guide](../../user/exploring.md#discover) · [Not in your collection](not-in-your-collection.md) · [D4](../decisions.md#d4) |
 
 ## Why
 

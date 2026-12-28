@@ -8,11 +8,25 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+Nothing yet.
+
+## 📦 v0.3.0 {#v030}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-28
+
+Three ways to find more, from what a load fetched already: the best known releases you do not have, the people on your records, and where else an artist appears. It needs no new load.
+
 ### ✨ Added
 
 - [Discover](features/best-known.md) in the menu: the best known releases that you do not have, over all your artists. You can narrow it to a decade or a genre.
 - [People](features/people.md) in the menu: who plays, sings, arranges, conducts or produces on several of your records by others. A record's page names its people, and each has a page with the records they are on.
 - [Also appears on](features/also-appears-on.md) on the page of an artist: the releases of others that they are on, with those you have marked.
+
+### 🔄 Changed
+
+- The menu folds into a button in a window under 1200 pixels wide, as it has two more pages.
 
 ### 🩹 Fixed
 
