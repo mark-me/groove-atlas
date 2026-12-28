@@ -1,0 +1,170 @@
+/* The page of an artist, in the colours of the logo. Yellow is what you have, an open circle in teal
+   what you do not have */
+.artist-head {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: radial-gradient(circle at 0 0, #0F3D44, #06191C);
+}
+
+.artist-picture {
+    justify-self: center;
+    align-self: start;
+    max-height: 24rem;
+    border-radius: .75rem;
+    object-fit: cover;
+}
+
+/* The width of the screen says what goes next to the picture, and never what is in it: with many
+   labels it would drop below */
+@media (min-width: 576px) {
+    .artist-head {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .artist-head {
+        grid-template-columns: 20rem minmax(0, 1fr);
+    }
+}
+
+.artist-who {
+    min-width: 0;
+}
+
+.artist-who h1 {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.artist-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+}
+
+.artist-label {
+    padding: .125rem .625rem;
+    border: 1px solid #3FA9B5;
+    border-radius: 1rem;
+    font-size: .875rem;
+}
+
+.artist-label-genre {
+    background: #3FA9B5;
+    color: #06191C;
+    font-weight: 600;
+}
+
+.artist-figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.5rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.artist-figures a:not(.btn) {
+    color: inherit;
+    text-decoration: none;
+}
+
+.artist-figures a:not(.btn):hover {
+    text-decoration: underline;
+}
+
+.artist-figures b {
+    font-size: 1.5rem;
+}
+
+.artist-dot {
+    display: inline-block;
+    width: .75rem;
+    height: .75rem;
+    margin-right: .375rem;
+    border: 2px solid #3FA9B5;
+    border-radius: 50%;
+}
+
+.artist-have {
+    border-color: #FFD166;
+    background: #FFD166;
+}
+
+.artist-profile {
+    max-width: 70ch;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.artist-profile.is-short {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+}
+
+/* Below the menu, which stays in view */
+.artist-part {
+    margin-top: 2rem;
+    scroll-margin-top: 5rem;
+}
+
+.artist-part h2 {
+    font-size: 1.375rem;
+}
+
+/* Moves sideways by itself, so the page does not */
+.artist-covers {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: .25rem .25rem .75rem;
+    overflow-x: auto;
+    list-style: none;
+}
+
+.artist-covers li {
+    flex: 0 0 11rem;
+}
+
+.artist-covers a,
+.artist-faces a {
+    display: block;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.artist-covers img {
+    display: block;
+    margin-bottom: .375rem;
+    border-radius: .5rem;
+    object-fit: cover;
+}
+
+.artist-faces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.artist-faces li {
+    width: 6.5rem;
+    font-size: .875rem;
+    text-align: center;
+}
+
+.artist-faces img {
+    display: block;
+    margin: 0 auto .375rem;
+    border-radius: 50%;
+    object-fit: cover;
+}

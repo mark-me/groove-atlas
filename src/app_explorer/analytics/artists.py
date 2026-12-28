@@ -6,6 +6,8 @@ import polars as pl
 
 from db_operations import DBStorage
 
+from .profile import artist_ids, to_html
+
 # One picture per artist: the primary one, or another when Discogs has no primary one
 SQL_PICTURE = """(
     SELECT id_artist, url_image, url_image_150, width_image FROM artist_images
@@ -191,6 +193,8 @@ class Artists(DBStorage):
             return None
         lst_artists = self._add_nested_information(lst_artists=lst_artists)
         lst_artists = lst_artists[0]
+        lst_artists["profile"] = self._readable(lst_artists["profile"])
+        lst_artists["labels"] = self._labels(lst_artists)
         # Add urls
         sql_urls = f"SELECT url FROM artist_urls WHERE id_artist={id_artist}"
         lst_urls = self.read_sql(sql=sql_urls).to_dicts()
@@ -199,6 +203,47 @@ class Artists(DBStorage):
         lst_artists_similar = self.similar_genre_style(id_artist=id_artist)
         lst_artists.update({"artists_similar": lst_artists_similar})
         return lst_artists
+
+    def _readable(self, profile: str | None) -> str:
+        """The profile without the codes of Discogs, as HTML.
+
+        Args:
+            profile (str | None): The text as Discogs has it.
+        """
+        ids = artist_ids(profile)
+        names = {}
+        if ids:
+            sql = f"""
+                SELECT id, MIN(name) FROM (
+                    SELECT id_artist AS id, name_artist AS name FROM artist
+                    UNION SELECT id_member, name_member FROM artist_members
+                    UNION SELECT id_group, name_group FROM artist_groups
+                    UNION SELECT id_alias, name_alias FROM artist_aliases
+                    UNION SELECT id_artist, name_artist FROM release_credits
+                )
+                WHERE id IN ({", ".join(map(str, ids))}) GROUP BY id
+            """
+            names = dict(self.read_sql(sql).iter_rows())
+        return to_html(profile, names)
+
+    @staticmethod
+    def _labels(artist: dict) -> list:
+        """The genres and then the styles, each with those of the most records first.
+
+        Args:
+            artist (dict): The artist, with what `_add_nested_information` adds.
+
+        Returns:
+            list: Each with a `name`, and whether it `is_genre`.
+        """
+        kinds = (("genres_collection", "name_genre"), ("styles_collection", "name_style"))
+        return [
+            {"name": label[name], "is_genre": name == "name_genre"}
+            for key, name in kinds
+            for label in sorted(
+                artist.get(key, []), key=lambda label: (-label["qty_collection_items"], label[name])
+            )
+        ]
 
     def all(self) -> list:
         """Retrieves all artists.

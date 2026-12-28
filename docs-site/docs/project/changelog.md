@@ -14,7 +14,13 @@ What changed for who uses the app, the newest first.
 
 ### 🔄 Changed
 
+- The page of an artist is [a new one](features/artist-page.md): who it is and your records are in view at once, without bars to open. The tracks of a record are on the page of that record only.
 - A load takes a few minutes longer, as it also fetches those pictures. The page of a load shows it as a step of its own.
+
+### 🩹 Fixed
+
+- The page of an artist with many genres and styles no longer drops everything below the picture.
+- The text about an artist no longer has the codes of Discogs in it, such as `[a=Name]`.
 
 ## 📦 v0.4.0 {#v040}
 
