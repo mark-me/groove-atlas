@@ -26,6 +26,7 @@ What changed for who uses the app, the newest first.
 ### 🔒 Security
 
 - A page elsewhere can no longer start a load through the browser of someone who uses the app.
+- The key and secret of Discogs that were once in the public repository are revoked. An installation that still used them needs [its own](../user/installation.md#install-with-docker-compose).
 - Each library that the pages load from outside has a fixed version, and the browser refuses one that was changed. The old jQuery is gone.
 
 ### 🗑️ Removed
