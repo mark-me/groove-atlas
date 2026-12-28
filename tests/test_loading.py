@@ -1,13 +1,16 @@
 """Tests for loading a collection, from the answers of Discogs to the pages."""
 
+import json
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 from celery.signals import worker_ready
 from fake_discogs import UNKNOWN_RELEASE
 from redis.exceptions import ConnectionError as RedisConnectionError
+from requests.exceptions import ConnectionError as RequestsConnectionError
 
 
 def test_a_load_fills_the_pages(load, client):
@@ -89,19 +92,120 @@ def test_a_load_that_fails_keeps_the_database(load, query, monkeypatch):
 def test_a_load_reports_its_progress(load):
     reported = load(11, 12)
 
-    assert {"current": 2, "total": 2, "item": "Second"} in [
-        state["meta"]["collection_items"] for state in reported
-    ]
+    told = [state["meta"] for state in reported]
+    steps = [state["step"] for state in told]
+    assert list(dict.fromkeys(steps)) == ["start", "value", "records", "connections"]
+    assert steps == sorted(steps, key=["start", "value", "records", "connections"].index)
+    assert (2, 2, "Second") in [(state["record"], state["total"], state["now"]) for state in told]
+    assert "The Duo, releases, page 2 of 2" in [state["now"] for state in told]
+    assert not any(state["continued"] for state in told)
 
 
-def test_the_state_of_a_finished_task_is_its_state(client, monkeypatch):
-    class Done:
-        state = "SUCCESS"
-        result = {"status": "Task completed!"}
+def test_a_load_that_goes_on_says_so(load):
+    with pytest.raises(Stopped):
+        load(11, 12, before=stop_at("/releases/12"))
 
-    monkeypatch.setattr("app_explorer.celery_config.celery_app.AsyncResult", lambda task_id: Done())
+    assert all(state["meta"]["continued"] for state in load(11, 12))
 
-    assert client.get("/check_task/x").json["status"] == "SUCCESS"
+
+def test_a_load_tells_what_it_has_loaded(load, app_dir):
+    from app_explorer.tasks import discogs_etl
+
+    load(11)
+    result = discogs_etl.run()
+
+    assert (result["records"], result["artists"]) == (1, 1)
+    assert result["seconds"] >= 0
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """A clock that only goes on when told to."""
+    now = [0]
+    monkeypatch.setattr("app_explorer.discogs_extractor.progress.time.monotonic", lambda: now[0])
+    return lambda seconds: now.__setitem__(0, now[0] + seconds)
+
+
+def test_the_time_left_follows_from_the_records_that_were_fetched(app_dir, clock):
+    from app_explorer.discogs_extractor.progress import RECORDS_MIN, Progress
+
+    progress = Progress(Mock(), continued=True)
+    for number in range(1, 101):
+        progress.record(number, 200, "Loaded before the stop")
+        progress.skip_record()
+    for number in range(101, 101 + RECORDS_MIN):
+        progress.record(number, 200, "New")
+        assert progress.state["seconds_left"] is None
+        clock(30)
+    progress.record(101 + RECORDS_MIN, 200, "New")
+    assert progress.state["seconds_left"] == (100 - RECORDS_MIN) * 30
+
+    # A failure of the network says nothing about the records to come
+    progress.wait(True)
+    clock(900)
+    progress.wait(False)
+    progress.record(102 + RECORDS_MIN, 200, "New")
+    assert progress.state["seconds_left"] == (99 - RECORDS_MIN) * 30
+
+
+@pytest.mark.parametrize(
+    "state, result, answer",
+    [
+        ("SUCCESS", {"records": 3}, {"status": "SUCCESS", "records": 3}),
+        ("PROGRESS", {"step": "records"}, {"status": "PROGRESS", "step": "records"}),
+        ("PENDING", None, {"status": "PENDING"}),
+        ("REVOKED", ValueError("x"), {"status": "REVOKED"}),
+        ("FAILURE", ValueError("x"), {"status": "FAILURE", "failure": {}}),
+    ],
+)
+def test_the_page_hears_how_a_load_goes(load, client, monkeypatch, state, result, answer):
+    task = SimpleNamespace(state=state, result=result)
+    monkeypatch.setattr("app_explorer.celery_config.celery_app.AsyncResult", lambda task_id: task)
+
+    assert client.get("/check_task/x").json == answer
+
+
+def test_a_worker_that_was_stopped_is_not_a_load_that_failed(load, client, monkeypatch, app_dir):
+    load(11)
+    task = SimpleNamespace(state="FAILURE", result=RuntimeError("Worker exited prematurely"))
+    monkeypatch.setattr("app_explorer.celery_config.celery_app.AsyncResult", lambda task_id: task)
+    shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
+
+    assert client.get("/check_task/x").json == {"status": "FAILURE", "interrupted": True}
+
+
+@pytest.mark.parametrize("error, no_answer", [(RequestsConnectionError, True), (ZeroDivisionError, False)])
+def test_the_settings_say_where_a_load_failed(load, web, client, monkeypatch, app_dir, error, no_answer):
+    def fail(url):
+        if "/releases/12" in url:
+            raise error
+
+    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+    monkeypatch.setattr("app_explorer.discogs_extractor.patience.time.sleep", lambda seconds: None)
+    with pytest.raises(error):
+        load(11, 12, before=fail)
+
+    failure = {"record": 2, "total": 2, "no_answer": no_answer}
+    assert web.ManageDB(web.file_db).failure() == failure
+    assert f"showLoads({json.dumps(failure, sort_keys=True)})" in client.get("/config").text
+
+    # As an older version of the app left it
+    (app_dir / "collection_load.failed").write_text("")
+    assert "showLoads({})" in client.get("/config").text
+
+    load(11, 12)
+    assert "showLoads(null)" in client.get("/config").text
+
+
+def test_a_made_up_load_reports_as_a_real_one(app_dir):
+    from app_explorer.discogs_extractor.progress import Progress
+    from app_explorer.task_simulator import TaskSimulator
+
+    task = Mock()
+    result = TaskSimulator(Progress(task), records=2, pause=0).start()
+
+    assert result["records"] == 2
+    assert task.update_state.call_args.kwargs["meta"]["step"] == "connections"
 
 
 def test_the_worker_listens_to_the_queue_of_the_load(app_dir):

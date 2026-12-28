@@ -1,15 +1,16 @@
 """The login at Discogs, and the start of a load."""
 
-from celery import Celery
 from discogs_client import Client
 from discogs_client.exceptions import HTTPError
 
+from db_operations import DBStorage
 from log_config import logging
 from utils import SecretsYAML
 
 from .derive import DiscogsDerive
 from .extractor_collection import ETLCollection
 from .patience import TIMEOUTS_PAGE, be_patient
+from .progress import Progress
 
 logger = logging.getLogger(__name__)
 
@@ -142,29 +143,29 @@ class Discogs:
         logger.info(f"Connected and written user credentials of {user.name}.")
         return {"status_code": 200, "message": f"User {user.username} connected."}
 
-    def start_ETL(self, app_celery: Celery):
-        """Starts the ETL process for Discogs data.
-
-        This method initiates the extraction, transformation, and loading of
-        Discogs data, including collection information and derived data.
+    def start_ETL(self, progress: Progress) -> dict:
+        """Loads the collection and derives the rest.
 
         Args:
-            app_celery (Celery): Celery application instance for task management.
+            progress (Progress): Where to report how far the load is.
+
+        Returns:
+            dict: How many records and artists the collection has.
         """
-        progress = {
-            "collection_value": {"current": 0, "total": 1, "item": "None"},
-            "collection_items": {"current": 0, "total": 1, "item": "None"},
-            "collection_artists": {"current": 0, "total": 1, "item": "None"},
-            "derive": {"current": 0, "total": 1, "item": "None"},
-        }
-        be_patient(self.client_discogs)
-        collection = ETLCollection(
-            discogs_client=self.client_discogs,
-            file_db=self.file_db,
-            app_celery=app_celery,
-            progress=progress,
+        be_patient(self.client_discogs, on_wait=progress.wait)
+        ETLCollection(
+            discogs_client=self.client_discogs, file_db=self.file_db, progress=progress
+        ).process()
+        DiscogsDerive(file_db=self.file_db).start(progress)
+        return (
+            DBStorage(self.file_db)
+            .read_sql(
+                """
+                SELECT count(DISTINCT items.id_release) AS records,
+                       count(DISTINCT artists.id_artist) AS artists
+                FROM collection_items items
+                LEFT JOIN release_artists artists ON artists.id_release = items.id_release
+                """
+            )
+            .to_dicts()[0]
         )
-        app_celery.update_state(state="PROGRESS", meta=progress)
-        collection.process()
-        derive = DiscogsDerive(file_db=self.file_db)
-        derive.start()

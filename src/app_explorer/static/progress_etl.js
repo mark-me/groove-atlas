@@ -1,80 +1,179 @@
-// The button is only there once the app is connected to Discogs
-const btnStart = document.getElementById('btn_start_etl');
+// Starts a load and shows how far it is, in `load_card.html`
+import { drawLoad } from './load_picture.js';
 
-if (btnStart) {
-    btnStart.addEventListener('click', () =>
-        // The app refuses a POST without this header: a page elsewhere cannot send it
-        followTask('/discogs_etl', { method: 'POST', headers: { 'X-Groove-Atlas': '1' } })
-    );
+const ASK_EVERY = 2000;  // Milliseconds
+const QUIET = 60000;  // Without a change for this long, the load may have stopped, or have another id
+const STEPS = ['value', 'records', 'connections'];
+
+const byId = id => document.getElementById(id);
+const count = number => number.toLocaleString('en');
+const plural = (number, word) => `${count(number)} ${word}${number === 1 ? '' : 's'}`;
+
+// `failure` says how the last load ended, when that was with an error
+export function showLoads(failure) {
+    for (const button of document.querySelectorAll('[data-start-load]')) {
+        button.addEventListener('click', () => {
+            button.disabled = true;
+            // The app refuses a POST without this header: a page elsewhere cannot send it
+            ask('/discogs_etl', { method: 'POST', headers: { 'X-Groove-Atlas': '1' } })
+                .then(({ task_id: id }) => follow(id))
+                .catch(() => {
+                    for (const id of ['start-problem', 'load-time']) byId(id).textContent = 'The app does not answer. Try again in a moment.';
+                })
+                .finally(() => { button.disabled = false; });
+        });
+    }
+    if (failure) showFailure(failure);
     // A load that runs already, for instance after opening the page again
-    followTask('/task_etl_id');
+    ask('/task_etl_id').catch(() => ({})).then(({ task_id: id }) => {
+        for (const button of document.querySelectorAll('[data-start-load]')) button.disabled = false;
+        // Only now, as a load that runs is not finished either
+        if (id) follow(id);
+        else byId('load-unfinished')?.classList.remove('d-none');
+    });
 }
 
-function readAnswer(response) {
+async function ask(address, options) {
+    const response = await fetch(address, options);
     // Not logged in any more: the page itself leads to the login
     if (response.status === 401) location.reload();
+    if (!response.ok) throw new Error(`${address} gives ${response.status}`);
     return response.json();
 }
 
-function followTask(url, options) {
-    btnStart.disabled = true;
-    fetch(url, options)
-        .then(readAnswer)
-        .then(data => {
-            if (data.task_id) {
-                showProgress(data.task_id);
-            } else {
-                btnStart.disabled = false;
+const pause = () => new Promise(resolve => setTimeout(resolve, ASK_EVERY));
+let following = null;
+
+async function follow(id) {
+    if (following === id) return;
+    following = id;
+    let last = '';
+    let changed = Date.now();
+    showProgress({ step: 'start' });
+    while (following === id) {
+        try {
+            const load = await ask(`/check_task/${id}`);
+            if (following !== id) return;
+            if (load.interrupted) {
+                byId('load-time').textContent = 'The load was interrupted. It goes on once the app runs again.';
+                byId('load-now').textContent = '';
+                const { task_id: running } = await ask('/task_etl_id');
+                if (running && running !== id) return follow(running);
+                if (Date.now() - changed > QUIET) location.reload();
+                await pause();
+                continue;
             }
-        })
-        .catch(() => { btnStart.disabled = false; });
+            if (load.status === 'SUCCESS' || load.status === 'FAILURE') {
+                following = null;
+                if (load.status === 'SUCCESS') showDone(load);
+                else showFailure(load.failure);
+                return;
+            }
+            const now = JSON.stringify(load);
+            if (now !== last) {
+                last = now;
+                changed = Date.now();
+            } else if (Date.now() - changed > QUIET) {
+                changed = Date.now();
+                const { task_id: running } = await ask('/task_etl_id');
+                // After a restart the load goes on under another id. When none runs, the page says why
+                if (!running) location.reload();
+                else if (running !== id) return follow(running);
+            }
+            // Before the worker has begun, there is nothing to tell yet
+            if (load.step) showProgress(load);
+        } catch {
+            byId('load-time').textContent = 'The app does not answer, trying again';
+        }
+        await pause();
+    }
 }
 
-function showProgress(taskId) {
-    btnStart.classList.replace('btn-primary', 'btn-secondary');
-    btnStart.textContent = 'Data retrieval in progress...';
-    document.getElementById('load_unfinished')?.remove();
-    statusDiv.textContent = 'This can take hours for a large collection.';
-    loadingCard.style.display = 'block';
-
-    let isFetching = false;  // Only send a new request when the previous one has completed
-    const intervalId = setInterval(() => {
-        if (isFetching) return;
-        isFetching = true;
-        fetch(`/check_task/${taskId}`)
-            .then(readAnswer)
-            .then(data => {
-                const time = new Date().toLocaleTimeString('nl-NL', { hour12: false });
-                statusDiv.textContent = `${time}: ${data.status}`;
-                showStage(data.collection_items, 'Collection item', collectionItemDiv, progressCollectionDiv);
-                showStage(data.collection_artists, 'Collection artist data for', collectionArtistDiv, progressArtistDiv);
-                if (data.status === 'SUCCESS') {
-                    finish(intervalId, 'Start');
-                    Swal.fire('Discogs ETL done!', 'Your collection information has been collected!', 'success');
-                } else if (data.status === 'FAILURE') {
-                    finish(intervalId, 'Continue');
-                    Swal.fire('Discogs ETL failed', 'The log of the worker says what went wrong. Continue goes on where the load stopped.', 'error');
-                }
-            })
-            .catch(() => { statusDiv.textContent = 'The app does not answer, trying again...'; })
-            .finally(() => { isFetching = false; });
-    }, 500);
+function duration(seconds) {
+    const minutes = Math.round(seconds / 60);
+    if (minutes < 1) return 'less than a minute';
+    if (minutes < 60) return `${minutes} min`;
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
-function showStage(stage, label, labelDiv, progressDiv) {
-    if (!stage) return;
-    labelDiv.textContent = `${label}: ${stage.item}`;
-    const bar = document.createElement('progress');
-    bar.className = 'w-100';
-    bar.max = stage.total;
-    bar.value = stage.current;
-    progressDiv.replaceChildren(bar);
+// Roughly, as it is a guess
+function timeLeft(seconds) {
+    const minutes = seconds / 60;
+    if (minutes < 9) return 'Less than 10 minutes left';
+    if (minutes < 85) return `About ${Math.ceil(minutes / 10) * 10} minutes left`;
+    const halves = Math.round(minutes / 30);
+    const hours = Math.floor(halves / 2);
+    return halves === 2 ? 'About an hour left' : `About ${hours}${halves % 2 ? ' and a half' : ''} hours left`;
 }
 
-function finish(intervalId, nextStep) {
-    clearInterval(intervalId);
-    btnStart.disabled = false;
-    btnStart.classList.replace('btn-secondary', 'btn-primary');
-    btnStart.textContent = nextStep;
-    loadingCard.style.display = 'none';
+function timeText(load) {
+    if (load.step === 'start' || load.step === 'value') return 'The first load can take hours. You can close this page.';
+    if (load.waiting) return 'Discogs does not answer. The load tries again for about a quarter of an hour.';
+    if (load.step === 'connections') return 'Almost done';
+    const left = load.seconds_left === null ? 'Working out how long it takes' : timeLeft(load.seconds_left);
+    const running = duration(load.seconds_running);
+    return load.continued ? `${left}. The load went on where it had stopped, ${running} ago.` : `${left}, running for ${running}`;
+}
+
+function showProgress(load) {
+    const records = load.total ? `Record ${count(load.record)} of ${count(load.total)}` : 'Getting ready';
+    const connected = load.step === 'connections';
+    // The record that is being loaded is not done yet
+    const share = load.total ? Math.min((load.record - 1) / load.total, 1) : 0;
+    show({
+        title: connected ? 'Making the connections' : records,
+        share: connected ? 1 : Math.max(share, 0),
+        percentage: connected ? 99 : Math.floor(Math.max(share, 0) * 100),
+        time: timeText(load),
+        now: load.now ? `Now: ${load.now}` : '',
+        step: load.step,
+        connected,
+    });
+}
+
+function showDone({ records, artists, seconds }) {
+    show({
+        title: 'Your collection is ready',
+        share: 1,
+        percentage: 100,
+        time: `${plural(records, 'record')} by ${plural(artists, 'artist')}${seconds === null ? '' : `, in ${duration(seconds)}`}`,
+        step: 'done',
+        connected: true,
+        ended: 'done',
+    });
+}
+
+function showFailure({ record = 0, total = 0, no_answer: noAnswer = false }) {
+    const share = total ? Math.max(record - 1, 0) / total : 0;
+    const why = noAnswer ? 'Discogs did not answer, also not after trying again.' : 'Something went wrong. The log of the worker says what.';
+    show({
+        title: total ? `Stopped at record ${count(record)} of ${count(total)}` : 'The load has stopped',
+        share,
+        percentage: Math.floor(share * 100),
+        time: `${why} What was loaded is kept, and Continue goes on from there.`,
+        step: total ? 'records' : 'value',
+        ended: 'stopped',
+    });
+}
+
+function show({ title, share, percentage, time, now = '', step, connected = false, ended = '' }) {
+    const card = byId('load-card');
+    byId('settings-card').classList.add('d-none');
+    card.classList.remove('d-none');
+    card.classList.toggle('load-still', ended !== '');
+    card.classList.toggle('load-stopped', ended === 'stopped');
+    byId('load-title').textContent = title;
+    byId('load-percentage').textContent = `${percentage}%`;
+    byId('load-bar').setAttribute('aria-valuenow', percentage);
+    byId('load-bar-fill').style.width = `${percentage}%`;
+    byId('load-time').textContent = time;
+    byId('load-now').textContent = now;
+    byId('load-continue').classList.toggle('d-none', ended !== 'stopped');
+    byId('load-open').classList.toggle('d-none', ended !== 'done');
+    const at = step === 'done' ? STEPS.length : STEPS.indexOf(step);
+    for (const item of card.querySelectorAll('[data-step]')) {
+        const place = STEPS.indexOf(item.dataset.step);
+        item.className = place < at ? 'done' : place === at && !ended ? 'busy' : '';
+    }
+    drawLoad(share, connected);
 }

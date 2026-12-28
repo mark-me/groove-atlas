@@ -131,6 +131,12 @@ def test_the_worker_is_asked_over_a_new_connection_each_time(web, client, monkey
     assert used[0] is not used[1]
 
 
+def test_no_load_runs_when_the_worker_does_not_answer(web, client, monkeypatch):
+    monkeypatch.setattr(web.celery_app.control, "broadcast", lambda *args, **kwargs: None)
+
+    assert client.get("/task_etl_id").json["task_id"] is None
+
+
 def test_the_environment_replaces_a_setting(app_dir, monkeypatch):
     from app_explorer.settings import load_settings
 

@@ -3,12 +3,12 @@
 import datetime as dt
 
 import polars as pl
-from celery import Celery
 from discogs_client import models
 
 from log_config import logging
 
 from .extractor import DiscogsETL
+from .progress import Progress
 
 logger = logging.getLogger(__name__)
 
@@ -19,19 +19,18 @@ class ETLMaster(DiscogsETL):
     This class handles the ETL process for Discogs master releases, including
     information like stats, genres, styles, tracks, artists, and videos.
     """
-    def __init__(self, release: models.Release, file_db: str, app_celery: Celery, progress: dict) -> None:
+    def __init__(self, release: models.Release, file_db: str, progress: Progress) -> None:
         """Initializes ETLMaster with release data and database information.
 
-        This method sets up the release object, database connection, Celery app,
-        and progress dictionary for master release data extraction.
+        This method sets up the release object, database connection,
+        and where to report progress for master release data extraction.
 
         Args:
             release (models.Release): The release object to extract data from.
             file_db (str): The path to the database file.
-            app_celery (Celery): The Celery application instance.
-            progress (dict): A dictionary to track the progress of the extraction.
+            progress (Progress): Where to report how far the load is.
         """
-        super().__init__(file_db, app_celery=app_celery, progress=progress)
+        super().__init__(file_db, progress=progress)
         self.obj_discogs = release
 
     def process(self) -> None:

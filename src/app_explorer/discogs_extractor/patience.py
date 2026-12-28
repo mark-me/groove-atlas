@@ -1,6 +1,7 @@
 """Asks Discogs again when it does not answer, so a short failure does not end a load of hours."""
 
 import time
+from collections.abc import Callable
 from urllib.parse import urlsplit
 
 from discogs_client import Client
@@ -23,14 +24,16 @@ WAITS_ERROR = (5, 30)
 class PatientFetcher:
     """Takes the place of the fetcher of a Discogs client, and tries again what fails."""
 
-    def __init__(self, fetcher) -> None:
+    def __init__(self, fetcher, on_wait: Callable[[bool], None] = lambda waiting: None) -> None:
         """Initializes PatientFetcher.
 
         Args:
             fetcher: The fetcher that asks Discogs. It signs each request, so a new try has a
                 signature of its own.
+            on_wait (Callable): Is told True before a wait, and False when Discogs answers again.
         """
         self._fetcher = fetcher
+        self._on_wait = on_wait
 
     def __getattr__(self, name: str):
         """Leaves everything but asking to the fetcher itself."""
@@ -57,6 +60,8 @@ class PatientFetcher:
             try:
                 content, status = self._fetcher.fetch(client, method, url, **kwargs)
                 if status < 500 or tries >= len(WAITS_ERROR):
+                    if tries:
+                        self._on_wait(False)
                     return content, status
                 problem, wait = f"error {status}", WAITS_ERROR[tries]
             except (ConnectionError, Timeout, ChunkedEncodingError) as e:
@@ -65,15 +70,17 @@ class PatientFetcher:
                 problem, wait = type(e).__name__, WAITS_CONNECTION[tries]
             tries += 1
             logger.warning(f"No answer for {urlsplit(url).path} ({problem}), asking again in {wait} s")
+            self._on_wait(True)
             time.sleep(wait)
 
 
-def be_patient(client: Client) -> None:
+def be_patient(client: Client, on_wait: Callable[[bool], None] = lambda waiting: None) -> None:
     """Lets a client wait longer and try again, for a load. A page should not wait that long.
 
     Args:
         client (Client): The client of Discogs.
+        on_wait (Callable): Is told when the client waits for Discogs, and when it goes on.
     """
     if not isinstance(client._fetcher, PatientFetcher):
         client.set_timeout(*TIMEOUTS_LOAD)
-        client._fetcher = PatientFetcher(client._fetcher)
+        client._fetcher = PatientFetcher(client._fetcher, on_wait)

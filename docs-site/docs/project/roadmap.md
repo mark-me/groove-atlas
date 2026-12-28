@@ -14,6 +14,7 @@ Loading a whole collection works with a real account, and only you can start it.
 - ✅ A clearer menu, and the version at the foot of each page · [Design](features/menu.md) · [#30](https://github.com/mark-me/groove-atlas/issues/30)
 - ✅ A page to log in, and a way to log out · [Design](features/login.md) · [#55](https://github.com/mark-me/groove-atlas/issues/55)
 - ✅ No About page any more · [Design](features/menu.md) · [#57](https://github.com/mark-me/groove-atlas/issues/57)
+- ✅ A loading page that shows how far the load is · [Design](features/loading-page.md) · [#59](https://github.com/mark-me/groove-atlas/issues/59)
 
 Known issues:
 

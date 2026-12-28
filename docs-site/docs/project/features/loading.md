@@ -14,7 +14,7 @@ The pages need more than Discogs gives at once: every record, its artists, and a
 
 ## What you see
 
-The settings page connects the app to Discogs, starts a load and shows how far it is. The [user guide](../../user/connect-discogs.md) describes it.
+The settings page connects the app to Discogs, starts a load and [shows how far it is](loading-page.md). The [user guide](../../user/connect-discogs.md) describes it.
 
 ## Rules
 

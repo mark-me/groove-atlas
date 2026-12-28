@@ -29,7 +29,7 @@ The web app and the worker are two processes with the same code. [honcho](https:
 | `src/app_explorer/analytics/` | The queries behind the pages |
 | `src/app_explorer/tasks.py`, `celery_config.py` | The Celery tasks and the connection to Redis |
 | `src/app_explorer/discogs_extractor/` | Loading and deriving data: see [Loading from Discogs](discogs-etl.md) |
-| `src/app_explorer/task_simulator.py` | A fake load, for working on the progress bars |
+| `src/app_explorer/task_simulator.py` | A fake load, for working on the loading page |
 | `src/db_operations/` | `DBStorage`, the base class for everything that touches the database |
 | `src/utils/` | The secrets file, and copies and backups of the database |
 | `src/log_config/` | Logging as JSON, to the console and `log.json` |

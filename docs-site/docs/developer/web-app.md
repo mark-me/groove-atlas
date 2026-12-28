@@ -4,7 +4,7 @@ icon: lucide/app-window
 
 # Web App
 
-The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX, Font Awesome and SweetAlert come from a CDN, each in a [fixed version](checks.md#cdn). [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
+The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX and Font Awesome come from a CDN, each in a [fixed version](checks.md#cdn). [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
 
 ## 🛣️ Routes
 
@@ -83,10 +83,30 @@ sequenceDiagram
 
 The callback address is `GROOVE_ATLAS_URL` with `/receive-token`: see [Configuration](configuration.md).
 
-## 📊 Progress
+## 📊 Progress {#progress}
 
-`static/progress_etl.js` asks `/check_task/<task_id>` for the progress every half second. The worker reports it with `update_state`, as a dictionary per stage:
+The settings page shows the [loading page](../project/features/loading-page.md) when a load runs or has failed. `templates/load_card.html` is its frame, `static/progress_etl.js` fills it and `static/load_picture.js` draws the picture.
+
+The worker reports with `Progress` in `discogs_extractor/progress.py`, and the script asks `/check_task/<task_id>` every two seconds:
 
 ```json
-{"collection_items": {"current": 12, "total": 340, "item": "Title of the record"}}
+{
+  "status": "PROGRESS",
+  "step": "records",
+  "continued": false,
+  "record": 12,
+  "total": 340,
+  "now": "Name of the artist, releases, page 3 of 12",
+  "waiting": false,
+  "seconds_left": 14400,
+  "seconds_running": 520
+}
 ```
+
+`step` is `start`, `value`, `records` or `connections`. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
+
+- **Done:** the answer has the numbers of `records` and `artists`, and the `seconds` it took, unless the load went on after a stop.
+- **An error:** `failure` says at which record, and whether Discogs did not answer. It comes from `collection_load.failed`, so the page also knows it later.
+- **An interruption:** Celery calls it a failure when the worker is stopped. When there is an unfinished copy without that file, the answer is `interrupted` instead, and the script waits for the load to go on under another id.
+
+When nothing changes for a minute, the script asks which load runs, and loads the page again when there is none.

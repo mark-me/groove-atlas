@@ -4,13 +4,13 @@ import datetime as dt
 from json.decoder import JSONDecodeError
 
 import polars as pl
-from celery import Celery
 from discogs_client import models
 
 from log_config import logging
 
 from .extractor_artist import ETLArtist
 from .extractor_master import ETLMaster
+from .progress import Progress
 
 logger = logging.getLogger(__name__)
 
@@ -35,21 +35,20 @@ class ETLRelease(ETLMaster):
     information like release details, artists, labels, formats, genres, styles,
     credits, tracks, track artists, videos, and marketplace stats.
     """
-    def __init__(self, release: models.Release, file_db: str, app_celery: Celery, progress: dict) -> None:
+    def __init__(self, release: models.Release, file_db: str, progress: Progress) -> None:
         """Initializes ETLRelease with release data and database information.
 
-        This method sets up the release object, database connection, Celery app,
-        progress dictionary, and initializes the artist ETL process.
+        This method sets up the release object, database connection,
+        where to report progress, and initializes the artist ETL process.
 
         Args:
             release (models.Release): The release object to extract data from.
             file_db (str): The path to the database file.
-            app_celery (Celery): The Celery application instance.
-            progress (dict): A dictionary to track the progress of the extraction.
+            progress (Progress): Where to report how far the load is.
         """
-        super().__init__(release=release, file_db=file_db, app_celery=app_celery, progress=progress)
+        super().__init__(release=release, file_db=file_db, progress=progress)
         self.obj_discogs = release
-        self.artist_etl = ETLArtist(artists=release.artists, file_db=self.file_db, app_celery=app_celery, progress=progress)
+        self.artist_etl = ETLArtist(artists=release.artists, file_db=self.file_db, progress=progress)
 
     def process(self) -> None:
         """Processes release data and stores it in the database.

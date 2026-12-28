@@ -17,9 +17,9 @@ The settings page now shows **Retrieve Discogs data** instead.
 !!! note "Back on a page that does not exist?"
     Discogs sends you to the address in `GROOVE_ATLAS_URL`. See step 4 of the [installation](installation.md#install-with-docker-compose).
 
-## 📥 Load your collection
+## 📥 Load your collection {#load}
 
-Choose **Start** on the settings page. Two bars show the progress: one for your records, and one for the artist that is being read. You can close the page; the load goes on, and the bars are back when you open the settings again.
+Choose **Start** on the settings page. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again.
 
 The first load can take hours. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new.
 
@@ -29,7 +29,7 @@ The pages keep showing the old collection until the load is done.
 
 When the computer or the app restarts during a load, the load goes on by itself once the app runs again.
 
-After an error it waits for you. The settings page then shows **Continue** instead of **Start**.
+After an error it waits for you. The settings page then says at which record it stopped, with the button **Continue**.
 
 Both ways it goes on with the artist where it stopped, and what was fetched before stays.
 

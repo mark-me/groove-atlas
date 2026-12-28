@@ -1,5 +1,6 @@
 """The copy that a load works in, and the backups."""
 
+import json
 import os
 import shutil
 import time
@@ -61,17 +62,35 @@ class ManageDB:
         """
         return self.has_unfinished_load() and not os.path.exists(self._mark_failed)
 
-    def set_failed(self, failed: bool) -> None:
+    def set_failed(self, failed: bool, about: dict | None = None) -> None:
         """Remembers whether the load ended with an error, also after a restart.
 
         Args:
             failed (bool): False when a load begins or goes on.
+            about (dict | None): What to tell the owner about it, for `failure`.
         """
         if failed:
-            with open(self._mark_failed, "w"):
-                pass
+            with open(self._mark_failed, "w") as file:
+                json.dump(about or {}, file)
         elif os.path.exists(self._mark_failed):
             os.remove(self._mark_failed)
+
+    def failure(self) -> dict | None:
+        """Gives what is known about the error that ended the last load.
+
+        Returns:
+            dict | None: None if it did not end with an error. Empty if nothing is known, as after an
+                error in an older version of the app.
+        """
+        if not self.has_unfinished_load():
+            return None
+        try:
+            with open(self._mark_failed) as file:
+                return json.load(file)
+        except FileNotFoundError:
+            return None
+        except ValueError:
+            return {}
 
     def can_resume(self) -> bool:
         """Checks whether a load can go on in the copy that an earlier one has left behind.
