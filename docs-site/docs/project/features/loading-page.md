@@ -16,12 +16,12 @@ A first load takes hours, and its page said little about it: two bars that start
 
 A record with a ring, like Saturn. A satellite goes round it once during the whole load, and leaves the ring yellow. Stars appear as records come in, and the last step ties them together.
 
-Below it are the record that is being loaded, one bar and one percentage for the whole load, the time left, what is being fetched right now, and the three steps: the value of the collection, records and artists, connections.
+Below it are the record that is being loaded, one bar and one percentage for the whole load, the time left, what is being fetched right now, and the four steps: the value of the collection, records and artists, new releases of your artists, connections.
 
 ## Rules
 
-- **The percentage** counts the records that are done. It stays at 99% while the connections are made.
-- **The time left** follows from the last 50 records that were fetched, and is there after ten. It is a guess: a record with many new artists takes far longer than one without.
+- **The percentage** counts the records that are done. It stays at 99% while the lists of artists are [refreshed](refresh-artists.md) and the connections are made. During the first, the title says at which artist it is.
+- **The time left** follows from the last 50 records that were fetched, or lists that were refreshed, and is there after ten. It is a guess: a record with many new artists takes far longer than one without.
 - **After a stop** the page says that the load went on where it was. A page that stayed open follows it by itself. What was loaded before does not count for the time left.
 - **When Discogs does not answer**, the page says that the load is trying again.
 - **After an error** the page says at which record the load stopped, and whether Discogs did not answer or something else went wrong. **Continue** goes on. This is still there when you open the page later.

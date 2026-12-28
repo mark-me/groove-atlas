@@ -24,7 +24,7 @@
   </div>
   <div class="card-body">
     {% if not has_numbers %}
-      <div class="alert alert-secondary">Your collection was loaded before the app kept how many people have a release, so the best known are not first.</div>
+      <div class="alert alert-secondary">Some of your artists were loaded before the app kept how many people have a release, so the best known are not all first. Each load refreshes a part of them.</div>
     {% endif %}
     {% if found.releases %}
       <p>{{ '{:,}'.format(found.qty) }} {{ 'release' if found.qty == 1 else 'releases' }} by your artists, singles included

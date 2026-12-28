@@ -23,7 +23,7 @@ icon: lucide/telescope
 - **A release by two of your artists** is there once, with both names. It counts for both, and is there when it is in the first three of one of them.
 - **The genre is that of the artist**: the genres of the records you have by them. Discogs does not give the genre of a release in its list.
 - **A release without a year** is only in the list when no decade is chosen.
-- **A database from before** the app kept how many people have a release says that the best known are not first. Loading again does not help, as a load does not fetch the list of an artist again.
+- **A database from before** the app kept how many people have a release says that the best known are not all first, until each list has been [refreshed](refresh-artists.md).
 
 ## Not included
 

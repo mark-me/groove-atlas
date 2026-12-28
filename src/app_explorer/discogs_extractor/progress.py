@@ -3,7 +3,7 @@
 import time
 from collections import deque
 
-# The time left follows from the last records, as the first ones bring the most new artists
+# The time left follows from the last records, or lists of releases, as the first ones bring the most new artists
 RECORDS_PACE = 50
 # With fewer, one artist with many releases would decide it
 RECORDS_MIN = 10
@@ -28,6 +28,8 @@ class Progress:
             "continued": continued,
             "record": 0,
             "total": 0,
+            "artist": 0,
+            "artists": 0,
             "now": "",
             "waiting": False,
             "seconds_left": None,
@@ -37,9 +39,11 @@ class Progress:
         """Begins a step.
 
         Args:
-            name (str): `value`, `records` or `connections`.
+            name (str): `value`, `records`, `releases` or `connections`.
         """
         self._end_record()
+        # A record says nothing about how long a list of releases takes
+        self._pace.clear()
         self._report(step=name, now="", seconds_left=None)
 
     def record(self, number: int, total: int, title: str) -> None:
@@ -50,12 +54,19 @@ class Progress:
             total (int): The number of records in the collection.
             title (str): Its title.
         """
-        self._end_record()
-        self._began_record = time.monotonic()
-        left = None
-        if len(self._pace) >= RECORDS_MIN:
-            left = round(sum(self._pace) / len(self._pace) * max(total - number + 1, 0))
+        left = self._begin(number, total)
         self._report(record=number, total=total, now=title, seconds_left=left)
+
+    def artist(self, number: int, total: int, name: str) -> None:
+        """Begins the next artist whose releases are fetched again.
+
+        Args:
+            number (int): Its place among them, from 1.
+            total (int): The number of artists that this load does.
+            name (str): Its name.
+        """
+        left = self._begin(number, total)
+        self._report(artist=number, artists=total, now=name, seconds_left=left)
 
     def skip_record(self) -> None:
         """Leaves this record out of the pace, as it says nothing about the ones to come."""
@@ -78,6 +89,14 @@ class Progress:
         # The next records will not take that long
         self.skip_record()
         self._report(waiting=waiting)
+
+    def _begin(self, number: int, total: int) -> int | None:
+        """Begins the next one, and gives the seconds left once that can be said."""
+        self._end_record()
+        self._began_record = time.monotonic()
+        if len(self._pace) < RECORDS_MIN:
+            return None
+        return round(sum(self._pace) / len(self._pace) * max(total - number + 1, 0))
 
     def _end_record(self) -> None:
         if self._began_record is not None:

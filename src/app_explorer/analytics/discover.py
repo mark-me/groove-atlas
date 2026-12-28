@@ -14,15 +14,21 @@ class Discover(DBStorage):
     """What the artists in the collection made that is not in the collection, in one list."""
 
     def has_numbers(self) -> bool:
-        """Whether the database has how many people at Discogs have a release.
+        """Whether each list of releases has how many people at Discogs have them.
 
         Returns:
-            bool: False for a database from before the app kept the numbers.
+            bool: False while there are lists from before the app kept the numbers. A load refreshes
+                a part of them.
         """
         if not self.column_exists("artist_masters", "qty_has"):
             return False
-        return not self.read_sql(
-            "SELECT 1 FROM artist_masters WHERE qty_has IS NOT NULL LIMIT 1"
+        return self.read_sql(
+            """
+            SELECT am.id_artist FROM artist_masters am
+            INNER JOIN release_artists ra ON ra.id_artist = am.id_artist
+            INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+            GROUP BY am.id_artist HAVING COUNT(am.qty_has) = 0 LIMIT 1
+            """
         ).is_empty()
 
     def genres(self) -> list:

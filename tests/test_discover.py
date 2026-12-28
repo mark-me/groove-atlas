@@ -128,3 +128,14 @@ def test_a_database_from_before_the_numbers_shows_the_list_and_says_so(load, app
 
     assert len(titles()) == 3
     assert "loaded before the app kept" in client.get("/discover").text
+
+
+def test_the_page_says_so_until_each_list_has_the_numbers(load, app_dir, client):
+    load(14, 16)
+    db = DBStorage(str(app_dir / "collection.db"))
+
+    db.execute_sql("UPDATE artist_masters SET qty_has = 1 WHERE id_artist = 7")
+    assert "loaded before the app kept" not in client.get("/discover").text
+
+    db.execute_sql("UPDATE artist_masters SET qty_has = NULL WHERE id_artist = 7")
+    assert "loaded before the app kept" in client.get("/discover").text

@@ -21,9 +21,15 @@ The settings page now shows **Retrieve Discogs data** instead.
 
 Choose **Start** on the settings page. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again. When it is done, **Open your collection** leads to your records.
 
-The first load can take hours: a collection of 1,483 records by 737 artists took about nine. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new.
+The first load can take hours: a collection of 1,483 records by 737 artists took about nine. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new, and [some lists again](#refresh).
 
 The pages keep showing the old collection until the load is done.
+
+### New releases of your artists {#refresh}
+
+Artists go on making records. Each load therefore also fetches the lists of what your artists released again: those of 50 artists, the oldest lists first. With 737 artists and a load every week, each list is renewed about every fifteen weeks. The page of an artist says from when its list is.
+
+This comes after the records. Artists that are new in this load are not fetched twice, so in a first load there is nothing to do here.
 
 ### Get a message when it is done {#message}
 

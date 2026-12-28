@@ -36,7 +36,7 @@ The releases under the artist's own name that you do not have, those that most p
 - **Singles are listed too**, as Discogs does not say in its list which release is an album and which is a single.
 - **Left out** are records the artist only appears on, which have [their own part](#also-appears-on), and unofficial releases.
 
-The list is as old as the moment the artist was first loaded.
+The bottom of the page says from when the list is. Each load [refreshes a part of the lists](connect-discogs.md#refresh).
 
 ### Also appears on {#also-appears-on}
 

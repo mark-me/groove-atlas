@@ -218,6 +218,22 @@ class DBStorage:
         with self.engine.connect() as con:
             df.write_database(table_name=name_table, connection=con, if_table_exists="append")
 
+    def replace_rows(
+        self, df: pl.DataFrame | None, name_table: str, name_column: str, value: int
+    ) -> None:
+        """Puts new rows in the place of those with a value in a column, all of it or nothing.
+
+        Args:
+            df (pl.DataFrame | None): The new rows, or None when there are none.
+            name_table (str): The name of the table.
+            name_column (str): The column that tells which rows go.
+            value (int): Its value in those rows.
+        """
+        with self.engine.begin() as con:
+            con.execute(text(f"DELETE FROM {name_table} WHERE {name_column} = {int(value)}"))
+            if df is not None:
+                df.write_database(table_name=name_table, connection=con, if_table_exists="append")
+
     def read_view(self, name_view: str) -> pl.DataFrame:
         """Reads data from a database view.
 

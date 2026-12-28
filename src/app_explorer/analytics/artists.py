@@ -1,5 +1,7 @@
 """The queries behind the pages of artists."""
 
+import datetime as dt
+
 import polars as pl
 
 from db_operations import DBStorage
@@ -85,6 +87,18 @@ class Artists(DBStorage):
         rows = [row for row in self._discography(id_artist) if row["is_own"]]
         missing = [row for row in rows if row["id_release_owned"] is None]
         return {"missing": missing, "in_collection": len(rows) - len(missing)}
+
+    def releases_loaded(self, id_artist: int) -> dt.datetime | None:
+        """From when the list of what an artist released is.
+
+        Args:
+            id_artist (int): The ID of the artist.
+
+        Returns:
+            dt.datetime | None: When it was loaded, or None when there is nothing in it.
+        """
+        sql = "SELECT MAX(dt_loaded) FROM artist_masters WHERE id_artist = :id_artist"
+        return self.read_sql(sql, id_artist=id_artist).item()
 
     def appears_on(self, id_artist: int) -> list:
         """The releases of others that the artist is on, as a guest or on a compilation.

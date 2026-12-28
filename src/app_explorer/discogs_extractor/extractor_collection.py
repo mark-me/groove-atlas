@@ -4,15 +4,22 @@ import datetime as dt
 
 import polars as pl
 from discogs_client import Client, models
+from requests.exceptions import RequestException
 
+from app_explorer.names import VARIOUS
 from log_config import logging
+from utils.manage_db import TABLE_DONE
 
 from .extractor import CANNOT_GIVE, DiscogsETL
+from .extractor_artist import ETLArtist
 from .extractor_release import ETLRelease
 from .progress import Progress
 from .schema import create_tables
 
 logger = logging.getLogger(__name__)
+
+# How many artists get their list of releases again in one load, so that it does not take hours
+LISTS_PER_LOAD = 50
 
 
 class ETLCollection(DiscogsETL):
@@ -35,7 +42,7 @@ class ETLCollection(DiscogsETL):
         """Processes collection value and items.
 
         This method orchestrates the extraction and loading of collection value
-        and collection items data.
+        and collection items data, and refreshes the oldest lists of releases.
         """
         logger.info("Started ETL for collection")
         self.db.drop_table(name_table="collection_items")
@@ -44,6 +51,11 @@ class ETLCollection(DiscogsETL):
             self.collection_value(target_table="collection_value")
             self._set_done("collection_value")
         self.collection_items(target_table="collection_items")
+        try:
+            self.refresh_releases()
+        except RequestException as e:
+            # All records are in, and those should not wait for this. The next load tries again
+            logger.error(f"Discogs does not answer, so not all lists are refreshed: {e}")
 
     def collection_value(self, target_table: str) -> None:
         """Extracts and stores the user's collection value.
@@ -135,3 +147,47 @@ class ETLCollection(DiscogsETL):
         except CANNOT_GIVE as e:
             # One record that Discogs can't give should not end a load of hours
             logger.error(f"Could not extract release '{dict_item['title']}': {e}")
+
+    def refresh_releases(self) -> None:
+        """Fetches the releases of some artists again, those that were asked for longest ago first.
+
+        Not of the artists that this load has fetched or refreshed itself, before it was stopped or
+        after.
+        """
+        qty_done = self.db.read_sql(
+            f"SELECT count(*) FROM {TABLE_DONE} WHERE part LIKE 'refresh %'"
+        ).item()
+        # A database from before the moment was kept has it with the releases, if there are any
+        artists = self.db.read_sql(
+            f"""
+            SELECT id_artist, name_artist FROM artist
+            WHERE id_artist IN (
+                    SELECT ra.id_artist FROM release_artists ra
+                    INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+                )
+                AND id_artist <> {VARIOUS}
+                AND NOT EXISTS (
+                    SELECT 1 FROM {TABLE_DONE}
+                    WHERE part IN ('artist ' || id_artist, 'refresh ' || id_artist)
+                )
+            ORDER BY COALESCE(
+                dt_releases_asked,
+                (SELECT MAX(am.dt_loaded) FROM artist_masters am WHERE am.id_artist = artist.id_artist)
+            ) NULLS FIRST, id_artist
+            LIMIT {max(LISTS_PER_LOAD - qty_done, 0)}
+            """
+        ).to_dicts()
+        if not artists:
+            return
+        logger.info(f"Refresh the releases of {len(artists)} artists")
+        self.progress.step("releases")
+        etl = ETLArtist(artists=[], file_db=self.file_db, progress=self.progress)
+        for number, row in enumerate(artists, start=qty_done + 1):
+            self.progress.artist(number, qty_done + len(artists), row["name_artist"])
+            etl.refresh(
+                models.Artist(
+                    self.discogs_client, {"id": row["id_artist"], "name": row["name_artist"]}
+                )
+            )
+            # Also when Discogs failed to give them: the next load tries again, this one does not
+            self._set_done(f"refresh {row['id_artist']}")
