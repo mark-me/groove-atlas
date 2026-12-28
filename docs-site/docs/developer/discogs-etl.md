@@ -39,6 +39,8 @@ The copy says for itself what is in it, so a load can stop at any moment:
 
 When the worker starts, and every minute after that, it looks for such a copy that no load is working on, and goes on with it by itself (`continue_load` in `tasks.py`). So a load also goes on when Redis was away, or when only its own process was killed. After five times without finishing it waits for its owner, as something cuts it off each time. The count is in `collection_load.times`, so it survives a restart. It also waits when the load ended with an error: `ManageDB` then puts a file `collection_load.failed` next to the copy, which says where it stopped, and removes it when the owner goes on. An error of Redis does not count, as Redis can be gone a moment before the app when everything stops.
 
+When a load is done, or waits for its owner, `message.py` sends a message through ntfy. One that was interrupted and goes on by itself sends none (`ManageDB.was_interrupted`). A message that cannot be sent is logged without its address, as that is as good as a key, and changes nothing about the load.
+
 Only one load runs at a time: it holds a lock on `collection_load.lock`, which the system lets go of when the process ends. A second one ends at once. A load also gets along what there was when it was asked for (`ManageDB.state`): the unfinished copy, or the database. When that has changed once its turn comes, another load has done its work, and it ends too. So choosing **Start** or **Continue** twice loads once.
 
 So a stop costs at most the work on one artist. A record that Discogs could not give is not in `load_done`, and is tried again.

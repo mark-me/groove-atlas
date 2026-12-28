@@ -8,7 +8,9 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
-Nothing yet.
+### ✨ Added
+
+- A [message on your phone](features/load-message.md) when a load is done, or has stopped and waits for you, through ntfy. It is off until you fill in `GROOVE_ATLAS_NTFY_URL`.
 
 ## 📦 v0.3.0 {#v030}
 

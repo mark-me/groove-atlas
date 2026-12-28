@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 FROM_ENVIRONMENT = {
     "GROOVE_ATLAS_URL": "url",
     "GROOVE_ATLAS_PASSWORD": "password",
+    "GROOVE_ATLAS_NTFY_URL": "ntfy_url",
     "DISCOGS_CONSUMER_KEY": "discogs_consumer_key",
     "DISCOGS_CONSUMER_SECRET": "discogs_consumer_secret",
 }
