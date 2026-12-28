@@ -56,6 +56,7 @@ nav = [
       { "Refresh the Releases of an Artist" = "project/features/refresh-artists.md" },
       { "Load by Itself" = "project/features/scheduled-load.md" },
       { "Pictures of the People on Your Records" = "project/features/people-pictures.md" },
+      { "A New Page for an Artist" = "project/features/artist-page.md" },
       { "An Artist as a Solar System" = "project/features/solar-system.md" },
       { "The Work of an Artist at a Glance" = "project/features/work-at-a-glance.md" },
       { "Musicians as Tracks on a Tape" = "project/features/musicians-as-tracks.md" },
