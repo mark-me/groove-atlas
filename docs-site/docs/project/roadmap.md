@@ -19,7 +19,7 @@ Loading a whole collection works with a real account, and only you can start it.
 Known issues:
 
 - ✅ The old key and secret of Discogs are in the public history · [#18](https://github.com/mark-me/groove-atlas/issues/18)
-- [Loading was never tested with a real account](known-issues.md#loading) · [#19](https://github.com/mark-me/groove-atlas/issues/19)
+- ✅ Loading was never tested with a real account · [#19](https://github.com/mark-me/groove-atlas/issues/19)
 - ✅ A page elsewhere can start a load · [#20](https://github.com/mark-me/groove-atlas/issues/20)
 - ✅ A short failure of the network ends a load · [#52](https://github.com/mark-me/groove-atlas/issues/52)
 - ✅ An answer of Discogs that cannot be read ends a load · [#62](https://github.com/mark-me/groove-atlas/issues/62)
