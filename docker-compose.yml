@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       - TZ=Europe/Amsterdam
-      - GROOVE_ATLAS_URL=https://groove-atlas.mr-black.net
+      - GROOVE_ATLAS_URL=http://localhost:5000
       - REDIS_URL=redis://redis:6379/0
     env_file:
       - .env
