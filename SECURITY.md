@@ -21,7 +21,7 @@ Groove Atlas is meant to run at home, for one owner. Of particular interest are:
 - cross-site scripting, also by text that comes from Discogs;
 - a query on the database that the app did not mean to do.
 
-Out of scope are problems that need access to the server or its data folder, and running the app without a password on an open network: everyone who can open it can then see the collection and start a load. The [known issues](https://mark-me.github.io/groove-atlas/project/known-issues/#security) list what has been found already.
+Out of scope are problems that need access to the server or its data folder, and running the app without a password on an open network: everyone who can open it can then see the collection and start a load. The [known issues](https://mark-me.github.io/groove-atlas/project/known-issues/) list what has been found already.
 
 ## How the project keeps its dependencies safe
 

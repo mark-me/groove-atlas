@@ -13,9 +13,3 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Loading was tested with a made-up Discogs, not yet with a real account. | Medium | An answer of Discogs that differs from what was expected can still end a load. | [#19](https://github.com/mark-me/groove-atlas/issues/19) · [What a load does](../developer/discogs-etl.md) |
-
-## 🔒 Security {#security}
-
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The key and secret the app used at Discogs before are still in the history of the repository, which is public. | High | Others can pose as the app at Discogs, until the owner replaces them there. | [#18](https://github.com/mark-me/groove-atlas/issues/18) · [Settings](../developer/configuration.md) |
