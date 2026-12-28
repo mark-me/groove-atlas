@@ -1,9 +1,6 @@
 {% extends 'layout.html' %}
 {% import 'macro_cards.html' as card_macro with context -%}
-
-{% macro to_page(number, text) -%}
-  <a class="btn btn-secondary btn-sm" href="{{ url_for('discover', page=number, **chosen) }}">{{ text }}</a>
-{%- endmacro %}
+{% import 'macro_paging.html' as paging_macro -%}
 
 {% block content %}
 <div class="card">
@@ -33,13 +30,7 @@
       <p>{{ '{:,}'.format(found.qty) }} {{ 'release' if found.qty == 1 else 'releases' }} by your artists, singles included
         {%- if not chosen.all %}, at most {{ qty_per_artist }} per artist{% endif %}. Choose one to open it on Discogs.</p>
       {{ card_macro.list_releases(found.releases, show_artist=true, shown=found.releases|length) }}
-      {% if found.pages > 1 %}
-        <nav class="d-flex justify-content-center align-items-center gap-3" aria-label="Pages">
-          {% if found.page > 1 %}{{ to_page(found.page - 1, 'Previous') }}{% endif %}
-          <span class="small text-secondary">Page {{ found.page }} of {{ found.pages }}</span>
-          {% if found.page < found.pages %}{{ to_page(found.page + 1, 'Next') }}{% endif %}
-        </nav>
-      {% endif %}
+      {{ paging_macro.to_other_pages(found, 'discover', chosen) }}
     {% else %}
       <p class="mb-0">Nothing by your artists fits this.</p>
     {% endif %}

@@ -14,6 +14,7 @@ What a load already fetches and no page shows. It needs no new load.
 - ✅ Also appears on · [Design](features/also-appears-on.md) · [#38](https://github.com/mark-me/groove-atlas/issues/38)
 - ✅ The people behind your records · [Design](features/people.md) · [#39](https://github.com/mark-me/groove-atlas/issues/39)
 - ✅ An artist without a primary picture has no page · [#84](https://github.com/mark-me/groove-atlas/issues/84)
+- An artist's name has a number on some pages and not on others · [Known issue](known-issues.md#artists) · [#87](https://github.com/mark-me/groove-atlas/issues/87)
 
 ## v0.4.0 · A collection that keeps up {#v040}
 

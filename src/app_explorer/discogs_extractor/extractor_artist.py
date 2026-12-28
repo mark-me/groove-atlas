@@ -6,11 +6,11 @@ import polars as pl
 from discogs_client import models
 from discogs_client.exceptions import HTTPError, MalformedResponseError
 
+from app_explorer.names import VARIOUS
 from log_config import logging
 
 from .extractor import CANNOT_GIVE, DiscogsETL
 from .progress import Progress
-from .schema import VARIOUS
 
 logger = logging.getLogger(__name__)
 

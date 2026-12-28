@@ -1,7 +1,6 @@
 """Derives the network of artists behind the Connections page."""
 
 import random
-import re
 from collections import defaultdict
 
 import igraph as ig
@@ -9,8 +8,8 @@ import polars as pl
 
 from db_operations import DBStorage
 
+from app_explorer.names import VARIOUS, plain_name
 from app_explorer.roles import on_the_record, plays
-from .schema import VARIOUS
 
 # From this many records, someone without a record of their own in the collection is in the network
 MUSICIAN_RECORDS = 5
@@ -79,7 +78,7 @@ class DeriveArtistNetwork(DBStorage):
         names = {}
         for table, id_column, name_column in sources:
             sql = f"SELECT DISTINCT {id_column}, {name_column} FROM {table} ORDER BY ALL"
-            names |= {i: re.sub(r" \(\d+\)$", "", name or "?") for i, name in self.read_sql(sql).rows()}
+            names |= {i: plain_name(name) for i, name in self.read_sql(sql).rows()}
         return names
 
     def _collection(self) -> dict[int, int]:

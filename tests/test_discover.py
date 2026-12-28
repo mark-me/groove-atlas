@@ -50,6 +50,9 @@ def test_the_list_has_what_the_lists_of_the_artists_have_each_release_once(load,
     assert len(listed) == len(set(listed)) == found["qty"]
     assert set(listed) == of_artists != set()
     assert titles()[:2] == ["Well known", "Little known"]
+    # In the same order too
+    of_solo = [row["id_master"] for row in Artists(file_db).not_in_collection(5)["missing"]]
+    assert [row["id"] for row in found["releases"] if row["artists"][0]["id_artist"] == 5] == of_solo
 
 
 def test_what_you_have_and_what_an_artist_only_appears_on_is_not_there(load, add, titles):
@@ -104,7 +107,7 @@ def test_a_long_list_has_pages_that_keep_the_choice(load, add, client, titles):
         assert titles(decade=1980, all=1, page=page)
 
 
-@pytest.mark.parametrize("query", [{"decade": "x' OR 1=1"}, {"genre": "' OR 1=1 --"}, {"genre": ":x"}, {"decade": 1200}])
+@pytest.mark.parametrize("query", [{"decade": "x' OR 1=1"}, {"genre": "' OR 1=1 --"}, {"genre": ":x"}, {"decade": 1200}, {"decade": 10**30}, {"page": 10**30}])
 def test_a_choice_that_does_not_exist_is_no_error(load, client, query):
     load(14)
 

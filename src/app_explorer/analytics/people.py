@@ -1,12 +1,19 @@
 """The queries behind the people on the records: who plays, sings, arranges, conducts or produces."""
 
-import re
 from collections import Counter
 
+from app_explorer.names import VARIOUS, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
-from .artists import VARIOUS
+from .paging import divide
+
+# Who is named on which record, on the whole of it or on a track
+SQL_CREDITS = """(
+    SELECT id_artist, id_release, name_artist, role FROM release_credits
+    UNION
+    SELECT id_artist, id_release, name_artist, role FROM release_track_artists
+)"""
 
 # On this many records of others, someone is in the list
 QTY_RECORDS = 2
@@ -46,8 +53,7 @@ class People(DBStorage):
                 person["id_artist"],
             )
         )
-        pages = max(1, -(-len(found) // QTY_PER_PAGE))
-        page = min(max(1, page), pages)
+        page, pages = divide(len(found), QTY_PER_PAGE, page)
         shown = found[(page - 1) * QTY_PER_PAGE : page * QTY_PER_PAGE]
         for person in shown:
             credits = person.pop("credits")
@@ -116,14 +122,9 @@ class People(DBStorage):
             own AS (
                 SELECT one AS id_artist, other AS id_owner FROM belongs
                 UNION SELECT other, one FROM belongs
-            ),
-            c AS (
-                SELECT id_artist, id_release, name_artist, role FROM release_credits
-                UNION
-                SELECT id_artist, id_release, name_artist, role FROM release_track_artists
             )
             SELECT c.id_artist, c.id_release, c.role,
-                COALESCE(a.name_artist, c.name_artist, '?') AS name_artist,
+                COALESCE(a.name_artist, c.name_artist) AS name_artist,
                 a.id_artist IS NOT NULL AND c.id_artist IN (
                     SELECT ra.id_artist FROM release_artists ra
                     INNER JOIN collection_items ci ON ci.id_release = ra.id_release
@@ -134,7 +135,7 @@ class People(DBStorage):
                     SELECT (own.id_artist, ra.id_release) FROM release_artists ra
                     INNER JOIN own ON own.id_owner = ra.id_artist
                 ) AS is_own
-            FROM c
+            FROM {SQL_CREDITS} c
             LEFT JOIN artist a ON a.id_artist = c.id_artist
             WHERE c.id_artist NOT IN (0, {VARIOUS})
                 AND c.id_release IN (SELECT id_release FROM collection_items)
@@ -151,8 +152,7 @@ class People(DBStorage):
             credit = found.setdefault((row["id_artist"], row["id_release"]), row | {"roles": []})
             credit["roles"] += [part for part in roles[role] if part not in credit["roles"]]
         for credit in found.values():
-            # Without the number that tells namesakes apart at Discogs
-            credit["name_artist"] = re.sub(r" \(\d+\)$", "", credit["name_artist"])
+            credit["name_artist"] = plain_name(credit["name_artist"])
         return list(found.values())
 
     def _records(self, id_artist: int) -> dict:
@@ -164,14 +164,12 @@ class People(DBStorage):
         Returns:
             dict: The records per id.
         """
-        sql = """
+        sql = f"""
             SELECT ci.id_release, MAX(ci.title) AS title, MAX(NULLIF(ci.year_released, 0)) AS year,
                 MAX(ci.url_thumbnail) AS url_thumb
             FROM collection_items ci
             WHERE ci.id_release IN (
-                SELECT id_release FROM release_credits WHERE id_artist = :id
-                UNION
-                SELECT id_release FROM release_track_artists WHERE id_artist = :id
+                SELECT id_release FROM {SQL_CREDITS} WHERE id_artist = :id
             )
             GROUP BY ci.id_release
         """
@@ -179,13 +177,11 @@ class People(DBStorage):
             row["id_release"]: row | {"artists": []}
             for row in self.read_sql(sql, id=id_artist).to_dicts()
         }
-        sql = """
+        sql = f"""
             SELECT DISTINCT ra.id_release, ra.id_artist, a.name_artist FROM release_artists ra
             LEFT JOIN artist a ON a.id_artist = ra.id_artist
             WHERE ra.id_release IN (
-                SELECT id_release FROM release_credits WHERE id_artist = :id
-                UNION
-                SELECT id_release FROM release_track_artists WHERE id_artist = :id
+                SELECT id_release FROM {SQL_CREDITS} WHERE id_artist = :id
             )
             ORDER BY a.name_artist
         """

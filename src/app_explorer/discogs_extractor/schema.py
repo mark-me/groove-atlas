@@ -6,9 +6,6 @@ and its columns do not depend on which record happens to come first.
 
 from db_operations import DBStorage
 
-# Discogs' own artist for a compilation, with releases beyond counting
-VARIOUS = 194
-
 TABLES = {
     "collection_value": "dt_loaded TIMESTAMP, qty_collection_items BIGINT, amt_maximum VARCHAR, "
     "amt_median VARCHAR, amt_minimum VARCHAR",

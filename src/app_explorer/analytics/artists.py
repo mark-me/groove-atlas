@@ -4,8 +4,6 @@ import polars as pl
 
 from db_operations import DBStorage
 
-VARIOUS = 194  # Not an artist: Discogs uses it for compilations
-
 # One picture per artist: the primary one, or another when Discogs has no primary one
 SQL_PICTURE = """(
     SELECT id_artist, url_image, url_image_150, width_image FROM artist_images
