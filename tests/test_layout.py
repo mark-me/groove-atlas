@@ -47,20 +47,21 @@ def test_the_help_asks_for_the_password_too(built, web, client, monkeypatch):
 
 
 def test_the_menu_opens_the_help(client):
-    assert 'href="/help/user/"' in client.get("/about").text
+    assert 'href="/help/user/"' in client.get("/nowhere").text
 
 
-def test_the_menu_says_where_you_are(client):
-    page = client.get("/about").text
+def test_the_menu_says_where_you_are(web, client, monkeypatch):
+    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+    page = client.get("/config").text
 
     assert page.count('aria-current="page"') == 1
-    assert re.search(r'href="/about" aria-current="page"', page)
+    assert re.search(r'href="/config" aria-current="page"', page)
 
 
 def test_the_foot_names_the_version(web, client, monkeypatch):
     monkeypatch.setitem(web.app.jinja_env.globals, "app_version", "1.2.3")
 
-    foot = client.get("/about").text.partition("<footer")[2]
+    foot = client.get("/nowhere").text.partition("<footer")[2]
     assert "Groove Atlas" in foot
     assert "1.2.3" in foot
 

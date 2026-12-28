@@ -68,7 +68,6 @@
                 </a>
               </li>
               {{ menu_item("/config", "gear", "Settings", ["config_page"]) }}
-              {{ menu_item("/about", "circle-info", "About", ["about"]) }}
               {% if can_log_out() %}
               <li class="nav-item">
                 <form method="post" action="{{ url_for('login.logout') }}">
