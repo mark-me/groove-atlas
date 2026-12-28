@@ -34,4 +34,3 @@ The web app and the worker are two processes with the same code. [honcho](https:
 | `src/utils/` | The secrets file, and copies and backups of the database |
 | `src/log_config/` | Logging as JSON, to the console and `log.json` |
 | `tests/` | Tests of loading a collection and of the pages, with a made-up Discogs |
-| `src/boilerplates/` | An example that the app does not use |

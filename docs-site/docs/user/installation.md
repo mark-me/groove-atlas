@@ -29,7 +29,7 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
     cp .env.example .env
     ```
 
-    To have the app ask for a password, fill in `GROOVE_ATLAS_PASSWORD` too. You then log in once per browser; **Log out** is in the menu.
+    To have the app ask for a password, fill in `GROOVE_ATLAS_PASSWORD` too. You then log in once per browser, and stay logged in until 30 days after your last visit. **Log out** is in the menu.
 
 4. In `docker-compose.yml`, set `GROOVE_ATLAS_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
 
@@ -50,7 +50,7 @@ docker compose pull
 docker compose up -d
 ```
 
-`latest` is the newest release. To stay on one, put its version in `docker-compose.yml`, such as `ghcr.io/mark-me/groove-atlas:0.1.0`; the [versions](https://github.com/mark-me/groove-atlas/pkgs/container/groove-atlas) are on GitHub. A restart ends a load that is running; it can [go on](connect-discogs.md#resume) afterwards.
+`latest` is the newest release. To stay on one, put its version in `docker-compose.yml`, such as `ghcr.io/mark-me/groove-atlas:0.2.0`; the [versions](https://github.com/mark-me/groove-atlas/pkgs/container/groove-atlas) are on GitHub. A restart interrupts a load that is running; it [goes on](connect-discogs.md#resume) by itself afterwards.
 
 ## 💾 What is stored where {#storage}
 
@@ -60,10 +60,12 @@ Everything is in `/data/groove-atlas` on the host.
 | ---- | ----- |
 | `collection.db` | Your collection |
 | `collection_load.db` | The load that is running, or that [did not finish](connect-discogs.md#resume) |
+| `collection_load.failed` | Where the last load stopped, when that was with an error |
 | `collection_load.lock` | Empty; it keeps a second load away |
+| `collection_load.times` | How often a load went on by itself after an interruption |
 | `secrets.yml` | The access token for your Discogs account, as plain text |
-| `session.key` | The key that keeps you logged in, when there is a password. |
-| `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. |
+| `session.key` | The key that keeps you logged in, when there is a password |
+| `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. This is how to [go back to one](troubleshooting.md#restore) |
 | `redis/` | The data of Redis |
 
 !!! warning "Before you open the app to the internet"

@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 from celery.signals import worker_ready
-from discogs_client.exceptions import MalformedResponseError
+from discogs_client.exceptions import HTTPError, MalformedResponseError
 from fake_discogs import UNKNOWN_RELEASE
 from redis.exceptions import ConnectionError as RedisConnectionError
 from requests.exceptions import ConnectionError as RequestsConnectionError
@@ -69,6 +69,29 @@ def test_an_answer_that_cannot_be_read_does_not_end_the_load(load, query, addres
     assert query("SELECT id_release FROM collection_items ORDER BY 1") == [(11,), (12,), (13,)]
     assert query("SELECT id_release FROM release WHERE id_release <> 12 ORDER BY 1") == [(11,), (13,)]
     assert query(f"SELECT count(*) FROM {missing}") == [(0,)]
+
+
+@pytest.mark.parametrize(
+    "error, stored",
+    [
+        (MalformedResponseError(200, b"<html>"), False),
+        (HTTPError("Server error", 500), False),
+        (HTTPError("Not found", 404), True),
+    ],
+)
+@pytest.mark.parametrize("address", ["/artists/1/releases", "/artists/1/releases?page=2"])
+def test_releases_that_discogs_failed_to_give_are_asked_for_again(load, query, address, error, stored):
+    def fail(url):
+        if address in url:
+            raise error
+
+    load(11, before=fail)
+    assert query("SELECT count(*) FROM artist WHERE id_artist = 1") == [(int(stored),)]
+
+    load(11)
+    if not stored:
+        assert query("SELECT count(*) FROM artist_masters WHERE id_artist = 1") == [(2,)]
+    assert query("SELECT count(*) FROM artist WHERE id_artist = 1") == [(1,)]
 
 
 def test_a_collection_of_one_loads(load, query):
@@ -419,7 +442,7 @@ def started(app_dir, monkeypatch):
 
     def start() -> int:
         queued = []
-        monkeypatch.setattr(tasks.discogs_etl, "delay", lambda only_continue: queued.append(only_continue))
+        monkeypatch.setattr(tasks.discogs_etl, "delay", lambda state: queued.append(state))
         # One look, without waiting for the next
         monkeypatch.setattr(tasks, "Thread", lambda target, daemon: Mock(start=target))
         monkeypatch.setattr(tasks, "time", Mock(sleep=Mock(side_effect=Stopped)))
@@ -463,35 +486,60 @@ def cut_off(load, app_dir, monkeypatch):
     load(11)
     shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
     queued = []
-    monkeypatch.setattr(tasks.discogs_etl, "delay", lambda only_continue: queued.append(only_continue))
+    monkeypatch.setattr(tasks.discogs_etl, "delay", lambda state: queued.append(state))
     return tasks, queued
 
 
 def test_a_load_goes_on_while_the_worker_lives_but_not_forever(cut_off, web):
     tasks, queued = cut_off
-    times = 0
     for _ in range(tasks.MAX_TIMES + 3):
-        times = tasks.go_on_if_interrupted(times)
+        # Nothing is remembered in the worker, which may have been stopped as well
+        tasks.go_on_if_interrupted()
 
-    assert queued == [True] * tasks.MAX_TIMES
+    assert queued == ["unfinished"] * tasks.MAX_TIMES
     # Now it waits for its owner, and the page says so
     assert web.ManageDB(web.file_db).failure() == {}
 
 
-def test_a_load_that_runs_is_not_an_interrupted_one(cut_off, monkeypatch):
+@pytest.mark.parametrize("by", ["finishing", "its owner"])
+def test_a_load_gets_all_its_chances_again(cut_off, web, client, monkeypatch, by):
+    tasks, _ = cut_off
+    db = web.ManageDB(web.file_db)
+    tasks.go_on_if_interrupted()
+    assert db.times_continued() == 1
+
+    if by == "finishing":
+        tasks.discogs_etl.run(state="unfinished")
+    else:
+        monkeypatch.setattr(web, "celery_tasks_running", lambda: None)
+        monkeypatch.setattr(web.discogs_etl, "delay", lambda state: Mock(id=state))
+        assert client.post("/discogs_etl", headers={"X-Groove-Atlas": "1"}).json["task_id"] == "unfinished"
+
+    assert db.times_continued() == 0
+
+
+def test_a_load_that_runs_is_not_an_interrupted_one(cut_off, web, monkeypatch):
     tasks, queued = cut_off
+    db = web.ManageDB(web.file_db)
+    db.set_times_continued(tasks.MAX_TIMES)
+    # In a process that this worker does not know
+    with db.only_load():
+        tasks.go_on_if_interrupted()
+    # And in one of its own
     running = Mock()
     running.name = "tasks.discogs_etl"
     monkeypatch.setattr(tasks, "reserved_requests", [running])
+    tasks.go_on_if_interrupted()
 
-    assert tasks.go_on_if_interrupted(2) == 2
     assert queued == []
+    assert db.failure() is None
 
 
-def test_looking_goes_on_when_redis_is_away(cut_off, monkeypatch):
-    tasks, queued = cut_off
+@pytest.mark.parametrize("error", [RedisConnectionError, OSError("No space left on device")])
+def test_looking_goes_on_after_any_error(cut_off, monkeypatch, error):
+    tasks, _ = cut_off
     monkeypatch.setattr(tasks, "time", Mock(sleep=Mock(side_effect=[None, Stopped])))
-    monkeypatch.setattr(tasks, "go_on_if_interrupted", looks := Mock(side_effect=[RedisConnectionError, 1]))
+    monkeypatch.setattr(tasks, "go_on_if_interrupted", looks := Mock(side_effect=[error, None]))
 
     with pytest.raises(Stopped):
         tasks._keep_looking()
@@ -499,15 +547,33 @@ def test_looking_goes_on_when_redis_is_away(cut_off, monkeypatch):
     assert looks.call_count == 2
 
 
-def test_a_second_load_in_the_queue_does_nothing(load, query, web):
+def test_a_load_that_was_asked_for_twice_runs_once(load, query, web):
+    from app_explorer.tasks import discogs_etl
+
+    db = web.ManageDB(web.file_db)
+    # The first load ever, and a later one
+    for loads, before in enumerate(["empty", None], start=1):
+        state = db.state()
+        assert before in (None, state)
+        load(11) if loads == 1 else discogs_etl.run(state=state)
+        assert discogs_etl.run(state=state) == {"skipped": True}
+        assert query("SELECT count(*) FROM collection_value") == [(loads,)]
+
+    # The first one failed, and waits for its owner
+    state = db.state()
+    with pytest.raises(Stopped):
+        load(11, 12, before=stop_at("/releases/12"))
+    assert discogs_etl.run(state=state) == {"skipped": True}
+    assert db.failure()
+
+
+def test_a_second_load_at_the_same_time_does_nothing(load, web):
     from app_explorer.tasks import discogs_etl
 
     load(11)
-    assert discogs_etl.run(only_continue=True) == {"skipped": True}
     with web.ManageDB(web.file_db).only_load() as is_only:
         assert is_only
         assert discogs_etl.run() == {"skipped": True}
-    assert query("SELECT count(*) FROM collection_value") == [(1,)]
 
     assert discogs_etl.run()["records"] == 1
 

@@ -1,3 +1,8 @@
+{# An artist that Discogs could not give has no name and no page here. "Various", which is 194, never does. #}
+{% macro name_without_page(artist) -%}
+  {{ "Various" if artist.id_artist == 194 else "Unknown artist" }}
+{%- endmacro -%}
+
 {% macro card_collection_item(item) -%}
   <div class="card w-100">
     <div class="card-header text-center">
@@ -6,7 +11,11 @@
     <div class="card-body text-center">
       <b><a href="/collection_item/{{ item.id_release }}">{{ item.title }}</a></b><br />
       {% for artist in item.artists %}
-        <i><a href="/artist/{{ artist.id_artist }}">{{ artist.name_artist }}</a></i><br />
+        {% if artist.name_artist %}
+          <i><a href="/artist/{{ artist.id_artist }}">{{ artist.name_artist }}</a></i><br />
+        {% else %}
+          <i>{{ name_without_page(artist) }}</i><br />
+        {% endif %}
       {% endfor %}
     </div>
   </div>
@@ -14,6 +23,12 @@
 
 {% macro card_artist(artist) -%}
   <div class="card w-100">
+    {% if not artist.name_artist %}
+    <div class="card-body text-center">
+      <img src="/static/images/default_artist.png" class="rounded" height="150" alt="" />
+    </div>
+    <div class="card-footer text-center"><b>{{ name_without_page(artist) }}</b></div>
+    {% else %}
     <div class="card-body text-center">
       <div class="position-relative d-inline-block">
         <a href="/artist/{{ artist.id_artist }}">
@@ -32,6 +47,7 @@
     <div class="card-footer text-center">
       <a href="/artist/{{ artist.id_artist }}"><b>{{ artist.name_artist }}</b></a>
     </div>
+    {% endif %}
   </div>
 {%- endmacro -%}
 

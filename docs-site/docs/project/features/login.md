@@ -6,7 +6,7 @@ icon: lucide/lock-keyhole
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.2.0](../roadmap.md#v020) | Done | [#55](https://github.com/mark-me/groove-atlas/issues/55) | [How it works](../../developer/web-app.md#login) · [Installation](../../user/installation.md) · [D3](../decisions.md#d3) |
+| [v0.2.0](../changelog.md#v020) | Released | [#55](https://github.com/mark-me/groove-atlas/issues/55) | [How it works](../../developer/web-app.md#login) · [Installation](../../user/installation.md) · [D3](../decisions.md#d3) |
 
 ## Why
 

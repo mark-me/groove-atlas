@@ -6,30 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.2.0 · Ready for a real collection {#v020}
-
-Loading a whole collection works with a real account, and only you can start it. The app brings its own help, and says which version it is.
-
-- ✅ The user guide in the app, of the version you run · [Design](features/help.md) · [#21](https://github.com/mark-me/groove-atlas/issues/21)
-- ✅ A clearer menu, and the version at the foot of each page · [Design](features/menu.md) · [#30](https://github.com/mark-me/groove-atlas/issues/30)
-- ✅ A page to log in, and a way to log out · [Design](features/login.md) · [#55](https://github.com/mark-me/groove-atlas/issues/55)
-- ✅ No About page any more · [Design](features/menu.md) · [#57](https://github.com/mark-me/groove-atlas/issues/57)
-- ✅ A loading page that shows how far the load is · [Design](features/loading-page.md) · [#59](https://github.com/mark-me/groove-atlas/issues/59)
-
-Known issues:
-
-- ✅ The old key and secret of Discogs are in the public history · [#18](https://github.com/mark-me/groove-atlas/issues/18)
-- [Loading was never tested with a real account](known-issues.md#loading) · [#19](https://github.com/mark-me/groove-atlas/issues/19)
-- ✅ A page elsewhere can start a load · [#20](https://github.com/mark-me/groove-atlas/issues/20)
-- ✅ A short failure of the network ends a load · [#52](https://github.com/mark-me/groove-atlas/issues/52)
-- ✅ An answer of Discogs that cannot be read ends a load · [#62](https://github.com/mark-me/groove-atlas/issues/62)
-- ✅ The first request after a restart of Redis fails · [#24](https://github.com/mark-me/groove-atlas/issues/24)
-- ✅ A load that stops early can skip the backup · [#33](https://github.com/mark-me/groove-atlas/issues/33)
-- ✅ The loading page is silent or stuck in two cases · [#64](https://github.com/mark-me/groove-atlas/issues/64)
-- ✅ The picture of an artist does not fit on a phone · [#48](https://github.com/mark-me/groove-atlas/issues/48)
-- ✅ A load waits for its owner after a restart of the server · [#51](https://github.com/mark-me/groove-atlas/issues/51)
-- ✅ An interrupted load does not always go on by itself, or goes on twice · [#63](https://github.com/mark-me/groove-atlas/issues/63)
-
 ## v0.3.0 · More to discover {#v030}
 
 What a load already fetches and no page shows. It needs no new load.

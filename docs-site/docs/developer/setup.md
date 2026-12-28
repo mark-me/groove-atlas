@@ -24,8 +24,10 @@ You need [uv](https://docs.astral.sh/uv/), which gets the right version of Pytho
 4. Start Redis. Without it, the web app and the worker wait for it at startup and do not answer.
 
     ```bash
-    docker compose -f docker-compose-redis.yml up -d
+    docker run --detach --rm --name groove-atlas-redis --publish 127.0.0.1:6379:6379 redis:8.0-M03-alpine3.21
     ```
+
+    Only this computer can reach it. `docker stop groove-atlas-redis` stops it, and takes it away.
 
 5. Start the web app and the worker, from the root of the repository. The app looks for its configuration, templates and static files from there.
 

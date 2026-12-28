@@ -47,6 +47,18 @@ def test_what_is_not_in_the_collection_is_not_found(load, client):
         assert "Not found" in answer.text
 
 
+@pytest.mark.parametrize("record, name", [(17, "Various"), (18, "Unknown artist")])
+def test_an_artist_that_discogs_does_not_have_gets_a_name_and_no_link(load, client, record, name):
+    load(14, record)
+
+    for page in ("/collection_items_all", f"/collection_item/{record}"):
+        text = client.get(page).text
+        assert name in text
+        assert "None" not in text
+        assert "/artist/194" not in text and "/artist/900" not in text
+    assert 'href="/artist/5"' in client.get("/collection_items_all").text
+
+
 def test_an_artist_shows_genres_and_styles_and_a_picture_when_there_is_none(load, client):
     load(14)
 

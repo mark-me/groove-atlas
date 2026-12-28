@@ -1,0 +1,116 @@
+---
+icon: lucide/life-buoy
+---
+
+# When Something Goes Wrong
+
+What you may run into, and how to get going again. Run the commands in the folder with your `docker-compose.yml`.
+
+## 🔎 Look in the log first {#log}
+
+The log says what the app was doing, and what went wrong:
+
+```bash
+docker compose logs --tail 100 groove-atlas
+```
+
+To see only what looks like trouble:
+
+```bash
+docker compose logs groove-atlas | grep -E "ERROR|WARNING"
+```
+
+A warning is often harmless, such as an artist without pictures. A new container starts with an empty log, so look before you update.
+
+## 🚪 Opening the app
+
+### The app does not answer {#no-answer}
+
+See whether both containers run:
+
+```bash
+docker compose ps
+```
+
+- **`redis` is missing or keeps restarting:** the app waits for it, and does not answer until it is there. `docker compose logs redis` says why. Another container may have the name `redis` already.
+- **`groove-atlas` is missing:** another program may use port 5000. In `docker-compose.yml`, change `5000:5000` to `5001:5000` for instance, and the port in `GROOVE_ATLAS_URL` with it.
+
+After a change, run `docker compose up -d`.
+
+### You forgot the password {#password}
+
+Fill in another one as `GROOVE_ATLAS_PASSWORD` in `.env`, and run `docker compose up -d`. Every browser then has to log in again. Your collection stays.
+
+## 🔗 Connecting to Discogs
+
+| What you see | What to do |
+| ------------ | ---------- |
+| "The app has no key to identify itself to Discogs" | Fill in `DISCOGS_CONSUMER_KEY` and `DISCOGS_CONSUMER_SECRET` in `.env`: see step 3 of the [installation](installation.md#install-with-docker-compose). |
+| "Discogs does not answer, or does not accept the key of the app" | Open [Discogs](https://www.discogs.com) to see whether it works. If it does, compare the key and the secret with those at Discogs. |
+| After you approve, a page that cannot be found | Discogs sends you to `GROOVE_ATLAS_URL` in `docker-compose.yml`. Set it to the address at which you open the app. |
+
+Run `docker compose up -d` after a change, and choose **Allow Discogs access** again.
+
+## 📥 Loading
+
+### The load has stopped {#stopped}
+
+**Continue** on the settings page goes on where it stopped. Nothing that was loaded is lost.
+
+- **"Discogs did not answer, also not after trying again":** wait until Discogs or your connection works again, and choose **Continue**.
+- **"Something went wrong":** choose **Continue** once. When it stops at the same record again, the [log](#log) says why. Please [report it](https://github.com/mark-me/groove-atlas/issues), with the last lines of the log. Read them through first, as they hold names from your collection.
+- **It was cut off five times:** something ends it each time. Look for `signal 9` in the log: the computer, or a limit on the container, then has too little memory.
+
+### A record or an artist is missing {#missing}
+
+- **You added it at Discogs after the last load:** start a new load. It only fetches the details of what is new.
+- **Discogs could not give it:** the load skipped it, and the next one tries again. This shows what was skipped:
+
+    ```bash
+    docker compose logs groove-atlas | grep -E "Could not|Discogs does not give"
+    ```
+
+    "Various" and "No Artist" are among them when you have records by them, as Discogs does not have them as artists. Your records by them are there, with "Various" or "Unknown artist" in the place of a link.
+
+- **It has no page of its own:** an artist who only plays on your records has none. **Connections** shows who they are, when they tie your artists together.
+
+### Connections is empty {#no-connections}
+
+The network is made at the end of a load. Load your collection again when the last load was before the app had this page. A small collection can also have no ties to show.
+
+## ⏪ Going back to an earlier collection {#restore}
+
+Before each new load, the app copies the database to the folder `backup`. To go back to one of those:
+
+1. Stop the app:
+
+    ```bash
+    docker compose stop groove-atlas
+    ```
+
+2. See which backups there are. The name has the date and time:
+
+    ```bash
+    ls /data/groove-atlas/backup
+    ```
+
+3. Put what is there now aside, an unfinished load too, as that would take the place of the backup again:
+
+    ```bash
+    sudo mkdir /data/groove-atlas/replaced
+    sudo sh -c 'mv /data/groove-atlas/collection* /data/groove-atlas/replaced/'
+    ```
+
+4. Copy the backup to its place, with the name you chose in step 2:
+
+    ```bash
+    sudo cp /data/groove-atlas/backup/collection_20260131_200000.db /data/groove-atlas/collection.db
+    ```
+
+5. Start the app, and look whether your collection is what you expect:
+
+    ```bash
+    docker compose start groove-atlas
+    ```
+
+When all is well, delete the folder `replaced`. You stay connected to Discogs.

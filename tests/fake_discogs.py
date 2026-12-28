@@ -15,7 +15,11 @@ ARTISTS = {
     5: ("Solo", [], [], [], 1),
     7: ("Annie", [], [], [3], 1),
     194: ("Various", [], [], [], 1),
+    900: ("No Artist", [], [], [], 1),
 }
+NO_ARTIST = 900
+# Named on a record, but "not found" when asked for, as at Discogs
+WITHOUT_PAGE = (194, NO_ARTIST)
 # id: title, artists, genres, styles, credits
 RELEASES = {
     11: ("First", [1], ["Rock"], ["Indie Rock"], [(3, "Guitar"), (4, "Artwork")]),
@@ -25,6 +29,7 @@ RELEASES = {
     15: ("Fifth", [1], ["Rock"], ["Punk"], [(3, "Vocals")]),
     16: ("Sixth", [7], ["Rock"], ["Punk"], []),
     17: ("Hits", [194], ["Rock"], ["Punk"], []),
+    18: ("Test Tones", [NO_ARTIST], ["Non-Music"], None, []),
 }
 UNKNOWN_RELEASE = 99
 
@@ -153,7 +158,7 @@ def respond(url: str, collection: list) -> dict:
         case ["marketplace", "stats", id_release] if int(id_release) in RELEASES:
             price = None if id_release == "11" else {"currency": "EUR", "value": 12.5}
             return {"lowest_price": price, "num_for_sale": 0 if price is None else 4, "blocked_from_sale": False}
-        case ["artists", id_artist] if int(id_artist) in ARTISTS:
+        case ["artists", id_artist] if int(id_artist) in ARTISTS and int(id_artist) not in WITHOUT_PAGE:
             return _artist(int(id_artist))
         case ["artists", id_artist, "releases"] if int(id_artist) in ARTISTS:
             if int(id_artist) == 194:

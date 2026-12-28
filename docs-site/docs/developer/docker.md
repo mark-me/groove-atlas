@@ -37,11 +37,6 @@ git push origin v0.1.0
 
 Nothing is published when a test fails, or when a [check](checks.md) finds a serious vulnerability that has a fix. Every Monday the newest release is built again, so `latest` gets the security fixes of Debian; the version itself stays as it was released. The same can be started by hand, on the **Actions** page.
 
-## 🧩 The files
+## 🧩 Docker Compose
 
-| File | For |
-| ---- | --- |
-| `docker-compose.yml` | The app and Redis: see [Installation](../user/installation.md) |
-| `docker-compose-redis.yml` | Redis alone, reachable from this computer only, for [running from source](setup.md) |
-
-Both compose files name their Redis container `redis`, so they cannot run at the same time.
+`docker-compose.yml` runs the app with its Redis: see [Installation](../user/installation.md). To run the app from its source, [start Redis by itself](setup.md).

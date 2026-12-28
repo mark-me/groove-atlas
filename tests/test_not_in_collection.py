@@ -27,9 +27,7 @@ def test_a_compilation_loads_without_the_releases_of_various(load, client, query
     load(14, 17)
 
     assert query("SELECT COUNT(*) FROM artist_masters WHERE id_artist = 194") == [(0,)]
-    page = client.get("/artist/194")
-    assert page.status_code == 200
-    assert "Not in your collection" not in page.text
+    assert client.get("/artist/194").status_code == 404
 
 
 def test_a_database_from_before_the_numbers_shows_the_list_and_gets_them_with_a_load(load, client, query, app_dir):

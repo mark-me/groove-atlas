@@ -8,7 +8,7 @@ The app reads your collection with your permission, which you give once on the D
 
 ## 🔑 Give access
 
-1. Open the settings with the gear in the top right corner.
+1. Choose **Settings** in the menu. On a phone, the menu is behind the button in the top right corner.
 2. Choose **Allow Discogs access**. Discogs opens in a new tab.
 3. Log in and approve the request. Discogs sends you back to the app.
 
@@ -19,24 +19,24 @@ The settings page now shows **Retrieve Discogs data** instead.
 
 ## 📥 Load your collection {#load}
 
-Choose **Start** on the settings page. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again.
+Choose **Start** on the settings page. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again. When it is done, **Open your collection** leads to your records.
 
-The first load can take hours. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new.
+The first load can take hours: a collection of 1,483 records by 737 artists took about nine. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new.
 
 The pages keep showing the old collection until the load is done.
 
 ### When a load stops halfway {#resume}
 
-When the computer or the app restarts during a load, the load goes on by itself once the app runs again. When it is cut off five times, it waits for you, as after an error.
+When the computer or the app restarts during a load, the load goes on by itself within a minute after the app runs again. When it is cut off again after going on five times, it waits for you, as after an error.
 
-After an error it waits for you. The settings page then says at which record it stopped, with the button **Continue**.
+After an error it waits for you. The settings page then says at which record it stopped, with the button **Continue**. See [The load has stopped](troubleshooting.md#stopped).
 
 Both ways it goes on with the artist where it stopped, and what was fetched before stays.
 
 To start from the beginning instead, stop the app with `docker compose stop`, delete the files whose name starts with `collection_load` from `/data/groove-atlas`, and start the app again.
 
-!!! note "A record that Discogs cannot give"
-    The load skips the details of such a record and goes on. It is in the lists, but its own page says "Not found". The log of the app names it.
+!!! note "What Discogs cannot give"
+    The load skips the details of such a record and goes on. It is in the lists, but its own page says "Not found". An artist that Discogs cannot give is missing from the lists. The log of the app names them, and the next load tries again.
 
 ## 🚪 Withdraw access
 

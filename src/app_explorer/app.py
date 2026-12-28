@@ -384,9 +384,12 @@ def start_ETL():
     global id_task_etl
     id_task_etl = celery_tasks_running()
     if not id_task_etl:
-        # What is unfinished now may be done once this one gets its turn
-        unfinished = ManageDB(file_db=file_db).has_unfinished_load()
-        task = discogs_etl.delay(only_continue=unfinished)
+        db = ManageDB(file_db=file_db)
+        # Its owner decides, so a load that was cut off gets all its chances again
+        db.set_times_continued(0)
+        # A worker that is starting does not tell what waits. With the state, a load that was asked
+        # for twice sees that the first one did the work
+        task = discogs_etl.delay(state=db.state())
         id_task_etl = task.id
     return jsonify({"success": True, "task_id": id_task_etl})
 

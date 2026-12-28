@@ -69,7 +69,9 @@ class ETLArtist(DiscogsETL):
                 self._clear(TABLES_ARTIST, name_column="id_artist", value=artist.id)
                 # Fetching everything by "Various" would never end
                 if self.process_masters and artist.id != VARIOUS:
-                    self.masters(artist=artist, target_table="artist_masters")
+                    if not self.masters(artist=artist, target_table="artist_masters"):
+                        # Without its row in `artist`, the next load asks again
+                        continue
                 self.images(artist=artist, target_table="artist_images")
                 self.aliases(artist=artist, target_table="artist_aliases")
                 self.groups(artist=artist, target_table="artist_groups")
@@ -102,7 +104,7 @@ class ETLArtist(DiscogsETL):
             [{"id_artist": artist.id, "name_artist": artist.name, "profile": profile}]
         )
 
-    def masters(self, artist: models.Artist, target_table: str) -> None:
+    def masters(self, artist: models.Artist, target_table: str) -> bool:
         """Extracts and stores artist's master releases.
 
         This method retrieves a list of master releases associated with the artist,
@@ -111,25 +113,26 @@ class ETLArtist(DiscogsETL):
         Args:
             artist (models.Artist): The artist object.
             target_table (str): The name of the table to store the data in.
+
+        Returns:
+            bool: False if Discogs failed to give them, and may do so another time. True also when
+                it says that it does not have them.
         """
         lst_masters = []
         try:
             releases = artist.releases
             releases.per_page = 100  # The most that Discogs gives at once
             qty_pages = releases.pages
-        except MalformedResponseError:
-            logger.error(f"Couldn't process response for masters of artist '{artist.name}'")
-            return
-        except HTTPError:
-            logger.error(f"Could not find artist '{artist.name}' on Discogs")
-            return
+        except CANNOT_GIVE as e:
+            logger.error(f"Discogs does not give the releases of artist '{artist.name}': {e}")
+            return self._is_final(e)
         for page_no in range(1, qty_pages + 1):
             self.progress.now(f"{artist.name}, releases, page {page_no} of {qty_pages}")
             try:
                 page = releases.page(page_no)
-            except CANNOT_GIVE:
-                logger.error(f"Couldn't process response for masters of artist '{artist.name}'")
-                return
+            except CANNOT_GIVE as e:
+                logger.error(f"Discogs does not give page {page_no} of artist '{artist.name}': {e}")
+                return self._is_final(e)
             lst_masters = lst_masters + [master.data for master in page]
         lst_masters = [
             dict(item, id_artist=artist.id, **self._community(item)) for item in lst_masters
@@ -155,6 +158,12 @@ class ETLArtist(DiscogsETL):
                 },
             )
             self.db.store_append(df=df, name_table=target_table)
+        return True
+
+    @staticmethod
+    def _is_final(error: Exception) -> bool:
+        """Tells a no of Discogs, such as "not found", from a failure that may pass."""
+        return isinstance(error, HTTPError) and error.status_code < 500
 
     @staticmethod
     def _community(item: dict) -> dict:
