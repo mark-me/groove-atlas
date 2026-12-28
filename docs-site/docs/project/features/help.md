@@ -6,7 +6,7 @@ icon: lucide/circle-help
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.2.0](../roadmap.md#v020) | Done | [#21](https://github.com/mark-me/groove-atlas/issues/21) | [How it is built](../../developer/web-app.md#help) · [Menu](menu.md) |
+| [v0.2.0](../changelog.md#v020) | Released | [#21](https://github.com/mark-me/groove-atlas/issues/21) | [How it is built](../../developer/web-app.md#help) · [Menu](menu.md) |
 
 ## Why
 
