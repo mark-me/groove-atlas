@@ -6,7 +6,7 @@ icon: lucide/users-round
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.3.0](../roadmap.md#v030) | Planned | [#38](https://github.com/mark-me/groove-atlas/issues/38) | [Not in your collection](not-in-your-collection.md) · [Artists](artists.md) |
+| [v0.3.0](../roadmap.md#v030) | Done | [#38](https://github.com/mark-me/groove-atlas/issues/38) | [User guide](../../user/exploring.md#also-appears-on) · [Not in your collection](not-in-your-collection.md) · [Artists](artists.md) |
 
 ## Why
 
@@ -20,7 +20,8 @@ A part **Also appears on** on the page of an artist, below **Not in your collect
 
 - **What you have** is marked, and opens the page of that record. The others open at Discogs.
 - **Any version counts** as having it, as in the other list.
-- **Unofficial releases** are left out.
+- **Left out** are unofficial releases, and those the artist only produced or remixed.
+- **A release that Discogs also lists as the artist's own** is only in the other list.
 - **An artist without any** does not have the part.
 
 ## Not included
@@ -29,6 +30,6 @@ Which track the artist is on: the list of Discogs does not say so.
 
 ## Done when
 
-- [ ] The part shows what the artist appears on, without what is in the other list
-- [ ] What is in the collection is marked, and opens its page
-- [ ] Unofficial releases are not there
+- [x] The part shows what the artist appears on, without what is in the other list
+- [x] What is in the collection is marked, and opens its page
+- [x] Unofficial releases are not there

@@ -29,12 +29,13 @@ RELEASES = {
 UNKNOWN_RELEASE = 99
 
 
-def _by_solo(id_: int, title: str, kind: str = "master", role: str = "Main", has: int | None = None) -> dict:
-    row = {"id": id_, "title": title, "type": kind, "artist": "Solo", "role": role, "year": 1990, "thumb": ""}
+def _by_solo(id_: int, title: str, kind: str = "master", role: str = "Main", has: int | None = None, artist: str = "Solo") -> dict:
+    row = {"id": id_, "title": title, "type": kind, "artist": artist, "role": role, "year": 1990, "thumb": ""}
     return row if has is None else row | {"stats": {"community": {"in_collection": has, "in_wantlist": 1}}}
 
 
-# Of artist 5, who has release 14 in the collection: a version of master 114
+# Of artist 5, who has release 14 in the collection: a version of master 114. Release 12 is a version
+# of master 112
 DISCOGRAPHY = [
     _by_solo(114, "Fourth"),
     _by_solo(14, "Fourth again", "release"),
@@ -42,7 +43,12 @@ DISCOGRAPHY = [
     _by_solo(202, "Well known", has=5000),
     _by_solo(203, "One version", "release"),
     _by_solo(204, "Bootleg", role="UnofficialRelease"),
-    _by_solo(205, "Someone else's", role="Appearance"),
+    _by_solo(205, "Someone else's", role="Appearance", artist="Someone else"),
+    _by_solo(206, "Hits of the year", role="TrackAppearance", has=700, artist="Various"),
+    _by_solo(112, "Second", role="TrackAppearance", has=20, artist="The Duo"),
+    _by_solo(13, "Third", "release", role="Appearance", has=10, artist="The Duo"),
+    _by_solo(202, "Well known", role="TrackAppearance", has=5000),
+    _by_solo(207, "Made for another", role="Producer", has=9000, artist="Someone else"),
 ]
 
 

@@ -228,6 +228,7 @@ def artist(id_artist):
         all_items=lst_all,
         artist=dict_artist,
         discography=artists.not_in_collection(id_artist=id_artist),
+        appears_on=artists.appears_on(id_artist=id_artist),
         has_connections=artists.has_connections(id_artist=id_artist),
         title="Collection items",
     )

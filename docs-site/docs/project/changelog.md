@@ -12,6 +12,7 @@ What changed for who uses the app, the newest first.
 
 - [Help](features/help.md) in the menu: the user guide, for the version that you run. It works without internet.
 - The version of the app at the foot of each page.
+- [Also appears on](features/also-appears-on.md) on the page of an artist: the releases of others that they are on, with those you have marked.
 
 ### 🔄 Changed
 
