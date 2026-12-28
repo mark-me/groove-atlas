@@ -2,14 +2,12 @@
 
 import contextlib
 import datetime
-import hmac
 import os
 from pathlib import Path
 
 from discogs_client.exceptions import DiscogsAPIError
 from flask import (
     Flask,
-    Response,
     abort,
     jsonify,
     redirect,
@@ -24,6 +22,7 @@ from app_explorer.analytics import TIES, Artists, Collection, Network, Release
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
+from app_explorer.login import add_login
 from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
@@ -39,6 +38,8 @@ app = Flask(
     template_folder=f"{os.getcwd()}/src/app_explorer/templates",
     static_folder=f"{os.getcwd()}/src/app_explorer/static",
 )
+# First, so nothing is answered before someone is logged in
+add_login(app, config)
 app.register_blueprint(help_pages)
 # For the foot of each page. The image knows its version; the app run from source does not.
 app.jinja_env.globals.update(
@@ -92,24 +93,15 @@ def celery_tasks_running() -> str:
 
 
 @app.before_request
-def ask_password():
-    """Asks for the password, when the settings have one; any user name will do."""
-    password = config["password"]
-    if not password:
-        return None
-    given = request.authorization.password if request.authorization else None
-    if given and hmac.compare_digest(given.encode(), password.encode()):
-        return None
-    return Response("Password needed", 401, {"WWW-Authenticate": 'Basic realm="Groove Atlas"'})
-
-
-@app.before_request
 def refuse_a_change_from_elsewhere():
     """Refuses a POST without the header that the app's own script sends.
 
     A browser does not let a page elsewhere send a header of its own to the app. Comparing the
     address of the page instead would fail behind a proxy that changes the name of the host.
     """
+    # The forms to log in and out cannot send it, and change nothing but the login of the browser
+    if request.blueprint == "login":
+        return
     if request.method == "POST" and "X-Groove-Atlas" not in request.headers:
         abort(403)
 

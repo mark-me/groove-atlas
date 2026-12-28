@@ -8,10 +8,15 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ⚠️ Update notes
+
+With a password set, you have to log in once more in each browser. A script that gave the password with HTTP Basic no longer works.
+
 ### ✨ Added
 
 - [Help](features/help.md) in the menu: the user guide, for the version that you run. It works without internet.
 - The version of the app at the foot of each page.
+- A [page to log in](features/login.md), in place of the window of the browser, and **Log out** in the menu. You stay logged in, also when the app restarts.
 
 ### 🔄 Changed
 

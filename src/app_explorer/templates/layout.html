@@ -69,6 +69,13 @@
               </li>
               {{ menu_item("/config", "gear", "Settings", ["config_page"]) }}
               {{ menu_item("/about", "circle-info", "About", ["about"]) }}
+              {% if can_log_out() %}
+              <li class="nav-item">
+                <form method="post" action="{{ url_for('login.logout') }}">
+                  <button type="submit" class="nav-link"><i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>Log out</button>
+                </form>
+              </li>
+              {% endif %}
             </ul>
           </div>
         </div>

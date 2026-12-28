@@ -28,12 +28,19 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
 | `/help/`, and what is under it | The [help](#help) |
 | `/about` | About |
+| `/login`, `/logout` | Logging in with the password, and with POST out again |
 
-Before each request, the app asks for the password when there is one, and sends the pages of the collection to `/config` as long as there is no database.
+Before each request, the app checks the [login](#login) when there is a password, and sends the pages of the collection to `/config` as long as there is no database.
 
 It refuses a POST without the header `X-Groove-Atlas`, which the app's own script sends. A browser does not let a page elsewhere send it, so such a page cannot start a load. A new form or script that sends a POST needs the header too.
 
 The service worker keeps only the offline page, not the pages themselves: those would show an old collection after a load.
+
+## 🔐 Logging in {#login}
+
+`app_explorer/login.py` closes every address when there is a password. Open are only the login page and what it and the installed app need: `static`, the manifest, the service worker and the offline page. A page leads to `/login`; what a script asks for gets a 401, after which the script loads its page again.
+
+A login is a signed cookie, `groove_atlas`, that stays for 30 days after the last visit. It is made from the password, so another password ends every login. The key that signs it is in `session.key`, next to the database; without that file everyone has to log in again, and a new one is made. With HTTPS, also in front of a proxy that sends `X-Forwarded-Proto`, the browser sends the cookie only that way.
 
 ## ❓ The help {#help}
 

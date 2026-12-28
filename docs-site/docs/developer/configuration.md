@@ -13,6 +13,6 @@ icon: lucide/settings
 | `celery_broker_url`, `celery_result_backend` | `REDIS_URL`, for both | Redis, for passing on tasks, and for progress and results |
 | | `DISCOGS_CONSUMER_KEY`, `DISCOGS_CONSUMER_SECRET` | The key and secret with which the app identifies itself to Discogs. Without them, the settings page says so. |
 | | `APP_VERSION` | The version at the foot of each page. The Docker image sets it; without it, that is `dev`. |
-| | `GROOVE_ATLAS_PASSWORD` | The password for every page, asked for by the browser (HTTP Basic). Without it, there is no login. |
+| | `GROOVE_ATLAS_PASSWORD` | The password for every page, asked for on the [login page](web-app.md#login). Without it, there is no login. |
 
 The login of the user at Discogs is in `/data/secrets.yml`, a path that is fixed in `app.py` and `tasks.py`.

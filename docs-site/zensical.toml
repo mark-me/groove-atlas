@@ -46,6 +46,7 @@ nav = [
       { "Connections" = "project/features/connections.md" },
       { "The User Guide in the App" = "project/features/help.md" },
       { "The Menu and the Foot" = "project/features/menu.md" },
+      { "Logging In" = "project/features/login.md" },
       { "The Best Known You Do Not Have" = "project/features/best-known.md" },
       { "Also Appears On" = "project/features/also-appears-on.md" },
       { "The People Behind Your Records" = "project/features/people.md" },

@@ -3,7 +3,6 @@
 import os
 import re
 import time
-from base64 import b64encode
 from types import SimpleNamespace
 
 import pytest
@@ -102,18 +101,6 @@ def test_the_settings_say_so_without_a_key_for_discogs(web, client, monkeypatch)
     monkeypatch.setattr(web.discogs, "consumer_key", None)
 
     assert "DISCOGS_CONSUMER_KEY" in client.get("/config").text
-
-
-def test_a_password_closes_every_address(web, client, monkeypatch):
-    monkeypatch.setitem(web.config, "password", "sésame")
-
-    def with_password(password):
-        token = b64encode(f"me:{password}".encode()).decode()
-        return client.get("/about", headers={"Authorization": f"Basic {token}"}).status_code
-
-    assert {client.get(page).status_code for page in ("/", "/about", "/discogs_etl", "/static/app.js")} == {401}
-    assert with_password("wrong") == 401
-    assert with_password("sésame") == 200
 
 
 @pytest.mark.parametrize("address, task", [("/discogs_etl", "discogs_etl"), ("/simulate_etl", "simulate_etl")])

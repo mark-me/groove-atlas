@@ -2,7 +2,6 @@
 
 import re
 import shutil
-from base64 import b64encode
 
 import pytest
 
@@ -41,10 +40,10 @@ def test_without_a_built_help_it_comes_from_the_site(client):
 
 def test_the_help_asks_for_the_password_too(built, web, client, monkeypatch):
     monkeypatch.setitem(web.config, "password", "secret")
-    token = b64encode(b"me:secret").decode()
 
     assert client.get("/help/user/").status_code == 401
-    assert client.get("/help/user/", headers={"Authorization": f"Basic {token}"}).text == "guide"
+    client.post("/login", data={"password": "secret"})
+    assert client.get("/help/user/").text == "guide"
 
 
 def test_the_menu_opens_the_help(client):

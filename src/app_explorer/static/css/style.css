@@ -5,3 +5,12 @@
     --bs-navbar-active-color: #FFFFFF;
     background-color: #0F3D44;
 }
+
+/* The page to log in */
+.login {
+    max-width: 24rem;
+}
+
+.login-header {
+    background-color: #0F3D44;
+}
