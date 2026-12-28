@@ -20,7 +20,7 @@ A load that starts each week at a day and time you set. The settings page says w
 
 - **Off by default.**
 - **One load at a time**: when one is running at that moment, no second one starts.
-- **An unfinished load goes on** at that moment, instead of a new one starting. Until now, only the button did that.
+- **An unfinished load goes on** at that moment, instead of a new one starting, also when it had failed.
 - **When the app was off** at that moment, the load waits for the next week.
 - **Without access to Discogs**, no load starts.
 

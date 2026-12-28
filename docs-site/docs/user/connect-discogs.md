@@ -27,9 +27,13 @@ The pages keep showing the old collection until the load is done.
 
 ### When a load stops halfway {#resume}
 
-A load can fail, or stop because the computer does. The settings page then shows **Continue** instead of **Start**: it goes on with the artist where the load stopped, and what was fetched before stays.
+When the computer or the app restarts during a load, the load goes on by itself once the app runs again.
 
-To start from the beginning instead, delete `collection_load.db` and `collection_load.db.wal`, if it is there, from `/data/groove-atlas` while no load is running.
+After an error it waits for you. The settings page then shows **Continue** instead of **Start**.
+
+Both ways it goes on with the artist where it stopped, and what was fetched before stays.
+
+To start from the beginning instead, stop the app with `docker compose stop`, delete the files whose name starts with `collection_load` from `/data/groove-atlas`, and start the app again.
 
 !!! note "A record that Discogs cannot give"
     The load skips the details of such a record and goes on. It is in the lists, but its own page says "Not found". The log of the app names it.

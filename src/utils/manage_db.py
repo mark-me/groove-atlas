@@ -36,6 +36,8 @@ class ManageDB:
         self._db_file = os.path.basename(filename)
         self._db_load = f"{filename}_load{self.__db_ext}"
         self._db_new = f"{filename}_load_new{self.__db_ext}"
+        # There when the last load ended with an error, and not when it was interrupted
+        self._mark_failed = f"{filename}_load.failed"
         self._exists = os.path.exists(self._db_path)
 
     @property
@@ -50,6 +52,26 @@ class ManageDB:
             bool: True if there is one.
         """
         return os.path.exists(self._db_load)
+
+    def was_interrupted(self) -> bool:
+        """Tells whether an earlier load was cut off, by a restart for instance.
+
+        Returns:
+            bool: False if there is none, or if it ended with an error.
+        """
+        return self.has_unfinished_load() and not os.path.exists(self._mark_failed)
+
+    def set_failed(self, failed: bool) -> None:
+        """Remembers whether the load ended with an error, also after a restart.
+
+        Args:
+            failed (bool): False when a load begins or goes on.
+        """
+        if failed:
+            with open(self._mark_failed, "w"):
+                pass
+        elif os.path.exists(self._mark_failed):
+            os.remove(self._mark_failed)
 
     def can_resume(self) -> bool:
         """Checks whether a load can go on in the copy that an earlier one has left behind.
