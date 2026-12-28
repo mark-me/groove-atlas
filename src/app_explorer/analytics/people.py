@@ -6,8 +6,9 @@ from app_explorer.names import VARIOUS, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
-from .artists import SQL_PICTURE
+from .artists import SQL_PICTURE, SQL_YEAR
 from .paging import divide
+from .tape import TRACKS, tape
 
 # Who is named on which record, on the whole of it or on a track
 SQL_CREDITS = """(
@@ -33,7 +34,8 @@ class People(DBStorage):
 
         Returns:
             dict: The `people`, each with `qty_records`, the `roles` they have on most of them
-                and their picture, the `page`, and how many `pages` and people (`qty`) there are.
+                and their picture, the `page`, and how many `pages` and people (`qty`) there are. On the
+                first page, `tape` has the first of them as tracks on a tape.
         """
         people = {}
         for credit in self._credits():
@@ -57,12 +59,47 @@ class People(DBStorage):
         page, pages = divide(len(found), QTY_PER_PAGE, page)
         shown = found[(page - 1) * QTY_PER_PAGE : page * QTY_PER_PAGE]
         for person in shown:
-            credits = person.pop("credits")
+            credits = person["credits"]
             roles = Counter(role for credit in credits for role in credit["roles"])
             person["qty_records"] = len(credits)
             person["roles"] = [role for role, _ in roles.most_common(3)]
         self._add_pictures(shown)
-        return {"people": shown, "qty": len(found), "page": page, "pages": pages}
+        first = shown[:TRACKS] if page == 1 else []
+        records = self._on_tape({c["id_release"] for person in first for c in person["credits"]})
+        found_tape = tape(first, records)
+        for person in shown:
+            del person["credits"]
+        return {
+            "people": shown, "qty": len(found), "page": page, "pages": pages, "tape": found_tape,
+        }
+
+    def _on_tape(self, ids: set) -> dict:
+        """The title, the year of the music and the artists of records.
+
+        Args:
+            ids (set): The records.
+
+        Returns:
+            dict: The records per id.
+        """
+        listed = ", ".join(map(str, ids)) or "NULL"
+        sql = f"""
+            SELECT ci.id_release, MAX(ci.title) AS title, MAX(y.year) AS year
+            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
+            WHERE ci.id_release IN ({listed}) GROUP BY ci.id_release
+        """
+        records = {
+            row.pop("id_release"): row | {"artists": []} for row in self.read_sql(sql).to_dicts()
+        }
+        sql = f"""
+            SELECT DISTINCT ra.id_release, a.name_artist, ra.id_artist FROM release_artists ra
+            LEFT JOIN artist a ON a.id_artist = ra.id_artist
+            WHERE ra.id_release IN ({listed}) ORDER BY a.name_artist
+        """
+        for id_release, name, id_artist in self.read_sql(sql).iter_rows():
+            various = "Various" if id_artist == VARIOUS else "Unknown artist"
+            records[id_release]["artists"].append(plain_name(name) if name else various)
+        return records
 
     def person(self, id_artist: int) -> dict | None:
         """Someone on the records, with what they did on each.

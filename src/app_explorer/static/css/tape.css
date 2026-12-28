@@ -1,0 +1,127 @@
+/* The musicians as tracks on a tape. analytics/tape.py says where each record is */
+.tape {
+    position: relative;
+    border-radius: 1rem;
+    overflow-x: auto;
+    background: linear-gradient(#0F3D44, #06191C);
+}
+
+.tape-years,
+.tape-track {
+    display: flex;
+}
+
+.tape-lane {
+    position: relative;
+    flex: 1 0 var(--width);
+    margin-right: 1rem;
+}
+
+.tape-years .tape-lane {
+    height: 1.75rem;
+}
+
+.tape-years .tape-lane span {
+    position: absolute;
+    bottom: .25rem;
+    padding-left: 3px;
+    border-left: 1px solid #FFFFFF60;
+    color: #FFFFFFA0;
+    font-size: .75rem;
+    line-height: 1;
+}
+
+/* Stays in view while the tape moves sideways */
+.tape-name {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex: 0 0 15rem;
+    align-items: center;
+    gap: .625rem;
+    padding: .25rem .75rem;
+    background: #0B2B30;
+    font-size: .875rem;
+    line-height: 1.2;
+}
+
+.tape-name img {
+    flex: none;
+}
+
+.tape-name a {
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.tape-name a:hover {
+    text-decoration: underline;
+}
+
+.tape-name small {
+    display: block;
+    overflow: hidden;
+    color: #FFFFFFA0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tape-name div {
+    min-width: 0;
+}
+
+.tape-track .tape-lane {
+    height: 3rem;
+    border-bottom: 1px solid #06191C;
+    background: linear-gradient(transparent calc(50% - .5px), #3FA9B550 0, #3FA9B550 calc(50% + .5px), transparent 0);
+}
+
+/* A piece of sound on the track */
+.tape-block {
+    position: absolute;
+    top: .375rem;
+    bottom: .375rem;
+    left: calc(var(--x) + 1px);
+    width: calc(var(--size) - 2px);
+    max-width: 3rem;
+    border-radius: 3px;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 2px, #0F3D4470 2px 3px) center / 100% 45% no-repeat,
+        #FFD166;
+}
+
+.tape.has-chosen .tape-block:not(.is-chosen) {
+    opacity: .35;
+}
+
+.tape-block.is-chosen {
+    background-color: #FF7A59;
+    box-shadow: 0 0 .75rem #FF7A59A0;
+}
+
+.tape-block:hover {
+    filter: brightness(1.15);
+}
+
+.tape-block:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.tape-track.is-on .tape-name {
+    box-shadow: inset 4px 0 #FF7A59;
+}
+
+@media (max-width: 575px) {
+    .tape-name {
+        flex-basis: 7.5rem;
+        padding: .25rem .5rem;
+        font-size: .8125rem;
+    }
+
+    .tape-name img,
+    .tape-name small {
+        display: none;
+    }
+}

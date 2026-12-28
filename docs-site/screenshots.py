@@ -47,6 +47,9 @@ SCREENS = {
     "load": ("/config", "#load-card"),
 }
 
+# What to choose on a screen first
+CHOSEN = {"people": ".tape-block[data-record='1001']"}
+
 # id: name, members. A person's groups follow from these
 GROUPS = {
     1: ("The Paper Lanterns", [31, 32, 33, 34, 35, 46]),
@@ -350,6 +353,9 @@ def shoot(base: str, names: list) -> None:
             page.wait_for_timeout(2500 if name in ("load", "connections") else 300)
             if not answer.ok or errors:
                 raise SystemExit(f"{name}: {address} answers {answer.status}. {' '.join(errors)}")
+            if name in CHOSEN:
+                page.locator(CHOSEN[name]).first.click()
+                page.mouse.move(0, 0)
             data = page.locator(part).screenshot() if part else page.screenshot()
             new, file = io.BytesIO(), OUT / f"{name}.webp"
             Image.open(io.BytesIO(data)).convert("RGB").save(new, "WEBP", quality=82, method=6)

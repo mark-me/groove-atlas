@@ -32,6 +32,18 @@ SQL_OWNED = """
     )
 """
 
+# The year of the music on each record of the collection: that of the first pressing, which the lists
+# of the artists have, or else of this one. NULL when neither is known.
+SQL_YEAR = """(
+    SELECT ci.id_release,
+        COALESCE(MIN(NULLIF(am.year, 0)), MAX(NULLIF(ci.year_released, 0))) AS year
+    FROM collection_items ci
+    LEFT JOIN release r ON r.id_release = ci.id_release
+    LEFT JOIN artist_masters am
+    ON am.type = 'master' AND am.id_master = COALESCE(NULLIF(ci.id_master, 0), r.id_master)
+    GROUP BY ci.id_release
+)"""
+
 
 class Artists(DBStorage):
     """Provides methods for accessing and analyzing artist data.
