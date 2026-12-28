@@ -10,7 +10,7 @@ LOGGING = {
     "formatters": {
         "json": {
             "format": "%(asctime)s %(levelname)s %(message)s %(module)s %(funcName)s %(process)d",
-            "class": "pythonjsonlogger.jsonlogger.JsonFormatter",
+            "class": "pythonjsonlogger.json.JsonFormatter",
         }
     },
     "handlers": {
