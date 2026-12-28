@@ -23,6 +23,7 @@ Known issues:
 - ✅ A page elsewhere can start a load · [#20](https://github.com/mark-me/groove-atlas/issues/20)
 - ✅ A short failure of the network ends a load · [#52](https://github.com/mark-me/groove-atlas/issues/52)
 - ✅ An answer of Discogs that cannot be read ends a load · [#62](https://github.com/mark-me/groove-atlas/issues/62)
+- ✅ An artist can stay without releases after one bad answer of Discogs · [#69](https://github.com/mark-me/groove-atlas/issues/69)
 - ✅ The first request after a restart of Redis fails · [#24](https://github.com/mark-me/groove-atlas/issues/24)
 - ✅ A load that stops early can skip the backup · [#33](https://github.com/mark-me/groove-atlas/issues/33)
 - ✅ The loading page is silent or stuck in two cases · [#64](https://github.com/mark-me/groove-atlas/issues/64)

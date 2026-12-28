@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 from celery.signals import worker_ready
-from discogs_client.exceptions import MalformedResponseError
+from discogs_client.exceptions import HTTPError, MalformedResponseError
 from fake_discogs import UNKNOWN_RELEASE
 from redis.exceptions import ConnectionError as RedisConnectionError
 from requests.exceptions import ConnectionError as RequestsConnectionError
@@ -69,6 +69,29 @@ def test_an_answer_that_cannot_be_read_does_not_end_the_load(load, query, addres
     assert query("SELECT id_release FROM collection_items ORDER BY 1") == [(11,), (12,), (13,)]
     assert query("SELECT id_release FROM release WHERE id_release <> 12 ORDER BY 1") == [(11,), (13,)]
     assert query(f"SELECT count(*) FROM {missing}") == [(0,)]
+
+
+@pytest.mark.parametrize(
+    "error, stored",
+    [
+        (MalformedResponseError(200, b"<html>"), False),
+        (HTTPError("Server error", 500), False),
+        (HTTPError("Not found", 404), True),
+    ],
+)
+@pytest.mark.parametrize("address", ["/artists/1/releases", "/artists/1/releases?page=2"])
+def test_releases_that_discogs_failed_to_give_are_asked_for_again(load, query, address, error, stored):
+    def fail(url):
+        if address in url:
+            raise error
+
+    load(11, before=fail)
+    assert query("SELECT count(*) FROM artist WHERE id_artist = 1") == [(int(stored),)]
+
+    load(11)
+    if not stored:
+        assert query("SELECT count(*) FROM artist_masters WHERE id_artist = 1") == [(2,)]
+    assert query("SELECT count(*) FROM artist WHERE id_artist = 1") == [(1,)]
 
 
 def test_a_collection_of_one_loads(load, query):
