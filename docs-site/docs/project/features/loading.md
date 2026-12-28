@@ -29,4 +29,4 @@ The settings page connects the app to Discogs, starts a load and shows how far i
 
 ## Not included
 
-Loading at set times, or choosing a part of the collection to load.
+Choosing a part of the collection to load. Loading at a set time is [planned](scheduled-load.md).
