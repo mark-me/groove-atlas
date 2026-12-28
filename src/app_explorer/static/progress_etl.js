@@ -107,8 +107,8 @@ function timeLeft(seconds) {
 }
 
 function timeText(load) {
-    if (load.step === 'start' || load.step === 'value') return 'The first load can take hours. You can close this page.';
     if (load.waiting) return 'Discogs does not answer. The load tries again for about a quarter of an hour.';
+    if (load.step === 'start' || load.step === 'value') return 'The first load can take hours. You can close this page.';
     if (load.step === 'connections') return 'Almost done';
     const left = load.seconds_left === null ? 'Working out how long it takes' : timeLeft(load.seconds_left);
     const running = duration(load.seconds_running);
@@ -143,7 +143,7 @@ function showDone({ records, artists, seconds }) {
     });
 }
 
-function showFailure({ record = 0, total = 0, no_answer: noAnswer = false }) {
+function showFailure({ record = 0, total = 0, no_answer: noAnswer = false } = {}) {
     const share = total ? Math.max(record - 1, 0) / total : 0;
     const why = noAnswer ? 'Discogs did not answer, also not after trying again.' : 'Something went wrong. The log of the worker says what.';
     show({

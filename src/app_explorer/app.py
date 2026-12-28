@@ -423,15 +423,16 @@ def check_task(task_id):
     Args:
         task_id: The ID of the Celery task.
     """
-    task = celery_app.AsyncResult(task_id)
-    if task.state == "FAILURE":
+    # In one look: the load can end between two, and the parts would not belong together
+    task = celery_app.backend.get_task_meta(task_id)
+    if task["status"] == "FAILURE":
         # The result is the exception, which means nothing to who reads the page. Celery also calls
         # it a failure when the worker was stopped, but then the load goes on by itself
         db = ManageDB(file_db=file_db)
         answer = {"interrupted": True} if db.was_interrupted() else {"failure": db.failure() or {}}
     else:
-        answer = task.result if isinstance(task.result, dict) else {}
-    return jsonify(answer | {"status": task.state})
+        answer = task["result"] if isinstance(task["result"], dict) else {}
+    return jsonify(answer | {"status": task["status"]})
 
 
 if __name__ == "__main__":

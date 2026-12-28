@@ -3,7 +3,6 @@
 import json
 import shutil
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -158,17 +157,18 @@ def test_the_time_left_follows_from_the_records_that_were_fetched(app_dir, clock
         ("FAILURE", ValueError("x"), {"status": "FAILURE", "failure": {}}),
     ],
 )
-def test_the_page_hears_how_a_load_goes(load, client, monkeypatch, state, result, answer):
-    task = SimpleNamespace(state=state, result=result)
-    monkeypatch.setattr("app_explorer.celery_config.celery_app.AsyncResult", lambda task_id: task)
+def test_the_page_hears_how_a_load_goes(load, web, client, monkeypatch, state, result, answer):
+    # Asked twice, the load could have ended in between
+    look = Mock(side_effect=[{"status": state, "result": result}])
+    monkeypatch.setattr(web.celery_app.backend, "get_task_meta", look)
 
     assert client.get("/check_task/x").json == answer
 
 
-def test_a_worker_that_was_stopped_is_not_a_load_that_failed(load, client, monkeypatch, app_dir):
+def test_a_worker_that_was_stopped_is_not_a_load_that_failed(load, web, client, monkeypatch, app_dir):
     load(11)
-    task = SimpleNamespace(state="FAILURE", result=RuntimeError("Worker exited prematurely"))
-    monkeypatch.setattr("app_explorer.celery_config.celery_app.AsyncResult", lambda task_id: task)
+    task = {"status": "FAILURE", "result": RuntimeError("Worker exited prematurely")}
+    monkeypatch.setattr(web.celery_app.backend, "get_task_meta", lambda task_id: task)
     shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
 
     assert client.get("/check_task/x").json == {"status": "FAILURE", "interrupted": True}

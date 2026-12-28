@@ -24,6 +24,7 @@ Known issues:
 - ✅ A short failure of the network ends a load · [#52](https://github.com/mark-me/groove-atlas/issues/52)
 - ✅ The first request after a restart of Redis fails · [#24](https://github.com/mark-me/groove-atlas/issues/24)
 - ✅ A load that stops early can skip the backup · [#33](https://github.com/mark-me/groove-atlas/issues/33)
+- ✅ The loading page is silent or stuck in two cases · [#64](https://github.com/mark-me/groove-atlas/issues/64)
 - ✅ The picture of an artist does not fit on a phone · [#48](https://github.com/mark-me/groove-atlas/issues/48)
 - ✅ A load waits for its owner after a restart of the server · [#51](https://github.com/mark-me/groove-atlas/issues/51)
 
