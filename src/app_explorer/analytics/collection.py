@@ -1,7 +1,5 @@
 """The queries behind the pages of the records in the collection."""
 
-import polars as pl
-
 from db_operations import DBStorage
 
 
@@ -128,7 +126,7 @@ class Collection(DBStorage):
 
         This method retrieves all releases in the user's collection associated with a given artist ID.
         The results are ordered by release year and include nested information such as artists, formats,
-        genres, styles, and tracks.
+        genres and styles.
 
         Args:
             id_artist (str): The ID of the artist.
@@ -145,39 +143,8 @@ class Collection(DBStorage):
             """
         )
         df_releases = self.read_sql(sql=sql)
-        lst_release_id = pl.Series(df_releases.select("id_release")).to_list()
         lst_items = df_releases.to_dicts()
-        lst_items = self._add_nested_information(lst_items=lst_items)
-
-        # Retrieve tracks
-        lst_release_id = [str(i) for i in lst_release_id]
-        str_release_ids = ", ".join(lst_release_id)
-        sql = f"""
-            SELECT
-                rt.id_release,
-                rt.position,
-                rt.title
-            FROM collection.main.release_tracks rt
-            WHERE rt.id_release IN ({str_release_ids})
-        """
-        lst_tracks = self.read_sql(sql=sql).to_dicts()
-        dict_tracks = {}
-        for track in lst_tracks:
-            id_release = str(track["id_release"])
-            if id_release not in dict_tracks:
-                dict_tracks[id_release] = [
-                    {"position": track["position"], "title": track["title"]}
-                ]
-            else:
-                dict_tracks[id_release].append(
-                    {"position": track["position"], "title": track["title"]}
-                )
-
-        # Embed tracks in releases
-        for i, release in enumerate(lst_items):
-            lst_items[i].update({"tracks": dict_tracks.get(str(release["id_release"]), [])})
-
-        return lst_items
+        return self._add_nested_information(lst_items=lst_items)
 
     def formats(self) -> list:
         """Retrieves collection formats and their counts.

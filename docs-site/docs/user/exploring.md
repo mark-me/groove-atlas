@@ -14,19 +14,24 @@ Your own records are the way in; from an artist you go on to what they also made
 
 ### An artist's page {#artists-page}
 
+At the top is who it is: the picture, the genres and styles of your records by them, how many you have and how many releases you miss, and the text from Discogs. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](#connections).
+
 | Part | Shows |
 | ---- | ----- |
-| **Profile** | The text from Discogs |
-| **Collection items** | The records you own, by year, each with its tracks |
-| **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](#people) |
+| **Your records** | The covers of the records you own, by year. Choose one for its tracks and the rest |
+| **Around** the artist | See below |
 | **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
+| **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](#people) |
 | **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
-| **Group members** | Who is or was in the group |
-| **Member of groups** | The groups the artist plays or played in |
-| **Offshoots** | Other groups that members of this group play in |
-| **Similar artists** | Artists in your collection that share genres and styles |
 
-The three parts about groups, **On your records by others**, **Not in your collection** and **Also appears on** are only there when there is something to show.
+**Around** the artist are:
+
+- **Group members:** who is or was in the group
+- **Member of groups:** the groups the artist plays or played in
+- **Offshoots:** other groups that members of this group play in
+- **Similar artists:** artists in your collection that share genres and styles
+
+A part is only there when there is something to show. A long one shows the first, with the others behind a line to open.
 
 ### Not in your collection {#not-in-your-collection}
 

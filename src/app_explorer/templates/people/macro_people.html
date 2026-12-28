@@ -10,7 +10,19 @@
   <img src="{{ person.url_image_small or '/static/images/default_artist.png' }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;" loading="lazy" alt="" />
 {%- endmacro %}
 
-{% macro list_records(records) %}
+{# The first ones, and the rest behind a line to open. Without `shown`, all of them #}
+{% macro list_records(records, shown=none) %}
+  {% set shown = shown or records|length %}
+  {{ table_records(records[:shown]) }}
+  {% if records|length > shown %}
+    <details>
+      <summary class="my-3">The other {{ records|length - shown }}</summary>
+      {{ table_records(records[shown:]) }}
+    </details>
+  {% endif %}
+{% endmacro %}
+
+{% macro table_records(records) %}
   <table class="table table-hover align-middle mb-0">
     <thead class="visually-hidden"><tr><th>Cover</th><th>Record</th><th>What they did</th></tr></thead>
     {% for record in records %}

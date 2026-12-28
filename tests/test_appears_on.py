@@ -5,7 +5,7 @@ import re
 
 def appears_on(page: str) -> list:
     """The address and the title of each release in the part, and nothing when it is not there."""
-    part = page.partition('id="collapseAppearsOn"')[2].partition('class="accordion-item"')[0]
+    part = page.partition('id="appears-on"')[2].partition('</section>')[0]
     return re.findall(r'<a href="([^"]+)"[^>]*stretched-link">([^<]+)</a>', part)
 
 

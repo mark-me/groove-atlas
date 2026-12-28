@@ -241,7 +241,7 @@ def artist(id_artist):
         releases_loaded=artists.releases_loaded(id_artist=id_artist),
         on_records=person["records"] if person else [],
         has_connections=artists.has_connections(id_artist=id_artist),
-        title="Collection items",
+        title=plain_name(dict_artist["name_artist"]),
     )
 
 

@@ -38,7 +38,7 @@ def people(client):
 
 def on_records(page: str) -> list:
     """The records in the part of an artist's page."""
-    part = page.partition('id="collapseOnRecords"')[2].partition('class="accordion-item"')[0]
+    part = page.partition('id="on-records"')[2].partition('</section>')[0]
     return re.findall(r'href="/collection_item/(\d+)"', part)
 
 

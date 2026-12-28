@@ -6,11 +6,11 @@ icon: lucide/id-card
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Planned | [#105](https://github.com/mark-me/groove-atlas/issues/105) | [Artists](artists.md) · [An artist as a solar system](solar-system.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../roadmap.md#v050) | Done | [#105](https://github.com/mark-me/groove-atlas/issues/105) | [User guide](../../user/exploring.md#artists-page) · [Artists](artists.md) · [An artist as a solar system](solar-system.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
-The page of an artist is a picture with up to nine bars to open. Your own records are behind one of them, and nothing says at a glance who the artist is to you. With many genres and styles the page [falls apart](../known-issues.md#artists).
+The page of an artist was a picture with up to nine bars to open. Your own records were behind one of them, and nothing said at a glance who the artist is to you. With many genres and styles, everything dropped below the picture.
 
 ## What you see
 
@@ -27,6 +27,8 @@ From top to bottom:
 - **Nothing to open for what matters most**: the first two parts are always in view. Only what is long opens: the rest of a profile, of the labels and of a list.
 - **Labels**: the eight that most of your records by the artist have, genres before styles. A **+12** shows the others.
 - **The profile** shows its first lines, and **More** the rest. Without a profile there is no empty space.
+- **The codes of Discogs** in a profile, such as `[a=Name]` and `[a123]`, become names and links. Who is only there as a number that the app does not know is "another artist", with a link to Discogs.
+- **The width of the screen** decides what is next to the picture, never what is in it.
 - **The figures** lead to their part of the page. What you miss is counted as in [Not in your collection](not-in-your-collection.md).
 - **A cover** opens the page of the record, which has the tracks. They are no longer on the page of the artist as well.
 - **A part without anything** is left out, with its heading.
@@ -39,7 +41,7 @@ The page of a record and that of a person, which can follow in the same style. T
 
 ## Done when
 
-- [ ] The name, the picture, the figures and your records are there without opening anything
-- [ ] An artist with twenty styles and a long profile, and one with neither, can both be read, also on a tablet and a phone
-- [ ] Everything the page held is still there, checked by a test
-- [ ] Whatever opens does so with the keyboard too
+- [x] The name, the picture, the figures and your records are there without opening anything
+- [x] An artist with twenty styles and a long profile, and one with neither, can both be read, also on a tablet and a phone
+- [x] Everything the page held is still there, checked by a test
+- [x] Whatever opens does so with the keyboard too

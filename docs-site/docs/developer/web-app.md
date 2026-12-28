@@ -63,6 +63,8 @@ What counts as having a release is in one place, `SQL_OWNED` in `analytics/artis
 
 `People` reads the credits when a page asks for them, with the rules of `app_explorer/roles.py`, so a change of those needs no load there.
 
+The text about an artist is in the database as Discogs has it, with codes such as `[a=Name]` and `[a123]`. `analytics/profile.py` turns it into HTML when the page asks for it, and escapes everything else in it.
+
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
 ## 🕸️ Drawing the network

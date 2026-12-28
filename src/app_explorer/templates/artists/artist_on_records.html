@@ -1,8 +1,0 @@
-{% if on_records %}
-  <div class="accordion-item">
-    <h2 class="accordion-header" id="headingOnRecords"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOnRecords" aria-expanded="false" aria-controls="collapseOnRecords"><b>On your records by others</b><span class="badge text-bg-secondary ms-2">{{ on_records|length }}</span></button></h2>
-    <div id="collapseOnRecords" class="accordion-collapse collapse" aria-labelledby="headingOnRecords" data-bs-parent="#accordionArtist">
-      <div class="accordion-body">{{ people_macro.list_records(on_records) }}</div>
-    </div>
-  </div>
-{% endif %}
