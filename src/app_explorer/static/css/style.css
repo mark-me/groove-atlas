@@ -14,3 +14,47 @@
 .login-header {
     background-color: #0F3D44;
 }
+
+
+/* Moves sideways by itself, so the page does not */
+.covers {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: .25rem .25rem .75rem;
+    overflow-x: auto;
+    list-style: none;
+}
+
+.covers li {
+    flex: 0 0 11rem;
+}
+
+.covers a {
+    display: block;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.covers img {
+    display: block;
+    margin-bottom: .375rem;
+    border-radius: .5rem;
+    object-fit: cover;
+}
+
+.covers.is-wrapped {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+
+.covers.is-wrapped li {
+    max-width: 11rem;
+}
+
+/* Two next to each other on a phone */
+.covers.is-wrapped img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
