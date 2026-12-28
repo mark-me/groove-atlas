@@ -41,7 +41,7 @@ The app shows its collection in pictures of its own, in the style of the logo an
 | [v0.5.0](../roadmap.md#v050) | [The work of an artist at a glance](work-at-a-glance.md) | Planned | [#99](https://github.com/mark-me/groove-atlas/issues/99) |
 | [v0.5.0](../roadmap.md#v050) | [Musicians as tracks on a tape](musicians-as-tracks.md) | Planned | [#100](https://github.com/mark-me/groove-atlas/issues/100) |
 | [v0.5.0](../roadmap.md#v050) | [Through the years](through-the-years.md) | Planned | [#43](https://github.com/mark-me/groove-atlas/issues/43) |
-| [v0.5.0](../roadmap.md#v050) | [Pictures of the people on your records](people-pictures.md) | Planned | [#95](https://github.com/mark-me/groove-atlas/issues/95) |
+| [v0.5.0](../roadmap.md#v050) | [Pictures of the people on your records](people-pictures.md) | Done | [#95](https://github.com/mark-me/groove-atlas/issues/95) |
 | [v0.4.0](../changelog.md#v040) | [Say when a load is done](load-message.md) | Released | [#40](https://github.com/mark-me/groove-atlas/issues/40) |
 | [v0.4.0](../changelog.md#v040) | [Refresh the releases of an artist](refresh-artists.md) | Released | [#41](https://github.com/mark-me/groove-atlas/issues/41) |
 | [v0.4.0](../changelog.md#v040) | [Load by itself](scheduled-load.md) | Released | [#42](https://github.com/mark-me/groove-atlas/issues/42) |

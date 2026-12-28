@@ -21,7 +21,7 @@ The settings page connects the app to Discogs, starts a load and [shows how far 
 - **The old collection stays** on the pages until the new one is complete, also when a load fails.
 - **After an interruption**, such as a restart of the computer or the app, a load goes on by itself, with the artist where it was. When it is cut off again and again, it waits after five times.
 - **After an error**, the load waits: the button says **Continue**. By itself it would run into the same error again and again.
-- **A later load** fetches only the details of records and artists that are new. The market data of each record is added every time, and the oldest lists of what an artist released are [refreshed](refresh-artists.md).
+- **A later load** fetches only the details of records and artists that are new. The market data of each record is added every time, and the oldest lists of what an artist released are [refreshed](refresh-artists.md). A part of the [pictures of people](people-pictures.md) that are missing comes in as well.
 - **A record that is gone** from the collection at Discogs is gone from the lists after the next load.
 - **A record that Discogs cannot give** is skipped. It is in the lists, but has no page. The next load tries again.
 - **When Discogs does not answer**, the load tries again for about a quarter of an hour before it stops with an error.

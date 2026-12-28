@@ -24,7 +24,7 @@ The same drummer or producer can be on ten of your records without you knowing i
 - **Credits of a whole record and of single tracks** both count; a record counts once.
 - **A record's page names everyone** who counts, also the members of the band and who is on no other record of yours.
 - **Someone who is an artist in your collection** has one page: the artist's page gets the list as an extra part.
-- **The picture of a person** is not there: a load fetches it only for the artists of your records. It is [planned](people-pictures.md).
+- **The picture of a person** comes in [over several loads](people-pictures.md).
 - **A name without an artist at Discogs** is left out, as two people can have it.
 
 ## Not included

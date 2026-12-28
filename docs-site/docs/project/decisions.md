@@ -68,7 +68,7 @@ A decision that a test checks names the test. The others are checked when a chan
 
 **Rules out:** changing the database that the pages read while loading; starting from the beginning after a stop.
 
-**Checked by:** `tests/test_loading.py`, `test_a_load_that_fails_keeps_the_database` and `test_a_load_that_was_stopped_goes_on_and_ends_as_if_it_was_not`; `tests/test_refresh.py`, `test_a_load_that_stops_while_it_refreshes_goes_on`.
+**Checked by:** `tests/test_loading.py`, `test_a_load_that_fails_keeps_the_database` and `test_a_load_that_was_stopped_goes_on_and_ends_as_if_it_was_not`; `tests/test_refresh.py`, `test_a_load_that_stops_while_it_refreshes_goes_on`; `tests/test_pictures.py`, `test_a_load_that_stops_goes_on_and_does_not_do_more`.
 
 ### D7 · An image per release {#d7}
 

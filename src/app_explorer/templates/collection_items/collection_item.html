@@ -59,9 +59,10 @@
             </h2>
             <div id="collapsePeople" class="accordion-collapse collapse" aria-labelledby="headingPeople" data-bs-parent="#accordionExample">
               <div class="accordion-body">
-                <table class="table table-striped table-hover">
+                <table class="table table-striped table-hover align-middle">
                   {% for person in people %}
                   <tr>
+                    <td style="width: 3.5rem;">{{ people_macro.picture_small(person) }}</td>
                     <td>{{ people_macro.link_person(person) }}</td>
                     <td>{{ person.roles|join(', ') }}</td>
                   </tr>

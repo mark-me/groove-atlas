@@ -6,6 +6,7 @@ from app_explorer.names import VARIOUS, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
+from .artists import SQL_PICTURE
 from .paging import divide
 
 # Who is named on which record, on the whole of it or on a track
@@ -31,8 +32,8 @@ class People(DBStorage):
             page (int): Which page, from 1. One past the end gives the last one.
 
         Returns:
-            dict: The `people`, each with `qty_records` and the `roles` they have on most of them,
-                the `page`, and how many `pages` and people (`qty`) there are.
+            dict: The `people`, each with `qty_records`, the `roles` they have on most of them
+                and their picture, the `page`, and how many `pages` and people (`qty`) there are.
         """
         people = {}
         for credit in self._credits():
@@ -60,6 +61,7 @@ class People(DBStorage):
             roles = Counter(role for credit in credits for role in credit["roles"])
             person["qty_records"] = len(credits)
             person["roles"] = [role for role, _ in roles.most_common(3)]
+        self._add_pictures(shown)
         return {"people": shown, "qty": len(found), "page": page, "pages": pages}
 
     def person(self, id_artist: int) -> dict | None:
@@ -83,7 +85,9 @@ class People(DBStorage):
             )
         for part in found.values():
             part.sort(key=lambda r: (r["year"] or 9999, r["title"] or "", r["id_release"]))
-        return self._who(credits[0]) | {"records": found[False], "own_records": found[True]}
+        person = self._who(credits[0]) | {"records": found[False], "own_records": found[True]}
+        self._add_pictures([person])
+        return person
 
     def of_record(self, id_release: int) -> list:
         """Who is on a record, the artists it is by included.
@@ -92,11 +96,41 @@ class People(DBStorage):
             id_release (int): The id of the record.
 
         Returns:
-            list: Each person once, by name, with their `roles`.
+            list: Each person once, by name, with their `roles` and picture.
         """
         credits = self._credits("AND c.id_release = :id", id=id_release)
         people = [self._who(credit) | {"roles": credit["roles"]} for credit in credits]
+        self._add_pictures(people)
         return sorted(people, key=lambda p: (p["name_artist"].casefold(), p["id_artist"]))
+
+    def _add_pictures(self, people: list) -> None:
+        """Adds `url_image` and `url_image_small` to people, None for who has no picture.
+
+        Until a load has fetched someone's picture, the small one counts that Discogs gives with a
+        member, a group or another name.
+
+        Args:
+            people (list): The people, each with an `id_artist`.
+        """
+        ids = ", ".join(str(int(person["id_artist"])) for person in people) or "NULL"
+        sql = f"""
+            SELECT id_artist, url_image, COALESCE(NULLIF(url_image_150, ''), url_image) AS small
+            FROM {SQL_PICTURE} WHERE id_artist IN ({ids})
+            UNION ALL
+            SELECT id_artist, MIN(url), MIN(url) FROM (
+                SELECT id_alias AS id_artist, url_thumbnail AS url FROM artist_aliases
+                UNION SELECT id_member, url_thumbnail FROM artist_members
+                UNION SELECT id_group, url_thumbnail FROM artist_groups
+            )
+            WHERE url <> '' AND id_artist IN ({ids})
+                AND id_artist NOT IN (SELECT id_artist FROM artist_images)
+            GROUP BY id_artist
+        """
+        pictures = {id_: (url, small) for id_, url, small in self.read_sql(sql).iter_rows()}
+        for person in people:
+            person["url_image"], person["url_image_small"] = pictures.get(
+                person["id_artist"], (None, None)
+            )
 
     @staticmethod
     def _who(credit: dict) -> dict:

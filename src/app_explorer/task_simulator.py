@@ -38,10 +38,11 @@ class TaskSimulator:
             for page in range(1, pages + 1):
                 self.progress.now(f"{artist}, releases, page {page} of {pages}")
                 time.sleep(self.pause)
-        self.progress.step("releases")
-        for number, artist in enumerate(ARTISTS, start=1):
-            self.progress.artist(number, len(ARTISTS), artist)
-            time.sleep(self.pause)
+        for step in ("releases", "pictures"):
+            self.progress.step(step)
+            for number, artist in enumerate(ARTISTS, start=1):
+                self.progress.artist(number, len(ARTISTS), artist)
+                time.sleep(self.pause)
         self.progress.step("connections")
         self.progress.now("who played with whom")
         time.sleep(self.pause * 10)
