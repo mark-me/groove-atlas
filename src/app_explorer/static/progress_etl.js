@@ -2,14 +2,17 @@
 const btnStart = document.getElementById('btn_start_etl');
 
 if (btnStart) {
-    btnStart.addEventListener('click', () => followTask('/discogs_etl'));
+    btnStart.addEventListener('click', () =>
+        // The app refuses a POST without this header: a page elsewhere cannot send it
+        followTask('/discogs_etl', { method: 'POST', headers: { 'X-Groove-Atlas': '1' } })
+    );
     // A load that runs already, for instance after opening the page again
     followTask('/task_etl_id');
 }
 
-function followTask(url) {
+function followTask(url, options) {
     btnStart.disabled = true;
-    fetch(url)
+    fetch(url, options)
         .then(response => response.json())
         .then(data => {
             if (data.task_id) {

@@ -95,6 +95,17 @@ def ask_password():
 
 
 @app.before_request
+def refuse_a_change_from_elsewhere():
+    """Refuses a POST without the header that the app's own script sends.
+
+    A browser does not let a page elsewhere send a header of its own to the app. Comparing the
+    address of the page instead would fail behind a proxy that changes the name of the host.
+    """
+    if request.method == "POST" and "X-Groove-Atlas" not in request.headers:
+        abort(403)
+
+
+@app.before_request
 def go_to_settings_without_a_collection():
     """Sends the pages of the collection to the settings, as long as there is no collection."""
     if request.endpoint in COLLECTION_PAGES and not Path(file_db).exists():
@@ -361,7 +372,7 @@ def accept_user_token():
     return redirect(url_for("config_page"))
 
 
-@app.route("/discogs_etl")
+@app.route("/discogs_etl", methods=["POST"])
 def start_ETL():
     """Starts the Discogs ETL task.
 
@@ -387,7 +398,7 @@ def get_task_ETL_id():
     return jsonify({"success": True, "task_id": id_task_etl})
 
 
-@app.route("/simulate_etl")
+@app.route("/simulate_etl", methods=["POST"])
 def start_simulate_ETL():
     """Starts a simulated ETL task.
 

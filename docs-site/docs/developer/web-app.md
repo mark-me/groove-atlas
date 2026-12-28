@@ -21,14 +21,16 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/connections/network.json` | The whole network, for the script that draws it |
 | `/config` | Connecting to Discogs, or starting a load |
 | `/receive-token` | Where Discogs sends the user back with a verifier |
-| `/discogs_etl` | Starts a load, or returns the id of the one that runs |
-| `/simulate_etl` | Starts a fake load |
+| `/discogs_etl` | With POST: starts a load, or returns the id of the one that runs |
+| `/simulate_etl` | With POST: starts a fake load |
 | `/task_etl_id` | The id of the running load |
 | `/check_task/<task_id>` | Its state and progress |
 | `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
 | `/about` | About |
 
 Before each request, the app asks for the password when there is one, and sends the pages of the collection to `/config` as long as there is no database.
+
+It refuses a POST without the header `X-Groove-Atlas`, which the app's own script sends. A browser does not let a page elsewhere send it, so such a page cannot start a load. A new form or script that sends a POST needs the header too.
 
 The service worker keeps only the offline page, not the pages themselves: those would show an old collection after a load.
 

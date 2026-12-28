@@ -18,6 +18,7 @@ What changed for who uses the app, the newest first.
 
 ### 🔒 Security
 
+- A page elsewhere can no longer start a load through the browser of someone who uses the app.
 - Each library that the pages load from outside has a fixed version, and the browser refuses one that was changed. The old jQuery is gone.
 
 ## 📦 v0.1.0 {#v010}
