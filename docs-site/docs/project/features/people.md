@@ -6,7 +6,7 @@ icon: lucide/mic-vocal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.3.0](../roadmap.md#v030) | Done | [#39](https://github.com/mark-me/groove-atlas/issues/39) | [User guide](../../user/exploring.md#people) · [Connections](connections.md) · [D5](../decisions.md#d5) |
+| [v0.3.0](../changelog.md#v030) | Released | [#39](https://github.com/mark-me/groove-atlas/issues/39) | [User guide](../../user/exploring.md#people) · [Connections](connections.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
