@@ -19,11 +19,13 @@ from requests.exceptions import RequestException
 
 from app_explorer.analytics import (
     QTY_PER_ARTIST,
+    QTY_RECORDS,
     TIES,
     Artists,
     Collection,
     Discover,
     Network,
+    People,
     Release,
 )
 from app_explorer.celery_config import celery_app
@@ -74,6 +76,8 @@ COLLECTION_PAGES = {
     "discover",
     "connections",
     "connections_network",
+    "people",
+    "person",
 }
 
 # ETL task id
@@ -223,12 +227,14 @@ def artist(id_artist):
     if dict_artist is None:
         abort(404)
     lst_all = db_collection.artist(id_artist=id_artist)
+    person = People(file_db=file_db).person(id_artist=id_artist)
     return render_template(
         "artists/artist.html",
         all_items=lst_all,
         artist=dict_artist,
         discography=artists.not_in_collection(id_artist=id_artist),
         appears_on=artists.appears_on(id_artist=id_artist),
+        on_records=person["records"] if person else [],
         has_connections=artists.has_connections(id_artist=id_artist),
         title="Collection items",
     )
@@ -294,7 +300,11 @@ def collection_item(id_release: int):
     release = Release(id_release=id_release, file_db=file_db).data()
     if release is None:
         abort(404)
-    return render_template("collection_items/collection_item.html", item=release)
+    return render_template(
+        "collection_items/collection_item.html",
+        item=release,
+        people=People(file_db=file_db).of_record(id_release=id_release),
+    )
 
 
 @app.route("/discover")
@@ -374,6 +384,43 @@ def connections():
 def connections_network():
     """The network of artists, for the script that draws it."""
     return jsonify(Network(file_db=file_db).for_drawing())
+
+
+@app.route("/people")
+def people():
+    """People page.
+
+    This route renders who is on several records of the collection that are by others. The query can
+    have a text in the name (`q`) and the `page`.
+    """
+    text_search = request.args.get("q", "")
+    return render_template(
+        "people/people.html",
+        found=People(file_db=file_db).all(text_search, page=request.args.get("page", 1, type=int)),
+        text_search=text_search,
+        qty_records=QTY_RECORDS,
+        title="People",
+    )
+
+
+@app.route("/person/<int:id_artist>")
+def person(id_artist: int):
+    """Page of someone on the records, or that of the artist when the collection has one.
+
+    Args:
+        id_artist (int): The id of the person at Discogs.
+    """
+    found = People(file_db=file_db).person(id_artist=id_artist)
+    if found is None:
+        abort(404)
+    if found["has_artist_page"]:
+        return redirect(url_for("artist", id_artist=id_artist))
+    return render_template(
+        "people/person.html",
+        person=found,
+        has_connections=Artists(file_db=file_db).has_connections(id_artist=id_artist),
+        title=found["name_artist"],
+    )
 
 
 @app.route("/config")

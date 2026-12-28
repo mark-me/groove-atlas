@@ -19,7 +19,7 @@ A menu in the style of Mnemosynce, in the colours of Groove Atlas: an icon and a
 ## Rules
 
 - **The page you are on** is white, the others are muted. An artist's page counts as Artists, a record's as Collection items.
-- **The menu stays in sight** when you scroll. On a phone it folds into a button.
+- **The menu stays in sight** when you scroll. On a phone or a small window it folds into a button.
 - **The version** is the one the image was built as, such as 0.2.0, or `test` for a test image. Run from source, it is `dev`.
 
 ## Not included

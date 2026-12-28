@@ -18,6 +18,7 @@ Your own records are the way in; from an artist you go on to what they also made
 | ---- | ----- |
 | **Profile** | The text from Discogs |
 | **Collection items** | The records you own, by year, each with its tracks |
+| **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](#people) |
 | **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
 | **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
 | **Group members** | Who is or was in the group |
@@ -25,7 +26,7 @@ Your own records are the way in; from an artist you go on to what they also made
 | **Offshoots** | Other groups that members of this group play in |
 | **Similar artists** | Artists in your collection that share genres and styles |
 
-The three parts about groups, and **Not in your collection**, are only there when there is something to show.
+The three parts about groups, **On your records by others**, **Not in your collection** and **Also appears on** are only there when there is something to show.
 
 ### Not in your collection {#not-in-your-collection}
 
@@ -61,7 +62,7 @@ At the top you can narrow the list. Choose **Show** after a change.
 
 **Collection items** works the same way for records: five at random, the first ten by title, and **All** with search.
 
-A record's page shows its cover, format, genres and styles, and opens to its artists, tracks and videos. A video opens on the site where it is hosted.
+A record's page shows its cover, format, genres and styles, and opens to its artists, [people](#people), tracks and videos. A video opens on the site where it is hosted.
 
 ## 🕸️ Connections {#connections}
 
@@ -90,3 +91,14 @@ The colours are communities: artists with more ties to each other than to the re
 - **The way from … to** finds the shortest way to another artist, along the ties that are switched on.
 
 With an artist in the middle, the list below the network has every tie with its records. **Connections** on an artist's page opens the network around that artist.
+
+## 🎷 People {#people}
+
+The same drummer or producer can be on ten of your records without you knowing it. **People** lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
+
+Choose a name to see those records, and what the person did on each. For an artist in your collection, that is a part of the artist's page.
+
+- **Who counts** is who plays, sings, arranges, conducts or produces, on a whole record or on one track. Writing, recording, mastering and design do not count, as in [Connections](#connections).
+- **Records of their own group** do not count for the list, nor those under another name of theirs. They are apart on the person's page.
+- **The page of a record** names all its people, also those who are on no other record of yours.
+- **Left out** is a name that Discogs does not link to an artist, as two people can have it.

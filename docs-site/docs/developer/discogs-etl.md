@@ -106,6 +106,6 @@ The points are the artists with a record in the collection, and those outside it
 | `together` | A record of the collection is by both |
 | `credit` | One is credited on a record of the other, unless they are a member or another name of it |
 
-`roles.py` decides which credits count: playing, singing, arranging, conducting and producing do; writing, recording, mastering and design do not.
+`app_explorer/roles.py` decides which credits count, here and for [People](../user/exploring.md#people): playing, singing, arranging, conducting and producing do; writing, recording, mastering and design do not.
 
 [igraph](https://python.igraph.org) then divides the artists into communities, with more ties inside than to others, using the fast greedy method. A community is named after its three most central artists, those in the collection first. igraph also works out where each artist is drawn, as doing that in the browser would hold up the page. With 1,100 artists the network takes about six seconds. The same collection gives the same network.

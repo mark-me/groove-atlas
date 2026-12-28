@@ -4,6 +4,8 @@ import polars as pl
 
 from db_operations import DBStorage
 
+VARIOUS = 194  # Not an artist: Discogs uses it for compilations
+
 # What is in the collection, for after WITH. A master stands for all versions of an album: having one
 # version is having the album.
 SQL_OWNED = """

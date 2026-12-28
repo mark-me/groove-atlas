@@ -26,4 +26,4 @@ A list with five artists at random and the first ten by name, a list of all of t
 
 ## Not included
 
-Pages for artists you have no record of.
+Pages for artists you have no record of. Someone who is on a record has a page under [People](people.md).

@@ -48,7 +48,7 @@
               </li>
     {% endmacro %}
     <header class="site-header sticky-top">
-      <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Main">
+      <nav class="navbar navbar-expand-xl navbar-dark" aria-label="Main">
         <div class="container-fluid">
           <a class="navbar-brand" href="/"><img src="/static/images/logo-on-dark.svg" alt="Groove Atlas" width="220" height="40"></a>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarToggle" aria-controls="navbarToggle" aria-expanded="false" aria-label="Open or close the menu">
@@ -60,6 +60,7 @@
               {{ menu_item("/collection_items", "record-vinyl", "Collection items", ["collection_items", "collection_items_all", "collection_item"]) }}
               {{ menu_item("/discover", "compass", "Discover", ["discover"]) }}
               {{ menu_item("/connections", "circle-nodes", "Connections", ["connections"]) }}
+              {{ menu_item("/people", "users", "People", ["people", "person"]) }}
             </ul>
             <ul class="navbar-nav ms-auto">
               <li class="nav-item">

@@ -18,9 +18,10 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | Part of `src/` | What it does | Uses, besides the log and the settings |
 | -------------- | ------------ | ---- |
 | `app_explorer/app.py`, `templates/`, `static/` | The pages; starts a load | `analytics`, `discogs_extractor`, `tasks`, `utils` |
-| `app_explorer/analytics/` | Reads what the pages show | `db_operations` |
+| `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `roles` |
 | `app_explorer/tasks.py`, `celery_config.py` | The load as a task of the worker | `discogs_extractor`, `utils` |
-| `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest | `db_operations`, `utils` |
+| `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest | `db_operations`, `roles`, `utils` |
+| `app_explorer/roles.py` | Which credits put someone on a record ([D5](docs-site/docs/project/decisions.md#d5)) | nothing |
 | `db_operations/`, `utils/`, `log_config/` | The database; its copies and backups, and the secrets file; the log | nothing of `app_explorer`; `utils` uses `db_operations` |
 
 A mistake costs the most in the load: `tasks.py`, `utils/manage_db.py` and the order in which `discogs_extractor` stores things. A load takes hours, and has to survive a stop at any moment ([D6](docs-site/docs/project/decisions.md#d6)).

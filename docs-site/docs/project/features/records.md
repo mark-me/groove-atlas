@@ -19,7 +19,7 @@ A list with five records at random and the first ten by title, a list of all of 
 ## Rules
 
 - **Search** looks for the text while you type.
-- **A record's page** shows what Discogs has: its artists, tracks, format, genres and styles, and its videos.
+- **A record's page** shows what Discogs has: its artists, [people](people.md), tracks, format, genres and styles, and its videos.
 - **A video** opens on the site where it is hosted.
 - **A record that Discogs could not give** in the load is in the lists, but its page says "Not found".
 

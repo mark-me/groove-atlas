@@ -1,0 +1,195 @@
+"""The queries behind the people on the records: who plays, sings, arranges, conducts or produces."""
+
+import re
+from collections import Counter
+
+from app_explorer.roles import on_the_record
+from db_operations import DBStorage
+
+from .artists import VARIOUS
+
+# On this many records of others, someone is in the list
+QTY_RECORDS = 2
+QTY_PER_PAGE = 100
+
+
+class People(DBStorage):
+    """Who is on the records of the collection, by the credits that also make a tie in the network."""
+
+    def all(self, text_search: str = "", page: int = 1) -> dict:
+        """A page of who is on several records of others, those on the most first.
+
+        Args:
+            text_search (str): Text in the name. Empty for everyone.
+            page (int): Which page, from 1. One past the end gives the last one.
+
+        Returns:
+            dict: The `people`, each with `qty_records` and the `roles` they have on most of them,
+                the `page`, and how many `pages` and people (`qty`) there are.
+        """
+        people = {}
+        for credit in self._credits():
+            if not credit["is_own"]:
+                person = people.setdefault(credit["id_artist"], {"credits": []} | self._who(credit))
+                person["credits"].append(credit)
+        text_search = text_search.strip().casefold()
+        found = [
+            person
+            for person in people.values()
+            if len(person["credits"]) >= QTY_RECORDS
+            and text_search in person["name_artist"].casefold()
+        ]
+        found.sort(
+            key=lambda person: (
+                -len(person["credits"]),
+                person["name_artist"].casefold(),
+                person["id_artist"],
+            )
+        )
+        pages = max(1, -(-len(found) // QTY_PER_PAGE))
+        page = min(max(1, page), pages)
+        shown = found[(page - 1) * QTY_PER_PAGE : page * QTY_PER_PAGE]
+        for person in shown:
+            credits = person.pop("credits")
+            roles = Counter(role for credit in credits for role in credit["roles"])
+            person["qty_records"] = len(credits)
+            person["roles"] = [role for role, _ in roles.most_common(3)]
+        return {"people": shown, "qty": len(found), "page": page, "pages": pages}
+
+    def person(self, id_artist: int) -> dict | None:
+        """Someone on the records, with what they did on each.
+
+        Args:
+            id_artist (int): The id of the person at Discogs.
+
+        Returns:
+            dict | None: The `records` of others, by year, and `own_records`: those under their own
+                name, or of a group they are in. None when they are on no record.
+        """
+        credits = self._credits("AND c.id_artist = :id", id=id_artist)
+        if not credits:
+            return None
+        records = self._records(id_artist)
+        found = {True: [], False: []}
+        for credit in credits:
+            found[credit["is_own"]].append(
+                records[credit["id_release"]] | {"roles": credit["roles"]}
+            )
+        for part in found.values():
+            part.sort(key=lambda r: (r["year"] or 9999, r["title"] or "", r["id_release"]))
+        return self._who(credits[0]) | {"records": found[False], "own_records": found[True]}
+
+    def of_record(self, id_release: int) -> list:
+        """Who is on a record, the artists it is by included.
+
+        Args:
+            id_release (int): The id of the record.
+
+        Returns:
+            list: Each person once, by name, with their `roles`.
+        """
+        credits = self._credits("AND c.id_release = :id", id=id_release)
+        people = [self._who(credit) | {"roles": credit["roles"]} for credit in credits]
+        return sorted(people, key=lambda p: (p["name_artist"].casefold(), p["id_artist"]))
+
+    @staticmethod
+    def _who(credit: dict) -> dict:
+        return {key: credit[key] for key in ("id_artist", "name_artist", "has_artist_page")}
+
+    def _credits(self, condition: str = "", **parameters) -> list:
+        """Who is on which record of the collection, once per person and record.
+
+        Args:
+            condition (str): What to narrow the credits `c` to, with a `:name` for each value.
+            **parameters: The values.
+
+        Returns:
+            list: Per person and record the `roles` that count, without who only has other ones.
+                `is_own` is for a record under their own or another name, or of a group they are in.
+        """
+        sql = f"""
+            WITH belongs AS (
+                SELECT id_artist AS one, id_alias AS other FROM artist_aliases
+                UNION SELECT id_artist, id_member FROM artist_members
+                UNION SELECT id_artist, id_group FROM artist_groups
+            ),
+            own AS (
+                SELECT one AS id_artist, other AS id_owner FROM belongs
+                UNION SELECT other, one FROM belongs
+            ),
+            c AS (
+                SELECT id_artist, id_release, name_artist, role FROM release_credits
+                UNION
+                SELECT id_artist, id_release, name_artist, role FROM release_track_artists
+            )
+            SELECT c.id_artist, c.id_release, c.role,
+                COALESCE(a.name_artist, c.name_artist, '?') AS name_artist,
+                a.id_artist IS NOT NULL AND c.id_artist IN (
+                    SELECT ra.id_artist FROM release_artists ra
+                    INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+                ) AS has_artist_page,
+                (c.id_artist, c.id_release) IN (
+                    SELECT (id_artist, id_release) FROM release_artists
+                    UNION
+                    SELECT (own.id_artist, ra.id_release) FROM release_artists ra
+                    INNER JOIN own ON own.id_owner = ra.id_artist
+                ) AS is_own
+            FROM c
+            LEFT JOIN artist a ON a.id_artist = c.id_artist
+            WHERE c.id_artist NOT IN (0, {VARIOUS})
+                AND c.id_release IN (SELECT id_release FROM collection_items)
+                {condition}
+            ORDER BY c.id_artist, c.id_release, c.role
+        """
+        found, roles = {}, {}
+        for row in self.read_sql(sql, **parameters).iter_rows(named=True):
+            role = row.pop("role")
+            if role not in roles:  # The same few thousand, on many records
+                roles[role] = on_the_record(role)
+            if not roles[role]:
+                continue
+            credit = found.setdefault((row["id_artist"], row["id_release"]), row | {"roles": []})
+            credit["roles"] += [part for part in roles[role] if part not in credit["roles"]]
+        for credit in found.values():
+            # Without the number that tells namesakes apart at Discogs
+            credit["name_artist"] = re.sub(r" \(\d+\)$", "", credit["name_artist"])
+        return list(found.values())
+
+    def _records(self, id_artist: int) -> dict:
+        """The records that name someone, with the artists they are by.
+
+        Args:
+            id_artist (int): The person.
+
+        Returns:
+            dict: The records per id.
+        """
+        sql = """
+            SELECT ci.id_release, MAX(ci.title) AS title, MAX(NULLIF(ci.year_released, 0)) AS year,
+                MAX(ci.url_thumbnail) AS url_thumb
+            FROM collection_items ci
+            WHERE ci.id_release IN (
+                SELECT id_release FROM release_credits WHERE id_artist = :id
+                UNION
+                SELECT id_release FROM release_track_artists WHERE id_artist = :id
+            )
+            GROUP BY ci.id_release
+        """
+        records = {
+            row["id_release"]: row | {"artists": []}
+            for row in self.read_sql(sql, id=id_artist).to_dicts()
+        }
+        sql = """
+            SELECT DISTINCT ra.id_release, ra.id_artist, a.name_artist FROM release_artists ra
+            LEFT JOIN artist a ON a.id_artist = ra.id_artist
+            WHERE ra.id_release IN (
+                SELECT id_release FROM release_credits WHERE id_artist = :id
+                UNION
+                SELECT id_release FROM release_track_artists WHERE id_artist = :id
+            )
+            ORDER BY a.name_artist
+        """
+        for row in self.read_sql(sql, id=id_artist).to_dicts():
+            if row["id_release"] in records:
+                records[row["id_release"]]["artists"].append(row)
+        return records

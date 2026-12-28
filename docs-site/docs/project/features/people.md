@@ -6,7 +6,7 @@ icon: lucide/mic-vocal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.3.0](../roadmap.md#v030) | Planned | [#39](https://github.com/mark-me/groove-atlas/issues/39) | [Connections](connections.md) · [D5](../decisions.md#d5) |
+| [v0.3.0](../roadmap.md#v030) | Done | [#39](https://github.com/mark-me/groove-atlas/issues/39) | [User guide](../../user/exploring.md#people) · [Connections](connections.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -19,21 +19,20 @@ The same drummer or producer can be on ten of your records without you knowing i
 ## Rules
 
 - **What counts** is what makes a tie in Connections: writing, recording, mastering and design do not ([D5](../decisions.md#d5)).
-- **Several is two or more** records that are not under the person's own name.
+- **Several is two or more** records of others. Two pressings of an album are two records.
+- **Not of others** are records under the person's own name or another name of theirs, and those of a group they are or were in, or band members would fill the top of the list. Their page has them apart from the rest.
 - **Credits of a whole record and of single tracks** both count; a record counts once.
+- **A record's page names everyone** who counts, also the members of the band and who is on no other record of yours.
 - **Someone who is an artist in your collection** has one page: the artist's page gets the list as an extra part.
+- **The picture of a person** is not there: a load fetches it only for the artists of your records.
 - **A name without an artist at Discogs** is left out, as two people can have it.
 
 ## Not included
 
 What the person did outside your collection: a load fetches that only for the artists of your records.
 
-## Open questions
-
-- Do the members of a band count for the records of that band? They would fill the top of the list. The proposal is to leave them out, and to count their work for others.
-
 ## Done when
 
-- [ ] The list and the pages follow the roles of D5, checked by a test
-- [ ] An artist of the collection has one page, not two
-- [ ] A record's page leads to its people
+- [x] The list and the pages follow the roles of D5, checked by a test
+- [x] An artist of the collection has one page, not two
+- [x] A record's page leads to its people

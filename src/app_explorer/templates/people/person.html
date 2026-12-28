@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% import 'people/macro_people.html' as people_macro with context -%}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <b>{{ person.name_artist }}</b>
+    <div class="d-flex gap-2">
+      {% if has_connections %}<a href="{{ url_for('connections', artist=person.id_artist) }}" class="btn btn-primary btn-sm">Connections</a>{% endif %}
+      <a href="https://www.discogs.com/artist/{{ person.id_artist }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Discogs</a>
+    </div>
+  </div>
+  <div class="card-body">
+    {% if person.records %}
+      <h2 class="h6">On {{ person.records|length }} of your records</h2>
+      {{ people_macro.list_records(person.records) }}
+    {% endif %}
+    {% if person.own_records %}
+      <h2 class="h6{% if person.records %} mt-4{% endif %}">With their own groups, or under another name</h2>
+      {{ people_macro.list_records(person.own_records) }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
