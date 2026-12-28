@@ -38,6 +38,7 @@ SCREENS = {
     "artists": ("/artists", None),
     "artist": ("/artist/1", None),
     "around": ("/artist/1", "#around"),
+    "works": ("/artist/1", "#works"),
     "missing": ("/artist/1", "#missing"),
     "discover": ("/discover", None),
     "record": ("/collection_item/1001", None),
@@ -174,7 +175,7 @@ def releases(id_artist: int) -> list:
             "stats": {"community": {"in_collection": has, "in_wantlist": has // 9}},
         }
 
-    owned = [row(id_, r[0], r[2], 5000) for id_, r in RECORDS.items() if r[1] == id_artist]
+    owned = [row(id_, r[0], r[2], 400 * (1 + id_ * 5 % 7) ** 2) for id_, r in RECORDS.items() if r[1] == id_artist]
     missing = MISSING.get(id_artist, [])
     return owned + [row(id_artist * 10000 + number, *item) for number, item in enumerate(missing)]
 

@@ -114,7 +114,9 @@ def test_a_part_without_anything_has_no_heading(load, client):
 
     page = client.get("/artist/5").text
 
-    assert re.findall(r"<h2>([^<]+)</h2>", page) == ["Your records", "Not in your collection", "Also appears on"]
+    assert re.findall(r"<h2>([^<]+)</h2>", page) == [
+        "Your records", "The work at a glance", "Not in your collection", "Also appears on",
+    ]
 
 
 def test_each_part_of_the_page_before_is_still_there(load, client):

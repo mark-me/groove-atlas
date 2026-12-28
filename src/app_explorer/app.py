@@ -28,6 +28,7 @@ from app_explorer.analytics import (
     Network,
     People,
     Release,
+    chart,
 )
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
@@ -233,12 +234,14 @@ def artist(id_artist):
         abort(404)
     lst_all = db_collection.artist(id_artist=id_artist)
     person = People(file_db=file_db).person(id_artist=id_artist)
+    discography = artists.not_in_collection(id_artist=id_artist)
     return render_template(
         "artists/artist.html",
         all_items=lst_all,
         artist=dict_artist,
         orbits=Around(file_db=file_db).orbits(id_artist, similar=dict_artist["artists_similar"]),
-        discography=artists.not_in_collection(id_artist=id_artist),
+        discography=discography,
+        works=chart(discography["all"]),
         appears_on=artists.appears_on(id_artist=id_artist),
         releases_loaded=artists.releases_loaded(id_artist=id_artist),
         on_records=person["records"] if person else [],

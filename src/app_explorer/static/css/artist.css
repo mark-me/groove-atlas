@@ -347,3 +347,104 @@
         z-index: 2;
     }
 }
+
+/* What the artist released. analytics/works.py says where each is, for circles of these sizes */
+.works {
+    border-radius: 1rem;
+    overflow-x: auto;
+    background: linear-gradient(#06191C, #0F3D44);
+}
+
+.works-plot {
+    position: relative;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid #3FA9B580;
+}
+
+.works-people,
+.works-year {
+    position: absolute;
+    color: #FFFFFFA0;
+    font-size: .75rem;
+    line-height: 1;
+}
+
+.works-people {
+    right: 0;
+    left: 0;
+    padding: 0 0 2px 4px;
+    border-bottom: 1px solid #FFFFFF18;
+}
+
+.works-year {
+    bottom: -1.25rem;
+    translate: -50%;
+}
+
+.works-plot a {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #3FA9B5;
+    border-radius: 50%;
+    background: #06191C;
+    color: #FFFFFF;
+    font-size: .75rem;
+    line-height: 1;
+    text-decoration: none;
+    translate: -50% 50%;
+}
+
+.works-plot a.is-have {
+    border-color: #FFD166;
+    background: #FFD166;
+}
+
+.works-plot.is-many a {
+    width: 9px;
+    height: 9px;
+    border-width: 1.5px;
+}
+
+.works-plot a:hover,
+.works-plot a:focus-visible,
+.works-plot a.is-chosen {
+    z-index: 1;
+    outline: 2px solid #FF7A59;
+    outline-offset: 2px;
+}
+
+.works-plot a span {
+    position: absolute;
+    top: 50%;
+    white-space: nowrap;
+    translate: 0 -50%;
+}
+
+.works-plot .is-right {
+    left: calc(100% + 5px);
+}
+
+.works-plot .is-left {
+    right: calc(100% + 5px);
+}
+
+.works-plot .is-above,
+.works-plot .is-below {
+    left: 50%;
+    translate: -50%;
+}
+
+.works-plot .is-above {
+    top: auto;
+    bottom: calc(100% + 3px);
+}
+
+.works-plot .is-below {
+    top: calc(100% + 3px);
+}
+
+.works-about {
+    min-height: 1.5rem;
+    margin: .5rem 0;
+}
