@@ -22,6 +22,10 @@ What changed for who uses the app, the newest first.
 - A page elsewhere can no longer start a load through the browser of someone who uses the app.
 - Each library that the pages load from outside has a fixed version, and the browser refuses one that was changed. The old jQuery is gone.
 
+### 🗑️ Removed
+
+- The example configuration for nginx, `groove-atlas.subdomain.conf`. The app still works behind any reverse proxy.
+
 ## 📦 v0.1.0 {#v010}
 
 <span class="md-tag">Release</span>
