@@ -29,7 +29,7 @@ Statuses: **Planned**, **In progress**, **In review**, **Done** (on the main bra
 | [v0.4.0](../roadmap.md#v040) | [Say when a load is done](load-message.md) | Planned | [#40](https://github.com/mark-me/groove-atlas/issues/40) |
 | [v0.4.0](../roadmap.md#v040) | [Refresh the releases of an artist](refresh-artists.md) | Planned | [#41](https://github.com/mark-me/groove-atlas/issues/41) |
 | [v0.4.0](../roadmap.md#v040) | [Load by itself](scheduled-load.md) | Planned | [#42](https://github.com/mark-me/groove-atlas/issues/42) |
-| [v0.3.0](../roadmap.md#v030) | [The best known you do not have](best-known.md) | Planned | [#37](https://github.com/mark-me/groove-atlas/issues/37) |
+| [v0.3.0](../roadmap.md#v030) | [The best known you do not have](best-known.md) | Done | [#37](https://github.com/mark-me/groove-atlas/issues/37) |
 | [v0.3.0](../roadmap.md#v030) | [Also appears on](also-appears-on.md) | Done | [#38](https://github.com/mark-me/groove-atlas/issues/38) |
 | [v0.3.0](../roadmap.md#v030) | [The people behind your records](people.md) | Planned | [#39](https://github.com/mark-me/groove-atlas/issues/39) |
 | [v0.2.0](../changelog.md#v020) | [The loading page](loading-page.md) | Released | [#59](https://github.com/mark-me/groove-atlas/issues/59) |

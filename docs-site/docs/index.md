@@ -15,7 +15,7 @@ Your collection is where it begins, not where it ends. For every artist on your 
 
 ## 🎵 What it shows
 
-- **What you do not have yet:** the albums, singles and other releases of an artist that are not in your collection
+- **What you do not have yet:** the albums, singles and other releases of an artist that are not in your collection, and the best known of all your artists in one list
 - **How artists are connected:** shared members, records made together, and who plays on whose record
 - **Where to go from an artist:** group members, groups, offshoots, and artists in your collection that are alike
 - **A place to start:** five artists or records at random, or all of them with search

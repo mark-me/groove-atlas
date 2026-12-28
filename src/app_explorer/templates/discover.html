@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% import 'macro_cards.html' as card_macro with context -%}
+
+{% macro to_page(number, text) -%}
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('discover', page=number, **chosen) }}">{{ text }}</a>
+{%- endmacro %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <b>The best known you do not have</b>
+    <form action="{{ url_for('discover') }}" class="d-flex flex-wrap gap-2 align-items-center">
+      <select class="form-select form-select-sm w-auto" name="decade" aria-label="Decade">
+        <option value="">Any year</option>
+        {% for decade in decades %}<option value="{{ decade }}"{% if decade == chosen.decade %} selected{% endif %}>{{ decade }}s</option>{% endfor %}
+      </select>
+      <select class="form-select form-select-sm w-auto" name="genre" aria-label="Genre of the artist">
+        <option value="">Any genre</option>
+        {% for genre in genres %}<option{% if genre == chosen.genre %} selected{% endif %}>{{ genre }}</option>{% endfor %}
+      </select>
+      <label class="form-check mb-0">
+        <input class="form-check-input" type="checkbox" name="all" value="1"{% if chosen.all %} checked{% endif %}>
+        More than {{ qty_per_artist }} per artist
+      </label>
+      <button class="btn btn-primary btn-sm">Show</button>
+    </form>
+  </div>
+  <div class="card-body">
+    {% if not has_numbers %}
+      <div class="alert alert-secondary">Your collection was loaded before the app kept how many people have a release, so the best known are not first.</div>
+    {% endif %}
+    {% if found.releases %}
+      <p>{{ '{:,}'.format(found.qty) }} {{ 'release' if found.qty == 1 else 'releases' }} by your artists, singles included
+        {%- if not chosen.all %}, at most {{ qty_per_artist }} per artist{% endif %}. Choose one to open it on Discogs.</p>
+      {{ card_macro.list_releases(found.releases, show_artist=true, shown=found.releases|length) }}
+      {% if found.pages > 1 %}
+        <nav class="d-flex justify-content-center align-items-center gap-3" aria-label="Pages">
+          {% if found.page > 1 %}{{ to_page(found.page - 1, 'Previous') }}{% endif %}
+          <span class="small text-secondary">Page {{ found.page }} of {{ found.pages }}</span>
+          {% if found.page < found.pages %}{{ to_page(found.page + 1, 'Next') }}{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="mb-0">Nothing by your artists fits this.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

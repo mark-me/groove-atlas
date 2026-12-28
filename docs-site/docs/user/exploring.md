@@ -45,6 +45,18 @@ One that you have is marked **In your collection**, whichever version you own, a
 
 What the artist only produced or remixed is left out, and so are unofficial releases.
 
+## 🧭 Discover {#discover}
+
+What you do not have by any of your artists, in one list: those that most people on Discogs have first. Choose a release to open it on Discogs, or the name of an artist to open their page here.
+
+It holds the same releases as [Not in your collection](#not-in-your-collection) on the pages of the artists. A release by two of your artists is there once, with both names.
+
+At the top you can narrow the list. Choose **Show** after a change.
+
+- **Decade:** a release of which Discogs does not know the year is only there with **Any year**.
+- **Genre:** that of the records you have by the artist, as Discogs does not give the genre of each release in its list. An artist you have both jazz and rock by is under both, with everything they made.
+- **More than 3 per artist:** the list has the best known three of each artist, so that one of them does not fill it. This shows all.
+
 ## 💿 Collection items {#collection-items}
 
 **Collection items** works the same way for records: five at random, the first ten by title, and **All** with search.

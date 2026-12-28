@@ -24,6 +24,7 @@ Nothing in mind? The pages of artists and records each open with five at random.
 | You wonder | Go to |
 | ---------- | ----- |
 | What should I look for in the record shop? | An artist you like, then [Not in your collection](exploring.md#not-in-your-collection) |
+| Which well-known record did I overlook? | [Discover](exploring.md#discover), and choose a decade or genre |
 | What else did the members of this band do? | **Offshoots** on [the band's page](exploring.md#artists-page) |
 | Who sounds like this, and is on my shelves already? | **Similar artists** on [the artist's page](exploring.md#artists-page) |
 | How do these two know each other? | [Connections](exploring.md#connections), and then **The way from … to** |

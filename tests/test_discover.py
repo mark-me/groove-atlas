@@ -1,0 +1,127 @@
+"""Tests for the list of what is missing over all artists."""
+
+import re
+
+import pytest
+
+from db_operations import DBStorage
+
+
+@pytest.fixture
+def add(app_dir):
+    """Adds releases to the lists of artists: (artist, id, title, year, how many have it)."""
+
+    def run(*rows, role="Main"):
+        for id_artist, id_master, title, year, has in rows:
+            DBStorage(str(app_dir / "collection.db")).execute_sql(
+                "INSERT INTO artist_masters (id_artist, id_master, title, type, role, year, qty_has) "
+                f"VALUES ({id_artist}, {id_master}, '{title}', 'master', '{role}', {year}, {has})"
+            )
+
+    return run
+
+
+@pytest.fixture
+def titles(client):
+    """The titles on the page, in order."""
+
+    def run(**query) -> list:
+        page = client.get("/discover", query_string=query)
+        assert page.status_code == 200
+        return re.findall(r'<a href="https://www\.discogs\.com/[^"]+"[^>]*>([^<]+)</a>', page.text)
+
+    return run
+
+
+def test_the_list_has_what_the_lists_of_the_artists_have_each_release_once(load, client, titles):
+    from app_explorer.analytics import Artists, Discover
+
+    load(11, 12, 13, 14, 15, 17)
+    file_db = client.application.view_functions["discover"].__globals__["file_db"]
+    of_artists = {
+        (row["type"], row["id_master"])
+        for artist in Artists(file_db).all()
+        for row in Artists(file_db).not_in_collection(artist["id_artist"])["missing"]
+    }
+
+    found = Discover(file_db).missing(limit_artist=False)
+
+    listed = [(row["type"], row["id"]) for row in found["releases"]]
+    assert len(listed) == len(set(listed)) == found["qty"]
+    assert set(listed) == of_artists != set()
+    assert titles()[:2] == ["Well known", "Little known"]
+
+
+def test_what_you_have_and_what_an_artist_only_appears_on_is_not_there(load, add, titles):
+    load(14)
+    add((5, 900, "A guest", 1990, 9999), role="Appearance")
+    add((5, 901, "A bootleg", 1990, 9999), role="UnofficialRelease")
+
+    assert titles(all=1) == ["Well known", "Little known", "One version"]
+
+
+def test_a_release_by_two_of_your_artists_has_both_names(load, add, client, titles):
+    load(12, 14)
+    add((2, 900, "Together", 1990, 9000), (5, 900, "Together", 1990, 9000))
+
+    assert titles().count("Together") == 1
+    card = client.get("/discover").text.partition("Together</a>")[2].partition("card-footer")[0]
+    assert re.findall(r'href="/artist/(\d+)"[^>]*>([^<]+)<', card) == [("2", "Other Band"), ("5", "Solo")]
+
+
+def test_an_artist_has_three_in_the_list_until_you_ask_for_more(load, add, titles):
+    load(14)
+    add((5, 900, "Also known", 1985, 4000), (5, 901, "Known too", 1985, 3000))
+
+    assert titles() == ["Well known", "Also known", "Known too"]
+    assert titles(all=1) == ["Well known", "Also known", "Known too", "Little known", "One version"]
+    # The best known three of what is chosen
+    assert titles(decade=1990) == ["Well known", "Little known", "One version"]
+
+
+def test_the_list_can_be_narrowed_to_a_decade_and_a_genre(load, add, client, titles):
+    load(12, 14)  # Other Band makes rock, Solo electronic music
+    add((2, 900, "Old rock", 1979, 90), (2, 901, "Rock", 1980, 80), (5, 902, "Old beeps", 1970, 70))
+    add((5, 903, "No year", 0, 60))
+
+    assert titles(decade=1970) == ["Old rock", "Old beeps"]
+    assert titles(genre="Rock")[:2] == ["Old rock", "Rock"]
+    assert "Old beeps" not in titles(genre="Rock")
+    assert titles(decade=1970, genre="Electronic") == ["Old beeps"]
+    assert "No year" in titles(all=1)
+    assert "0s</option>" in client.get("/discover").text and ">0s<" not in client.get("/discover").text
+
+
+def test_a_long_list_has_pages_that_keep_the_choice(load, add, client, titles):
+    load(14)
+    add(*((5, 1000 + i, f"Number {i}", 1980, 1000 - i) for i in range(60)))
+
+    first = client.get("/discover?decade=1980&all=1").text
+    assert "Page 1 of 2" in first
+    assert 'href="/discover?page=2&amp;decade=1980&amp;all=1"' in first
+    assert titles(decade=1980, all=1) + titles(decade=1980, all=1, page=2) == [f"Number {i}" for i in range(60)]
+    for page in (0, -1, 99, "x"):
+        assert titles(decade=1980, all=1, page=page)
+
+
+@pytest.mark.parametrize("query", [{"decade": "x' OR 1=1"}, {"genre": "' OR 1=1 --"}, {"genre": ":x"}, {"decade": 1200}])
+def test_a_choice_that_does_not_exist_is_no_error(load, client, query):
+    load(14)
+
+    assert client.get("/discover", query_string=query).status_code == 200
+
+
+def test_a_collection_of_only_a_compilation_has_nothing_to_discover(load, client):
+    load(17)
+
+    assert "Nothing by your artists fits this" in client.get("/discover").text
+
+
+def test_a_database_from_before_the_numbers_shows_the_list_and_says_so(load, app_dir, client, titles):
+    load(14)
+    assert "loaded before the app kept" not in client.get("/discover").text
+    for column in ("qty_has", "qty_want", "name_format"):
+        DBStorage(str(app_dir / "collection.db")).execute_sql(f"ALTER TABLE artist_masters DROP COLUMN {column}")
+
+    assert len(titles()) == 3
+    assert "loaded before the app kept" in client.get("/discover").text

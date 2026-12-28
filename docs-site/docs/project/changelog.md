@@ -10,6 +10,7 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- [Discover](features/best-known.md) in the menu: the best known releases that you do not have, over all your artists. You can narrow it to a decade or a genre.
 - [Also appears on](features/also-appears-on.md) on the page of an artist: the releases of others that they are on, with those you have marked.
 
 ## 📦 v0.2.0 {#v020}
