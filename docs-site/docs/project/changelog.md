@@ -17,6 +17,7 @@ What changed for who uses the app, the newest first.
 ### 🩹 Fixed
 
 - An artist of whom Discogs has pictures but no primary one was missing from the lists and had no page. The artist is there now, with one of the other pictures.
+- A name no longer has the number that Discogs gives a namesake, such as "Nirvana (2)". Connections left it out already, the other pages did not.
 
 ## 📦 v0.2.0 {#v020}
 

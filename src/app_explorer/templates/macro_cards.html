@@ -12,7 +12,7 @@
       <b><a href="/collection_item/{{ item.id_release }}">{{ item.title }}</a></b><br />
       {% for artist in item.artists %}
         {% if artist.name_artist %}
-          <i><a href="/artist/{{ artist.id_artist }}">{{ artist.name_artist }}</a></i><br />
+          <i><a href="/artist/{{ artist.id_artist }}">{{ artist.name_artist|plain_name }}</a></i><br />
         {% else %}
           <i>{{ name_without_page(artist) }}</i><br />
         {% endif %}
@@ -45,7 +45,7 @@
       </div>
     </div>
     <div class="card-footer text-center">
-      <a href="/artist/{{ artist.id_artist }}"><b>{{ artist.name_artist }}</b></a>
+      <a href="/artist/{{ artist.id_artist }}"><b>{{ artist.name_artist|plain_name }}</b></a>
     </div>
     {% endif %}
   </div>
@@ -64,8 +64,8 @@
         {% endif %}
         {% if show_artist and item.artists %}
           {# Above the link of the whole card #}
-          <br />{% for artist in item.artists %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}" class="position-relative z-2">{{ artist.name_artist }}</a></i>{% if not loop.last %}, {% endif %}{% endfor %}
-        {% elif show_artist and item.name_artist %}<br /><i>{{ item.name_artist }}</i>{% endif %}
+          <br />{% for artist in item.artists %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}" class="position-relative z-2">{{ artist.name_artist|plain_name }}</a></i>{% if not loop.last %}, {% endif %}{% endfor %}
+        {% elif show_artist and item.name_artist %}<br /><i>{{ item.name_artist|plain_name }}</i>{% endif %}
         {% if item.id_release_owned is not none %}<br /><span class="badge text-bg-success">In your collection</span>{% endif %}
       </div>
       <div class="card-footer small text-secondary">
