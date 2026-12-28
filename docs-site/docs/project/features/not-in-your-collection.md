@@ -22,7 +22,7 @@ A list on the page of an artist, as the [user guide](../../user/exploring.md#not
 - **Any version counts** as having an album.
 - **Left out**: records the artist only appears on, and unofficial releases.
 - **Singles are in the list**, as Discogs does not say which release is one.
-- **For "Various"** there is no list, as its releases are not loaded.
+- **"Various"** has no page, so no list either: Discogs does not have it as an artist.
 - **As old as the first load** of the artist: a later load does not fetch the list again.
 
 ## Not included

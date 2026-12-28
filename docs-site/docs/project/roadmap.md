@@ -27,6 +27,7 @@ Known issues:
 - ✅ The first request after a restart of Redis fails · [#24](https://github.com/mark-me/groove-atlas/issues/24)
 - ✅ A load that stops early can skip the backup · [#33](https://github.com/mark-me/groove-atlas/issues/33)
 - ✅ The loading page is silent or stuck in two cases · [#64](https://github.com/mark-me/groove-atlas/issues/64)
+- ✅ A compilation shows "None" as its artist · [#77](https://github.com/mark-me/groove-atlas/issues/77)
 - ✅ The picture of an artist does not fit on a phone · [#48](https://github.com/mark-me/groove-atlas/issues/48)
 - ✅ A load waits for its owner after a restart of the server · [#51](https://github.com/mark-me/groove-atlas/issues/51)
 - ✅ An interrupted load does not always go on by itself, or goes on twice · [#63](https://github.com/mark-me/groove-atlas/issues/63)
