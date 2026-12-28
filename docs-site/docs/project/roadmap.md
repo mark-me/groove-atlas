@@ -32,6 +32,7 @@ Known issues:
 - ✅ An interrupted load does not always go on by itself, or goes on twice · [#63](https://github.com/mark-me/groove-atlas/issues/63)
 - ✅ Choosing Start twice while the app starts loads the collection twice · [#68](https://github.com/mark-me/groove-atlas/issues/68)
 - ✅ An interrupted load can go on forever, or stop going on · [#70](https://github.com/mark-me/groove-atlas/issues/70)
+- ✅ Advice of DuckDB about speed fills the log · [#78](https://github.com/mark-me/groove-atlas/issues/78)
 
 ## v0.3.0 · More to discover {#v030}
 

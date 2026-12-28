@@ -1,6 +1,7 @@
 """The connections to the DuckDB files, and the operations on them."""
 
 import os
+import warnings
 from collections import defaultdict
 import polars as pl
 from sqlalchemy import Engine, create_engine, text
@@ -9,6 +10,9 @@ from sqlalchemy import Engine, create_engine, text
 # without a lock. Now and then that ends a query with an internal error, and then the database
 # refuses everything until the process is started again. Queries give the same without these filters.
 CONFIG = {"disabled_optimizers": "join_filter_pushdown"}
+
+# Advice of DuckDB about speed, with each query. Polars chooses how it reads, not the app.
+warnings.filterwarnings("ignore", message="Arrow output on a DB-API result", category=UserWarning)
 
 # The open databases: per file its engine, and which file on disk that was
 _engines: dict[str, tuple[Engine, int | None]] = {}
