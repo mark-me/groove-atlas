@@ -70,6 +70,8 @@ Run `docker compose up -d` after a change, and choose **Allow Discogs access** a
     docker compose logs groove-atlas | grep -E "Could not|Discogs does not give"
     ```
 
+    "Various" and "No Artist" are among them when you have records by them, as Discogs does not have them as artists. Your records by them are there, with "Various" or "Unknown artist" in the place of a link.
+
 - **It has no page of its own:** an artist who only plays on your records has none. **Connections** shows who they are, when they tie your artists together.
 
 ### Connections is empty {#no-connections}

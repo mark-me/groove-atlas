@@ -26,6 +26,7 @@ With a password set, you have to log in once more in each browser. A script that
 
 ### 🩹 Fixed
 
+- A compilation shows "Various" as its artist, and no longer "None" with a link to a page that is not there.
 - After a restart of Redis, the settings page works at once. The first try to start a load, or to see the one that runs, failed before.
 - A load that is interrupted, by a restart of the computer or the app for instance, goes on by itself, and only once. After an error it still waits for you.
 - A load that stops right at its start, or cannot make its backup, no longer leads to a later load without one.
