@@ -6,7 +6,7 @@ icon: lucide/panel-top
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.2.0](../roadmap.md#v020) | Done | [#30](https://github.com/mark-me/groove-atlas/issues/30) | [Help](help.md) |
+| [v0.2.0](../changelog.md#v020) | Released | [#30](https://github.com/mark-me/groove-atlas/issues/30) | [Help](help.md) |
 
 ## Why
 

@@ -8,6 +8,16 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+Nothing yet.
+
+## 📦 v0.2.0 {#v020}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-28
+
+Loading a whole collection works with a real account, and only you can start it. The app brings its own help, and says which version it is.
+
 ### ⚠️ Update notes
 
 With a password set, you have to log in once more in each browser. A script that gave the password with HTTP Basic no longer works.
