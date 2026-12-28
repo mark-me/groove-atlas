@@ -17,7 +17,15 @@ from flask import (
 )
 from requests.exceptions import RequestException
 
-from app_explorer.analytics import TIES, Artists, Collection, Network, Release
+from app_explorer.analytics import (
+    QTY_PER_ARTIST,
+    TIES,
+    Artists,
+    Collection,
+    Discover,
+    Network,
+    Release,
+)
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
@@ -63,6 +71,7 @@ COLLECTION_PAGES = {
     "collection_items_all",
     "collection_items_search",
     "collection_item",
+    "discover",
     "connections",
     "connections_network",
 }
@@ -286,6 +295,37 @@ def collection_item(id_release: int):
     if release is None:
         abort(404)
     return render_template("collection_items/collection_item.html", item=release)
+
+
+@app.route("/discover")
+def discover():
+    """Discover page.
+
+    This route renders what the artists in the collection made that is not in it, the best known
+    first. The query can have a `decade`, a `genre`, `all=1` for more than a few of each artist, and
+    the `page`.
+    """
+    db_discover = Discover(file_db=file_db)
+    chosen = {
+        "decade": request.args.get("decade", type=int),
+        "genre": request.args.get("genre") or None,
+        "all": 1 if request.args.get("all") == "1" else None,
+    }
+    return render_template(
+        "discover.html",
+        found=db_discover.missing(
+            decade=chosen["decade"],
+            genre=chosen["genre"],
+            limit_artist=not chosen["all"],
+            page=request.args.get("page", 1, type=int),
+        ),
+        chosen=chosen,
+        decades=db_discover.decades(),
+        genres=db_discover.genres(),
+        has_numbers=db_discover.has_numbers(),
+        qty_per_artist=QTY_PER_ARTIST,
+        title="Discover",
+    )
 
 
 @app.route("/connections")

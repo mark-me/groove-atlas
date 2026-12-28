@@ -10,7 +10,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 What a load already fetches and no page shows. It needs no new load.
 
-- The best known you do not have · [Design](features/best-known.md) · [#37](https://github.com/mark-me/groove-atlas/issues/37)
+- ✅ The best known you do not have · [Design](features/best-known.md) · [#37](https://github.com/mark-me/groove-atlas/issues/37)
 - ✅ Also appears on · [Design](features/also-appears-on.md) · [#38](https://github.com/mark-me/groove-atlas/issues/38)
 - The people behind your records · [Design](features/people.md) · [#39](https://github.com/mark-me/groove-atlas/issues/39)
 

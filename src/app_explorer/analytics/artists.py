@@ -4,6 +4,22 @@ import polars as pl
 
 from db_operations import DBStorage
 
+# What is in the collection, for after WITH. A master stands for all versions of an album: having one
+# version is having the album.
+SQL_OWNED = """
+    owned AS (
+        SELECT 'release' AS type, id_release AS id, id_release FROM collection_items
+        UNION ALL
+        SELECT 'master', id_master, id_release FROM collection_items
+        UNION ALL
+        SELECT 'master', r.id_master, r.id_release FROM release r
+        INNER JOIN collection_items ci ON ci.id_release = r.id_release
+    ),
+    owned_once AS (
+        SELECT type, id, MIN(id_release) AS id_release_owned FROM owned GROUP BY type, id
+    )
+"""
+
 
 class Artists(DBStorage):
     """Provides methods for accessing and analyzing artist data.
@@ -88,18 +104,8 @@ class Artists(DBStorage):
             list: Each release once, those that most people at Discogs have first. `is_own` is for
                 those under the name of the artist, `id_release_owned` for those in the collection.
         """
-        sql = """
-            WITH owned AS (
-                SELECT 'release' AS type, id_release AS id, id_release FROM collection_items
-                UNION ALL
-                SELECT 'master', id_master, id_release FROM collection_items
-                UNION ALL
-                SELECT 'master', r.id_master, r.id_release FROM release r
-                INNER JOIN collection_items ci ON ci.id_release = r.id_release
-            ),
-            owned_once AS (
-                SELECT type, id, MIN(id_release) AS id_release_owned FROM owned GROUP BY type, id
-            )
+        sql = f"""
+            WITH {SQL_OWNED}
             SELECT am.*, am.role = 'Main' AS is_own, o.id_release_owned
             FROM artist_masters am
             LEFT JOIN owned_once o ON o.type = am.type AND o.id = am.id_master

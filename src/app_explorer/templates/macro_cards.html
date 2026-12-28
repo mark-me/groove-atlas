@@ -62,7 +62,10 @@
         {% else %}
           <a href="{{ item.url_discogs }}" target="_blank" rel="noopener" class="stretched-link">{{ item.title }}</a>
         {% endif %}
-        {% if show_artist and item.name_artist %}<br /><i>{{ item.name_artist }}</i>{% endif %}
+        {% if show_artist and item.artists %}
+          {# Above the link of the whole card #}
+          <br />{% for artist in item.artists %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}" class="position-relative z-2">{{ artist.name_artist }}</a></i>{% if not loop.last %}, {% endif %}{% endfor %}
+        {% elif show_artist and item.name_artist %}<br /><i>{{ item.name_artist }}</i>{% endif %}
         {% if item.id_release_owned is not none %}<br /><span class="badge text-bg-success">In your collection</span>{% endif %}
       </div>
       <div class="card-footer small text-secondary">

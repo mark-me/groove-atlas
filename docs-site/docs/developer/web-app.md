@@ -17,6 +17,7 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/collection_items` | Five random records and the first ten |
 | `/collection_items_all`, `/collection_items_search?query=` | All records; the search results as a fragment |
 | `/collection_item/<id_release>` | One record |
+| `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, and `page=` the next ones |
 | `/connections` | The network of artists: all of it, or around `artist=<id_artist>` with `steps=2` for two steps. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/connections/network.json` | The whole network, for the script that draws it |
 | `/config` | Connecting to Discogs, or starting a load |
@@ -54,7 +55,9 @@ uv run python build_help.py --strict
 
 ## 🔎 Queries
 
-The routes get their data from the classes in `analytics/`: `Artists`, `Collection`, `Release` and `Network`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
+The routes get their data from the classes in `analytics/`: `Artists`, `Collection`, `Release`, `Discover` and `Network`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
+
+What counts as having a release is in one place, `SQL_OWNED` in `analytics/artists.py`, for the lists on an artist's page and for `Discover`.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
