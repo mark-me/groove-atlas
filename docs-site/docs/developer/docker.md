@@ -41,6 +41,5 @@ Nothing is published when a test fails, or when a [check](checks.md) finds a ser
 | ---- | --- |
 | `docker-compose.yml` | The app and Redis: see [Installation](../user/installation.md) |
 | `docker-compose-redis.yml` | Redis alone, reachable from this computer only, for [running from source](setup.md) |
-| `groove-atlas.subdomain.conf` | An nginx configuration for a reverse proxy on a subdomain |
 
 Both compose files name their Redis container `redis`, so they cannot run at the same time.
