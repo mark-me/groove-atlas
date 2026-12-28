@@ -20,6 +20,7 @@ Known issues:
 - ✅ A page elsewhere can start a load · [#20](https://github.com/mark-me/groove-atlas/issues/20)
 - ✅ The first request after a restart of Redis fails · [#24](https://github.com/mark-me/groove-atlas/issues/24)
 - ✅ A load that stops early can skip the backup · [#33](https://github.com/mark-me/groove-atlas/issues/33)
+- ✅ The picture of an artist does not fit on a phone · [#48](https://github.com/mark-me/groove-atlas/issues/48)
 
 ## v0.3.0 · More to discover {#v030}
 
