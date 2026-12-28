@@ -72,6 +72,8 @@ flowchart TB
 
 So a second load only fetches the details of what is new.
 
+When Discogs does not answer, `patience.py` asks again: for a quarter of an hour without a connection, and for half a minute after an error 5xx, as that can be about one record. Only then the load ends, or skips the record. It is for a load only; a page says at once that Discogs does not answer.
+
 `ETLRelease` extends `ETLMaster`, which holds the parts that records and master releases share. Loading master releases themselves is not finished: `ETLMaster.master` is empty, and nothing starts it.
 
 ## 🧮 Deriving {#deriving}
