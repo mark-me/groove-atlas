@@ -42,6 +42,11 @@ docs = [
     "zensical>=0.0.74",
     "mkdocstrings-python>=2.0.10",
 ]
+# The screenshots in the user guide: docs-site/screenshots.py. By hand, as it needs a browser
+screenshots = [
+    "playwright>=1.55",
+    "pillow>=11",
+]
 
 [project.scripts]
 app = "app_explorer.wsgi:main"

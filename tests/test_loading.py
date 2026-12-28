@@ -26,9 +26,9 @@ def test_a_load_fills_the_pages(load, client):
 
 
 def test_similar_artists_share_genres_and_styles(load, client):
-    load(11, 12, 13, 14, 15)
+    load(12, 14, 16)
 
-    similar = client.get("/artist/1").text.split("Similar artists")[1]
+    similar = client.get("/artist/7").text.split("Similar artists")[1]
 
     assert "Other Band" in similar
     assert "Solo" not in similar

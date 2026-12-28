@@ -1,0 +1,370 @@
+"""Makes the screenshots in the user guide, from the app with a made-up collection.
+
+Run it from the repository after a change to a screen, and before each release:
+
+    uv run --group screenshots playwright install chromium   # once
+    uv run --group screenshots python docs-site/screenshots.py
+
+It loads a collection from a Discogs of its own, opens each screen in a browser without a window,
+and saves it in docs/images/screens/. A screen that does not open or logs an error stops it, and so
+do screenshots that are larger than MAX_TOTAL together. `--only <name>` makes one of them.
+
+Everything in it is made up: the artists, the records and the pictures, which are drawn here. It
+needs no Redis, account or /data, and touches no collection. The pages do get Bootstrap from the
+internet, as they always do.
+"""
+
+import argparse
+import hashlib
+import io
+import logging
+import os
+import sys
+import tempfile
+import threading
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+OUT = HERE / "docs" / "images" / "screens"
+MAX_TOTAL = 2 * 1024 * 1024
+WIDTH, HEIGHT = 1280, 800
+API = "https://api.discogs.com"
+PICTURES = "https://pictures.example"
+
+# name: (address, the part of the page, or None for what fits in the window)
+SCREENS = {
+    "artists": ("/artists", None),
+    "artist": ("/artist/1", None),
+    "around": ("/artist/1", "#around"),
+    "missing": ("/artist/1", "#missing"),
+    "discover": ("/discover", None),
+    "record": ("/collection_item/1001", None),
+    "connections": ("/connections", None),
+    "people": ("/people", None),
+    "load": ("/config", "#load-card"),
+}
+
+# id: name, members. A person's groups follow from these
+GROUPS = {
+    1: ("The Paper Lanterns", [31, 32, 33, 34, 35, 46]),
+    2: ("Copper Sky", [31, 36]),
+    3: ("Night Ferry", [32, 37, 38]),
+    4: ("Velvet Harbour", [33, 39]),
+    5: ("Glass Orchard", [40, 41, 34]),
+    6: ("Low Tide Quartet", [42, 43]),
+    7: ("Static Bloom", [38, 44]),
+    8: ("The Salt Roads", [45]),
+    9: ("Marble Arcade", []),
+    10: ("Moth & Ember", [41]),
+    11: ("Sundial Club", []),
+    12: ("Northern Relay", [44]),
+    13: ("Harbour Lights Orchestra", []),
+}
+PEOPLE = {
+    31: "Ida Marlowe", 32: "Jonas Fieldhouse", 33: "Mara Lindqvale", 34: "Oskar Pennrose", 35: "Ruth Caldermoor",
+    36: "Eli Stroomdal", 37: "Nina Quillfeather", 38: "Theo Harrowgate", 39: "June Albrook", 40: "Sam Oakhollow",
+    41: "Vera Tidewell", 42: "Milo Brackwater", 43: "Hanna Winterbourne", 44: "Pim Larkspur", 45: "Dora Eastmere",
+    46: "Lars Dunemark",  # A member who is on no record, so only Discogs has a page
+}
+NAMES = {id_: name for id_, (name, _) in GROUPS.items()} | PEOPLE
+ROLES = ("Drums", "Bass", "Guitar", "Piano", "Producer", "Backing Vocals", "Saxophone", "Violin")
+
+# id: title, artist, year, genres, styles, who plays on it besides the members
+ROCK, FOLK, JAZZ, ELECTRONIC = ["Rock"], ["Folk, World, & Country"], ["Jazz"], ["Electronic"]
+RECORDS = {
+    1001: ("Letters to the Lighthouse", 1, 1974, ROCK, ["Folk Rock", "Psychedelic Rock"], [36, 42, 45, 39]),
+    1002: ("Paper Moons", 1, 1976, ROCK, ["Folk Rock", "Art Rock"], [42, 40]),
+    1003: ("The Long Field", 1, 1979, ROCK, ["Art Rock", "Prog Rock"], [37, 45]),
+    1004: ("Lantern Songs", 1, 1983, ["Rock", "Pop"], ["Soft Rock"], [39, 41]),
+    1005: ("Copper Sky", 2, 1981, ROCK, ["Folk Rock"], [42, 33]),
+    1006: ("Weathervane", 2, 1984, ROCK, ["Folk Rock", "Art Rock"], [45]),
+    1007: ("Last Boat Out", 3, 1982, ["Electronic", "Rock"], ["New Wave", "Synth-pop"], [44, 40]),
+    1008: ("Harbour Radio", 3, 1985, ELECTRONIC, ["Synth-pop"], [44]),
+    1009: ("Velvet Harbour", 4, 1980, ROCK, ["Dream Pop", "Art Rock"], [42, 31]),
+    1010: ("An Orchard at Night", 5, 1990, ROCK, ["Dream Pop", "Shoegaze"], [36, 38]),
+    1011: ("Windfall", 5, 1993, ROCK, ["Shoegaze"], [39]),
+    1012: ("Four in the Morning", 6, 1961, JAZZ, ["Cool Jazz"], [40]),
+    1013: ("Brackish", 6, 1964, JAZZ, ["Cool Jazz", "Modal"], [45, 40]),
+    1014: ("Interference", 7, 1995, ELECTRONIC, ["Ambient", "IDM"], [41]),
+    1015: ("Salt", 8, 1972, FOLK, ["Folk"], [42, 31]),
+    1016: ("The Road Home", 8, 1975, FOLK, ["Folk", "Folk Rock"], [43]),
+    1017: ("Penny Falls", 9, 1978, ROCK, ["Prog Rock", "Art Rock"], [37]),
+    1018: ("Ember Days", 10, 2004, ["Folk, World, & Country", "Rock"], ["Folk Rock", "Folk"], [36]),
+    1019: ("Noon", 11, 1987, ELECTRONIC, ["Ambient"], [38]),
+    1020: ("Relay One", 12, 1998, ELECTRONIC, ["IDM", "Ambient"], [38]),
+    1021: ("Evening Tides", 13, 1966, JAZZ, ["Modal", "Big Band"], [42, 43]),
+    1022: ("Songs Without a Map", 31, 1988, ["Rock", "Folk, World, & Country"], ["Folk Rock"], [42, 45]),
+    1023: ("Fieldhouse", 32, 1991, ROCK, ["Art Rock"], [36]),
+    1024: ("Two Rooms", 38, 2001, ELECTRONIC, ["Ambient"], [44, 40]),
+}
+# What the first artists released and you do not have: title, year, how many people have it
+MISSING = {
+    1: [("The Paper Lanterns", 1972, 18240), ("Live at the Boathouse", 1977, 9120), ("Kites", 1981, 6480), ("Morning Post", 1973, 2210),
+        ("The Long Field Demos", 1980, 860), ("Lamplighter", 1986, 540), ("Winter Single", 1975, 310), ("Reunion", 1999, 125)],
+    2: [("Rooftops", 1987, 4300), ("Copper Wire", 1989, 720)],
+    3: [("Night Ferry", 1980, 12750), ("Timetables", 1988, 1930)],
+    5: [("Greenhouse", 1996, 7800)],
+    6: [("Low Tide", 1959, 15400), ("The Lost Session", 1963, 480)],
+    7: [("Signal to Noise", 1997, 3650)],
+    8: [("Crossroads and Kilns", 1970, 5240)],
+    9: [("Marble Arcade", 1976, 8900), ("Tokens", 1980, 1480)],
+    11: [("Shadows Move", 1989, 2670)],
+}
+PROFILE = (
+    "Folk rock band, formed in 1971 in a lighthouse keeper's cottage by [a=Ida Marlowe] and [a32].\n\n"
+    "Their first records were quiet and acoustic. From [i]The Long Field[/i] on, the songs grew longer and the "
+    "arrangements larger, with strings and a borrowed church organ. After 1986 the members went on in "
+    "[a=Copper Sky], [a=Night Ferry] and [a=Velvet Harbour]. They came together once more in 1999."
+)
+
+# What the page of a load shows, as the worker would tell it
+PROGRESS = {
+    "status": "PROGRESS", "step": "records", "continued": False, "record": 612, "total": 1483, "artist": None, "artists": None,
+    "now": "The Paper Lanterns, releases, page 2 of 4", "waiting": False, "seconds_left": 15600, "seconds_running": 11400,
+}
+
+
+def reference(id_artist: int, **fields) -> dict:
+    """An artist as another answer of Discogs names them."""
+    return {"id": id_artist, "name": NAMES[id_artist], "resource_url": f"{API}/artists/{id_artist}", **fields}
+
+
+def artist(id_: int) -> dict:
+    """What Discogs answers for an artist. Some have no picture."""
+    data = reference(id_, uri="https://www.discogs.com", releases_url=f"{API}/artists/{id_}/releases")
+    data["profile"] = PROFILE if id_ == 1 else ""
+    if id_ in GROUPS and GROUPS[id_][1]:
+        data["members"] = [reference(member, active=True) for member in GROUPS[id_][1]]
+    if groups := [group for group, (_, members) in GROUPS.items() if id_ in members]:
+        data["groups"] = [reference(group, active=True) for group in groups]
+    if id_ % 7 != 5:
+        url = f"{PICTURES}/face/{id_}.svg"
+        data["images"] = [{"type": "primary", "uri": url, "resource_url": url, "uri150": url, "width": 600, "height": 450}]
+    return data
+
+
+def release(id_: int) -> dict:
+    """What Discogs answers for a record."""
+    title, by, year, genres, styles, guests = RECORDS[id_]
+    players = [who for who in (*GROUPS.get(by, ("", []))[1], *guests) if who != 46]
+    return {
+        "id": id_, "title": title, "year": year, "uri": "https://www.discogs.com", "country": "Netherlands",
+        "artists": [reference(by, role="", join="")],
+        "extraartists": [reference(who, role=ROLES[(who + place) % len(ROLES)]) for place, who in enumerate(players)],
+        "genres": genres, "styles": styles, "videos": [],
+        "labels": [{"id": 1, "name": "Tidemark", "catno": f"TM {id_ % 1000}", "resource_url": ""}],
+        "formats": [{"name": "CD" if year > 1988 else "Vinyl", "qty": "1", "descriptions": ["Album"]}],
+        "tracklist": [
+            {"position": f"{side}{number}", "type_": "track", "title": f"{word} {title.split()[-1]}", "duration": "3:40"}
+            for side in "AB" for number, word in enumerate(("Before the", "Under the", "Beyond the"), start=1)
+        ],
+        "community": {"have": 900, "want": 120, "rating": {"average": 4.4, "count": 80}},
+    }
+
+
+def releases(id_artist: int) -> list:
+    """The list of what an artist released: what is in the collection, and what is not."""
+
+    def row(id_: int, title: str, year: int, has: int) -> dict:
+        return {
+            "id": id_, "title": title, "type": "release", "artist": NAMES[id_artist], "role": "Main", "year": year,
+            "thumb": f"{PICTURES}/cover/{id_}.svg", "format": "LP, Album",
+            "stats": {"community": {"in_collection": has, "in_wantlist": has // 9}},
+        }
+
+    owned = [row(id_, r[0], r[2], 5000) for id_, r in RECORDS.items() if r[1] == id_artist]
+    missing = MISSING.get(id_artist, [])
+    return owned + [row(id_artist * 10000 + number, *item) for number, item in enumerate(missing)]
+
+
+def respond(url: str) -> dict:
+    """What this Discogs answers for an address."""
+    from discogs_client.exceptions import HTTPError
+
+    path, user = urlsplit(url).path.strip("/").split("/"), f"{API}/users/demo"
+    match path:
+        case ["oauth", "identity"]:
+            return {"id": 1, "username": "demo", "resource_url": user}
+        case ["users", "demo"]:
+            return {"id": 1, "username": "demo", "name": "Demo", "num_collection": len(RECORDS), "collection_folders_url": f"{user}/collection/folders"}
+        case ["users", "demo", "collection", "value"]:
+            return {"maximum": "€900.00", "median": "€600.00", "minimum": "€300.00"}
+        case ["users", "demo", "collection", "folders"]:
+            return {"folders": [{"id": 0, "name": "All", "count": len(RECORDS), "resource_url": f"{user}/collection/folders/0"}]}
+        case ["users", "demo", "collection", "folders", "0", "releases"]:
+            return {"pagination": {"pages": 1, "items": len(RECORDS)}, "releases": [_item(id_) for id_ in RECORDS]}
+        case ["releases", id_] if int(id_) in RECORDS:
+            return release(int(id_))
+        case ["marketplace", "stats", _]:
+            return {"lowest_price": {"currency": "EUR", "value": 18.0}, "num_for_sale": 7, "blocked_from_sale": False}
+        case ["artists", id_] if int(id_) in NAMES:
+            return artist(int(id_))
+        case ["artists", id_, "releases"] if parse_qs(urlsplit(url).query).get("page", ["1"]) == ["1"]:
+            rows = releases(int(id_))
+            return {"pagination": {"pages": 1, "items": len(rows)}, "releases": rows}
+    raise HTTPError("Not found.", 404)
+
+
+def _item(id_: int) -> dict:
+    title, _, year, *_ = RECORDS[id_]
+    cover = f"{PICTURES}/cover/{id_}.svg"
+    return {
+        "id": id_, "instance_id": id_, "date_added": "2025-05-01T00:00:00-08:00", "rating": 0, "folder_id": 1,
+        "basic_information": {
+            "id": id_, "title": title, "year": year, "master_id": 0, "master_url": None,
+            "resource_url": f"{API}/releases/{id_}", "thumb": cover, "cover_image": cover,
+        },
+    }
+
+
+COLOURS = ("#FFD166", "#FF7A59", "#3FA9B5", "#EF476F", "#8D6A9F", "#7FB069", "#F2E8CF", "#D1495B", "#30638E", "#EDAE49")
+
+
+def draw(kind: str, name: str) -> str:
+    """A cover or a face as SVG. The same name gives the same picture."""
+    seed = hashlib.sha256(f"{kind}{name}".encode()).digest()
+    ground, first, second = [COLOURS[(seed[0] + step * (1 + seed[1] % 3)) % len(COLOURS)] for step in range(3)]
+    if kind == "face":
+        hair = 95 + seed[2] % 40
+        shapes = (
+            f'<path d="M120 450 Q120 300 300 300 T480 450Z" fill="{first}"/><rect x="265" y="250" width="70" height="80" fill="#E0AC85"/>'
+            f'<circle cx="300" cy="185" r="{hair}" fill="{second}"/><ellipse cx="300" cy="205" rx="78" ry="92" fill="#F0C39B"/>'
+            '<circle cx="272" cy="195" r="7" fill="#333"/><circle cx="328" cy="195" r="7" fill="#333"/>'
+            '<path d="M270 243 Q300 268 330 243" stroke="#333" stroke-width="6" fill="none"/>'
+        )
+        return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450"><rect width="600" height="450" fill="{ground}"/>{shapes}</svg>'
+    match seed[2] % 4:
+        case 0:
+            shapes = "".join(f'<circle cx="300" cy="300" r="{r}" fill="{c}"/>' for r, c in ((230, first), (150, second), (70, ground)))
+        case 1:
+            shapes = "".join(f'<rect y="{100 + 90 * i}" width="600" height="45" fill="{(first, second)[i % 2]}"/>' for i in range(5))
+        case 2:
+            shapes = f'<path d="M0 600 L220 200 L380 430 L460 300 L600 600Z" fill="{first}"/><circle cx="430" cy="150" r="75" fill="{second}"/>'
+        case _:
+            shapes = f'<path d="M0 0 L600 600 L0 600Z" fill="{first}"/><circle cx="300" cy="300" r="120" fill="{second}"/>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600"><rect width="600" height="600" fill="{ground}"/>{shapes}</svg>'
+
+
+def start_app(folder: Path) -> str:
+    """Loads the collection into a folder of its own and serves the app from there.
+
+    Args:
+        folder (Path): An empty folder.
+
+    Returns:
+        str: The address of the app.
+    """
+    import kombu
+    import yaml
+    from discogs_client import Client
+    from werkzeug.serving import make_server
+
+    (folder / "config").mkdir()
+    config = yaml.safe_load((ROOT / "config" / "config.yml").read_text())
+    config["db_file"] = str(folder / "collection.db")
+    (folder / "config" / "config.yml").write_text(yaml.safe_dump(config))
+    (folder / "src").symlink_to(ROOT / "src")
+    os.chdir(folder)
+    for name in [name for name in os.environ if name.startswith(("GROOVE_ATLAS_", "DISCOGS_")) or name == "REDIS_URL"]:
+        del os.environ[name]
+    os.environ |= {"DISCOGS_CONSUMER_KEY": "key", "DISCOGS_CONSUMER_SECRET": "secret"}
+    sys.path.insert(0, str(ROOT / "src"))
+    # As in the tests: no waiting for Redis, and no secrets file
+    kombu.Connection.ensure_connection = lambda *args, **kwargs: None
+    from utils.secrets_yaml import SecretsYAML
+
+    SecretsYAML._SecretsYAML__create_path = lambda self: None
+    Client._request = lambda self, method, url, data=None: respond(url)
+
+    import app_explorer  # noqa: F401
+    from app_explorer.tasks import discogs_etl
+
+    from app_explorer.analytics import Artists
+    from app_explorer.discogs_extractor import Discogs
+
+    # With access to Discogs, or the settings page has no load on it
+    Discogs.has_keys = Discogs.check_user_tokens = lambda self: True
+    logging.disable(logging.WARNING)
+    discogs_etl.update_state = lambda **state: None
+    discogs_etl.run()
+    # The same five each time, so the same app gives the same screenshots
+    Artists.random = lambda self, qty_sample: self.all()[5 : 5 + qty_sample]
+    server = make_server("127.0.0.1", 0, sys.modules["app_explorer.app"].app, threaded=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{server.server_port}"
+
+
+def looks_the_same(new: io.BytesIO, file: Path) -> bool:
+    """Whether a screenshot shows what the one that is there shows, so Git sees no change.
+
+    The browser draws text a shade differently from one time to another. A word that changed
+    differs in hundreds of pixels.
+
+    Args:
+        new (io.BytesIO): The new screenshot.
+        file (Path): The one that is there, or not.
+
+    Returns:
+        bool: Whether they look the same.
+    """
+    from PIL import Image, ImageChops
+
+    if not file.exists():
+        return False
+    one, other = (Image.open(source).convert("L") for source in (new, file))
+    if one.size != other.size:
+        return False
+    return sum(ImageChops.difference(one, other).histogram()[25:]) < 50
+
+
+def shoot(base: str, names: list) -> None:
+    """Saves the screenshots.
+
+    Args:
+        base (str): The address of the app.
+        names (list): Which ones.
+    """
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, reduced_motion="reduce", locale="en-GB")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def picture(route) -> None:
+            kind, name = urlsplit(route.request.url).path.strip("/").removesuffix(".svg").split("/")
+            route.fulfill(body=draw(kind, name), content_type="image/svg+xml")
+
+        page.route(f"{PICTURES}/**", picture)
+        page.route("**/task_etl_id", lambda route: route.fulfill(json={"task_id": "demo"}))
+        page.route("**/check_task**", lambda route: route.fulfill(json=PROGRESS))
+        for name in names:
+            address, part = SCREENS[name]
+            answer = page.goto(base + address, wait_until="networkidle" if name != "load" else "load")
+            page.wait_for_timeout(2500 if name in ("load", "connections") else 300)
+            if not answer.ok or errors:
+                raise SystemExit(f"{name}: {address} answers {answer.status}. {' '.join(errors)}")
+            data = page.locator(part).screenshot() if part else page.screenshot()
+            new, file = io.BytesIO(), OUT / f"{name}.webp"
+            Image.open(io.BytesIO(data)).convert("RGB").save(new, "WEBP", quality=82, method=6)
+            if not looks_the_same(new, file):
+                file.write_bytes(new.getvalue())
+            print(f"{name:12} {(OUT / f'{name}.webp').stat().st_size // 1024:5} KB")
+        browser.close()
+    total = sum(file.stat().st_size for file in OUT.glob("*.webp"))
+    if total > MAX_TOTAL:
+        raise SystemExit(f"Together they are {total // 1024} KB, more than {MAX_TOTAL // 1024} KB")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--only", action="append", choices=SCREENS, help="only this screen; can be repeated")
+    arguments = parser.parse_args()
+    with tempfile.TemporaryDirectory() as folder:
+        shoot(start_app(Path(folder)), arguments.only or list(SCREENS))
+        os.chdir(ROOT)
