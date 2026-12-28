@@ -1,5 +1,6 @@
 """Tests for the documentation: what the playbook asks of every project."""
 
+import importlib.util
 import re
 import tomllib
 from pathlib import Path
@@ -44,6 +45,29 @@ def test_every_environment_variable_is_described(app_dir):
 
     assert "REDIS_URL" in used
     assert [name for name in used if f"`{name}`" not in page] == []
+
+
+def test_the_help_is_the_user_guide_alone_with_its_version(tmp_path):
+    spec = importlib.util.spec_from_file_location("build_help", DOCS.parent / "build_help.py")
+    build_help = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build_help)
+
+    # It fails when a page would load something from outside
+    build_help.build(tmp_path / "help", version="1.2.3+test", strict=True)
+
+    pages = [page for page in (tmp_path / "help" / "user").rglob("*.html")]
+    assert len(pages) == len(list((DOCS / "user").glob("*.md")))
+    assert all("Groove Atlas · version 1.2.3+test" in page.read_text() for page in pages)
+    # The script of the theme asks GitHub about a repository that a page names this way
+    assert not any('data-md-component="source"' in page.read_text() for page in pages)
+    assert not (tmp_path / "help" / "developer").exists()
+    assert not (tmp_path / "help" / "project").exists()
+
+
+def test_the_help_needs_nothing_from_outside():
+    # The theme gets its fonts, and the script that draws a diagram, from another site
+    assert CONFIG["theme"]["font"] is False
+    assert [page.name for page in (DOCS / "user").glob("*.md") if "```mermaid" in page.read_text()] == []
 
 
 def test_the_tests_that_a_decision_names_are_there():

@@ -4,7 +4,7 @@ icon: lucide/container
 
 # Docker Image
 
-The `Dockerfile` installs the app with uv on Python 3.12, in the versions of `uv.lock`, and starts the web app and the worker in one container with honcho. The web app listens on port 5000.
+The `Dockerfile` installs the app with uv on Python 3.13, in the versions of `uv.lock`, builds the [help](web-app.md#help), and starts the web app and the worker in one container with honcho. The web app listens on port 5000.
 
 ## 🏗️ Building
 
@@ -14,6 +14,8 @@ To try a change, build the image under the name that `docker-compose.yml` uses:
 docker build -t ghcr.io/mark-me/groove-atlas:latest .
 docker compose up -d
 ```
+
+`--build-arg APP_VERSION=...` gives it a version, for the foot of each page; without it that is `dev`.
 
 `docker compose pull` puts the published image back.
 

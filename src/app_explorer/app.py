@@ -1,6 +1,7 @@
 """The routes of the web app."""
 
 import contextlib
+import datetime
 import hmac
 import os
 from pathlib import Path
@@ -22,6 +23,7 @@ from requests.exceptions import RequestException
 from app_explorer.analytics import TIES, Artists, Collection, Network, Release
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
+from app_explorer.help import blueprint as help_pages
 from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
@@ -36,6 +38,11 @@ app = Flask(
     __name__,
     template_folder=f"{os.getcwd()}/src/app_explorer/templates",
     static_folder=f"{os.getcwd()}/src/app_explorer/static",
+)
+app.register_blueprint(help_pages)
+# For the foot of each page. The image knows its version; the app run from source does not.
+app.jinja_env.globals.update(
+    app_version=os.environ.get("APP_VERSION") or "dev", year=lambda: datetime.date.today().year
 )
 
 discogs = Discogs(  # Setup for discogs extraction

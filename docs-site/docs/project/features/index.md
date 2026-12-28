@@ -23,7 +23,8 @@ Statuses: **Planned**, **In progress**, **In review**, **Done** (on the main bra
 
 | Release | Feature | Status | Issue |
 | ------- | ------- | ------ | ----- |
-| [v0.3.0](../roadmap.md#v030) | [The user guide in the app](help.md) | Planned | [#21](https://github.com/mark-me/groove-atlas/issues/21) |
+| [v0.2.0](../roadmap.md#v020) | [The user guide in the app](help.md) | Done | [#21](https://github.com/mark-me/groove-atlas/issues/21) |
+| [v0.2.0](../roadmap.md#v020) | [The menu and the foot](menu.md) | Done | [#30](https://github.com/mark-me/groove-atlas/issues/30) |
 | [v0.1.0](../changelog.md#v010) | [Loading a collection](loading.md) | Released | — |
 | [v0.1.0](../changelog.md#v010) | [Artists](artists.md) | Released | — |
 | [v0.1.0](../changelog.md#v010) | [Not in your collection](not-in-your-collection.md) | Released | — |

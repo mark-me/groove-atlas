@@ -282,8 +282,10 @@ dev = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "mkdocstrings-python" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "zensical" },
 ]
 docs = [
     { name = "mkdocstrings-python" },
@@ -315,8 +317,10 @@ provides-extras = ["dev"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mkdocstrings-python", specifier = ">=2.0.10" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "ruff", specifier = ">=0.17" },
+    { name = "zensical", specifier = ">=0.0.74" },
 ]
 docs = [
     { name = "mkdocstrings-python", specifier = ">=2.0.10" },

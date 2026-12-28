@@ -104,7 +104,9 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: groove-atlas:scan-amd64
-          build-args: SECURITY_DAY=${{ steps.commit.outputs.day }}
+          build-args: |
+            SECURITY_DAY=${{ steps.commit.outputs.day }}
+            APP_VERSION=${{ needs.target.outputs.version }}
 
       - name: Build the arm64 image to scan
         if: contains(needs.target.outputs.platforms, 'linux/arm64')
@@ -114,7 +116,9 @@ jobs:
           platforms: linux/arm64
           load: true
           tags: groove-atlas:scan-arm64
-          build-args: SECURITY_DAY=${{ steps.commit.outputs.day }}
+          build-args: |
+            SECURITY_DAY=${{ steps.commit.outputs.day }}
+            APP_VERSION=${{ needs.target.outputs.version }}
 
       - name: Install Trivy
         uses: mark-me/.github/actions/install-trivy@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
@@ -150,7 +154,9 @@ jobs:
           platforms: ${{ needs.target.outputs.platforms }}
           push: true
           tags: ${{ needs.target.outputs.tags }}
-          build-args: SECURITY_DAY=${{ steps.commit.outputs.day }}
+          build-args: |
+            SECURITY_DAY=${{ steps.commit.outputs.day }}
+            APP_VERSION=${{ needs.target.outputs.version }}
           labels: |
             org.opencontainers.image.title=Groove Atlas
             org.opencontainers.image.description=The music around your collection
