@@ -19,6 +19,7 @@ Known issues:
 - [Loading was never tested with a real account](known-issues.md#loading) · [#19](https://github.com/mark-me/groove-atlas/issues/19)
 - ✅ A page elsewhere can start a load · [#20](https://github.com/mark-me/groove-atlas/issues/20)
 - ✅ The first request after a restart of Redis fails · [#24](https://github.com/mark-me/groove-atlas/issues/24)
+- [A load that stops early can skip the backup](known-issues.md#loading) · [#33](https://github.com/mark-me/groove-atlas/issues/33)
 
 ## Ruled out
 
