@@ -5,7 +5,6 @@ from threading import Thread
 
 from celery.signals import worker_ready
 from celery.worker.state import reserved_requests
-from kombu.exceptions import OperationalError
 from redis.exceptions import RedisError
 from requests.exceptions import RequestException
 
@@ -37,44 +36,43 @@ def continue_load(**_kwargs) -> None:
 
 
 def _keep_looking() -> None:
-    times = 0
     while True:
         try:
-            times = go_on_if_interrupted(times)
-        except (RedisError, OperationalError) as e:
-            logger.warning(f"Cannot look for an interrupted load, trying again later: {e}")
+            go_on_if_interrupted()
+        except Exception:
+            # Whatever it is, such as Redis that is away or a full disk: the next look may work
+            logger.exception("Cannot look for an interrupted load, trying again later")
         time.sleep(LOOK_EVERY)
 
 
-def go_on_if_interrupted(times: int) -> int:
+def go_on_if_interrupted() -> None:
     """Puts a load that was cut off in the queue again.
 
     One that ended with an error waits for its owner, or it would run into the same error again.
-
-    Args:
-        times (int): How often that was done already since the last load that was finished.
-
-    Returns:
-        int: The same, with this time.
     """
     db = ManageDB(file_db=load_settings()["db_file"])
     if not db.was_interrupted():
-        # Also after an error: when its owner goes on with it, it gets its chances again
-        return 0
+        return
     # What this worker has taken from the queue, and is not done with
-    if any(request.name == discogs_etl.name for request in reserved_requests):
-        return times
+    if any(request.name == discogs_etl.name for request in list(reserved_requests)):
+        return
+    with db.only_load() as is_only:
+        if not is_only:
+            # Another process is working on it
+            return
+    times = db.times_continued()
     if times >= MAX_TIMES:
         logger.error(f"The load was interrupted again after going on {times} times, it now waits")
         db.set_failed(True)
-        return 0
+        db.set_times_continued(0)
+        return
     logger.info("The last load was interrupted, starting it again")
-    discogs_etl.delay(only_continue=True)
-    return times + 1
+    discogs_etl.delay(state=db.state())
+    db.set_times_continued(times + 1)
 
 
 @celery_app.task(name="tasks.discogs_etl", bind=True)
-def discogs_etl(self, only_continue: bool = False):
+def discogs_etl(self, state: str | None = None):
     """Performs the Discogs ETL process.
 
     This Celery task orchestrates the entire ETL process for Discogs data:
@@ -86,19 +84,20 @@ def discogs_etl(self, only_continue: bool = False):
 
     Args:
         self: The Celery task instance.
-        only_continue (bool): Whether to do nothing without an unfinished load. It may have been
-            finished while this one was in the queue.
+        state (str | None): What there was when this load was asked for, from `ManageDB.state`. If
+            that has changed, another load came first, and this one has nothing left to do.
 
     Returns:
-        dict: `skipped` if there was nothing to do. Otherwise how many records and artists there are, and the seconds that it took. Not the seconds
-            for a load that went on after a stop, as that took longer.
+        dict: `skipped` if there was nothing to do. Otherwise how many records and artists there
+            are, and the seconds that it took. Not the seconds for a load that went on after a stop,
+            as that took longer.
     """
     config = load_settings()
 
     db = ManageDB(file_db=config["db_file"])
     with db.only_load() as is_only:
-        if not is_only or (only_continue and not db.has_unfinished_load()):
-            logger.info("Another load is running, or has finished this one")
+        if not is_only or state not in (None, db.state()):
+            logger.info("Another load is running, or came before this one")
             return {"skipped": True}
         return _load(self, config, db)
 
