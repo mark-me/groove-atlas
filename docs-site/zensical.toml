@@ -55,6 +55,7 @@ nav = [
       { "Say When a Load Is Done" = "project/features/load-message.md" },
       { "Refresh the Releases of an Artist" = "project/features/refresh-artists.md" },
       { "Load by Itself" = "project/features/scheduled-load.md" },
+      { "Pictures of the People on Your Records" = "project/features/people-pictures.md" },
       { "Through the Years" = "project/features/through-the-years.md" },
       { "What the Collection Is Worth" = "project/features/collection-value.md" },
       { "Rare and Wanted" = "project/features/rare-and-wanted.md" },

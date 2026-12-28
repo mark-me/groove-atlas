@@ -23,6 +23,7 @@ Statuses: **Planned**, **In progress**, **In review**, **Done** (on the main bra
 
 | Release | Feature | Status | Issue |
 | ------- | ------- | ------ | ----- |
+| [v0.5.0](../roadmap.md#v050) | [Pictures of the people on your records](people-pictures.md) | Planned | [#95](https://github.com/mark-me/groove-atlas/issues/95) |
 | [v0.5.0](../roadmap.md#v050) | [Through the years](through-the-years.md) | Planned | [#43](https://github.com/mark-me/groove-atlas/issues/43) |
 | [v0.5.0](../roadmap.md#v050) | [What the collection is worth](collection-value.md) | Planned | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
 | [v0.5.0](../roadmap.md#v050) | [Rare and wanted](rare-and-wanted.md) | Planned | [#45](https://github.com/mark-me/groove-atlas/issues/45) |
