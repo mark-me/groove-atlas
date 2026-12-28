@@ -3,8 +3,6 @@
   <img src="assets/banner@2x.png" alt="Groove Atlas: the music around your collection" width="100%">
 </picture>
 
-# Groove Atlas
-
 Groove Atlas starts from the records you own and shows you the music around them. It is a self-hosted web app for a collection on [Discogs](https://www.discogs.com).
 
 🎵 **What you do not have yet** – See what your artists also released, and what of it is not in your collection.
