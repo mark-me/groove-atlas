@@ -19,7 +19,7 @@ The settings page connects the app to Discogs, starts a load and [shows how far 
 ## Rules
 
 - **The old collection stays** on the pages until the new one is complete, also when a load fails.
-- **After a restart** of the computer or the app, a load that was interrupted goes on by itself, with the artist where it was.
+- **After an interruption**, such as a restart of the computer or the app, a load goes on by itself, with the artist where it was. When it is cut off again and again, it waits after five times.
 - **After an error**, the load waits: the button says **Continue**. By itself it would run into the same error again and again.
 - **A later load** fetches only the details of records and artists that are new. The market data of each record is added every time.
 - **A record that is gone** from the collection at Discogs is gone from the lists after the next load.

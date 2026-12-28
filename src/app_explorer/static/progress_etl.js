@@ -2,6 +2,7 @@
 import { drawLoad } from './load_picture.js';
 
 const ASK_EVERY = 2000;  // Milliseconds
+const INTERRUPTED = 150000;  // The worker looks every minute for a load that was cut off
 const QUIET = 60000;  // Without a change for this long, the load may have stopped, or have another id
 const STEPS = ['value', 'records', 'connections'];
 
@@ -55,14 +56,16 @@ async function follow(id) {
             const load = await ask(`/check_task/${id}`);
             if (following !== id) return;
             if (load.interrupted) {
-                byId('load-time').textContent = 'The load was interrupted. It goes on once the app runs again.';
+                byId('load-time').textContent = 'The load was interrupted. It goes on by itself in a moment.';
                 byId('load-now').textContent = '';
                 const { task_id: running } = await ask('/task_etl_id');
                 if (running && running !== id) return follow(running);
-                if (Date.now() - changed > QUIET) location.reload();
+                if (Date.now() - changed > INTERRUPTED) location.reload();
                 await pause();
                 continue;
             }
+            // Another load runs, or has done this one's work: the page finds it
+            if (load.skipped) return location.reload();
             if (load.status === 'SUCCESS' || load.status === 'FAILURE') {
                 following = null;
                 if (load.status === 'SUCCESS') showDone(load);

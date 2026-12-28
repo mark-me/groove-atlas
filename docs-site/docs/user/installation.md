@@ -60,6 +60,7 @@ Everything is in `/data/groove-atlas` on the host.
 | ---- | ----- |
 | `collection.db` | Your collection |
 | `collection_load.db` | The load that is running, or that [did not finish](connect-discogs.md#resume) |
+| `collection_load.lock` | Empty; it keeps a second load away |
 | `secrets.yml` | The access token for your Discogs account, as plain text |
 | `session.key` | The key that keeps you logged in, when there is a password. |
 | `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. |
