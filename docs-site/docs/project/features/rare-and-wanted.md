@@ -6,7 +6,7 @@ icon: lucide/gem
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Planned | [#45](https://github.com/mark-me/groove-atlas/issues/45) | [What the collection is worth](collection-value.md) · [D2](../decisions.md#d2) |
+| [v0.6.0](../roadmap.md#v060) | Planned | [#45](https://github.com/mark-me/groove-atlas/issues/45) | [What the collection is worth](collection-value.md) · [D2](../decisions.md#d2) |
 
 ## Why
 

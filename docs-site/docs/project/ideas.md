@@ -16,6 +16,7 @@ Most of these use what a load already stores, and no page shows. Where one needs
 ## Looking at the collection
 
 - **Genres and styles**: a page that counts your records and artists per genre and style. The queries are there, in `Genre_Styles`; no page uses them.
+- **A map of the world**: how many of your records were pressed in each country. The country of each pressing is loaded. It comes close to what [D1](decisions.md#d1) rules out, a page that only repeats what Discogs shows, so that decision comes first.
 - **Labels**: a page per label, with your records on it in the order of their catalogue number.
 
 ## Listening

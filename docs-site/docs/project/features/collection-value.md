@@ -6,7 +6,7 @@ icon: lucide/chart-line
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Planned | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [Through the years](through-the-years.md) · [Load by itself](scheduled-load.md) |
+| [v0.6.0](../roadmap.md#v060) | Planned | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [Through the years](through-the-years.md) · [Load by itself](scheduled-load.md) |
 
 ## Why
 
