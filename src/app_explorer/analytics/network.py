@@ -6,6 +6,8 @@ import igraph as ig
 
 from db_operations import DBStorage
 
+from .artists import SQL_PICTURE
+
 # The kinds of tie, the closest first: a line is drawn as its closest one
 TIES = {
     "name": "Other name",
@@ -53,13 +55,10 @@ class Network(DBStorage):
             self._read()
 
     def _read(self) -> None:
-        sql = """
+        sql = f"""
             SELECT v.*, img.url_image, img.url_image_150
             FROM artist_vertex v
-            LEFT JOIN (
-                SELECT id_artist, MIN(url_image) AS url_image, MIN(url_image_150) AS url_image_150
-                FROM artist_images WHERE type = 'primary' GROUP BY id_artist
-            ) img ON img.id_artist = v.id_artist
+            LEFT JOIN {SQL_PICTURE} img ON img.id_artist = v.id_artist
             ORDER BY v.id_artist
         """
         self.artists = {row["id_artist"]: row for row in self.read_sql(sql).to_dicts()}

@@ -69,6 +69,25 @@ def test_an_artist_shows_genres_and_styles_and_a_picture_when_there_is_none(load
     assert '<img src="/static/images/default_artist.png"' in page
 
 
+def test_an_artist_without_a_primary_picture_is_there_with_another_one(load, client, app_dir):
+    from db_operations import DBStorage
+
+    load(11, 12, 13, 14)
+    # In the lists and the search; as an artist, member, group, offshoot and similar artist; on a record
+    pages = ("/artists", "/artists_all", "/artists_search?query=band", "/artist/1", "/artist/2", "/artist/3", "/collection_item/12")
+    before = {page: client.get(page).text for page in pages}
+    DBStorage(str(app_dir / "collection.db")).execute_sql("DELETE FROM artist_images WHERE type = 'primary'")
+
+    for page, text in before.items():
+        assert "primary.jpg" in text and "secondary.jpg" not in text
+        answer = client.get(page)
+        assert answer.status_code == 200
+        assert "secondary.jpg" in answer.text
+        # The five at random on /artists are all there are
+        links = [sorted(set(re.findall(r'href="(/artist/\d+)"', t))) for t in (text, answer.text)]
+        assert links[0] == links[1] != []
+
+
 def test_without_a_collection_the_pages_go_to_the_settings(app_dir, client):
     (app_dir / "collection.db").unlink(missing_ok=True)
 

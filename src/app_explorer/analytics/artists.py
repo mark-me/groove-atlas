@@ -6,6 +6,14 @@ from db_operations import DBStorage
 
 VARIOUS = 194  # Not an artist: Discogs uses it for compilations
 
+# One picture per artist: the primary one, or another when Discogs has no primary one
+SQL_PICTURE = """(
+    SELECT id_artist, url_image, url_image_150, width_image FROM artist_images
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY id_artist ORDER BY type = 'primary' DESC, url_image
+    ) = 1
+)"""
+
 # What is in the collection, for after WITH. A master stands for all versions of an album: having one
 # version is having the album.
 SQL_OWNED = """
@@ -37,7 +45,7 @@ class Artists(DBStorage):
             schema (str, optional): The database schema to use. Defaults to "main".
         """
         super().__init__(file_db, schema)
-        self.sql_all = """
+        self.sql_all = f"""
             SELECT
                 a.id_artist,
                 a.name_artist,
@@ -47,7 +55,7 @@ class Artists(DBStorage):
                 img.width_image,
                 COUNT(DISTINCT rf.id_release) AS qty_collection_items
             FROM collection.main.artist a
-            LEFT JOIN collection.main.artist_images as img
+            LEFT JOIN {SQL_PICTURE} img
             ON img.id_artist = a.id_artist
             LEFT JOIN collection.main.release_artists ra
             ON ra.id_artist = a.id_artist
@@ -55,7 +63,6 @@ class Artists(DBStorage):
             ON ci.id_release = ra.id_release
             LEFT JOIN collection.main.release_formats rf
             ON rf.id_release = ci.id_release
-            WHERE ( img.type = 'primary' OR img.type IS NULL )
             GROUP BY
                 a.id_artist,
                 a.name_artist,
@@ -256,7 +263,7 @@ class Artists(DBStorage):
         Returns:
             list: The artists.
         """
-        sql_search = """
+        sql_search = f"""
             SELECT
                 a.id_artist,
                 a.name_artist,
@@ -266,7 +273,7 @@ class Artists(DBStorage):
                 img.width_image,
                 COUNT(DISTINCT rf.id_release) AS qty_collection_items
             FROM collection.main.artist a
-            LEFT JOIN collection.main.artist_images as img
+            LEFT JOIN {SQL_PICTURE} img
             ON img.id_artist = a.id_artist
             LEFT JOIN collection.main.release_artists ra
             ON ra.id_artist = a.id_artist
@@ -274,8 +281,7 @@ class Artists(DBStorage):
             ON ci.id_release = ra.id_release
             LEFT JOIN collection.main.release_formats rf
             ON rf.id_release = ci.id_release
-            WHERE ( img.type = 'primary' OR img.type IS NULL )
-            AND contains(LOWER(a.name_artist), LOWER(:text_search))
+            WHERE contains(LOWER(a.name_artist), LOWER(:text_search))
             GROUP BY
                 a.id_artist,
                 a.name_artist,
@@ -337,10 +343,9 @@ class Artists(DBStorage):
             AND ass.id_artist_1 = asg.id_artist_1
             INNER JOIN artist a
             ON a.id_artist = asg.id_artist_1
-            LEFT JOIN collection.main.artist_images as img
+            LEFT JOIN {SQL_PICTURE} img
             ON img.id_artist = a.id_artist
             WHERE
-                ( img.type = 'primary' OR img.type IS NULL ) AND
                 asg.id_artist={id_artist} AND
                 (IFNULL(ass.similarity_jaccard, 0) + asg.similarity_jaccard)/2 > {similarity_threshold}
                 AND EXISTS (
@@ -478,11 +483,10 @@ class Artists(DBStorage):
             ON ar.id_artist_from = a_from.id_artist
             INNER JOIN artist a_to
             ON a_to.id_artist = ar.id_artist_to
-            LEFT JOIN artist_images ai
+            LEFT JOIN {SQL_PICTURE} ai
             ON ai.id_artist = a_to.id_artist
             WHERE ( a_from.id_artist IN ({str_artist_ids}) OR
             a_to.id_artist IN ({str_artist_ids}))
-            AND ( ai.type = 'primary' OR ai.type IS NULL )
         """
         lst_relations = self.read_sql(sql=sql).to_dicts()
         dict_relations = self._dicts_to_dict(key_field="id_artist", lst_dicts=lst_relations)
@@ -506,10 +510,9 @@ class Artists(DBStorage):
             FROM group_membership ag
             INNER JOIN artist g
             ON g.id_artist = ag.id_group
-            LEFT JOIN artist_images ai
+            LEFT JOIN {SQL_PICTURE} ai
             ON ai.id_artist = ag.id_group
             WHERE ( ag.id_member IN ({str_artist_ids}))
-            AND ( ai.type = 'primary' OR ai.type IS NULL )
         """
         lst_groups = self.read_sql(sql=sql).to_dicts()
         dict_groups = self._dicts_to_dict(key_field="id_member", lst_dicts=lst_groups)
@@ -527,10 +530,9 @@ class Artists(DBStorage):
             FROM artist_members am
             INNER JOIN artist m
             ON m.id_artist = am.id_member
-            LEFT JOIN artist_images ai
+            LEFT JOIN {SQL_PICTURE} ai
             ON ai.id_artist = m.id_artist
             WHERE ( am.id_artist IN ({str_artist_ids}))
-            AND  ( ai.type = 'primary' OR ai.type IS NULL )
         """
         lst_members = self.read_sql(sql=sql).to_dicts()
         dict_groups = self._dicts_to_dict(key_field="id_group", lst_dicts=lst_members)
@@ -551,11 +553,10 @@ class Artists(DBStorage):
             ON gm.id_member = am.id_member
             INNER JOIN artist a
             ON a.id_artist = gm.id_group
-            LEFT JOIN artist_images ai
+            LEFT JOIN {SQL_PICTURE} ai
             ON ai.id_artist = gm.id_group
             WHERE am.id_artist <> gm.id_group
             AND ( am.id_artist IN ({str_artist_ids}))
-            AND ( ai.type = 'primary' OR ai.type IS NULL )
         """
         lst_projects = self.read_sql(sql=sql).to_dicts()
         dict_projects = self._dicts_to_dict(key_field="id_main", lst_dicts=lst_projects)
