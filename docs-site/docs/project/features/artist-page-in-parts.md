@@ -6,7 +6,7 @@ icon: lucide/panels-top-left
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Planned | [#131](https://github.com/mark-me/groove-atlas/issues/131) | [A new page for an artist](artist-page.md) · [A menu that follows your questions](find-your-way.md) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#131](https://github.com/mark-me/groove-atlas/issues/131) | [User guide](../../user/exploring.md#artists-page) · [A new page for an artist](artist-page.md) · [A menu that follows your questions](find-your-way.md) |
 
 ## Why
 
@@ -37,7 +37,7 @@ Other content than the page has now, and tabs on the page of a record.
 
 ## Done when
 
-- [ ] The page has the two tabs, and every part of now is in one of them or above them
-- [ ] A link to a part opens its tab
-- [ ] An artist with nothing in one tab, or in both, has a page without an empty place
-- [ ] It can be used on a phone and with the keyboard
+- [x] The page has the two tabs, and every part of now is in one of them or above them
+- [x] A link to a part opens its tab
+- [x] An artist with nothing in one tab, or in both, has a page without an empty place
+- [x] It can be used on a phone and with the keyboard

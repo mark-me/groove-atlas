@@ -44,33 +44,17 @@ At the top is who it is: the picture, the genres and styles of your records by t
 
 ![The top of an artist's page: the picture, the genres and styles, the figures, the profile and the covers of your records](../images/screens/artist.webp){ .screenshot loading=lazy }
 
-| Part | Shows |
-| ---- | ----- |
-| **Your records** | The covers of the records you own, by year. Choose one for its tracks and the rest |
-| **Around** the artist | Who belongs to them: see [below](#around) |
-| **The work at a glance** | All releases of the artist in time: see [below](#works) |
-| **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
-| **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](#people) |
-| **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
+**Your records** has the covers of the records you own, by year. Choose one for its tracks and the rest. Below it are two tabs:
 
-A part is only there when there is something to show. A long one shows the first, with the others behind a line to open.
+| Tab | Part | Shows |
+| --- | ---- | ----- |
+| **What you miss** | **The work at a glance** | All releases of the artist in time: see [below](#works) |
+| | **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
+| **With others** | **Around** the artist | Who belongs to them: see [below](#around) |
+| | **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](#people) |
+| | **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
 
-### Around the artist {#around}
-
-A solar system with the artist in the middle. Choose someone to open their page, with a system of their own.
-
-![An artist in the middle of three orbits, with the members closest by, then the offshoots and the similar artists](../images/screens/around.webp){ .screenshot loading=lazy }
-
-| Orbit | Holds |
-| ----- | ----- |
-| **Group members** or **Member of groups** | Who is or was in the group, or the groups the artist plays or played in |
-| **Offshoots** | Other groups in your collection that members of this group play in |
-| **Similar artists** | Artists in your collection that share genres and styles |
-
-- **A yellow circle** is someone with a page in the app. **A dashed one** opens at Discogs, as none of your records are by or with them.
-- **Eight on an orbit** at most: those with the most of your records, and the similar artists that are the most alike. When there are more, **All by name** below the picture has everyone.
-- **Someone who fits on two orbits** is on the closest one.
-- **On a small screen** each orbit is a row below the artist.
+The tab is in the address, so you can share it, and the back button leads to the one you were on. The number of releases you miss, at the top, leads to their list. A tab or a part is only there when there is something to show. A long one shows the first, with the others behind a line to open.
 
 ### The work at a glance {#works}
 
@@ -94,6 +78,23 @@ The releases under the artist's own name that you do not have, those that most p
 - **Left out** are records the artist only appears on, which have [their own part](#also-appears-on), and unofficial releases.
 
 The bottom of the page says from when the list is. Each load [refreshes a part of the lists](connect-discogs.md#refresh).
+
+### Around the artist {#around}
+
+A solar system with the artist in the middle. Choose someone to open their page, with a system of their own.
+
+![An artist in the middle of three orbits, with the members closest by, then the offshoots and the similar artists](../images/screens/around.webp){ .screenshot loading=lazy }
+
+| Orbit | Holds |
+| ----- | ----- |
+| **Group members** or **Member of groups** | Who is or was in the group, or the groups the artist plays or played in |
+| **Offshoots** | Other groups in your collection that members of this group play in |
+| **Similar artists** | Artists in your collection that share genres and styles |
+
+- **A yellow circle** is someone with a page in the app. **A dashed one** opens at Discogs, as none of your records are by or with them.
+- **Eight on an orbit** at most: those with the most of your records, and the similar artists that are the most alike. When there are more, **All by name** below the picture has everyone.
+- **Someone who fits on two orbits** is on the closest one.
+- **On a small screen** each orbit is a row below the artist.
 
 ### Also appears on {#also-appears-on}
 

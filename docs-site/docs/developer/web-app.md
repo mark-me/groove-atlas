@@ -14,7 +14,7 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
 | `/artists` | Five random artists and the first ten |
 | `/artists_all`, `/artists_search?query=` | All artists; the search results as a fragment |
-| `/artist/<id_artist>` | One artist |
+| `/artist/<id_artist>` | One artist. The page has all its parts; `static/artist.js` makes two tabs of them, `#miss` and `#others`, and opens the one that holds the part after the `#` |
 | `/collection_items` | Five random records and the first ten |
 | `/collection_items_all`, `/collection_items_search?query=` | All records; the search results as a fragment |
 | `/collection_item/<id_release>` | One record |

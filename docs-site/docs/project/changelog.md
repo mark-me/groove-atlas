@@ -16,6 +16,7 @@ What changed for who uses the app, the newest first.
 
 - The menu has [five parts](features/find-your-way.md), each for one question: **Home**, **Collection**, **Discover**, **Connections** and **Figures**. **Artists** and **Records** are tabs of Collection, and the **Network** and **People** are tabs of Connections. Every address of before still works.
 - **Figures** has three tabs instead of seven pictures below each other: **Years**, **Value**, and **Rare and wanted**. An old link to a year, a period or a picture leads to its tab.
+- [The page of an artist](features/artist-page-in-parts.md) has two tabs below your records: **What you miss** and **With others**. A link to a part opens its tab.
 - What the menu called **Collection items** is now **Records**.
 
 ### 🩹 Fixed

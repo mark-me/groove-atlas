@@ -115,6 +115,11 @@
     scroll-margin-top: 5rem;
 }
 
+/* Far enough down to keep the tabs in view as well */
+.artist-tab {
+    scroll-margin-top: 9.5rem;
+}
+
 .artist-part h2 {
     font-size: 1.375rem;
 }
