@@ -6,7 +6,7 @@ icon: lucide/signpost
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Planned | [#130](https://github.com/mark-me/groove-atlas/issues/130) | [The menu and the foot](menu.md) · [The page of an artist in parts](artist-page-in-parts.md) · [A guide that follows the app](guide-that-follows.md) |
+| [v0.7.0](../roadmap.md#v070) | In progress | [#130](https://github.com/mark-me/groove-atlas/issues/130) | [The menu and the foot](menu.md) · [The page of an artist in parts](artist-page-in-parts.md) · [A guide that follows the app](guide-that-follows.md) |
 
 ## Why
 

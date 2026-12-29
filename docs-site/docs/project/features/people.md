@@ -14,7 +14,7 @@ The same drummer or producer can be on ten of your records without you knowing i
 
 ## What you see
 
-**People** in the menu: who plays, sings, arranges, conducts or produces on several of your records, those on the most records first, with a search field. The first twelve are [tracks on a tape](musicians-as-tracks.md) above it. A person's page lists those records, and what they did on each. The page of a record names its people, each with a link.
+**People**, a tab of **Connections** in the menu: who plays, sings, arranges, conducts or produces on several of your records, those on the most records first, with a search field. The first twelve are [tracks on a tape](musicians-as-tracks.md) above it. A person's page lists those records, and what they did on each. The page of a record names its people, each with a link.
 
 ## Rules
 

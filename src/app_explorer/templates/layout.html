@@ -39,10 +39,11 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-    {% macro menu_item(address, icon, text, endpoints) %}
-              {% set here = request.endpoint in endpoints %}
+    {% set part, tab = place(request.endpoint) %}
+    {# `current` is "page" for the page itself, and "true" for the part of a page that has tabs #}
+    {% macro menu_item(address, icon, text, current) %}
               <li class="nav-item">
-                <a class="nav-link{% if here %} active{% endif %}" href="{{ address }}"{% if here %} aria-current="page"{% endif %}>
+                <a class="nav-link{% if current %} active{% endif %}" href="{{ address }}"{% if current %} aria-current="{{ current }}"{% endif %}>
                   <i class="fa-solid fa-{{ icon }} me-1" aria-hidden="true"></i>{{ text }}
                 </a>
               </li>
@@ -56,12 +57,9 @@
           </button>
           <div class="collapse navbar-collapse" id="navbarToggle">
             <ul class="navbar-nav me-auto">
-              {{ menu_item("/artists", "microphone-lines", "Artists", ["artists", "artists_all", "artist"]) }}
-              {{ menu_item("/collection_items", "record-vinyl", "Collection items", ["collection_items", "collection_items_all", "collection_item"]) }}
-              {{ menu_item("/discover", "compass", "Discover", ["discover"]) }}
-              {{ menu_item("/connections", "circle-nodes", "Connections", ["connections"]) }}
-              {{ menu_item("/people", "users", "People", ["people", "person"]) }}
-              {{ menu_item("/figures", "chart-simple", "Figures", ["figures"]) }}
+              {% for item in menu_parts %}
+              {{ menu_item(url_for(item.tabs[0].endpoint), item.icon, item.label, ("true" if item.tabs|length > 1 else "page") if item == part) }}
+              {% endfor %}
             </ul>
             <ul class="navbar-nav ms-auto">
               <li class="nav-item">
@@ -70,7 +68,7 @@
                   <i class="fa-regular fa-circle-question me-1" aria-hidden="true"></i>Help
                 </a>
               </li>
-              {{ menu_item("/config", "gear", "Settings", ["config_page"]) }}
+              {{ menu_item("/config", "gear", "Settings", "page" if request.endpoint == "config_page") }}
               {% if can_log_out() %}
               <li class="nav-item">
                 <form method="post" action="{{ url_for('login.logout') }}">
@@ -96,6 +94,11 @@
               {% endfor%}
             {% endif %}
           {% endwith %}
+          {% if part and part.tabs|length > 1 %}
+          <nav class="part-tabs" aria-label="{{ part.label }}">
+            {% for item in part.tabs %}<a href="{{ url_for(item.endpoint) }}"{% if item == tab %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+          </nav>
+          {% endif %}
           {% block content %}{% endblock %}
         </div>
         </div>

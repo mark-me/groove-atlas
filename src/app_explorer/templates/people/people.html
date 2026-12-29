@@ -42,6 +42,8 @@
         <p id="tape-about" class="mt-2 mb-4" style="min-height: 3rem;" aria-live="polite">Each block is one of your records. Choose one to see who is on it together.</p>
         {% if tape.without_year %}<p class="small text-body-secondary">{{ tape.without_year }} of their records {{ 'has' if tape.without_year == 1 else 'have' }} no year, and {{ 'is' if tape.without_year == 1 else 'are' }} only in the numbers below.</p>{% endif %}
       {% endif %}
+      {# On a phone the table moves sideways, not the page #}
+      <div class="table-responsive">
       <table class="table table-hover align-middle">
         <thead><tr><th><span class="visually-hidden">Picture</span></th><th>Name</th><th class="text-end">Records</th><th>Mostly</th></tr></thead>
         {% for person in found.people %}
@@ -53,6 +55,7 @@
         </tr>
         {% endfor %}
       </table>
+      </div>
       {{ paging_macro.to_other_pages(found, 'people', {'q': text_search or none}) }}
     {% elif text_search %}
       <p class="mb-0">Nobody on {{ qty_records }} or more of your records by others has “{{ text_search }}” in their name.</p>

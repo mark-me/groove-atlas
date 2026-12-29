@@ -17,7 +17,7 @@ For the review before a release. How it works is in the [developer guide](docs-s
 
 | Part of `src/` | What it does | Uses, besides the log and the settings |
 | -------------- | ------------ | ---- |
-| `app_explorer/app.py`, `templates/`, `static/` | The pages; starts a load | `analytics`, `discogs_extractor`, `tasks`, `utils` |
+| `app_explorer/app.py`, `navigation.py`, `templates/`, `static/` | The pages and the menu; starts a load | `analytics`, `discogs_extractor`, `tasks`, `utils` |
 | `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `names`, `roles` |
 | `app_explorer/tasks.py`, `celery_config.py`, `message.py`, `schedule.py` | The load as a task of the worker, when it starts by itself, and the message about how it ended | `discogs_extractor`, `utils` |
 | `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest | `db_operations`, `names`, `roles`, `utils` |
