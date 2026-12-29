@@ -1,5 +1,3 @@
-{% from 'macro_cards.html' import name_without_page %}
-
 {# Someone who is an artist in the collection has one page: that of the artist #}
 {% macro link_person(person) -%}
   <a href="{{ url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist) }}">{{ person.name_artist }}</a>
@@ -32,7 +30,7 @@
         <a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a>{% if record.year %} <span class="small text-secondary">{{ record.year }}</span>{% endif %}<br />
         {% for artist in record.artists %}
           {%- if artist.name_artist %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist|plain_name }}</a></i>
-          {%- else %}<i>{{ name_without_page(artist) }}</i>{% endif %}{% if not loop.last %}, {% endif %}
+          {%- else %}<i>{{ name_without_page(artist.id_artist) }}</i>{% endif %}{% if not loop.last %}, {% endif %}
         {%- endfor %}
       </td>
       <td>{{ record.roles|join(', ') }}</td>

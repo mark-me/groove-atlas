@@ -5,7 +5,7 @@
     gap: 1.5rem;
     padding: 1.5rem;
     border-radius: 1rem;
-    background: radial-gradient(circle at 0 0, #0F3D44, #06191C);
+    background: radial-gradient(circle at 0 0, var(--groove-dusk), var(--groove-night));
 }
 
 .artist-picture {
@@ -47,14 +47,14 @@
 
 .artist-label {
     padding: .125rem .625rem;
-    border: 1px solid #3FA9B5;
+    border: 1px solid var(--groove-teal);
     border-radius: 1rem;
     font-size: .875rem;
 }
 
 .artist-label-genre {
-    background: #3FA9B5;
-    color: #06191C;
+    background: var(--groove-teal);
+    color: var(--groove-night);
     font-weight: 600;
 }
 
@@ -86,13 +86,13 @@
     width: .75rem;
     height: .75rem;
     margin-right: .375rem;
-    border: 2px solid #3FA9B5;
+    border: 2px solid var(--groove-teal);
     border-radius: 50%;
 }
 
 .artist-have {
-    border-color: #FFD166;
-    background: #FFD166;
+    border-color: var(--groove-yellow);
+    background: var(--groove-yellow);
 }
 
 .artist-profile {
@@ -133,14 +133,14 @@
     background:
         radial-gradient(circle at 12% 70%, #FFFFFFB0 0 1px, transparent 2px) 0 0 / 210px 170px,
         radial-gradient(circle at 70% 25%, #FFFFFF70 0 1px, transparent 2px) 0 0 / 130px 190px,
-        radial-gradient(circle, #0F3D44, #06191C 70%);
+        radial-gradient(circle, var(--groove-dusk), var(--groove-night) 70%);
 }
 
 /* Coral: what it is about */
 .orbit-sun {
     display: block;
     margin: 0 auto 1rem;
-    border: 3px solid #FF7A59;
+    border: 3px solid var(--groove-coral);
     border-radius: 50%;
     box-shadow: 0 0 2.5rem #FF7A5980;
     object-fit: cover;
@@ -199,13 +199,13 @@
     width: 56px;
     height: 56px;
     margin: 0 auto .25rem;
-    border: 3px solid #FFD166;
+    border: 3px solid var(--groove-yellow);
     border-radius: 50%;
     object-fit: cover;
 }
 
 .orbit-initials {
-    background: #0F3D44;
+    background: var(--groove-dusk);
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 50px;
@@ -214,7 +214,7 @@
 /* Only Discogs has a page of them */
 .orbit .is-elsewhere img,
 .orbit .is-elsewhere .orbit-initials {
-    border: 2px dashed #3FA9B5;
+    border: 2px dashed var(--groove-teal);
 }
 
 .orbit .is-elsewhere .orbit-name::after,
@@ -325,7 +325,7 @@
 .works {
     border-radius: 1rem;
     overflow-x: auto;
-    background: linear-gradient(#06191C, #0F3D44);
+    background: linear-gradient(var(--groove-night), var(--groove-dusk));
 }
 
 .works-plot {
@@ -358,9 +358,9 @@
     position: absolute;
     width: 13px;
     height: 13px;
-    border: 2px solid #3FA9B5;
+    border: 2px solid var(--groove-teal);
     border-radius: 50%;
-    background: #06191C;
+    background: var(--groove-night);
     color: #FFFFFF;
     font-size: .75rem;
     line-height: 1;
@@ -369,8 +369,8 @@
 }
 
 .works-plot a.is-have {
-    border-color: #FFD166;
-    background: #FFD166;
+    border-color: var(--groove-yellow);
+    background: var(--groove-yellow);
 }
 
 .works-plot.is-many a {
@@ -383,7 +383,7 @@
 .works-plot a:focus-visible,
 .works-plot a.is-chosen {
     z-index: 1;
-    outline: 2px solid #FF7A59;
+    outline: 2px solid var(--groove-coral);
     outline-offset: 2px;
 }
 

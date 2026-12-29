@@ -2,6 +2,8 @@
 
 import math
 
+from .years import year_step
+
 # With fewer, a list says it all
 MIN_RELEASES = 3
 
@@ -103,7 +105,7 @@ def _columns(releases: list, space: int) -> list:
 
 def _round_years(first: int, last: int) -> list:
     """At most seven years to name, such as 1970, 1980 and 1990."""
-    step = next(step for step in (1, 2, 5, 10, 20, 50, 100, 1000) if (last - first) // step < 7)
+    step = year_step(last - first + 1, 7)
     return [year for year in range(first, last + 1) if year % step == 0] or [first]
 
 

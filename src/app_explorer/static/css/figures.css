@@ -1,7 +1,7 @@
 /* The collection through the years. analytics/figures.py says how long each ray is */
 .figures-sky {
     border-radius: 1rem;
-    background: radial-gradient(circle, #0F3D44, #06191C 75%);
+    background: radial-gradient(circle, var(--groove-dusk), var(--groove-night) 75%);
 }
 
 .figures-record {
@@ -13,7 +13,7 @@
 
 .record-disc {
     fill: #0B0F10;
-    stroke: #3FA9B5;
+    stroke: var(--groove-teal);
     stroke-width: 3;
 }
 
@@ -23,11 +23,11 @@
 }
 
 .record-label {
-    fill: #FF7A59;
+    fill: var(--groove-coral);
 }
 
 .record-hole {
-    fill: #06191C;
+    fill: var(--groove-night);
 }
 
 .figures-record text {
@@ -49,7 +49,7 @@
 
 .figures-record .record-year,
 .figures-record .record-qty {
-    fill: #06191C;
+    fill: var(--groove-night);
     font-weight: 700;
 }
 
@@ -62,12 +62,12 @@
 }
 
 .figures-year path {
-    fill: #FFD166;
+    fill: var(--groove-yellow);
 }
 
 /* With its number next to it, so it is not only the colour */
 .figures-year.is-most path {
-    fill: #FF7A59;
+    fill: var(--groove-coral);
 }
 
 .figures-year:hover path,
@@ -112,7 +112,7 @@
     display: block;
     min-height: 3px;
     border-radius: 4px 4px 0 0;
-    background: #FFD166;
+    background: var(--groove-yellow);
 }
 
 .figures-bars a:hover i,
@@ -123,7 +123,7 @@
 .figures-bars b {
     display: block;
     padding-top: .25rem;
-    border-top: 1px solid #3FA9B5;
+    border-top: 1px solid var(--groove-teal);
     font-weight: 400;
     opacity: .8;
 }

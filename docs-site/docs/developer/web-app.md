@@ -89,6 +89,8 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `sky` in `analytics/sky.py` places the stars of the first page in their galaxies, and the galaxies in two skies: for a wide screen and for a phone. `static/css/sky.css` chooses one. Nothing in it is random, so the same collection gives the same sky.
 
+The colours of the pictures have a name in `static/css/style.css`, such as `--groove-yellow`; what each means is in [What the pictures share](../project/features/index.md#pictures).
+
 `rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures**, the sky and the work of an artist use it.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.

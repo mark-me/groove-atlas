@@ -38,7 +38,7 @@ from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
-from app_explorer.names import VARIOUS, plain_name
+from app_explorer.names import name_without_page, plain_name
 from app_explorer.schedule import next_load
 from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
@@ -58,7 +58,7 @@ app = Flask(
 # First, so nothing is answered before someone is logged in
 add_login(app, config)
 app.register_blueprint(help_pages)
-app.jinja_env.globals.update(VARIOUS=VARIOUS)
+app.jinja_env.globals.update(name_without_page=name_without_page)
 app.jinja_env.filters["plain_name"] = plain_name
 # For the foot of each page. The image knows its version; the app run from source does not.
 app.jinja_env.globals.update(
@@ -411,21 +411,14 @@ def figures():
     """
     db_figures = Figures(file_db=file_db)
     music = db_figures.music()
-    chosen = {name: request.args.get(name, type=int) for name in ("music", "added")}
-    if chosen["music"] is not None:
-        chosen["added"] = None
-        chosen["title"] = f"Music from {chosen['music']}" if chosen["music"] else "Without a year"
-    elif chosen["added"] is not None:
-        chosen["title"] = f"Added in {chosen['added']}"
-    else:
-        chosen = None
     return render_template(
         "figures.html",
         music=music,
         rays=rays(music["years"]),
         added=db_figures.added(),
-        chosen=chosen,
-        items=db_figures.records(chosen["music"], chosen["added"]) if chosen else [],
+        chosen=db_figures.chosen(
+            request.args.get("music", type=int), request.args.get("added", type=int)
+        ),
         title="Figures",
     )
 

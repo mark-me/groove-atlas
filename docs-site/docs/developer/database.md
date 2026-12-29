@@ -53,7 +53,7 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `artist_relations` | Pairs of artists, with the kind of tie | No page |
 | `role` | Roles, and whether they count as a tie | `artist_relations` |
 | `thumbnails` | A picture per alias, member and group | `artist` |
-| `group_membership` | Which artist is in which group | The artist pages |
+| `group_membership` | Which artist is in which group | No page |
 | `artist_similarity_genres`, `artist_similarity_styles` | How alike two artists are, by shared genres and styles | **Similar artists** |
 | `artist_vertex` | The artists in the network, with their community and where they are drawn | **Connections** |
 | `artist_edge` | The ties between them: a row per kind and record, the lower id first | **Connections** |

@@ -3,7 +3,7 @@
     position: relative;
     border-radius: 1rem;
     overflow-x: auto;
-    background: linear-gradient(#0F3D44, #06191C);
+    background: linear-gradient(var(--groove-dusk), var(--groove-night));
 }
 
 .tape-years,
@@ -73,7 +73,7 @@
 
 .tape-track .tape-lane {
     height: 3rem;
-    border-bottom: 1px solid #06191C;
+    border-bottom: 1px solid var(--groove-night);
     background: linear-gradient(transparent calc(50% - .5px), #3FA9B550 0, #3FA9B550 calc(50% + .5px), transparent 0);
 }
 
@@ -88,7 +88,7 @@
     border-radius: 3px;
     background:
         repeating-linear-gradient(90deg, transparent 0 2px, #0F3D4470 2px 3px) center / 100% 45% no-repeat,
-        #FFD166;
+        var(--groove-yellow);
 }
 
 .tape.has-chosen .tape-block:not(.is-chosen) {
@@ -96,7 +96,7 @@
 }
 
 .tape-block.is-chosen {
-    background-color: #FF7A59;
+    background-color: var(--groove-coral);
     box-shadow: 0 0 .75rem #FF7A59A0;
 }
 
@@ -110,7 +110,7 @@
 }
 
 .tape-track.is-on .tape-name {
-    box-shadow: inset 4px 0 #FF7A59;
+    box-shadow: inset 4px 0 var(--groove-coral);
 }
 
 @media (max-width: 575px) {
