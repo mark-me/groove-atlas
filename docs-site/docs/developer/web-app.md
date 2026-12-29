@@ -56,6 +56,8 @@ A login is a signed cookie, `groove_atlas`, that stays for 30 days after the las
 
 The help is the user guide, from `docs-site/docs/user/`. The image carries it in the folder `help`, built by `docs-site/build_help.py`, so it belongs to the version that runs and needs no internet. The script leaves out what would load something from outside, and fails when a page still does. `app_explorer/help.py` serves it.
 
+**Help** in the menu opens the guide at the screen you are on: `GUIDE` in `app_explorer/navigation.py` has the page and the heading for each. A new screen needs a line there; `tests/test_guide.py` checks that each has one, and that the heading exists.
+
 Run from source, the app has no such folder, and sends the reader to this site. To see the help in the app, build it:
 
 ```bash

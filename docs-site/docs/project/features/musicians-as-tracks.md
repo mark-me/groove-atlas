@@ -6,7 +6,7 @@ icon: lucide/audio-lines
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../changelog.md#v050) | Released | [#100](https://github.com/mark-me/groove-atlas/issues/100) | [User guide](../../user/exploring.md#people) · [The people behind your records](people.md) · [Pictures of the people on your records](people-pictures.md) · [D5](../decisions.md#d5) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#100](https://github.com/mark-me/groove-atlas/issues/100) | [User guide](../../user/connections.md#people) · [The people behind your records](people.md) · [Pictures of the people on your records](people-pictures.md) · [D5](../decisions.md#d5) · [What the pictures share](index.md#pictures) |
 
 ## Why
 

@@ -6,7 +6,7 @@ icon: lucide/users-round
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.3.0](../changelog.md#v030) | Released | [#38](https://github.com/mark-me/groove-atlas/issues/38) | [User guide](../../user/exploring.md#also-appears-on) · [Not in your collection](not-in-your-collection.md) · [Artists](artists.md) |
+| [v0.3.0](../changelog.md#v030) | Released | [#38](https://github.com/mark-me/groove-atlas/issues/38) | [User guide](../../user/collection.md#also-appears-on) · [Not in your collection](not-in-your-collection.md) · [Artists](artists.md) |
 
 ## Why
 

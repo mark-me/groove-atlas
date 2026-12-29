@@ -6,7 +6,7 @@ icon: lucide/waypoints
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/exploring.md#connections) · [Database](../../developer/discogs-etl.md#network) · [D5](../decisions.md#d5) |
+| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/connections.md#connections) · [Database](../../developer/discogs-etl.md#network) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -14,7 +14,7 @@ Musicians play in several bands and on each other's records. Following those tie
 
 ## What you see
 
-A network of the artists in your collection, which you can walk through and in which you can find the way from one artist to another. The [user guide](../../user/exploring.md#connections) describes it.
+A network of the artists in your collection, which you can walk through and in which you can find the way from one artist to another. The [user guide](../../user/connections.md#connections) describes it.
 
 ## Rules
 

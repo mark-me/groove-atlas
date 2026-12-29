@@ -6,7 +6,7 @@ icon: lucide/disc-3
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/exploring.md#collection-items) |
+| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/collection.md#collection-items) |
 
 ## Why
 
@@ -14,7 +14,7 @@ To pick a record when you do not know where to start, and to see who and what is
 
 ## What you see
 
-A list with five records at random and the first ten by title, a list of all of them with search, and a page per record. The [user guide](../../user/exploring.md#collection-items) says what is on it.
+A list with five records at random and the first ten by title, a list of all of them with search, and a page per record. The [user guide](../../user/collection.md#collection-items) says what is on it.
 
 ## Rules
 

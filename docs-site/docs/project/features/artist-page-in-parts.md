@@ -6,7 +6,7 @@ icon: lucide/panels-top-left
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Done | [#131](https://github.com/mark-me/groove-atlas/issues/131) | [User guide](../../user/exploring.md#artists-page) · [A new page for an artist](artist-page.md) · [A menu that follows your questions](find-your-way.md) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#131](https://github.com/mark-me/groove-atlas/issues/131) | [User guide](../../user/collection.md#artists-page) · [A new page for an artist](artist-page.md) · [A menu that follows your questions](find-your-way.md) |
 
 ## Why
 

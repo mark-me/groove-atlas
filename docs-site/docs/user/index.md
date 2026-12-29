@@ -12,9 +12,9 @@ You know what is on your shelves. Groove Atlas shows what is around it: the reco
 
 Say you own *Kind of Blue* by Miles Davis, *Blue Train* by John Coltrane and *Alone* by Bill Evans.
 
-1. **Start with the artist.** The page of [Miles Davis](exploring.md#artists-page) has your record, with its tracks, and his groups.
-2. **See what you are missing.** [Not in your collection](exploring.md#not-in-your-collection) lists what else he released, starting with what most people on Discogs have.
-3. **Follow the players.** Coltrane and Evans both play on *Kind of Blue*. So [Connections](exploring.md#connections) ties your three artists together, and names the record that does it.
+1. **Start with the artist.** The page of [Miles Davis](collection.md#artists-page) has your record, with its tracks, and his groups.
+2. **See what you are missing.** [Not in your collection](collection.md#not-in-your-collection) lists what else he released, starting with what most people on Discogs have.
+3. **Follow the players.** Coltrane and Evans both play on *Kind of Blue*. So [Connections](connections.md#connections) ties your three artists together, and names the record that does it.
 4. **Find the way.** Coltrane and Evans have no record together here, but the way from one to the other goes through Miles Davis. Ask for the way between any two artists in the network.
 
 Nothing in mind? The pages of artists and records each open with five at random. **Refresh** gives you five others.
@@ -23,13 +23,13 @@ Nothing in mind? The pages of artists and records each open with five at random.
 
 | You wonder | Go to |
 | ---------- | ----- |
-| What should I look for in the record shop? | An artist you like, then [Not in your collection](exploring.md#not-in-your-collection) |
-| Which well-known record did I overlook? | [Discover](exploring.md#discover), and choose a decade or genre |
-| What else did the members of this band do? | **Offshoots** on [the band's page](exploring.md#artists-page) |
-| Who sounds like this, and is on my shelves already? | **Similar artists** on [the artist's page](exploring.md#artists-page) |
-| How do these two know each other? | [Connections](exploring.md#connections), and then **The way from … to** |
-| Who is that drummer, and what else of mine are they on? | **People** on the record's page, or [People](exploring.md#people) under **Connections** |
-| What shall I play tonight? | [Records](exploring.md#collection-items), five at random |
+| What should I look for in the record shop? | An artist you like, then [Not in your collection](collection.md#not-in-your-collection) |
+| Which well-known record did I overlook? | [Discover](discover.md), and choose a decade or genre |
+| What else did the members of this band do? | **Offshoots** on [the band's page](collection.md#artists-page) |
+| Who sounds like this, and is on my shelves already? | **Similar artists** on [the artist's page](collection.md#artists-page) |
+| How do these two know each other? | [Connections](connections.md#connections), and then **The way from … to** |
+| Who is that drummer, and what else of mine are they on? | **People** on the record's page, or [People](connections.md#people) under **Connections** |
+| What shall I play tonight? | [Records](collection.md#collection-items), five at random |
 
 ## 🚀 Getting started
 

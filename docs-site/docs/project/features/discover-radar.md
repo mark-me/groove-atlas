@@ -6,7 +6,7 @@ icon: lucide/radar
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../changelog.md#v060) | Released | [#102](https://github.com/mark-me/groove-atlas/issues/102) | [User guide](../../user/exploring.md#discover) · [The best known you do not have](best-known.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
+| [v0.6.0](../changelog.md#v060) | Released | [#102](https://github.com/mark-me/groove-atlas/issues/102) | [User guide](../../user/discover.md) · [The best known you do not have](best-known.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 

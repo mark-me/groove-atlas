@@ -6,19 +6,13 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.6.1 · Hotfix {#v061}
-
-Only a fix, for who updates from a version before v0.6.0.
-
-- ✅ Figures gives an error after an update to v0.6.0, until the next load · [#161](https://github.com/mark-me/groove-atlas/issues/161)
-
 ## v0.7.0 · Find your way {#v070}
 
 Clearer what is where: fewer parts in the menu, less on a page, and a guide in the same order. The settings get a page of their own, so that a change no longer needs a file on the server and a restart.
 
 - ✅ Five parts in the menu, each for one question, with tabs for what is below them · [Design](features/find-your-way.md) · [#130](https://github.com/mark-me/groove-atlas/issues/130)
 - ✅ The page of an artist with tabs for what you miss and who is around · [Design](features/artist-page-in-parts.md) · [#131](https://github.com/mark-me/groove-atlas/issues/131)
-- A user guide in the order of the menu, and Help that opens at the screen you are on · [Design](features/guide-that-follows.md) · [#132](https://github.com/mark-me/groove-atlas/issues/132)
+- ✅ A user guide in the order of the menu, and Help that opens at the screen you are on · [Design](features/guide-that-follows.md) · [#132](https://github.com/mark-me/groove-atlas/issues/132)
 - Settings on a page of the app, kept in a YAML file outside the container · [Design](features/settings.md) · [#133](https://github.com/mark-me/groove-atlas/issues/133)
 
 ## v0.8.0 · More about what you miss {#v080}

@@ -6,7 +6,7 @@ icon: lucide/bell-ring
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.4.0](../changelog.md#v040) | Released | [#40](https://github.com/mark-me/groove-atlas/issues/40) | [User guide](../../user/connect-discogs.md#message) · [Loading a collection](loading.md) · [Load by itself](scheduled-load.md) |
+| [v0.4.0](../changelog.md#v040) | Released | [#40](https://github.com/mark-me/groove-atlas/issues/40) | [User guide](../../user/settings.md#message) · [Loading a collection](loading.md) · [Load by itself](scheduled-load.md) |
 
 ## Why
 

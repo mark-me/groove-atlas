@@ -6,7 +6,7 @@ icon: lucide/chart-scatter
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../changelog.md#v050) | Released | [#99](https://github.com/mark-me/groove-atlas/issues/99) | [User guide](../../user/exploring.md#works) · [Not in your collection](not-in-your-collection.md) · [A new page for an artist](artist-page.md) · [Refresh the releases of an artist](refresh-artists.md) · [D4](../decisions.md#d4) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#99](https://github.com/mark-me/groove-atlas/issues/99) | [User guide](../../user/collection.md#works) · [Not in your collection](not-in-your-collection.md) · [A new page for an artist](artist-page.md) · [Refresh the releases of an artist](refresh-artists.md) · [D4](../decisions.md#d4) · [What the pictures share](index.md#pictures) |
 
 ## Why
 

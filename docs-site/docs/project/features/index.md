@@ -42,7 +42,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.8.0](../roadmap.md#v080) | [Your wantlist in Discover](wantlist.md) | Planned | [#153](https://github.com/mark-me/groove-atlas/issues/153) |
 | [v0.7.0](../roadmap.md#v070) | [A menu that follows your questions](find-your-way.md) | Done | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../roadmap.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Done | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
-| [v0.7.0](../roadmap.md#v070) | [A guide that follows the app](guide-that-follows.md) | In progress | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
+| [v0.7.0](../roadmap.md#v070) | [A guide that follows the app](guide-that-follows.md) | Done | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
 | [v0.7.0](../roadmap.md#v070) | [Settings in the app](settings.md) | Planned | [#133](https://github.com/mark-me/groove-atlas/issues/133) |
 | [v0.6.0](../changelog.md#v060) | [What the collection is worth](collection-value.md) | Released | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
 | [v0.6.0](../changelog.md#v060) | [Rare and wanted](rare-and-wanted.md) | Released | [#45](https://github.com/mark-me/groove-atlas/issues/45) |

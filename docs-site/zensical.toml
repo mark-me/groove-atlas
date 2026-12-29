@@ -21,7 +21,15 @@ nav = [
     { "Overview" = "user/index.md" },
     { "Installation" = "user/installation.md" },
     { "Connecting Discogs" = "user/connect-discogs.md" },
-    { "Exploring Your Collection" = "user/exploring.md" },
+    { "Exploring Your Collection" = [
+      { "Overview" = "user/exploring.md" },
+      { "Home" = "user/home.md" },
+      { "Collection" = "user/collection.md" },
+      { "Discover" = "user/discover.md" },
+      { "Connections" = "user/connections.md" },
+      { "Figures" = "user/figures.md" },
+    ] },
+    { "Settings" = "user/settings.md" },
     { "When Something Goes Wrong" = "user/troubleshooting.md" },
   ] },
   { "Architecture & Development" = [

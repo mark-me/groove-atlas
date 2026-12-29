@@ -6,7 +6,7 @@ icon: lucide/id-card
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../changelog.md#v050) | Released | [#105](https://github.com/mark-me/groove-atlas/issues/105) | [User guide](../../user/exploring.md#artists-page) · [Artists](artists.md) · [An artist as a solar system](solar-system.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#105](https://github.com/mark-me/groove-atlas/issues/105) | [User guide](../../user/collection.md#artists-page) · [Artists](artists.md) · [An artist as a solar system](solar-system.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 

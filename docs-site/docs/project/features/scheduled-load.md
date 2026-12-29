@@ -6,7 +6,7 @@ icon: lucide/calendar-clock
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.4.0](../changelog.md#v040) | Released | [#42](https://github.com/mark-me/groove-atlas/issues/42) | [User guide](../../user/connect-discogs.md#schedule) · [Loading a collection](loading.md) · [Say when a load is done](load-message.md) |
+| [v0.4.0](../changelog.md#v040) | Released | [#42](https://github.com/mark-me/groove-atlas/issues/42) | [User guide](../../user/settings.md#schedule) · [Loading a collection](loading.md) · [Say when a load is done](load-message.md) |
 
 ## Why
 

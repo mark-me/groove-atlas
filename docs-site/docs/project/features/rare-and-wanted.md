@@ -6,7 +6,7 @@ icon: lucide/gem
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../changelog.md#v060) | Released | [#45](https://github.com/mark-me/groove-atlas/issues/45) | [User guide](../../user/exploring.md#figures) · [What the collection is worth](collection-value.md) · [D2](../decisions.md#d2) |
+| [v0.6.0](../changelog.md#v060) | Released | [#45](https://github.com/mark-me/groove-atlas/issues/45) | [User guide](../../user/figures.md#rare) · [What the collection is worth](collection-value.md) · [D2](../decisions.md#d2) |
 
 ## Why
 

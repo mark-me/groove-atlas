@@ -1,0 +1,91 @@
+---
+icon: lucide/disc-3
+---
+
+# Collection
+
+**What do I have?** Your own records are the way in; from an artist you go on to what they also made and who they played with. **Collection** has two tabs: **Artists** and **Records**.
+
+## 🎤 Artists {#artists}
+
+The first tab shows five random artists from your collection, and below them the first ten by name. **Refresh** picks five others. The number on a picture is how many of your records are by the artist.
+
+![The page Artists: five artists at random, and the first of all artists below them](../images/screens/artists.webp){ .screenshot loading=lazy }
+
+**All** opens the full list, with a search field that filters while you type.
+
+## 🪪 An artist's page {#artists-page}
+
+At the top is who it is: the picture, the genres and styles of your records by them, how many you have and how many releases you miss, and the text from Discogs. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](connections.md#connections).
+
+![The top of an artist's page: the picture, the genres and styles, the figures, the profile and the covers of your records](../images/screens/artist.webp){ .screenshot loading=lazy }
+
+**Your records** has the covers of the records you own, by year. Choose one for its tracks and the rest. Below it are two tabs:
+
+| Tab | Part | Shows |
+| --- | ---- | ----- |
+| **What you miss** | **The work at a glance** | All releases of the artist in time: see [below](#works) |
+| | **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
+| **With others** | **Around** the artist | Who belongs to them: see [below](#around) |
+| | **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](connections.md#people) |
+| | **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
+
+The tab is in the address, so you can share it, and the back button leads to the one you were on. The number of releases you miss, at the top, leads to their list. A tab or a part is only there when there is something to show. A long one shows the first, with the others behind a line to open.
+
+### The work at a glance {#works}
+
+What the artist released, from left to right in time. The more people on Discogs have a release, the higher it is: each line is ten times as many as the one below it. So you see which years you skipped, and whether the one you miss is the one everybody has.
+
+![The releases of an artist in time: yellow circles for those in the collection, open ones for the others, the best known with their title](../images/screens/works.webp){ .screenshot loading=lazy }
+
+- **Yellow** is in your collection, whichever version you have, and opens your record. **An open circle** is not, and opens on Discogs.
+- **Point at a circle** to read below the picture what it is. See [how to read a picture](exploring.md#reading).
+- **It holds the same releases** as the list below it and those you have. One without a year is only in the list.
+- **It is there** from three releases on.
+
+### Not in your collection {#not-in-your-collection}
+
+The releases under the artist's own name that you do not have, those that most people on Discogs have first. Choose one to open it on Discogs.
+
+![The releases of an artist that you do not have, each with its year and how many people have it](../images/screens/missing.webp){ .screenshot loading=lazy }
+
+- **Any version counts.** With one pressing of an album you have the album, so its other versions are not listed.
+- **Singles are listed too**, as Discogs does not say in its list which release is an album and which is a single.
+- **Left out** are records the artist only appears on, which have [their own part](#also-appears-on), and unofficial releases.
+
+The bottom of the page says from when the list is. Each load [refreshes a part of the lists](connect-discogs.md#refresh).
+
+### Around the artist {#around}
+
+A solar system with the artist in the middle. Choose someone to open their page, with a system of their own.
+
+![An artist in the middle of three orbits, with the members closest by, then the offshoots and the similar artists](../images/screens/around.webp){ .screenshot loading=lazy }
+
+| Orbit | Holds |
+| ----- | ----- |
+| **Group members** or **Member of groups** | Who is or was in the group, or the groups the artist plays or played in |
+| **Offshoots** | Other groups in your collection that members of this group play in |
+| **Similar artists** | Artists in your collection that share genres and styles |
+
+- **A yellow circle** is someone with a page in the app. **A dashed one** opens at Discogs, as none of your records are by or with them.
+- **Eight on an orbit** at most: those with the most of your records, and the similar artists that are the most alike. When there are more, **All by name** below the picture has everyone.
+- **Someone who fits on two orbits** is on the closest one.
+- **On a small screen** each orbit is a row below the artist.
+
+### Also appears on {#also-appears-on}
+
+The releases of others that the artist plays or sings on as a guest, and the compilations with a track of theirs. Those that most people on Discogs have come first.
+
+One that you have is marked **In your collection**, whichever version you own, and opens its page here. The others open on Discogs. Which track the artist is on is not in the list of Discogs.
+
+What the artist only produced or remixed is left out, and so are unofficial releases.
+
+## 💿 Records {#collection-items}
+
+The other tab works as **Artists** does: five at random, the first ten by title, and **All** with search.
+
+### A record's page {#record}
+
+It shows its cover, format, genres and styles, and opens to its artists, [people](connections.md#people), tracks and videos. A video opens on the site where it is hosted.
+
+![The page of a record: the cover with its format, genres and styles, and the artist next to it](../images/screens/record.webp){ .screenshot loading=lazy }

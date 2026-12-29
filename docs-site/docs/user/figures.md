@@ -1,0 +1,61 @@
+---
+icon: lucide/chart-column
+---
+
+# Figures
+
+**What does my collection say?** **Figures** has three tabs: your collection through the years, what it is worth, and which records are rare.
+
+## 📅 Years {#years}
+
+Choose a year in one of the two pictures to see its records below it.
+
+![The first picture of Figures: a record with a ray for each year, the longest for the year with the most records](../images/screens/figures.webp){ .screenshot loading=lazy }
+
+- **When your music is from** is a record with a ray for each year, from the earliest at the top round with the clock. The longer the ray, the more of your records have music from that year. The year with the most is marked, with its number. Point at a ray to read its year and number in the middle.
+- **When you added them** has a bar for each year in which you put records in your collection on Discogs.
+- **The year is that of the music**: a reissue from 2020 of an album from 1971 counts as 1971. Where the app does not know that year, it takes the year of the pressing, and says for how many records.
+- **A record without a year** is not in the first picture. The line below it says how many there are, and opens them.
+- **A record you have twice** counts twice.
+- **As a table** below each picture has the same numbers.
+
+## 💶 Value {#value}
+
+![The value of a collection at each load, as a wave that rises, with a line through the middle](../images/screens/value.webp){ .screenshot loading=lazy }
+
+- **What is it worth?** has a bar for each load, from the lowest to the highest estimate of Discogs for your whole collection. The line goes through the middle ones. The sentence above it says what changed since the first load.
+- **Point at a bar** to read its date, its amounts and how many records you had. See [how to read a picture](exploring.md#reading).
+- **The line starts with the second load.** Until then you see only the amounts of now. To let it grow without thinking of it, let the app [load by itself](settings.md#schedule).
+- **It is an estimate** in the currency of your Discogs account, not what you would get for your records. When that currency changes, the wave begins again, and says how many loads are left out.
+
+![Stairs from the amount then to the amount now: up for what was bought and what rose, down for what fell and what left](../images/screens/changed.webp){ .screenshot loading=lazy }
+
+- **What changed it?** goes from what your records were offered for then, to what they are offered for now. Each step is one cause: what you **bought**, what **rose**, what **fell**, what **left** your collection, and records that got their **first price**, as none was for sale before. The steps add up to the amount now.
+- **Point at a step** to read how many records it has and which one did the most.
+- **Choose the period** above it: since the last load, the last year, or since the first load.
+- **These are other amounts than the estimate** of the wave: the lowest price that each record is offered for, whatever its condition, in the [currency](settings.md#currency) you chose. Of the last three prices the middle one counts, so one odd seller does not make a step.
+- **What you bought** counts from its first price after that, as the app does not know what you paid.
+- **It needs two loads** from version 0.6.0 on, as those keep which records you had.
+
+![Balloons above and below a line: full ones for records that gained, empty ones for records that lost](../images/screens/balloons.webp){ .screenshot loading=lazy }
+
+- **Do your purchases gain or lose?** has a balloon for each record, from the first you added to the last. Above the line it is worth more than at the start, below it less, and then it is empty. The larger the balloon, the higher its price now.
+- **Point at a balloon** to read its prices and when you added it, and choose it to open the record.
+- **The start** is the first price from a load after you added the record. For what you had before the first load, it is the price of that load.
+- **The period** is when you added the records: since the first load has all of them.
+
+![A mixing desk with a slider for each genre: up for those that gained, down for those that lost](../images/screens/desk.webp){ .screenshot loading=lazy }
+
+- **Where does it come from?** has a slider for each genre. Zero is in the middle: one that is up gained, one that is down lost and is empty. Above it is by how much, and below it how many records it has. You can also divide by decade, format or label.
+- **Choose a slider** to see its records, those that changed the most first. Next to each price is how many people want the record and how many are for sale, with what changed in the same period. That can be a reason for the price, but need not be.
+- **A record in more than one genre** is divided over them, so the sliders add up to what rose and fell. What you bought and what left is not in it.
+- **A slider with fewer than three records** has a dashed edge and says so, as it says little. With more than twelve, those that changed the least are together in **Others**.
+
+## 💎 Rare and wanted {#rare}
+
+![Queues of people behind one who has the record: the longest for the record that is the most wanted for how few have it](../images/screens/wanted.webp){ .screenshot loading=lazy }
+
+- **Which are rare and wanted?** has a queue for ten of your records. In front, in yellow, is one who has the record, and behind them are the people who want it. A queue of six means that six people want it for each one who has it.
+- **The numbers** are those of Discogs at your last load, with how many are for sale and the lowest price. Choose a record to open it. The table below has the first hundred.
+- **A record counts** from 20 people who want it.
+- **It is about your pressing**: a first pressing can be rare while the album is not.

@@ -81,7 +81,7 @@ flowchart TB
 ```
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time. After the last record, `keep_copies` adds the list to `collection_copies`. A load that goes on after a stop replaces what it had kept there, so each load is in it once.
-- **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load, with the price in the [chosen currency](../user/connect-discogs.md#currency); the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
+- **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load, with the price in the [chosen currency](../user/settings.md#currency); the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
 - **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. When Discogs fails to give its releases, the artist gets no row, so the next load tries again. Discogs answers "not found" for the artists "Various" and "No Artist", so they get no row, and a page shows "Various" or "Unknown artist" without a link. If it ever gives "Various", its releases are left out: there is no end to them.
 
 ### Refreshing the releases {#refresh}
@@ -117,7 +117,7 @@ In this order:
 | Class | Makes |
 | ----- | ----- |
 | `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The two tables for similarity |
-| `DeriveArtistNetwork` | The network behind [Connections](../user/exploring.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
+| `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
 
 ### The network of artists {#network}
 
@@ -135,6 +135,6 @@ The points are the artists with a record in the collection, and those outside it
 | `together` | A record of the collection is by both |
 | `credit` | One is credited on a record of the other, unless they are a member or another name of it |
 
-`app_explorer/roles.py` decides which credits count, here and for [People](../user/exploring.md#people): playing, singing, arranging, conducting and producing do; writing, recording, mastering and design do not.
+`app_explorer/roles.py` decides which credits count, here and for [People](../user/connections.md#people): playing, singing, arranging, conducting and producing do; writing, recording, mastering and design do not.
 
 [igraph](https://python.igraph.org) then divides the artists into communities, with more ties inside than to others, using the fast greedy method. A community is named after its three most central artists, those in the collection first. igraph also works out where each artist is drawn, as doing that in the browser would hold up the page. With 1,100 artists the network takes about six seconds. The same collection gives the same network.
