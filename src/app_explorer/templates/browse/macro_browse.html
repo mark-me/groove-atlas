@@ -1,5 +1,5 @@
 {# The tuner and the list of Artists and of Records. `kind` is the endpoint of the page #}
-{% from 'macro_cards.html' import records as count_records %}
+{% from 'macro_cards.html' import by_names, records as count_records, years %}
 
 {% macro count_artists(qty) %}{{ '{:,}'.format(qty) }} {{ 'artist' if qty == 1 else 'artists' }}{% endmacro %}
 
@@ -33,7 +33,7 @@
       <p>
         {%- if kind == 'artists' %}{{ count_artists(station.artists|length) }} with {{ count_records(station.records|length) }}
         {%- else %}{{ count_records(station.records|length) }}{% if station.artists %} by {{ count_artists(station.artists|length) }}{% endif %}{% endif %}
-        {%- if station.first_year %}, {% if station.first_year == station.last_year %}from {{ station.first_year }}{% else %}{{ station.first_year }} to {{ station.last_year }}{% endif %}{% endif %}.
+        {%- if station.first_year %}, {{ years(station.first_year, station.last_year) }}{% endif %}.
         {% if station.often %}<span>Often heard with {{ station.often|join(' and ') }}.</span>
         {% elif station.has_others and not station.style %}<span>Tune in to hear one style.</span>{% endif %}
       </p>
@@ -72,7 +72,7 @@
       <li><a href="{{ url_for('artist', id_artist=item.id_artist, **on) }}"><img src="{{ item.url_image or '/static/images/default_artist.png' }}" width="176" height="176" loading="lazy" alt="" />{{ item.name }}</a> <span>{{ count_records(item.qty) }}</span></li>
     {% else %}
       <li><a href="{{ url_for('collection_item', id_release=item.id_release, **on) }}"><img src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>
-        <span>{% for artist in item.artists %}{% if artist.has_page %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{% else %}{{ artist.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% if item.year %}{% if item.artists %}, {% endif %}{{ item.year }}{% endif %}</span></li>
+        <span>{{ by_names(item.artists) }}{% if item.year %}{% if item.artists %}, {% endif %}{{ item.year }}{% endif %}</span></li>
     {% endif %}
   {% endfor %}
 {% endmacro %}

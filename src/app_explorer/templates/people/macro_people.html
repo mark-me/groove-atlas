@@ -1,6 +1,10 @@
 {# Someone who is an artist in the collection has one page: that of the artist #}
+{% macro to_person(person) -%}
+  {{ url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist) }}
+{%- endmacro %}
+
 {% macro link_person(person) -%}
-  <a href="{{ url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist) }}">{{ person.name_artist }}</a>
+  <a href="{{ to_person(person) }}">{{ person.name_artist }}</a>
 {%- endmacro %}
 
 {# The name is next to it, so it says nothing to who does not see it #}
@@ -8,9 +12,8 @@
   <img src="{{ person.url_image_small or '/static/images/default_artist.png' }}" class="rounded-circle" width="40" height="40" style="object-fit: cover;" loading="lazy" alt="" />
 {%- endmacro %}
 
-{# The first ones, and the rest behind a line to open. Without `shown`, all of them #}
-{% macro list_records(records, shown=none) %}
-  {% set shown = shown or records|length %}
+{# The first ones, and the rest behind a line to open #}
+{% macro list_records(records, shown) %}
   {{ table_records(records[:shown]) }}
   {% if records|length > shown %}
     <details>

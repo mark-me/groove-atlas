@@ -144,7 +144,7 @@ def tune(records: dict, genre: str | None = None, style: str | None = None, coun
     return {
         "genre": genre,
         "style": style,
-        "name": style or (f"All {genre}" if genre else "Everything"),
+        "name": station_name(genre, style),
         "records": on,
         "artists": artists_of(on),
         "first_year": min(years, default=None),
@@ -155,6 +155,11 @@ def tune(records: dict, genre: str | None = None, style: str | None = None, coun
         "more": [{"name": name, "qty": size(in_style[name])} for name in styles[STATIONS:]],
         **_dial([None, *dial], style),
     }
+
+
+def station_name(genre: str | None, style: str | None) -> str:
+    """What a station is called: by its style, or by all of its genre."""
+    return style or (f"All {genre}" if genre else "Everything")
 
 
 def sounds_like(records: dict, id_release: int, qty: int) -> list:

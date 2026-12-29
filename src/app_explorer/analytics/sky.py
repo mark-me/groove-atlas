@@ -6,6 +6,8 @@ from collections import Counter, defaultdict
 from app_explorer.names import VARIOUS, plain_name
 from db_operations import DBStorage
 
+from .artists import SQL_MEMBERS
+
 # So many genres have a galaxy of their own. The others share one
 GALAXIES = 8
 OTHERS = "Other genres"
@@ -81,11 +83,7 @@ class Sky(DBStorage):
                 id_artist_from, id_artist_to
         """
         ties = self.read_sql(sql).rows()
-        sql = """
-            SELECT id_artist, id_member FROM artist_members
-            UNION SELECT id_group, id_artist FROM artist_groups
-        """
-        in_group = set(self.read_sql(sql).rows())
+        in_group = set(self.read_sql(f"SELECT id_group, id_member FROM {SQL_MEMBERS}").rows())
 
         def group(one: int, other: int) -> int | None:
             return next((g for g, member in ((one, other), (other, one)) if (g, member) in in_group), None)

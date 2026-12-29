@@ -6,7 +6,7 @@ from app_explorer.names import VARIOUS, name_without_page, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
-from .artists import SQL_PICTURE, SQL_YEAR
+from .artists import SQL_MEMBERS, SQL_PICTURE, SQL_YEAR
 from .paging import divide
 from .tape import TRACKS, tape
 
@@ -50,7 +50,11 @@ class People(DBStorage):
             person["roles"] = _mostly(credits)
         self._add_pictures(shown)
         first = shown[:TRACKS] if page == 1 else []
-        records = self._on_tape({c["id_release"] for person in first for c in person["credits"]})
+        records = self._records({c["id_release"] for person in first for c in person["credits"]})
+        for record in records.values():
+            record["artists"] = [
+                plain_name(by["name_artist"]) if by["name_artist"] else name_without_page(by["id_artist"]) for by in record["artists"]
+            ]
         found_tape = tape(first, records)
         for person in shown:
             del person["credits"]
@@ -99,33 +103,6 @@ class People(DBStorage):
             ),
         )
 
-    def _on_tape(self, ids: set) -> dict:
-        """The title, the year of the music and the artists of records.
-
-        Args:
-            ids (set): The records.
-
-        Returns:
-            dict: The records per id.
-        """
-        listed = ", ".join(map(str, ids)) or "NULL"
-        sql = f"""
-            SELECT ci.id_release, MAX(ci.title) AS title, MAX(y.year) AS year
-            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
-            WHERE ci.id_release IN ({listed}) GROUP BY ci.id_release
-        """
-        records = {
-            row.pop("id_release"): row | {"artists": []} for row in self.read_sql(sql).to_dicts()
-        }
-        sql = f"""
-            SELECT DISTINCT ra.id_release, a.name_artist, ra.id_artist FROM release_artists ra
-            LEFT JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ra.id_release IN ({listed}) ORDER BY a.name_artist
-        """
-        for id_release, name, id_artist in self.read_sql(sql).iter_rows():
-            records[id_release]["artists"].append(plain_name(name) if name else name_without_page(id_artist))
-        return records
-
     def person(self, id_artist: int) -> dict | None:
         """Someone on the records, with what they did on each.
 
@@ -139,14 +116,14 @@ class People(DBStorage):
         credits = self._credits("AND c.id_artist = :id", id=id_artist)
         if not credits:
             return None
-        records = self._records(id_artist)
+        records = self._records({credit["id_release"] for credit in credits})
         found = {True: [], False: []}
         for credit in credits:
             found[credit["is_own"]].append(
                 records[credit["id_release"]] | {"roles": credit["roles"]}
             )
         for part in found.values():
-            part.sort(key=lambda r: (r["year"] or 9999, r["title"] or "", r["id_release"]))
+            part.sort(key=_by_year)
         person = self._who(credits[0]) | {"records": found[False], "own_records": found[True]}
         self._add_pictures([person])
         return person
@@ -180,14 +157,11 @@ class People(DBStorage):
 
     def _groups_with_records(self, id_artist: int) -> list:
         """The groups someone is or was in that the collection has records of, by name."""
-        sql = """
-            SELECT DISTINCT a.id_artist, a.name_artist, ra.id_release FROM (
-                SELECT id_group FROM artist_groups WHERE id_artist = :id
-                UNION SELECT id_artist FROM artist_members WHERE id_member = :id
-            ) g
+        sql = f"""
+            SELECT DISTINCT a.id_artist, a.name_artist, ra.id_release FROM {SQL_MEMBERS} g
             INNER JOIN artist a ON a.id_artist = g.id_group
             INNER JOIN release_artists ra ON ra.id_artist = a.id_artist
-            WHERE ra.id_release IN (SELECT id_release FROM collection_items)
+            WHERE g.id_member = :id AND ra.id_release IN (SELECT id_release FROM collection_items)
         """
         groups = {}
         for id_group, name, id_release in self.read_sql(sql, id=id_artist).iter_rows():
@@ -241,18 +215,9 @@ class People(DBStorage):
             AND c.id_release NOT IN (SELECT id_release FROM release_artists WHERE id_artist IN ({by}))
             AND c.id_release <> :id""", id=id_release):
             others[credit["id_artist"]].append(credit["id_release"])
-        listed = ", ".join({str(id_) for ids in others.values() for id_ in ids}) or "NULL"
-        sql = f"""
-            SELECT ci.id_release, MAX(ci.title) AS title, MAX(ci.url_thumbnail) AS url_thumb, MAX(y.year) AS year
-            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
-            WHERE ci.id_release IN ({listed}) GROUP BY ci.id_release
-        """
-        records = {row["id_release"]: row for row in self.read_sql(sql).to_dicts()}
+        records = self._records({id_ for ids in others.values() for id_ in ids})
         for person in people:
-            person["others"] = sorted(
-                (records[id_] for id_ in others[person["id_artist"]]),
-                key=lambda r: (r["year"] or 9999, r["title"] or "", r["id_release"]),
-            )
+            person["others"] = sorted((records[id_] for id_ in others[person["id_artist"]]), key=_by_year)
         return sorted(people, key=lambda person: -len(person["others"]))
 
     def _add_pictures(self, people: list) -> None:
@@ -302,8 +267,7 @@ class People(DBStorage):
         sql = f"""
             WITH belongs AS (
                 SELECT id_artist AS one, id_alias AS other FROM artist_aliases
-                UNION SELECT id_artist, id_member FROM artist_members
-                UNION SELECT id_artist, id_group FROM artist_groups
+                UNION SELECT id_group, id_member FROM {SQL_MEMBERS}
             ),
             own AS (
                 SELECT one AS id_artist, other AS id_owner FROM belongs
@@ -341,40 +305,38 @@ class People(DBStorage):
             credit["name_artist"] = plain_name(credit["name_artist"])
         return list(found.values())
 
-    def _records(self, id_artist: int) -> dict:
-        """The records that name someone, with the artists they are by.
+    def _records(self, ids: set) -> dict:
+        """What the pages show of records in the collection.
 
         Args:
-            id_artist (int): The person.
+            ids (set): The records.
 
         Returns:
-            dict: The records per id.
+            dict: Per id the `title`, the `year` of the music, `url_thumb`, `url_cover` and the
+                `artists` by name, whose `name_artist` is None for who has no page.
         """
+        listed = ", ".join(map(str, ids)) or "NULL"
         sql = f"""
             SELECT ci.id_release, MAX(ci.title) AS title, MAX(y.year) AS year,
                 MAX(ci.url_thumbnail) AS url_thumb, MAX(ci.url_cover) AS url_cover
             FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
-            WHERE ci.id_release IN (
-                SELECT id_release FROM {SQL_CREDITS} WHERE id_artist = :id
-            )
-            GROUP BY ci.id_release
+            WHERE ci.id_release IN ({listed}) GROUP BY ci.id_release
         """
-        records = {
-            row["id_release"]: row | {"artists": []}
-            for row in self.read_sql(sql, id=id_artist).to_dicts()
-        }
+        records = {row["id_release"]: row | {"artists": []} for row in self.read_sql(sql).to_dicts()}
         sql = f"""
             SELECT DISTINCT ra.id_release, ra.id_artist, a.name_artist FROM release_artists ra
             LEFT JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ra.id_release IN (
-                SELECT id_release FROM {SQL_CREDITS} WHERE id_artist = :id
-            )
-            ORDER BY a.name_artist
+            WHERE ra.id_release IN ({listed}) ORDER BY a.name_artist
         """
-        for row in self.read_sql(sql, id=id_artist).to_dicts():
+        for row in self.read_sql(sql).to_dicts():
             if row["id_release"] in records:
                 records[row["id_release"]]["artists"].append(row)
         return records
+
+
+def _by_year(record: dict) -> tuple:
+    """What to sort records by. One without a year comes last."""
+    return record["year"] or 9999, record["title"] or "", record["id_release"]
 
 
 def _mostly(credits: list) -> list:

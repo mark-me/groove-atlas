@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
-
-{% macro qty_records(qty) %}{{ qty }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
+{% import 'macro_cards.html' as card_macro -%}
+{% import 'people/macro_people.html' as people_macro with context -%}
 
 {# "a", "a and b", or "a, b and c" #}
 {% macro between(loop) %}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endmacro %}
@@ -11,10 +11,7 @@
     <li>
       <a href="{{ url_for('collection_item', id_release=record.id_release) }}"><img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" /><span class="person-role">{{ record.roles|join(', ') }}</span> {{ record.title }}</a>
       <span>
-        {%- for artist in record.artists %}
-          {%- if artist.name_artist %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist|plain_name }}</a>
-          {%- else %}{{ name_without_page(artist.id_artist) }}{% endif %}{% if not loop.last %}, {% endif %}
-        {%- endfor %}
+        {{- card_macro.by_artists(record.artists) }}
         {%- if record.year %}{% if record.artists %}, {% endif %}{{ record.year }}{% endif -%}
       </span>
     </li>
@@ -40,7 +37,7 @@
       {%- for role in about.roles %}{{ role if role == role|upper or (loop.first and not is_mostly) else role|lower }}{{ between(loop) }}{% endfor %}.
       {%- if about.first %} {% if about.first == about.last %}In {{ about.first }}{% else %}Between {{ about.first }} and {{ about.last }}{% endif %}.{% endif -%}
     </p>
-    {% if about.groups %}<p>Also in {% for group in about.groups %}<a href="{{ url_for('artist', id_artist=group.id_artist) }}"><b>{{ group.name_artist }}</b></a>{{ between(loop) }}{% endfor %}, of whom you have {{ qty_records(about.qty_groups) }}.</p>{% endif %}
+    {% if about.groups %}<p>Also in {% for group in about.groups %}<a href="{{ url_for('artist', id_artist=group.id_artist) }}"><b>{{ group.name_artist }}</b></a>{{ between(loop) }}{% endfor %}, of whom you have {{ card_macro.records(about.qty_groups) }}.</p>{% endif %}
   </div>
   <div class="opener-on">
     <div class="opener-buttons">
@@ -69,7 +66,7 @@
   <h2 class="is-teal">Often together with</h2>
   <ul class="person-together">
     {% for other in about.together %}
-    <li><a href="{{ url_for('artist' if other.has_artist_page else 'person', id_artist=other.id_artist) }}"><img src="{{ other.url_image_small or '/static/images/default_artist.png' }}" width="110" height="110" loading="lazy" alt="" />{{ other.name_artist }}</a>{{ qty_records(other.qty_records) }} together</li>
+    <li><a href="{{ people_macro.to_person(other) }}"><img src="{{ other.url_image_small or '/static/images/default_artist.png' }}" width="110" height="110" loading="lazy" alt="" />{{ other.name_artist }}</a>{{ card_macro.records(other.qty_records) }} together</li>
     {% endfor %}
   </ul>
 </section>

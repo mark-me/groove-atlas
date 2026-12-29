@@ -55,6 +55,7 @@ from app_explorer.analytics import (
     signed,
     sounds_like,
     stairs,
+    station_name,
     tune,
     wave,
     way,
@@ -228,6 +229,11 @@ def today() -> datetime.date:
     return datetime.date.today()
 
 
+def whole_steps(qty: int) -> int:
+    """How many steps it takes to show this many: one at least."""
+    return max(1, -(-qty // QTY_PER_STEP))
+
+
 def looked_through(kind: str, wanted: list, qty: int) -> dict:
     """The part of a list that a page shows, and what it needs to show more.
 
@@ -240,7 +246,7 @@ def looked_through(kind: str, wanted: list, qty: int) -> dict:
         dict: What is `shown`, how many there are (`qty`), and `more`, how many to show next. That
             is None when all are shown.
     """
-    steps = max(1, -(-qty // QTY_PER_STEP))
+    steps = whole_steps(qty)
     shown = wanted[: steps * QTY_PER_STEP]
     if kind == "artists":
         Tuner(file_db=file_db).add_pictures(shown)
@@ -405,7 +411,7 @@ def choose_work(found: dict) -> dict:
     # With nothing to miss there is nothing to choose
     chosen = request.args.get("work") if found["miss"] else None
     chosen = chosen if chosen in ("have", "miss") else None
-    steps = max(1, -(-request.args.get("shown", QTY_PER_STEP, type=int) // QTY_PER_STEP))
+    steps = whole_steps(request.args.get("shown", QTY_PER_STEP, type=int))
     missed = [] if chosen == "have" else found["miss"][: steps * QTY_PER_STEP]
     return {
         "decades": by_decade(([] if chosen == "miss" else found["have"]) + missed),
@@ -481,7 +487,7 @@ def station_of(genres: list, styles: list) -> dict | None:
     genre, style = request.args.get("genre"), request.args.get("style")
     if not (genre or style) or (genre and genre not in genres) or (style and style not in styles):
         return None
-    return {"genre": genre or None, "style": style or None, "name": style or f"All {genre}"}
+    return {"genre": genre or None, "style": style or None, "name": station_name(genre, style)}
 
 
 @app.route("/discover")

@@ -6,7 +6,7 @@
 {% macro chosen_records() %}
   <section id="chosen" class="figures-chosen">
     <h3 class="h5">{{ chosen.title }} · {{ records(chosen['items']|length) }}</h3>
-    {% if chosen['items'] %}{{ card_macro.list_covers(chosen['items'], wrapped=true) }}{% endif %}
+    {% if chosen['items'] %}{{ card_macro.list_covers(chosen['items']) }}{% endif %}
   </section>
 {% endmacro %}
 
