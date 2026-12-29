@@ -33,6 +33,11 @@ The app shows its collection in pictures of its own, in the style of the logo an
 
 | Release | Feature | Status | Issue |
 | ------- | ------- | ------ | ----- |
+| [v0.8.0](../roadmap.md#v080) | [Keep the answers of Discogs](keep-the-answers.md) | Planned | [#147](https://github.com/mark-me/groove-atlas/issues/147) |
+| [v0.8.0](../roadmap.md#v080) | [Details of the albums you miss](album-details.md) | Planned | [#148](https://github.com/mark-me/groove-atlas/issues/148) |
+| [v0.8.0](../roadmap.md#v080) | [A page for an album you miss](album-you-miss.md) | Planned | [#151](https://github.com/mark-me/groove-atlas/issues/151) |
+| [v0.8.0](../roadmap.md#v080) | [Not for me](not-for-me.md) | Planned | [#152](https://github.com/mark-me/groove-atlas/issues/152) |
+| [v0.8.0](../roadmap.md#v080) | [Your wantlist in Discover](wantlist.md) | Planned | [#153](https://github.com/mark-me/groove-atlas/issues/153) |
 | [v0.7.0](../roadmap.md#v070) | [A menu that follows your questions](find-your-way.md) | Planned | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../roadmap.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Planned | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../roadmap.md#v070) | [A guide that follows the app](guide-that-follows.md) | Planned | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
