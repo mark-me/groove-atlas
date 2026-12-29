@@ -1,47 +1,12 @@
 /* The page of a person. The opener is in opener.css, the parts are those of record.css */
 .person-covers {
-    display: grid;
     gap: 1.375rem .875rem;
-    margin: 0;
-    padding: 0;
-    font-size: .875rem;
-    line-height: 1.35;
-    list-style: none;
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .person-covers li,
 .person-together li {
-    color: var(--bs-secondary-color);
-    overflow-wrap: anywhere;
-}
-
-.person-covers li > a,
-.person-together a {
-    display: block;
-    color: #F1F5F6;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.person-covers span a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.person-covers a:hover,
-.person-together a:hover {
-    text-decoration: underline;
-}
-
-.person-covers img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    margin-bottom: .5rem;
-    border-radius: .25rem;
-    object-fit: cover;
+    max-width: none;
 }
 
 .person-role {
@@ -55,26 +20,13 @@
 }
 
 .person-together {
-    display: grid;
     gap: 1.25rem .75rem;
-    margin: 0;
-    padding: 0;
-    font-size: .875rem;
-    line-height: 1.35;
-    list-style: none;
-    text-align: center;
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .person-together img {
-    display: block;
-    width: 100%;
     max-width: 6.875rem;
-    height: auto;
-    aspect-ratio: 1;
-    margin: 0 auto .5rem;
-    border-radius: 50%;
-    object-fit: cover;
+    margin-inline: auto;
 }
 
 @media (min-width: 576px) {
@@ -89,5 +41,5 @@
     /* There is little to say next to the picture, so it is halfway */
     .opener.is-person { grid-template-rows: 3fr 2fr; }
 
-    .person-covers { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+    .person-covers { gap: 1.5rem 1.25rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }

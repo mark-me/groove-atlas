@@ -6,7 +6,7 @@
 {% macro between(loop) %}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endmacro %}
 
 {% macro covers(records) %}
-  <ul class="person-covers">
+  <ul class="covers person-covers">
     {% for record in records %}
     <li>
       <a href="{{ url_for('collection_item', id_release=record.id_release) }}"><img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" /><span class="person-role">{{ record.roles|join(', ') }}</span> {{ record.title }}</a>
@@ -64,7 +64,7 @@
 {% if about.together %}
 <section id="together" class="record-part">
   <h2 class="is-teal">Often together with</h2>
-  <ul class="person-together">
+  <ul class="covers is-faces person-together">
     {% for other in about.together %}
     <li><a href="{{ people_macro.to_person(other) }}"><img src="{{ other.url_image_small or '/static/images/default_artist.png' }}" width="110" height="110" loading="lazy" alt="" />{{ other.name_artist }}</a>{{ card_macro.records(other.qty_records) }} together</li>
     {% endfor %}

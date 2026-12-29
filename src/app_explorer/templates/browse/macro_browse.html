@@ -89,6 +89,6 @@
 {% endmacro %}
 
 {% macro list_found(found, choice, part) %}
-<ul class="browse-list{% if kind == 'artists' %} is-faces{% endif %}" id="{{ part }}-list">{{ items(found.shown, choice if part == 'station' else {}) }}</ul>
+<ul class="covers browse-list{% if kind == 'artists' %} is-faces{% endif %}" id="{{ part }}-list">{{ items(found.shown, choice if part == 'station' else {}) }}</ul>
 {{ below(found, choice, part) }}
 {% endmacro %}

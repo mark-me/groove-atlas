@@ -29,7 +29,6 @@
 }
 
 .players,
-.record-alike,
 .record-missing,
 .record-videos,
 .turntable-tracks {
@@ -57,7 +56,6 @@
 }
 
 .players-who a,
-.record-alike a,
 .record-missing a {
     color: #F1F5F6;
     font-weight: 600;
@@ -65,19 +63,16 @@
 }
 
 .players-who a:hover,
-.record-alike a:hover,
 .record-missing a:hover {
     text-decoration: underline;
 }
 
 .players-who,
-.record-alike,
 .record-missing {
     overflow-wrap: anywhere;
 }
 
 .players-who span,
-.record-alike span,
 .record-missing span {
     display: block;
     color: var(--bs-secondary-color);
@@ -264,21 +259,11 @@
 }
 
 .record-alike {
-    display: grid;
-    gap: 1.125rem .75rem;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    font-size: .875rem;
-    line-height: 1.3;
 }
 
-.record-alike img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    margin-bottom: .5rem;
-    border-radius: .25rem;
-    object-fit: cover;
+.record-alike li {
+    max-width: none;
 }
 
 .record-missing {
@@ -301,7 +286,7 @@
 }
 
 @media (min-width: 768px) {
-    .record-alike { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
+    .record-alike { gap: 1.25rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .record-missing { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 

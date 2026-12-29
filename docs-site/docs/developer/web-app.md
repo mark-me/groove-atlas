@@ -132,7 +132,7 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `Tuner.records` in `analytics/tuner.py` reads the whole collection for **Artists** and **Records**, with the genres, styles and artists of each record. `tune` then works out in Python what is on, how large every genre and style is, and where the stations are on the dial, in percent. For 1,500 records a page takes less than a tenth of a second.
 
-`Today` in `analytics/today.py` goes through the collection in an order that the date decides, up to the first one with a way to go on. `browse` in `analytics/browse.py` finds what the two pages list, of a station or a search; their templates are in `templates/browse/`. `static/css/opener.css` has the blue band at the top, for other pages to use too.
+`Today` in `analytics/today.py` goes through the collection in an order that the date decides, up to the first one with a way to go on. `browse` in `analytics/browse.py` finds what the two pages list, of a station or a search; their templates are in `templates/browse/`. `static/css/opener.css` has the blue band at the top, for other pages to use too. `.covers` in `static/css/style.css` is how a grid of covers looks on every page, and with `.is-faces` one of artists; a page only sets other columns and gaps where it needs them.
 
 `sides` in `analytics/turntable.py` divides the tracks of a record over its sides by their positions, and gives each its ring, the path of the arm and its videos, so the template only draws. `static/record.js` shows one side at a time and moves the arm. The list next to the turntable has everything the picture has, which is why the picture is hidden from a screen reader.
 
