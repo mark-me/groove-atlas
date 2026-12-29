@@ -108,6 +108,14 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.tuner.sounds_like
+    options:
+      heading_level: 3
+
+::: app_explorer.analytics.turntable.sides
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.today.Today
     options:
       heading_level: 3

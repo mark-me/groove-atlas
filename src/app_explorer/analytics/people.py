@@ -139,6 +139,41 @@ class People(DBStorage):
         self._add_pictures(people)
         return sorted(people, key=lambda p: (p["name_artist"].casefold(), p["id_artist"]))
 
+    def with_others(self, id_release: int) -> list:
+        """Who is on a record, each with the other records of the collection they are on.
+
+        Args:
+            id_release (int): The id of the record.
+
+        Returns:
+            list: As `of_record` gives them, those on the most other records first, with those in
+                `others`, by year. Records by an artist of this one do not count: they would be the
+                same for every member of a group.
+        """
+        people = self.of_record(id_release)
+        if not people:
+            return []
+        sql = f"SELECT id_artist FROM release_artists WHERE id_release = :id AND id_artist <> {VARIOUS}"
+        by = ", ".join(str(id_) for id_ in self.read_sql(sql, id=id_release)["id_artist"]) or "NULL"
+        others = {person["id_artist"]: [] for person in people}
+        for credit in self._credits(f"""AND c.id_artist IN ({", ".join(map(str, others))})
+            AND c.id_release NOT IN (SELECT id_release FROM release_artists WHERE id_artist IN ({by}))
+            AND c.id_release <> :id""", id=id_release):
+            others[credit["id_artist"]].append(credit["id_release"])
+        listed = ", ".join({str(id_) for ids in others.values() for id_ in ids}) or "NULL"
+        sql = f"""
+            SELECT ci.id_release, MAX(ci.title) AS title, MAX(ci.url_thumbnail) AS url_thumb, MAX(y.year) AS year
+            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
+            WHERE ci.id_release IN ({listed}) GROUP BY ci.id_release
+        """
+        records = {row["id_release"]: row for row in self.read_sql(sql).to_dicts()}
+        for person in people:
+            person["others"] = sorted(
+                (records[id_] for id_ in others[person["id_artist"]]),
+                key=lambda r: (r["year"] or 9999, r["title"] or "", r["id_release"]),
+            )
+        return sorted(people, key=lambda person: -len(person["others"]))
+
     def _add_pictures(self, people: list) -> None:
         """Adds `url_image` and `url_image_small` to people, None for who has no picture.
 

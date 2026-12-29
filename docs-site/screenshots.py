@@ -169,12 +169,17 @@ def release(id_: int) -> dict:
         "id": id_, "title": title, "year": year, "uri": "https://www.discogs.com", "country": "Netherlands",
         "artists": [reference(by, role="", join="")],
         "extraartists": [reference(who, role=ROLES[(who + place) % len(ROLES)]) for place, who in enumerate(players)],
-        "genres": genres, "styles": styles, "videos": [],
+        "genres": genres, "styles": styles,
+        "videos": [
+            {"uri": "https://videos.example", "title": f"{NAMES[by]} - {name}", "duration": 200, "description": "", "embed": True}
+            for name in (f"Under the {title.split()[-1]}", f"{title}, live at the Boathouse")
+        ],
         "labels": [{"id": 1, "name": "Tidemark", "catno": f"TM {id_ % 1000}", "resource_url": ""}],
         "formats": [{"name": "CD" if year > 1988 else "Vinyl", "qty": "1", "descriptions": ["Album"]}],
         "tracklist": [
-            {"position": f"{side}{number}", "type_": "track", "title": f"{word} {title.split()[-1]}", "duration": "3:40"}
-            for side in "AB" for number, word in enumerate(("Before the", "Under the", "Beyond the"), start=1)
+            {"position": f"{side}{number}", "type_": "track", "title": f"{word} {title.split()[-1]}", "duration": f"{2 + (number * 5 + place) % 4}:{10 + number * 7}"}
+            for place, (side, words) in enumerate({"A": ("Before the", "Under the", "Beyond the", "Far from the"), "B": ("Back at the", "Song for the", "Last night at the")}.items())
+            for number, word in enumerate(words, start=1)
         ],
         "community": {"have": 900, "want": 120, "rating": {"average": 4.4, "count": 80}},
     }

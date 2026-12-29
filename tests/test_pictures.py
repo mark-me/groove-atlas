@@ -181,10 +181,10 @@ def test_the_page_shows_how_far_the_pictures_are(load, play):
 
 
 def pictures(page: str) -> dict:
-    """The picture before each name in a table of people."""
+    """The picture before each name in a list of people."""
     return {
         name: url
-        for url, name in re.findall(r'<img src="([^"]+)" class="rounded-circle"[^>]*></td>\s*<td><a [^>]*>([^<]+)</a>', page)
+        for url, name in re.findall(r'<img src="([^"]+)" class="rounded-circle"[^>]*>(?:</td>\s*<td>|\s*<div class="players-who">)<a [^>]*>([^<]+)</a>', page)
     }
 
 

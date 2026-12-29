@@ -52,7 +52,7 @@ def collection(*records: dict) -> dict:
 def listed(page: str, part: str = "station") -> list:
     """The ids in the list, in its order: of the first link of each."""
     items = page.partition(f'id="{part}-list"')[2].partition("</ul>")[0].split("<li>")[1:]
-    return [int(re.search(r'href="/(?:artist|collection_item)/(\d+)"', item)[1]) for item in items]
+    return [int(re.search(r'href="/(?:artist|collection_item)/(\d+)["?]', item)[1]) for item in items]
 
 
 def stations(page: str) -> list:
@@ -239,7 +239,7 @@ def test_a_long_list_comes_in_steps_that_the_address_remembers(load, client, exe
     assert last.text.count("<li>") == 51 - 2 * step and "Show more" not in last.text
     # Together they are the whole list, and going back has as much of it
     whole = client.get("/collection_items?shown=51").text
-    ids = [int(i) for text in (page.partition('id="station-list"')[2], more.text, last.text) for i in re.findall(r'<li><a href="/collection_item/(\d+)"', text)]
+    ids = [int(i) for text in (page.partition('id="station-list"')[2], more.text, last.text) for i in re.findall(r'<li><a href="/collection_item/(\d+)["?]', text)]
     assert ids == listed(whole) and len(set(ids)) == 51
     assert len(listed(client.get(more.headers["HX-Replace-Url"]).text)) == 2 * step
     assert len(listed(client.get("/collection_items_search?q=volume").text, "search")) == step

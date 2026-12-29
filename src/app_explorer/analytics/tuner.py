@@ -1,5 +1,6 @@
 """The collection as a radio: a genre, and the styles in it as stations on a dial."""
 
+import math
 from collections import Counter, defaultdict
 
 from app_explorer.names import VARIOUS, name_without_page, plain_name
@@ -154,6 +155,36 @@ def tune(records: dict, genre: str | None = None, style: str | None = None, coun
         "more": [{"name": name, "qty": size(in_style[name])} for name in styles[STATIONS:]],
         **_dial([None, *dial], style),
     }
+
+
+def sounds_like(records: dict, id_release: int, qty: int) -> list:
+    """The records by others that share the most styles with one, and then those closest in year.
+
+    Args:
+        records (dict): The records, as `Tuner.records` gives them.
+        id_release (int): The record.
+        qty (int): How many at most.
+
+    Returns:
+        list: The records. Empty for one that is not in the collection or has no style.
+    """
+    this = records.get(id_release)
+    if this is None:
+        return []
+    by = {artist["id_artist"] for artist in this["artists"] if artist["has_page"]}
+    found = [
+        record
+        for id_, record in records.items()
+        if id_ != id_release
+        and this["styles"] & record["styles"]
+        and not by & {artist["id_artist"] for artist in record["artists"]}
+    ]
+
+    def alike(record: dict) -> tuple:
+        years = this["year"], record["year"]
+        return -len(this["styles"] & record["styles"]), abs(years[0] - years[1]) if all(years) else math.inf
+
+    return sorted(found, key=alike)[:qty]
 
 
 def _largest_first(groups: dict) -> list:

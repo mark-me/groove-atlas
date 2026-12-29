@@ -15,7 +15,8 @@ from .radar import radar
 from .search import best_first, search
 from .sky import Sky, sky
 from .today import Today
-from .tuner import Tuner, artists_of, by_name, line_up, tune
+from .tuner import Tuner, artists_of, by_name, line_up, sounds_like, tune
+from .turntable import sides
 from .value import Value, money, signed, wave, way
 from .wanted import Wanted, queues
 from .works import chart
