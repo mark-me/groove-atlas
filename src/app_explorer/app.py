@@ -35,10 +35,16 @@ from app_explorer.analytics import (
     Prices,
     Release,
     Sky,
+    Today,
+    Tuner,
     Value,
     Wanted,
+    artists_of,
     balloons,
+    best_first,
+    by_name,
     chart,
+    line_up,
     money,
     queues,
     radar,
@@ -47,6 +53,7 @@ from app_explorer.analytics import (
     sky,
     signed,
     stairs,
+    tune,
     wave,
     way,
 )
@@ -93,7 +100,12 @@ app.jinja_env.globals.update(
 discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db, consumer_key=None, consumer_secret=None)
 
 # What shows the collection: the pages, and what their scripts ask for
-COLLECTION_PAGES = PAGES | {"home_search", "artists_search", "collection_items_search", "connections_network"}
+COLLECTION_PAGES = PAGES | {
+    "home_search", "artists_search", "artists_more", "collection_items_search", "collection_items_more", "connections_network",
+}
+
+# So many artists or records at a time, so a large collection opens as fast as a small one
+QTY_PER_STEP = 24
 
 # ETL task id
 id_task_etl = None
@@ -207,42 +219,139 @@ def home_search():
     return answer
 
 
+def today() -> datetime.date:
+    """The day that decides what the pages of the collection open with."""
+    return datetime.date.today()
+
+
+def looked_through(kind: str, wanted: list, qty: int) -> dict:
+    """The part of a list that a page shows, and what it needs to show more.
+
+    Args:
+        kind (str): `artists` or `collection_items`, the endpoint of the page.
+        wanted (list): All of the list.
+        qty (int): How many to show. Rounded up to a whole number of steps.
+
+    Returns:
+        dict: What is `shown`, how many there are (`qty`), and `more`, how many to show next. That
+            is None when all are shown.
+    """
+    steps = max(1, -(-qty // QTY_PER_STEP))
+    shown = wanted[: steps * QTY_PER_STEP]
+    if kind == "artists":
+        Tuner(file_db=file_db).add_pictures(shown)
+    more = (steps + 1) * QTY_PER_STEP if len(wanted) > len(shown) else None
+    return {"shown": shown, "qty": len(wanted), "more": more}
+
+
+def search_collection(kind: str, records: dict, text: str) -> list:
+    """The artists or records with a text in their name, whichever station is on."""
+    key = "name" if kind == "artists" else "title"
+    wanted = sorted(artists_of(records), key=lambda a: by_name(a["name"])) if kind == "artists" else list(records.values())
+    return best_first([item for item in wanted if text.lower() in item[key].lower()], key, text)
+
+
+def browse(kind: str) -> dict:
+    """What the address asks for on **Artists** or **Records**.
+
+    The query has the genre and the style of the station (`genre`, `style`), or a text to search for
+    (`q`), and how many to show (`shown`).
+
+    Args:
+        kind (str): `artists` or `collection_items`.
+
+    Returns:
+        dict: The `station`, the `text`, the `choice` that belongs in a link to the same, and the
+            `found` part of the list: of the text, or else of the station.
+    """
+    records = Tuner(file_db=file_db).records()
+    text = request.args.get("q", "").strip()
+    station = tune(records, request.args.get("genre"), request.args.get("style"), count_artists=kind == "artists")
+    if text:
+        wanted = search_collection(kind, records, text)
+    else:
+        wanted = station["artists"] if kind == "artists" else list(station["records"].values())
+    return {
+        "kind": kind,
+        "records": records,
+        "station": station,
+        "text": text,
+        "choice": {"genre": station["genre"], "style": station["style"], "q": text or None},
+        "found": looked_through(kind, wanted, request.args.get("shown", QTY_PER_STEP, type=int)),
+    }
+
+
+def browse_page(kind: str, title: str) -> str:
+    """The page **Artists** or **Records**: one of today, and the tuner with what is on it.
+
+    With `another`, the id of the one that is shown, it opens with one at random.
+    """
+    asked = browse(kind)
+    another = request.args.get("another", type=int)
+    db_today, day = Today(file_db=file_db), today() if another is None else None
+    choose = db_today.artist if kind == "artists" else db_today.record
+    return render_template(
+        "browse/page.html",
+        **asked,
+        # The list of the station is on the page while searching, for when the field is emptied
+        on_station=browse_station(asked) if asked["text"] else asked["found"],
+        qty_all=len(artists_of(asked["records"])) if kind == "artists" else len(asked["records"]),
+        opener=choose(asked["records"], day, another),
+        line_up=line_up(asked["station"]["artists"]) if kind == "artists" else [],
+        title=title,
+    )
+
+
+def browse_station(asked: dict) -> dict:
+    """The first of the station, as `looked_through` gives them."""
+    station = asked["station"]
+    wanted = station["artists"] if asked["kind"] == "artists" else list(station["records"].values())
+    return looked_through(asked["kind"], wanted, QTY_PER_STEP)
+
+
+def browse_search(kind: str):
+    """What a search finds, for the page to show while you type. Empty without a text."""
+    asked = browse(kind)
+    answer = make_response(render_template("browse/found.html", **asked) if asked["text"] else "")
+    answer.headers["HX-Replace-Url"] = url_for(kind, **asked["choice"])
+    return answer
+
+
+def browse_more(kind: str):
+    """The last step of the list, for the page to add to what it shows."""
+    asked = browse(kind)
+    found = asked["found"]
+    qty = len(found["shown"])
+    answer = make_response(
+        render_template("browse/more.html", **asked, added=found["shown"][(qty - 1) // QTY_PER_STEP * QTY_PER_STEP :] if qty else [])
+    )
+    # So the way back from an artist or a record leads to as long a list
+    answer.headers["HX-Replace-Url"] = url_for(kind, **asked["choice"], shown=qty)
+    return answer
+
+
 @app.route("/artists")
 def artists():
-    """Artists page.
-
-    This route renders the artists page, displaying a selection of random artists and the top 10 artists.
-    """
-    db_artists = Artists(file_db=file_db)
-    lst_random = db_artists.random(qty_sample=5)
-    lst_all = db_artists.all_top_10()
-    return render_template(
-        "artists/artists.html", random_artists=lst_random, all_artists=lst_all, title="Artists"
-    )
+    """The artists in the collection: see `browse_page`."""
+    return browse_page("artists", title="Artists")
 
 
 @app.route("/artists_all")
 def artists_all():
-    """All artists page.
-
-    This route renders the all artists page, displaying all artists from the database.
-    """
-    db_artists = Artists(file_db=file_db)
-    lst_artists = db_artists.all()
-    return render_template("artists/artists_all.html", all_artists=lst_artists, title="Artists")
+    """Where the list of all artists was."""
+    return redirect(url_for("artists"))
 
 
 @app.route("/artists_search")
 def artists_search():
-    """Searches for artists.
+    """HTMX: the artists that a search finds."""
+    return browse_search("artists")
 
-    This route handles artist searches, querying the database based on the provided query parameter.
-    If no query is provided, it returns all artists.
-    """
-    query = request.args.get("query")
-    db_artists = Artists(file_db=file_db)
-    lst_artists = db_artists.search(query) if query else db_artists.all()
-    return render_template("artists/artists_search_results.html", artists=lst_artists)
+
+@app.route("/artists_more")
+def artists_more():
+    """HTMX: the next artists of a station or a search."""
+    return browse_more("artists")
 
 
 @app.route("/artist/<int:id_artist>")
@@ -280,50 +389,26 @@ def artist(id_artist):
 
 @app.route("/collection_items")
 def collection_items():
-    """Collection items page.
-
-    This route renders the main collection items page, displaying a selection of random items
-    and the top 10 items from the user's collection.
-    """
-    collection = Collection(file_db=file_db)
-    lst_random = collection.random(qty_sample=5)
-    lst_all = collection.all_top_10()
-    return render_template(
-        "collection_items/collection_items.html",
-        random_items=lst_random,
-        all_items=lst_all,
-        title="Records",
-    )
+    """The records in the collection: see `browse_page`."""
+    return browse_page("collection_items", title="Records")
 
 
 @app.route("/collection_items_all")
 def collection_items_all():
-    """All collection items page.
-
-    This route renders the all collection items page, displaying all items from the database.
-    """
-    collection = Collection(file_db=file_db)
-    lst_all = collection.all()
-    return render_template(
-        "collection_items/collection_items_all.html",
-        all_items=lst_all,
-        title="Records",
-    )
+    """Where the list of all records was."""
+    return redirect(url_for("collection_items"))
 
 
 @app.route("/collection_items_search")
 def collection_items_search():
-    """Searches for collection items.
+    """HTMX: the records that a search finds."""
+    return browse_search("collection_items")
 
-    This route handles searches within the user's collection, querying the database based on
-    the provided query parameter. If no query is provided, it returns all collection items.
-    """
-    query = request.args.get("query")
-    db_collection = Collection(file_db=file_db)
-    lst_all = db_collection.search(query) if query else db_collection.all()
-    return render_template(
-        "collection_items/collection_items_search_results.html", all_items=lst_all
-    )
+
+@app.route("/collection_items_more")
+def collection_items_more():
+    """HTMX: the next records of a station or a search."""
+    return browse_more("collection_items")
 
 
 @app.route("/collection_item/<int:id_release>")

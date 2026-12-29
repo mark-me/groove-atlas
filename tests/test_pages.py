@@ -14,7 +14,7 @@ from utils.backup_cleaner import BackupCleaner
 def test_a_search_with_an_apostrophe_finds_the_artist(load, client):
     load(11, 13)
 
-    page = client.get("/artists_search", query_string={"query": "o'neil"})
+    page = client.get("/artists_search", query_string={"q": "o'neil"})
 
     assert "Ann O&#39;Neil" in page.text
     assert "The Duo" not in page.text
@@ -25,10 +25,11 @@ def test_a_search_with_an_apostrophe_finds_the_artist(load, client):
 def test_a_search_without_a_match_is_empty(load, client, page, text):
     load(11)
 
-    answer = client.get(page, query_string={"query": text})
+    answer = client.get(page, query_string={"q": text})
 
     assert answer.status_code == 200
-    assert "card" not in answer.text
+    assert "in your collection has" in answer.text
+    assert "href=" not in answer.text
 
 
 def test_a_collection_of_one_has_all_its_pages(load, client):
@@ -51,12 +52,12 @@ def test_what_is_not_in_the_collection_is_not_found(load, client):
 def test_an_artist_that_discogs_does_not_have_gets_a_name_and_no_link(load, client, record, name):
     load(14, record)
 
-    for page in ("/collection_items_all", f"/collection_item/{record}"):
+    for page in ("/collection_items", f"/collection_item/{record}"):
         text = client.get(page).text
         assert name in text
         assert "None" not in text
         assert "/artist/194" not in text and "/artist/900" not in text
-    assert 'href="/artist/5"' in client.get("/collection_items_all").text
+    assert 'href="/artist/5"' in client.get("/collection_items").text
 
 
 def test_an_artist_shows_genres_and_styles_and_a_picture_when_there_is_none(load, client):
@@ -84,8 +85,8 @@ def test_no_page_shows_the_number_of_a_namesake(load, client, app_dir):
 
     load(11, 12, 13, 14)
     pages = (
-        "/home_search?q=o", "/artists_all", "/artists_search?query=o", "/artist/1", "/artist/2", "/artist/3", "/artist/5", "/collection_items_all",
-        "/collection_items_search?query=i", "/collection_item/13", "/discover", "/people", "/person/3", "/figures", "/figures/value", "/figures/rare", "/connections?artist=3",
+        "/home_search?q=o", "/artists", "/artists_search?q=o", "/artist/1", "/artist/2", "/artist/3", "/artist/5", "/collection_items",
+        "/collection_items_search?q=i", "/collection_item/13", "/discover", "/people", "/person/3", "/figures", "/figures/value", "/figures/rare", "/connections?artist=3",
     )
     before = [client.get(page).text for page in pages]
     for table in ("artist", "artist_masters", "release_credits", "release_track_artists"):
@@ -103,7 +104,7 @@ def test_an_artist_without_a_primary_picture_is_there_with_another_one(load, cli
 
     load(11, 12, 13, 14)
     # In the lists and the search; as an artist, member, group, offshoot and similar artist; on a record
-    pages = ("/artists", "/artists_all", "/artists_search?query=band", "/artist/1", "/artist/2", "/artist/3", "/collection_item/12")
+    pages = ("/artists", "/artists_search?q=band", "/artist/1", "/artist/2", "/artist/3", "/collection_item/12")
     before = {page: client.get(page).text for page in pages}
     DBStorage(str(app_dir / "collection.db")).execute_sql("DELETE FROM artist_images WHERE type = 'primary'")
 
@@ -112,7 +113,6 @@ def test_an_artist_without_a_primary_picture_is_there_with_another_one(load, cli
         answer = client.get(page)
         assert answer.status_code == 200
         assert "secondary.jpg" in answer.text
-        # The five at random on /artists are all there are
         links = [sorted(set(re.findall(r'href="(/artist/\d+)"', t))) for t in (text, answer.text)]
         assert links[0] == links[1] != []
 

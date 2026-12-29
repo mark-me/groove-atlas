@@ -1,0 +1,5 @@
+{# What the search on Artists or Records found. page.html has it too, for an address with a text #}
+{% from 'browse/macro_browse.html' import list_found with context -%}
+{% if found.qty %}{{ list_found(found, choice, 'search') }}
+{% else %}<p>No {{ 'artist' if kind == 'artists' else 'record' }} in your collection has “{{ text }}” in its name.</p>
+{% endif %}

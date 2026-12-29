@@ -1,0 +1,358 @@
+/* The tuner of Artists and Records, and the list of what is on. analytics/tuner.py says where the stations are */
+@font-face {
+    font-family: Righteous;
+    font-display: swap;
+    src: url(../fonts/righteous-latin-ext.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: Righteous;
+    font-display: swap;
+    src: url(../fonts/righteous-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.browse-search {
+    margin-bottom: 1.25rem;
+}
+
+@media (min-width: 992px) {
+    /* On the line of the tabs */
+    .browse-search {
+        position: relative;
+        width: 20rem;
+        height: 0;
+        margin: 0 0 1.5rem auto;
+    }
+
+    .browse-search input {
+        position: absolute;
+        bottom: 1.875rem;
+    }
+}
+
+/* What was found takes the place of the rest */
+#found:not(:empty) ~ #browse {
+    display: none;
+}
+
+.tuner {
+    padding: 1rem;
+    border-radius: 1rem;
+    background: var(--groove-night);
+}
+
+.tuner-genres {
+    position: relative;
+    display: flex;
+    gap: .5rem;
+    margin: -.25rem -1rem .75rem;
+    padding: .25rem 1rem;
+    overflow-x: auto;
+}
+
+.tuner-dial {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 1rem;
+    padding: 3.25rem .25rem .25rem;
+    border-radius: .5rem;
+    background: var(--groove-dusk);
+    overflow: hidden;
+}
+
+.tuner-scale {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2.75rem;
+}
+
+.tuner-scale path {
+    fill: none;
+    stroke: #6E8B90;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.tuner-scale .is-long {
+    stroke: #C5D6D9;
+}
+
+/* On a phone only the one that is on, and those next to it */
+.tuner-station {
+    display: none;
+    grid-row: 1;
+    padding: .625rem .25rem;
+    color: #DCE7E9;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.tuner-station.is-before { display: block; grid-column: 1; }
+.tuner-station.is-on { display: block; grid-column: 2; }
+.tuner-station.is-after { display: block; grid-column: 3; }
+
+.tuner-station:hover,
+.tuner-station[aria-current] {
+    color: var(--groove-yellow);
+}
+
+.tuner-station[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: .25rem;
+}
+
+.tuner-needle {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 4px;
+    height: 3.125rem;
+    background: var(--groove-coral);
+    translate: -50% 0;
+}
+
+.tuner-about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tuner-about h2 {
+    margin: 0;
+    color: var(--groove-yellow);
+    font-family: Righteous, sans-serif;
+    font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.375rem);
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.tuner-about p {
+    margin: .25rem 0 0;
+}
+
+.tuner-about span,
+.tuner small,
+.browse-below p {
+    color: var(--bs-secondary-color);
+}
+
+.tuner .pill.is-on small,
+.tuner-buttons span {
+    color: inherit;
+}
+
+.tuner-buttons {
+    display: flex;
+    gap: .5rem;
+}
+
+.tuner-more {
+    margin-top: 1rem;
+}
+
+.tuner-more summary {
+    list-style: none;
+}
+
+.tuner-more summary::-webkit-details-marker {
+    display: none;
+}
+
+.tuner-more[open] summary {
+    border-color: var(--groove-yellow);
+}
+
+.tuner-more div {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: .5rem;
+}
+
+.tuner-more div a {
+    padding: .625rem;
+    color: #F1F5F6;
+    text-decoration: none;
+}
+
+.tuner-more a:hover,
+.tuner-more a[aria-current] {
+    color: var(--groove-yellow);
+}
+
+.tuner-more a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: .25rem;
+}
+
+/* The artists of the station as on the poster of a festival */
+.line-up {
+    display: grid;
+    gap: .75rem;
+    justify-items: center;
+    margin-top: 1.5rem;
+    padding: 1.5rem 0 .5rem;
+    border-top: 1px solid #2B474C;
+    text-align: center;
+}
+
+.line-up h3 {
+    margin: 0;
+    color: #6CC6D1;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.line-up img {
+    border: 5px solid var(--groove-yellow);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.line-up ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2rem;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    font-family: Righteous, sans-serif;
+    line-height: 1.3;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.line-up a {
+    color: #A9DDE3;
+    text-decoration: none;
+}
+
+.line-up a:hover {
+    text-decoration: underline;
+}
+
+.line-up .is-size-1 { font-size: clamp(2.25rem, 1.25rem + 4.5vw, 4.125rem); line-height: 1.05; }
+.line-up .is-size-2 { font-size: clamp(1.625rem, 1.25rem + 1.75vw, 2.25rem); }
+.line-up .is-size-3 { font-size: clamp(1.25rem, 1rem + 1vw, 1.5625rem); }
+.line-up .is-size-4 { font-size: 1.125rem; }
+.line-up .is-size-1 a { color: var(--groove-yellow); }
+.line-up .is-size-2 a { color: #F1F5F6; }
+
+.browse-list {
+    display: grid;
+    gap: 1.125rem .75rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    font-size: .875rem;
+    line-height: 1.3;
+    list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+}
+
+.browse-list li {
+    max-width: 11rem;
+    color: var(--bs-secondary-color);
+    overflow-wrap: anywhere;
+}
+
+.browse-list li > a {
+    display: block;
+    color: #F1F5F6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.browse-list span a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.browse-list a:hover {
+    text-decoration: underline;
+}
+
+.browse-list img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    margin-bottom: .5rem;
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.browse-list.is-faces li {
+    text-align: center;
+}
+
+.browse-list.is-faces img {
+    border-radius: 50%;
+}
+
+.browse-below {
+    margin-top: 1.5rem;
+    text-align: center;
+}
+
+.browse-below p {
+    margin-bottom: .625rem;
+}
+
+@media (min-width: 992px) {
+    .tuner {
+        padding: 1.25rem 1.75rem 1.5rem;
+    }
+
+    .tuner-genres {
+        flex-wrap: wrap;
+        margin: 0 0 1rem;
+        padding: 0;
+    }
+
+    .tuner-dial {
+        display: block;
+        height: 8.5rem;
+        padding: 0;
+    }
+
+    .tuner-station,
+    .tuner-station.is-before,
+    .tuner-station.is-on,
+    .tuner-station.is-after {
+        position: absolute;
+        top: 3.125rem;
+        left: var(--place);
+        display: block;
+        padding: .375rem .5rem;
+        white-space: nowrap;
+        translate: -50% 0;
+    }
+
+    /* Two rows, as the names are wider than the room between two stations */
+    .tuner-station:nth-of-type(even) {
+        top: 5.375rem;
+    }
+
+    .tuner-needle {
+        left: var(--place);
+        transition: left .35s;
+    }
+
+    .browse-list {
+        gap: 1.375rem 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tuner-needle {
+        transition: none;
+    }
+}

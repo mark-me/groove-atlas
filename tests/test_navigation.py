@@ -43,7 +43,7 @@ def test_every_address_leads_to_its_page_and_marks_where_that_is(load, client, a
     load(11, 12, 14)
     part, tab = ADDRESSES[address]
 
-    answer = client.get(address)
+    answer = client.get(address, follow_redirects=True)
 
     assert answer.status_code == 200
     assert _marked(_menu(answer.text)) == [part]

@@ -17,7 +17,7 @@ Say you own *Kind of Blue* by Miles Davis, *Blue Train* by John Coltrane and *Al
 3. **Follow the players.** Coltrane and Evans both play on *Kind of Blue*. So [Connections](connections.md#connections) ties your three artists together, and names the record that does it.
 4. **Find the way.** Coltrane and Evans have no record together here, but the way from one to the other goes through Miles Davis. Ask for the way between any two artists in the network.
 
-Nothing in mind? The pages of artists and records each open with five at random. **Refresh** gives you five others.
+Nothing in mind? The pages of artists and records each open with [one of today](collection.md#today), and [the tuner](collection.md#tuner) finds a genre or style for your mood.
 
 ## 🪐 What to try first
 
@@ -29,7 +29,7 @@ Nothing in mind? The pages of artists and records each open with five at random.
 | Who sounds like this, and is on my shelves already? | **Similar artists** on [the artist's page](collection.md#artists-page) |
 | How do these two know each other? | [Connections](connections.md#connections), and then **The way from … to** |
 | Who is that drummer, and what else of mine are they on? | **People** on the record's page, or [People](connections.md#people) under **Connections** |
-| What shall I play tonight? | [Records](collection.md#collection-items), five at random |
+| What shall I play tonight? | [Records](collection.md#collection-items): the one of today, or a station on [the tuner](collection.md#tuner) |
 
 ## 🚀 Getting started
 

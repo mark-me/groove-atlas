@@ -34,13 +34,13 @@ def titles(client):
 
 
 def test_the_list_has_what_the_lists_of_the_artists_have_each_release_once(load, client, titles):
-    from app_explorer.analytics import Artists, Discover
+    from app_explorer.analytics import Artists, Discover, Tuner, artists_of
 
     load(11, 12, 13, 14, 15, 17)
     file_db = client.application.view_functions["discover"].__globals__["file_db"]
     of_artists = {
         (row["type"], row["id_master"])
-        for artist in Artists(file_db).all()
+        for artist in artists_of(Tuner(file_db).records())
         for row in Artists(file_db).not_in_collection(artist["id_artist"])["missing"]
     }
 

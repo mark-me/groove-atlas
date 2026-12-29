@@ -14,7 +14,7 @@ An artist you like is the way to music you do not know yet.
 
 ## What you see
 
-A list with five artists at random and the first ten by name, a list of all of them with search, and a page per artist. The [user guide](../../user/collection.md#artists-page) names each part of that page.
+The artists in the collection, with search, and a page per artist. How the list looks is in [A collection to wander through](collection-pages.md). The [user guide](../../user/collection.md#artists-page) names each part of the page.
 
 ## Rules
 

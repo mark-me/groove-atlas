@@ -8,11 +8,33 @@ icon: lucide/disc-3
 
 ## 🎤 Artists {#artists}
 
-The first tab shows five random artists from your collection, and below them the first ten by name. **Refresh** picks five others. The number on a picture is how many of your records are by the artist.
+![The page Artists: one artist of today with three ways to go on, the tuner on Rock, and the artists of that genre as on the poster of a festival](../images/screens/artists.webp){ .screenshot loading=lazy }
 
-![The page Artists: five artists at random, and the first of all artists below them](../images/screens/artists.webp){ .screenshot loading=lazy }
+### Out of your collection today {#today}
 
-**All** opens the full list, with a search field that filters while you type.
+The page opens with one of your artists: the same one all day, another one tomorrow. Next to the picture are up to three ways to go on from there:
+
+- **Someone on their records** who is also on records of yours by others.
+- **A group** they are also in, or one that shares a member with them.
+- **What you miss** by them, the best known first.
+
+A way without an answer is not there. **Another one** picks another artist at random.
+
+### The tuner {#tuner}
+
+Your collection as a radio. Choose a genre, and the dial has its eight styles with the most of your records as stations. Choose one to hear only that: below the dial is how much you have of it, from which years, and which styles are often heard with it.
+
+- **Down and Up** go to the next station.
+- **More styles** has the smaller ones.
+- **Everything** goes back to the whole collection.
+- **An artist can be on several stations**, as a record at Discogs can have several genres and styles. So the numbers together can be more than your collection.
+- **The station is in the address.** You can bookmark it, and the back button leads to the one you were on.
+
+**The line-up** has the artists of the station as on the poster of a festival: the more records you have by them there, the larger the name. Below it are the faces of all of them, with that number. **Show more** adds the next 24.
+
+### Search {#search}
+
+The field at the top finds the artists with a text in their name, while you type. It looks through your whole collection, whichever station is on. Empty the field and the station is back.
 
 ## 🪪 An artist's page {#artists-page}
 
@@ -82,7 +104,11 @@ What the artist only produced or remixed is left out, and so are unofficial rele
 
 ## 💿 Records {#collection-items}
 
-The other tab works as **Artists** does: five at random, the first ten by title, and **All** with search.
+The other tab works as **Artists** does, with a record of today, the same [tuner](#tuner) and the covers of the station, by title. The number of a genre or a style is then that of your records.
+
+![The page Records: one record of today, its cover with the record coming out of it, and the tuner on Folk Rock](../images/screens/records.webp){ .screenshot loading=lazy }
+
+The ways to go on from the record of today are someone on it who is also on others of yours, your other records with music from the same year, and what you miss by the artist.
 
 ### A record's page {#record}
 

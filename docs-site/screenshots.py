@@ -15,6 +15,7 @@ internet, as they always do.
 """
 
 import argparse
+import datetime
 import hashlib
 import io
 import logging
@@ -37,7 +38,8 @@ PICTURES = "https://pictures.example"
 # name: (address, the part of the page, or None for what fits in the window)
 SCREENS = {
     "sky": ("/", None),
-    "artists": ("/artists", None),
+    "artists": ("/artists?genre=Rock", None),
+    "records": ("/collection_items?genre=Rock&style=Folk+Rock", None),
     "artist": ("/artist/1", None),
     "around": ("/artist/1#around", "#around"),
     "works": ("/artist/1", "#works"),
@@ -334,7 +336,6 @@ def start_app(folder: Path) -> str:
     import app_explorer  # noqa: F401
     from app_explorer.tasks import discogs_etl
 
-    from app_explorer.analytics import Artists
     from app_explorer.discogs_extractor import Discogs
 
     # With access to Discogs, or the settings page has no load on it
@@ -343,8 +344,8 @@ def start_app(folder: Path) -> str:
     discogs_etl.update_state = lambda **state: None
     discogs_etl.run()
     _add_history(config["db_file"])
-    # The same five each time, so the same app gives the same screenshots
-    Artists.random = lambda self, qty_sample: self.all()[5 : 5 + qty_sample]
+    # The same day each time, so the same app gives the same screenshots
+    sys.modules["app_explorer.app"].today = lambda: datetime.date(2026, 12, 29)
     server = make_server("127.0.0.1", 0, sys.modules["app_explorer.app"].app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}"

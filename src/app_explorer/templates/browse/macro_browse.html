@@ -1,0 +1,93 @@
+{# The tuner and the list of Artists and of Records. `kind` is the endpoint of the page #}
+{% from 'macro_cards.html' import records as count_records %}
+
+{% macro count_artists(qty) %}{{ '{:,}'.format(qty) }} {{ 'artist' if qty == 1 else 'artists' }}{% endmacro %}
+
+{# A link to a station, which only replaces the part below the opener. The id brings back the focus #}
+{% macro to_station(genre, style, id) -%}
+  {% set address = url_for(kind, genre=genre, style=style) -%}
+  id="{{ id }}" href="{{ address }}" hx-get="{{ address }}" hx-target="#station" hx-select="#station" hx-swap="outerHTML" hx-push-url="true"
+{%- endmacro %}
+
+{% macro tuner(station, line_up) %}
+<section class="tuner" aria-label="Tuner">
+  <div class="tuner-genres" role="group" aria-label="Genre">
+    {% for genre in station.genres %}
+      <a {{ to_station(genre.name, none, 'genre-%d'|format(loop.index0)) }} class="pill{% if genre.name == station.genre %} is-on{% endif %}"{% if genre.name == station.genre %} aria-current="true"{% endif %}>{{ genre.name or 'Everything' }} <small>{{ '{:,}'.format(genre.qty) }}</small></a>
+    {% endfor %}
+  </div>
+  {% if station.has_others %}
+  <div class="tuner-dial" role="group" aria-label="Style">
+    <svg class="tuner-scale" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+      {% for tick in range(41) %}<path d="M{{ 4 + tick * 2.175 }} {{ 6 if tick % 5 else 3 }}V10" class="{{ '' if tick % 5 else 'is-long' }}" />{% endfor %}
+    </svg>
+    {% for one in station.stations %}
+      <a {{ to_station(station.genre, one.name, 'style-%d'|format(loop.index0)) }} class="tuner-station{% if one.side %} is-{{ one.side }}{% endif %}" style="--place: {{ one.place }}%"{% if one.side == 'on' %} aria-current="true"{% endif %}>{{ one.name or 'All' }}</a>
+    {% endfor %}
+    <span class="tuner-needle" id="needle" aria-hidden="true" style="--place: {{ (station.stations|selectattr('side', 'equalto', 'on')|first).place }}%"></span>
+  </div>
+  {% endif %}
+  <div class="tuner-about">
+    <div>
+      <h2>{{ station.name }}</h2>
+      <p>
+        {%- if kind == 'artists' %}{{ count_artists(station.artists|length) }} with {{ count_records(station.records|length) }}
+        {%- else %}{{ count_records(station.records|length) }}{% if station.artists %} by {{ count_artists(station.artists|length) }}{% endif %}{% endif %}
+        {%- if station.first_year %}, {% if station.first_year == station.last_year %}from {{ station.first_year }}{% else %}{{ station.first_year }} to {{ station.last_year }}{% endif %}{% endif %}.
+        {% if station.often %}<span>Often heard with {{ station.often|join(' and ') }}.</span>
+        {% elif station.has_others and not station.style %}<span>Tune in to hear one style.</span>{% endif %}
+      </p>
+    </div>
+    {% if station.has_others %}
+    <div class="tuner-buttons">
+      <a {{ to_station(station.genre, station.before, 'down') }} class="pill">‹ Down<span class="visually-hidden"> to {{ station.before or 'All' }}</span></a>
+      <a {{ to_station(station.genre, station.after, 'up') }} class="pill">Up<span class="visually-hidden"> to {{ station.after or 'All' }}</span> ›</a>
+    </div>
+    {% endif %}
+  </div>
+  {% if station.more %}
+  <details class="tuner-more"{% if station.style in station.more|map(attribute='name') %} open{% endif %}>
+    <summary class="pill">More styles</summary>
+    <div role="group" aria-label="Smaller styles">
+      {% for one in station.more %}<a {{ to_station(station.genre, one.name, 'more-%d'|format(loop.index0)) }}{% if one.name == station.style %} aria-current="true"{% endif %}>{{ one.name }} <small>{{ '{:,}'.format(one.qty) }}</small></a>{% endfor %}
+    </div>
+  </details>
+  {% endif %}
+  {% if line_up %}
+  <div class="line-up">
+    <h3>The line-up: the more records you have here, the larger the name</h3>
+    {% if line_up[0].size == 1 %}<img src="{{ line_up[0].artists[0].url_image or '/static/images/default_artist.png' }}" width="140" height="140" alt="" />{% endif %}
+    {% for row in line_up %}
+      <ul class="is-size-{{ row.size }}">{% for artist in row.artists %}<li><a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a></li>{% endfor %}</ul>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% macro items(some) %}
+  {% for item in some %}
+    {% if kind == 'artists' %}
+      <li><a href="{{ url_for('artist', id_artist=item.id_artist) }}"><img src="{{ item.url_image or '/static/images/default_artist.png' }}" width="176" height="176" loading="lazy" alt="" />{{ item.name }}</a> <span>{{ count_records(item.qty) }}</span></li>
+    {% else %}
+      <li><a href="{{ url_for('collection_item', id_release=item.id_release) }}"><img src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>
+        <span>{% for artist in item.artists %}{% if artist.has_page %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{% else %}{{ artist.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% if item.year %}{% if item.artists %}, {% endif %}{{ item.year }}{% endif %}</span></li>
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
+
+{# How many there are, and the button for the next. `part` keeps the list of a search and of a station apart #}
+{% macro below(found, choice, part, in_place=false) %}
+<div class="browse-below" id="{{ part }}-below"{% if in_place %} hx-swap-oob="true"{% endif %}>
+  <p>Showing {{ '{:,}'.format(found.shown|length) }} of {{ '{:,}'.format(found.qty) }}</p>
+  {% if found.more %}
+    <a class="pill" id="{{ part }}-more" href="{{ url_for(kind, shown=found.more, **choice) }}"
+       hx-get="{{ url_for(kind ~ '_more', shown=found.more, **choice) }}" hx-target="#{{ part }}-list" hx-swap="beforeend" hx-sync="this:drop">Show more</a>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro list_found(found, choice, part) %}
+<ul class="browse-list{% if kind == 'artists' %} is-faces{% endif %}" id="{{ part }}-list">{{ items(found.shown) }}</ul>
+{{ below(found, choice, part) }}
+{% endmacro %}
