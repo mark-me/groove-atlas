@@ -38,6 +38,7 @@ from app_explorer.analytics import (
     chart,
     money,
     queues,
+    radar,
     rays,
     sky,
     stairs,
@@ -348,14 +349,16 @@ def discover():
         "genre": request.args.get("genre") or None,
         "all": 1 if request.args.get("all") == "1" else None,
     }
+    found = db_discover.missing(
+        decade=chosen["decade"],
+        genre=chosen["genre"],
+        limit_artist=not chosen["all"],
+        page=request.args.get("page", 1, type=int),
+    )
     return render_template(
         "discover.html",
-        found=db_discover.missing(
-            decade=chosen["decade"],
-            genre=chosen["genre"],
-            limit_artist=not chosen["all"],
-            page=request.args.get("page", 1, type=int),
-        ),
+        found=found,
+        radar=radar(found["best"]),
         chosen=chosen,
         decades=db_discover.decades(),
         genres=db_discover.genres(),

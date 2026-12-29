@@ -99,6 +99,15 @@ What you do not have by any of your artists, in one list: those that most people
 
 It holds the same releases as [Not in your collection](#not-in-your-collection) on the pages of the artists. A release by two of your artists is there once, with both names.
 
+Above the list is a radar with the best known two hundred.
+
+![The radar of Discover: circles for the releases you miss, in sectors for the decades, with the five best known numbered in the middle](../images/screens/radar.webp){ .screenshot loading=lazy }
+
+- **Each circle** is a release you miss, in the sector of its decade. A decade with more of them has a wider sector.
+- **The closer to the middle**, the more people have it. The rings say how many have what is within them. The five closest have a number, with their titles next to the radar.
+- **Point at a circle** to read what it is, and choose it to open it on Discogs. On a touch screen, tap once to read and once more to open.
+- **It follows your choices** of decade and genre, like the list. A release without a year is only in the list.
+
 At the top you can narrow the list. Choose **Show** after a change.
 
 - **Decade:** a release of which Discogs does not know the year is only there with **Any year**.

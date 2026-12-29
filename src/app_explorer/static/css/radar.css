@@ -1,0 +1,140 @@
+/* The best known you miss, as a radar. analytics/radar.py says where everything is */
+.radar {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: radial-gradient(circle, var(--groove-dusk), var(--groove-night) 75%);
+}
+
+@media (min-width: 992px) {
+    .radar {
+        grid-template-columns: minmax(0, 40rem) minmax(16rem, 1fr);
+    }
+}
+
+.radar-screen {
+    position: relative;
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+    aspect-ratio: 1;
+}
+
+.radar-screen svg {
+    position: absolute;
+    inset: 0;
+}
+
+.radar-disc {
+    fill: #00000040;
+    stroke: var(--groove-teal);
+    stroke-width: .4;
+}
+
+.radar-ring {
+    fill: none;
+    stroke: #FFFFFF30;
+    stroke-dasharray: 1 1;
+    stroke-width: .2;
+}
+
+.radar-edge {
+    stroke: #FFFFFF20;
+    stroke-width: .2;
+}
+
+/* The beam that goes round. It says nothing, so it is still for who wants less motion */
+.radar-sweep {
+    position: absolute;
+    border-radius: 50%;
+    background: conic-gradient(transparent 75%, #3FA9B550);
+    animation: radar-sweep 9s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes radar-sweep {
+    to { rotate: 1turn; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .radar-sweep {
+        animation: none;
+    }
+}
+
+.radar-decade,
+.radar-people {
+    position: absolute;
+    color: #FFFFFFC0;
+    font-size: .8125rem;
+    line-height: 1;
+    pointer-events: none;
+    translate: -50% -50%;
+}
+
+.radar-people {
+    left: 50%;
+    padding: .125rem .25rem;
+    border-radius: .25rem;
+    background: var(--groove-night);
+    font-size: .6875rem;
+}
+
+.radar-release {
+    position: absolute;
+    width: clamp(10px, 2.6cqw, 15px);
+    height: clamp(10px, 2.6cqw, 15px);
+    border: 2px solid var(--groove-teal);
+    border-radius: 50%;
+    outline: none;
+    background: var(--groove-night);
+    translate: -50% -50%;
+}
+
+.radar-screen {
+    container-type: inline-size;
+}
+
+.radar-release.is-named {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    color: #FFFFFF;
+    font-size: .75rem;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.radar-release.is-chosen {
+    z-index: 2;
+    box-shadow: 0 0 0 3px var(--groove-coral);
+}
+
+/* As high as two lines, so the rest stays in place */
+.radar-about {
+    min-height: 4.5rem;
+}
+
+.radar-text ol {
+    padding-left: 1.25rem;
+}
+
+.radar-text li {
+    margin-bottom: .375rem;
+}
+
+@media (max-width: 575px) {
+    .radar {
+        padding: .5rem;
+    }
+
+    .radar-release.is-named {
+        width: 18px;
+        height: 18px;
+        font-size: .6875rem;
+    }
+}

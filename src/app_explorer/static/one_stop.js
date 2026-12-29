@@ -14,3 +14,23 @@ export function oneStop(parts, chosen) {
         });
     });
 }
+
+// A line below a picture says what the part you point at is
+export function readBelow(selector, idLine) {
+    const parts = [...document.querySelectorAll(selector)];
+    const choose = part => {
+        parts.forEach(other => other.classList.toggle('is-chosen', other === part));
+        document.getElementById(idLine).textContent = part.getAttribute('aria-label');
+    };
+    oneStop(parts, choose);
+    // A finger points at nothing, it taps
+    let before;
+    parts.forEach(part => {
+        part.addEventListener('pointerdown', () => { before = part.classList.contains('is-chosen'); });
+        part.addEventListener('click', event => {
+            // One that opens something does so at the second tap, so the first one can say what it is
+            if (event.pointerType === 'touch' && !before) event.preventDefault();
+            choose(part);
+        });
+    });
+}

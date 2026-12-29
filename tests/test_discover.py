@@ -139,3 +139,66 @@ def test_the_page_says_so_until_each_list_has_the_numbers(load, app_dir, client)
 
     db.execute_sql("UPDATE artist_masters SET qty_has = NULL WHERE id_artist = 7")
     assert "loaded before the app kept" in client.get("/discover").text
+
+
+def circles(client, **query) -> list:
+    """The titles in the radar, from the middle outward."""
+    page = client.get("/discover", query_string=query).text
+    return re.findall(r'class="radar-release[^>]*aria-label="(.+?) by ', page)
+
+
+@pytest.mark.parametrize("query", [{}, {"all": 1}, {"decade": 1970}, {"genre": "Rock"}, {"decade": 1970, "genre": "Electronic"}])
+def test_the_radar_follows_the_choices_of_the_list(load, add, client, titles, query):
+    load(12, 14)
+    add((2, 900, "Old rock", 1979, 90), (2, 901, "Rock", 1980, 80), (5, 902, "Old beeps", 1970, 70), (5, 903, "Beeps", 1971, 60))
+
+    assert circles(client, **query) == titles(**query) != []
+    page = client.get("/discover", query_string=query).text
+    named = re.findall(r"<li><b>([^<]+)</b>", page)
+    assert named == titles(**query)[:5]
+
+
+def test_a_release_without_a_year_is_only_in_the_list(load, add, client, titles):
+    load(14)
+    add((5, 900, "No year", 0, 9000))
+
+    assert titles()[0] == "No year" and "No year" not in circles(client)
+    assert "of which 1 without a year is only in the list" in client.get("/discover").text
+
+
+def test_the_radar_has_the_best_known_two_hundred_and_only_the_first_page(load, add, client):
+    load(14)
+    add(*((5, 1000 + i, f"Number {i}", 1980 + i % 20, 100000 - i) for i in range(230)))
+
+    assert circles(client, all=1)[:200] == [f"Number {i}" for i in range(200)] == circles(client, all=1)
+    assert "The best known 200 of 233" in client.get("/discover?all=1").text
+    assert circles(client, all=1, page=2) == []
+
+
+@pytest.mark.parametrize("years", [[1984], [1980 + i % 10 for i in range(200)], [1950 + i * 7 % 75 for i in range(200)], [1890 + i % 140 for i in range(200)]])
+def test_the_circles_stay_in_their_sector_and_apart(app_dir, years):
+    import math
+
+    from app_explorer.analytics import radar
+
+    found = radar([{"year": year, "qty_has": 9000 // (i + 1)} for i, year in enumerate(years)])
+
+    far = [math.hypot(release["x"] - 50, release["y"] - 50) for release in found["releases"]]
+    assert far == pytest.approx(sorted(far), abs=0.02) and far[-1] < found["outer"]
+    # Two on top of each other cannot be told apart. The circles are 1.7 to 3 percent wide
+    spots = [(release["x"], release["y"]) for release in found["releases"]]
+    assert all(math.dist(a, b) > 0.8 for i, a in enumerate(spots) for b in spots[:i])
+    # With the clock from the top, one decade after the other
+    angles = {}
+    for release, (x, y) in zip(found["releases"], spots, strict=True):
+        angles.setdefault(release["year"] // 10, []).append(math.degrees(math.atan2(x - 50, 50 - y)) % 360)
+    ends = [(min(of_decade), max(of_decade)) for _, of_decade in sorted(angles.items())]
+    assert all(a[1] < b[0] for a, b in zip(ends, ends[1:], strict=False))
+    radii = [ring["radius"] for ring in found["rings"]]
+    assert radii == sorted(radii) and all(radius < found["outer"] for radius in radii)
+
+
+def test_nothing_with_a_year_has_no_radar(app_dir):
+    from app_explorer.analytics import radar
+
+    assert radar([]) is None and radar([{"year": None, "qty_has": 5}]) is None
