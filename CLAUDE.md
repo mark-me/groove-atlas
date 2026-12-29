@@ -2,7 +2,7 @@
 
 Groove Atlas: a self-hosted Flask app that loads a record collection from Discogs and shows the music around it. Mark owns it and decides; you work in it as an assistant. Mark writes in Dutch: reply in Dutch. Code, docs, texts in the app, commits and pull requests are in English.
 
-Follows the playbook, version 2.9 ([PLAYBOOK.md](https://github.com/mark-me/.github/blob/main/PLAYBOOK.md)). Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and the project board, and how to work here. What follows is particular to this repository.
+Follows the playbook, version 2.10 ([PLAYBOOK.md](https://github.com/mark-me/.github/blob/main/PLAYBOOK.md)). Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and the project board, and how to work here. What follows is particular to this repository.
 
 - Main branch: `main`. Project board: [Groove Atlas](https://github.com/users/mark-me/projects/6).
 - Branches that stay: `main`, and `test` when there is one (its push builds the `test` image). Others go once merged, as the playbook says.
