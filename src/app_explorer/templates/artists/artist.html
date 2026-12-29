@@ -50,7 +50,7 @@
   <script type="module" src="{{ url_for('static', filename='artist.js') }}"></script>
   {% set labels_shown = 8 %}
   {% if station %}<p class="opener-back"><a href="{{ url_for('artists', genre=station.genre, style=station.style) }}">‹ Back to {{ station.name }}</a></p>{% endif %}
-  <header class="opener is-artist">
+  <header class="opener is-face is-artist">
     <div class="opener-picture"><img src="{{ artist.url_image or '/static/images/default_artist.png' }}" class="img-fluid" width="400" height="300" alt="" /></div>
     <div class="opener-who">
       <h1>{{ artist.name_artist|plain_name }}</h1>

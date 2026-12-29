@@ -23,6 +23,17 @@ def credit(app_dir):
 
 
 @pytest.fixture
+def change(app_dir):
+    """Changes the database of the app, with one or more statements."""
+
+    def run(*statements) -> None:
+        for sql in statements:
+            DBStorage(str(app_dir / "collection.db")).execute_sql(sql)
+
+    return run
+
+
+@pytest.fixture
 def people(client):
     """The rows of the list: the address, the name, the number of records and the roles."""
 
@@ -63,18 +74,108 @@ def test_who_did_not_make_the_music_is_not_there(load, credit, people, client, r
     assert "No link" not in client.get("/collection_item/14").text
 
 
+def covers(page: str, part: str) -> list:
+    """The covers in a part of someone's page: the record, what they did, the title, and the rest below it."""
+    part = page.partition(f'<section id="{part}"')[2].partition("</section>")[0]
+    found = re.findall(
+        r'href="/collection_item/(\d+)"><img [^>]*><span class="person-role">([^<]+)</span> ([^<]+)</a>\s*<span>(.*?)</span>', part, re.S
+    )
+    return [(int(id_), roles, title, re.sub(r"<[^>]+>", "", below)) for id_, roles, title, below in found]
+
+
+def together(page: str) -> list:
+    part = page.partition('<section id="together"')[2].partition("</section>")[0]
+    return re.findall(r'<a href="([^"]+)"><img [^>]*>([^<]+)</a>(\d+) records together', part)
+
+
+def opener(page: str) -> str:
+    part = page.partition('<div class="opener-who">')[2].partition("</div>")[0]
+    return " ".join(re.sub(r"<[^>]+>", " ", part).split()).replace(" ,", ",")
+
+
 def test_a_page_has_the_records_and_what_someone_did_on_each(load, credit, client):
     load(12, 14, 17)
     credit((3, "Ann", "Producer", 14))
 
     page = client.get("/person/3").text
 
-    others, _, own = page.partition("With their own groups")
-    assert "On 2 of your records" in others
-    assert re.findall(r'href="/collection_item/(\d+)"', others) == ["14", "17"]
-    assert "<td>Bass, Producer</td>" in others
-    assert "<i>Various</i>" in others and 'href="/artist/5"' in others
-    assert re.findall(r'href="/collection_item/(\d+)"', own) == ["12"]
+    assert "On 2 of your records by others" in page
+    assert [(id_, roles) for id_, roles, *_ in covers(page, "by-others")] == [(14, "Bass, Producer"), (17, "Bass")]
+    assert "Various" in covers(page, "by-others")[1][3] and 'href="/artist/5"' in page
+    assert [(id_, roles) for id_, roles, *_ in covers(page, "own")] == [(12, "Bass")]
+    assert "<h2>With their own group</h2>" in page
+
+
+def test_a_page_has_every_record_and_role_that_counts(load, credit, client):
+    load(11, 12, 13, 14, 16, 17)
+    credit((50, "Max", "Drums, Liner Notes", 11, 12, 14), (50, "Max", "Vocals", 14, 16), (50, "Max", "Design", 17))
+
+    page = client.get("/person/50").text
+
+    assert {id_: roles for id_, roles, *_ in covers(page, "by-others")} == {11: "Drums", 12: "Drums", 14: "Drums, Vocals", 16: "Vocals"}
+
+
+def test_the_top_says_what_someone_mostly_does_and_when(load, credit, change, client):
+    load(11, 12, 14, 17)
+    credit((50, "Max", "Drums", 11, 12, 14, 17), (50, "Max", "MC", 11, 12, 14), (50, "Max", "Lead Vocals", 11, 12), (50, "Max", "Piano", 17))
+    change("DELETE FROM artist_masters", *(f"UPDATE collection_items SET year_released = {year} WHERE id_release = {id_}"
+                                           for id_, year in ((11, 1984), (12, 1961), (14, 0), (17, 1970))))
+
+    page = client.get("/person/50").text
+
+    assert opener(page) == "On 4 of your records by others Max Mostly drums, MC and lead vocals. Between 1961 and 1984."
+    # By year, and the one without a year last
+    assert [id_ for id_, *_ in covers(page, "by-others")] == [12, 17, 11, 14]
+    assert "0" not in covers(page, "by-others")[-1][3] and not covers(page, "by-others")[-1][3].endswith(", ")
+
+
+def test_the_groups_someone_is_also_in_are_those_with_a_record(load, change, client):
+    load(12, 14, 17)
+    change("INSERT INTO artist_groups (id_artist, id_group, name_group) VALUES (3, 999, 'Not Here')")
+
+    page = client.get("/person/3").text
+
+    assert "Also in Other Band, of whom you have 1 record." in opener(page)
+    assert "Not Here" not in page
+
+
+def test_often_together_with_is_who_is_on_the_most_of_the_same_records(load, credit, client):
+    load(11, 12, 14, 17)
+    credit(
+        (50, "Max", "Drums", 11, 12, 14), (60, "Three", "Piano", 11, 12, 14), (61, "Two (3)", "Flute", 11, 14, 17),
+        (62, "Once", "Harp", 11, 17), (63, "Sleeve", "Design", 11, 12, 14), (0, "No link", "Drums", 11, 12, 14),
+    )
+    credit((60, "Three", "Organ", 11), table="release_track_artists")
+
+    found = together(client.get("/person/50").text)
+
+    # Ann is on all of them, her own records included
+    assert found == [("/person/3", "Ann O&#39;Neil", "3"), ("/person/60", "Three", "3"), ("/person/61", "Two", "2")]
+    assert ("/person/50", "Max", "3") in together(client.get("/person/3").text)
+
+    credit(*((1000 + i, f"Player {i}", "Drums", 11, 12, 14) for i in range(8)))
+    assert len(together(client.get("/person/50").text)) == 6
+
+
+def test_a_page_with_little_has_no_empty_parts(load, credit, change, client):
+    load(14)
+    credit((50, "Max", "Drums, Vocals", 14))
+    change("DELETE FROM artist_masters", "UPDATE collection_items SET year_released = 0")
+
+    page = client.get("/person/50").text
+
+    assert opener(page) == "On 1 of your records by others Max Drums and vocals."
+    assert re.findall(r'<section id="([^"]+)"', page) == ["by-others"]
+    assert "/static/images/default_artist.png" in page and "/connections?artist=50" not in page
+
+
+def test_who_is_only_with_their_own_group_has_one_part(load, client):
+    load(12)
+
+    page = client.get("/person/3").text
+
+    assert opener(page).startswith("On 1 of your records Ann O&#39;Neil Bass.")
+    assert re.findall(r'<section id="([^"]+)"', page) == ["own"]
 
 
 def test_an_artist_of_the_collection_has_one_page(load, client, people):

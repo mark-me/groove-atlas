@@ -71,7 +71,7 @@ GUIDE = {
     "discover": "discover/",
     "connections": "connections/#connections",
     "people": "connections/#people",
-    "person": "connections/#people",
+    "person": "connections/#person",
     "figures": "figures/#years",
     "figures_value": "figures/#value",
     "figures_rare": "figures/#rare",

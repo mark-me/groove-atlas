@@ -51,7 +51,7 @@ def test_help_opens_the_guide_at_the_screen_you_are_on(load, web, client, monkey
 
     for address, part in {
         "/": "home/", "/artist/1": "collection/#artists-page", "/collection_item/12": "collection/#record",
-        "/person/3": "connections/#people", "/figures/value": "figures/#value", "/config": "settings/",
+        "/person/3": "connections/#person", "/figures/value": "figures/#value", "/config": "settings/",
     }.items():
         assert f'href="/help/user/{part}" target="groove-atlas-help"' in client.get(address).text
 
