@@ -6,11 +6,11 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Done | [#133](https://github.com/mark-me/groove-atlas/issues/133) | [Load by itself](scheduled-load.md) · [Say when a load is done](load-message.md) · [Logging in](login.md) · [D9](../decisions.md#d9) |
+| [v0.7.0](../changelog.md#v070) | Released | [#133](https://github.com/mark-me/groove-atlas/issues/133) | [User guide](../../user/settings.md) · [Load by itself](scheduled-load.md) · [Say when a load is done](load-message.md) · [Logging in](login.md) · [D9](../decisions.md#d9) |
 
 ## Why
 
-Almost every setting is a variable in the environment of the container. To change when a load starts, you edit a file on the server and start the app again. The app has no place to keep a setting that is made on a page.
+Almost every setting was a variable in the environment of the container. To change when a load starts, you edited a file on the server and started the app again. The app had no place to keep a setting that is made on a page.
 
 ## What you see
 
@@ -51,12 +51,3 @@ Almost every setting is a variable in the environment of the container. To chang
 ## Not included
 
 Loading every day, as a load can take hours. A choice of what a load fetches. Settings per person ([D3](../decisions.md#d3)).
-
-## Done when
-
-- [x] An installation that updates keeps its settings, without anything to do, checked by a test
-- [x] Every setting of the table can be changed on the page, and works without starting the app again
-- [x] A load starts every week or every month, at the moment that was chosen
-- [x] No page and no log shows a secret, checked by tests
-- [x] A file that cannot be read never opens the app without its password
-- [x] The choice for one file is on the page with decisions, and the guide says where the file is and what is in it

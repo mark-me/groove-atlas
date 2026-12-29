@@ -6,7 +6,13 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.7.0 {#v070}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-29
+
+Find your way: a menu with five parts instead of a row of pages, less on a page, and a guide in the same order. The settings have a page of their own, so a change no longer needs a file on the server and a restart.
 
 ### ⚠️ Update notes
 
@@ -20,14 +26,14 @@ What changed for who uses the app, the newest first.
 
 ### 🔄 Changed
 
-- You change every setting on the [settings page](../user/settings.md): the key of Discogs, the currency, when a load starts, the messages with a test, the password and the address of the app.
-- **Start**, for a load, is now **Load now**.
-- The settings are in [one file next to your collection](../user/settings.md#file). A change counts at once, without starting the app again, and the password is kept as a hash.
 - The menu has [five parts](features/find-your-way.md), each for one question: **Home**, **Collection**, **Discover**, **Connections** and **Figures**. **Artists** and **Records** are tabs of Collection, and the **Network** and **People** are tabs of Connections. Every address of before still works.
+- What the menu called **Collection items** is now **Records**.
 - **Figures** has three tabs instead of seven pictures below each other: **Years**, **Value**, and **Rare and wanted**. An old link to a year, a period or a picture leads to its tab.
 - [The page of an artist](features/artist-page-in-parts.md) has two tabs below your records: **What you miss** and **With others**. A link to a part opens its tab.
 - **Help** opens the guide at the screen you are on, and the guide has [a page for each part of the menu](../user/exploring.md).
-- What the menu called **Collection items** is now **Records**.
+- You change every setting on the [settings page](../user/settings.md): the key of Discogs, the currency, when a load starts, the messages with a test, the password and the address of the app.
+- The settings are in [one file next to your collection](../user/settings.md#file). A change counts at once, without starting the app again, and the password is kept as a hash.
+- **Start**, for a load, is now **Load now**.
 
 ### 🩹 Fixed
 
