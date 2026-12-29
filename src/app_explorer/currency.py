@@ -31,6 +31,16 @@ def chosen_currency(setting: str | None) -> str | None:
     return code
 
 
+def symbol(code: str | None, otherwise: str | None = None) -> str:
+    """How an amount is written in a currency, such as `€` for `EUR`.
+
+    Args:
+        code (str | None): The code. None for a price from before the app kept it.
+        otherwise (str | None): How that of the account is written, which such a price is in.
+    """
+    return SYMBOLS.get(code, code) or otherwise or "?"
+
+
 def other_than_account(setting: str | None, written: str | None) -> str | None:
     """Compares the chosen currency with that of an estimate, which is always that of the account.
 
@@ -45,4 +55,4 @@ def other_than_account(setting: str | None, written: str | None) -> str | None:
         code = chosen_currency(setting)
     except ValueError:
         return None
-    return code if code and written and written not in (code, SYMBOLS.get(code)) else None
+    return code if code and written and written not in (code, symbol(code)) else None

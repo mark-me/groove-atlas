@@ -75,6 +75,22 @@ def money(amount: float, currency: str, cents: bool = False) -> str:
     return f"{currency}{space}{amount:,.{2 if cents or round(amount, 2) < 100 else 0}f}"
 
 
+def way(change: float) -> str:
+    """Whether an amount went `up` or `down`, or stayed the `same`: less than half a cent is nothing."""
+    return "same" if abs(change) < 0.005 else "up" if change > 0 else "down"
+
+
+def signed(change: float, currency: str, cents: bool = False) -> str:
+    """Writes how much an amount changed, such as `+€12.50`.
+
+    Args:
+        change (float): The change.
+        currency (str): The currency, such as `€` or `SEK`.
+        cents (bool): Always with cents, for amounts that have to add up.
+    """
+    return {"up": "+", "down": "−", "same": ""}[way(change)] + money(abs(change), currency, cents)
+
+
 def wave(loads: list) -> dict | None:
     """Works out the picture: a bar for each load, from the lowest to the highest estimate.
 
@@ -92,7 +108,7 @@ def wave(loads: list) -> dict | None:
         return None
     first, last = loads[0]["at"], loads[-1]["at"]
     seconds = (last - first).total_seconds() or 1
-    amounts = round_amounts(min(load["low"] for load in loads), max(load["high"] for load in loads))
+    amounts = _round_amounts(min(load["low"] for load in loads), max(load["high"] for load in loads))
     low, high = amounts[0], amounts[-1]
 
     def across(at: dt.datetime) -> float:
@@ -130,7 +146,7 @@ def wave(loads: list) -> dict | None:
     }
 
 
-def round_amounts(low: float, high: float) -> list:
+def _round_amounts(low: float, high: float) -> list:
     """Round amounts, a few, from below the lowest to above the highest."""
     size = 10 ** math.floor(math.log10(max(high - low, high / 100, 0.01)))
     for step in (part * size for part in (0.1, 0.2, 0.5, 1, 2, 5, 10)):
