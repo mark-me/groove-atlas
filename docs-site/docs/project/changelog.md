@@ -8,6 +8,14 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+## 📦 v0.6.0 {#v060}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-29
+
+The collection in figures: what it is worth, what changed that and where the change comes from, and which of your records are rare. **Discover** has a radar. The value over time, the rare records and the radar work with what is loaded already. The pictures of what changed the value start with your second load from this version on.
+
 ### ✨ Added
 
 - [What your collection is worth](features/collection-value.md) over time, on **Figures**: a sound wave with the lowest, the middle and the highest estimate of Discogs at each load. The loads from before this version are in it too.

@@ -95,7 +95,7 @@ What the artist only produced or remixed is left out, and so are unofficial rele
 
 What you do not have by any of your artists, in one list: those that most people on Discogs have first. Choose a release to open it on Discogs, or the name of an artist to open their page here.
 
-![The page Discover: the best known releases by all artists together, with the choice of decade and genre above them](../images/screens/discover.webp){ .screenshot loading=lazy }
+![The list of Discover: the best known releases by all artists together, each with how many people have it](../images/screens/discover.webp){ .screenshot loading=lazy }
 
 It holds the same releases as [Not in your collection](#not-in-your-collection) on the pages of the artists. A release by two of your artists is there once, with both names.
 

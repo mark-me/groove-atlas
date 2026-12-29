@@ -6,7 +6,7 @@ icon: lucide/radar
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Done | [#102](https://github.com/mark-me/groove-atlas/issues/102) | [The best known you do not have](best-known.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
+| [v0.6.0](../changelog.md#v060) | Released | [#102](https://github.com/mark-me/groove-atlas/issues/102) | [User guide](../../user/exploring.md#discover) · [The best known you do not have](best-known.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -30,9 +30,3 @@ Above the list of **Discover**, a radar: a sector per decade, and an open circle
 ## Not included
 
 A radar per artist: [the work of an artist](work-at-a-glance.md) shows that.
-
-## Done when
-
-- [x] The radar and the list follow the same choices, checked by a test
-- [x] The five closest are the first five of the list with a year
-- [x] It can be read on a phone
