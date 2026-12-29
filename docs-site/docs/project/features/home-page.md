@@ -10,11 +10,11 @@ icon: lucide/house
 
 ## Why
 
-The starry sky opens the app, and below it is a list of links that says the same as the menu, and the same every day. Nothing there comes from your collection. One of its lines, "Five records at random", is no longer true with [the new pages of the collection](collection-pages.md).
+The starry sky opens the app, and below it is a list of links that says the same as the menu, and the same every day. Nothing there comes from your collection. One of its lines, "Five records at random", is no longer true with [the new pages of the collection](collection-pages.md). In the sky itself, a dotted line does not say who it ties, or why.
 
 ## What you see
 
-- **The sky** over the full width of the window, with the search field in it.
+- **The sky** over the full width of the window, with the search field in it. Pointing at a dotted line says which two artists it ties and by what, such as "Ida Marlowe and Copper Sky: together on 3 of your records".
 - **Where to today?**: four cards below it, each with something from your collection and a way on:
 
 | Card | Shows | Leads to |
@@ -27,6 +27,10 @@ The starry sky opens the app, and below it is a list of links that says the same
 ## Rules
 
 - **The sky** keeps its [rules](starry-sky.md): the stars, the lines, and **As a list** below it.
+- **A line** still is the strongest tie between two galaxies, eight in all at most. It says on how many of your records the two are together, or that one is a member of the other when there is no such record.
+- **Choosing a line** opens **Network** with the way between the two, which names the records. As with a star, pointing close to it is enough, and a star comes before a line. On a phone the first tap says what it is, and the next opens it.
+- **The lines are in As a list too**, under **Who ties the genres**, for the keyboard and for who does not see the picture.
+- **The text below the sky** says that a line ties two artists of different genres who made music together, that these are only the strongest, and that **Connections** has them all.
 - **Searching** works as now: what it finds takes the place of the sky, and of the cards. The search field stays where it is while you type.
 - **No name of a genre and no star is behind the search field**, so each can be read and chosen.
 - **Of today** means the same all day, and another the next. The record is the one that **Records** opens with.
@@ -53,6 +57,7 @@ None. It comes after [the new pages of the collection](collection-pages.md), whi
 - [ ] The record of today is the same here and on **Records**, checked by a test
 - [ ] Searching works as before, also from an address with a text in it
 - [ ] The search field hides no star and no name, on a computer and on a phone
+- [ ] Every line says who it ties and by what, with the right number of records, checked by a test
 - [ ] It works on a screen of 360 pixels wide, and with only the keyboard
 - [ ] With 1,500 records it opens as fast as it does now, measured
 - [ ] The user guide and its screenshot show the new page
