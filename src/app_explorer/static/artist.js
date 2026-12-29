@@ -51,3 +51,40 @@ works.forEach(work => {
         byFinger = false;
     });
 });
+
+// The tabs. The part after the # says which one is open, so it can be shared and the back button works.
+// It can also be that of something in a tab, which then opens
+const nav = document.getElementById('artist-tabs');
+
+function openTab(scroll) {
+    const tabs = [...document.querySelectorAll('.artist-tab')];
+    const target = document.getElementById(location.hash.slice(1));
+    const open = target?.closest('.artist-tab');
+    // Something above the tabs leaves them as they are
+    if (target && !open && tabs.some(tab => tab.hidden)) return;
+    const chosen = open ?? tabs[0];
+    const wasHidden = chosen.hidden;
+    tabs.forEach(tab => { tab.hidden = tab !== chosen; });
+    nav.querySelectorAll('a').forEach(link => {
+        if (link.hash === `#${chosen.id}`) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+    });
+    // The browser could not go to what was hidden, or went there before the other tab was
+    if (open && scroll(wasHidden)) target.scrollIntoView();
+}
+
+if (nav) {
+    nav.hidden = false;
+    nav.addEventListener('click', event => {
+        const link = event.target.closest('a');
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        // Without moving the page, as the tabs are in view already
+        event.preventDefault();
+        if (link.hash !== location.hash) history.pushState(null, '', link.hash);
+        openTab(() => false);
+    });
+    window.addEventListener('hashchange', () => openTab(wasHidden => wasHidden && !location.hash.match(/^#(miss|others)$/)));
+    // Going back to this page, the browser knows where you were
+    const isBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    openTab(() => !isBack);
+}

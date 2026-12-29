@@ -39,7 +39,7 @@ SCREENS = {
     "sky": ("/", None),
     "artists": ("/artists", None),
     "artist": ("/artist/1", None),
-    "around": ("/artist/1", "#around"),
+    "around": ("/artist/1#around", "#around"),
     "works": ("/artist/1", "#works"),
     "missing": ("/artist/1", "#missing"),
     "discover": ("/discover", "#radar + *"),
@@ -397,6 +397,8 @@ def shoot(base: str, names: list) -> None:
         page.route("**/check_task**", lambda route: route.fulfill(json=PROGRESS))
         for name in names:
             address, part = SCREENS[name]
+            # Another part of the page that is open would not be loaded again
+            page.goto("about:blank")
             answer = page.goto(base + address, wait_until="networkidle" if name != "load" else "load")
             page.wait_for_timeout(2500 if name in ("load", "connections") else 300)
             if not answer.ok or errors:
