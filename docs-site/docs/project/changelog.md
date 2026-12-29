@@ -19,6 +19,8 @@ What changed for who uses the app, the newest first.
 
 ### 🔄 Changed
 
+- You change every setting on the [settings page](../user/settings.md): the key of Discogs, the currency, when a load starts, the messages with a test, the password and the address of the app.
+- **Start**, for a load, is now **Load now**.
 - The settings are in [one file next to your collection](../user/settings.md#file). A change counts at once, without starting the app again, and the password is kept as a hash.
 - The menu has [five parts](features/find-your-way.md), each for one question: **Home**, **Collection**, **Discover**, **Connections** and **Figures**. **Artists** and **Records** are tabs of Collection, and the **Network** and **People** are tabs of Connections. Every address of before still works.
 - **Figures** has three tabs instead of seven pictures below each other: **Years**, **Value**, and **Rare and wanted**. An old link to a year, a period or a picture leads to its tab.

@@ -33,7 +33,7 @@ In `settings.yml`, next to the database ([D9](../project/decisions.md#d9)). The 
 
 - **Ask `load_settings()` each time** a setting is needed, and do not keep the answer: the owner can change the file at any moment. It only reads the file again when that has changed.
 - **`SettingsError`** means that the file cannot be used. `login.py` then shows nothing but what is wrong, and the worker starts no load. Its text has a line number, and never what is in the file.
-- **A new setting** needs a line in `REMARKS`, which is also what goes above it in the file.
+- **A new setting** needs a line in `REMARKS`, which is also what goes above it in the file, and a field on the [settings page](web-app.md#settings).
 - **A password that is no hash** was written there by the owner. `load_settings` replaces it by its hash, in the file too.
 
 The login of the user at Discogs is in `/data/secrets.yml`, a path that is fixed in `app.py` and `tasks.py`.

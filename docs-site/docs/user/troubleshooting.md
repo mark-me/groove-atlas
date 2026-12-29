@@ -43,15 +43,15 @@ Write another one after `password:` in [`settings.yml`](settings.md#password). E
 
 ### "The settings cannot be read" {#settings}
 
-There is a mistake in [`settings.yml`](settings.md#file), and the page says on which line. Correct it, and open the page again. When the file is gone, `docker compose restart` makes a new one from `.env`, or an empty one.
+There is a mistake in [`settings.yml`](settings.md#file), and the page says on which line. Correct it in the file, and open the page again. When the file is gone, `docker compose restart` makes a new one from `.env`, or an empty one.
 
 ## 🔗 Connecting to Discogs
 
 | What you see | What to do |
 | ------------ | ---------- |
-| "The app has no key to identify itself to Discogs" | Fill in `discogs_consumer_key` and `discogs_consumer_secret` in [`settings.yml`](settings.md#file). Step 3 of the [installation](installation.md#install-with-docker-compose) says where they come from. |
+| "The app has no key to identify itself to Discogs" | Fill in the key and secret on the settings page, under **Discogs**. Step 3 of the [installation](installation.md#install-with-docker-compose) says where they come from. |
 | "Discogs does not answer, or does not accept the key of the app" | Open [Discogs](https://www.discogs.com) to see whether it works. If it does, compare the key and the secret with those at Discogs. |
-| After you approve, a page that cannot be found | Discogs sends you to `url` in [`settings.yml`](settings.md#file). Set it to the address at which you open the app. |
+| After you approve, a page that cannot be found | Discogs sends you to the **Address of the app** on the settings page. Set it, under **Access**, to the address at which you open the app. |
 
 After a change, open the settings page again and choose **Allow Discogs access** again.
 
@@ -84,12 +84,12 @@ Nothing there? Then see whether `ntfy_url` is filled in, and whether you are sub
 
 The settings page says when the next load is. When it does not:
 
-- **It says that the setting is wrong:** write a day in English and a time, such as `sunday 03:00`.
-- **It says nothing:** fill in `load_at` in [`settings.yml`](settings.md#file). What is in `.env` does not count any more.
+- **It says that the setting is wrong:** choose the day and the time on the page, and save.
+- **Load by itself** is **Never**: choose **Every week**, a day and a time, and save. What is in `.env` does not count any more.
 
 When the moment has passed without a load:
 
-- **The app was off, or the computer slept:** the load waits for the next week. Choose **Start** to load now.
+- **The app was off, or the computer slept:** the load waits for the next week. Choose **Load now** to load at once.
 - **The time is off by some hours:** set `TZ` in `docker-compose.yml` to your time zone.
 - **The app has no access to Discogs:** the settings page then asks for it.
 

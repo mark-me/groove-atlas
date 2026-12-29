@@ -1,0 +1,116 @@
+"""What the owner fills in on the settings page: reads it, and says what cannot be right."""
+
+import datetime as dt
+from collections.abc import Mapping
+from urllib.parse import urlsplit
+
+from werkzeug.security import check_password_hash
+
+from app_explorer.currency import chosen_currency
+from app_explorer.schedule import DAYS, next_load
+
+
+def discogs(form: Mapping, settings: dict) -> tuple[dict, dict]:
+    """The key and secret of the app, and the currency."""
+    changes, errors = {}, {}
+    key, secret = _text(form, "discogs_consumer_key"), _text(form, "discogs_consumer_secret")
+    # Left empty they stay, as the page does not show them
+    if key or secret:
+        for name, value in (("discogs_consumer_key", key), ("discogs_consumer_secret", secret)):
+            if not value:
+                errors[name] = "Fill in both, as a key and a secret belong together."
+            elif not value.isascii() or not value.isalnum():
+                errors[name] = "This has only letters and digits."
+        changes = {"discogs_consumer_key": key, "discogs_consumer_secret": secret}
+    try:
+        changes["currency"] = chosen_currency(form.get("currency"))
+    except ValueError:
+        errors["currency"] = "Choose one of the list."
+    return changes, errors
+
+
+def loading(form: Mapping, settings: dict) -> tuple[dict, dict]:
+    """When a load starts by itself."""
+    if form.get("every") != "week":
+        return {"load_at": None}, {}
+    moment = f"{_text(form, 'day')} {_text(form, 'time')}"
+    try:
+        if next_load(moment.strip(), dt.datetime.now()):
+            return {"load_at": moment}, {}
+    except ValueError:
+        pass
+    return {}, {"time": "Choose a day and a time."}
+
+
+def messages(form: Mapping, settings: dict) -> tuple[dict, dict]:
+    """The address at ntfy."""
+    if form.get("unset"):
+        return {"ntfy_url": None}, {}
+    address = _text(form, "ntfy_url")
+    if not address:
+        return {}, {"ntfy_url": "Fill in an address."}
+    if not _is_address(address) or not urlsplit(address).path.strip("/"):
+        return {}, {"ntfy_url": "This has to be a whole address with a topic, such as https://ntfy.sh/a-name-nobody-guesses."}
+    return {"ntfy_url": address}, {}
+
+
+def address(form: Mapping, settings: dict) -> tuple[dict, dict]:
+    """The address of the app."""
+    url = _text(form, "url").rstrip("/")
+    if not _is_address(url) or urlsplit(url).query or urlsplit(url).fragment:
+        return {}, {"url": "This has to be a whole address, such as http://my-server:5000."}
+    return {"url": url}, {}
+
+
+def password(form: Mapping, settings: dict) -> tuple[dict, dict]:
+    """The password. To change or remove it, one has to know the one of now."""
+    if settings["password"] and not check_password_hash(settings["password"], form.get("current", "")):
+        return {}, {"current": "That is not the password of now."}
+    if form.get("unset"):
+        return {"password": None}, {}
+    new = form.get("new", "")
+    if not new.strip():
+        return {}, {"new": "Fill in a password."}
+    if new != form.get("again"):
+        return {}, {"again": "This is not the same as the new password."}
+    return {"password": new}, {}
+
+
+# The forms of the page. Each gives what changes, and per field why it cannot be saved
+FORMS = {"discogs": discogs, "loading": loading, "messages": messages, "address": address, "password": password}
+
+
+def moment_parts(moment: str | None) -> dict:
+    """Takes apart when a load starts, for the fields of the form.
+
+    Args:
+        moment (str | None): The setting, such as `sunday 03:00`.
+
+    Returns:
+        dict: `every`, which is `week` or empty for never, the `day` and the `time`. Something to
+            begin with when there is no moment, or a wrong one.
+    """
+    try:
+        planned = next_load(moment, dt.datetime.now())
+    except ValueError:
+        planned = None
+    if planned is None:
+        return {"every": "", "day": "sunday", "time": "03:00"}
+    return {"every": "week", "day": DAYS[planned.weekday()], "time": f"{planned:%H:%M}"}
+
+
+def _text(form: Mapping, name: str) -> str:
+    return form.get(name, "").strip()
+
+
+def _is_address(text: str) -> bool:
+    """Whether it is a whole address of the web."""
+    try:
+        parts = urlsplit(text)
+        # Asking for the port checks it
+        return bool(
+            parts.scheme in ("http", "https") and parts.hostname and parts.port != 0
+            and text.isprintable() and " " not in text and "\\" not in text
+        )
+    except ValueError:
+        return False

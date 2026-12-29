@@ -122,6 +122,6 @@ def test_a_message_that_cannot_be_sent_does_not_change_the_load(load, query, ntf
     with pytest.raises(ZeroDivisionError):
         load(11, 12, before=fail(ZeroDivisionError))
 
-    lines = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR and "message about" in r.getMessage()]
+    lines = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR and "Cannot send a message" in r.getMessage()]
     assert len(lines) == 2
     assert not any(secret in line for line in lines for secret in ("secret", "topic"))

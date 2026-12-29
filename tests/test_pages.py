@@ -154,14 +154,14 @@ def test_discogs_sends_the_user_back_to_the_address_of_the_settings(web, client,
         web.discogs, "request_user_access", lambda url_callback: asked.append(url_callback) or "https://login"
     )
 
-    assert "https://login" in client.get("/config").text
+    assert client.get("/discogs_access").location == "https://login"
     assert asked == ["https://music.example.org/receive-token"]
 
 
 def test_the_settings_say_so_without_a_key_for_discogs(client, settings):
     settings(discogs_consumer_key=None, discogs_consumer_secret=None)
 
-    assert "<code>discogs_consumer_key</code>" in client.get("/config").text
+    assert "The app has no key to identify itself" in client.get("/config").text
 
 
 @pytest.mark.parametrize("address, task", [("/discogs_etl", "discogs_etl"), ("/simulate_etl", "simulate_etl")])

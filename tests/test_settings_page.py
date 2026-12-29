@@ -1,0 +1,222 @@
+"""Tests for changing the settings on their page: what is saved, what is refused, and what stays secret."""
+
+import logging
+import re
+from unittest.mock import Mock
+
+import pytest
+from werkzeug.security import check_password_hash, generate_password_hash
+
+FROM_THE_APP = {"X-Groove-Atlas": "1"}
+SECRETS = {
+    "discogs_consumer_key": "KeyOfTheApp", "discogs_consumer_secret": "HiddenOfTheApp",
+    "ntfy_url": "https://:tk_hidden@ntfy.example.org/topic",
+}
+
+
+@pytest.fixture
+def save(client):
+    """Sends a form of the page, as the page does."""
+    return lambda part, **form: client.post(f"/config/{part}", data=form, headers=FROM_THE_APP)
+
+
+def read() -> dict:
+    from app_explorer.settings import load_settings
+
+    return load_settings()
+
+
+@pytest.mark.parametrize(
+    "part, form, saved",
+    [
+        ("discogs", {"currency": "EUR"}, {"currency": "EUR"}),
+        ("discogs", {"currency": ""}, {"currency": None}),
+        (
+            "discogs", {"discogs_consumer_key": " abc ", "discogs_consumer_secret": "def", "currency": "USD"},
+            {"discogs_consumer_key": "abc", "discogs_consumer_secret": "def"},
+        ),
+        ("loading", {"every": "week", "day": "friday", "time": "22:30"}, {"load_at": "friday 22:30"}),
+        ("loading", {"every": "", "day": "friday", "time": "22:30"}, {"load_at": None}),
+        ("messages", {"ntfy_url": "https://ntfy.sh/topic"}, {"ntfy_url": "https://ntfy.sh/topic"}),
+        ("messages", {"ntfy_url": SECRETS["ntfy_url"]}, {"ntfy_url": SECRETS["ntfy_url"]}),
+        ("messages", {"ntfy_url": "", "unset": "1"}, {"ntfy_url": None}),
+        ("address", {"url": "http://my-server:5000/"}, {"url": "http://my-server:5000"}),
+    ],
+)
+def test_a_setting_is_saved_and_the_others_stay(settings, save, part, form, saved):
+    settings(**SECRETS, load_at="sunday 03:00", currency="USD")
+    before = read()
+
+    answer = save(part, **form)
+
+    assert answer.status_code == 200 and "is-invalid" not in answer.text
+    assert read() == before | saved
+
+
+@pytest.mark.parametrize(
+    "part, form, field",
+    [
+        ("discogs", {"currency": "XXX"}, "currency"),
+        ("discogs", {"discogs_consumer_key": "abc"}, "discogs_consumer_secret"),
+        ("discogs", {"discogs_consumer_secret": "abc"}, "discogs_consumer_key"),
+        ("discogs", {"discogs_consumer_key": "a b", "discogs_consumer_secret": "abc"}, "discogs_consumer_key"),
+        ("loading", {"every": "week", "day": "someday", "time": "03:00"}, "time"),
+        ("loading", {"every": "week", "day": "sunday", "time": ""}, "time"),
+        ("loading", {"every": "week"}, "time"),
+        ("messages", {"ntfy_url": ""}, "ntfy_url"),
+        ("messages", {"ntfy_url": "ntfy.sh/topic"}, "ntfy_url"),
+        ("messages", {"ntfy_url": "https://ntfy.sh"}, "ntfy_url"),
+        ("messages", {"ntfy_url": "http://[/topic"}, "ntfy_url"),
+        ("address", {"url": "my-server:5000"}, "url"),
+        ("address", {"url": "http://my-server:port"}, "url"),
+        ("address", {"url": "javascript://my-server"}, "url"),
+        ("address", {}, "url"),
+        ("password", {"new": "", "again": ""}, "new"),
+        ("password", {"new": "sesame", "again": "sesami"}, "again"),
+    ],
+)
+def test_what_cannot_be_right_is_not_saved_and_the_field_says_why(settings, save, app_dir, part, form, field):
+    settings(**SECRETS)
+    before = (app_dir / "settings.yml").read_bytes()
+
+    answer = save(part, **form)
+
+    assert f'id="{field}-problem"' in answer.text and f'aria-describedby="{field}-problem"' in answer.text
+    assert (app_dir / "settings.yml").read_bytes() == before
+
+
+def test_the_page_shows_no_secret(settings, client, save):
+    hashed = generate_password_hash("sesame")
+    settings(**SECRETS)
+    pages = [client.get("/config").text, save("messages", ntfy_url="tk_typed").text]
+    pages.append(save("discogs", discogs_consumer_secret="typed_secret").text)
+    settings(password=hashed)
+    client.post("/login", data={"password": "sesame"})
+    pages += [client.get("/config").text, save("password", current="typed_secret", new="typed_secret").text]
+
+    for page in pages:
+        assert "settings-form" in page
+        assert not [hidden for hidden in (*SECRETS.values(), hashed, "tk_", "typed_secret") if hidden in page]
+
+
+def test_a_refused_field_keeps_what_was_typed(save):
+    assert 'value="my-&lt;server&gt;"' in save("address", url="my-<server>").text
+
+
+def test_a_password_can_be_set_changed_and_removed(settings, web, client, save):
+    settings(password=None)
+    assert save("password", new="sesame", again="sesame").headers["HX-Redirect"] == "/config"
+    assert check_password_hash(read()["password"], "sesame")
+    # The one who set it has to log in as well
+    assert client.get("/config", headers={"Accept": "text/html"}).status_code == 302
+
+    client.post("/login", data={"password": "sesame"})
+    other = web.app.test_client()
+    other.post("/login", data={"password": "sesame"})
+    save("password", current="sesame", new="another", again="another")
+    assert check_password_hash(read()["password"], "another")
+    assert client.get("/config").status_code == other.get("/config").status_code == 401
+
+    client.post("/login", data={"password": "another"})
+    save("password", current="another", unset="1")
+    assert read()["password"] is None
+    assert client.get("/config").status_code == 200
+
+
+@pytest.mark.parametrize("form", [{"new": "mine", "again": "mine"}, {"unset": "1"}])
+@pytest.mark.parametrize("current", [{}, {"current": ""}, {"current": "wrong"}])
+def test_the_password_only_changes_with_the_one_of_now(settings, client, save, caplog, form, current):
+    settings(password=(hashed := generate_password_hash("sesame")))
+    client.post("/login", data={"password": "sesame"})
+
+    with caplog.at_level(logging.WARNING):
+        answer = save("password", **form, **current)
+
+    assert "That is not the password of now." in answer.text
+    assert read()["password"] == hashed
+    assert "wrong one" in caplog.text
+
+
+@pytest.mark.parametrize("part", ["discogs", "loading", "messages", "address", "password", "try_message"])
+def test_nobody_else_changes_a_setting(settings, client, app_dir, part):
+    form = {"url": "https://elsewhere.example", "new": "mine", "again": "mine", "unset": "1"}
+    before = (app_dir / "settings.yml").read_bytes()
+    # A page elsewhere cannot send the header
+    assert client.post(f"/config/{part}", data=form).status_code == 403
+    assert (app_dir / "settings.yml").read_bytes() == before
+
+    settings(password=generate_password_hash("sesame"))
+    before = (app_dir / "settings.yml").read_bytes()
+    assert client.post(f"/config/{part}", data=form, headers=FROM_THE_APP).status_code == 401
+    assert (app_dir / "settings.yml").read_bytes() == before
+
+
+def test_a_part_that_is_not_there(save):
+    assert save("nothing").status_code == 404
+
+
+def test_a_file_that_cannot_be_written_stays_and_the_page_says_so(settings, save, app_dir, monkeypatch):
+    settings(currency="USD")
+    before = (app_dir / "settings.yml").read_bytes()
+    monkeypatch.setattr("app_explorer.settings.os.replace", Mock(side_effect=OSError("Read-only file system")))
+
+    answer = save("discogs", currency="EUR")
+
+    assert "cannot write settings.yml" in answer.text and "fa-check" not in answer.text
+    assert (app_dir / "settings.yml").read_bytes() == before
+    assert [left.name for left in app_dir.glob("settings.yml*")] == ["settings.yml"]
+
+
+def test_a_new_key_leads_to_giving_access(web, settings, save, monkeypatch):
+    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: False)
+    settings(discogs_consumer_key=None, discogs_consumer_secret=None)
+
+    answer = save("discogs", discogs_consumer_key="abc", discogs_consumer_secret="def")
+
+    assert answer.headers["HX-Redirect"] == "/config"
+    assert web.discogs.consumer_key == "abc"
+
+
+def test_discogs_that_does_not_answer_leads_back_to_the_page(web, settings, client, monkeypatch):
+    settings(**SECRETS)
+    monkeypatch.setattr(web.discogs, "request_user_access", Mock(side_effect=web.RequestException("oauth_token=hidden")))
+
+    assert client.get("/discogs_access").location == "/config"
+    assert "Discogs does not answer" in client.get("/config").text
+
+
+def test_a_test_message_goes_to_the_address_that_is_saved(settings, save, monkeypatch, caplog):
+    settings(ntfy_url=SECRETS["ntfy_url"])
+    monkeypatch.setattr("app_explorer.message.requests.post", post := Mock(return_value=Mock(status_code=200)))
+    assert "Sent" in save("try_message", ntfy_url="https://elsewhere.example/topic").text
+    assert post.call_args.args == (SECRETS["ntfy_url"],)
+
+    post.return_value.status_code = 403
+    assert "could not be sent: status 403" in save("try_message").text
+    post.side_effect = ValueError(SECRETS["ntfy_url"])
+    assert "could not be sent: ValueError" in save("try_message").text
+    assert "tk_hidden" not in caplog.text
+
+
+def test_without_an_address_there_is_no_button_for_a_test(settings, client, save):
+    settings(ntfy_url=None)
+
+    assert "Send a test message" not in client.get("/config").text
+    assert "there is no address" in save("try_message").text
+
+
+def test_a_moment_that_is_wrong_in_the_file_can_be_corrected(settings, client, save):
+    settings(load_at="zondag 03:00")
+    assert "No load starts by itself" in client.get("/config").text
+
+    assert "The next load starts by itself on Monday" in save("loading", every="week", day="monday", time="04:00").text
+
+
+def test_no_field_takes_the_name_of_something_a_form_has(client, settings):
+    """`form.remove` would be the button of that name, and HTMX could not put the answer in place."""
+    settings(ntfy_url=SECRETS["ntfy_url"])
+
+    names = re.findall(r'name="(\w+)"', client.get("/config").text)
+
+    assert "unset" in names
+    assert not {"remove", "submit", "reset", "action", "method", "id", "name", "elements", "closest", "matches"} & set(names)

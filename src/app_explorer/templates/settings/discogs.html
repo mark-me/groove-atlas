@@ -1,0 +1,18 @@
+{% import 'settings/macros.html' as form with context %}
+{{ form.form_tag("discogs") }}
+  {% set kept = "Saved. Fill in another one to change it" if config.keys_ok else "" %}
+  {{ form.field(errors, "discogs_consumer_key", "Key of the app", placeholder=kept) }}
+  {{ form.field(errors, "discogs_consumer_secret", "Secret of the app", type="password", placeholder=kept, autocomplete="new-password") }}
+  <p class="form-text mt-0">From <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener">Settings → Developers</a> at Discogs, with <b>Create an application</b>.</p>
+  <div>
+    <label for="currency" class="form-label">Currency of the prices</label>
+    <select id="currency" name="currency" class="form-select{% if errors.currency or config.currency_wrong %} is-invalid{% endif %}"{{ form.marks(errors, "currency") }}>
+      <option value="">That of your Discogs account</option>
+      {% for code in config.currencies %}<option{% if code == config.currency %} selected{% endif %}>{{ code }}</option>{% endfor %}
+    </select>
+    {{ form.problem(errors, "currency") }}
+    {% if config.currency_wrong and not errors %}<div class="invalid-feedback d-block">Discogs does not have the currency that is in <code>settings.yml</code>, so that of your account counts.</div>{% endif %}
+    <div class="form-text">It counts from the next load on.</div>
+  </div>
+  {{ form.save(errors, saved, "discogs") }}
+</form>

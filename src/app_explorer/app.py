@@ -8,6 +8,7 @@ from discogs_client.exceptions import DiscogsAPIError
 from flask import (
     Flask,
     abort,
+    flash,
     jsonify,
     make_response,
     redirect,
@@ -16,6 +17,7 @@ from flask import (
     send_from_directory,
     url_for,
 )
+from markupsafe import escape
 from requests.exceptions import RequestException
 
 from app_explorer.analytics import (
@@ -54,9 +56,11 @@ from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
+from app_explorer.message import say_test
 from app_explorer.navigation import PARTS, guide, place
-from app_explorer.schedule import next_load
-from app_explorer.settings import load_installation, load_settings, make_settings_file, unused_variables
+from app_explorer.schedule import DAYS, next_load
+from app_explorer.settings import load_installation, load_settings, make_settings_file, save_settings, unused_variables
+from app_explorer.settings_form import FORMS, moment_parts
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
 from utils import ManageDB
@@ -544,40 +548,105 @@ def person(id_artist: int):
     )
 
 
-@app.route("/config")
-def config_page():
-    """Configuration page.
-
-    This route renders the configuration page, allowing the user to manage Discogs credentials
-    and initiate the Discogs data extraction process.
-    """
+def settings_shown() -> dict:
+    """What the settings page shows. Of a secret only whether it is there."""
     settings = load_settings()
     discogs.use_keys(settings["discogs_consumer_key"], settings["discogs_consumer_secret"])
-    dict_config = {
+    shown = {
         "keys_ok": discogs.has_keys(),
         "credentials_ok": discogs.check_user_tokens(),
-        "url_discogs": None,
-        "load_unfinished": ManageDB(file_db=file_db).has_unfinished_load(),
-        "load_failure": ManageDB(file_db=file_db).failure(),
-        "unused_variables": unused_variables(),
+        "has_password": bool(settings["password"]),
+        "has_ntfy": bool(settings["ntfy_url"]),
+        "url": settings["url"],
+        "currency": settings["currency"],
+        "currencies": CURRENCIES,
+        "load_at": settings["load_at"],
+        "days": DAYS,
+        **moment_parts(settings["load_at"]),
     }
-    if dict_config["keys_ok"] and not dict_config["credentials_ok"]:
+    try:
+        shown["next_load"] = next_load(settings["load_at"], datetime.datetime.now())
+    except ValueError:
+        shown["load_at_wrong"] = True
+    try:
+        shown["currency"] = chosen_currency(settings["currency"])
+    except ValueError:
+        shown["currency_wrong"] = True
+    return shown
+
+
+@app.route("/config")
+def config_page():
+    """Settings page.
+
+    This route renders the settings, with a form for each part, and what is needed to start a load
+    and to see how far it is.
+    """
+    db = ManageDB(file_db=file_db)
+    return render_template(
+        "config.html",
+        config=settings_shown(),
+        load_unfinished=db.has_unfinished_load(),
+        load_failure=db.failure(),
+        unused_variables=unused_variables(),
+        errors={},
+        title="Settings",
+    )
+
+
+@app.route("/config/<part>", methods=["POST"])
+def save_config(part: str):
+    """Saves one form of the settings page, and gives it back with what came of it.
+
+    Args:
+        part (str): Which form, one of `FORMS`.
+    """
+    if part not in FORMS:
+        abort(404)
+    changes, errors = FORMS[part](request.form, load_settings())
+    if "current" in errors:
+        logger.warning("Someone tried to change the password with a wrong one")
+    if not errors:
         try:
-            url = settings["url"].rstrip("/")
-            dict_config["url_discogs"] = discogs.request_user_access(
-                url_callback=f"{url}/receive-token"
-            )
-        except (DiscogsAPIError, RequestException) as e:
-            logger.error(f"Discogs does not give a login: {e}")
+            save_settings(**changes)
+        except OSError as e:
+            logger.error(f"Cannot write settings.yml: {e}")
+            errors["form"] = "The app cannot write settings.yml, so nothing has changed. The log says why."
+    # What was typed stays, except a secret
+    typed = {name: request.form[name] for name in ("url", "every", "day", "time") if name in request.form}
+    page = render_template(f"settings/{part}.html", config=settings_shown() | (typed if errors else {}), errors=errors, saved=not errors)
+    if errors:
+        return page
+    answer = make_response(page)
+    if part == "password":
+        # Every login has ended, this one too
+        flash("The password is changed." if changes["password"] else "The app does not ask for a password any more.", "success")
+        answer.headers["HX-Redirect"] = url_for("config_page")
+    elif "discogs_consumer_key" in changes:
+        flash("The key and secret are saved. Now give the app access to your account, as that belongs to the key.", "success")
+        answer.headers["HX-Redirect"] = url_for("config_page")
+    return answer
+
+
+@app.route("/config/try_message", methods=["POST"])
+def try_message():
+    """Sends a test message to the address that is saved, and says whether that worked."""
+    problem = say_test(load_settings()["ntfy_url"])
+    return f"It could not be sent: {escape(problem)}." if problem else "Sent. It is on your phone in a moment."
+
+
+@app.route("/discogs_access")
+def give_access():
+    """Leads to Discogs, where the owner gives the app access to their account."""
+    settings = load_settings()
+    discogs.use_keys(settings["discogs_consumer_key"], settings["discogs_consumer_secret"])
     try:
-        dict_config["next_load"] = next_load(settings["load_at"], datetime.datetime.now())
-    except ValueError:
-        dict_config["load_at_wrong"] = True
-    try:
-        chosen_currency(settings["currency"])
-    except ValueError:
-        dict_config["currencies"] = CURRENCIES
-    return render_template("config.html", config=dict_config)
+        if discogs.has_keys():
+            return redirect(discogs.request_user_access(url_callback=f"{settings['url'].rstrip('/')}/receive-token"))
+    except (DiscogsAPIError, RequestException) as e:
+        logger.error(f"Discogs does not give a login: {e}")
+    flash("Discogs does not answer, or does not accept the key of the app. The log says what went wrong.", "warning")
+    return redirect(url_for("config_page"))
 
 
 @app.route("/receive-token", methods=["GET"])

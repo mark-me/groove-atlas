@@ -47,7 +47,7 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
 
 6. Open that address. Without a collection, the app opens its settings page.
 
-Later changes go in [`settings.yml`](settings.md#file), not in `.env`.
+Later you change them on the [settings page](settings.md), not in `.env`.
 
 ## ⬆️ Update {#update}
 

@@ -15,11 +15,11 @@ The app reads your collection with your permission, which you give once on the D
 The settings page now shows **Retrieve Discogs data** instead.
 
 !!! note "Back on a page that does not exist?"
-    Discogs sends you to the address in `url` in [`settings.yml`](settings.md#file).
+    Discogs sends you to the **Address of the app** on the settings page.
 
 ## 📥 Load your collection {#load}
 
-Choose **Start** on the settings page. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again. When it is done, **Open your collection** leads to your records.
+Choose **Load now** on the settings page. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again. When it is done, **Open your collection** leads to your records.
 
 ![A load that is under way: a record with a satellite around it, the record that is being loaded, the percentage and the time left](../images/screens/load.webp){ .screenshot loading=lazy }
 

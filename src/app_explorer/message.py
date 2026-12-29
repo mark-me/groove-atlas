@@ -34,14 +34,26 @@ def say_stopped(address: str | None, record: int | None = None, total: int | Non
     _send(address, text, tag="warning")
 
 
-def _send(address: str | None, text: str, tag: str) -> None:
+def say_test(address: str | None) -> str | None:
+    """Sends a message to try the address.
+
+    Args:
+        address (str | None): The address of the topic.
+
+    Returns:
+        str | None: What went wrong, without the address, or None when it was sent.
+    """
+    return _send(address, "This is a test. A message about a load will look like this.", tag="musical_note")
+
+
+def _send(address: str | None, text: str, tag: str) -> str | None:
     """Sends a message, and goes on without it when that does not work.
 
     Anyone who knows a topic of the public ntfy can read it, so the text has no names, titles, keys
     or the address of the app.
     """
     if not address:
-        return
+        return "there is no address"
     try:
         # Not on to another address: the message would get lost on the way there
         answer = requests.post(
@@ -56,4 +68,5 @@ def _send(address: str | None, text: str, tag: str) -> None:
         # Not the error itself: it has the address, which is as good as a key
         problem = type(e).__name__
     if problem:
-        logger.error(f"Cannot send the message about the load: {problem}")
+        logger.error(f"Cannot send a message: {problem}")
+    return problem

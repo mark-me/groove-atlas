@@ -7,6 +7,7 @@ environment only gives them the first time, when there is no file yet.
 import os
 import re
 from pathlib import Path
+from threading import Lock
 
 import yaml
 from dotenv import load_dotenv
@@ -46,6 +47,8 @@ HASH = re.compile(r"scrypt:\d+:\d+:\d+\$[^$]+\$[0-9a-f]+")
 
 # What was read last, with which file that was, as each page asks for the settings
 _last: tuple | None = None
+# One change at a time, or the second would be made in what the first had not written yet
+_saving = Lock()
 
 
 class SettingsError(Exception):
@@ -83,6 +86,26 @@ def load_settings() -> dict:
     if settings["password"] and not HASH.fullmatch(settings["password"]):
         settings = _hide_password(file, settings)
     return installation | settings | {"url": settings["url"] or installation["url"]}
+
+
+def save_settings(**changes) -> None:
+    """Changes some settings in the file, and leaves the others as they are.
+
+    Args:
+        **changes: The new values by name, None for a setting that is not used any more. The
+            password comes as it was typed, and is kept as a hash.
+
+    Raises:
+        SettingsError: If the file cannot be used.
+        OSError: If it cannot be written. It is then as it was.
+    """
+    if password := changes.get("password"):
+        changes["password"] = generate_password_hash(password)
+    with _saving:
+        # Also makes a hash of a password that was written there
+        load_settings()
+        file = settings_file(load_installation())
+        _write(file, _read(file) | changes)
 
 
 def settings_file(installation: dict) -> Path:

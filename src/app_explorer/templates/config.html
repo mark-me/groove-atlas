@@ -1,51 +1,67 @@
 {% extends 'layout.html' %}
+
+{% macro discogs() %}
+  <section id="discogs">
+    <h2 class="h4">Discogs</h2>
+    {% if config.credentials_ok %}
+      <p>The app has access to your account. <a href="{{ url_for('give_access') }}" target="_blank">Give access again</a> after another key, or for another account.</p>
+    {% elif config.keys_ok %}
+      <p>Give the app access to your account at Discogs. After that it can load your collection. It only reads it.</p>
+      <p><a href="{{ url_for('give_access') }}" target="_blank" class="btn btn-primary btn-sm">Allow Discogs access</a></p>
+    {% else %}
+      <p>The app has no key to identify itself to Discogs. Make one at Discogs, and fill it in here.</p>
+    {% endif %}
+    {% include 'settings/discogs.html' %}
+  </section>
+{% endmacro %}
+
+{% macro loading() %}
+  <section id="loading">
+    <h2 class="h4">Loading</h2>
+    {% if config.credentials_ok %}
+      <div id="load-start" class="mb-3">
+        <p>Fetch what is new in your collection at Discogs.{% if load_unfinished %} <span class="d-none" id="load-unfinished">The last load did not finish. It goes on where it stopped.</span>{% endif %}</p>
+        <button type="button" class="btn btn-primary btn-sm" data-start-load disabled>{{ "Continue" if load_unfinished else "Load now" }}</button>
+        <span class="ms-2 text-warning" id="start-problem" role="alert"></span>
+      </div>
+      {% include 'load_card.html' %}
+    {% else %}
+      <p>A load can start once the app has access to Discogs.</p>
+    {% endif %}
+    {% include 'settings/loading.html' %}
+  </section>
+{% endmacro %}
+
 {% block content %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
-  <div class="card" id="settings-card">
-    <div class="card-header">
-      <b>Discogs settings</b>
-    </div>
-    <div class="card-body">
-      {% if config.credentials_ok %}
-        Retrieve Discogs data &nbsp;
-        <button type="button" class="btn btn-primary btn-sm" data-start-load disabled>{{ "Continue" if config.load_unfinished else "Start" }}</button>
-        <span class="ms-2 text-warning" id="start-problem" role="alert"></span>
-        {% if config.load_unfinished %}
-        <p class="mt-3 mb-0 d-none" id="load-unfinished">The last load did not finish. It goes on where it stopped.</p>
-        {% endif %}
-      {% elif not config.keys_ok %}
-        <p>The app has no key to identify itself to Discogs. Fill in <code>discogs_consumer_key</code> and <code>discogs_consumer_secret</code> in <code>settings.yml</code>, and open this page again.</p>
-      {% elif not config.url_discogs %}
-        <p>Discogs does not answer, or does not accept the key of the app. The log says what went wrong.</p>
-      {% else %}
-        <p>Welcome to your first setup. You first need to login to your discogs account, so we can start loading your collection data.</p>
-
-        Discogs authentication &nbsp;
-        <i class="fa-solid fa-triangle-exclamation text-warning"></i><br />
-        <a href="{{ config.url_discogs }}" target="_blank" class="btn btn-primary btn-sm">Allow Discogs access</a>
-      {% endif %}
-    </div>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+  {# The app refuses a POST without this header: a page elsewhere cannot send it #}
+  <div class="settings" hx-headers='{"X-Groove-Atlas": "1"}'>
+    <h1 class="h3">Settings</h1>
+    {# Loading is what the page is opened for most, but without access that has to come first #}
+    {% if config.credentials_ok %}{{ loading() }}{{ discogs() }}{% else %}{{ discogs() }}{{ loading() }}{% endif %}
+    <section id="messages">
+      <h2 class="h4">Messages</h2>
+      <p>The app can send a message to your phone when a load is done, or has stopped and waits for you. It uses <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a> for that.</p>
+      {% include 'settings/messages.html' %}
+    </section>
+    <section id="access">
+      <h2 class="h4">Access</h2>
+      {% include 'settings/address.html' %}
+      {% include 'settings/password.html' %}
+    </section>
+    {% if unused_variables %}
+    <details class="text-body-secondary">
+      <summary>The settings are in <code>settings.yml</code> now, not in <code>.env</code></summary>
+      <p class="mt-2">The app made that file from the variables in the environment, and does not use those any more. These can be removed from <code>.env</code> and <code>docker-compose.yml</code>:</p>
+      <ul>{% for variable in unused_variables %}<li><code>{{ variable }}</code></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
   </div>
   {% if config.credentials_ok %}
-  {% include 'load_card.html' %}
-  {% if config.load_at_wrong %}
-    <p class="mt-3 text-warning">No load starts by itself: <code>load_at</code> in <code>settings.yml</code> has to be a day and a time, such as <code>sunday 03:00</code>.</p>
-  {% elif config.next_load %}
-    <p class="mt-3 text-body-secondary">The next load starts by itself on {{ config.next_load.strftime('%A') }} {{ config.next_load.day }} {{ config.next_load.strftime('%B %Y at %H:%M') }}.</p>
-  {% endif %}
-  {% if config.currencies %}
-    <p class="mt-3 text-warning">Prices are in the currency of your Discogs account: <code>currency</code> in <code>settings.yml</code> has to be one of {{ config.currencies|join(', ') }}.</p>
-  {% endif %}
   <script type="module">
     import { showLoads } from "{{ url_for('static', filename='progress_etl.js') }}";
-    showLoads({{ config.load_failure | tojson }});
+    showLoads({{ load_failure | tojson }});
   </script>
-  {% endif %}
-  {% if config.unused_variables %}
-  <details class="mt-3 text-body-secondary">
-    <summary>The settings are in <code>settings.yml</code> now, not in <code>.env</code></summary>
-    <p class="mt-2">The app made that file from the variables in the environment, and does not use those any more. These can be removed from <code>.env</code> and <code>docker-compose.yml</code>:</p>
-    <ul>{% for variable in config.unused_variables %}<li><code>{{ variable }}</code></li>{% endfor %}</ul>
-  </details>
   {% endif %}
 {% endblock %}
