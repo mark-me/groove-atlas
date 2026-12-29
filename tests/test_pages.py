@@ -146,12 +146,12 @@ def test_the_pictures_of_the_brand_are_there(load, client):
         assert client.get(picture).status_code == 200
 
 
-def test_discogs_sends_the_user_back_to_the_address_of_the_settings(web, client, settings, monkeypatch):
+def test_discogs_sends_the_user_back_to_the_address_of_the_settings(settings_page, client, settings, monkeypatch):
     asked = []
     settings(url="https://music.example.org/", discogs_consumer_key="key", discogs_consumer_secret="secret")
-    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: False)
+    monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: False)
     monkeypatch.setattr(
-        web.discogs, "request_user_access", lambda url_callback: asked.append(url_callback) or "https://login"
+        settings_page.discogs, "request_user_access", lambda url_callback: asked.append(url_callback) or "https://login"
     )
 
     assert client.get("/discogs_access").location == "https://login"
@@ -165,10 +165,10 @@ def test_the_settings_say_so_without_a_key_for_discogs(client, settings):
 
 
 @pytest.mark.parametrize("address, task", [("/discogs_etl", "discogs_etl"), ("/simulate_etl", "simulate_etl")])
-def test_only_the_app_itself_starts_a_load(web, client, monkeypatch, address, task):
+def test_only_the_app_itself_starts_a_load(settings_page, client, monkeypatch, address, task):
     started = []
-    monkeypatch.setattr(web, "celery_tasks_running", lambda: None)
-    monkeypatch.setattr(getattr(web, task), "delay", lambda **_: started.append(task) or SimpleNamespace(id="1"))
+    monkeypatch.setattr(settings_page, "celery_tasks_running", lambda: None)
+    monkeypatch.setattr(getattr(settings_page, task), "delay", lambda **_: started.append(task) or SimpleNamespace(id="1"))
 
     assert client.get(address).status_code == 405
     assert client.post(address, headers={"Origin": "https://elsewhere.example"}).status_code == 403
@@ -178,22 +178,22 @@ def test_only_the_app_itself_starts_a_load(web, client, monkeypatch, address, ta
     assert started == [task]
 
 
-def test_the_worker_is_asked_over_a_new_connection_each_time(web, client, monkeypatch):
+def test_the_worker_is_asked_over_a_new_connection_each_time(settings_page, client, monkeypatch):
     used = []
 
     def broadcast(*args, connection=None, **kwargs):
         used.append(connection)
         return [{"worker": [{"id": "1", "name": "tasks.discogs_etl"}]}]
 
-    monkeypatch.setattr(web.celery_app.control, "broadcast", broadcast)
+    monkeypatch.setattr(settings_page.celery_app.control, "broadcast", broadcast)
 
     assert [client.get("/task_etl_id").json["task_id"] for _ in range(2)] == ["1", "1"]
     assert None not in used
     assert used[0] is not used[1]
 
 
-def test_no_load_runs_when_the_worker_does_not_answer(web, client, monkeypatch):
-    monkeypatch.setattr(web.celery_app.control, "broadcast", lambda *args, **kwargs: None)
+def test_no_load_runs_when_the_worker_does_not_answer(settings_page, client, monkeypatch):
+    monkeypatch.setattr(settings_page.celery_app.control, "broadcast", lambda *args, **kwargs: None)
 
     assert client.get("/task_etl_id").json["task_id"] is None
 

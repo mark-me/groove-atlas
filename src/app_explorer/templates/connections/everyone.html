@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/connections.css') }}" />
 {% if not network.links %}
   <p>There are no connections between your artists to show. The network is made when a collection is loaded: if yours was
-    loaded before the app had this page, <a href="{{ url_for('config_page') }}">load it again</a>.</p>
+    loaded before the app had this page, <a href="{{ url_for('settings.page') }}">load it again</a>.</p>
 {% else %}
   <h1 class="net-title">Everyone at once</h1>
   {{ net.bar({'show': 'all', 'community': community.id_community if community else none}) }}

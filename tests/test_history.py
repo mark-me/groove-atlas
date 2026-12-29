@@ -92,8 +92,8 @@ def test_a_load_that_goes_on_keeps_them_once(load, query, address):
 
 
 @pytest.mark.parametrize(("setting", "warns"), [(None, False), ("EUR", False), ("NOK", True)])
-def test_the_settings_page_names_a_currency_that_does_not_exist(web, client, settings, monkeypatch, setting, warns):
-    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+def test_the_settings_page_names_a_currency_that_does_not_exist(settings_page, client, settings, monkeypatch, setting, warns):
+    monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     settings(currency=setting)
 
     assert ("Discogs does not have the currency" in client.get("/config").text) == warns

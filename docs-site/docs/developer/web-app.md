@@ -4,7 +4,9 @@ icon: lucide/app-window
 
 # Web App
 
-The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX and Font Awesome come from a CDN, each in a [fixed version](checks.md#cdn). [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
+The Flask app is in `src/app_explorer/app.py`, with the routes of the collection. Three parts have a module of their own, each a blueprint: `settings_page.py` for the [settings](#settings), the access to Discogs and the load, `login.py` for the [login](#login), and `help.py` for the [help](#help). A route reads the address and gives the answer; what the page shows is worked out in [`analytics/`](#queries).
+
+Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX and Font Awesome come from a CDN, each in a [fixed version](checks.md#cdn). [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
 
 ## 🛣️ Routes
 
@@ -94,7 +96,7 @@ uv run --group screenshots python docs-site/screenshots.py
 
 They come along with the help, so together they stay below 2 MB. `tests/test_screenshots.py` checks that, and that each one is made by the script, kept and shown.
 
-## 🔎 Queries
+## 🔎 Queries {#queries}
 
 The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Collection`, `Release`, `Discover`, `People`, `Network`, `Tuner` and `Today`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
 
@@ -106,7 +108,7 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `Around` finds who belongs to an artist, and works out where each of them is in the picture, in pixels for a screen of 1,200 or wider. Each orbit is turned until nobody is on top of another. The sizes in `analytics/around.py` and in `static/css/artist.css` belong together; `tests/test_around.py` tries every number of planets. On a smaller screen the same HTML is a row per orbit.
 
-`works` in `analytics/works.py` puts the records of an artist and the list that Discogs has of their work together, each release once, and gives each its size. `by_decade` divides what is shown over the decades. The buttons replace only that part of the page, with HTMX.
+`works` in `analytics/works.py` puts the records of an artist and the list that Discogs has of their work together, each release once, and gives each its size. `choose_work` takes what the buttons ask for, and `by_decade` divides that over the decades. The buttons replace only that part of the page, with HTMX.
 
 `tape` in `analytics/tape.py` gives each record its place in time for the tape of **People**. `SQL_YEAR` in `analytics/artists.py` is the year of the music on a record: that of its master in the lists of the artists, or else of the pressing; `is_of_music` says which.
 
@@ -130,7 +132,7 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `Tuner.records` in `analytics/tuner.py` reads the whole collection for **Artists** and **Records**, with the genres, styles and artists of each record. `tune` then works out in Python what is on, how large every genre and style is, and where the stations are on the dial, in percent. For 1,500 records a page takes less than a tenth of a second.
 
-`Today` in `analytics/today.py` goes through the collection in an order that the date decides, up to the first one with a way to go on. `browse` in `app.py` is what the two pages share; their templates are in `templates/browse/`. `static/css/opener.css` has the blue band at the top, for other pages to use too.
+`Today` in `analytics/today.py` goes through the collection in an order that the date decides, up to the first one with a way to go on. `browse` in `analytics/browse.py` finds what the two pages list, of a station or a search; their templates are in `templates/browse/`. `static/css/opener.css` has the blue band at the top, for other pages to use too.
 
 `sides` in `analytics/turntable.py` divides the tracks of a record over its sides by their positions, and gives each its ring, the path of the arm and its videos, so the template only draws. `static/record.js` shows one side at a time and moves the arm. The list next to the turntable has everything the picture has, which is why the picture is hidden from a screen reader.
 

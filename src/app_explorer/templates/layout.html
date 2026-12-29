@@ -68,7 +68,7 @@
                   <i class="fa-regular fa-circle-question me-1" aria-hidden="true"></i>Help
                 </a>
               </li>
-              {{ menu_item("/config", "gear", "Settings", "page" if request.endpoint == "config_page") }}
+              {{ menu_item("/config", "gear", "Settings", "page" if request.endpoint == "settings.page") }}
               {% if can_log_out() %}
               <li class="nav-item">
                 <form method="post" action="{{ url_for('login.logout') }}">

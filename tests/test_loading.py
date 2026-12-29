@@ -233,36 +233,36 @@ def test_the_time_left_follows_from_the_records_that_were_fetched(app_dir, clock
         ("FAILURE", ValueError("x"), {"status": "FAILURE", "failure": {}}),
     ],
 )
-def test_the_page_hears_how_a_load_goes(load, web, client, monkeypatch, state, result, answer):
+def test_the_page_hears_how_a_load_goes(load, settings_page, client, monkeypatch, state, result, answer):
     # Asked twice, the load could have ended in between
     look = Mock(side_effect=[{"status": state, "result": result}])
-    monkeypatch.setattr(web.celery_app.backend, "get_task_meta", look)
+    monkeypatch.setattr(settings_page.celery_app.backend, "get_task_meta", look)
 
     assert client.get("/check_task/x").json == answer
 
 
-def test_a_worker_that_was_stopped_is_not_a_load_that_failed(load, web, client, monkeypatch, app_dir):
+def test_a_worker_that_was_stopped_is_not_a_load_that_failed(load, settings_page, client, monkeypatch, app_dir):
     load(11)
     task = {"status": "FAILURE", "result": RuntimeError("Worker exited prematurely")}
-    monkeypatch.setattr(web.celery_app.backend, "get_task_meta", lambda task_id: task)
+    monkeypatch.setattr(settings_page.celery_app.backend, "get_task_meta", lambda task_id: task)
     shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
 
     assert client.get("/check_task/x").json == {"status": "FAILURE", "interrupted": True}
 
 
 @pytest.mark.parametrize("error, no_answer", [(RequestsConnectionError, True), (ZeroDivisionError, False)])
-def test_the_settings_say_where_a_load_failed(load, web, client, monkeypatch, app_dir, error, no_answer):
+def test_the_settings_say_where_a_load_failed(load, settings_page, client, monkeypatch, app_dir, error, no_answer):
     def fail(url):
         if "/releases/12" in url:
             raise error
 
-    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+    monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     monkeypatch.setattr("app_explorer.discogs_extractor.patience.time.sleep", lambda seconds: None)
     with pytest.raises(error):
         load(11, 12, before=fail)
 
     failure = {"record": 2, "total": 2, "no_answer": no_answer}
-    assert web.ManageDB(web.file_db).failure() == failure
+    assert settings_page.ManageDB(settings_page.file_db).failure() == failure
     assert f"showLoads({json.dumps(failure, sort_keys=True)})" in client.get("/config").text
 
     # As an older version of the app left it
@@ -521,7 +521,7 @@ def cut_off(load, app_dir, monkeypatch):
     return tasks, queued
 
 
-def test_a_load_goes_on_while_the_worker_lives_but_not_forever(cut_off, web):
+def test_a_load_goes_on_while_the_worker_lives_but_not_forever(cut_off, settings_page):
     tasks, queued = cut_off
     for _ in range(tasks.MAX_TIMES + 3):
         # Nothing is remembered in the worker, which may have been stopped as well
@@ -529,29 +529,29 @@ def test_a_load_goes_on_while_the_worker_lives_but_not_forever(cut_off, web):
 
     assert queued == ["unfinished"] * tasks.MAX_TIMES
     # Now it waits for its owner, and the page says so
-    assert web.ManageDB(web.file_db).failure() == {}
+    assert settings_page.ManageDB(settings_page.file_db).failure() == {}
 
 
 @pytest.mark.parametrize("by", ["finishing", "its owner"])
-def test_a_load_gets_all_its_chances_again(cut_off, web, client, monkeypatch, by):
+def test_a_load_gets_all_its_chances_again(cut_off, settings_page, client, monkeypatch, by):
     tasks, _ = cut_off
-    db = web.ManageDB(web.file_db)
+    db = settings_page.ManageDB(settings_page.file_db)
     tasks.go_on_if_interrupted()
     assert db.times_continued() == 1
 
     if by == "finishing":
         tasks.discogs_etl.run(state="unfinished")
     else:
-        monkeypatch.setattr(web, "celery_tasks_running", lambda: None)
-        monkeypatch.setattr(web.discogs_etl, "delay", lambda state: Mock(id=state))
+        monkeypatch.setattr(settings_page, "celery_tasks_running", lambda: None)
+        monkeypatch.setattr(settings_page.discogs_etl, "delay", lambda state: Mock(id=state))
         assert client.post("/discogs_etl", headers={"X-Groove-Atlas": "1"}).json["task_id"] == "unfinished"
 
     assert db.times_continued() == 0
 
 
-def test_a_load_that_runs_is_not_an_interrupted_one(cut_off, web, monkeypatch):
+def test_a_load_that_runs_is_not_an_interrupted_one(cut_off, settings_page, monkeypatch):
     tasks, queued = cut_off
-    db = web.ManageDB(web.file_db)
+    db = settings_page.ManageDB(settings_page.file_db)
     db.set_times_continued(tasks.MAX_TIMES)
     # In a process that this worker does not know
     with db.only_load():
@@ -578,10 +578,10 @@ def test_looking_goes_on_after_any_error(cut_off, monkeypatch, error):
     assert looks.call_count == 2
 
 
-def test_a_load_that_was_asked_for_twice_runs_once(load, query, web):
+def test_a_load_that_was_asked_for_twice_runs_once(load, query, settings_page):
     from app_explorer.tasks import discogs_etl
 
-    db = web.ManageDB(web.file_db)
+    db = settings_page.ManageDB(settings_page.file_db)
     # The first load ever, and a later one
     for loads, before in enumerate(["empty", None], start=1):
         state = db.state()
@@ -598,11 +598,11 @@ def test_a_load_that_was_asked_for_twice_runs_once(load, query, web):
     assert db.failure()
 
 
-def test_a_second_load_at_the_same_time_does_nothing(load, web):
+def test_a_second_load_at_the_same_time_does_nothing(load, settings_page):
     from app_explorer.tasks import discogs_etl
 
     load(11)
-    with web.ManageDB(web.file_db).only_load() as is_only:
+    with settings_page.ManageDB(settings_page.file_db).only_load() as is_only:
         assert is_only
         assert discogs_etl.run() == {"skipped": True}
 
@@ -616,8 +616,8 @@ def test_a_new_load_asks_for_each_record_again(load, query):
     assert query("SELECT count(*) FROM release_stats") == query("SELECT count(*) FROM collection_value") == [(2,)]
 
 
-def test_the_settings_offer_to_go_on_after_a_load_that_did_not_finish(load, web, client, monkeypatch):
-    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+def test_the_settings_offer_to_go_on_after_a_load_that_did_not_finish(load, settings_page, client, monkeypatch):
+    monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     load(11)
     assert ">Load now<" in client.get("/config").text
 

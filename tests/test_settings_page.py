@@ -171,19 +171,19 @@ def test_a_file_that_cannot_be_written_stays_and_the_page_says_so(settings, save
     assert [left.name for left in app_dir.glob("settings.yml*")] == ["settings.yml"]
 
 
-def test_a_new_key_leads_to_giving_access(web, settings, save, monkeypatch):
-    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: False)
+def test_a_new_key_leads_to_giving_access(settings_page, settings, save, monkeypatch):
+    monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: False)
     settings(discogs_consumer_key=None, discogs_consumer_secret=None)
 
     answer = save("discogs", discogs_consumer_key="abc", discogs_consumer_secret="def")
 
     assert answer.headers["HX-Redirect"] == "/config"
-    assert web.discogs.consumer_key == "abc"
+    assert settings_page.discogs.consumer_key == "abc"
 
 
-def test_discogs_that_does_not_answer_leads_back_to_the_page(web, settings, client, monkeypatch):
+def test_discogs_that_does_not_answer_leads_back_to_the_page(settings_page, settings, client, monkeypatch):
     settings(**SECRETS)
-    monkeypatch.setattr(web.discogs, "request_user_access", Mock(side_effect=web.RequestException("oauth_token=hidden")))
+    monkeypatch.setattr(settings_page.discogs, "request_user_access", Mock(side_effect=settings_page.RequestException("oauth_token=hidden")))
 
     assert client.get("/discogs_access").location == "/config"
     assert "Discogs does not answer" in client.get("/config").text
@@ -244,16 +244,16 @@ def test_the_form_shows_the_moment_that_is_saved(settings, client, moment, chose
 
 
 @pytest.fixture
-def access(web, settings, monkeypatch):
+def access(settings_page, settings, monkeypatch):
     """The file with the access to Discogs, as an earlier version left it, and a Discogs that gives another."""
     settings(discogs_consumer_key="old", discogs_consumer_secret="s")
     # Not the key that another test left, which would count as a change
-    web.discogs.use_keys("old", "s")
+    settings_page.discogs.use_keys("old", "s")
     kept = {"discogs": {"token": "t", "secret": "ts", "user": "u", "name": "n"}}
-    file = web.discogs.user_secrets_file
+    file = settings_page.discogs.user_secrets_file
     monkeypatch.setattr(file, "read_secrets", lambda: kept["discogs"])
     monkeypatch.setattr(file, "write_secrets", lambda dict_secrets: kept.update(discogs=dict_secrets))
-    monkeypatch.setattr(web.discogs, "_login", None)
+    monkeypatch.setattr(settings_page.discogs, "_login", None)
     asked = []
 
     def fetch(self, client, method, url, data=None, headers=None, json_format=True):
@@ -283,13 +283,13 @@ def test_a_login_at_discogs_goes_on_whatever_the_settings_page_does(access, clie
 
 
 @pytest.mark.parametrize("why", ["refused by the owner", "started again", "no answer", "refused by Discogs"])
-def test_without_access_the_page_says_so_and_the_old_one_stays(access, web, client, monkeypatch, caplog, why):
+def test_without_access_the_page_says_so_and_the_old_one_stays(access, settings_page, client, monkeypatch, caplog, why):
     before = dict(access.kept["discogs"])
     client.get("/discogs_access")
     if why == "started again":
-        web.discogs._login = None
+        settings_page.discogs._login = None
     if why == "no answer":
-        monkeypatch.setattr("discogs_client.fetchers.OAuth2Fetcher.fetch", Mock(side_effect=web.RequestException("oauth_token=login")))
+        monkeypatch.setattr("discogs_client.fetchers.OAuth2Fetcher.fetch", Mock(side_effect=settings_page.RequestException("oauth_token=login")))
     if why == "refused by Discogs":
         monkeypatch.setattr("discogs_client.fetchers.OAuth2Fetcher.fetch", Mock(return_value=(b"", 401)))
 
@@ -329,9 +329,9 @@ def test_a_worker_does_not_use_the_access_of_another_key(app_dir, access, client
     assert not has_access()
 
 
-def test_no_test_reaches_the_real_access_to_discogs(app_dir, web):
+def test_no_test_reaches_the_real_access_to_discogs(app_dir, settings_page):
     from app_explorer import tasks
     from app_explorer.settings import load_settings
 
-    for discogs in (web.discogs, tasks._discogs(load_settings(), "collection.db")):
+    for discogs in (settings_page.discogs, tasks._discogs(load_settings(), "collection.db")):
         assert discogs.user_secrets_file._file == str(app_dir / "secrets.yml")

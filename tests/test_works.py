@@ -153,6 +153,22 @@ def test_an_artist_without_years_has_a_page(load, client, execute):
 # What to show
 
 
+@pytest.mark.parametrize(
+    ("chosen", "qty_miss", "qty", "expected"),
+    [
+        (None, 30, 24, (None, 25, 24, 48)), ("miss", 30, 48, ("miss", 30, 30, None)), ("have", 30, 24, ("have", 1, 0, None)),
+        ("other", 30, 24, (None, 25, 24, 48)), ("miss", 0, 24, (None, 1, 0, None)),
+    ],
+)
+def test_what_is_chosen_of_the_work(analytics, chosen, qty_miss, qty, expected):
+    found = analytics.works([record(1)], [release(100 + n) for n in range(qty_miss)])
+
+    work = analytics.choose_work(found, chosen, qty)
+
+    assert (work["chosen"], sum(len(d["items"]) for d in work["decades"]), work["qty_shown"], work["more"]) == expected
+    assert (work["qty_have"], work["qty_miss"]) == (1, qty_miss)
+
+
 def test_the_buttons_choose_and_keep_their_numbers(load, client):
     load(14)
 

@@ -50,8 +50,8 @@ def test_the_menu_opens_the_help(client):
     assert 'href="/help/user/"' in client.get("/nowhere").text
 
 
-def test_the_menu_says_where_you_are(web, client, monkeypatch):
-    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+def test_the_menu_says_where_you_are(settings_page, client, monkeypatch):
+    monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     page = client.get("/config").text
 
     assert page.count('aria-current="page"') == 1

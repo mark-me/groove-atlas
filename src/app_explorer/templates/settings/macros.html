@@ -1,7 +1,7 @@
 {# What the forms of the settings page share. Each form is sent by HTMX, and replaced by the answer.
    The app says what is wrong, not the browser, hence `novalidate`.
    `method` and `action` are for when HTMX is not there: a form would put a secret in the address #}
-{% macro form_tag(part) %}<form id="form-{{ part }}" class="settings-form" method="post" action="{{ url_for('save_config', part=part) }}" hx-post="{{ url_for('save_config', part=part) }}" hx-swap="outerHTML" hx-sync="this:drop" autocomplete="off" novalidate>{% endmacro %}
+{% macro form_tag(part) %}<form id="form-{{ part }}" class="settings-form" method="post" action="{{ url_for('settings.save', part=part) }}" hx-post="{{ url_for('settings.save', part=part) }}" hx-swap="outerHTML" hx-sync="this:drop" autocomplete="off" novalidate>{% endmacro %}
 
 {% macro problem(errors, name) %}{% if errors[name] %}<div id="{{ name }}-problem" class="invalid-feedback d-block" role="alert">{{ errors[name] }}</div>{% endif %}{% endmacro %}
 

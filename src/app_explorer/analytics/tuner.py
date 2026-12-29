@@ -162,6 +162,23 @@ def station_name(genre: str | None, style: str | None) -> str:
     return style or (f"All {genre}" if genre else "Everything")
 
 
+def station_of(genre: str | None, style: str | None, genres: list, styles: list) -> dict | None:
+    """The station that a record or an artist was chosen on, for a way back to it.
+
+    Args:
+        genre (str | None): The genre of the station, as the address says.
+        style (str | None): Its style.
+        genres (list): The names of the genres that the record or artist can have been on.
+        styles (list): Those of the styles.
+
+    Returns:
+        dict | None: The `genre`, `style` and `name`, or None when it is on no such station.
+    """
+    if not (genre or style) or (genre and genre not in genres) or (style and style not in styles):
+        return None
+    return {"genre": genre or None, "style": style or None, "name": station_name(genre, style)}
+
+
 def sounds_like(records: dict, id_release: int, qty: int) -> list:
     """The records by others that share the most styles with one, and then those closest in year.
 

@@ -24,7 +24,8 @@ The web app and the worker are two processes with the same code. [honcho](https:
 
 | Path | Holds |
 | ---- | ----- |
-| `src/app_explorer/app.py` | The routes: see [Web App](web-app.md) |
+| `src/app_explorer/app.py` | The Flask app, and the routes of the collection: see [Web App](web-app.md) |
+| `src/app_explorer/settings_page.py` | The routes of the settings, the access to Discogs and the load |
 | `src/app_explorer/settings.py` | The settings: see [Configuration](configuration.md) |
 | `src/app_explorer/analytics/` | The queries behind the pages |
 | `src/app_explorer/tasks.py`, `celery_config.py` | The Celery tasks and the connection to Redis |
