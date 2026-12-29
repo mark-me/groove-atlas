@@ -1,7 +1,6 @@
 {# What changed the prices of the records, a part of Figures. analytics/prices.py says where the steps are #}
 {% from 'macro_cards.html' import day, records -%}
-{% macro signed(amount) %}{{ '+' if amount > 0 else '−' }}{{ amount|abs|money(currency_prices) }}{% endmacro %}
-{% macro about(step) %}{{ step.name }}: {{ signed(step.amount) }} · {{ records(step.qty) }}{% if step.qty > 1 %}, the most by {{ step.most[0] }}: {{ signed(step.most[1]) }}{% else %}: {{ step.most[0] }}{% endif %}{% endmacro %}
+{% macro about(step) %}{{ step.name }}: {{ step.amount|signed(currency_prices) }} · {{ records(step.qty) }}{% if step.qty > 1 %}, the most by {{ step.most[0] }}: {{ step.most[1]|signed(currency_prices) }}{% else %}: {{ step.most[0] }}{% endif %}{% endmacro %}
 {# The period counts for each picture of the prices. `part` is the one to come back to #}
 {% macro choose_period(part) %}
   {% if changed.periods|length > 1 %}
@@ -25,10 +24,10 @@
       {% if not changed.periods %}
         From the next load on, you see here what changes that.
       {% else %}
-        That is {% if more|abs < 0.005 %}as much as{% else %}<b>{{ more|abs|money(currency_prices) }} {{ 'more' if more > 0 else 'less' }}</b> than{% endif %} on {{ day(changed.since) }}.
+        That is {% if more|way == 'same' %}as much as{% else %}<b>{{ more|abs|money(currency_prices) }} {{ 'more' if more > 0 else 'less' }}</b> than{% endif %} on {{ day(changed.since) }}.
         {% if changed.steps %}
           {% set largest = changed.steps|sort(attribute='size')|last %}
-          The largest step is {{ largest.what }}: {{ signed(largest.amount) }}.
+          The largest step is {{ largest.what }}: {{ largest.amount|signed(currency_prices) }}.
         {% else %}
           No price changed, and no record came or left.
         {% endif %}
@@ -46,7 +45,7 @@
               <div class="stairs-air">
                 <i class="stairs-block" style="bottom: {{ step.bottom }}px; height: {{ step.height }}px"></i>
                 <i class="stairs-level" style="bottom: {{ step.level }}px"></i>
-                <b style="bottom: {{ step.bottom + step.height + 6 if step.amount > 0 else step.bottom - 22 }}px">{{ signed(step.amount) }}</b>
+                <b style="bottom: {{ step.bottom + step.height + 6 if step.amount > 0 else step.bottom - 22 }}px">{{ step.amount|signed(currency_prices) }}</b>
               </div>
               <span>{{ step.name }}</span>
             </div>
@@ -64,7 +63,7 @@
           <thead><tr><th>Step</th><th class="text-end">Amount</th><th class="text-end">Records</th><th>The most by</th></tr></thead>
           <tr><td>{{ day(changed.since) }}</td><td class="text-end">{{ changed.then|money(currency_prices, cents=true) }}</td><td></td><td></td></tr>
           {% for step in changed.steps %}
-            <tr><td>{{ step.name }}</td><td class="text-end">{{ '+' if step.amount > 0 else '−' }}{{ step.amount|abs|money(currency_prices, cents=true) }}</td><td class="text-end">{{ '{:,}'.format(step.qty) }}</td><td>{{ step.most[0] }}</td></tr>
+            <tr><td>{{ step.name }}</td><td class="text-end">{{ step.amount|signed(currency_prices, cents=true) }}</td><td class="text-end">{{ '{:,}'.format(step.qty) }}</td><td>{{ step.most[0] }}</td></tr>
           {% endfor %}
           <tr><td>{{ day(changed.until) }}</td><td class="text-end">{{ changed.now|money(currency_prices, cents=true) }}</td><td class="text-end">{{ '{:,}'.format(changed.qty) }}</td><td></td></tr>
         </table>
@@ -87,7 +86,7 @@
     <p>
       {% if changed.chosen == 'first' %}Of your {{ records(balloons['items']|length) }} with a price{% else %}Of the {{ records(balloons['items']|length) }} with a price that you added since {{ day(changed.since) }}{% endif %},
       <b>{{ '{:,}'.format(balloons.up) }} gained</b>, <b>{{ '{:,}'.format(balloons.down) }} lost</b> and {{ '{:,}'.format(balloons.same) }} stayed the same.
-      Together they went from {{ balloons.then|money(currency_prices) }} to {{ balloons.now|money(currency_prices) }}{% if more|abs >= 0.005 %}: {{ signed(more) }}{% endif %}.
+      Together they went from {{ balloons.then|money(currency_prices) }} to {{ balloons.now|money(currency_prices) }}{% if more|way != 'same' %}: {{ more|signed(currency_prices) }}{% endif %}.
     </p>
     <div class="figures-sky balloons">
       <div class="balloons-lines" style="height: {{ balloons.height }}px" aria-hidden="true">

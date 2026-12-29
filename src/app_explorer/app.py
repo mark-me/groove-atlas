@@ -41,11 +41,13 @@ from app_explorer.analytics import (
     radar,
     rays,
     sky,
+    signed,
     stairs,
     wave,
+    way,
 )
 from app_explorer.celery_config import celery_app
-from app_explorer.currency import CURRENCIES, SYMBOLS, chosen_currency, other_than_account
+from app_explorer.currency import CURRENCIES, chosen_currency, other_than_account, symbol
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
@@ -72,6 +74,9 @@ app.register_blueprint(help_pages)
 app.jinja_env.globals.update(name_without_page=name_without_page)
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
+app.jinja_env.filters["signed"] = signed
+app.jinja_env.filters["symbol"] = symbol
+app.jinja_env.filters["way"] = way
 # For the foot of each page. The image knows its version; the app run from source does not.
 app.jinja_env.globals.update(
     app_version=os.environ.get("APP_VERSION") or "dev", year=lambda: datetime.date.today().year
@@ -422,20 +427,17 @@ def figures():
 
     This route renders how many records are from each year, how many were added in each year, what
     the collection was worth at each load, what changed the prices of its records, and which are rare
-    and wanted. The query can
-    have a year to show the records of: `music`, 0 for those without a year, or `added`; and the
-    period in which prices changed (`since`), what to divide that change `by`, and the `group` of
-    that to show the records of.
+    and wanted. The query can have a year to show the records of: `music`, 0 for those without a
+    year, or `added`; and the period in which prices changed (`since`), what to divide that change
+    `by`, and the `group` of that to show the records of.
     """
     db_figures = Figures(file_db=file_db)
     music = db_figures.music()
     value = Value(file_db=file_db).loads()
     changed = Prices(file_db=file_db).changed(request.args.get("since"))
     wanted = Wanted(file_db=file_db).records()
-    for record in wanted["records"] if wanted else []:
-        # Without a currency of its own, a price is in that of the account
-        code = record["currency"]
-        record["symbol"] = SYMBOLS.get(code, code) or value["currency"] or "?"
+    # With one load there is nothing to compare yet
+    compared = changed if changed and changed["periods"] else None
     return render_template(
         "figures.html",
         music=music,
@@ -449,11 +451,11 @@ def figures():
         chosen_currency=other_than_account(config["currency"], value["currency"]),
         changed=changed,
         stairs=stairs(changed) if changed and changed["steps"] else None,
-        balloons=balloons(changed) if changed and changed["periods"] else None,
-        desk=Desk(file_db=file_db).sliders(changed, request.args.get("by"), request.args.get("group"))
-        if changed and changed["periods"] and changed["now"]
+        balloons=balloons(compared) if compared else None,
+        desk=Desk(file_db=file_db).sliders(compared, request.args.get("by"), request.args.get("group"))
+        if compared and compared["now"]
         else None,
-        currency_prices=SYMBOLS.get(changed["currency"], changed["currency"]) if changed else None,
+        currency_prices=symbol(changed["currency"]) if changed else None,
         wanted=wanted,
         queues=queues(wanted["records"]) if wanted else None,
         title="Figures",

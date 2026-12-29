@@ -3,6 +3,8 @@
 import datetime as dt
 import math
 
+from .value import way
+
 # In pixels. The horizon is halfway
 HEIGHT, EDGE = 320, 34
 # How many times the price the highest line can be, as many times above the horizon as below it
@@ -55,7 +57,7 @@ def balloons(changed: dict) -> dict:
             "radius": round(max(largest * math.sqrt(copy["price_now"] / dearest), SMALLEST), 1),
             "reach": round(abs(y - horizon), 1),
             "changed": ratio - 1,
-            "way": _way(copy),
+            "way": way(copy["price_now"] - copy["price_first"]),
         })
     width = max(len(priced) * room, NARROW)
     years = _years(items, apart=YEAR / width * 100)
@@ -77,12 +79,6 @@ def balloons(changed: dict) -> dict:
         "horizon": horizon,
         "width": width,
     }
-
-
-def _way(copy: dict) -> str:
-    """Whether a price went up, down, or stayed the same."""
-    change = copy["price_now"] - copy["price_first"]
-    return "same" if abs(change) < 0.005 else "up" if change > 0 else "down"
 
 
 def _times(copy: dict) -> float:

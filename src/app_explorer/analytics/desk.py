@@ -5,6 +5,8 @@ from collections import defaultdict
 from db_operations import DBStorage
 
 from .artists import SQL_YEAR
+from .prices import SQL_AT_LOAD
+from .value import way
 
 # What the records can be divided by, with what a record without one is called
 SQL_GROUPS = {
@@ -35,7 +37,7 @@ class Desk(DBStorage):
 
         Returns:
             dict: What it is divided `by`, and the `choices` for that. The `sliders`, each with its
-                `name`, the `change`, how many records (`qty`), whether that is `few`, and in pixels
+                `name`, the `change` and which `way` that is, how many records (`qty`), whether that is `few`, and in pixels
                 its `place` from below and its `reach` from zero; the `total` of all; the `best` and
                 the `worst` one, None when none gained or lost; the `height`, and where `zero` is.
                 The `chosen` slider with its `records`, or None.
@@ -55,8 +57,8 @@ class Desk(DBStorage):
             for name in of_copy:
                 groups[name].append(copy | {"change": change, "share": change / len(of_copy), "parts": len(of_copy)})
         sliders = _placed(_folded(groups), by)
-        ups = [slider for slider in sliders if slider["change"] >= 0.005]
-        downs = [slider for slider in sliders if slider["change"] <= -0.005]
+        ups = [slider for slider in sliders if slider["way"] == "up"]
+        downs = [slider for slider in sliders if slider["way"] == "down"]
         found = next((slider for slider in sliders if slider["name"] == chosen), None)
         return {
             "by": by,
@@ -76,9 +78,8 @@ class Desk(DBStorage):
             return []
         ids = ", ".join(str(int(record["id_release"])) for record in records)
         sql = f"""
-            SELECT s.id_release, v.dt_loaded, s.qty_want, s.qty_for_sale
-            FROM release_stats s ASOF INNER JOIN collection_value v ON s.dt_loaded >= v.dt_loaded
-            WHERE s.id_release IN ({ids}) AND v.dt_loaded <= :until ORDER BY s.dt_loaded
+            SELECT id_release, dt_loaded, qty_want, qty_for_sale FROM ({SQL_AT_LOAD})
+            WHERE id_release IN ({ids}) AND dt_loaded <= :until ORDER BY dt_stored
         """
         at_load, last = {}, {}
         for id_release, load, *numbers in self.read_sql(sql, until=until).rows():
@@ -138,9 +139,9 @@ def _placed(sliders: list, by: str) -> list:
     most = max((abs(slider["change"]) for slider in sliders), default=0)
     placed = []
     for slider in sorted(sliders, key=lambda slider: (slider["name"] in last, order(slider))):
-        part = slider["change"] / most if most >= 0.005 else 0
+        part = slider["change"] / most if way(most) == "up" else 0
         up = part * (HEIGHT / 2 - EDGE)
         placed.append(slider | {
-            "few": slider["qty"] < FEW, "place": round(HEIGHT / 2 + up, 1), "reach": round(abs(up), 1),
+            "way": way(slider["change"]), "few": slider["qty"] < FEW, "place": round(HEIGHT / 2 + up, 1), "reach": round(abs(up), 1),
         })
     return placed

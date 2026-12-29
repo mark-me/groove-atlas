@@ -4,18 +4,22 @@ import datetime as dt
 
 from db_operations import DBStorage
 
-from .value import round_amounts
+from .value import way
 
-# The prices of the loads that count, each with the load it is from. A price belongs to the last load
-# that started before it. It is the middle one of the last three, as soon as there are three, so one
-# odd seller does not count. A load without a price leaves the last one as it is
-SQL_PRICES = """
-    of_load AS (
-        SELECT s.id_release, v.dt_loaded, s.currency, s.amt_price_lowest AS amount, s.dt_loaded AS dt_price
-        FROM release_stats s ASOF INNER JOIN collection_value v ON s.dt_loaded >= v.dt_loaded
-    ),
+# The numbers of a record at a load, which is the last one that started before they were stored. So a
+# load that was stopped and went on is one load
+SQL_AT_LOAD = """
+    SELECT s.id_release, v.dt_loaded, s.currency, s.amt_price_lowest AS amount, s.dt_loaded AS dt_stored,
+        s.qty_want, s.qty_for_sale
+    FROM release_stats s ASOF INNER JOIN collection_value v ON s.dt_loaded >= v.dt_loaded
+"""
+# The prices of the loads that count, each with the load it is from. It is the middle one of the last
+# three, as soon as there are three, so one odd seller does not count. A load without a price leaves
+# the last one as it is
+SQL_PRICES = f"""
+    of_load AS ({SQL_AT_LOAD}),
     one_each AS (
-        SELECT id_release, dt_loaded, arg_max(amount, dt_price) AS amount FROM of_load
+        SELECT id_release, dt_loaded, arg_max(amount, dt_stored) AS amount FROM of_load
         WHERE amount IS NOT NULL AND currency = :currency
             AND dt_loaded IN (SELECT dt_loaded FROM collection_copies)
         GROUP BY ALL
@@ -48,12 +52,8 @@ class Prices(DBStorage):
             dict: The `loads`, when each started, in the order of time; the `currency` as a code, and
                 `other_currency`, how many loads had another one.
         """
-        sql = """
-            WITH of_load AS (
-                SELECT v.dt_loaded, s.currency
-                FROM release_stats s ASOF INNER JOIN collection_value v ON s.dt_loaded >= v.dt_loaded
-                WHERE s.amt_price_lowest IS NOT NULL
-            )
+        sql = f"""
+            WITH of_load AS (SELECT * FROM ({SQL_AT_LOAD}) WHERE amount IS NOT NULL)
             SELECT c.dt_loaded, mode(o.currency) FROM (SELECT DISTINCT dt_loaded FROM collection_copies) c
             LEFT JOIN of_load o ON o.dt_loaded = c.dt_loaded GROUP BY 1 ORDER BY 1
         """
@@ -73,10 +73,11 @@ class Prices(DBStorage):
         Returns:
             dict | None: The `periods` to choose from, which one is `chosen`, when it is `since` and
                 `until`; the amounts `then` and `now`; the `steps` from one to the other, each with
-                a `name`, `what` it is, the `amount` and its `size` without the sign, how many records (`qty`) and the `most`, the
-                title and amount of the one that did the most; the `copies` that are there now, as
-                `_copies` gives them, how many that are (`qty`) and how many never had a price (`without_price`); the `currency` and
-                `other_currency` as in `loads`. With one load there are no `periods` or `steps`.
+                a `name`, `what` it is, the `amount` and its `size` without the sign, how many records
+                (`qty`) and the `most`, the title and amount of the one that did the most; the
+                `copies` that are there now, as `_copies` gives them, how many that are (`qty`) and
+                how many never had a price (`without_price`); the `currency` and `other_currency` as
+                in `loads`. With one load there are no `periods` or `steps`.
                 None when there is no load with prices.
         """
         found = self.loads()
@@ -99,8 +100,8 @@ class Prices(DBStorage):
             if copy["dt_priced"] > start:
                 steps["bought" if copy["dt_priced"] == copy["dt_first"] else "first"].append((copy["title"], copy["price_first"]))
             change = copy["price_now"] - copy["price_first"]
-            if abs(change) >= 0.005:
-                steps["rose" if change > 0 else "fell"].append((copy["title"], change))
+            if way(change) != "same":
+                steps["rose" if way(change) == "up" else "fell"].append((copy["title"], change))
         there = [copy for copy in copies if copy["is_there"]]
         return found | {
             "periods": list(periods),
@@ -170,11 +171,11 @@ def stairs(changed: dict) -> dict:
     levels = [changed["then"]]
     for step in changed["steps"]:
         levels.append(levels[-1] + step["amount"])
-    amounts = round_amounts(max(min(levels), 0), max(levels))
     # The highest and lowest level reach the edges, however small the change is next to the total
     low, high = min(levels), max(levels)
     if high - low < 0.01:
-        low, high = amounts[0], amounts[-1]
+        # Halfway, as there is no step to speak of
+        low, high = low - 1, high + 1
 
     def up(amount: float) -> float:
         return round(EDGE + (amount - low) / (high - low) * (HEIGHT - 2 * EDGE), 1)

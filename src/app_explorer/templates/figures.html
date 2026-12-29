@@ -90,7 +90,7 @@
     About <b>{{ last.middle|money(currency) }}</b> on {{ day(last.at) }}, between {{ last.low|money(currency) }} and {{ last.high|money(currency) }}, for {{ records(last.qty) }}.
     {% if wave %}
       {% set more, extra = last.middle - first.middle, last.qty - first.qty %}
-      That is {% if more|abs < 0.005 %}as much as{% else %}<b>{{ more|abs|money(currency) }} {{ 'more' if more > 0 else 'less' }}</b> than{% endif %} on {{ day(first.at) }}, with
+      That is {% if more|way == 'same' %}as much as{% else %}<b>{{ more|abs|money(currency) }} {{ 'more' if more > 0 else 'less' }}</b> than{% endif %} on {{ day(first.at) }}, with
       {% if extra %}{{ records(extra|abs) }} {{ 'more' if extra > 0 else 'fewer' }}{% else %}as many records{% endif %}.
     {% else %}
       From the next load on, you see here how that changes.
