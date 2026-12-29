@@ -43,8 +43,6 @@ class Discogs:
             currency (str | None): The one to ask prices in, None for that of the user's account
         """
         self.file_db = file_db
-        self.consumer_key = consumer_key
-        self.consumer_secret = consumer_secret
         self.currency = currency
         self.secrets = {"name": None, "secret": None, "token": None, "user": None}
         self.user_secrets_file = SecretsYAML(
@@ -53,13 +51,28 @@ class Discogs:
             expected_keys=set(self.secrets.keys()),
         )
         self.user_agent = "boelmuziek"
+        self._set_keys(consumer_key, consumer_secret)
+        if self.has_keys():
+            self.check_user_tokens()
+
+    def _set_keys(self, consumer_key: str | None, consumer_secret: str | None) -> None:
+        self.consumer_key = consumer_key
+        self.consumer_secret = consumer_secret
         self.client_discogs = Client(
-            self.user_agent,
-            consumer_key=self.consumer_key,
-            consumer_secret=self.consumer_secret,
+            self.user_agent, consumer_key=consumer_key, consumer_secret=consumer_secret
         )
         self.client_discogs.set_timeout(*TIMEOUTS_PAGE)
-        self.check_user_tokens()
+
+    def use_keys(self, consumer_key: str | None, consumer_secret: str | None) -> None:
+        """Goes on with another key and secret, when they have changed.
+
+        Args:
+            consumer_key (str | None): The key of this app at Discogs
+            consumer_secret (str | None): The secret that belongs to the key
+        """
+        # Not when they are the same: the client keeps what a login at Discogs that is under way needs
+        if (consumer_key, consumer_secret) != (self.consumer_key, self.consumer_secret):
+            self._set_keys(consumer_key, consumer_secret)
 
     def has_keys(self) -> bool:
         """Checks whether the app has the key and secret to identify itself to Discogs.
@@ -79,7 +92,7 @@ class Discogs:
             bool: True if user tokens are found and set, False otherwise.
         """
         if not self.has_keys():
-            logger.warning("No key and secret for Discogs, set DISCOGS_CONSUMER_KEY and _SECRET")
+            logger.warning("No key and secret for Discogs in settings.yml")
             return False
         result = self.user_secrets_file.read_secrets()
         if result is not None:

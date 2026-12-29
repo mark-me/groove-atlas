@@ -33,4 +33,4 @@ A mistake costs the most in the load: `tasks.py`, `utils/manage_db.py` and the o
 - **The Python version** is in `.python-version` and twice in the `Dockerfile`. Move them together.
 - **A library from a CDN** needs a fixed version and an `integrity` hash in its template.
 - **`/data`** on the owner's computer holds a real collection, or an unfinished load. Never delete or change it to try something out.
-- **`.env` and `secrets.yml`** hold keys. Never commit or print them.
+- **`.env`, `settings.yml` and `secrets.yml`** hold keys. Never commit or print them.

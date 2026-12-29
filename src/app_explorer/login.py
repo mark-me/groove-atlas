@@ -10,7 +10,9 @@ from pathlib import Path
 
 from flask import Blueprint, Flask, Response, current_app, redirect, render_template, request, session, url_for
 from flask.sessions import SecureCookieSessionInterface
+from werkzeug.security import check_password_hash
 
+from app_explorer.settings import SettingsError, load_settings
 from log_config import logging
 
 logger = logging.getLogger(__name__)
@@ -19,6 +21,8 @@ blueprint = Blueprint("login", __name__)
 
 # What the login page and the offline page need, with nothing in it about the collection
 OPEN = {"static", "login.page", "serve_manifest", "serve_sw", "offline"}
+# Of those, what does not need the settings
+WITHOUT_SETTINGS = OPEN - {"login.page"}
 
 STAYS_LOGGED_IN = datetime.timedelta(days=30)
 
@@ -38,23 +42,22 @@ class Sessions(SecureCookieSessionInterface):
         return request.is_secure or request.headers.get("X-Forwarded-Proto") == "https"
 
 
-def add_login(app: Flask, settings: dict) -> None:
+def add_login(app: Flask, file_db: str) -> None:
     """Closes the app with the password, when the settings have one.
 
     Args:
         app (Flask): The app.
-        settings (dict): The settings; the key for the cookies is kept next to the database.
+        file_db (str): The database; the key for the cookies is kept next to it.
     """
     app.config.update(
-        GROOVE_ATLAS=settings,
         # A name of its own: apps on other ports of the same computer get to see the cookie too
         SESSION_COOKIE_NAME="groove_atlas",
         SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=STAYS_LOGGED_IN,
     )
-    app.secret_key = secret_key(Path(settings["db_file"]).parent / "session.key")
+    app.secret_key = secret_key(Path(file_db).parent / "session.key")
     app.session_interface = Sessions()
-    app.jinja_env.globals["can_log_out"] = lambda: bool(settings["password"])
+    app.jinja_env.globals["can_log_out"] = lambda: bool(load_settings()["password"])
     app.register_blueprint(blueprint)
 
 
@@ -87,20 +90,20 @@ def secret_key(file: Path) -> str:
 
 
 @functools.lru_cache(maxsize=4)
-def _proof(password: str, key: str) -> str:
+def _proof(password_hash: str, key: str) -> str:
     """What a cookie holds for someone who gave this password.
 
     It is slow on purpose, so nobody can try many passwords on a cookie. Each request needs it, so
     it is worked out once.
 
     Args:
-        password (str): The password.
+        password_hash (str): The password as the settings have it.
         key (str): The key of this installation.
 
     Returns:
         str: Something that another password does not give, and that does not tell the password.
     """
-    return hashlib.scrypt(password.encode(), salt=key.encode(), n=2**14, r=8, p=1).hex()
+    return hashlib.scrypt(password_hash.encode(), salt=key.encode(), n=2**14, r=8, p=1).hex()
 
 
 def _way_back(address: str | None) -> str:
@@ -120,8 +123,17 @@ def _way_back(address: str | None) -> str:
 
 @blueprint.before_app_request
 def ask_password():
-    """Leads to the login page who is not logged in, when the settings have a password."""
-    password = current_app.config["GROOVE_ATLAS"]["password"]
+    """Leads to the login page who is not logged in, when the settings have a password.
+
+    Without settings that can be read nobody knows whether there is one, so then nothing opens.
+    """
+    if request.endpoint in WITHOUT_SETTINGS:
+        return None
+    try:
+        password = load_settings()["password"]
+    except SettingsError as e:
+        logger.error(f"No page is shown, as settings.yml cannot be used. {e}")
+        return render_template("settings_wrong.html", problem=str(e)), 503
     if not password or request.endpoint in OPEN:
         return None
     if hmac.compare_digest(session.get("login", ""), _proof(password, current_app.secret_key)):
@@ -136,14 +148,14 @@ def ask_password():
 @blueprint.route("/login", methods=["GET", "POST"])
 def page():
     """The login page, and what it sends."""
-    password = current_app.config["GROOVE_ATLAS"]["password"]
+    password = load_settings()["password"]
     way_back = _way_back(request.args.get("next"))
     if not password:
         return redirect(way_back)
     if request.method == "GET":
         return render_template("login.html", wrong=False)
     given = request.form.get("password", "")
-    if not hmac.compare_digest(given.encode(), password.encode()):
+    if not check_password_hash(password, given):
         logger.warning("Someone tried to log in with a wrong password")
         return render_template("login.html", wrong=True), 401
     session.permanent = True

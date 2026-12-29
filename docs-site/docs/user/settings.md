@@ -4,7 +4,7 @@ icon: lucide/settings
 
 # Settings
 
-**How do I want it to work?** **Settings** in the menu connects the app to Discogs and loads your collection. What you choose for that is in `.env`, next to `docker-compose.yml`.
+**How do I want it to work?** **Settings** in the menu connects the app to Discogs and loads your collection. What you choose for that is in the file [`settings.yml`](#file).
 
 | On the page | See |
 | ----------- | --- |
@@ -14,12 +14,46 @@ icon: lucide/settings
 | When the next load is | [Load every week](#schedule) |
 | A currency that Discogs does not have | [Choose the currency](#currency) |
 
-## ⏰ Load every week {#schedule}
+## 📄 The file with settings {#file}
 
-A load can start by itself, once a week. Put the day, in English, and the time in `.env`, and run `docker compose up -d`:
+Your settings are in `/data/groove-atlas/settings.yml`, next to your collection. An update of the app leaves the file alone.
+
+| Name | What it is |
+| ---- | ---------- |
+| `url` | The address at which you open the app. Discogs sends you back to it |
+| `password` | Asked for when you open the app. See [below](#password) |
+| `discogs_consumer_key`, `discogs_consumer_secret` | The key and secret of the app, from step 3 of the [installation](installation.md#install-with-docker-compose) |
+| `currency` | [The currency](#currency) for the prices |
+| `load_at` | When a load [starts by itself](#schedule) |
+| `ntfy_url` | Where [a message](#message) about a load goes |
+
+To change one, open the file as the user `root`, and put the value after the name, a colon and a space:
 
 ```bash
-GROOVE_ATLAS_LOAD_AT=sunday 03:00
+sudo nano /data/groove-atlas/settings.yml
+```
+
+- **A change counts at once.** You do not have to start the app again. A load that runs goes on with the settings it started with.
+- **Put a number, `yes` or `no`, or a text with a `#` or a colon between quotes**: `password: "0123"`.
+- **A name with nothing after it** is a setting that you do not use.
+- **With a mistake in the file** no page opens, but one that says on which line it is. So a typing error never opens the app without its password. Correct the file, and open the page again.
+- **Keep the file to yourself**: the key of Discogs and the address for messages can be read in it.
+
+!!! note "Coming from `.env`"
+    Before v0.7.0 the settings were in `.env` and `docker-compose.yml`. The first time that the app starts without `settings.yml`, it makes the file from them. After that it does not use them any more, and the settings page names the ones that you can remove. `REDIS_URL` and `TZ` stay in `docker-compose.yml`.
+
+## 🔑 The password {#password}
+
+Write a new password after `password:` and open the app. The app then replaces it in the file by a hash: a text from which nobody can read the password. It writes the whole file for that, so remarks of your own in it are lost. Every browser has to log in again.
+
+With nothing after `password:` the app asks for none.
+
+## ⏰ Load every week {#schedule}
+
+A load can start by itself, once a week. Put the day, in English, and the time in [`settings.yml`](#file):
+
+```yaml
+load_at: sunday 03:00
 ```
 
 The time is that of the time zone in `docker-compose.yml`: change `TZ` when you live elsewhere than in the Netherlands. The settings page says when the next load is.
@@ -31,13 +65,13 @@ With [a message](#message) you hear when it has worked, and when it has not.
 
 ## 💶 Choose the currency {#currency}
 
-Each load keeps the lowest price that each of your records is offered for. That is in the currency of your Discogs account, unless you choose another one in `.env`:
+Each load keeps the lowest price that each of your records is offered for. That is in the currency of your Discogs account, unless you choose another one in [`settings.yml`](#file):
 
-```bash
-GROOVE_ATLAS_CURRENCY=EUR
+```yaml
+currency: EUR
 ```
 
-Then run `docker compose up -d`. You can choose from AUD, BRL, CAD, CHF, DKK, EUR, GBP, JPY, MXN, NZD, SEK, USD and ZAR: those are the ones Discogs has. The settings page says so when it is another one, and the currency of your account then counts.
+You can choose from AUD, BRL, CAD, CHF, DKK, EUR, GBP, JPY, MXN, NZD, SEK, USD and ZAR: those are the ones Discogs has. The settings page says so when it is another one, and the currency of your account then counts.
 
 - **It counts from the next load on.** Prices from before stay as they are, in the currency they were in.
 - **What Discogs estimates for your whole collection** stays in the currency of your account.
@@ -47,10 +81,10 @@ Then run `docker compose up -d`. You can choose from AUD, BRL, CAD, CHF, DKK, EU
 The app can send a message to your phone when a load is done, or has stopped and waits for you. It does so through [ntfy](https://ntfy.sh), which is free and needs no account.
 
 1. Install the ntfy app on your phone, and subscribe to a topic. Choose a name that nobody guesses, such as `groove-atlas-` with a row of random letters: whoever knows the name can read the messages.
-2. Put its address in `.env`, and run `docker compose up -d`. A load that is running then [goes on](connect-discogs.md#resume) by itself.
+2. Put its address in [`settings.yml`](#file). It counts from the next load that starts.
 
-    ```bash
-    GROOVE_ATLAS_NTFY_URL=https://ntfy.sh/groove-atlas-k3v9x2q7
+    ```yaml
+    ntfy_url: https://ntfy.sh/groove-atlas-k3v9x2q7
     ```
 
 3. To see that the topic works, send it a message yourself:

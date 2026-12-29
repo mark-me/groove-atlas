@@ -146,9 +146,9 @@ def test_the_pictures_of_the_brand_are_there(load, client):
         assert client.get(picture).status_code == 200
 
 
-def test_discogs_sends_the_user_back_to_the_address_of_the_settings(web, client, monkeypatch):
+def test_discogs_sends_the_user_back_to_the_address_of_the_settings(web, client, settings, monkeypatch):
     asked = []
-    monkeypatch.setitem(web.config, "url", "https://music.example.org/")
+    settings(url="https://music.example.org/", discogs_consumer_key="key", discogs_consumer_secret="secret")
     monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: False)
     monkeypatch.setattr(
         web.discogs, "request_user_access", lambda url_callback: asked.append(url_callback) or "https://login"
@@ -158,10 +158,10 @@ def test_discogs_sends_the_user_back_to_the_address_of_the_settings(web, client,
     assert asked == ["https://music.example.org/receive-token"]
 
 
-def test_the_settings_say_so_without_a_key_for_discogs(web, client, monkeypatch):
-    monkeypatch.setattr(web.discogs, "consumer_key", None)
+def test_the_settings_say_so_without_a_key_for_discogs(client, settings):
+    settings(discogs_consumer_key=None, discogs_consumer_secret=None)
 
-    assert "DISCOGS_CONSUMER_KEY" in client.get("/config").text
+    assert "<code>discogs_consumer_key</code>" in client.get("/config").text
 
 
 @pytest.mark.parametrize("address, task", [("/discogs_etl", "discogs_etl"), ("/simulate_etl", "simulate_etl")])
@@ -196,18 +196,6 @@ def test_no_load_runs_when_the_worker_does_not_answer(web, client, monkeypatch):
     monkeypatch.setattr(web.celery_app.control, "broadcast", lambda *args, **kwargs: None)
 
     assert client.get("/task_etl_id").json["task_id"] is None
-
-
-def test_the_environment_replaces_a_setting(app_dir, monkeypatch):
-    from app_explorer.settings import load_settings
-
-    monkeypatch.setenv("REDIS_URL", "redis://redis:6379/0")
-    monkeypatch.setenv("GROOVE_ATLAS_URL", "https://music.example.org")
-
-    settings = load_settings()
-
-    assert settings["celery_broker_url"] == settings["celery_result_backend"] == "redis://redis:6379/0"
-    assert settings["url"] == "https://music.example.org"
 
 
 def test_old_backups_go_and_recent_ones_and_other_files_stay(tmp_path):

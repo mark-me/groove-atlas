@@ -1,11 +1,36 @@
-"""The settings of the app: config/config.yml, and what the environment says instead."""
+"""The settings of the app: those of the installation, and those of its owner in settings.yml.
+
+The owner's are in one file next to the database, so an update of the app leaves them alone. The
+environment only gives them the first time, when there is no file yet.
+"""
 
 import os
+import re
+from pathlib import Path
 
 import yaml
 from dotenv import load_dotenv
+from werkzeug.security import generate_password_hash
 
-# The environment variables that replace a setting in config.yml
+from log_config import logging
+
+logger = logging.getLogger(__name__)
+
+# What is in settings.yml, with the remark that goes above it
+REMARKS = {
+    "url": "The address at which you open the app. Discogs sends you back to it",
+    "password": "Asked for when you open the app. Nothing here: no login. Write a new one between quotes, and\n"
+    "# the app replaces it by its hash, from which nobody can read it",
+    "discogs_consumer_key": "The key and secret of the app, from https://www.discogs.com/settings/developers",
+    "discogs_consumer_secret": None,
+    "currency": "The currency for the price of a record, such as EUR. Nothing here: the one of your Discogs account",
+    "load_at": "When a load starts by itself each week: a day in English and a time, such as sunday 03:00.\n"
+    "# Nothing here: only when you start one",
+    "ntfy_url": "The address of your topic at ntfy, for a message when a load is done or has stopped.\n"
+    "# Nothing here: no messages",
+}
+
+# The environment variables that the file is made from, the first time
 FROM_ENVIRONMENT = {
     "GROOVE_ATLAS_URL": "url",
     "GROOVE_ATLAS_PASSWORD": "password",
@@ -16,20 +41,168 @@ FROM_ENVIRONMENT = {
     "DISCOGS_CONSUMER_SECRET": "discogs_consumer_secret",
 }
 
+# How a password looks once it is a hash
+HASH = re.compile(r"scrypt:\d+:\d+:\d+\$[^$]+\$[0-9a-f]+")
 
-def load_settings() -> dict:
-    """Reads the settings, from the folder the app is started in.
+# What was read last, with which file that was, as each page asks for the settings
+_last: tuple | None = None
+
+
+class SettingsError(Exception):
+    """The file with settings cannot be used. The text says why, with nothing of what is in the file."""
+
+
+def load_installation() -> dict:
+    """Reads what belongs to the installation, from the folder the app is started in.
 
     Returns:
-        dict: The settings of config.yml. One that the environment or a file .env gives comes from
-            there; REDIS_URL is used for both the broker and the results. Those that only the
-            environment has are None when it does not give them.
+        dict: What is in config.yml. REDIS_URL in the environment, or in a file .env, is used for
+            both the broker and the results.
     """
     load_dotenv(".env")
     with open("config/config.yml") as file:
-        settings = yaml.safe_load(file)
-    for variable, setting in FROM_ENVIRONMENT.items():
-        settings[setting] = os.environ.get(variable) or settings.get(setting)
+        installation = yaml.safe_load(file)
     if redis_url := os.environ.get("REDIS_URL"):
-        settings["celery_broker_url"] = settings["celery_result_backend"] = redis_url
+        installation["celery_broker_url"] = installation["celery_result_backend"] = redis_url
+    return installation
+
+
+def load_settings() -> dict:
+    """Reads all settings, as they are in the file now.
+
+    Returns:
+        dict: Those of the installation and those of the owner. One that is not filled in is None,
+            except the address of the app, and the password is a hash.
+
+    Raises:
+        SettingsError: If the file is not there, or something in it is wrong.
+    """
+    installation = load_installation()
+    file = settings_file(installation)
+    settings = _read(file)
+    if settings["password"] and not HASH.fullmatch(settings["password"]):
+        settings = _hide_password(file, settings)
+    return installation | settings | {"url": settings["url"] or installation["url"]}
+
+
+def settings_file(installation: dict) -> Path:
+    """Where the file is: next to the database."""
+    return Path(installation["db_file"]).parent / "settings.yml"
+
+
+def make_settings_file() -> None:
+    """Makes the file from the environment, when there is none: at the first start.
+
+    When that does not work the app starts nevertheless, to say on its pages what is wrong.
+    """
+    installation = load_installation()
+    file = settings_file(installation)
+    if os.path.lexists(file):
+        return
+    settings = {name: installation.get(name) for name in REMARKS}
+    settings |= {name: os.environ.get(variable) or settings[name] for variable, name in FROM_ENVIRONMENT.items()}
+    if settings["password"]:
+        settings["password"] = generate_password_hash(settings["password"])
+    try:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        # The web app and the worker start at once, and may both do this: what they write is the same
+        _write(file, settings)
+        logger.info(f"Made {file} from the environment, which is not used for these settings any more")
+    except OSError as e:
+        logger.error(f"Cannot make the file with settings: {e}")
+
+
+def unused_variables() -> list:
+    """The variables in the environment that have done their work, as the file has the settings."""
+    return [variable for variable in FROM_ENVIRONMENT if os.environ.get(variable)]
+
+
+def _which(file: Path) -> tuple:
+    """What tells one version of the file from another."""
+    about = file.stat()
+    return str(file), about.st_ino, about.st_size, about.st_mtime_ns, about.st_ctime_ns
+
+
+def _read(file: Path) -> dict:
+    global _last
+    try:
+        # Before reading: a change in between is then seen the next time
+        which = _which(file)
+        if _last and _last[0] == which:
+            return dict(_last[1])
+        settings = _parse(file.read_bytes())
+    except FileNotFoundError:
+        raise SettingsError("The file is not there. When the app starts again, it makes a new one.") from None
+    except OSError as e:
+        raise SettingsError(f"The file cannot be opened: {e.strerror}.") from None
+    _last = which, settings
+    return dict(settings)
+
+
+def _parse(content: bytes) -> dict:
+    """Takes the settings from the content of the file.
+
+    Nothing is guessed: a password with a mistake in its name would otherwise be no password.
+    """
+    try:
+        node = yaml.compose(content, Loader=yaml.SafeLoader)
+    except yaml.YAMLError as e:
+        # Not the error itself, as that has a piece of the file in it
+        mark = getattr(e, "problem_mark", None)
+        raise SettingsError(f"{f'Line {mark.line + 1}' if mark else 'The file'} is not YAML.") from None
+    if node is None:
+        raise SettingsError("The file is empty.")
+    if not isinstance(node, yaml.MappingNode):
+        raise SettingsError("The file has to have a line for each setting, with its name, a colon and a space.")
+    settings = dict.fromkeys(REMARKS)
+    seen = set()
+    for key, value in node.value:
+        line = key.start_mark.line + 1
+        if not isinstance(key, yaml.ScalarNode) or key.value not in REMARKS:
+            raise SettingsError(f"Line {line} has a name that is not one of the settings.")
+        if key.value in seen:
+            raise SettingsError(f"Line {line} has {key.value} for the second time.")
+        seen.add(key.value)
+        if value.tag == "tag:yaml.org,2002:null":
+            continue
+        # A password 0123 would be read as the number 83
+        if value.tag != "tag:yaml.org,2002:str":
+            raise SettingsError(f"Line {line}: what comes after {key.value} has to be between quotes.")
+        settings[key.value] = value.value or None
     return settings
+
+
+def _hide_password(file: Path, settings: dict) -> dict:
+    """Replaces a password that was written in the file by its hash, there too."""
+    global _last
+    before = _last
+    settings = settings | {"password": generate_password_hash(settings["password"])}
+    try:
+        # Someone may have saved the file again meanwhile. Then the next look does it
+        if before and _which(file) == before[0]:
+            _write(file, settings)
+            _last = _which(file), dict(settings)
+    except OSError as e:
+        logger.warning(f"Cannot replace the password in the file with settings by its hash: {e}")
+        # Or each look would give another hash, and end the logins
+        _last = before and (before[0], dict(settings))
+    return settings
+
+
+def _write(file: Path, settings: dict) -> None:
+    """Writes the whole file or nothing, for the user that the app runs as alone."""
+    lines = ["# The settings of Groove Atlas. A change counts at once, without starting the app again.\n"]
+    for name, remark in REMARKS.items():
+        value = settings.get(name)
+        lines.append(f"\n# {remark}\n" if remark else "")
+        lines.append(yaml.safe_dump({name: value}, allow_unicode=True, width=float("inf")) if value else f"{name}:\n")
+    part = file.with_name(f"{file.name}.{os.getpid()}")
+    try:
+        with open(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as opened:
+            opened.writelines(lines)
+            opened.flush()
+            # Before it gets its name, or a power cut could leave an empty file
+            os.fsync(opened.fileno())
+        os.replace(part, file)
+    finally:
+        part.unlink(missing_ok=True)

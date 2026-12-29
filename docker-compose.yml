@@ -6,6 +6,7 @@ services:
     restart: unless-stopped
     environment:
       - TZ=Europe/Amsterdam
+      # Only for the first start, as what is in .env: after that, settings.yml in /data counts
       - GROOVE_ATLAS_URL=http://localhost:5000
       - REDIS_URL=redis://redis:6379/0
     env_file:

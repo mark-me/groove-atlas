@@ -36,7 +36,7 @@ You choose the period for all but the first picture: since the last load, the la
 
 **The currency**
 
-- **You choose it** with `GROOVE_ATLAS_CURRENCY` in `.env`, such as `EUR`. Without it, it is the one of your Discogs account. A code that Discogs does not have is named on **Settings**, and that of your account counts.
+- **You choose it** with `currency` in `settings.yml`, such as `EUR`. Without it, it is the one of your Discogs account. A code that Discogs does not have is named on **Settings**, and that of your account counts.
 - **The prices of the records** are asked from Discogs in that currency, so the app converts nothing itself.
 - **The estimate for the whole collection** is in the currency of your account, which the app cannot choose. When that is another one, the sound wave says so. To have both the same, change it at Discogs.
 - **After a change** the pictures begin again in the new currency, as two currencies cannot be compared. What was there is kept, and is back when you go back.

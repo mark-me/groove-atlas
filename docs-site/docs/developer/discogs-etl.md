@@ -51,7 +51,7 @@ Each load runs in a new process of the worker (`worker_max_tasks_per_child`). Af
 
 ## 🗓️ Starting by itself {#schedule}
 
-The same look every minute starts the planned load, so no other process is needed for it. `next_load` in `schedule.py` turns `GROOVE_ATLAS_LOAD_AT` into the first moment after now, on the clock of the time zone `TZ`. The worker keeps that moment in its memory only: after a restart it counts from then on, so a moment that passed while the app was off is not made up for.
+The same look every minute starts the planned load, so no other process is needed for it. `next_load` in `schedule.py` turns `load_at` of `settings.yml` into the first moment after now, on the clock of the time zone `TZ`. When the owner changes it, the next look counts again from that moment on. The worker keeps that moment in its memory only: after a restart it counts from then on, so a moment that passed while the app was off is not made up for.
 
 `start_if_planned` puts the load in the queue as **Start** or **Continue** does, unless one runs or there is no access to Discogs. When Redis does not answer, the next look tries again, until two hours after the moment (`MAX_LATE`).
 

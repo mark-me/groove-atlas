@@ -12,7 +12,7 @@ FAILED = "Loading your collection has stopped{}. Open the settings of the app to
 
 
 @pytest.fixture
-def ntfy(app_dir, monkeypatch):
+def ntfy(settings):
     """The messages that were sent. Its `status` is what the server answers."""
     sent = Mock(texts=[], headers=[], status=200)
 
@@ -28,7 +28,7 @@ def ntfy(app_dir, monkeypatch):
 
     server = HTTPServer(("127.0.0.1", 0), Handler)
     Thread(target=server.serve_forever, daemon=True).start()
-    monkeypatch.setenv("GROOVE_ATLAS_NTFY_URL", f"http://:secret@127.0.0.1:{server.server_port}/topic")
+    settings(ntfy_url=f"http://:secret@127.0.0.1:{server.server_port}/topic")
     yield sent
     server.shutdown()
     server.server_close()
@@ -111,10 +111,10 @@ def test_without_an_address_nothing_is_sent(load, monkeypatch):
         ("ftp://secret/topic", None),
     ],
 )
-def test_a_message_that_cannot_be_sent_does_not_change_the_load(load, query, ntfy, monkeypatch, caplog, address, status):
+def test_a_message_that_cannot_be_sent_does_not_change_the_load(load, query, ntfy, settings, caplog, address, status):
     ntfy.status = status
     if address:
-        monkeypatch.setenv("GROOVE_ATLAS_NTFY_URL", address)
+        settings(ntfy_url=address)
 
     load(11)
     assert query("SELECT id_release FROM collection_items") == [(11,)]

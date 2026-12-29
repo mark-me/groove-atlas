@@ -50,7 +50,9 @@ The service worker keeps only the offline page, not the pages themselves: those 
 
 `app_explorer/login.py` closes every address when there is a password. Open are only the login page and what it and the installed app need: `static`, the manifest, the service worker and the offline page. A page leads to `/login`; what a script asks for gets a 401, after which the script loads its page again.
 
-A login is a signed cookie, `groove_atlas`, that stays for 30 days after the last visit. It is made from the password, so another password ends every login. The key that signs it is in `session.key`, next to the database; without that file everyone has to log in again, and a new one is made. With HTTPS, also in front of a proxy that sends `X-Forwarded-Proto`, the browser sends the cookie only that way.
+When `settings.yml` [cannot be used](configuration.md#owner), nobody knows whether there is a password. Every address then gives a 503 that says what is wrong with the file, and nothing else.
+
+A login is a signed cookie, `groove_atlas`, that stays for 30 days after the last visit. It is made from the hash of the password in `settings.yml`, so another password ends every login. The key that signs it is in `session.key`, next to the database; without that file everyone has to log in again, and a new one is made. With HTTPS, also in front of a proxy that sends `X-Forwarded-Proto`, the browser sends the cookie only that way.
 
 ## ❓ The help {#help}
 
@@ -137,7 +139,7 @@ sequenceDiagram
     App-->>User: redirect to /config
 ```
 
-The callback address is `GROOVE_ATLAS_URL` with `/receive-token`: see [Configuration](configuration.md).
+The callback address is `url` with `/receive-token`: see [Configuration](configuration.md).
 
 ## 📊 Progress {#progress}
 

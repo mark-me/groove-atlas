@@ -69,6 +69,19 @@ def query(app_dir):
 
 
 @pytest.fixture
+def settings(web, app_dir):
+    """Changes settings in the file, as its owner would. Afterwards the file is as it was."""
+    file = app_dir / "settings.yml"
+    before = file.read_bytes()
+
+    def change(**changed) -> None:
+        file.write_text(yaml.safe_dump(yaml.safe_load(file.read_text()) | changed))
+
+    yield change
+    file.write_bytes(before)
+
+
+@pytest.fixture
 def web(app_dir):
     """The module with the routes; `app_explorer.app` by itself is the Flask app."""
     import app_explorer  # noqa: F401

@@ -35,6 +35,8 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
 
     To have a load start by itself each week, fill in `GROOVE_ATLAS_LOAD_AT`: see [Load every week](settings.md#schedule).
 
+    The app reads `.env` once, at the first start, and keeps your settings in a file of its own: see [The file with settings](settings.md#file).
+
 4. In `docker-compose.yml`, set `GROOVE_ATLAS_URL` to the address at which you open the app, such as `http://my-server:5000`. Discogs sends you back to it after logging in.
 
 5. Start the containers. The first time, Docker gets the image:
@@ -44,6 +46,8 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
     ```
 
 6. Open that address. Without a collection, the app opens its settings page.
+
+Later changes go in [`settings.yml`](settings.md#file), not in `.env`.
 
 ## ⬆️ Update {#update}
 
@@ -67,10 +71,11 @@ Everything is in `/data/groove-atlas` on the host.
 | `collection_load.failed` | Where the last load stopped, when that was with an error |
 | `collection_load.lock` | Empty; it keeps a second load away |
 | `collection_load.times` | How often a load went on by itself after an interruption |
+| `settings.yml` | [Your settings](settings.md#file). The password is a hash; the key of Discogs and the address for messages are plain text |
 | `secrets.yml` | The access token for your Discogs account, as plain text |
 | `session.key` | The key that keeps you logged in, when there is a password |
 | `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. This is how to [go back to one](troubleshooting.md#restore) |
 | `redis/` | The data of Redis |
 
 !!! warning "Before you open the app to the internet"
-    Set `GROOVE_ATLAS_PASSWORD`, and put the app behind a reverse proxy with HTTPS: without it, the password can be read along the way. Without a password, anyone who can open the app can see your collection and start a load.
+    Set [a password](settings.md#password), and put the app behind a reverse proxy with HTTPS: without it, the password can be read along the way. Without a password, anyone who can open the app can see your collection and start a load.

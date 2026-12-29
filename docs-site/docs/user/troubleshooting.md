@@ -33,23 +33,27 @@ docker compose ps
 ```
 
 - **`redis` is missing or keeps restarting:** the app waits for it, and does not answer until it is there. `docker compose logs redis` says why. Another container may have the name `redis` already.
-- **`groove-atlas` is missing:** another program may use port 5000. In `docker-compose.yml`, change `5000:5000` to `5001:5000` for instance, and the port in `GROOVE_ATLAS_URL` with it.
+- **`groove-atlas` is missing:** another program may use port 5000. In `docker-compose.yml`, change `5000:5000` to `5001:5000` for instance, and the port of `url` in [`settings.yml`](settings.md#file) with it.
 
 After a change, run `docker compose up -d`.
 
 ### You forgot the password {#password}
 
-Fill in another one as `GROOVE_ATLAS_PASSWORD` in `.env`, and run `docker compose up -d`. Every browser then has to log in again. Your collection stays.
+Write another one after `password:` in [`settings.yml`](settings.md#password). Every browser then has to log in again. Your collection stays.
+
+### "The settings cannot be read" {#settings}
+
+There is a mistake in [`settings.yml`](settings.md#file), and the page says on which line. Correct it, and open the page again. When the file is gone, `docker compose restart` makes a new one from `.env`, or an empty one.
 
 ## 🔗 Connecting to Discogs
 
 | What you see | What to do |
 | ------------ | ---------- |
-| "The app has no key to identify itself to Discogs" | Fill in `DISCOGS_CONSUMER_KEY` and `DISCOGS_CONSUMER_SECRET` in `.env`: see step 3 of the [installation](installation.md#install-with-docker-compose). |
+| "The app has no key to identify itself to Discogs" | Fill in `discogs_consumer_key` and `discogs_consumer_secret` in [`settings.yml`](settings.md#file). Step 3 of the [installation](installation.md#install-with-docker-compose) says where they come from. |
 | "Discogs does not answer, or does not accept the key of the app" | Open [Discogs](https://www.discogs.com) to see whether it works. If it does, compare the key and the secret with those at Discogs. |
-| After you approve, a page that cannot be found | Discogs sends you to `GROOVE_ATLAS_URL` in `docker-compose.yml`. Set it to the address at which you open the app. |
+| After you approve, a page that cannot be found | Discogs sends you to `url` in [`settings.yml`](settings.md#file). Set it to the address at which you open the app. |
 
-Run `docker compose up -d` after a change, and choose **Allow Discogs access** again.
+After a change, open the settings page again and choose **Allow Discogs access** again.
 
 ## 📥 Loading
 
@@ -74,14 +78,14 @@ docker compose logs groove-atlas | grep "Cannot send the message"
 - **`MissingSchema`:** the address has to start with `https://` or `http://`.
 - **`ConnectionError` or `ConnectTimeout`:** the app cannot reach the server.
 
-Nothing there? Then see whether `GROOVE_ATLAS_NTFY_URL` is filled in, and whether you are subscribed to the same topic. [How to set it up](settings.md#message).
+Nothing there? Then see whether `ntfy_url` is filled in, and whether you are subscribed to the same topic. [How to set it up](settings.md#message).
 
 ### No load started by itself {#no-schedule}
 
 The settings page says when the next load is. When it does not:
 
 - **It says that the setting is wrong:** write a day in English and a time, such as `sunday 03:00`.
-- **It says nothing:** fill in `GROOVE_ATLAS_LOAD_AT` in `.env`, and run `docker compose up -d`. A `docker compose restart` does not read `.env` again.
+- **It says nothing:** fill in `load_at` in [`settings.yml`](settings.md#file). What is in `.env` does not count any more.
 
 When the moment has passed without a load:
 
