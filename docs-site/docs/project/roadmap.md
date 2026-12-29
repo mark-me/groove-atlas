@@ -8,7 +8,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 ## v0.6.0 · The collection in figures {#v060}
 
-What the collection is worth, and what is rare in it. It comes after the weekly load, as each load adds a point to the line.
+What the collection is worth, how that changes and what your purchases add to it, and what is rare in it. It comes after the weekly load, as each load adds a point to the line.
 
 - What the collection is worth · [Design](features/collection-value.md) · [#44](https://github.com/mark-me/groove-atlas/issues/44)
 - Rare and wanted · [Design](features/rare-and-wanted.md) · [#45](https://github.com/mark-me/groove-atlas/issues/45)
