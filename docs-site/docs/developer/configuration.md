@@ -28,7 +28,7 @@ In `settings.yml`, next to the database ([D9](../project/decisions.md#d9)). The 
 | `password` | `GROOVE_ATLAS_PASSWORD` | The hash of the password for every page, asked for on the [login page](web-app.md#login). Without it, there is no login. |
 | `discogs_consumer_key`, `discogs_consumer_secret` | `DISCOGS_CONSUMER_KEY`, `DISCOGS_CONSUMER_SECRET` | The key and secret with which the app identifies itself to Discogs. Without them, the settings page says so. |
 | `currency` | `GROOVE_ATLAS_CURRENCY` | The [currency](../user/settings.md#currency) to ask the price of a record in, one of `CURRENCIES` in `currency.py`. Without it, or with another one, it is that of the account at Discogs. |
-| `load_at` | `GROOVE_ATLAS_LOAD_AT` | The day and time at which a load [starts by itself](discogs-etl.md#schedule), such as `sunday 03:00`. Without it, none does. |
+| `load_at` | `GROOVE_ATLAS_LOAD_AT` | The day and time at which a load [starts by itself](discogs-etl.md#schedule), such as `sunday 03:00` for every week, or `day 15 03:00` for every month. Without it, none does. |
 | `ntfy_url` | `GROOVE_ATLAS_NTFY_URL` | The topic at ntfy for a [message](../user/settings.md#message) about how a load ended. Without it, nothing is sent. |
 
 - **Ask `load_settings()` each time** a setting is needed, and do not keep the answer: the owner can change the file at any moment. It only reads the file again when that has changed.

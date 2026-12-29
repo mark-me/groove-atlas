@@ -58,7 +58,7 @@ from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
 from app_explorer.message import say_test
 from app_explorer.navigation import PARTS, guide, place
-from app_explorer.schedule import DAYS, next_load
+from app_explorer.schedule import DATES, DAYS, next_load
 from app_explorer.settings import load_installation, load_settings, make_settings_file, save_settings, unused_variables
 from app_explorer.settings_form import FORMS, moment_parts
 from app_explorer.tasks import discogs_etl, simulate_etl
@@ -562,6 +562,7 @@ def settings_shown() -> dict:
         "currencies": CURRENCIES,
         "load_at": settings["load_at"],
         "days": DAYS,
+        "dates": DATES,
         **moment_parts(settings["load_at"]),
     }
     try:
@@ -613,7 +614,7 @@ def save_config(part: str):
             logger.error(f"Cannot write settings.yml: {e}")
             errors["form"] = "The app cannot write settings.yml, so nothing has changed. The log says why."
     # What was typed stays, except a secret
-    typed = {name: request.form[name] for name in ("url", "every", "day", "time") if name in request.form}
+    typed = {name: request.form[name] for name in ("url", "every", "day", "date", "time") if name in request.form}
     page = render_template(f"settings/{part}.html", config=settings_shown() | (typed if errors else {}), errors=errors, saved=not errors)
     if errors:
         return page

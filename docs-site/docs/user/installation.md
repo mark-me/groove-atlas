@@ -33,7 +33,7 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
 
     For a message on your phone when a load is done, fill in `GROOVE_ATLAS_NTFY_URL`: see [Get a message](settings.md#message).
 
-    To have a load start by itself each week, fill in `GROOVE_ATLAS_LOAD_AT`: see [Load every week](settings.md#schedule).
+    To have a load start by itself each week or month, fill in `GROOVE_ATLAS_LOAD_AT`: see [Let a load start by itself](settings.md#schedule).
 
     The app reads `.env` once, at the first start, and keeps your settings in a file of its own: see [The file with settings](settings.md#file).
 

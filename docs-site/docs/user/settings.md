@@ -53,14 +53,15 @@ Under **Access** you set a password, change it or remove it. To change or remove
 
 **Forgot it?** Write a new one after `password:` in [the file](#file), and open the app. The app then replaces it by a hash: a text from which nobody can read the password. With nothing after `password:` the app asks for none.
 
-## ⏰ Load every week {#schedule}
+## ⏰ Let a load start by itself {#schedule}
 
-A load can start by itself, once a week. Under **Loading**, set **Load by itself** to **Every week**, and choose the day and the time. The page then says when the next load is.
+A load can start by itself, once a week or once a month. Under **Loading**, set **Load by itself** to **Every week** or **Every month**, and choose the day and the time. The page then says when the next load is.
 
-The time is that of the time zone in `docker-compose.yml`: change `TZ` when you live elsewhere than in the Netherlands. In [the file](#file) it is a day, in English, and a time: `load_at: sunday 03:00`.
+The time is that of the time zone in `docker-compose.yml`: change `TZ` when you live elsewhere than in the Netherlands. In [the file](#file) it is a day, in English, and a time: `load_at: sunday 03:00`, or `load_at: day 15 03:00` for every month.
 
 - **A load that runs already** at that moment just goes on, and one that had stopped is continued.
-- **When the app is off** at that moment, nothing is loaded until the next week. Choose a time at which the computer is on.
+- **A day of the month** goes up to 28, as every month has that one.
+- **When the app is off** at that moment, nothing is loaded until the next week or month. Choose a time at which the computer is on.
 
 With [a message](#message) you hear when it has worked, and when it has not.
 

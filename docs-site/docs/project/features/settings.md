@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | In progress | [#133](https://github.com/mark-me/groove-atlas/issues/133) | [Load by itself](scheduled-load.md) · [Say when a load is done](load-message.md) · [Logging in](login.md) · [D9](../decisions.md#d9) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#133](https://github.com/mark-me/groove-atlas/issues/133) | [Load by itself](scheduled-load.md) · [Say when a load is done](load-message.md) · [Logging in](login.md) · [D9](../decisions.md#d9) |
 
 ## Why
 
@@ -56,7 +56,7 @@ Loading every day, as a load can take hours. A choice of what a load fetches. Se
 
 - [x] An installation that updates keeps its settings, without anything to do, checked by a test
 - [x] Every setting of the table can be changed on the page, and works without starting the app again
-- [ ] A load starts every week or every month, at the moment that was chosen
+- [x] A load starts every week or every month, at the moment that was chosen
 - [x] No page and no log shows a secret, checked by tests
 - [x] A file that cannot be read never opens the app without its password
 - [x] The choice for one file is on the page with decisions, and the guide says where the file is and what is in it

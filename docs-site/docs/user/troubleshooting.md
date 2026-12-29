@@ -85,11 +85,11 @@ Nothing there? Then see whether `ntfy_url` is filled in, and whether you are sub
 The settings page says when the next load is. When it does not:
 
 - **It says that the setting is wrong:** choose the day and the time on the page, and save.
-- **Load by itself** is **Never**: choose **Every week**, a day and a time, and save. What is in `.env` does not count any more.
+- **Load by itself** is **Never**: choose **Every week** or **Every month**, a day and a time, and save. What is in `.env` does not count any more.
 
 When the moment has passed without a load:
 
-- **The app was off, or the computer slept:** the load waits for the next week. Choose **Load now** to load at once.
+- **The app was off, or the computer slept:** the load waits for the next week or month. Choose **Load now** to load at once.
 - **The time is off by some hours:** set `TZ` in `docker-compose.yml` to your time zone.
 - **The app has no access to Discogs:** the settings page then asks for it.
 
