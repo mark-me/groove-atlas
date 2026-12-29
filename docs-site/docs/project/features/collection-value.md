@@ -6,7 +6,7 @@ icon: lucide/chart-line
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../changelog.md#v060) | Released | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [User guide](../../user/exploring.md#figures) · [Through the years](through-the-years.md) · [Rare and wanted](rare-and-wanted.md) · [Load by itself](scheduled-load.md) · [What the pictures share](index.md#pictures) |
+| [v0.6.0](../changelog.md#v060) | Released | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [User guide](../../user/figures.md#value) · [Through the years](through-the-years.md) · [Rare and wanted](rare-and-wanted.md) · [Load by itself](scheduled-load.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 

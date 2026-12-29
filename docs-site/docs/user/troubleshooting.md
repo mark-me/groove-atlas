@@ -74,7 +74,7 @@ docker compose logs groove-atlas | grep "Cannot send the message"
 - **`MissingSchema`:** the address has to start with `https://` or `http://`.
 - **`ConnectionError` or `ConnectTimeout`:** the app cannot reach the server.
 
-Nothing there? Then see whether `GROOVE_ATLAS_NTFY_URL` is filled in, and whether you are subscribed to the same topic. [How to set it up](connect-discogs.md#message).
+Nothing there? Then see whether `GROOVE_ATLAS_NTFY_URL` is filled in, and whether you are subscribed to the same topic. [How to set it up](settings.md#message).
 
 ### No load started by itself {#no-schedule}
 

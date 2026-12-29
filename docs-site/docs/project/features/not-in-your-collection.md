@@ -6,7 +6,7 @@ icon: lucide/circle-plus
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/exploring.md#not-in-your-collection) · [D4](../decisions.md#d4) |
+| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/collection.md#not-in-your-collection) · [D4](../decisions.md#d4) |
 
 ## Why
 
@@ -14,7 +14,7 @@ The collection says what you have. What an artist also made, and you do not have
 
 ## What you see
 
-A list on the page of an artist, as the [user guide](../../user/exploring.md#not-in-your-collection) describes. Each release opens at Discogs.
+A list on the page of an artist, as the [user guide](../../user/collection.md#not-in-your-collection) describes. Each release opens at Discogs.
 
 ## Rules
 

@@ -54,7 +54,7 @@ from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
-from app_explorer.navigation import PARTS, place
+from app_explorer.navigation import PARTS, guide, place
 from app_explorer.schedule import next_load
 from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
@@ -74,7 +74,7 @@ app = Flask(
 # First, so nothing is answered before someone is logged in
 add_login(app, config)
 app.register_blueprint(help_pages)
-app.jinja_env.globals.update(name_without_page=name_without_page, menu_parts=PARTS, place=place)
+app.jinja_env.globals.update(name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide)
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
 app.jinja_env.filters["signed"] = signed

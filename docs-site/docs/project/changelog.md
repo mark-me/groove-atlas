@@ -10,13 +10,14 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
-- A [search on **Home**](../user/exploring.md#sky) that finds your artists and records while you type.
+- A [search on **Home**](../user/home.md#sky) that finds your artists and records while you type.
 
 ### 🔄 Changed
 
 - The menu has [five parts](features/find-your-way.md), each for one question: **Home**, **Collection**, **Discover**, **Connections** and **Figures**. **Artists** and **Records** are tabs of Collection, and the **Network** and **People** are tabs of Connections. Every address of before still works.
 - **Figures** has three tabs instead of seven pictures below each other: **Years**, **Value**, and **Rare and wanted**. An old link to a year, a period or a picture leads to its tab.
 - [The page of an artist](features/artist-page-in-parts.md) has two tabs below your records: **What you miss** and **With others**. A link to a part opens its tab.
+- **Help** opens the guide at the screen you are on, and the guide has [a page for each part of the menu](../user/exploring.md).
 - What the menu called **Collection items** is now **Records**.
 
 ### 🩹 Fixed
@@ -51,7 +52,7 @@ The collection in figures: what it is worth, what changed that and where the cha
 - Where the change comes from, on **Figures**: a mixing desk with a slider for each genre, decade, format or label. Choose one to see its records, with how many more or fewer people want them and are selling them.
 - [Rare and wanted](features/rare-and-wanted.md), on **Figures**: your records that many people want and few have, each with a queue of those who want it. It works with what is loaded already.
 - [Discover as a radar](features/discover-radar.md), above its list: the best known two hundred that you miss, in a sector for each decade. The closer to the middle, the more people have it.
-- You can choose the [currency](../user/connect-discogs.md#currency) of the price of a record, with `GROOVE_ATLAS_CURRENCY`.
+- You can choose the [currency](../user/settings.md#currency) of the price of a record, with `GROOVE_ATLAS_CURRENCY`.
 - A load keeps that currency, and which records you had at that moment. The pictures of what changed the value use it, so their history starts with your first load from this version on.
 
 ### 🔄 Changed

@@ -1,4 +1,4 @@
-"""The menu: its parts, their tabs, and which page belongs where."""
+"""The menu: its parts, their tabs, which page belongs where, and where the guide describes it."""
 
 from dataclasses import dataclass
 
@@ -55,6 +55,37 @@ PARTS = (
         (Tab("Years", "figures"), Tab("Value", "figures_value"), Tab("Rare and wanted", "figures_rare")),
     ),
 )
+
+# Where the user guide describes each screen: its page there, and the heading
+GUIDE = {
+    "home": "home/",
+    "artists": "collection/#artists",
+    "artists_all": "collection/#artists",
+    "artist": "collection/#artists-page",
+    "collection_items": "collection/#collection-items",
+    "collection_items_all": "collection/#collection-items",
+    "collection_item": "collection/#record",
+    "discover": "discover/",
+    "connections": "connections/#connections",
+    "people": "connections/#people",
+    "person": "connections/#people",
+    "figures": "figures/#years",
+    "figures_value": "figures/#value",
+    "figures_rare": "figures/#rare",
+    "config_page": "settings/",
+}
+
+
+def guide(endpoint: str | None) -> str:
+    """Gives the address of the help about a screen.
+
+    Args:
+        endpoint (str | None): The screen, None for an address that is not there.
+
+    Returns:
+        str: The address, that of the start of the guide for a screen without a part of its own.
+    """
+    return "/help/user/" + GUIDE.get(endpoint, "")
 
 
 def place(endpoint: str | None) -> tuple[Part | None, Tab | None]:

@@ -6,7 +6,7 @@ icon: lucide/book-marked
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | In progress | [#132](https://github.com/mark-me/groove-atlas/issues/132) | [A menu that follows your questions](find-your-way.md) · [The user guide in the app](help.md) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#132](https://github.com/mark-me/groove-atlas/issues/132) | [A menu that follows your questions](find-your-way.md) · [The user guide in the app](help.md) |
 
 ## Why
 
@@ -32,7 +32,7 @@ Another content or order for the pages for developers, and a guide in another la
 
 ## Done when
 
-- [ ] Each part of the menu has its page in the user guide, and no page describes them all
-- [ ] A test checks that each screen has its part of the guide, and that the page and the heading are there
+- [x] Each part of the menu has its page in the user guide, and no page describes them all
+- [x] A test checks that each screen has its part of the guide, and that the page and the heading are there
 - [x] The functional design is in groups in the navigation
-- [ ] The screenshots show the new menu
+- [x] The screenshots show the new menu

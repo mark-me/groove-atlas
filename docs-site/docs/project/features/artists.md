@@ -6,7 +6,7 @@ icon: lucide/mic-vocal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/exploring.md#artists-page) · [D1](../decisions.md#d1) |
+| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/collection.md#artists-page) · [D1](../decisions.md#d1) |
 
 ## Why
 
@@ -14,7 +14,7 @@ An artist you like is the way to music you do not know yet.
 
 ## What you see
 
-A list with five artists at random and the first ten by name, a list of all of them with search, and a page per artist. The [user guide](../../user/exploring.md#artists-page) names each part of that page.
+A list with five artists at random and the first ten by name, a list of all of them with search, and a page per artist. The [user guide](../../user/collection.md#artists-page) names each part of that page.
 
 ## Rules
 
