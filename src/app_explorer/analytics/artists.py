@@ -339,61 +339,53 @@ class Artists(DBStorage):
     def similar_genre_style(self, id_artist: int) -> list:
         """Gives the artists that share the most genres and styles with this one.
 
+        Many are equally alike. Who goes first is then settled down to the id, and how alike they are is
+        a decimal, as the average of floats depends on the order they are added in: the database gives
+        rows in any order, and the same artists have to come back each time.
+
         Args:
             id_artist (int): The artist.
 
         Returns:
-            list: The artists that are alike.
+            list: The artists that are more alike than average, at most 25, the most alike first.
         """
-        sql_similarity_threshold = f"""
+        sql_similar = f"""
+            WITH alike AS (
+                SELECT
+                    asg.id_artist_1 AS id_artist,
+                    asg.qty_similar + IFNULL(ass.qty_similar, 0) AS qty_shared,
+                    CAST((asg.similarity_jaccard + IFNULL(ass.similarity_jaccard, 0)) / 2 AS DECIMAL(10, 9)) AS similarity
+                FROM artist_similarity_genres asg
+                INNER JOIN artist_similarity_styles ass
+                ON ass.id_artist = asg.id_artist
+                AND ass.id_artist_1 = asg.id_artist_1
+                WHERE asg.id_artist = :id_artist
+            )
             SELECT
-                AVG((asg.similarity_jaccard + IFNULL(ass.similarity_jaccard, 0)) / 2) as perc_similarity_genre_style
-            FROM artist_similarity_genres asg
-            INNER JOIN artist_similarity_styles ass
-            ON ass.id_artist = asg.id_artist
-            AND ass.id_artist_1 = asg.id_artist_1
-            WHERE
-                asg.id_artist={id_artist}
-        """
-        similarity_threshold = self.read_sql(sql=sql_similarity_threshold).item(0, 0)
-        if similarity_threshold is None:  # The only artist in the collection
-            return []
-        sql_similarity = f"""
-            SELECT
-                asg.id_artist_1 as id_artist,
+                a.id_artist,
                 a.name_artist,
                 img.url_image,
                 img.url_image_150,
-                img.width_image,
-                asg.qty_all as qty_all_genres,
-                asg.similarity_jaccard as perc_similarity_genres,
-                IFNULL(ass.qty_all, 0) as qty_all_styles,
-                IFNULL(ass.similarity_jaccard, 0) as perc_similarity_styles,
-                (IFNULL(ass.similarity_jaccard, 0) + asg.similarity_jaccard)/2 as perc_similarity
-            FROM artist_similarity_genres asg
-            INNER JOIN artist_similarity_styles ass
-            ON ass.id_artist = asg.id_artist
-            AND ass.id_artist_1 = asg.id_artist_1
+                img.width_image
+            FROM alike
             INNER JOIN artist a
-            ON a.id_artist = asg.id_artist_1
+            ON a.id_artist = alike.id_artist
             LEFT JOIN {SQL_PICTURE} img
             ON img.id_artist = a.id_artist
             WHERE
-                asg.id_artist={id_artist} AND
-                (IFNULL(ass.similarity_jaccard, 0) + asg.similarity_jaccard)/2 > {similarity_threshold}
+                alike.similarity > (SELECT CAST(AVG(similarity) AS DECIMAL(10, 9)) FROM alike)
                 AND EXISTS (
                     SELECT 1
                     FROM collection.main.release_artists ra
                     INNER JOIN collection.main.collection_items ci
                     ON ci.id_release = ra.id_release
-                    WHERE ra.id_artist = asg.id_artist_1
+                    WHERE ra.id_artist = alike.id_artist
                 )
             ORDER BY
-                asg.qty_all * perc_similarity_genres + IFNULL(ass.qty_all, 0) * IFNULL(perc_similarity_styles, 0) DESC
+                alike.qty_shared DESC, alike.similarity DESC, a.qty_collection_items DESC NULLS LAST, a.name_artist, a.id_artist
             LIMIT 25
         """
-        lst_results = self.read_sql(sql=sql_similarity).to_dicts()
-        return lst_results
+        return self.read_sql(sql=sql_similar, id_artist=id_artist).to_dicts()
 
     def _add_nested_information(self, lst_artists: list) -> list:
         """Adds artist information with a 1 to n relationship to the artist: formats, genres and styles.

@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### 🩹 Fixed
+
+- **Similar artists** on [the page of an artist](../user/collection.md#artists-page) are the same each time you open it. When many are equally alike, those with the most of your records go first.
+
 ## 📦 v0.8.0 {#v080}
 
 <span class="md-tag">Release</span>
