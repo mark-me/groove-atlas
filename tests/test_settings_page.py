@@ -36,6 +36,7 @@ def read() -> dict:
             {"discogs_consumer_key": "abc", "discogs_consumer_secret": "def"},
         ),
         ("loading", {"every": "week", "day": "friday", "time": "22:30"}, {"load_at": "friday 22:30"}),
+        ("loading", {"every": "month", "day": "friday", "date": "15", "time": "22:30"}, {"load_at": "day 15 22:30"}),
         ("loading", {"every": "", "day": "friday", "time": "22:30"}, {"load_at": None}),
         ("messages", {"ntfy_url": "https://ntfy.sh/topic"}, {"ntfy_url": "https://ntfy.sh/topic"}),
         ("messages", {"ntfy_url": SECRETS["ntfy_url"]}, {"ntfy_url": SECRETS["ntfy_url"]}),
@@ -63,6 +64,9 @@ def test_a_setting_is_saved_and_the_others_stay(settings, save, part, form, save
         ("loading", {"every": "week", "day": "someday", "time": "03:00"}, "time"),
         ("loading", {"every": "week", "day": "sunday", "time": ""}, "time"),
         ("loading", {"every": "week"}, "time"),
+        ("loading", {"every": "month", "date": "29", "time": "03:00"}, "time"),
+        ("loading", {"every": "month", "day": "sunday", "time": "03:00"}, "time"),
+        ("loading", {"every": "year", "date": "1", "time": "03:00"}, "time"),
         ("messages", {"ntfy_url": ""}, "ntfy_url"),
         ("messages", {"ntfy_url": "ntfy.sh/topic"}, "ntfy_url"),
         ("messages", {"ntfy_url": "https://ntfy.sh"}, "ntfy_url"),
@@ -220,3 +224,20 @@ def test_no_field_takes_the_name_of_something_a_form_has(client, settings):
 
     assert "unset" in names
     assert not {"remove", "submit", "reset", "action", "method", "id", "name", "elements", "closest", "matches"} & set(names)
+
+
+@pytest.mark.parametrize(
+    "moment, chosen",
+    [("friday 22:30", ("week", "friday", "1", "22:30")), ("day 15 9:05", ("month", "sunday", "15", "09:05")), (None, ("", "sunday", "1", "03:00"))],
+)
+def test_the_form_shows_the_moment_that_is_saved(settings, client, moment, chosen):
+    settings(load_at=moment)
+
+    page = client.get("/config").text
+    form = page[page.index('id="form-loading"'):page.index('id="save-loading"')]
+    lists = [re.search(rf'id="{name}".*?</select>', form, re.S)[0] for name in ("every", "day", "date")]
+    # Without a choice that is marked, the browser takes the first
+    marked = [re.search(r"<option([^>]*) selected>([^<]*)", part) or re.search(r"<option([^>]*)>([^<]*)", part) for part in lists]
+    values = [value[1] if (value := re.search(r'value="(.*?)"', option[1])) else option[2] for option in marked]
+
+    assert (*values, re.search(r'id="time" name="time" value="(.*?)"', form)[1]) == chosen

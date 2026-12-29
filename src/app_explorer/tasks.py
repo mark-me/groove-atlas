@@ -86,7 +86,7 @@ def start_if_planned(planned: dt.datetime | None) -> dt.datetime | None:
     if now - planned <= MAX_LATE:
         _start_planned()
     else:
-        logger.info(f"The load of {planned} was missed, the next one is a week later")
+        logger.info(f"The load of {planned} was missed, and waits for the next moment")
     return _next_planned()
 
 

@@ -39,7 +39,7 @@ The artists of your records get their picture along with the rest. For the [peop
 
 ### Make it your own
 
-Once your collection is there, you can let the app [load every week](settings.md#schedule){#schedule}, [choose the currency](settings.md#currency){#currency} of the prices and [get a message](settings.md#message){#message} when a load is done.
+Once your collection is there, you can let the app [load by itself](settings.md#schedule){#schedule}, [choose the currency](settings.md#currency){#currency} of the prices and [get a message](settings.md#message){#message} when a load is done.
 
 ### When a load stops halfway {#resume}
 

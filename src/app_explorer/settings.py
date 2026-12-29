@@ -25,7 +25,8 @@ REMARKS = {
     "discogs_consumer_key": "The key and secret of the app, from https://www.discogs.com/settings/developers",
     "discogs_consumer_secret": None,
     "currency": "The currency for the price of a record, such as EUR. Nothing here: the one of your Discogs account",
-    "load_at": "When a load starts by itself each week: a day in English and a time, such as sunday 03:00.\n"
+    "load_at": "When a load starts by itself: a day in English and a time, such as sunday 03:00 for every\n"
+    "# week, or day 15 03:00 for every month, with a day from 1 to 28.\n"
     "# Nothing here: only when you start one",
     "ntfy_url": "The address of your topic at ntfy, for a message when a load is done or has stopped.\n"
     "# Nothing here: no messages",

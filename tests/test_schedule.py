@@ -4,6 +4,7 @@ import datetime as dt
 import os
 import shutil
 import time
+from contextlib import nullcontext
 from unittest.mock import Mock
 
 import pytest
@@ -31,6 +32,37 @@ def test_the_next_one_is_the_first_after_now(app_dir, now, expected):
     assert next_load("Sunday 3:00", now) == expected
 
 
+@pytest.mark.parametrize(
+    "moment, now, expected",
+    [
+        ("day 15 03:00", (2027, 1, 3, 3, 0), (2027, 1, 15, 3, 0)),
+        ("Day 15 3:00", (2027, 1, 15, 2, 59), (2027, 1, 15, 3, 0)),
+        ("day 15 03:00", (2027, 1, 15, 3, 0), (2027, 2, 15, 3, 0)),
+        ("day 1 03:00", (2027, 1, 31, 12, 0), (2027, 2, 1, 3, 0)),
+        ("day 28 03:00", (2027, 1, 28, 12, 0), (2027, 2, 28, 3, 0)),
+        ("day 28 03:00", (2027, 2, 28, 12, 0), (2027, 3, 28, 3, 0)),
+        ("day 28 03:00", (2027, 1, 31, 12, 0), (2027, 2, 28, 3, 0)),
+        ("day 1 00:00", (2027, 12, 31, 23, 59), (2028, 1, 1, 0, 0)),
+        ("day 01 00:00", (2027, 12, 1, 0, 0), (2028, 1, 1, 0, 0)),
+    ],
+)
+def test_the_next_one_of_a_month_is_the_first_after_now(app_dir, moment, now, expected):
+    from app_explorer.schedule import next_load
+
+    assert next_load(moment, dt.datetime(*now)) == dt.datetime(*expected)
+
+
+def test_each_month_has_every_day_that_can_be_chosen(app_dir):
+    from app_explorer.schedule import DATES, next_load
+
+    for date in DATES:
+        now, starts = dt.datetime(2027, 1, 1), []
+        for _ in range(24):
+            now = next_load(f"day {date} 03:00", now)
+            starts.append((now.year, now.month, now.day))
+        assert starts == [(year, month, date) for year in (2027, 2028) for month in range(1, 13)]
+
+
 @pytest.mark.parametrize("moment", [None, "", " "])
 def test_it_is_off_without_a_moment(app_dir, moment):
     from app_explorer.schedule import next_load
@@ -38,7 +70,7 @@ def test_it_is_off_without_a_moment(app_dir, moment):
     assert next_load(moment, SUNDAY) is None
 
 
-@pytest.mark.parametrize("moment", ["sunday", "03:00", "zondag 03:00", "sunday 25:00", "sunday 3", "sunday 03:00 utc"])
+@pytest.mark.parametrize("moment", ["sunday", "03:00", "zondag 03:00", "sunday 25:00", "sunday 3", "sunday 03:00 utc", "day 03:00", "day 0 03:00", "day -1 03:00", "day 29 03:00", "15 03:00", "day 15", "day x 03:00", "day 1 5 03:00"])
 def test_a_moment_that_is_wrong_is_refused(app_dir, moment):
     from app_explorer.schedule import next_load
 
@@ -74,6 +106,39 @@ def test_a_load_starts_once_at_its_moment(load, web, clock):
     assert planned == SUNDAY + WEEK
     clock.look(SUNDAY + MINUTE * 2, planned)
     assert clock.queued == [web.ManageDB(web.file_db).state()]
+
+
+def test_a_load_starts_once_in_a_month(clock, settings):
+    settings(load_at="day 15 03:00")
+    moment, next_one = dt.datetime(2027, 1, 15, 3, 0), dt.datetime(2027, 2, 15, 3, 0)
+
+    assert clock.look(moment - MINUTE, moment) == moment
+    assert clock.queued == []
+    assert clock.look(moment, moment) == next_one
+    assert clock.look(moment + MINUTE, next_one) == next_one
+    assert clock.queued == ["empty"]
+
+
+@pytest.mark.parametrize("runs", [True, False])
+def test_a_new_moment_starts_no_load_next_to_one_that_runs(web, clock, settings, monkeypatch, runs):
+    """The owner chooses another moment while a load runs, and that moment comes before it is done."""
+    times = iter([SUNDAY - MINUTE * 3, SUNDAY - MINUTE * 3, SUNDAY - MINUTE * 2, SUNDAY - MINUTE * 2, *[SUNDAY] * 9])
+    clock.current.now = lambda: next(times)
+    looks = []
+
+    def sleep(seconds):
+        looks.append(list(clock.queued))
+        settings(load_at="day 3 02:59")
+        if len(looks) == 4:
+            raise Stopped
+
+    monkeypatch.setattr(clock.tasks, "time", Mock(sleep=sleep))
+    running = web.ManageDB(web.file_db).only_load() if runs else nullcontext()
+    with running, pytest.raises(Stopped):
+        clock.tasks._keep_looking()
+
+    # Once, and only when no other one runs
+    assert looks == [[], [], *[[] if runs else ["empty"]] * 2]
 
 
 def test_a_moment_that_was_slept_through_waits_for_the_next_week(clock):
@@ -221,6 +286,7 @@ def test_the_worker_goes_on_without_a_moment_or_with_a_wrong_one(clock, settings
     "moment, says",
     [
         ("sunday 03:00", "The next load starts by itself on Sunday "),
+        ("day 15 03:00", " at 03:00."),
         ("zondag 03:00", "No load starts by itself"),
         (None, None),
     ],

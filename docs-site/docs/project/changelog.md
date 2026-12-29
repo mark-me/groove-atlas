@@ -16,6 +16,7 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - A [search on **Home**](../user/home.md#sky) that finds your artists and records while you type.
+- A load can [start by itself](../user/settings.md#schedule) every month, next to every week.
 
 ### 🔄 Changed
 

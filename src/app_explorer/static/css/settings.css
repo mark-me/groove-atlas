@@ -32,6 +32,12 @@
     gap: 1rem;
 }
 
+.settings-moment:has(option[value=""]:checked) > :is(.settings-week, .settings-month, .settings-time),
+.settings-moment:has(option[value="week"]:checked) > .settings-month,
+.settings-moment:has(option[value="month"]:checked) > .settings-week {
+    display: none;
+}
+
 .settings-save {
     display: flex;
     flex-wrap: wrap;

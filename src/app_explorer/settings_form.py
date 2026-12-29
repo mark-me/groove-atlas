@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from werkzeug.security import check_password_hash
 
 from app_explorer.currency import chosen_currency
-from app_explorer.schedule import DAYS, next_load
+from app_explorer.schedule import DATES, DAYS, next_load
 
 
 def discogs(form: Mapping, settings: dict) -> tuple[dict, dict]:
@@ -31,9 +31,11 @@ def discogs(form: Mapping, settings: dict) -> tuple[dict, dict]:
 
 def loading(form: Mapping, settings: dict) -> tuple[dict, dict]:
     """When a load starts by itself."""
-    if form.get("every") != "week":
+    every = form.get("every", "")
+    if not every:
         return {"load_at": None}, {}
-    moment = f"{_text(form, 'day')} {_text(form, 'time')}"
+    day = f"day {_text(form, 'date')}" if every == "month" else _text(form, "day")
+    moment = f"{day} {_text(form, 'time')}"
     try:
         if next_load(moment.strip(), dt.datetime.now()):
             return {"load_at": moment}, {}
@@ -84,19 +86,23 @@ def moment_parts(moment: str | None) -> dict:
     """Takes apart when a load starts, for the fields of the form.
 
     Args:
-        moment (str | None): The setting, such as `sunday 03:00`.
+        moment (str | None): The setting, such as `sunday 03:00` or `day 15 03:00`.
 
     Returns:
-        dict: `every`, which is `week` or empty for never, the `day` and the `time`. Something to
-            begin with when there is no moment, or a wrong one.
+        dict: `every`, which is `week`, `month` or empty for never, the `day` of the week, the `date`
+            in the month and the `time`. Something to begin with for what the moment does not say.
     """
     try:
         planned = next_load(moment, dt.datetime.now())
     except ValueError:
         planned = None
+    parts = {"every": "", "day": "sunday", "date": DATES[0], "time": "03:00"}
     if planned is None:
-        return {"every": "", "day": "sunday", "time": "03:00"}
-    return {"every": "week", "day": DAYS[planned.weekday()], "time": f"{planned:%H:%M}"}
+        return parts
+    parts["time"] = f"{planned:%H:%M}"
+    if moment.lower().split()[0] == "day":
+        return parts | {"every": "month", "date": planned.day}
+    return parts | {"every": "week", "day": DAYS[planned.weekday()]}
 
 
 def _text(form: Mapping, name: str) -> str:
