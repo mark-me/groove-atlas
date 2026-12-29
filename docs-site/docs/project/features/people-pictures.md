@@ -6,7 +6,7 @@ icon: lucide/image
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Done | [#95](https://github.com/mark-me/groove-atlas/issues/95) | [The people behind your records](people.md) · [Refresh the releases of an artist](refresh-artists.md) · [D6](../decisions.md#d6) · [User guide](../../user/connect-discogs.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#95](https://github.com/mark-me/groove-atlas/issues/95) | [The people behind your records](people.md) · [Refresh the releases of an artist](refresh-artists.md) · [D6](../decisions.md#d6) · [User guide](../../user/connect-discogs.md#pictures) |
 
 ## Why
 
@@ -33,9 +33,3 @@ The profile and the releases of a person, and refreshing a picture that is there
 ## Open questions
 
 - Does Discogs give a small picture with the credits of a record? Then most of the small pictures would need no question of their own. The app does not use it yet: it takes a look at a real answer to know.
-
-## Done when
-
-- [x] The list of **People**, the page of a person and the page of a record show the pictures that are there
-- [x] A later load fetches a part of those that are missing, and a test stops it halfway without losing any or asking twice
-- [x] Someone without a picture at Discogs has a standard one, and is not asked for in every load

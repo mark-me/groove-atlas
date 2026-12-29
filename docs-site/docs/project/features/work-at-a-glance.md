@@ -6,7 +6,7 @@ icon: lucide/chart-scatter
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Done | [#99](https://github.com/mark-me/groove-atlas/issues/99) | [User guide](../../user/exploring.md#works) · [Not in your collection](not-in-your-collection.md) · [A new page for an artist](artist-page.md) · [Refresh the releases of an artist](refresh-artists.md) · [D4](../decisions.md#d4) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#99](https://github.com/mark-me/groove-atlas/issues/99) | [User guide](../../user/exploring.md#works) · [Not in your collection](not-in-your-collection.md) · [A new page for an artist](artist-page.md) · [Refresh the releases of an artist](refresh-artists.md) · [D4](../decisions.md#d4) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -30,8 +30,3 @@ On the page of an artist, all their releases from left to right in time, and hig
 ## Not included
 
 The records an artist only appears on, and telling albums from singles.
-
-## Done when
-
-- [x] The picture and the list hold the same releases, checked by a test
-- [x] An artist with three releases and one with five hundred can both be read, also on a phone

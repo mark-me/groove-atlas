@@ -6,7 +6,7 @@ icon: lucide/id-card
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Done | [#105](https://github.com/mark-me/groove-atlas/issues/105) | [User guide](../../user/exploring.md#artists-page) · [Artists](artists.md) · [An artist as a solar system](solar-system.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#105](https://github.com/mark-me/groove-atlas/issues/105) | [User guide](../../user/exploring.md#artists-page) · [Artists](artists.md) · [An artist as a solar system](solar-system.md) · [The work of an artist at a glance](work-at-a-glance.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -38,10 +38,3 @@ From top to bottom:
 ## Not included
 
 The page of a record and that of a person, which can follow in the same style. The two pictures have a design and an issue of their own.
-
-## Done when
-
-- [x] The name, the picture, the figures and your records are there without opening anything
-- [x] An artist with twenty styles and a long profile, and one with neither, can both be read, also on a tablet and a phone
-- [x] Everything the page held is still there, checked by a test
-- [x] Whatever opens does so with the keyboard too

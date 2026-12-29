@@ -6,7 +6,7 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Done | [#101](https://github.com/mark-me/groove-atlas/issues/101) | [User guide](../../user/exploring.md#sky) · [Artists](artists.md) · [Connections](connections.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#101](https://github.com/mark-me/groove-atlas/issues/101) | [User guide](../../user/exploring.md#sky) · [Artists](artists.md) · [Connections](connections.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -34,9 +34,3 @@ The first page is a night sky. Every artist you have a record of is a star, larg
 ## Not included
 
 Artists you have no record of, and moving stars around.
-
-## Done when
-
-- [x] Each artist of the collection is there once, in the right genre, checked by a test
-- [x] It is there within a second with a collection of a thousand artists, also on a phone
-- [x] A star leads to the page of the artist, also with the keyboard

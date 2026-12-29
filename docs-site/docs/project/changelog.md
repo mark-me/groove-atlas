@@ -8,6 +8,14 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+## 📦 v0.5.0 {#v050}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-29
+
+Your collection in pictures: a starry sky on the first page, an artist as a solar system, and your musicians as tracks on a tape. The lists are still there. The pictures work with what is loaded already; only those of the people on your records come with the next loads.
+
 ### ✨ Added
 
 - [Pictures of the people](features/people-pictures.md) on your records: in **People**, on the page of a record and on their own page. Each load fetches those of 200 people, who is on the most of your records first.

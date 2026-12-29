@@ -6,7 +6,7 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Done | [#98](https://github.com/mark-me/groove-atlas/issues/98) | [User guide](../../user/exploring.md#around) · [Artists](artists.md) · [A new page for an artist](artist-page.md) · [Pictures of the people on your records](people-pictures.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#98](https://github.com/mark-me/groove-atlas/issues/98) | [User guide](../../user/exploring.md#around) · [Artists](artists.md) · [A new page for an artist](artist-page.md) · [Pictures of the people on your records](people-pictures.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -30,9 +30,3 @@ On the page of an artist, their picture in the middle, with orbits around it: th
 ## Not included
 
 Ties by playing on each other's records: those are in [Connections](connections.md), one button away.
-
-## Done when
-
-- [x] The orbits hold the artists that the parts of the page did, checked by a test
-- [x] A band with twenty members and an artist with only similar ones can both be read, also on a phone
-- [x] Every planet leads somewhere, also with the keyboard

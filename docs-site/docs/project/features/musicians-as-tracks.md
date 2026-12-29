@@ -6,7 +6,7 @@ icon: lucide/audio-lines
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Done | [#100](https://github.com/mark-me/groove-atlas/issues/100) | [User guide](../../user/exploring.md#people) · [The people behind your records](people.md) · [Pictures of the people on your records](people-pictures.md) · [D5](../decisions.md#d5) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#100](https://github.com/mark-me/groove-atlas/issues/100) | [User guide](../../user/exploring.md#people) · [The people behind your records](people.md) · [Pictures of the people on your records](people-pictures.md) · [D5](../decisions.md#d5) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -31,9 +31,3 @@ Above the list of **People**: a track per musician, as on a multitrack tape, wit
 ## Not included
 
 What someone did on records you do not have.
-
-## Done when
-
-- [x] The blocks of a track are the records of the person's page, checked by a test
-- [x] Choosing a record marks all those on it, also with the keyboard
-- [x] It can be read on a phone

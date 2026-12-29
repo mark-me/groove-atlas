@@ -6,7 +6,7 @@ icon: lucide/calendar-range
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../roadmap.md#v050) | Done | [#43](https://github.com/mark-me/groove-atlas/issues/43) | [User guide](../../user/exploring.md#figures) · [Collection items](records.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#43](https://github.com/mark-me/groove-atlas/issues/43) | [User guide](../../user/exploring.md#figures) · [Collection items](records.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -28,9 +28,3 @@ A collection has a history: which period you collect, and when that changed. The
 ## Not included
 
 Genres through the years.
-
-## Done when
-
-- [x] Both pictures are right for a collection with a reissue, a record without a year and one that is there twice
-- [x] A year opens its records
-- [x] The pictures can be read on a phone, and without seeing the colours
