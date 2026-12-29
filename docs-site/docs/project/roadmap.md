@@ -23,6 +23,7 @@ The app knows more of the albums that are not in your collection, lets you hear 
 - A page for an album you miss, with its tracks and videos, and who on it you know · [Design](features/album-you-miss.md) · [#151](https://github.com/mark-me/groove-atlas/issues/151)
 - Hide a release that is not for you · [Design](features/not-for-me.md) · [#152](https://github.com/mark-me/groove-atlas/issues/152)
 - Your wantlist of Discogs in Discover · [Design](features/wantlist.md) · [#153](https://github.com/mark-me/groove-atlas/issues/153)
+- **Discover** opens with an album worth finding and why it suits you, and lets you look through what you miss one at a time · [Design](features/discover-page.md) · [#181](https://github.com/mark-me/groove-atlas/issues/181)
 - The settings and the load get a module of their own, apart from the pages of the collection · [#171](https://github.com/mark-me/groove-atlas/issues/171)
 
 ## Not planned yet {#not-planned}
