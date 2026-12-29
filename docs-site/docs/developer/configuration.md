@@ -36,4 +36,4 @@ In `settings.yml`, next to the database ([D9](../project/decisions.md#d9)). The 
 - **A new setting** needs a line in `REMARKS`, which is also what goes above it in the file, and a field on the [settings page](web-app.md#settings).
 - **A password that is no hash** was written there by the owner. `load_settings` replaces it by its hash, in the file too.
 
-The login of the user at Discogs is in `/data/secrets.yml`, a path that is fixed in `app.py` and `tasks.py`.
+The login of the user at Discogs is in `/data/secrets.yml`, a path that is fixed in `settings_page.py` and `tasks.py`.

@@ -75,7 +75,7 @@ GUIDE = {
     "figures": "figures/#years",
     "figures_value": "figures/#value",
     "figures_rare": "figures/#rare",
-    "config_page": "settings/",
+    "settings.page": "settings/",
 }
 
 

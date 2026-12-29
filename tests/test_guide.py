@@ -28,7 +28,7 @@ def headings(page: str) -> list:
 def test_each_screen_has_its_part_of_the_guide(navigation):
     screens = {page for part in navigation.PARTS for tab in part.tabs for page in (tab.endpoint, *tab.pages)}
 
-    assert set(navigation.GUIDE) == screens | {"config_page"}
+    assert set(navigation.GUIDE) == screens | {"settings.page"}
 
 
 def test_the_page_and_the_heading_are_there(navigation):
@@ -45,8 +45,8 @@ def test_a_part_of_the_menu_has_a_page_of_the_same_name(navigation):
     assert pages == {part.label.lower() for part in navigation.PARTS}
 
 
-def test_help_opens_the_guide_at_the_screen_you_are_on(load, web, client, monkeypatch):
-    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+def test_help_opens_the_guide_at_the_screen_you_are_on(load, settings_page, client, monkeypatch):
+    monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     load(11, 12, 14)
 
     for address, part in {

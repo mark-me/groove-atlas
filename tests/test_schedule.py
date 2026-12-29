@@ -97,7 +97,7 @@ def clock(load, settings, monkeypatch):
     return Mock(tasks=tasks, queued=queued, look=look, current=current)
 
 
-def test_a_load_starts_once_at_its_moment(load, web, clock):
+def test_a_load_starts_once_at_its_moment(load, settings_page, clock):
     load(11)
 
     assert clock.look(SUNDAY - MINUTE) == SUNDAY
@@ -105,7 +105,7 @@ def test_a_load_starts_once_at_its_moment(load, web, clock):
     planned = clock.look(SUNDAY + MINUTE / 2)
     assert planned == SUNDAY + WEEK
     clock.look(SUNDAY + MINUTE * 2, planned)
-    assert clock.queued == [web.ManageDB(web.file_db).state()]
+    assert clock.queued == [settings_page.ManageDB(settings_page.file_db).state()]
 
 
 def test_a_load_starts_once_in_a_month(clock, settings):
@@ -120,7 +120,7 @@ def test_a_load_starts_once_in_a_month(clock, settings):
 
 
 @pytest.mark.parametrize("runs", [True, False])
-def test_a_new_moment_starts_no_load_next_to_one_that_runs(web, clock, settings, monkeypatch, runs):
+def test_a_new_moment_starts_no_load_next_to_one_that_runs(settings_page, clock, settings, monkeypatch, runs):
     """The owner chooses another moment while a load runs, and that moment comes before it is done."""
     times = iter([SUNDAY - MINUTE * 3, SUNDAY - MINUTE * 3, SUNDAY - MINUTE * 2, SUNDAY - MINUTE * 2, *[SUNDAY] * 9])
     clock.current.now = lambda: next(times)
@@ -133,7 +133,7 @@ def test_a_new_moment_starts_no_load_next_to_one_that_runs(web, clock, settings,
             raise Stopped
 
     monkeypatch.setattr(clock.tasks, "time", Mock(sleep=sleep))
-    running = web.ManageDB(web.file_db).only_load() if runs else nullcontext()
+    running = settings_page.ManageDB(settings_page.file_db).only_load() if runs else nullcontext()
     with running, pytest.raises(Stopped):
         clock.tasks._keep_looking()
 
@@ -226,9 +226,9 @@ def test_a_load_that_cannot_be_queued_is_tried_again(clock, monkeypatch):
     assert clock.queued == ["empty"]
 
 
-def test_no_second_load_starts_next_to_one_that_runs(load, web, clock, monkeypatch):
+def test_no_second_load_starts_next_to_one_that_runs(load, settings_page, clock, monkeypatch):
     load(11)
-    with web.ManageDB(web.file_db).only_load():
+    with settings_page.ManageDB(settings_page.file_db).only_load():
         assert clock.look(SUNDAY) == SUNDAY + WEEK
 
     running = Mock()
@@ -239,10 +239,10 @@ def test_no_second_load_starts_next_to_one_that_runs(load, web, clock, monkeypat
     assert clock.queued == []
 
 
-def test_a_load_that_failed_goes_on(load, query, web, clock):
+def test_a_load_that_failed_goes_on(load, query, settings_page, clock):
     with pytest.raises(Stopped):
         load(11, 12, before=stop_at("/releases/12"))
-    assert web.ManageDB(web.file_db).failure()
+    assert settings_page.ManageDB(settings_page.file_db).failure()
 
     clock.look(SUNDAY)
 
@@ -251,10 +251,10 @@ def test_a_load_that_failed_goes_on(load, query, web, clock):
     assert query("SELECT id_release FROM collection_items ORDER BY 1") == [(11,), (12,)]
 
 
-def test_an_interrupted_load_is_queued_once_and_gets_all_its_chances(load, app_dir, web, clock, monkeypatch):
+def test_an_interrupted_load_is_queued_once_and_gets_all_its_chances(load, app_dir, settings_page, clock, monkeypatch):
     load(11)
     shutil.copy(app_dir / "collection.db", app_dir / "collection_load.db")
-    db = web.ManageDB(web.file_db)
+    db = settings_page.ManageDB(settings_page.file_db)
     db.set_times_continued(3)
     times = iter([SUNDAY - MINUTE, SUNDAY, SUNDAY])
     clock.current.now = lambda: next(times)
@@ -291,8 +291,8 @@ def test_the_worker_goes_on_without_a_moment_or_with_a_wrong_one(clock, settings
         (None, None),
     ],
 )
-def test_the_settings_page_says_when_the_next_one_is(web, client, settings, monkeypatch, moment, says):
-    monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
+def test_the_settings_page_says_when_the_next_one_is(settings_page, client, settings, monkeypatch, moment, says):
+    monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     settings(load_at=moment)
 
     page = client.get("/config").text

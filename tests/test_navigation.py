@@ -73,8 +73,9 @@ def test_every_page_of_the_collection_has_one_place(web):
     placed = [name for part in PARTS for tab in part.tabs for name in (tab.endpoint, *tab.pages)]
     # What works without a collection, or is not a page
     others = {
-        "static", "serve_manifest", "serve_sw", "offline", "help.page", "login.page", "login.logout", "config_page", "save_config",
-        "try_message", "give_access", "accept_user_token", "start_ETL", "get_task_ETL_id", "start_simulate_ETL", "check_task",
+        "static", "serve_manifest", "serve_sw", "offline", "help.page", "login.page", "login.logout",
+        "settings.page", "settings.save", "settings.try_message", "settings.give_access", "settings.accept_user_token",
+        "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task",
     }
 
     assert sorted(placed) == sorted(PAGES)

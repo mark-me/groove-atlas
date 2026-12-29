@@ -94,6 +94,14 @@ def web(app_dir):
 
 
 @pytest.fixture
+def settings_page(web):
+    """The module with the settings, the access to Discogs and the start of a load."""
+    from app_explorer import settings_page
+
+    return settings_page
+
+
+@pytest.fixture
 def client(web):
     web.app.config["PROPAGATE_EXCEPTIONS"] = True
     return web.app.test_client()

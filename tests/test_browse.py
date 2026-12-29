@@ -245,6 +245,46 @@ def test_a_long_list_comes_in_steps_that_the_address_remembers(load, client, exe
     assert len(listed(client.get("/collection_items_search?q=volume").text, "search")) == step
 
 
+def test_what_a_list_shows_is_known_without_a_page(load, app_dir):
+    from app_explorer.analytics import browse, first_of_station
+
+    load(*ALL)
+    file_db = str(app_dir / "collection.db")
+
+    on = browse(file_db, "collection_items", genre="Rock", style="Punk")
+    found = browse(file_db, "artists", genre="Rock", text=" ann ")
+
+    assert [r["id_release"] for r in on["found"]["shown"]] == [15, 17, 12, 16]
+    assert on["choice"] == {"genre": "Rock", "style": "Punk", "q": None} and on["found"]["more"] is None
+    # A search goes past the station, which is still there for when the field is emptied
+    assert [a["name"] for a in found["found"]["shown"]] == ["Ann O'Neil", "Annie"]
+    assert (found["text"], found["choice"]["q"]) == ("ann", "ann")
+    assert {a["name"] for a in first_of_station(file_db, found)["shown"]} == {"The Duo", "Other Band", "Annie"}
+
+
+@pytest.mark.parametrize(
+    ("qty", "shown", "more", "added"), [(1, 24, 48, 24), (25, 48, 72, 24), (49, 50, None, 2), (0, 24, 48, 24), (-30, 24, 48, 24)]
+)
+def test_a_list_grows_in_whole_steps(app_dir, qty, shown, more, added):
+    from app_explorer.analytics.paging import in_steps, last_step
+
+    first, next_qty = in_steps(list(range(50)), qty)
+
+    assert (first, next_qty) == (list(range(shown)), more)
+    assert last_step(first) == first[-added:]
+    assert in_steps([], qty) == ([], None) and last_step([]) == []
+
+
+@pytest.mark.parametrize(
+    ("genre", "style", "name"),
+    [("Rock", "Punk", "Punk"), ("Rock", None, "All Rock"), (None, "Punk", "Punk"), (None, None, None), ("", "", None), ("Jazz", "Punk", None), ("Rock", "Folk", None)],
+)
+def test_the_way_back_is_to_a_station_that_it_is_on(tuner, genre, style, name):
+    station = tuner.station_of(genre, style, ["Rock"], ["Punk"])
+
+    assert (station and station["name"]) == name
+
+
 @pytest.mark.parametrize("shown", ["0", "-5", "x", "99999999999999999999"])
 def test_a_strange_number_to_show_gives_a_page(load, client, shown):
     load(11, 12)

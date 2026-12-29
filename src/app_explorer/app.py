@@ -1,14 +1,12 @@
-"""The routes of the web app."""
+"""The web app: its set-up, and the routes of the pages of the collection."""
 
 import datetime
 import os
 from pathlib import Path
 
-from discogs_client.exceptions import DiscogsAPIError
 from flask import (
     Flask,
     abort,
-    flash,
     jsonify,
     make_response,
     redirect,
@@ -17,13 +15,12 @@ from flask import (
     send_from_directory,
     url_for,
 )
-from markupsafe import escape
-from requests.exceptions import RequestException
 
 from app_explorer.analytics import (
     Around,
     PHONE,
     QTY_PER_ARTIST,
+    QTY_PER_STEP,
     QTY_RECORDS,
     TIES,
     WIDE,
@@ -41,10 +38,11 @@ from app_explorer.analytics import (
     Wanted,
     artists_of,
     balloons,
-    best_first,
-    by_decade,
-    by_name,
+    browse,
+    choose_work,
+    first_of_station,
     first_page,
+    last_step,
     line_up,
     money,
     queues,
@@ -55,30 +53,20 @@ from app_explorer.analytics import (
     signed,
     sounds_like,
     stairs,
-    station_name,
-    tune,
+    station_of,
     wave,
     way,
     works,
 )
-from app_explorer.celery_config import celery_app
 from app_explorer.currency import other_than_account, symbol
-from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
-from app_explorer.message import say_test
 from app_explorer.navigation import PAGES, PARTS, guide, place
-from app_explorer.settings import load_installation, load_settings, make_settings_file, save_settings, unused_variables
-from app_explorer.settings_form import FORMS, shown
-from app_explorer.tasks import discogs_etl, simulate_etl
-from log_config import logging
-from utils import ManageDB
+from app_explorer.settings import load_installation, load_settings, make_settings_file
+from app_explorer.settings_page import blueprint as settings_page
 
-logger = logging.getLogger(__name__)
-
-installation = load_installation()
-file_db = installation["db_file"]
+file_db = load_installation()["db_file"]
 make_settings_file()
 
 app = Flask(
@@ -89,6 +77,7 @@ app = Flask(
 # First, so nothing is answered before someone is logged in
 add_login(app, file_db)
 app.register_blueprint(help_pages)
+app.register_blueprint(settings_page)
 app.jinja_env.globals.update(name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide)
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
@@ -100,41 +89,13 @@ app.jinja_env.globals.update(
     app_version=os.environ.get("APP_VERSION") or "dev", year=lambda: datetime.date.today().year
 )
 
-# The settings page gives it the key and secret, as the owner can change them
-discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db, consumer_key=None, consumer_secret=None)
-
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
     "home_search", "artists_search", "artists_more", "collection_items_search", "collection_items_more", "connections_network",
 }
 
-# So many artists or records at a time, so a large collection opens as fast as a small one
-QTY_PER_STEP = 24
 # On the page of a record: how many that are like it, and that you miss by its artist
 QTY_ALIKE, QTY_MISSING = 6, 3
-
-# ETL task id
-id_task_etl = None
-
-def celery_tasks_running() -> str | None:
-    """Gives the task id of the load that runs.
-
-    Returns:
-        str | None: Task id, None if no load runs or the worker does not answer.
-    """
-    id_task_etl = None
-    # A connection of its own: one that Celery kept from an earlier request may have been closed by
-    # a restart of Redis, and asking the worker does not try again
-    with celery_app.connection_for_write() as connection:
-        dict_tasks = celery_app.control.inspect(connection=connection).active()
-    if not dict_tasks:
-        logger.error("Could not inspect Celery: it may be down.")
-        return None
-    lst_tasks = sum(dict_tasks.values(), [])
-    for task in lst_tasks:
-        if task["name"] in ["tasks.simulator", "tasks.discogs_etl"]:
-            id_task_etl = task["id"]
-    return id_task_etl
 
 
 @app.before_request
@@ -155,7 +116,7 @@ def refuse_a_change_from_elsewhere():
 def go_to_settings_without_a_collection():
     """Sends the pages of the collection to the settings, as long as there is no collection."""
     if request.endpoint in COLLECTION_PAGES and not Path(file_db).exists():
-        return redirect(url_for("config_page"))
+        return redirect(url_for("settings.page"))
     return None
 
 
@@ -229,66 +190,23 @@ def today() -> datetime.date:
     return datetime.date.today()
 
 
-def whole_steps(qty: int) -> int:
-    """How many steps it takes to show this many: one at least."""
-    return max(1, -(-qty // QTY_PER_STEP))
-
-
-def looked_through(kind: str, wanted: list, qty: int) -> dict:
-    """The part of a list that a page shows, and what it needs to show more.
-
-    Args:
-        kind (str): `artists` or `collection_items`, the endpoint of the page.
-        wanted (list): All of the list.
-        qty (int): How many to show. Rounded up to a whole number of steps.
-
-    Returns:
-        dict: What is `shown`, how many there are (`qty`), and `more`, how many to show next. That
-            is None when all are shown.
-    """
-    steps = whole_steps(qty)
-    shown = wanted[: steps * QTY_PER_STEP]
-    if kind == "artists":
-        Tuner(file_db=file_db).add_pictures(shown)
-    more = (steps + 1) * QTY_PER_STEP if len(wanted) > len(shown) else None
-    return {"shown": shown, "qty": len(wanted), "more": more}
-
-
-def search_collection(kind: str, records: dict, text: str) -> list:
-    """The artists or records with a text in their name, whichever station is on."""
-    key = "name" if kind == "artists" else "title"
-    wanted = sorted(artists_of(records), key=lambda a: by_name(a["name"])) if kind == "artists" else list(records.values())
-    return best_first([item for item in wanted if text.lower() in item[key].lower()], key, text)
-
-
-def browse(kind: str) -> dict:
-    """What the address asks for on **Artists** or **Records**.
+def asked_for(kind: str) -> dict:
+    """What the address asks for on **Artists** or **Records**: see `browse`.
 
     The query has the genre and the style of the station (`genre`, `style`), or a text to search for
     (`q`), and how many to show (`shown`).
 
     Args:
-        kind (str): `artists` or `collection_items`.
-
-    Returns:
-        dict: The `station`, the `text`, the `choice` that belongs in a link to the same, and the
-            `found` part of the list: of the text, or else of the station.
+        kind (str): `artists` or `collection_items`, the endpoint of the page.
     """
-    records = Tuner(file_db=file_db).records()
-    text = request.args.get("q", "").strip()
-    station = tune(records, request.args.get("genre"), request.args.get("style"), count_artists=kind == "artists")
-    if text:
-        wanted = search_collection(kind, records, text)
-    else:
-        wanted = station["artists"] if kind == "artists" else list(station["records"].values())
-    return {
-        "kind": kind,
-        "records": records,
-        "station": station,
-        "text": text,
-        "choice": {"genre": station["genre"], "style": station["style"], "q": text or None},
-        "found": looked_through(kind, wanted, request.args.get("shown", QTY_PER_STEP, type=int)),
-    }
+    return browse(
+        file_db,
+        kind,
+        genre=request.args.get("genre"),
+        style=request.args.get("style"),
+        text=request.args.get("q", ""),
+        qty=request.args.get("shown", QTY_PER_STEP, type=int),
+    )
 
 
 def browse_page(kind: str, title: str) -> str:
@@ -296,7 +214,7 @@ def browse_page(kind: str, title: str) -> str:
 
     With `another`, the id of the one that is shown, it opens with one at random.
     """
-    asked = browse(kind)
+    asked = asked_for(kind)
     another = request.args.get("another", type=int)
     db_today, day = Today(file_db=file_db), today() if another is None else None
     choose = db_today.artist if kind == "artists" else db_today.record
@@ -304,7 +222,7 @@ def browse_page(kind: str, title: str) -> str:
         "browse/page.html",
         **asked,
         # The list of the station is on the page while searching, for when the field is emptied
-        on_station=browse_station(asked) if asked["text"] else asked["found"],
+        on_station=first_of_station(file_db, asked) if asked["text"] else asked["found"],
         qty_all=len(artists_of(asked["records"])) if kind == "artists" else len(asked["records"]),
         opener=choose(asked["records"], day, another),
         line_up=line_up(asked["station"]["artists"]) if kind == "artists" else [],
@@ -312,16 +230,9 @@ def browse_page(kind: str, title: str) -> str:
     )
 
 
-def browse_station(asked: dict) -> dict:
-    """The first of the station, as `looked_through` gives them."""
-    station = asked["station"]
-    wanted = station["artists"] if asked["kind"] == "artists" else list(station["records"].values())
-    return looked_through(asked["kind"], wanted, QTY_PER_STEP)
-
-
 def browse_search(kind: str):
     """What a search finds, for the page to show while you type. Empty without a text."""
-    asked = browse(kind)
+    asked = asked_for(kind)
     answer = make_response(render_template("browse/found.html", **asked) if asked["text"] else "")
     answer.headers["HX-Replace-Url"] = url_for(kind, **asked["choice"])
     return answer
@@ -329,14 +240,11 @@ def browse_search(kind: str):
 
 def browse_more(kind: str):
     """The last step of the list, for the page to add to what it shows."""
-    asked = browse(kind)
-    found = asked["found"]
-    qty = len(found["shown"])
-    answer = make_response(
-        render_template("browse/more.html", **asked, added=found["shown"][(qty - 1) // QTY_PER_STEP * QTY_PER_STEP :] if qty else [])
-    )
+    asked = asked_for(kind)
+    listed = asked["found"]["shown"]
+    answer = make_response(render_template("browse/more.html", **asked, added=last_step(listed)))
     # So the way back from an artist or a record leads to as long a list
-    answer.headers["HX-Replace-Url"] = url_for(kind, **asked["choice"], shown=qty)
+    answer.headers["HX-Replace-Url"] = url_for(kind, **asked["choice"], shown=len(listed))
     return answer
 
 
@@ -383,45 +291,19 @@ def artist(id_artist):
     return render_template(
         "artists/artist.html",
         artist=dict_artist,
-        station=station_of(genres, styles),
+        station=station_of(request.args.get("genre"), request.args.get("style"), genres, styles),
         orbits=Around(file_db=file_db).orbits(id_artist, similar=dict_artist["artists_similar"]),
-        work=choose_work(works(artists.records(id_artist), artists.not_in_collection(id_artist)["all"])),
+        work=choose_work(
+            works(artists.records(id_artist), artists.not_in_collection(id_artist)["all"]),
+            chosen=request.args.get("work"),
+            qty=request.args.get("shown", QTY_PER_STEP, type=int),
+        ),
         appears_on=artists.appears_on(id_artist=id_artist),
         releases_loaded=artists.releases_loaded(id_artist=id_artist),
         on_records=person["records"] if person else [],
         has_connections=artists.has_connections(id_artist=id_artist),
         title=plain_name(dict_artist["name_artist"]),
     )
-
-
-def choose_work(found: dict) -> dict:
-    """What the address asks for of the work of an artist.
-
-    The query has what to show (`work`: `have`, `miss` or nothing for all), and how many of those
-    that are missed (`shown`).
-
-    Args:
-        found (dict): All of it, as `works` gives it.
-
-    Returns:
-        dict: The `decades` to show, what is `chosen`, how many there are to have (`qty_have`) and
-            to miss (`qty_miss`), how many of the last are shown (`qty_shown`), `more`: how many to
-            show next, or None when all are there, and `has_numbers`.
-    """
-    # With nothing to miss there is nothing to choose
-    chosen = request.args.get("work") if found["miss"] else None
-    chosen = chosen if chosen in ("have", "miss") else None
-    steps = whole_steps(request.args.get("shown", QTY_PER_STEP, type=int))
-    missed = [] if chosen == "have" else found["miss"][: steps * QTY_PER_STEP]
-    return {
-        "decades": by_decade(([] if chosen == "miss" else found["have"]) + missed),
-        "chosen": chosen,
-        "qty_have": len(found["have"]),
-        "qty_miss": len(found["miss"]),
-        "qty_shown": len(missed),
-        "more": (steps + 1) * QTY_PER_STEP if 0 < len(missed) < len(found["miss"]) else None,
-        "has_numbers": found["has_numbers"],
-    }
 
 
 @app.route("/collection_items")
@@ -464,7 +346,12 @@ def collection_item(id_release: int):
     return render_template(
         "collection_items/collection_item.html",
         item=release,
-        station=station_of([row["name_genre"] for row in release["genres"]], [row["name_style"] for row in release["styles"]]),
+        station=station_of(
+            request.args.get("genre"),
+            request.args.get("style"),
+            [row["name_genre"] for row in release["genres"]],
+            [row["name_style"] for row in release["styles"]],
+        ),
         people=People(file_db=file_db).with_others(id_release=id_release),
         turntable=sides(release["tracks"], release["videos"]),
         alike=sounds_like(Tuner(file_db=file_db).records(), id_release, QTY_ALIKE),
@@ -472,22 +359,6 @@ def collection_item(id_release: int):
         missing=Artists(file_db=file_db).not_in_collection(first["id_artist"])["missing"][:QTY_MISSING] if first else [],
         title=release["title"],
     )
-
-
-def station_of(genres: list, styles: list) -> dict | None:
-    """The station that the address says a record or an artist was chosen on, for a way back to it.
-
-    Args:
-        genres (list): The names of the genres that it can have been on.
-        styles (list): Those of the styles.
-
-    Returns:
-        dict | None: The `genre`, `style` and `name`, or None when it is on no such station.
-    """
-    genre, style = request.args.get("genre"), request.args.get("style")
-    if not (genre or style) or (genre and genre not in genres) or (style and style not in styles):
-        return None
-    return {"genre": genre or None, "style": style or None, "name": station_name(genre, style)}
 
 
 @app.route("/discover")
@@ -687,181 +558,6 @@ def person(id_artist: int):
         has_connections=Artists(file_db=file_db).has_connections(id_artist=id_artist),
         title=found["name_artist"],
     )
-
-
-def use_keys(settings: dict) -> None:
-    """Lets the app identify itself to Discogs with the key and secret of the settings."""
-    discogs.use_keys(settings["discogs_consumer_key"], settings["discogs_consumer_secret"])
-
-
-def settings_shown() -> dict:
-    """What the settings page shows, with whether the app can get to Discogs."""
-    settings = load_settings()
-    use_keys(settings)
-    return shown(settings) | {"keys_ok": discogs.has_keys(), "credentials_ok": discogs.check_user_tokens()}
-
-
-@app.route("/config")
-def config_page():
-    """Settings page.
-
-    This route renders the settings, with a form for each part, and what is needed to start a load
-    and to see how far it is.
-    """
-    db = ManageDB(file_db=file_db)
-    return render_template(
-        "config.html",
-        config=settings_shown(),
-        load_unfinished=db.has_unfinished_load(),
-        load_failure=db.failure(),
-        unused_variables=unused_variables(),
-        errors={},
-        title="Settings",
-    )
-
-
-@app.route("/config/<part>", methods=["POST"])
-def save_config(part: str):
-    """Saves one form of the settings page, and gives it back with what came of it.
-
-    Args:
-        part (str): Which form, one of `FORMS`.
-    """
-    if part not in FORMS:
-        abort(404)
-    settings = load_settings()
-    # Those of before, so it is known which key the access of now belongs to
-    use_keys(settings)
-    changes, errors = FORMS[part](request.form, settings)
-    if "current" in errors:
-        logger.warning("Someone tried to change the password with a wrong one")
-    if not errors:
-        try:
-            save_settings(**changes)
-        except OSError as e:
-            logger.error(f"Cannot write settings.yml: {e}")
-            errors["form"] = "The app cannot write settings.yml, so nothing has changed. The log says why."
-    # What was typed stays, except a secret
-    typed = {name: request.form[name] for name in ("url", "every", "day", "date", "time") if name in request.form}
-    config = settings_shown()
-    page = render_template(f"settings/{part}.html", config=config | (typed if errors else {}), errors=errors, saved=not errors)
-    if errors:
-        return page
-    answer = make_response(page)
-    if part == "password":
-        # Every login has ended, this one too
-        flash("The password is changed." if changes["password"] else "The app does not ask for a password any more.", "success")
-        answer.headers["HX-Redirect"] = url_for("config_page")
-    elif "discogs_consumer_key" in changes:
-        # Access belongs to the key it was given to
-        then = "" if config["credentials_ok"] else " Now give the app access to your account."
-        flash(f"The key and secret are saved.{then}", "success")
-        answer.headers["HX-Redirect"] = url_for("config_page")
-    return answer
-
-
-@app.route("/config/try_message", methods=["POST"])
-def try_message():
-    """Sends a test message to the address that is saved, and says whether that worked."""
-    problem = say_test(load_settings()["ntfy_url"])
-    return f"It could not be sent: {escape(problem)}." if problem else "Sent. It is on your phone in a moment."
-
-
-@app.route("/discogs_access")
-def give_access():
-    """Leads to Discogs, where the owner gives the app access to their account."""
-    settings = load_settings()
-    use_keys(settings)
-    try:
-        if discogs.has_keys():
-            return redirect(discogs.request_user_access(url_callback=f"{settings['url'].rstrip('/')}/receive-token"))
-    except (DiscogsAPIError, RequestException) as e:
-        logger.error(f"Discogs does not give a login: {e}")
-    flash("Discogs does not answer, or does not accept the key of the app. The log says what went wrong.", "warning")
-    return redirect(url_for("config_page"))
-
-
-@app.route("/receive-token", methods=["GET"])
-def accept_user_token():
-    """Handles the Discogs OAuth token callback.
-
-    This route receives the OAuth verifier from Discogs, saves the user token,
-    and redirects to the configuration page.
-    """
-    # Without a verifier the user has refused
-    verifier = request.args.get("oauth_verifier")
-    if verifier and discogs.save_user_token(verifier):
-        flash("The app has access to your account at Discogs.", "success")
-    else:
-        flash("Discogs did not give the app access. Nothing has changed: try it again.", "warning")
-    return redirect(url_for("config_page"))
-
-
-@app.route("/discogs_etl", methods=["POST"])
-def start_ETL():
-    """Starts the Discogs ETL task.
-
-    This route triggers the Discogs ETL process using Celery.
-    If a task is already running, it returns the existing task ID.
-    """
-    global id_task_etl
-    id_task_etl = celery_tasks_running()
-    if not id_task_etl:
-        db = ManageDB(file_db=file_db)
-        # Its owner decides, so a load that was cut off gets all its chances again
-        db.set_times_continued(0)
-        # A worker that is starting does not tell what waits. With the state, a load that was asked
-        # for twice sees that the first one did the work
-        task = discogs_etl.delay(state=db.state())
-        id_task_etl = task.id
-    return jsonify({"success": True, "task_id": id_task_etl})
-
-
-@app.route("/task_etl_id")
-def get_task_ETL_id():
-    """Retrieves the ID of the current ETL task.
-
-    This route returns the ID of the currently running ETL task, or None if no task is active.
-    """
-    global id_task_etl
-    id_task_etl = celery_tasks_running()
-    return jsonify({"success": True, "task_id": id_task_etl})
-
-
-@app.route("/simulate_etl", methods=["POST"])
-def start_simulate_ETL():
-    """Starts a simulated ETL task.
-
-    This route initiates a simulated ETL task using Celery and redirects to the configuration page.
-    If a task is already running, it reuses the existing task ID.
-    """
-    global id_task_etl
-    id_task_etl = celery_tasks_running()
-    if not id_task_etl:
-        task = simulate_etl.delay()
-        id_task_etl = task.id
-    return redirect(url_for("config_page"))
-
-
-@app.route("/check_task/<task_id>", methods=["GET"])
-def check_task(task_id):
-    """Checks the status of a Celery task.
-
-    This route retrieves the status and result of a Celery task by its ID.
-
-    Args:
-        task_id: The ID of the Celery task.
-    """
-    # In one look: the load can end between two, and the parts would not belong together
-    task = celery_app.backend.get_task_meta(task_id)
-    if task["status"] == "FAILURE":
-        # The result is the exception, which means nothing to who reads the page. Celery also calls
-        # it a failure when the worker was stopped, but then the load goes on by itself
-        db = ManageDB(file_db=file_db)
-        answer = {"interrupted": True} if db.was_interrupted() else {"failure": db.failure() or {}}
-    else:
-        answer = task["result"] if isinstance(task["result"], dict) else {}
-    return jsonify(answer | {"status": task["status"]})
 
 
 if __name__ == "__main__":

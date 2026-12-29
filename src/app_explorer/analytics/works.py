@@ -2,6 +2,8 @@
 
 from itertools import groupby
 
+from .paging import QTY_PER_STEP, in_steps
+
 SIZES = ("large", "middle", "small")
 
 
@@ -80,3 +82,30 @@ def by_decade(items: list) -> list:
         {"name": f"{start}s" if start != float("inf") else "Without a year", "items": list(some)}
         for start, some in groupby(ordered, key=decade)
     ]
+
+
+def choose_work(found: dict, chosen: str | None = None, qty: int = QTY_PER_STEP) -> dict:
+    """Chooses what to show of the work of an artist.
+
+    Args:
+        found (dict): All of it, as `works` gives it.
+        chosen (str | None): `have` or `miss`. Anything else is all of it, and so is a choice when
+            there is nothing to miss.
+        qty (int): How many to show of what is missed. Rounded up to a whole number of steps.
+
+    Returns:
+        dict: The `decades` to show, what is `chosen`, how many there are to have (`qty_have`) and
+            to miss (`qty_miss`), how many of the last are shown (`qty_shown`), `more`: how many to
+            show next, or None when all are there, and `has_numbers`.
+    """
+    chosen = chosen if found["miss"] and chosen in ("have", "miss") else None
+    missed, more = ([], None) if chosen == "have" else in_steps(found["miss"], qty)
+    return {
+        "decades": by_decade(([] if chosen == "miss" else found["have"]) + missed),
+        "chosen": chosen,
+        "qty_have": len(found["have"]),
+        "qty_miss": len(found["miss"]),
+        "qty_shown": len(missed),
+        "more": more,
+        "has_numbers": found["has_numbers"],
+    }

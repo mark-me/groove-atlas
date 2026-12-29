@@ -151,17 +151,17 @@ def test_once_corrected_the_app_opens_again(file, client):
     assert client.get("/nowhere").status_code == 404
 
 
-def test_a_new_key_for_discogs_counts_at_once(web, settings, client, monkeypatch):
-    monkeypatch.setattr(web.discogs.user_secrets_file, "read_secrets", lambda: {"token": "t", "secret": "s", "key": "new"})
+def test_a_new_key_for_discogs_counts_at_once(settings_page, settings, client, monkeypatch):
+    monkeypatch.setattr(settings_page.discogs.user_secrets_file, "read_secrets", lambda: {"token": "t", "secret": "s", "key": "new"})
     settings(discogs_consumer_key=None, discogs_consumer_secret=None)
     assert "no key to identify itself" in client.get("/config").text
 
     settings(discogs_consumer_key="new", discogs_consumer_secret="other")
     assert "The app has access to your account" in client.get("/config").text
-    used = web.discogs.client_discogs
+    used = settings_page.discogs.client_discogs
     client.get("/config")
     # A login at Discogs that is under way keeps its client
-    assert web.discogs.client_discogs is used
+    assert settings_page.discogs.client_discogs is used
 
 
 def test_the_settings_page_names_what_can_be_removed_and_shows_no_value(settings, client, monkeypatch):
