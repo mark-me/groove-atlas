@@ -1,4 +1,4 @@
-"""What the owner fills in on the settings page: reads it, and says what cannot be right."""
+"""The settings page: what it shows, and what the owner fills in, with what cannot be right."""
 
 import datetime as dt
 from collections.abc import Mapping
@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from werkzeug.security import check_password_hash
 
-from app_explorer.currency import chosen_currency
+from app_explorer.currency import CURRENCIES, chosen_currency
 from app_explorer.schedule import DATES, DAYS, next_load
 
 
@@ -82,20 +82,48 @@ def password(form: Mapping, settings: dict) -> tuple[dict, dict]:
 FORMS = {"discogs": discogs, "loading": loading, "messages": messages, "address": address, "password": password}
 
 
-def moment_parts(moment: str | None) -> dict:
+def shown(settings: Mapping) -> dict:
+    """What the page shows of the settings. Of a secret only whether it is there.
+
+    Args:
+        settings (Mapping): The settings, as they are in the file.
+
+    Returns:
+        dict: What is chosen and what there is to choose from, when the `next_load` starts by itself,
+            and `load_at_wrong` or `currency_wrong` for what someone wrote in the file with a mistake.
+    """
+    page = {
+        "has_password": bool(settings["password"]),
+        "has_ntfy": bool(settings["ntfy_url"]),
+        "url": settings["url"],
+        "currency": settings["currency"],
+        "currencies": CURRENCIES,
+        "days": DAYS,
+        "dates": DATES,
+        "next_load": None,
+    }
+    try:
+        page["next_load"] = next_load(settings["load_at"], dt.datetime.now())
+    except ValueError:
+        page["load_at_wrong"] = True
+    try:
+        page["currency"] = chosen_currency(settings["currency"])
+    except ValueError:
+        page["currency_wrong"] = True
+    return page | _moment(settings["load_at"], page["next_load"])
+
+
+def _moment(moment: str | None, planned: dt.datetime | None) -> dict:
     """Takes apart when a load starts, for the fields of the form.
 
     Args:
         moment (str | None): The setting, such as `sunday 03:00` or `day 15 03:00`.
+        planned (dt.datetime | None): When that is the next time. None when no load starts by itself.
 
     Returns:
         dict: `every`, which is `week`, `month` or empty for never, the `day` of the week, the `date`
             in the month and the `time`. Something to begin with for what the moment does not say.
     """
-    try:
-        planned = next_load(moment, dt.datetime.now())
-    except ValueError:
-        planned = None
     parts = {"every": "", "day": "sunday", "date": DATES[0], "time": "03:00"}
     if planned is None:
         return parts

@@ -56,6 +56,9 @@ PARTS = (
     ),
 )
 
+# The pages of the collection: all that are in the menu, or below something in it
+PAGES = frozenset(name for part in PARTS for tab in part.tabs for name in (tab.endpoint, *tab.pages))
+
 # Where the user guide describes each screen: its page there, and the heading
 GUIDE = {
     "home": "home/",
