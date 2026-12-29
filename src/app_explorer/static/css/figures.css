@@ -1,0 +1,135 @@
+/* The collection through the years. analytics/figures.py says how long each ray is */
+.figures-sky {
+    border-radius: 1rem;
+    background: radial-gradient(circle, #0F3D44, #06191C 75%);
+}
+
+.figures-record {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.record-disc {
+    fill: #0B0F10;
+    stroke: #3FA9B5;
+    stroke-width: 3;
+}
+
+.record-groove {
+    fill: none;
+    stroke: #FFFFFF14;
+}
+
+.record-label {
+    fill: #FF7A59;
+}
+
+.record-hole {
+    fill: #06191C;
+}
+
+.figures-record text {
+    fill: #FFFFFF;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+.record-name {
+    font-size: 17px;
+    opacity: .8;
+}
+
+.record-most {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.figures-record .record-year,
+.figures-record .record-qty {
+    fill: #06191C;
+    font-weight: 700;
+}
+
+.record-year {
+    font-size: 36px;
+}
+
+.record-qty {
+    font-size: 18px;
+}
+
+.figures-year path {
+    fill: #FFD166;
+}
+
+/* With its number next to it, so it is not only the colour */
+.figures-year.is-most path {
+    fill: #FF7A59;
+}
+
+.figures-year:hover path,
+.figures-year:focus path,
+.figures-year.is-chosen path {
+    stroke: #FFFFFF;
+    stroke-width: 2.5;
+}
+
+.figures-year:focus {
+    outline: none;
+}
+
+.figures-scroll {
+    overflow-x: auto;
+}
+
+.figures-bars {
+    display: flex;
+    gap: .375rem;
+    align-items: flex-end;
+    min-height: 15rem;
+    margin: 0;
+    padding: 1rem;
+    list-style: none;
+    text-align: center;
+}
+
+.figures-bars li {
+    flex: 1 0 2.5rem;
+    max-width: 5rem;
+    font-size: .8125rem;
+}
+
+.figures-bars a {
+    display: block;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.figures-bars i {
+    display: block;
+    min-height: 3px;
+    border-radius: 4px 4px 0 0;
+    background: #FFD166;
+}
+
+.figures-bars a:hover i,
+.figures-bars a.is-chosen i {
+    outline: 2px solid #FFFFFF;
+}
+
+.figures-bars b {
+    display: block;
+    padding-top: .25rem;
+    border-top: 1px solid #3FA9B5;
+    font-weight: 400;
+    opacity: .8;
+}
+
+/* Below the menu, which stays in view */
+.figures-chosen {
+    margin-top: 1.5rem;
+    scroll-margin-top: 5rem;
+}

@@ -1,3 +1,5 @@
+import { oneStop } from './one_stop.js';
+
 // Shortens a long profile, with a button for the rest
 
 const text = document.getElementById('profile');
@@ -30,20 +32,15 @@ const about = document.getElementById('works-about');
 let byFinger = false;
 
 function choose(work) {
-    works.forEach(other => {
-        other.classList.toggle('is-chosen', other === work);
-        other.tabIndex = other === work ? 0 : -1;
-    });
+    works.forEach(other => other.classList.toggle('is-chosen', other === work));
     about.textContent = work.getAttribute('aria-label');
 }
 
-works.forEach((work, place) => {
-    work.tabIndex = place ? -1 : 0;
+oneStop(works, work => { if (!byFinger) choose(work); });
+works.forEach(work => {
     // The line below says it already
     work.removeAttribute('title');
     work.addEventListener('pointerdown', event => { byFinger = event.pointerType === 'touch'; });
-    work.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') choose(work); });
-    work.addEventListener('focus', () => { if (!byFinger) choose(work); });
     work.addEventListener('click', event => {
         // A finger cannot point first: one tap says what it is, the next opens it
         if (byFinger && !work.classList.contains('is-chosen')) {
@@ -52,13 +49,5 @@ works.forEach((work, place) => {
             about.textContent += ' · tap again to open';
         }
         byFinger = false;
-    });
-    work.addEventListener('keydown', event => {
-        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-        const next = step && works[place + step];
-        if (next) {
-            event.preventDefault();
-            next.focus();
-        }
     });
 });

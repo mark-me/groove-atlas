@@ -146,3 +146,16 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **The page of a record** names all its people, also those who are on no other record of yours.
 - **Their pictures** come in [over several loads](connect-discogs.md#pictures). Who has none yet gets a standard one.
 - **Left out** is a name that Discogs does not link to an artist, as two people can have it.
+
+## 📊 Figures {#figures}
+
+**Figures** shows your collection through the years, in two pictures. Choose a year in either to see its records below it.
+
+![The first picture of Figures: a record with a ray for each year, the longest for the year with the most records](../images/screens/figures.webp){ .screenshot loading=lazy }
+
+- **When your music is from** is a record with a ray for each year, from the earliest at the top round with the clock. The longer the ray, the more of your records have music from that year. The year with the most is marked, with its number. Point at a ray to read its year and number in the middle.
+- **When you added them** has a bar for each year in which you put records in your collection on Discogs.
+- **The year is that of the music**: a reissue from 2020 of an album from 1971 counts as 1971. Where the app does not know that year, it takes the year of the pressing, and says for how many records.
+- **A record without a year** is not in the first picture. The line below it says how many there are, and opens them.
+- **A record you have twice** counts twice.
+- **As a table** below each picture has the same numbers.

@@ -34,9 +34,11 @@ SQL_OWNED = """
 
 # The year of the music on each record of the collection: that of the first pressing, which the lists
 # of the artists have, or else of this one. NULL when neither is known.
+# `is_of_music` says which of the two it is.
 SQL_YEAR = """(
     SELECT ci.id_release,
-        COALESCE(MIN(NULLIF(am.year, 0)), MAX(NULLIF(ci.year_released, 0))) AS year
+        COALESCE(MIN(NULLIF(am.year, 0)), MAX(NULLIF(ci.year_released, 0))) AS year,
+        MIN(NULLIF(am.year, 0)) IS NOT NULL AS is_of_music
     FROM collection_items ci
     LEFT JOIN release r ON r.id_release = ci.id_release
     LEFT JOIN artist_masters am

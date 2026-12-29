@@ -1,0 +1,85 @@
+{% extends 'layout.html' %}
+{% import 'macro_cards.html' as card_macro -%}
+
+{% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
+
+{# The records of the year that was chosen, below the picture it was chosen in #}
+{% macro chosen_records() %}
+  <section id="chosen" class="figures-chosen">
+    <h3 class="h5">{{ chosen.title }} · {{ records(items|length) }}</h3>
+    {% if items %}{{ card_macro.list_covers(items, wrapped=true) }}{% endif %}
+  </section>
+{% endmacro %}
+
+{% macro table(years, what, name) %}
+  <details class="mt-2">
+    <summary>As a table</summary>
+    <table class="table table-sm w-auto mt-2">
+      <thead><tr><th>Year</th><th class="text-end">Records</th></tr></thead>
+      {% for year in years if year.qty %}
+        <tr><td><a href="{{ url_for('figures', **{name: year.year}) }}#chosen">{{ year.year }}</a></td><td class="text-end">{{ '{:,}'.format(year.qty) }}</td></tr>
+      {% endfor %}
+    </table>
+  </details>
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/figures.css') }}" />
+<script type="module" src="{{ url_for('static', filename='figures.js') }}"></script>
+<h1 class="h3">Through the years</h1>
+
+<section id="music" class="mt-3">
+  <h2 class="h4">When your music is from</h2>
+  {% if rays %}
+    {% set most = rays|selectattr('is_most')|first %}
+    <p>A ray for each year from {{ rays[0].year }} to {{ rays[-1].year }}: the longer, the more records. Most are from <a href="{{ url_for('figures', music=most.year) }}#chosen">{{ most.year }}</a>: {{ records(most.qty) }}. Choose a year to see its records.</p>
+    <div class="figures-sky">
+      <svg class="figures-record" viewBox="-320 -320 640 640" role="group" aria-label="Records per year of the music">
+        <circle class="record-disc" r="262" />
+        {% for groove in (110, 130, 150, 170, 190, 210, 230, 250) %}<circle class="record-groove" r="{{ groove }}" />{% endfor %}
+        {% for ray in rays %}
+          {% if ray.path %}
+            <a href="{{ url_for('figures', music=ray.year) }}#chosen" class="figures-year{% if ray.is_most %} is-most{% endif %}{% if chosen and chosen.music == ray.year %} is-chosen{% endif %}" data-year="{{ ray.year }}" data-qty="{{ records(ray.qty) }}" aria-label="{{ ray.year }}: {{ records(ray.qty) }}"><path d="{{ ray.path }}" /></a>
+          {% endif %}
+          {% if ray.name_x is not none %}<text class="record-name" x="{{ ray.name_x }}" y="{{ ray.name_y }}">{{ ray.year }}</text>{% endif %}
+        {% endfor %}
+        <text class="record-most" x="{{ most.x }}" y="{{ most.y }}">{{ most.qty }}</text>
+        <circle class="record-label" r="84" />
+        <circle class="record-hole" r="7" />
+        <text class="record-year" id="ray-year" y="-28">{{ most.year }}</text>
+        <text class="record-qty" id="ray-qty" y="40">{{ records(most.qty) }}</text>
+      </svg>
+    </div>
+    {{ table(rays, 'music', 'music') }}
+  {% else %}
+    <p>None of your records has a year.</p>
+  {% endif %}
+  {% if music.of_pressing %}<p class="small text-body-secondary mt-2 mb-0">Of {{ records(music.of_pressing) }} only the year of the pressing is known, so {{ 'it counts' if music.of_pressing == 1 else 'they count' }} for that.</p>{% endif %}
+  {% if music.without_year %}<p class="small text-body-secondary mt-2 mb-0"><a href="{{ url_for('figures', music=0) }}#chosen">{{ records(music.without_year) }}</a> without a year {{ 'is' if music.without_year == 1 else 'are' }} not in the picture.</p>{% endif %}
+  {% if chosen and chosen.music is not none %}{{ chosen_records() }}{% endif %}
+</section>
+
+{% if added %}
+<section id="added" class="mt-5">
+  <h2 class="h4">When you added them</h2>
+  <p>A bar for each year in which you put records in your collection at Discogs. Choose one to see them.</p>
+  <div class="figures-sky figures-scroll">
+    <ol class="figures-bars">
+      {% set high = added|map(attribute='qty')|max %}
+      {% for year in added %}
+        <li>
+          {% if year.qty %}
+            <a href="{{ url_for('figures', added=year.year) }}#chosen" class="{% if chosen and chosen.added == year.year %}is-chosen{% endif %}" aria-label="{{ year.year }}: {{ records(year.qty) }}">
+              <span>{{ year.qty }}</span><i style="height: {{ (year.qty / high * 180)|round(1) }}px"></i>
+            </a>
+          {% endif %}
+          <b>{{ year.year }}</b>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {{ table(added, 'added', 'added') }}
+  {% if chosen and chosen.added is not none %}{{ chosen_records() }}{% endif %}
+</section>
+{% endif %}
+{% endblock %}

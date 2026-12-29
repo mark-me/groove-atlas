@@ -22,6 +22,7 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/connections/network.json` | The whole network, for the script that draws it |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
+| `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
 | `/config` | Connecting to Discogs, or starting a load |
 | `/receive-token` | Where Discogs sends the user back with a verifier |
 | `/discogs_etl` | With POST: starts a load, or returns the id of the one that runs |
@@ -84,7 +85,9 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `chart` in `analytics/works.py` works out the picture of an artist's releases in the same way: the height in pixels, the place in time in percent, so it can become wider. The sizes there belong with those in `static/css/artist.css`.
 
-`tape` in `analytics/tape.py` gives each record its place in time for the tape of **People**. `SQL_YEAR` in `analytics/artists.py` is the year of the music on a record: that of its master in the lists of the artists, or else of the pressing.
+`tape` in `analytics/tape.py` gives each record its place in time for the tape of **People**. `SQL_YEAR` in `analytics/artists.py` is the year of the music on a record: that of its master in the lists of the artists, or else of the pressing; `is_of_music` says which.
+
+`rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures** and the work of an artist use it.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 

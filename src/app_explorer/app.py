@@ -25,10 +25,12 @@ from app_explorer.analytics import (
     Artists,
     Collection,
     Discover,
+    Figures,
     Network,
     People,
     Release,
     chart,
+    rays,
 )
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
@@ -84,6 +86,7 @@ COLLECTION_PAGES = {
     "connections_network",
     "people",
     "person",
+    "figures",
 }
 
 # ETL task id
@@ -394,6 +397,34 @@ def connections():
 def connections_network():
     """The network of artists, for the script that draws it."""
     return jsonify(Network(file_db=file_db).for_drawing())
+
+
+@app.route("/figures")
+def figures():
+    """Figures page.
+
+    This route renders how many records are from each year, and were added in each year. The query
+    can have a year to show the records of: `music`, 0 for those without a year, or `added`.
+    """
+    db_figures = Figures(file_db=file_db)
+    music = db_figures.music()
+    chosen = {name: request.args.get(name, type=int) for name in ("music", "added")}
+    if chosen["music"] is not None:
+        chosen["added"] = None
+        chosen["title"] = f"Music from {chosen['music']}" if chosen["music"] else "Without a year"
+    elif chosen["added"] is not None:
+        chosen["title"] = f"Added in {chosen['added']}"
+    else:
+        chosen = None
+    return render_template(
+        "figures.html",
+        music=music,
+        rays=rays(music["years"]),
+        added=db_figures.added(),
+        chosen=chosen,
+        items=db_figures.records(chosen["music"], chosen["added"]) if chosen else [],
+        title="Figures",
+    )
 
 
 @app.route("/people")

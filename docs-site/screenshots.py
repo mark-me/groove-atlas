@@ -44,6 +44,7 @@ SCREENS = {
     "record": ("/collection_item/1001", None),
     "connections": ("/connections", None),
     "people": ("/people", None),
+    "figures": ("/figures", "#music .figures-sky"),
     "load": ("/config", "#load-card"),
 }
 
@@ -82,11 +83,11 @@ RECORDS = {
     1002: ("Paper Moons", 1, 1976, ROCK, ["Folk Rock", "Art Rock"], [42, 40]),
     1003: ("The Long Field", 1, 1979, ROCK, ["Art Rock", "Prog Rock"], [37, 45]),
     1004: ("Lantern Songs", 1, 1983, ["Rock", "Pop"], ["Soft Rock"], [39, 41]),
-    1005: ("Copper Sky", 2, 1981, ROCK, ["Folk Rock"], [42, 33]),
+    1005: ("Copper Sky", 2, 1979, ROCK, ["Folk Rock"], [42, 33]),
     1006: ("Weathervane", 2, 1984, ROCK, ["Folk Rock", "Art Rock"], [45]),
-    1007: ("Last Boat Out", 3, 1982, ["Electronic", "Rock"], ["New Wave", "Synth-pop"], [44, 40]),
+    1007: ("Last Boat Out", 3, 1983, ["Electronic", "Rock"], ["New Wave", "Synth-pop"], [44, 40]),
     1008: ("Harbour Radio", 3, 1985, ELECTRONIC, ["Synth-pop"], [44]),
-    1009: ("Velvet Harbour", 4, 1980, ROCK, ["Dream Pop", "Art Rock"], [42, 31]),
+    1009: ("Velvet Harbour", 4, 1979, ROCK, ["Dream Pop", "Art Rock"], [42, 31]),
     1010: ("An Orchard at Night", 5, 1990, ROCK, ["Dream Pop", "Shoegaze"], [36, 38]),
     1011: ("Windfall", 5, 1993, ROCK, ["Shoegaze"], [39]),
     1012: ("Four in the Morning", 6, 1961, JAZZ, ["Cool Jazz"], [40]),
@@ -94,13 +95,13 @@ RECORDS = {
     1014: ("Interference", 7, 1995, ELECTRONIC, ["Ambient", "IDM"], [41]),
     1015: ("Salt", 8, 1972, FOLK, ["Folk"], [42, 31]),
     1016: ("The Road Home", 8, 1975, FOLK, ["Folk", "Folk Rock"], [43]),
-    1017: ("Penny Falls", 9, 1978, ROCK, ["Prog Rock", "Art Rock"], [37]),
+    1017: ("Penny Falls", 9, 1979, ROCK, ["Prog Rock", "Art Rock"], [37]),
     1018: ("Ember Days", 10, 2004, ["Folk, World, & Country", "Rock"], ["Folk Rock", "Folk"], [36]),
-    1019: ("Noon", 11, 1987, ELECTRONIC, ["Ambient"], [38]),
+    1019: ("Noon", 11, 1985, ELECTRONIC, ["Ambient"], [38]),
     1020: ("Relay One", 12, 1998, ELECTRONIC, ["IDM", "Ambient"], [38]),
     1021: ("Evening Tides", 13, 1966, JAZZ, ["Modal", "Big Band"], [42, 43]),
-    1022: ("Songs Without a Map", 31, 1988, ["Rock", "Folk, World, & Country"], ["Folk Rock"], [42, 45]),
-    1023: ("Fieldhouse", 32, 1991, ROCK, ["Art Rock"], [36]),
+    1022: ("Songs Without a Map", 31, 1984, ["Rock", "Folk, World, & Country"], ["Folk Rock"], [42, 45]),
+    1023: ("Fieldhouse", 32, 1990, ROCK, ["Art Rock"], [36]),
     1024: ("Two Rooms", 38, 2001, ELECTRONIC, ["Ambient"], [44, 40]),
 }
 # What the first artists released and you do not have: title, year, how many people have it
@@ -215,7 +216,7 @@ def _item(id_: int) -> dict:
     title, _, year, *_ = RECORDS[id_]
     cover = f"{PICTURES}/cover/{id_}.svg"
     return {
-        "id": id_, "instance_id": id_, "date_added": "2025-05-01T00:00:00-08:00", "rating": 0, "folder_id": 1,
+        "id": id_, "instance_id": id_, "date_added": f"{2016 + id_ * id_ % 11}-05-01T00:00:00-08:00", "rating": 0, "folder_id": 1,
         "basic_information": {
             "id": id_, "title": title, "year": year, "master_id": 0, "master_url": None,
             "resource_url": f"{API}/releases/{id_}", "thumb": cover, "cover_image": cover,
