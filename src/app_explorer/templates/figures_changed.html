@@ -1,4 +1,4 @@
-{# What changed the prices of the records, a part of Figures. analytics/prices.py says where the steps are #}
+{# What changed the prices of the records, a part of figures_value.html. analytics/prices.py says where the steps are #}
 {% from 'macro_cards.html' import day, records -%}
 {% macro about(step) %}{{ step.name }}: {{ step.amount|signed(currency_prices) }} · {{ records(step.qty) }}{% if step.qty > 1 %}, the most by {{ step.most[0] }}: {{ step.most[1]|signed(currency_prices) }}{% else %}: {{ step.most[0] }}{% endif %}{% endmacro %}
 {# The period counts for each picture of the prices. `part` is the one to come back to #}
@@ -6,7 +6,7 @@
   {% if changed.periods|length > 1 %}
     <div class="btn-group btn-group-sm" role="group" aria-label="Since when">
       {% for period in changed.periods %}
-        <a href="{{ url_for('figures', since=period, by=desk.by if desk else none) }}#{{ part }}" class="btn btn-outline-light{% if period == changed.chosen %} active" aria-current="true{% endif %}">{{ {'last': 'Last load', 'year': 'Last year', 'first': 'Since the first load'}[period] }}</a>
+        <a href="{{ url_for('figures_value', since=period, by=desk.by if desk else none) }}#{{ part }}" class="btn btn-outline-light{% if period == changed.chosen %} active" aria-current="true{% endif %}">{{ {'last': 'Last load', 'year': 'Last year', 'first': 'Since the first load'}[period] }}</a>
       {% endfor %}
     </div>
   {% endif %}

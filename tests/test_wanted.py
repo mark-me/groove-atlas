@@ -34,7 +34,7 @@ def wanted(app_dir):
 
 def section(client) -> str:
     """The part of the page about these records, with the spaces as a browser shows them."""
-    return re.sub(r"\s+", " ", client.get("/figures").text.partition('id="wanted"')[2])
+    return re.sub(r"\s+", " ", client.get("/figures/rare").text.partition('id="wanted"')[2])
 
 
 def test_the_order_is_how_many_want_it_for_each_who_has_it(numbers, wanted):

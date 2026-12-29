@@ -1,6 +1,7 @@
 """Tests for the menu: its parts, their tabs, and where each page belongs."""
 
 import re
+from urllib.parse import parse_qs
 
 import pytest
 
@@ -19,7 +20,7 @@ ADDRESSES = {
     "/connections?artist=1&steps=2": ("Connections", "Network"),
     "/people?q=a": ("Connections", "People"),
     "/person/3": ("Connections", "People"),
-    "/figures?music=1971": ("Figures", None),
+    "/figures?music=1971": ("Figures", "Years"),
 }
 
 
@@ -80,3 +81,31 @@ def test_a_page_outside_the_parts_has_no_tabs_and_marks_none(client):
 
     assert _marked(_menu(page)) == []
     assert "part-tabs" not in page
+
+
+@pytest.mark.parametrize(
+    "query", ["since=year", "since=first&by=label", "since=last&by=genre&group=Rock", "since=first&by=genre&group=Folk%2C+World"]
+)
+def test_an_address_of_figures_with_a_choice_of_the_value_leads_there(load, client, query):
+    load(12)
+
+    answer = client.get(f"/figures?{query}")
+
+    assert answer.status_code == 302
+    address, _, after = answer.location.partition("?")
+    assert (address, parse_qs(after)) == ("/figures/value", parse_qs(query))
+    assert _marked(_tabs(client.get(answer.location).text)) == ["Value"]
+
+
+def test_a_tab_of_figures_only_works_out_what_it_shows(load, client, web, monkeypatch):
+    load(12)
+    needs = {"/figures": {"Figures"}, "/figures/value": {"Value", "Prices", "Desk"}, "/figures/rare": {"Wanted", "Value"}}
+    parts = {"/figures": {"music", "added"}, "/figures/value": {"value", "changed"}, "/figures/rare": {"wanted"}}
+
+    for address, names in needs.items():
+        with monkeypatch.context() as patch:
+            for other in {"Figures", "Value", "Prices", "Desk", "Wanted"} - names:
+                patch.setattr(web, other, None)
+            page = client.get(address)
+        assert page.status_code == 200
+        assert set(re.findall(r'<section id="([a-z]+)"', page.text)) == parts[address]

@@ -25,7 +25,7 @@ def loads(app_dir, load):
 
 def section(client) -> str:
     """The part of the page about the value, with the spaces as a browser shows them."""
-    return re.sub(r"\s+", " ", client.get("/figures").text.partition('id="value"')[2])
+    return re.sub(r"\s+", " ", client.get("/figures/value").text.partition('id="value"')[2])
 
 
 @pytest.mark.parametrize(

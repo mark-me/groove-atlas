@@ -10,7 +10,8 @@ What changed for who uses the app, the newest first.
 
 ### 🔄 Changed
 
-- The menu has [five parts](features/find-your-way.md), each for one question: **Home**, **Collection**, **Discover**, **Connections** and **Figures**. **Artists** and **Records** are tabs of Collection, and the **Network** and **People** are tabs of Connections. Every address stays the same.
+- The menu has [five parts](features/find-your-way.md), each for one question: **Home**, **Collection**, **Discover**, **Connections** and **Figures**. **Artists** and **Records** are tabs of Collection, and the **Network** and **People** are tabs of Connections. Every address of before still works.
+- **Figures** has three tabs instead of seven pictures below each other: **Years**, **Value**, and **Rare and wanted**. An old link to a year, a period or a picture leads to its tab.
 - What the menu called **Collection items** is now **Records**.
 
 ### 🩹 Fixed

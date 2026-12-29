@@ -14,7 +14,7 @@ The menu has a part for each question. A part with more than one page has tabs a
 | **Collection** | What do I have? | [Artists](#artists) and [Records](#collection-items) |
 | **Discover** | What do I miss? | [The best known you miss](#discover) |
 | **Connections** | Who belongs with whom? | [Network](#connections) and [People](#people) |
-| **Figures** | What does my collection say? | [Years, value and rare records](#figures) |
+| **Figures** | What does my collection say? | [Years](#years), [Value](#value) and [Rare and wanted](#rare) |
 
 ## 🌌 The first page {#sky}
 
@@ -180,7 +180,11 @@ Choose a name to see the records of that person, and what they did on each. For 
 
 ## 📊 Figures {#figures}
 
-**Figures** shows your collection through the years, what it is worth, and which records are rare. Choose a year in one of the first two pictures to see its records below it.
+**Figures** has three tabs: your collection through the years, what it is worth, and which records are rare.
+
+### Years {#years}
+
+Choose a year in one of the two pictures to see its records below it.
 
 ![The first picture of Figures: a record with a ray for each year, the longest for the year with the most records](../images/screens/figures.webp){ .screenshot loading=lazy }
 
@@ -190,6 +194,8 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **A record without a year** is not in the first picture. The line below it says how many there are, and opens them.
 - **A record you have twice** counts twice.
 - **As a table** below each picture has the same numbers.
+
+### Value {#value}
 
 ![The value of a collection at each load, as a wave that rises, with a line through the middle](../images/screens/value.webp){ .screenshot loading=lazy }
 
@@ -220,6 +226,8 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **Choose a slider** to see its records, those that changed the most first. Next to each price is how many people want the record and how many are for sale, with what changed in the same period. That can be a reason for the price, but need not be.
 - **A record in more than one genre** is divided over them, so the sliders add up to what rose and fell. What you bought and what left is not in it.
 - **A slider with fewer than three records** has a dashed edge and says so, as it says little. With more than twelve, those that changed the least are together in **Others**.
+
+### Rare and wanted {#rare}
 
 ![Queues of people behind one who has the record: the longest for the record that is the most wanted for how few have it](../images/screens/wanted.webp){ .screenshot loading=lazy }
 

@@ -14,7 +14,7 @@ Some of your records are hard to find, and you may not know which. Each load sto
 
 ## What you see
 
-A part of **Figures**: your ten records that many want and few have, each with a queue. In front is one who has it, behind them the people who want it: the longer the queue, the more wanted for how rare it is. Next to it are those two numbers, how many are for sale and the lowest price. Each opens the page of the record.
+**Rare and wanted**, a tab of **Figures**: your ten records that many want and few have, each with a queue. In front is one who has it, behind them the people who want it: the longer the queue, the more wanted for how rare it is. Next to it are those two numbers, how many are for sale and the lowest price. Each opens the page of the record.
 
 Below the picture is a table with the first hundred. When a queue would have more than twenty people, each figure stands for more of them, and the page says for how many.
 

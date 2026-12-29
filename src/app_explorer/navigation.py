@@ -49,7 +49,11 @@ PARTS = (
         "circle-nodes",
         (Tab("Network", "connections"), Tab("People", "people", ("person",))),
     ),
-    Part("Figures", "chart-simple", (Tab("Figures", "figures"),)),
+    Part(
+        "Figures",
+        "chart-simple",
+        (Tab("Years", "figures"), Tab("Value", "figures_value"), Tab("Rare and wanted", "figures_rare")),
+    ),
 )
 
 

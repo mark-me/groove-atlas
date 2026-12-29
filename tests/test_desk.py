@@ -40,7 +40,7 @@ def shown(found: dict) -> dict:
 
 def section(client, query: str = "") -> str:
     """The part of the page about the desk, with the spaces as a browser shows them."""
-    return re.sub(r"\s+", " ", client.get(f"/figures{query}").text.partition('id="desk"')[2].partition('id="wanted"')[0])
+    return re.sub(r"\s+", " ", client.get(f"/figures/value{query}").text.partition('id="desk"')[2].partition('id="wanted"')[0])
 
 
 def test_the_sliders_add_up_to_what_rose_and_fell(history, genres, desk, prices):  # noqa: F811
@@ -128,8 +128,8 @@ def test_the_page_says_the_answer(history, genres, client):  # noqa: F811
     assert "<b>Rock</b> gained the most:" in page and "<b>Jazz</b> lost the most:" in page
     assert 'aria-label="Rock: +€5.00 · 1 record, too few to say much"' in page
     # The choices keep each other
-    assert "/figures?since=first&amp;by=decade#desk" in page
-    assert "/figures?since=last&amp;by=label#desk" in section(client, "?by=label")
+    assert "/figures/value?since=first&amp;by=decade#desk" in page
+    assert "/figures/value?since=last&amp;by=label#desk" in section(client, "?by=label")
     page = section(client, "?since=last")
     assert "No price changed since 11 January 2026" in page and 'class="fader' not in page
 
