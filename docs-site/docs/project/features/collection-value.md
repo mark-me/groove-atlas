@@ -6,7 +6,7 @@ icon: lucide/chart-line
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | In progress | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [Through the years](through-the-years.md) · [Rare and wanted](rare-and-wanted.md) · [Load by itself](scheduled-load.md) · [What the pictures share](index.md#pictures) |
+| [v0.6.0](../roadmap.md#v060) | Done | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [Through the years](through-the-years.md) · [Rare and wanted](rare-and-wanted.md) · [Load by itself](scheduled-load.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -56,11 +56,11 @@ You choose the period for all but the first picture: since the last load, the la
 **What the pictures say**
 
 - **The steps add up**: the amount then, with every step, is exactly the amount now. A record that got its first price later has a step of its own.
-- **The sliders add up** too: a record in two genres or on two labels gives each of them half of its change.
+- **The sliders add up** too, to what rose and fell in the steps: a record in two genres or on two labels gives each of them half of its change.
 - **Up or down is in the place**, not only in the colour, and each amount has a plus or a minus.
 - **What changed at Discogs** is next to the price, not given as the cause: the app sees that both changed, not why.
 - **With one load** there are only the amounts of now, and the page says that the rest comes with the next loads. With two there is a first comparison.
-- **Few loads or few records** say little: a slider with fewer than three records says so.
+- **Few loads or few records** say little: a slider with fewer than three records says so. With more than twelve groups, those that changed the least share one slider.
 - **A table** below each picture has the same numbers.
 
 ## What a load keeps
@@ -86,7 +86,7 @@ An amount for an insurance, a prediction, advice to buy or sell, and changing an
 - [x] The amounts of Discogs are read correctly, with their currency and thousands
 - [x] A chosen currency, none, and one that does not exist each do what the rules say
 - [x] A load keeps the currency and which copies there were, also when it is stopped and goes on
-- [ ] One load, two, several, and a change of currency each show what the rules say
+- [x] One load, two, several, and a change of currency each show what the rules say
 - [x] The steps add up to the amount now, with a record that was bought, one that left, one without a price and one that is there twice
 - [ ] Each picture can be understood without its explanation by someone who has not seen it before
-- [ ] The pictures can be read on a phone, with the keyboard, and without seeing the colours
+- [x] The pictures can be read on a phone, with the keyboard, and without seeing the colours

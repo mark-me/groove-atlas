@@ -1,0 +1,74 @@
+{# Where the change of the prices comes from, a part of Figures. analytics/desk.py says where the sliders are #}
+{% from 'macro_cards.html' import day, records -%}
+{% macro signed(amount) %}{{ '+' if amount >= 0.005 else '−' if amount <= -0.005 else '' }}{{ amount|abs|money(currency_prices) }}{% endmacro %}
+{% macro number(what) %}{% if what.now is none %}–{% else %}{{ '{:,}'.format(what.now) }}{% if what.change %} <span class="text-body-secondary">({{ '+' if what.change > 0 else '−' }}{{ '{:,}'.format(what.change|abs) }})</span>{% endif %}{% endif %}{% endmacro %}
+{% macro choose_slider(slider) %}{{ url_for('figures', since=changed.chosen, by=desk.by, group=slider.name) }}#desk-records{% endmacro %}
+
+<section id="desk" class="mt-5">
+  <h2 class="h4">Where does it come from?</h2>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    {{ choose_period('desk') }}
+    <div class="btn-group btn-group-sm" role="group" aria-label="Divide by">
+      {% for choice in desk.choices %}
+        <a href="{{ url_for('figures', since=changed.chosen, by=choice) }}#desk" class="btn btn-outline-light{% if choice == desk.by %} active" aria-current="true{% endif %}">{{ choice|capitalize }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% if desk.best or desk.worst %}
+    <p>
+      Since {{ day(changed.since) }}, the prices of the records you have changed by <b>{{ signed(desk.total) }}</b>.
+      {% if desk.best %}<b>{{ desk.best.name|plain_name }}</b> gained the most: <span class="text-nowrap">{{ signed(desk.best.change) }}</span>{% if desk.best.few %}, by {{ records(desk.best.qty) }}{% endif %}.{% endif %}
+      {% if desk.worst %}<b>{{ desk.worst.name|plain_name }}</b> lost the most: <span class="text-nowrap">{{ signed(desk.worst.change) }}</span>{% if desk.worst.few %}, by {{ records(desk.worst.qty) }}{% endif %}.{% endif %}
+    </p>
+    <div class="figures-sky figures-scroll">
+      <div class="desk" role="group" aria-label="What changed per {{ desk.by }}" style="--desk-height: {{ desk.height }}px">
+        {% for slider in desk.sliders %}
+          <a href="{{ choose_slider(slider) }}" class="fader {{ 'is-up' if slider.change >= 0.005 else 'is-down' if slider.change <= -0.005 }}{% if slider.few %} is-few{% endif %}{% if desk.chosen and desk.chosen.name == slider.name %} is-open" aria-current="true{% endif %}" aria-label="{{ slider.name|plain_name }}: {{ signed(slider.change) }} · {{ records(slider.qty) }}{% if slider.few %}, too few to say much{% endif %}">
+            <b>{{ signed(slider.change) }}</b>
+            <span class="fader-track">
+              <i class="fader-level" style="bottom: {{ [slider.place, desk.zero]|min }}px; height: {{ slider.reach }}px"></i>
+              <i class="fader-cap" style="bottom: {{ slider.place }}px"></i>
+            </span>
+            <span class="fader-name">{{ slider.name|plain_name }}</span>
+            <span class="fader-qty">{{ '{:,}'.format(slider.qty) }}{% if slider.few %} · few{% endif %}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    <p id="desk-about" class="mt-2 mb-1">Zero is in the middle: a slider that is up gained, one that is down lost. Choose one to see its records.</p>
+    <details class="mt-2">
+      <summary>As a table</summary>
+      <table class="table table-sm w-auto mt-2">
+        <thead><tr><th>{{ desk.by|capitalize }}</th><th class="text-end">Change</th><th class="text-end">Records</th></tr></thead>
+        {% for slider in desk.sliders %}
+          <tr><td><a href="{{ choose_slider(slider) }}">{{ slider.name|plain_name }}</a></td><td class="text-end">{{ '+' if slider.change >= 0.005 else '−' if slider.change <= -0.005 else '' }}{{ slider.change|abs|money(currency_prices, cents=true) }}</td><td class="text-end">{{ '{:,}'.format(slider.qty) }}</td></tr>
+        {% endfor %}
+      </table>
+    </details>
+    <p class="small text-body-secondary mt-2 mb-0">This is what rose and fell, without what you bought or what left.{% if desk.by != 'decade' %} A record in more than one {{ desk.by }} is divided over them, so the sliders add up.{% endif %}</p>
+  {% else %}
+    <p>No price changed since {{ day(changed.since) }}.</p>
+  {% endif %}
+  {% if desk.chosen %}
+    <section id="desk-records" class="figures-chosen">
+      <h3 class="h5">{{ desk.chosen.name|plain_name }} · {{ records(desk.chosen.qty) }}</h3>
+      {% if desk.chosen.few %}<p>These are too few records to say much about {{ desk.chosen.name|plain_name }}.</p>{% endif %}
+      {% if desk.chosen.qty > desk.chosen.records|length %}<p>The {{ desk.chosen.records|length }} that changed the most.</p>{% endif %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle desk-records">
+          <thead><tr><th>Record</th><th class="text-end">Change</th><th class="text-end">Price now</th><th class="text-end">Want it</th><th class="text-end">For sale</th></tr></thead>
+          {% for record in desk.chosen.records %}
+            <tr>
+              <td><a class="d-flex align-items-center gap-2" href="{{ url_for('collection_item', id_release=record.id_release) }}"><img class="d-none d-sm-block" src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="40" height="40" loading="lazy" alt="" /> {{ record.title }}</a></td>
+              <td class="text-end">{{ signed(record.change) }}{% if record.parts > 1 and record.change|abs >= 0.005 %}<br /><span class="small text-body-secondary">{{ signed(record.share) }} here</span>{% endif %}</td>
+              <td class="text-end">{{ record.price_now|money(currency_prices) }}</td>
+              <td class="text-end">{{ number(record.want) }}</td>
+              <td class="text-end">{{ number(record.for_sale) }}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      </div>
+      <p class="small text-body-secondary mt-2 mb-0">Between brackets is what changed at Discogs in the same period: how many more or fewer people want it, and how many more or fewer are for sale. That can be a reason for the price, but need not be.</p>
+    </section>
+  {% endif %}
+</section>

@@ -24,6 +24,7 @@ from app_explorer.analytics import (
     TIES,
     Artists,
     Collection,
+    Desk,
     Discover,
     Figures,
     Network,
@@ -417,7 +418,8 @@ def figures():
     This route renders how many records are from each year, how many were added in each year, what
     the collection was worth at each load, and what changed the prices of its records. The query can
     have a year to show the records of: `music`, 0 for those without a year, or `added`; and the
-    period in which prices changed (`since`).
+    period in which prices changed (`since`), what to divide that change `by`, and the `group` of
+    that to show the records of.
     """
     db_figures = Figures(file_db=file_db)
     music = db_figures.music()
@@ -437,6 +439,9 @@ def figures():
         changed=changed,
         stairs=stairs(changed) if changed and changed["steps"] else None,
         balloons=balloons(changed) if changed and changed["periods"] else None,
+        desk=Desk(file_db=file_db).sliders(changed, request.args.get("by"), request.args.get("group"))
+        if changed and changed["periods"] and changed["now"]
+        else None,
         currency_prices=SYMBOLS.get(changed["currency"], changed["currency"]) if changed else None,
         title="Figures",
     )
