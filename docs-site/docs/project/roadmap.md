@@ -8,11 +8,14 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 ## v0.8.0 · A collection to wander through {#v080}
 
-The pages of your artists and records open with something to explore, also when there are many.
+The pages of your artists and records open with something to explore, also when there are many. The first page, the network and the page of a person follow in the same style.
 
 - **Artists** and **Records** open with one of today and a tuner on genre and style · [Design](features/collection-pages.md) · [#175](https://github.com/mark-me/groove-atlas/issues/175)
 - The page of a record shows at once who plays on it and where else you hear them, with its tracks on a turntable · [Design](features/record-page.md) · [#177](https://github.com/mark-me/groove-atlas/issues/177)
 - The page of an artist shows everything they made in covers, decade by decade, what you have and what you miss together · [Design](features/artist-work.md) · [#179](https://github.com/mark-me/groove-atlas/issues/179)
+- The first page has the search field in the sky, and four ways on from your own collection · [Design](features/home-page.md) · [#183](https://github.com/mark-me/groove-atlas/issues/183)
+- The page of a person shows their records in covers, and who they are often together with · [Design](features/person-page.md) · [#184](https://github.com/mark-me/groove-atlas/issues/184)
+- **Network** shows one artist with who they are tied to, and you walk on from there · [Design](features/network-page.md) · [#185](https://github.com/mark-me/groove-atlas/issues/185)
 
 ## v0.9.0 · More about what you miss {#v090}
 

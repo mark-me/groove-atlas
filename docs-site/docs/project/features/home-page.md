@@ -1,0 +1,58 @@
+---
+icon: lucide/house
+---
+
+# A new first page
+
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.8.0](../roadmap.md#v080) | Planned | [#183](https://github.com/mark-me/groove-atlas/issues/183) | [Your collection as a starry sky](starry-sky.md) · [A collection to wander through](collection-pages.md) · [A menu that follows your questions](find-your-way.md) |
+
+## Why
+
+The starry sky opens the app, and below it is a list of links that says the same as the menu, and the same every day. Nothing there comes from your collection. One of its lines, "Five records at random", is no longer true with [the new pages of the collection](collection-pages.md).
+
+## What you see
+
+- **The sky** over the full width of the window, with the search field in it.
+- **Where to today?**: four cards below it, each with something from your collection and a way on:
+
+| Card | Shows | Leads to |
+| ---- | ----- | -------- |
+| **Out of your collection** | The record of today, with its year and since when you have it | The record, and all your records |
+| **Worth finding** | An album you miss, and how many records you have by the artist | The album, and everything you miss |
+| **On many of your records** | Someone who plays on several, on how many and by how many artists | Their page, and who played with whom |
+| **In figures** | The year that most of your music is from, and how many records that is | That year in **Figures**, and all the figures |
+
+## Rules
+
+- **The sky** keeps its [rules](starry-sky.md): the stars, the lines, and **As a list** below it.
+- **Searching** works as now: what it finds takes the place of the sky, and of the cards. The search field stays where it is while you type.
+- **No name of a genre and no star is behind the search field**, so each can be read and chosen.
+- **Of today** means the same all day, and another the next. The record is the one that **Records** opens with.
+- **Worth finding** is one of the fifty [best known you do not have](best-known.md). Once [Discover](discover-page.md) has its own album of today, it is that one.
+- **On many of your records** is one of the first twelve of [People](people.md).
+- **In figures** follows [Through the years](through-the-years.md). When two years have as many records, it is the first.
+- **A card without an answer is left out**, and the others fill the row.
+- **Every part of the menu** can still be reached without the cards: the menu is above the page.
+- **On a phone** the cards are below each other.
+- **Without a sky**, the banner takes its place, with the search field below it.
+- **Without a collection**, the app opens the settings, as now.
+
+## Not included
+
+Choosing which cards are shown or in which order, and a button for another one: the pages behind the cards have that.
+
+## Open questions
+
+None. It comes after [the new pages of the collection](collection-pages.md), which make the record of today.
+
+## Done when
+
+- [ ] Every card shows something true of the collection, and is left out without an answer, checked by a test
+- [ ] The record of today is the same here and on **Records**, checked by a test
+- [ ] Searching works as before, also from an address with a text in it
+- [ ] The search field hides no star and no name, on a computer and on a phone
+- [ ] It works on a screen of 360 pixels wide, and with only the keyboard
+- [ ] With 1,500 records it opens as fast as it does now, measured
+- [ ] The user guide and its screenshot show the new page
