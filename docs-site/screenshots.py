@@ -47,6 +47,7 @@ SCREENS = {
     "radar": ("/discover", "#radar"),
     "record": ("/collection_item/1001", None),
     "connections": ("/connections", None),
+    "everyone": ("/connections?show=all", None),
     "people": ("/people", None),
     "person": ("/person/42", None),
     "figures": ("/figures", "#music .figures-sky"),
@@ -409,7 +410,7 @@ def shoot(base: str, names: list) -> None:
             # Another part of the page that is open would not be loaded again
             page.goto("about:blank")
             answer = page.goto(base + address, wait_until="networkidle" if name != "load" else "load")
-            page.wait_for_timeout(2500 if name in ("load", "connections") else 300)
+            page.wait_for_timeout(2500 if name in ("load", "everyone") else 300)
             if not answer.ok or errors:
                 raise SystemExit(f"{name}: {address} answers {answer.status}. {' '.join(errors)}")
             if name in CHOSEN:

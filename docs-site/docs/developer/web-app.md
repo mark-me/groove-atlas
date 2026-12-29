@@ -19,7 +19,7 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/artists_all`, `/collection_items_all` | Lead to the two pages, for old links |
 | `/collection_item/<id_release>` | One record. `genre` and `style` are the station it was chosen on, for the way back |
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, and `page=` the next ones |
-| `/connections` | The network of artists: all of it, or around `artist=<id_artist>` with `steps=2` for two steps. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
+| `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id. `show=all` has everyone, with `community=` for the one to light up |
 | `/connections/network.json` | The whole network, for the script that draws it |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
@@ -142,7 +142,9 @@ The name of a station and the line-up are in the typeface of the logo, Righteous
 
 ## 🕸️ Drawing the network
 
-`static/connections.js` fetches the whole network once and picks the part to show: everything, the artists around one, or the way that the server found. The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their colours are in `static/css/connections.css`. A pair is drawn as one line, in the colour of its closest tie that is switched on.
+The server draws the network around one artist. `Network.picture` chooses who is on the ring and who comes next, and `analytics/ring.py` gives each a place, so that no name is on another. It does so for two sizes, a wide screen and a phone; both are in the page, and `static/css/connections.css` shows one of them. Choosing someone lets htmx put the page around them in its place, and a view transition moves everyone who is in both.
+
+`static/connections.js` draws everyone, with Cytoscape. It fetches the whole network once; the load has worked out the places. The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their lines are in `static/css/connections.css`. A pair is drawn as one line, that of its closest tie that is switched on.
 
 ## 🔑 Connecting to Discogs
 

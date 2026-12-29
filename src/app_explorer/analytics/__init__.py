@@ -13,6 +13,7 @@ from .people import QTY_RECORDS, People
 from .prices import Prices, stairs
 from .releases import Releases, Release
 from .radar import radar
+from .ring import PHONE, WIDE
 from .search import best_first, search
 from .sky import Sky, sky
 from .today import Today

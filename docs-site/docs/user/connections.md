@@ -8,9 +8,9 @@ icon: lucide/waypoints
 
 ## 🕸️ Network {#connections}
 
-The first tab shows how the artists in your collection are tied to each other. The network is made when you load your collection. If yours was loaded before the app had this page, load it again.
+The first tab shows one artist in the middle, with who they are tied to in a ring around them. Choose someone to put them in the middle, and so walk through your collection. It opens with the artist of yours who has the most ties.
 
-![The network of artists in three colours, with the switches for each kind of tie above it](../images/screens/connections.webp){ .screenshot loading=lazy }
+![One artist in the middle of a ring of others, with lines between them, and next to it a list of who they are tied to and by what](../images/screens/connections.webp){ .screenshot loading=lazy }
 
 | Tie | Means |
 | --- | ----- |
@@ -19,22 +19,30 @@ The first tab shows how the artists in your collection are tied to each other. T
 | **Together on a record** | One of your records is by both |
 | **On the record** | One plays, sings, arranges, conducts or produces on a record of the other |
 
-The switches above the network show and hide each kind.
+The buttons above the picture switch each kind on and off, and have the line it is drawn with.
 
-A circle is an artist with records in your collection, larger for more records. A diamond is someone without, who ties your artists together: a member of two of your bands, or a musician on many of your records.
+- **A yellow ring** is an artist you have a record of. **A dashed one** is someone without, who ties your artists together: a member of two of your bands, or a musician on many of your records.
+- **The ring** has the twelve closest, on a phone six. The list next to it has everyone, with what ties them: open **On the record** or another tie to see on which records.
+- **The faded ones** come next: they are tied to someone in the ring. Point at one to see who it is.
 
-The colours are communities: artists with more ties to each other than to the rest. Each is named after its most connected artists. Open **Communities** below the network and choose one to light it up.
+The network is made when you load your collection. If yours was loaded before the app had this page, load it again.
 
 ### Finding your way
 
 - **Look for an artist** in the field at the top, and choose **Show** to put that artist in the middle.
-- **Tap an artist** to light up its ties. **Tap it again**, or choose **Put in the middle**, to see only the artists around it.
-- **Tap a line** to read what ties the two, and on which records.
-- **Two steps** also shows the artists tied to those around the one in the middle.
-- **Fit** shows the whole network again after zooming in, and **Full screen** gives it more room.
-- **The way from … to** finds the shortest way to another artist, along the ties that are switched on.
+- **Open the page** goes to the page of who is in the middle.
+- **Find the way to…** finds the shortest way to another artist, along the ties that are switched on, and shows what ties each two.
+- **Going back** in your browser returns to who was in the middle before.
 
-With an artist in the middle, the list below the network has every tie with its records. **Connections** on an artist's page opens the network around that artist.
+**Connections** on the page of an artist or a person opens the network around them.
+
+### Everyone at once {#everyone}
+
+**Everyone at once**, below the picture, shows the whole network. The colours are communities: artists with more ties to each other than to the rest. Each is named after its most connected artists. Choose one below the network to light it up. The name of a community next to an artist leads there too.
+
+![The network of everyone in three colours, one for each community](../images/screens/everyone.webp){ .screenshot loading=lazy }
+
+A circle is an artist with records in your collection, larger for more records, and a diamond is someone without. Tap an artist to light up its ties, and tap it again to put it in the middle. Tap a line to read what ties the two. **Fit** shows everything again after zooming in, and **Full screen** gives it more room.
 
 ## 🎷 People {#people}
 

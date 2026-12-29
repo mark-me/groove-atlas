@@ -1,9 +1,16 @@
+/* The kinds of tie. Each has dashes of its own, so it does not take the colour to tell them apart.
+   connections.js has the same for the picture of everyone */
 :root {
-    --tie-name: #f5c542;
-    --tie-member: #4dabf7;
-    --tie-together: #69db7c;
-    --tie-credit: #e599f7;
+    --tie-name: #FFD166;
+    --tie-member: #FFD166;
+    --tie-together: #6CC6D1;
+    --tie-credit: #6CC6D1;
 }
+
+.tie-name { stroke: var(--tie-name); stroke-dasharray: 2 5; }
+.tie-member { stroke: var(--tie-member); }
+.tie-together { stroke: var(--tie-together); stroke-dasharray: 12 4 2 4; }
+.tie-credit { stroke: var(--tie-credit); stroke-dasharray: 6 4; }
 
 .connections-box {
     position: relative;
@@ -20,24 +27,6 @@
     position: absolute;
     top: .75rem;
     left: .75rem;
-}
-
-.connections-line {
-    display: inline-block;
-    width: 1.5rem;
-    border-top: 3px solid;
-    vertical-align: middle;
-}
-
-.connections-line-name { border-top-style: dotted; border-color: var(--tie-name); }
-.connections-line-member { border-color: var(--tie-member); }
-.connections-line-together { border-color: var(--tie-together); }
-.connections-line-credit { border-top-style: dashed; border-color: var(--tie-credit); }
-
-.connections-badge {
-    border: 1px solid;
-    color: var(--bs-body-color);
-    font-weight: normal;
 }
 
 .connections-legend {
@@ -80,4 +69,394 @@
 
 .connections-full #connections-network {
     height: 78vh;
+}
+
+/* The kinds to switch, and the search field */
+.net-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.net-kinds,
+.net-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.net-kind[aria-checked="true"] {
+    border-color: #A9B8BD;
+}
+
+/* Off is said by the open border and the line through the name, not only by being lighter */
+.net-kind[aria-checked="false"] {
+    border-style: dashed;
+    color: #A9B8BD;
+    text-decoration: line-through;
+}
+
+.net-sample {
+    flex-shrink: 0;
+    stroke-width: 3;
+}
+
+.net-search,
+.net-find form {
+    display: flex;
+    flex: 1 1 16rem;
+    gap: .5rem;
+}
+
+.net-search {
+    max-width: 24rem;
+}
+
+.net-search input,
+.net-find input {
+    min-width: 0;
+    border-radius: 1.375rem;
+}
+
+.net-title {
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+/* The picture, with who is in the middle next to it */
+.net-sky {
+    border-radius: .875rem;
+    background: var(--groove-night);
+    color: #F1F5F6;
+}
+
+.net-picture {
+    position: relative;
+    margin: 0 auto;
+}
+
+/* analytics/ring.py says where everyone is, for these sizes */
+.net-picture.is-wide { display: none; width: 690px; height: 600px; }
+.net-picture.is-phone { width: 328px; height: 440px; }
+.net-about .is-wide { display: none; }
+
+.net-picture > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke-width: 2;
+}
+
+.net-picture .is-far {
+    opacity: .22;
+}
+
+.net-face {
+    border: 3px solid var(--groove-yellow);
+    border-radius: 50%;
+    background: var(--groove-dusk);
+    object-fit: cover;
+}
+
+.net-face.is-elsewhere { border-style: dashed; border-color: #6CC6D1; }
+.net-face.is-centre { border-color: var(--groove-coral); }
+
+/* The middle of the picture of someone is on their place, and the name hangs below it */
+.net-planet {
+    position: absolute;
+    top: calc(50% + var(--y));
+    left: calc(50% + var(--x));
+    width: 104px;
+    color: #F1F5F6;
+    font-size: .8125rem;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    translate: -50% -26px;
+}
+
+.is-phone .net-planet {
+    width: 96px;
+    font-size: .75rem;
+    translate: -50% -24px;
+}
+
+.net-planet.is-middle {
+    translate: -50% -30px;
+}
+
+.net-planet .net-face {
+    display: block;
+    margin: 0 auto 2px;
+}
+
+.net-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    /* Over the lines */
+    text-shadow: 0 0 3px var(--groove-night), 0 0 3px var(--groove-night), 0 0 6px var(--groove-night);
+}
+
+.net-planet:is(:hover, :focus-visible) {
+    z-index: 2;
+}
+
+.net-planet:is(:hover, :focus-visible) .net-name {
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    text-decoration: underline;
+}
+
+.net-planet:focus-visible {
+    outline: 0;
+}
+
+.net-planet:focus-visible .net-face {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+/* Who comes next: small and faded, with a name when you point at them */
+.net-planet.is-next {
+    width: 34px;
+    translate: -50% -17px;
+}
+
+.is-phone .net-planet.is-next {
+    width: 28px;
+    translate: -50% -14px;
+}
+
+.is-next .net-face {
+    margin: 0;
+    border-width: 2px;
+    opacity: .45;
+}
+
+.is-next:is(:hover, :focus-visible) .net-face {
+    opacity: 1;
+}
+
+.is-next .net-name {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 0;
+    width: max-content;
+    max-width: 104px;
+    padding: .125rem .375rem;
+    border-radius: .25rem;
+    background: var(--groove-dusk);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Towards the middle, so it stays within the window */
+.is-next.is-right .net-name {
+    right: 0;
+    left: auto;
+}
+
+.is-next:is(:hover, :focus-visible) .net-name {
+    opacity: 1;
+}
+
+.net-panel {
+    padding: .5rem 1rem 1rem;
+    min-width: 0;
+}
+
+.net-panel header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: .75rem;
+}
+
+.net-panel header p,
+.net-community {
+    margin: 0;
+    color: #C6D3D8;
+}
+
+.net-panel .net-community {
+    margin-bottom: .75rem;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+.net-community a,
+.net-sky summary {
+    color: inherit;
+}
+
+.net-sky h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* It has the focus only to be read out */
+.net-sky h1:focus {
+    outline: 0;
+}
+
+.net-list {
+    display: grid;
+    gap: .75rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.net-list > li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: .75rem;
+    align-items: start;
+    overflow-wrap: anywhere;
+}
+
+.net-list > li > div > a,
+.net-stop a {
+    color: #F1F5F6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.net-list a:hover,
+.net-stop a:hover {
+    text-decoration: underline;
+}
+
+.net-list details,
+.net-list div div,
+.net-between {
+    color: #C6D3D8;
+    font-size: .875rem;
+}
+
+.net-list ul,
+.net-between ul {
+    margin: .25rem 0;
+    padding-left: 1rem;
+    text-align: left;
+}
+
+.net-list ul a,
+.net-between ul a {
+    color: inherit;
+}
+
+.net-tie {
+    display: inline-flex;
+    gap: .375rem;
+    align-items: center;
+    margin-right: .75rem;
+}
+
+.net-rest > summary {
+    margin-bottom: .75rem;
+}
+
+.net-find[open] {
+    flex: 1 1 100%;
+}
+
+.net-find > summary {
+    list-style: none;
+}
+
+.net-find > summary::-webkit-details-marker {
+    display: none;
+}
+
+.net-find form {
+    margin-top: .75rem;
+}
+
+.net-about {
+    margin: .75rem 0 0;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+/* The way from one to another: a column on a phone, a row on a wider screen */
+.net-sky.is-way {
+    padding: 1.25rem 1rem;
+}
+
+.net-way {
+    display: grid;
+    gap: .75rem;
+    justify-items: center;
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.net-stop {
+    width: 8.5rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.net-stop .net-face {
+    display: block;
+    margin: 0 auto .375rem;
+}
+
+.net-between {
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .net-picture.is-wide { display: block; }
+    .net-picture.is-phone { display: none; }
+    .net-about .is-wide { display: inline; }
+    .net-about .is-phone { display: none; }
+
+    .net-panel { padding: .5rem 1.75rem 1.5rem; }
+
+    .net-sky.is-way { padding: 1.75rem; }
+
+    .net-way {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem .5rem;
+        align-items: flex-start;
+    }
+
+    .net-between {
+        max-width: 13rem;
+        padding-top: 1.75rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .net-sky:not(.is-way) {
+        display: grid;
+        grid-template-columns: 690px minmax(0, 1fr);
+    }
+
+    .net-sky:not(.is-way) .net-panel:only-child { grid-column: 1 / -1; }
+
+    .net-panel { padding: 1.75rem 1.75rem 1.75rem 0; }
+    .net-panel:only-child { padding-left: 1.75rem; }
+}
+
+/* Whoever is chosen moves to the middle. For who asked for less motion, everyone is there at once */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
 }

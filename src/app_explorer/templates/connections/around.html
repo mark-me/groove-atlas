@@ -1,0 +1,74 @@
+{% extends 'layout.html' %}
+{% import 'connections/macro_connections.html' as net with context -%}
+
+{% macro one_tied(artist, link) %}
+  <li>
+    {{ net.face(artist, 40) }}
+    <div>
+      <a {{ net.walk(artist) }}>{{ artist.name_artist }}</a>
+      {{ net.what_ties(link) }}
+    </div>
+  </li>
+{% endmacro %}
+
+{# On a wide screen or on a phone: the other one is not there, also not for a screen reader #}
+{% macro picture(kind) %}
+  {% set found = pictures[kind] %}
+  {% set size = found.size %}
+  <nav class="net-picture is-{{ kind }}" aria-label="Who {{ centre.name_artist }} is tied to">
+    <svg viewBox="{{ size.width / -2 }} {{ size.height / -2 }} {{ size.width }} {{ size.height }}" aria-hidden="true">
+      {% for line in found.lines %}<line x1="{{ line.from[0] }}" y1="{{ line.from[1] }}" x2="{{ line.to[0] }}" y2="{{ line.to[1] }}" class="tie-{{ line.tie }}{% if not line.is_near %} is-far{% endif %}" />{% endfor %}
+    </svg>
+    <span class="net-planet is-middle" style="--x: 0px; --y: 0px">{{ net.face(centre, 60, is_centre=true, moves=true) }}<span class="net-name">{{ centre.name_artist }}</span></span>
+    {% for artist in found.ring %}
+      <a class="net-planet" style="--x: {{ artist.x }}px; --y: {{ artist.y }}px" {{ net.walk(artist) }}>{{ net.face(artist, size.planet, moves=true) }}<span class="net-name">{{ artist.name_artist }}</span></a>
+    {% endfor %}
+    {% for artist in found.next %}
+      <a class="net-planet is-next{% if artist.x > 0 %} is-right{% endif %}" style="--x: {{ artist.x }}px; --y: {{ artist.y }}px" {{ net.walk(artist) }}>{{ net.face(artist, size.next, moves=true) }}<span class="net-name">{{ artist.name_artist }}<span class="visually-hidden">, one step further</span></span></a>
+    {% endfor %}
+  </nav>
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/connections.css') }}" />
+<script type="module" src="{{ url_for('static', filename='network.js') }}"></script>
+<div id="network" hx-target="#network" hx-select="#network" hx-swap="outerHTML transition:true show:none" hx-push-url="true" hx-sync="this:replace">
+  {{ net.bar({'artist': centre.id_artist}) }}
+  {{ net.choices(target_candidates, request.args.get('to_q'), centre) }}
+  <section class="net-sky" aria-label="Network">
+    {% if around %}{{ picture('wide') }}{{ picture('phone') }}{% endif %}
+    <div class="net-panel">
+      <header>
+        {{ net.face(centre, 76, is_centre=true) }}
+        <div>
+          <h1 id="network-who" tabindex="-1">{{ centre.name_artist }}</h1>
+          <p>{% if centre.in_collection %}{{ '{:,}'.format(centre.qty_collection_items) }} {{ 'record' if centre.qty_collection_items == 1 else 'records' }}{% else %}no records of their own{% endif %}, tied to {{ '{:,}'.format(around|length) }}</p>
+        </div>
+      </header>
+      {% if community %}<p class="net-community">One of the community <a href="{{ url_for('connections', show='all', community=community.id_community, ties=kept) }}">{{ community.name_community }}</a></p>{% endif %}
+      {% set first = 6 %}
+      {% if around %}
+        <ul class="net-list">{% for artist, link in around[:first] %}{{ one_tied(artist, link) }}{% endfor %}</ul>
+        {% if around|length > first %}
+          <details class="net-rest">
+            <summary>And {{ '{:,}'.format(around|length - first) }} more</summary>
+            <ul class="net-list">{% for artist, link in around[first:] %}{{ one_tied(artist, link) }}{% endfor %}</ul>
+          </details>
+        {% endif %}
+      {% else %}
+        <p>No ties of these kinds.</p>
+      {% endif %}
+      <div class="net-buttons">
+        {% if page %}<a class="pill is-on" href="{{ url_for(page, id_artist=centre.id_artist) }}">Open the page</a>{% endif %}
+        {{ net.find_way(centre, target_candidates or request.args.get('to_q')) }}
+      </div>
+    </div>
+  </section>
+  <p class="net-about">
+    {%- for kind, found in pictures.items() if around|length > found.size.most %}<span class="is-{{ kind }}">The picture has the {{ found.size.most }} closest of {{ '{:,}'.format(around|length) }}. </span>{% endfor -%}
+    Choose someone to put them in the middle. A dashed ring: not in your collection, but it ties your artists together.
+    <a href="{{ url_for('connections', show='all', ties=kept) }}">Everyone at once</a>
+  </p>
+</div>
+{{ net.names() }}
+{% endblock %}

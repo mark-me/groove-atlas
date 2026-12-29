@@ -23,6 +23,7 @@ body {
     padding: .375rem 1rem;
     border: 1px solid #6C7A80;
     border-radius: 1.375rem;
+    background: none;
     color: #F1F5F6;
     text-decoration: none;
     white-space: nowrap;

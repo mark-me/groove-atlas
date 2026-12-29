@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% import 'connections/macro_connections.html' as net with context -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/connections.css') }}" />
+<script type="module" src="{{ url_for('static', filename='network.js') }}"></script>
+<div id="network" hx-target="#network" hx-select="#network" hx-swap="outerHTML transition:true show:none" hx-push-url="true" hx-sync="this:replace">
+  {{ net.bar({'artist': centre.id_artist, 'to': target.id_artist}) }}
+  <section class="net-sky is-way" aria-labelledby="network-who">
+    <h1 id="network-who" tabindex="-1">From {{ centre.name_artist }} to {{ target.name_artist }}</h1>
+    {% if way %}
+      <p>{% if way|length == 1 %}That is the same artist.{% else %}{{ way|length - 1 }} {{ 'step' if way|length == 2 else 'steps' }}, along the ties that are on.{% endif %}</p>
+      <ol class="net-way">
+        {% for artist, link in way %}
+          {% if link %}<li class="net-between">{{ net.what_ties(link) }}</li>{% endif %}
+          <li class="net-stop"><a {{ net.walk(artist) }}>{{ net.face(artist, 76, moves=true) }}{{ artist.name_artist }}</a></li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p>No way leads from {{ centre.name_artist }} to {{ target.name_artist }} along these ties.</p>
+    {% endif %}
+    <div class="net-buttons">
+      <a class="pill is-on" {{ net.walk(centre) }}>Around {{ centre.name_artist }}</a>
+      {{ net.find_way(centre) }}
+    </div>
+  </section>
+  <p class="net-about">Choose someone to put them in the middle.</p>
+</div>
+{{ net.names() }}
+{% endblock %}
