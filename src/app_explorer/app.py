@@ -33,9 +33,11 @@ from app_explorer.analytics import (
     Release,
     Sky,
     Value,
+    Wanted,
     balloons,
     chart,
     money,
+    queues,
     rays,
     sky,
     stairs,
@@ -416,7 +418,8 @@ def figures():
     """Figures page.
 
     This route renders how many records are from each year, how many were added in each year, what
-    the collection was worth at each load, and what changed the prices of its records. The query can
+    the collection was worth at each load, what changed the prices of its records, and which are rare
+    and wanted. The query can
     have a year to show the records of: `music`, 0 for those without a year, or `added`; and the
     period in which prices changed (`since`), what to divide that change `by`, and the `group` of
     that to show the records of.
@@ -425,6 +428,11 @@ def figures():
     music = db_figures.music()
     value = Value(file_db=file_db).loads()
     changed = Prices(file_db=file_db).changed(request.args.get("since"))
+    wanted = Wanted(file_db=file_db).records()
+    for record in wanted["records"] if wanted else []:
+        # Without a currency of its own, a price is in that of the account
+        code = record["currency"]
+        record["symbol"] = SYMBOLS.get(code, code) or value["currency"] or "?"
     return render_template(
         "figures.html",
         music=music,
@@ -443,6 +451,8 @@ def figures():
         if changed and changed["periods"] and changed["now"]
         else None,
         currency_prices=SYMBOLS.get(changed["currency"], changed["currency"]) if changed else None,
+        wanted=wanted,
+        queues=queues(wanted["records"]) if wanted else None,
         title="Figures",
     )
 

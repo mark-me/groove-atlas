@@ -51,6 +51,7 @@ SCREENS = {
     "changed": ("/figures", "#changed .figures-sky"),
     "balloons": ("/figures", "#purchases .figures-sky"),
     "desk": ("/figures", "#desk .figures-sky"),
+    "wanted": ("/figures", "#wanted .figures-sky"),
     "load": ("/config", "#load-card"),
 }
 
@@ -287,8 +288,10 @@ def _add_history(file_db: str) -> None:
         for id_release in set(there.values()):
             # A price of its own, which goes its own way. One record is not for sale at first
             start, way = 6 + id_release * 7 % 19, (id_release * 5 % 11 - 4) / 12
+            # How many have and want it differs per record, and grows
+            have, want = 60 + (id_release * 37 % 23) * 40, 200 + (id_release * 13 % 17) * 45 + week * (id_release % 5)
             price = "NULL" if id_release == 1006 and week < 20 else f"{start * (1 + way * week / 52):.2f}"
-            stats.append(f"({id_release}, '{at + dt.timedelta(hours=1)}', {9 - week // 13}, {price}, 500, {200 + week * (id_release % 5)}, 4.2, 90, 'EUR')")
+            stats.append(f"({id_release}, '{at + dt.timedelta(hours=1)}', {(9 - week // 13) if id_release != 1015 else 0}, {price}, {have}, {want}, 4.2, 90, 'EUR')")
     for table, rows in (("collection_value", values), ("collection_copies", copies), ("release_stats", stats)):
         db.execute_sql(f"DELETE FROM {table}")
         db.execute_sql(f"INSERT INTO {table} VALUES {', '.join(rows)}")
@@ -400,6 +403,9 @@ def shoot(base: str, names: list) -> None:
             if name in CHOSEN:
                 page.locator(CHOSEN[name]).first.click()
                 page.mouse.move(0, 0)
+            if part:
+                # The menu stays at the top of the window, so it would be in front of a part
+                page.add_style_tag(content=".sticky-top { position: static !important }")
             data = page.locator(part).screenshot() if part else page.screenshot()
             new, file = io.BytesIO(), OUT / f"{name}.webp"
             Image.open(io.BytesIO(data)).convert("RGB").save(new, "WEBP", quality=82, method=6)

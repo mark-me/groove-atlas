@@ -161,7 +161,7 @@ Choose a name to see the records of that person, and what they did on each. For 
 
 ## 📊 Figures {#figures}
 
-**Figures** shows your collection through the years, and what it is worth. Choose a year in one of the first two pictures to see its records below it.
+**Figures** shows your collection through the years, what it is worth, and which records are rare. Choose a year in one of the first two pictures to see its records below it.
 
 ![The first picture of Figures: a record with a ray for each year, the longest for the year with the most records](../images/screens/figures.webp){ .screenshot loading=lazy }
 
@@ -201,3 +201,10 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **Choose a slider** to see its records, those that changed the most first. Next to each price is how many people want the record and how many are for sale, with what changed in the same period. That can be a reason for the price, but need not be.
 - **A record in more than one genre** is divided over them, so the sliders add up to what rose and fell. What you bought and what left is not in it.
 - **A slider with fewer than three records** has a dashed edge and says so, as it says little. With more than twelve, those that changed the least are together in **Others**.
+
+![Queues of people behind one who has the record: the longest for the record that is the most wanted for how few have it](../images/screens/wanted.webp){ .screenshot loading=lazy }
+
+- **Which are rare and wanted?** has a queue for ten of your records. In front, in yellow, is one who has the record, and behind them are the people who want it. A queue of six means that six people want it for each one who has it.
+- **The numbers** are those of Discogs at your last load, with how many are for sale and the lowest price. Choose a record to open it. The table below has the first hundred.
+- **A record counts** from 20 people who want it.
+- **It is about your pressing**: a first pressing can be rare while the album is not.
