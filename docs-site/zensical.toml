@@ -62,6 +62,7 @@ nav = [
         { "Artists" = "project/features/artists.md" },
         { "A New Page for an Artist" = "project/features/artist-page.md" },
         { "The Page of an Artist in Parts" = "project/features/artist-page-in-parts.md" },
+        { "Everything an Artist Made" = "project/features/artist-work.md" },
         { "An Artist as a Solar System" = "project/features/solar-system.md" },
         { "The Work of an Artist at a Glance" = "project/features/work-at-a-glance.md" },
         { "Also Appears On" = "project/features/also-appears-on.md" },

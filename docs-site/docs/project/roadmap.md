@@ -12,6 +12,7 @@ The pages of your artists and records open with something to explore, also when 
 
 - **Artists** and **Records** open with one of today and a tuner on genre and style · [Design](features/collection-pages.md) · [#175](https://github.com/mark-me/groove-atlas/issues/175)
 - The page of a record shows at once who plays on it and where else you hear them, with its tracks on a turntable · [Design](features/record-page.md) · [#177](https://github.com/mark-me/groove-atlas/issues/177)
+- The page of an artist shows everything they made in covers, decade by decade, what you have and what you miss together · [Design](features/artist-work.md) · [#179](https://github.com/mark-me/groove-atlas/issues/179)
 
 ## v0.9.0 · More about what you miss {#v090}
 

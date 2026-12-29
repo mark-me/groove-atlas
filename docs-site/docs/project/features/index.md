@@ -37,6 +37,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | ------- | ------- | ------ | ----- |
 | [v0.8.0](../roadmap.md#v080) | [A collection to wander through](collection-pages.md) | Planned | [#175](https://github.com/mark-me/groove-atlas/issues/175) |
 | [v0.8.0](../roadmap.md#v080) | [A new page for a record](record-page.md) | Planned | [#177](https://github.com/mark-me/groove-atlas/issues/177) |
+| [v0.8.0](../roadmap.md#v080) | [Everything an artist made](artist-work.md) | Planned | [#179](https://github.com/mark-me/groove-atlas/issues/179) |
 | [v0.9.0](../roadmap.md#v090) | [Keep the answers of Discogs](keep-the-answers.md) | Planned | [#147](https://github.com/mark-me/groove-atlas/issues/147) |
 | [v0.9.0](../roadmap.md#v090) | [Details of the albums you miss](album-details.md) | Planned | [#148](https://github.com/mark-me/groove-atlas/issues/148) |
 | [v0.9.0](../roadmap.md#v090) | [A page for an album you miss](album-you-miss.md) | Planned | [#151](https://github.com/mark-me/groove-atlas/issues/151) |

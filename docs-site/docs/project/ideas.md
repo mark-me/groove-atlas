@@ -14,6 +14,7 @@ Most of these use what a load already stores, and no page shows. Where one needs
 
 ## Looking at the collection
 
+- **A family tree of a band**: its members, the other groups they played in, and who leads you on from there, with your records at each group. It shows mostly the same people as [the solar system](features/solar-system.md), and works for bands more than for someone alone. Discogs does not say who played where first, so the tree cannot either.
 - **A map of the world**: how many of your records were pressed in each country. The country of each pressing is loaded. It comes close to what [D1](decisions.md#d1) rules out, a page that only repeats what Discogs shows, so that decision comes first.
 - **Labels**: a page per label, with your records on it in the order of their catalogue number.
 
