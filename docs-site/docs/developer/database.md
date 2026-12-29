@@ -24,7 +24,13 @@ erDiagram
     role ||--o{ release_credits : "role"
 ```
 
-`collection_value` stands apart: one row per load, with the number of records and their lowest, median and highest value. So does `load_done`, with what the last load has finished: see [Going on after a stop](discogs-etl.md#resume).
+`collection_value` stands apart: one row per load, with the number of records and their lowest, median and highest value.
+
+`collection_copies` keeps which copies there were at each load, with the moment each was added, as `collection_items` only has those of the last one. Its `dt_loaded` is that of the same load in `collection_value`.
+
+`release_stats.currency` is the one of the price. It is empty for a record that is not for sale, and in rows from before it was kept: those are in the currency of the account at Discogs.
+
+`load_done` stands apart too, with what the last load has finished: see [Going on after a stop](discogs-etl.md#resume).
 
 ## 🎤 Artists
 

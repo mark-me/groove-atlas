@@ -52,6 +52,19 @@ The time is that of the time zone in `docker-compose.yml`: change `TZ` when you 
 
 With [a message](#message) you hear when it has worked, and when it has not.
 
+### Choose the currency {#currency}
+
+Each load keeps the lowest price that each of your records is offered for. That is in the currency of your Discogs account, unless you choose another one in `.env`:
+
+```bash
+GROOVE_ATLAS_CURRENCY=EUR
+```
+
+Then run `docker compose up -d`. You can choose from AUD, BRL, CAD, CHF, DKK, EUR, GBP, JPY, MXN, NZD, SEK, USD and ZAR: those are the ones Discogs has. The settings page says so when it is another one, and the currency of your account then counts.
+
+- **It counts from the next load on.** Prices from before stay as they are, in the currency they were in.
+- **What Discogs estimates for your whole collection** stays in the currency of your account.
+
 ### Get a message when it is done {#message}
 
 The app can send a message to your phone when a load is done, or has stopped and waits for you. It does so through [ntfy](https://ntfy.sh), which is free and needs no account.

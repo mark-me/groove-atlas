@@ -10,6 +10,7 @@ from redis.exceptions import RedisError
 from requests.exceptions import RequestException
 
 from app_explorer.celery_config import celery_app
+from app_explorer.currency import chosen_currency
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.discogs_extractor.progress import Progress
 from app_explorer.message import say_done, say_stopped
@@ -111,11 +112,17 @@ def _is_loading(db: ManageDB) -> bool:
 
 
 def _discogs(config: dict, file_db: str) -> Discogs:
+    try:
+        currency = chosen_currency(config["currency"])
+    except ValueError as e:
+        logger.error(f"Prices are in the currency of the account, GROOVE_ATLAS_CURRENCY is wrong: {e}")
+        currency = None
     return Discogs(
         file_secrets="/data/secrets.yml",
         file_db=file_db,
         consumer_key=config["discogs_consumer_key"],
         consumer_secret=config["discogs_consumer_secret"],
+        currency=currency,
     )
 
 

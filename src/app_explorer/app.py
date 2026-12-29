@@ -35,6 +35,7 @@ from app_explorer.analytics import (
     sky,
 )
 from app_explorer.celery_config import celery_app
+from app_explorer.currency import CURRENCIES, chosen_currency
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
@@ -486,6 +487,10 @@ def config_page():
         dict_config["next_load"] = next_load(config["load_at"], datetime.datetime.now())
     except ValueError:
         dict_config["load_at_wrong"] = True
+    try:
+        chosen_currency(config["currency"])
+    except ValueError:
+        dict_config["currencies"] = CURRENCIES
     return render_template("config.html", config=dict_config)
 
 
