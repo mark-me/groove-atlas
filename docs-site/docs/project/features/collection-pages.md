@@ -6,11 +6,11 @@ icon: lucide/radio
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Done | [#175](https://github.com/mark-me/groove-atlas/issues/175) | [Artists](artists.md) · [Records](records.md) · [A menu that follows your questions](find-your-way.md) · [D1](../decisions.md#d1) |
+| [v0.8.0](../changelog.md#v080) | Released | [#175](https://github.com/mark-me/groove-atlas/issues/175) | [User guide](../../user/collection.md#today) · [Artists](artists.md) · [Records](records.md) · [A menu that follows your questions](find-your-way.md) · [D1](../decisions.md#d1) |
 
 ## Why
 
-Both pages open with five at random and the first ten by name, in boxes. With 1,500 records those ten are always the same, and the only other way in is one long list. Nothing on the pages says why a record is worth opening, or what the collection sounds like.
+Both pages opened with five at random and the first ten by name, in boxes. With 1,500 records those ten were always the same, and the only other way in was one long list. Nothing on the pages said why a record is worth opening, or what the collection sounds like.
 
 ## What you see
 
@@ -46,19 +46,3 @@ On **Artists**, the tuner also holds **the line-up** of the station: its artists
 ## Not included
 
 Arranging the records or saying where they stand ([D1](../decisions.md#d1)), choosing the order, playing the music of a station, and stations for a decade: **Figures** has the years.
-
-## Open questions
-
-None. It does not clash with [D1](../decisions.md#d1): the covers were there already, and what is new shows the music around them.
-
-## Done when
-
-- [x] Both tabs open with one of today, with only the ways on that have an answer, checked by a test
-- [x] Every record with a genre can be reached through the tuner, checked by a test
-- [x] The numbers of a station are those of what it shows, on both tabs, checked by a test
-- [x] Searching finds a record that is not on the station
-- [x] Going back returns to the same station
-- [x] The old addresses of the lists still work, checked by a test
-- [x] Both pages work on a screen of 360 pixels wide, and with only the keyboard
-- [x] With 1,500 records a page opens within a tenth of a second, measured: 30 milliseconds more than before, for the one of today
-- [x] The user guide and its screenshots show the new pages

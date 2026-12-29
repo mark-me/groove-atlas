@@ -6,7 +6,13 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.8.0 {#v080}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-29
+
+A collection to wander through: every page of an artist, a record or a person opens with something to explore, and leads on to the next, also with many records. The first page and the network do the same.
 
 ### ✨ Added
 

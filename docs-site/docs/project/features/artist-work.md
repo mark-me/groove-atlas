@@ -6,11 +6,11 @@ icon: lucide/gallery-vertical-end
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Done | [#179](https://github.com/mark-me/groove-atlas/issues/179) | [The page of an artist in parts](artist-page-in-parts.md) · [The work of an artist at a glance](work-at-a-glance.md) · [An artist as a solar system](solar-system.md) · [A collection to wander through](collection-pages.md) · [D4](../decisions.md#d4) |
+| [v0.8.0](../changelog.md#v080) | Released | [#179](https://github.com/mark-me/groove-atlas/issues/179) | [User guide](../../user/collection.md#work) · [The page of an artist in parts](artist-page-in-parts.md) · [The work of an artist at a glance](work-at-a-glance.md) · [An artist as a solar system](solar-system.md) · [A collection to wander through](collection-pages.md) · [D4](../decisions.md#d4) |
 
 ## Why
 
-The page of an artist shows the same work three times: your records, all releases as dots in a graph, and what you miss as a list in boxes. To see where the gaps are you have to put the three together yourself, and two of them are in a tab.
+The page of an artist showed the same work three times: your records, all releases as dots in a graph, and what you miss as a list in boxes. To see where the gaps are you had to put the three together yourself, and two of them were in a tab.
 
 ## What you see
 
@@ -18,7 +18,7 @@ The page opens as the new pages of [the collection](collection-pages.md) and of 
 
 Below it is **Everything they made**: the covers of all their work, decade by decade. What you have is in full colour in a yellow frame. What you miss is dimmed in a dashed one. A cover is larger when more people at Discogs have it, and below it are the title, the year and that number. **All**, **You have** and **You miss** choose what is shown, each with its number.
 
-Then follow, below each other and without tabs, the [solar system](solar-system.md), **On your records by others** and [Also appears on](also-appears-on.md), as they are now.
+Then follow, below each other and without tabs, the [solar system](solar-system.md), **On your records by others** and [Also appears on](also-appears-on.md), as they were.
 
 ## Rules
 
@@ -39,18 +39,3 @@ Then follow, below each other and without tabs, the [solar system](solar-system.
 ## Not included
 
 The graph, whose height told more precisely how many people have a release: the number below a cover says it now. Telling albums from singles, and other content for the parts below.
-
-## Open questions
-
-None.
-
-## Done when
-
-- [x] Every release that is on the page now is on the new one, once, checked by a test
-- [x] The numbers on the buttons are right, also when not everything is shown, checked by a test
-- [x] An artist without years, without numbers, or with only records you have, has a page that makes sense, checked by a test
-- [x] An artist with hundreds of releases opens as fast as now, measured
-- [x] Having and missing can be told apart without seeing colours, and with a screen reader
-- [x] It works on a screen of 360 pixels wide, and with only the keyboard
-- [x] An address with a tab from before still leads to its part, checked by a test
-- [x] The user guide and its screenshots show the new page

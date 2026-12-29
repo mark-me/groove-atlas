@@ -27,3 +27,5 @@ A network of the artists in your collection, which you can walk through and in w
 ## Not included
 
 Ties by songwriters, engineers and designers ([D5](../decisions.md#d5)).
+
+Since v0.8.0, the page opens with [the network around one artist](network-page.md). The network of everyone is behind a link.
