@@ -32,7 +32,7 @@ nav = [
     { "Settings" = "user/settings.md" },
     { "When Something Goes Wrong" = "user/troubleshooting.md" },
   ] },
-  { "Architecture & Development" = [
+  { "Developer Guide" = [
     { "Overview" = "developer/index.md" },
     { "Running from Source" = "developer/setup.md" },
     { "Configuration" = "developer/configuration.md" },
