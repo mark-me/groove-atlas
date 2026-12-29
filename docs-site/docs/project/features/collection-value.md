@@ -6,7 +6,7 @@ icon: lucide/chart-line
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Done | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [Through the years](through-the-years.md) · [Rare and wanted](rare-and-wanted.md) · [Load by itself](scheduled-load.md) · [What the pictures share](index.md#pictures) |
+| [v0.6.0](../changelog.md#v060) | Released | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [User guide](../../user/exploring.md#figures) · [Through the years](through-the-years.md) · [Rare and wanted](rare-and-wanted.md) · [Load by itself](scheduled-load.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -80,13 +80,4 @@ An amount for an insurance, a prediction, advice to buy or sell, and changing an
 
 - **What you paid**: Discogs lets you add a field of your own to your collection, such as a price. If you fill that in, the start of a record can be what you paid. Do you, or would you?
 - **The price per condition**: Discogs can suggest a price for each condition of a record, which is steadier than the lowest price. It seems to need the settings of a seller in your account, and one more question to Discogs per record, so a longer load. The proposal is to start with the lowest price.
-
-## Done when
-
-- [x] The amounts of Discogs are read correctly, with their currency and thousands
-- [x] A chosen currency, none, and one that does not exist each do what the rules say
-- [x] A load keeps the currency and which copies there were, also when it is stopped and goes on
-- [x] One load, two, several, and a change of currency each show what the rules say
-- [x] The steps add up to the amount now, with a record that was bought, one that left, one without a price and one that is there twice
-- [ ] Each picture can be understood without its explanation by someone who has not seen it before
-- [x] The pictures can be read on a phone, with the keyboard, and without seeing the colours
+- **Whether the pictures are clear**: each should be understood without its explanation by someone who has not seen it before. Nobody has tried that yet.

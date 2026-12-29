@@ -6,7 +6,7 @@ icon: lucide/gem
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Done | [#45](https://github.com/mark-me/groove-atlas/issues/45) | [What the collection is worth](collection-value.md) · [D2](../decisions.md#d2) |
+| [v0.6.0](../changelog.md#v060) | Released | [#45](https://github.com/mark-me/groove-atlas/issues/45) | [User guide](../../user/exploring.md#figures) · [What the collection is worth](collection-value.md) · [D2](../decisions.md#d2) |
 
 ## Why
 
@@ -29,8 +29,3 @@ Below the picture is a table with the first hundred. When a queue would have mor
 ## Not included
 
 Selling records, or a message when a price changes ([D2](../decisions.md#d2)).
-
-## Done when
-
-- [x] The order and the numbers are those of the last load
-- [x] A record that is not for sale says so

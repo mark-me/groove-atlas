@@ -42,9 +42,9 @@ The app shows its collection in pictures of its own, in the style of the logo an
 | [v0.7.0](../roadmap.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Planned | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../roadmap.md#v070) | [A guide that follows the app](guide-that-follows.md) | Planned | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
 | [v0.7.0](../roadmap.md#v070) | [Settings in the app](settings.md) | Planned | [#133](https://github.com/mark-me/groove-atlas/issues/133) |
-| [v0.6.0](../roadmap.md#v060) | [What the collection is worth](collection-value.md) | Done | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
-| [v0.6.0](../roadmap.md#v060) | [Rare and wanted](rare-and-wanted.md) | Done | [#45](https://github.com/mark-me/groove-atlas/issues/45) |
-| [v0.6.0](../roadmap.md#v060) | [Discover as a radar](discover-radar.md) | Done | [#102](https://github.com/mark-me/groove-atlas/issues/102) |
+| [v0.6.0](../changelog.md#v060) | [What the collection is worth](collection-value.md) | Released | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
+| [v0.6.0](../changelog.md#v060) | [Rare and wanted](rare-and-wanted.md) | Released | [#45](https://github.com/mark-me/groove-atlas/issues/45) |
+| [v0.6.0](../changelog.md#v060) | [Discover as a radar](discover-radar.md) | Released | [#102](https://github.com/mark-me/groove-atlas/issues/102) |
 | [v0.5.0](../changelog.md#v050) | [Your collection as a starry sky](starry-sky.md) | Released | [#101](https://github.com/mark-me/groove-atlas/issues/101) |
 | [v0.5.0](../changelog.md#v050) | [A new page for an artist](artist-page.md) | Released | [#105](https://github.com/mark-me/groove-atlas/issues/105) |
 | [v0.5.0](../changelog.md#v050) | [An artist as a solar system](solar-system.md) | Released | [#98](https://github.com/mark-me/groove-atlas/issues/98) |

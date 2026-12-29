@@ -6,15 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.6.0 · The collection in figures {#v060}
-
-What the collection is worth, how that changes and what your purchases add to it, and what is rare in it. It comes after the weekly load, as each load adds a point to the line.
-
-- ✅ What the collection is worth · [Design](features/collection-value.md) · [#44](https://github.com/mark-me/groove-atlas/issues/44)
-- ✅ Rare and wanted · [Design](features/rare-and-wanted.md) · [#45](https://github.com/mark-me/groove-atlas/issues/45)
-- ✅ Discover as a radar · [Design](features/discover-radar.md) · [#102](https://github.com/mark-me/groove-atlas/issues/102)
-- ✅ A load makes tables that no page reads · [#114](https://github.com/mark-me/groove-atlas/issues/114)
-
 ## v0.7.0 · Find your way {#v070}
 
 Clearer what is where: fewer parts in the menu, less on a page, and a guide in the same order. The settings get a page of their own, so that a change no longer needs a file on the server and a restart.
