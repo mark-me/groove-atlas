@@ -51,16 +51,15 @@ from app_explorer.analytics import (
     way,
 )
 from app_explorer.celery_config import celery_app
-from app_explorer.currency import CURRENCIES, chosen_currency, other_than_account, symbol
+from app_explorer.currency import other_than_account, symbol
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
 from app_explorer.message import say_test
-from app_explorer.navigation import PARTS, guide, place
-from app_explorer.schedule import DATES, DAYS, next_load
+from app_explorer.navigation import PAGES, PARTS, guide, place
 from app_explorer.settings import load_installation, load_settings, make_settings_file, save_settings, unused_variables
-from app_explorer.settings_form import FORMS, moment_parts
+from app_explorer.settings_form import FORMS, shown
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
 from utils import ManageDB
@@ -93,27 +92,8 @@ app.jinja_env.globals.update(
 # The settings page gives it the key and secret, as the owner can change them
 discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db, consumer_key=None, consumer_secret=None)
 
-# The pages that show the collection
-COLLECTION_PAGES = {
-    "home",
-    "home_search",
-    "artists",
-    "artists_all",
-    "artists_search",
-    "artist",
-    "collection_items",
-    "collection_items_all",
-    "collection_items_search",
-    "collection_item",
-    "discover",
-    "connections",
-    "connections_network",
-    "people",
-    "person",
-    "figures",
-    "figures_value",
-    "figures_rare",
-}
+# What shows the collection: the pages, and what their scripts ask for
+COLLECTION_PAGES = PAGES | {"home_search", "artists_search", "collection_items_search", "connections_network"}
 
 # ETL task id
 id_task_etl = None
@@ -554,31 +534,10 @@ def use_keys(settings: dict) -> None:
 
 
 def settings_shown() -> dict:
-    """What the settings page shows. Of a secret only whether it is there."""
+    """What the settings page shows, with whether the app can get to Discogs."""
     settings = load_settings()
     use_keys(settings)
-    shown = {
-        "keys_ok": discogs.has_keys(),
-        "credentials_ok": discogs.check_user_tokens(),
-        "has_password": bool(settings["password"]),
-        "has_ntfy": bool(settings["ntfy_url"]),
-        "url": settings["url"],
-        "currency": settings["currency"],
-        "currencies": CURRENCIES,
-        "load_at": settings["load_at"],
-        "days": DAYS,
-        "dates": DATES,
-        **moment_parts(settings["load_at"]),
-    }
-    try:
-        shown["next_load"] = next_load(settings["load_at"], datetime.datetime.now())
-    except ValueError:
-        shown["load_at_wrong"] = True
-    try:
-        shown["currency"] = chosen_currency(settings["currency"])
-    except ValueError:
-        shown["currency_wrong"] = True
-    return shown
+    return shown(settings) | {"keys_ok": discogs.has_keys(), "credentials_ok": discogs.check_user_tokens()}
 
 
 @app.route("/config")
@@ -623,8 +582,8 @@ def save_config(part: str):
             errors["form"] = "The app cannot write settings.yml, so nothing has changed. The log says why."
     # What was typed stays, except a secret
     typed = {name: request.form[name] for name in ("url", "every", "day", "date", "time") if name in request.form}
-    shown = settings_shown()
-    page = render_template(f"settings/{part}.html", config=shown | (typed if errors else {}), errors=errors, saved=not errors)
+    config = settings_shown()
+    page = render_template(f"settings/{part}.html", config=config | (typed if errors else {}), errors=errors, saved=not errors)
     if errors:
         return page
     answer = make_response(page)
@@ -634,7 +593,7 @@ def save_config(part: str):
         answer.headers["HX-Redirect"] = url_for("config_page")
     elif "discogs_consumer_key" in changes:
         # Access belongs to the key it was given to
-        then = "" if shown["credentials_ok"] else " Now give the app access to your account."
+        then = "" if config["credentials_ok"] else " Now give the app access to your account."
         flash(f"The key and secret are saved.{then}", "success")
         answer.headers["HX-Redirect"] = url_for("config_page")
     return answer

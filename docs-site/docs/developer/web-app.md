@@ -47,7 +47,7 @@ The service worker keeps only the offline page, not the pages themselves: those 
 
 ## 🧭 The menu {#menu}
 
-`app_explorer/navigation.py` says which parts the menu has, which tabs each part has, and which pages belong to a tab. `layout.html` makes the menu and the tabs from it, and marks where the page is. A new page of the collection gets its place there; `tests/test_navigation.py` fails for one without.
+`app_explorer/navigation.py` says which parts the menu has, which tabs each part has, and which pages belong to a tab. `layout.html` makes the menu and the tabs from it, and marks where the page is. A new page of the collection gets its place there, and then also leads to the settings as long as there is no collection; `tests/test_navigation.py` fails for one without.
 
 ## 🔐 Logging in {#login}
 
@@ -61,7 +61,7 @@ A login is a signed cookie, `groove_atlas`, that stays for 30 days after the las
 
 Each form of the settings page is a template in `templates/settings/`, and a function of the same name in `app_explorer/settings_form.py` that reads it. The function gives what changes, or why it cannot be saved, per field. HTMX sends the form to `/config/<part>` and puts the answer, the same form, in its place.
 
-- **A secret never goes to the page**, not even one that was typed and refused. `settings_shown` in `app.py` says what the page gets.
+- **A secret never goes to the page**, not even one that was typed and refused. `shown` in `settings_form.py` says what the page gets.
 - **`save_settings`** in `settings.py` writes the file. Another password ends every login, and another key asks for access again, so after those the page opens anew.
 - **`static/settings.js`** says so when a form got no answer, or an error: HTMX by itself then leaves the page as it is.
 - **A field or button never has the name of something a form has**, such as `remove`: the browser would then give the field instead, and HTMX cannot replace the form.

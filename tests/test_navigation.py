@@ -68,13 +68,18 @@ def test_the_tabs_lead_to_the_pages_of_the_part(load, client):
 
 
 def test_every_page_of_the_collection_has_one_place(web):
-    from app_explorer.navigation import PARTS
+    from app_explorer.navigation import PAGES, PARTS
 
     placed = [name for part in PARTS for tab in part.tabs for name in (tab.endpoint, *tab.pages)]
-    # What a script asks for has no menu
-    fragments = {"home_search", "artists_search", "collection_items_search", "connections_network"}
+    # What works without a collection, or is not a page
+    others = {
+        "static", "serve_manifest", "serve_sw", "offline", "help.page", "login.page", "login.logout", "config_page", "save_config",
+        "try_message", "give_access", "accept_user_token", "start_ETL", "get_task_ETL_id", "start_simulate_ETL", "check_task",
+    }
 
-    assert sorted(placed) == sorted(web.COLLECTION_PAGES - fragments)
+    assert sorted(placed) == sorted(PAGES)
+    # A new address gets a place in the menu, or is named here or in COLLECTION_PAGES
+    assert set(web.app.view_functions) == web.COLLECTION_PAGES | others
 
 
 def test_a_page_outside_the_parts_has_no_tabs_and_marks_none(client):
