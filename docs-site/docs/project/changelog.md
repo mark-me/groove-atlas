@@ -22,6 +22,18 @@ What changed for who uses the app, the newest first.
 
 - On a phone, the page **People** no longer moves sideways as a whole; only its table does.
 
+## 📦 v0.6.1 {#v061}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-29
+
+For who updates from a version before v0.6.0.
+
+### 🩹 Fixed
+
+- **Figures** opens right after the update. It gave an error until the next load had finished. What changed the value still starts with the loads from v0.6.0 on.
+
 ## 📦 v0.6.0 {#v060}
 
 <span class="md-tag">Release</span>
