@@ -19,6 +19,10 @@ What changed for who uses the app, the newest first.
 - You can choose the [currency](../user/connect-discogs.md#currency) of the price of a record, with `GROOVE_ATLAS_CURRENCY`.
 - A load keeps that currency, and which records you had at that moment. The pictures of what changed the value use it, so their history starts with your first load from this version on.
 
+### 🔄 Changed
+
+- A load no longer makes five tables that no page reads, and drops those that are still there. What the pages show stays the same.
+
 ## 📦 v0.5.0 {#v050}
 
 <span class="md-tag">Release</span>

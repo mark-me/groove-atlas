@@ -128,10 +128,6 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
-::: app_explorer.discogs_extractor.derive_release.DeriveRelease
-    options:
-      heading_level: 3
-
 ::: app_explorer.discogs_extractor.derive_artist_network.DeriveArtistNetwork
     options:
       heading_level: 3

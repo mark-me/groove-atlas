@@ -53,9 +53,12 @@ TABLES = {
     "artist_urls": "id_artist BIGINT, url VARCHAR, dt_loaded TIMESTAMP",
 }
 
+# What earlier versions made and no page reads
+UNUSED = ("artist_relations", "role", "group_membership", "artist_vertices", "thumbnails")
+
 
 def create_tables(db: DBStorage) -> None:
-    """Makes the tables, and the columns, that are not there yet.
+    """Makes the tables, and the columns, that are not there yet, and drops those of `UNUSED`.
 
     Args:
         db (DBStorage): The database to make them in.
@@ -66,3 +69,5 @@ def create_tables(db: DBStorage) -> None:
         for column in columns.split(", "):
             name_column, type_data = column.split()
             db.column_add(name_table=name_table, name_column=name_column, type_data=type_data)
+    for name_table in UNUSED:
+        db.drop_table(name_table)

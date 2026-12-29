@@ -21,7 +21,6 @@ erDiagram
     release ||--o{ release_track_artists : ""
     release ||--o{ release_videos : ""
     release ||--o{ release_stats : "one per load"
-    role ||--o{ release_credits : "role"
 ```
 
 `collection_value` stands apart: one row per load, with the number of records and their lowest, median and highest value.
@@ -43,7 +42,6 @@ erDiagram
     artist ||--o{ artist_aliases : "id_alias"
     artist ||--o{ artist_members : "id_member"
     artist ||--o{ artist_groups : "id_group"
-    artist ||--o{ artist_relations : "from, to"
 ```
 
 In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the artist the row was found with, and the other id is who it points at.
@@ -56,10 +54,6 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 
 | Table | Holds | Used by |
 | ----- | ----- | ------- |
-| `artist_relations` | Pairs of artists, with the kind of tie | No page |
-| `role` | Roles, and whether they count as a tie | `artist_relations` |
-| `thumbnails` | A picture per alias, member and group | `artist` |
-| `group_membership` | Which artist is in which group | No page |
 | `artist_similarity_genres`, `artist_similarity_styles` | How alike two artists are, by shared genres and styles | **Similar artists** |
 | `artist_vertex` | The artists in the network, with their community and where they are drawn | **Connections** |
 | `artist_edge` | The ties between them: a row per kind and record, the lower id first | **Connections** |
