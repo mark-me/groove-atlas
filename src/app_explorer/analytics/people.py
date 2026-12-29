@@ -37,25 +37,8 @@ class People(DBStorage):
                 and their picture, the `page`, and how many `pages` and people (`qty`) there are. On the
                 first page, `tape` has the first of them as tracks on a tape.
         """
-        people = {}
-        for credit in self._credits():
-            if not credit["is_own"]:
-                person = people.setdefault(credit["id_artist"], {"credits": []} | self._who(credit))
-                person["credits"].append(credit)
         text_search = text_search.strip().casefold()
-        found = [
-            person
-            for person in people.values()
-            if len(person["credits"]) >= QTY_RECORDS
-            and text_search in person["name_artist"].casefold()
-        ]
-        found.sort(
-            key=lambda person: (
-                -len(person["credits"]),
-                person["name_artist"].casefold(),
-                person["id_artist"],
-            )
-        )
+        found = [person for person in self._on_several() if text_search in person["name_artist"].casefold()]
         page, pages = divide(len(found), QTY_PER_PAGE, page)
         shown = found[(page - 1) * QTY_PER_PAGE : page * QTY_PER_PAGE]
         for person in shown:
@@ -72,6 +55,47 @@ class People(DBStorage):
         return {
             "people": shown, "qty": len(found), "page": page, "pages": pages, "tape": found_tape,
         }
+
+    def often(self, qty: int, choose) -> dict | None:
+        """One of those who are on the most records of others.
+
+        Args:
+            qty (int): Of how many it is one.
+            choose: Gives one of a list.
+
+        Returns:
+            dict | None: The person, with `qty_records`, by how many artists those are
+                (`qty_artists`), without "Various", and their picture. None without anyone.
+        """
+        found = self._on_several()[:qty]
+        if not found:
+            return None
+        person = choose(found)
+        ids = [credit["id_release"] for credit in person.pop("credits")]
+        sql = f"""
+            SELECT COUNT(DISTINCT ra.id_artist) FROM release_artists ra
+            INNER JOIN artist a ON a.id_artist = ra.id_artist
+            WHERE ra.id_artist <> {VARIOUS} AND ra.id_release IN ({", ".join(map(str, ids))})
+        """
+        self._add_pictures([person])
+        return person | {"qty_records": len(ids), "qty_artists": self.read_sql(sql).item()}
+
+    def _on_several(self) -> list:
+        """Who is on several records of others, those on the most first, each with their `credits`."""
+        people = {}
+        for credit in self._credits():
+            if not credit["is_own"]:
+                person = people.setdefault(credit["id_artist"], {"credits": []} | self._who(credit))
+                person["credits"].append(credit)
+        found = [person for person in people.values() if len(person["credits"]) >= QTY_RECORDS]
+        return sorted(
+            found,
+            key=lambda person: (
+                -len(person["credits"]),
+                person["name_artist"].casefold(),
+                person["id_artist"],
+            ),
+        )
 
     def _on_tape(self, ids: set) -> dict:
         """The title, the year of the music and the artists of records.

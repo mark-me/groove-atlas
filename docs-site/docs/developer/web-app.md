@@ -10,7 +10,7 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page with the search and the starry sky, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the sky |
+| `/`, `/home` | Home page with the search, the starry sky and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest |
 | `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
 | `/artists` | One artist of today, the tuner, and the artists of the station. `genre=` and `style=` choose the station, `q=` searches in its place, `shown=` is how many to show, and `another=<id_artist>` opens with one at random that is not this one |
 | `/artists_search`, `/artists_more` | HTMX: what `q=` finds; the last 24 of `shown=`, to add to the list |
@@ -111,6 +111,8 @@ The text about an artist is in the database as Discogs has it, with codes such a
 `tape` in `analytics/tape.py` gives each record its place in time for the tape of **People**. `SQL_YEAR` in `analytics/artists.py` is the year of the music on a record: that of its master in the lists of the artists, or else of the pressing; `is_of_music` says which.
 
 `sky` in `analytics/sky.py` places the stars of the first page in their galaxies, and the galaxies in two skies: for a wide screen and for a phone. `static/css/sky.css` chooses one. Nothing in it is random, so the same collection gives the same sky.
+
+`first_page` in `analytics/home.py` gives the sky and the cards below it. The day decides which release and which person a card has. It keeps the last answer in memory, as working it out takes a few times as long as the page, and makes a new one when the file of the database or the day is another.
 
 The colours of the pictures have a name in `static/css/style.css`, such as `--groove-yellow`; what each means is in [What the pictures share](../project/features/index.md#pictures).
 

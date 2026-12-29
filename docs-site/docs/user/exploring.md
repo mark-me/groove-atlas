@@ -8,7 +8,7 @@ The menu has a part for each question, and this guide a page for each part. A pa
 
 | Menu | Question | What is there |
 | ---- | -------- | ------------- |
-| [**Home**](home.md) | Where do I start? | [Search](home.md#search) and [the starry sky](home.md#sky){#sky} |
+| [**Home**](home.md) | Where do I start? | [Search](home.md#search), [the starry sky](home.md#sky){#sky} and [something of today](home.md#today) |
 | [**Collection**](collection.md) | What do I have? | [Artists](collection.md#artists){#artists} and [Records](collection.md#collection-items){#collection-items}, each with one of today and [the tuner](collection.md#tuner) |
 | | [An artist's page](collection.md#artists-page){#artists-page} | [Everything they made](collection.md#work){#works}: what you have and [what you miss](collection.md#work){#not-in-your-collection}, [Around the artist](collection.md#around){#around} and [Also appears on](collection.md#also-appears-on){#also-appears-on} |
 | [**Discover**](discover.md){#discover} | What do I miss? | The best known releases you do not have, and [the radar](discover.md#radar) |

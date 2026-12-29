@@ -1,22 +1,43 @@
 {% extends 'layout.html' %}
 {% from 'macro_cards.html' import records -%}
+
+{% macro way(tie) %}{{ url_for('connections', artist=tie.one.id_artist, to=tie.other.id_artist) }}{% endmacro %}
+
+{# The picture of a card is what is between the tags of the call. The link of the title is over all of it #}
+{% macro card(head, title, address, text, more, more_address, elsewhere=false) %}
+<li>
+  {{ caller() }}
+  <div>
+    <p class="today-head">{{ head }}</p>
+    <h3><a href="{{ address }}"{% if elsewhere %} target="_blank" rel="noopener"{% endif %}>{{ title }}{% if elsewhere %}<span class="visually-hidden"> at Discogs</span>{% endif %}</a></h3>
+    <p>{{ text }}</p>
+    <p><a class="today-more" href="{{ more_address }}">{{ more }}</a></p>
+  </div>
+</li>
+{% endmacro %}
+
+{% block above %}{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
 <h1 class="visually-hidden">Groove Atlas: the music around your collection</h1>
-{# Filters while you type, and with Enter #}
-<form action="{{ url_for('home') }}" role="search" class="mb-4">
-  <input class="form-control" type="search" name="q" placeholder="Search your artists and records" aria-label="Search your artists and records" autocomplete="off" value="{{ found.text if found }}"
-         hx-get="{{ url_for('home_search') }}" hx-trigger="input changed delay:500ms" hx-target="#found" hx-sync="this:replace">
-</form>
-{# Empty without a space or a line, as style.css then shows the sky #}
-<div id="found">{% if found %}{% include 'home_found.html' %}{% endif %}</div>
-{% if sky %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/sky.css') }}" />
-<script type="module" src="{{ url_for('static', filename='sky.js') }}"></script>
-<section id="sky" class="mb-4">
+<div class="first">
+  {% if not sky %}<img src="/static/images/banner.svg" class="img-fluid rounded w-100 mb-4" alt="" width="1200" height="300" />{% endif %}
+  {# Filters while you type, and with Enter #}
+  <form action="{{ url_for('home') }}" role="search">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input class="form-control" type="search" name="q" placeholder="Search your artists and records" aria-label="Search your artists and records" autocomplete="off" value="{{ found.text if found }}"
+           hx-get="{{ url_for('home_search') }}" hx-trigger="input changed delay:500ms" hx-target="#found" hx-sync="this:replace">
+  </form>
+  {# Empty without a space or a line, as style.css then shows the sky #}
+  <div id="found">{% if found %}{% include 'home_found.html' %}{% endif %}</div>
+  {% if sky %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sky.css') }}" />
+  <script type="module" src="{{ url_for('static', filename='sky.js') }}"></script>
+  <div id="sky">
   <div class="sky" role="group" aria-label="Your artists, by genre" style="--wide: {{ sky.wide.width }} / {{ sky.wide.height }}; --narrow: {{ sky.narrow.width }} / {{ sky.narrow.height }}">
     {% for screen in ('wide', 'narrow') %}
       <svg class="sky-lines is-{{ screen }}" viewBox="0 0 {{ sky[screen].width }} {{ sky[screen].height }}" aria-hidden="true">
-        {% for line in sky[screen].lines %}<line x1="{{ line.x1 }}" y1="{{ line.y1 }}" x2="{{ line.x2 }}" y2="{{ line.y2 }}" data-stars="{{ line.ids }}" />{% endfor %}
+        {% for line in sky[screen].lines %}<line x1="{{ line.x1 }}" y1="{{ line.y1 }}" x2="{{ line.x2 }}" y2="{{ line.y2 }}" data-stars="{{ line.ids }}" data-way="{{ way(sky.ties[loop.index0]) }}" data-about="{{ sky.ties[loop.index0].about }}" />{% endfor %}
       </svg>
     {% endfor %}
     {% for galaxy in sky.galaxies %}
@@ -32,9 +53,22 @@
     <svg class="sky-defs" aria-hidden="true"><radialGradient id="haze"><stop offset="0" stop-color="#3FA9B5" stop-opacity=".45" /><stop offset="1" stop-color="#3FA9B5" stop-opacity="0" /></radialGradient></svg>
     <div class="sky-name" id="sky-name" aria-hidden="true" hidden></div>
   </div>
-  <p class="small text-body-secondary mt-2 mb-2">A star is an artist, larger with more of your records. Each is in the genre that most of those have.{% if sky.wide.lines %} A line ties two who played together.{% endif %} Choose a star to open the artist.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% if sky %}
+<section id="about-sky" class="mb-4">
+  <p class="small text-body-secondary mt-3 mb-2">A star is an artist, larger with more of your records. Each is in the genre that most of those have. Choose a star to open the artist.
+    {%- if sky.ties %} A line ties two artists of different genres who made music together. These are only the strongest: <a href="{{ url_for('connections') }}">Connections</a> has them all.{% endif %}</p>
   <details>
     <summary>As a list</summary>
+    {% if sky.ties %}
+      <h2 class="h6 mt-3">Who ties the genres</h2>
+      <ul class="sky-ties">
+        {% for tie in sky.ties %}<li><a href="{{ way(tie) }}">{{ tie.about }}</a></li>{% endfor %}
+      </ul>
+    {% endif %}
     {% for galaxy in sky.galaxies %}
       <h2 class="h6 mt-3">{{ galaxy.name }}</h2>
       <ul class="sky-list">
@@ -43,18 +77,43 @@
     {% endfor %}
   </details>
 </section>
-{% else %}
-<img src="/static/images/banner.svg" class="img-fluid rounded w-100 mb-4" alt="" width="1200" height="300" />
 {% endif %}
-  <p>
-    Start from the records you own, and find the music around them.
-<br><br>
-🎵 <a href="/artists">Artists</a> – What an artist you like also made, and what of it you do not have.<br>
-🔀 <a href="/collection_items">Records</a> – A record of today, and a station for each style.<br>
-🧭 <a href="/discover">Discover</a> – The best known releases of all your artists that you do not have.<br>
-🕸️ <a href="/connections">Connections</a> – Who played with whom, and the way from one artist to another.<br>
-🎷 <a href="/people">People</a> – Who plays on, sings on or produced several of your records.<br>
-📊 <a href="/figures">Figures</a> – From which years your music is, what it is worth, and which records are rare.
-  </p>
 
+{% if cards.record or cards.missing or cards.person or cards.year %}
+<section id="today" class="mb-4">
+  <h2>Where to today?</h2>
+  <ul class="today">
+    {% if cards.record %}
+      {% set record = cards.record %}
+      {% set text -%}
+        {%- if record.year %}{{ record.year }}. {% endif %}{% if record.added %}You have had it since {{ record.added.strftime('%B %Y') }}.{% endif -%}
+      {%- endset %}
+      {% call card('Out of your collection', record.title, url_for('collection_item', id_release=record.id_release), text, 'All your records', url_for('collection_items')) %}
+        <img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="264" height="264" alt="" />
+      {% endcall %}
+    {% endif %}
+    {% if cards.missing %}
+      {% set missing = cards.missing %}
+      {% call card('Worth finding', missing.title, missing.url_discogs, 'By %s, of whom you have %s.'|format(missing.artist.name_artist|plain_name, records(missing.qty_records)), 'Everything you miss', url_for('discover'), elsewhere=true) %}
+        <img class="is-missed" src="{{ missing.url_thumb or '/static/icons/vinyl-record.svg' }}" width="264" height="264" alt="" />
+      {% endcall %}
+    {% endif %}
+    {% if cards.person %}
+      {% set person = cards.person %}
+      {% call card('On many of your records', person.name_artist, url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist),
+                   'On %s of them%s.'|format('{:,}'.format(person.qty_records), ', by %s different artists'|format('{:,}'.format(person.qty_artists)) if person.qty_artists > 1 else ''), 'Who played with whom', url_for('connections')) %}
+        <img src="{{ person.url_image or '/static/images/default_artist.png' }}" width="264" height="264" alt="" />
+      {% endcall %}
+    {% endif %}
+    {% if cards.year %}
+      {% set year = cards.year %}
+      {% call card('In figures', 'Most is from %s'|format(year.year), url_for('figures', music=year.year, _anchor='chosen'), '%s of your %s.'|format('{:,}'.format(year.qty), records(year.qty_all)), 'All the figures', url_for('figures')) %}
+        <svg class="today-figure" viewBox="-280 -280 560 560" aria-hidden="true">
+          <circle r="262" />{% for ray in year.rays %}<path d="{{ ray.path }}"{% if ray.is_most %} class="is-most"{% endif %} />{% endfor %}<circle class="is-label" r="84" /><circle class="is-hole" r="7" />
+        </svg>
+      {% endcall %}
+    {% endif %}
+  </ul>
+</section>
+{% endif %}
 {% endblock %}

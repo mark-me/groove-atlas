@@ -12,10 +12,13 @@ What changed for who uses the app, the newest first.
 
 - **Artists** and **Records** open with [one of today](../user/collection.md#today): a record or an artist out of your collection, with who is on it, what else is from that year or which group belongs to it, and what you miss.
 - [The tuner](../user/collection.md#tuner): your collection as a radio, with a genre to choose and its largest styles as stations. **Artists** also has the line-up of the station, as on the poster of a festival.
+- **Where to today?** on [the first page](../user/home.md#today): a record of yours, an album worth finding, someone on many of your records and the year most of your music is from, another each day.
+- [A line in the starry sky](../user/home.md#sky) says who it ties and on how many of your records, and opens the way between the two.
 
 ### 🔄 Changed
 
 - [The page of a record](../user/collection.md#record) shows everything at once: who plays on it and on which of your other records you hear them, its tracks on a turntable with the videos next to them, records that sound like it, and what you miss by the artist.
+- The first page has the starry sky over the full width, with the search field in it. The list of links below it is gone: the menu has them.
 - [The page of an artist](../user/collection.md#work) shows everything they made as covers, decade by decade: what you have in a yellow frame, what you miss dimmed in a dashed one, and the best known the largest. It takes the place of **Your records**, **The work at a glance** and **Not in your collection**, and the tabs are gone.
 - The lists of **Artists** and **Records** are covers and faces without boxes around them, 24 at a time, which follow the tuner. The five at random and the button **All** are gone: **Another one** and [the search](../user/collection.md#search) take their place.
 
