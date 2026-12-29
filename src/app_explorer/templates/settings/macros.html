@@ -20,7 +20,7 @@
 <div class="settings-save">
   {# With an id the focus stays on it after the answer #}
   <button type="submit" id="save-{{ part }}" class="btn btn-primary btn-sm">{{ text }}</button>
-  <span role="status">{% if saved %}<i class="fa-solid fa-check me-1" aria-hidden="true"></i>Saved{% endif %}</span>
+  <span class="settings-answer" role="status">{% if saved %}<i class="fa-solid fa-check me-1" aria-hidden="true"></i>Saved{% endif %}</span>
   {{ problem(errors, "form") }}
 </div>
 {% endmacro %}

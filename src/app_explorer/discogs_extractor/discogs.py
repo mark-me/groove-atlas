@@ -2,6 +2,7 @@
 
 from discogs_client import Client
 from discogs_client.exceptions import DiscogsAPIError
+from requests.exceptions import RequestException
 
 from db_operations import DBStorage
 from log_config import logging
@@ -51,6 +52,8 @@ class Discogs:
             expected_keys=set(self.secrets.keys()),
         )
         self.user_agent = "boelmuziek"
+        # The login at Discogs that is under way: its client, and the key it is for
+        self._login = None
         self._set_keys(consumer_key, consumer_secret)
         if self.has_keys():
             self.check_user_tokens()
@@ -58,10 +61,12 @@ class Discogs:
     def _set_keys(self, consumer_key: str | None, consumer_secret: str | None) -> None:
         self.consumer_key = consumer_key
         self.consumer_secret = consumer_secret
-        self.client_discogs = Client(
-            self.user_agent, consumer_key=consumer_key, consumer_secret=consumer_secret
-        )
-        self.client_discogs.set_timeout(*TIMEOUTS_PAGE)
+        self.client_discogs = self._client()
+
+    def _client(self) -> Client:
+        client = Client(self.user_agent, consumer_key=self.consumer_key, consumer_secret=self.consumer_secret)
+        client.set_timeout(*TIMEOUTS_PAGE)
+        return client
 
     def use_keys(self, consumer_key: str | None, consumer_secret: str | None) -> None:
         """Goes on with another key and secret, when they have changed.
@@ -70,9 +75,14 @@ class Discogs:
             consumer_key (str | None): The key of this app at Discogs
             consumer_secret (str | None): The secret that belongs to the key
         """
-        # Not when they are the same: the client keeps what a login at Discogs that is under way needs
         if (consumer_key, consumer_secret) != (self.consumer_key, self.consumer_secret):
+            self._write_down_key()
             self._set_keys(consumer_key, consumer_secret)
+
+    def _write_down_key(self) -> None:
+        """Keeps with the access which key it was given to, when an earlier version did not."""
+        if self.has_keys() and (access := self.user_secrets_file.read_secrets()) and "key" not in access:
+            self.user_secrets_file.write_secrets(dict_secrets=access | {"key": self.consumer_key})
 
     def has_keys(self) -> bool:
         """Checks whether the app has the key and secret to identify itself to Discogs.
@@ -95,13 +105,16 @@ class Discogs:
             logger.warning("No key and secret for Discogs in settings.yml")
             return False
         result = self.user_secrets_file.read_secrets()
-        if result is not None:
-            logger.info("Found user token in the secrets file")
-            self.client_discogs.set_token(token=result["token"], secret=result["secret"])
-            return True
-        else:
+        if result is None:
             logger.warning("No user token found, user needs to authenticate the app use on Discogs")
             return False
+        # Without a key it is from before v0.7.0, when that was not kept
+        if result.get("key", self.consumer_key) != self.consumer_key:
+            logger.warning("The access to Discogs was given to another key, so the user has to give it again")
+            return False
+        logger.info("Found user token in the secrets file")
+        self.client_discogs.set_token(token=result["token"], secret=result["secret"])
+        return True
 
     def request_user_access(self, url_callback: str = None) -> str:
         """Requests user access to their Discogs account.
@@ -118,12 +131,13 @@ class Discogs:
             str: The authorization URL.
         """
         logger.info(f"Requesting user access to Discogs account with callback {url_callback}")
-        self._user_token, self._user_secret, url = self.client_discogs.get_authorize_url(
-            callback_url=url_callback
-        )
+        # A client of its own, or reading the access of now would take the place of this login
+        client = self._client()
+        _, _, url = client.get_authorize_url(callback_url=url_callback)
+        self._login = client, self.consumer_key
         return url
 
-    def save_user_token(self, verification_code: str) -> dict:
+    def save_user_token(self, verification_code: str) -> bool:
         """Saves the user token and secret after successful authentication.
 
         This method receives the verification code from Discogs, exchanges it for
@@ -133,31 +147,25 @@ class Discogs:
             verification_code (str): The verification code received from Discogs.
 
         Returns:
-            dict: A dictionary containing the status code and message indicating
-                success or failure of the authentication process.
+            bool: Whether the app has got access. If not, what there was stays.
         """
-        oauth_verifier = verification_code
+        if self._login is None:
+            logger.error("Discogs gives access, but the app has started again since it was asked for")
+            return False
+        client, key = self._login
         try:
             logger.info("Receiving confirmation of access to the user's Discogs account")
-            self._user_token, self._user_secret = self.client_discogs.get_access_token(
-                oauth_verifier
-            )
-        except DiscogsAPIError:
-            logger.error("Failed to authenticate.")
-            return {"status_code": 401, "detail": "Unable to authenticate."}
-        user = (
-            self.client_discogs.identity()
-        )  # Fetch the identity object for the current logged in user.
-        # Write to secrets file
-        dict_user = {
-            "token": self._user_token,
-            "secret": self._user_secret,
-            "user": user.username,
-            "name": user.name,
-        }
-        self.user_secrets_file.write_secrets(dict_secrets=dict_user)
+            token, secret = client.get_access_token(verification_code)
+            user = client.identity()
+            access = {"token": token, "secret": secret, "user": user.username, "name": user.name, "key": key}
+        except (DiscogsAPIError, RequestException) as e:
+            # Not the error itself, as that can have the token in it
+            logger.error(f"Discogs did not give access: {type(e).__name__}")
+            return False
+        self._login = None
+        self.user_secrets_file.write_secrets(dict_secrets=access)
         logger.info(f"Connected and written user credentials of {user.name}.")
-        return {"status_code": 200, "message": f"User {user.username} connected."}
+        return True
 
     def start_ETL(self, progress: Progress) -> dict:
         """Loads the collection and derives the rest.

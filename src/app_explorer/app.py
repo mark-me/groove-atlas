@@ -548,10 +548,15 @@ def person(id_artist: int):
     )
 
 
+def use_keys(settings: dict) -> None:
+    """Lets the app identify itself to Discogs with the key and secret of the settings."""
+    discogs.use_keys(settings["discogs_consumer_key"], settings["discogs_consumer_secret"])
+
+
 def settings_shown() -> dict:
     """What the settings page shows. Of a secret only whether it is there."""
     settings = load_settings()
-    discogs.use_keys(settings["discogs_consumer_key"], settings["discogs_consumer_secret"])
+    use_keys(settings)
     shown = {
         "keys_ok": discogs.has_keys(),
         "credentials_ok": discogs.check_user_tokens(),
@@ -604,7 +609,10 @@ def save_config(part: str):
     """
     if part not in FORMS:
         abort(404)
-    changes, errors = FORMS[part](request.form, load_settings())
+    settings = load_settings()
+    # Those of before, so it is known which key the access of now belongs to
+    use_keys(settings)
+    changes, errors = FORMS[part](request.form, settings)
     if "current" in errors:
         logger.warning("Someone tried to change the password with a wrong one")
     if not errors:
@@ -615,7 +623,8 @@ def save_config(part: str):
             errors["form"] = "The app cannot write settings.yml, so nothing has changed. The log says why."
     # What was typed stays, except a secret
     typed = {name: request.form[name] for name in ("url", "every", "day", "date", "time") if name in request.form}
-    page = render_template(f"settings/{part}.html", config=settings_shown() | (typed if errors else {}), errors=errors, saved=not errors)
+    shown = settings_shown()
+    page = render_template(f"settings/{part}.html", config=shown | (typed if errors else {}), errors=errors, saved=not errors)
     if errors:
         return page
     answer = make_response(page)
@@ -624,7 +633,9 @@ def save_config(part: str):
         flash("The password is changed." if changes["password"] else "The app does not ask for a password any more.", "success")
         answer.headers["HX-Redirect"] = url_for("config_page")
     elif "discogs_consumer_key" in changes:
-        flash("The key and secret are saved. Now give the app access to your account, as that belongs to the key.", "success")
+        # Access belongs to the key it was given to
+        then = "" if shown["credentials_ok"] else " Now give the app access to your account."
+        flash(f"The key and secret are saved.{then}", "success")
         answer.headers["HX-Redirect"] = url_for("config_page")
     return answer
 
@@ -640,7 +651,7 @@ def try_message():
 def give_access():
     """Leads to Discogs, where the owner gives the app access to their account."""
     settings = load_settings()
-    discogs.use_keys(settings["discogs_consumer_key"], settings["discogs_consumer_secret"])
+    use_keys(settings)
     try:
         if discogs.has_keys():
             return redirect(discogs.request_user_access(url_callback=f"{settings['url'].rstrip('/')}/receive-token"))
@@ -658,8 +669,11 @@ def accept_user_token():
     and redirects to the configuration page.
     """
     # Without a verifier the user has refused
-    if verifier := request.args.get("oauth_verifier"):
-        discogs.save_user_token(verifier)
+    verifier = request.args.get("oauth_verifier")
+    if verifier and discogs.save_user_token(verifier):
+        flash("The app has access to your account at Discogs.", "success")
+    else:
+        flash("Discogs did not give the app access. Nothing has changed: try it again.", "warning")
     return redirect(url_for("config_page"))
 
 

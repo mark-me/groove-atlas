@@ -9,7 +9,7 @@ The app reads your collection with your permission, which you give once on the D
 ## 🔑 Give access {#access}
 
 1. Choose **Settings** in the menu. On a phone, the menu is behind the button in the top right corner.
-2. Choose **Allow Discogs access**. Discogs opens in a new tab.
+2. Choose **Allow Discogs access**. Discogs opens in a new tab. Access belongs to the key of the app: after another key, the page asks for it again.
 3. Log in and approve the request. Discogs sends you back to the app.
 
 The settings page now shows **Retrieve Discogs data** instead.

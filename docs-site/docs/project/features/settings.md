@@ -39,12 +39,12 @@ Almost every setting is a variable in the environment of the container. To chang
 - **The password** is kept as a hash. One that you write in the file yourself becomes a hash there once the app reads it. Changing or removing it on the page asks for the one of now, and ends every login.
 - **A forgotten password** is removed by taking its line out of the file.
 - **The key and secret of Discogs and the address at ntfy** are readable in the file, as the app needs them. The page only says that they are set, and does not show them.
-- **The access to your Discogs account** stays in `secrets.yml`.
+- **The access to your Discogs account** stays in `secrets.yml`, with the key it was given to. Another key asks for access again; the old one put back has it still.
 
 ### Using them
 
 - **A change works at once**, for the pages and for the worker that loads. A load that runs goes on with the settings it started with.
-- **What cannot be right is not saved**, and the page says why, next to the field.
+- **What cannot be right is not saved**, and the page says why, next to the field. It also says so when the app does not answer.
 - **Every month** is on day 1 to 28, so that each month has it.
 - **The other rules of [loading by itself](scheduled-load.md#rules)** stay: one load at a time, an unfinished one goes on, and a moment that was missed waits for the next.
 
