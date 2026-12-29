@@ -93,6 +93,8 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures**, the sky and the work of an artist use it.
 
+`Value.loads` in `analytics/value.py` reads the amounts that Discogs gives as text, such as `€1,234.50`, and keeps the loads in the currency of the last one. `wave` works out where they are: across in percent, so the page can be wide or narrow, and up in pixels. The bars are HTML, the line and the band behind them an SVG that stretches.
+
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
 ## 🕸️ Drawing the network

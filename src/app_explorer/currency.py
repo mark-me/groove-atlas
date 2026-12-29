@@ -5,6 +5,10 @@
 CURRENCIES = (
     "AUD", "BRL", "CAD", "CHF", "DKK", "EUR", "GBP", "JPY", "MXN", "NZD", "SEK", "USD", "ZAR",
 )
+# How Discogs writes them in an amount. A code that is not here is written as itself
+SYMBOLS = {
+    "AUD": "A$", "BRL": "R$", "CAD": "CA$", "EUR": "€", "GBP": "£", "JPY": "¥", "MXN": "MX$", "NZD": "NZ$", "USD": "$",
+}
 
 
 def chosen_currency(setting: str | None) -> str | None:
@@ -25,3 +29,20 @@ def chosen_currency(setting: str | None) -> str | None:
     if code not in CURRENCIES:
         raise ValueError(f"'{setting}' is not one of {', '.join(CURRENCIES)}")
     return code
+
+
+def other_than_account(setting: str | None, written: str | None) -> str | None:
+    """Compares the chosen currency with that of an estimate, which is always that of the account.
+
+    Args:
+        setting (str | None): The setting, a code such as `EUR`.
+        written (str | None): The currency as Discogs writes it in the estimate, such as `€`.
+
+    Returns:
+        str | None: The code that is chosen, when it is another one. None otherwise.
+    """
+    try:
+        code = chosen_currency(setting)
+    except ValueError:
+        return None
+    return code if code and written and written not in (code, SYMBOLS.get(code)) else None

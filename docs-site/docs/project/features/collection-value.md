@@ -18,7 +18,7 @@ A part of **Figures**, with four pictures. Each answers one question, which is i
 
 | Question | Picture |
 | -------- | ------- |
-| **What is it worth?** | A sound wave over time. The line in the middle is the middle estimate of Discogs, and the wave around it reaches from the lowest to the highest |
+| **What is it worth?** | A sound wave over time. The line is the middle estimate of Discogs, and the wave around it reaches from the lowest to the highest |
 | **What changed it?** | Steps from the amount then to the amount now: what you bought, what rose, what fell, and what left the collection. Each step has its amount |
 | **Do your purchases gain or lose?** | Balloons at a horizon. Each record you added is a balloon at the moment you added it: above the horizon it is worth more than at the start, below it less. The larger the balloon, the higher the price now |
 | **Where does it come from?** | A mixing desk with a slider for each genre. Zero is in the middle: a slider that is up gained, one that is down lost, with the amount and the number of records. You can switch it to decade, format or label |
@@ -81,7 +81,7 @@ An amount for an insurance, a prediction, advice to buy or sell, and changing an
 
 ## Done when
 
-- [ ] The amounts of Discogs are read correctly, with their currency and thousands
+- [x] The amounts of Discogs are read correctly, with their currency and thousands
 - [x] A chosen currency, none, and one that does not exist each do what the rules say
 - [x] A load keeps the currency and which copies there were, also when it is stopped and goes on
 - [ ] One load, two, several, and a change of currency each show what the rules say

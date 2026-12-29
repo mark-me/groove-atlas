@@ -10,6 +10,7 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- [What your collection is worth](features/collection-value.md) over time, on **Figures**: a sound wave with the lowest, the middle and the highest estimate of Discogs at each load. The loads from before this version are in it too.
 - You can choose the [currency](../user/connect-discogs.md#currency) of the price of a record, with `GROOVE_ATLAS_CURRENCY`.
 - A load keeps that currency, and which records you had at that moment. The coming pictures of [what your collection is worth](features/collection-value.md) use it, so their history starts with your first load from this version on.
 
