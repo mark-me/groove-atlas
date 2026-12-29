@@ -157,7 +157,7 @@ def test_a_new_key_for_discogs_counts_at_once(web, settings, client, monkeypatch
     assert "no key to identify itself" in client.get("/config").text
 
     settings(discogs_consumer_key="new", discogs_consumer_secret="other")
-    assert "Retrieve Discogs data" in client.get("/config").text
+    assert "The app has access to your account" in client.get("/config").text
     used = web.discogs.client_discogs
     client.get("/config")
     # A login at Discogs that is under way keeps its client

@@ -1,0 +1,48 @@
+/* The settings: a part below the other, with fields that are no wider than what goes in them */
+.settings {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.settings section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--bs-border-color);
+    /* Below the menu, which stays in view */
+    scroll-margin-top: 4.5rem;
+}
+
+.settings-form {
+    display: grid;
+    gap: 1rem;
+    max-width: 32rem;
+}
+
+.settings-form + .settings-form {
+    margin-top: 2rem;
+}
+
+.settings-form .form-label {
+    margin-bottom: .25rem;
+}
+
+.settings-moment {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 1rem;
+}
+
+.settings-save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.settings .load-card {
+    margin-bottom: 1.5rem;
+}
+
+.settings details {
+    margin-top: 2rem;
+}

@@ -1,0 +1,5 @@
+{% import 'settings/macros.html' as form with context %}
+{{ form.form_tag("address") }}
+  {{ form.field(errors, "url", "Address of the app", type="url", value=config.url, hint="The one at which you open it. Discogs sends you back to it when you give access.") }}
+  {{ form.save(errors, saved, "address") }}
+</form>

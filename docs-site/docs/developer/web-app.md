@@ -26,7 +26,10 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
 | `/figures/value` | What the collection is worth at each load, and what changed the prices. `since=` is the period, `by=` what to divide the change by, and `group=` the one of those to show the records of. `/figures` with one of these leads here |
 | `/figures/rare` | The records that many people want and few have |
-| `/config` | Connecting to Discogs, or starting a load |
+| `/config` | The [settings](#settings), and starting a load |
+| `/config/<part>` | POST: saves one form of the settings |
+| `/config/try_message` | POST: sends a test message |
+| `/discogs_access` | Leads to Discogs, to give the app access |
 | `/receive-token` | Where Discogs sends the user back with a verifier |
 | `/discogs_etl` | With POST: starts a load, or returns the id of the one that runs |
 | `/simulate_etl` | With POST: starts a fake load |
@@ -53,6 +56,14 @@ The service worker keeps only the offline page, not the pages themselves: those 
 When `settings.yml` [cannot be used](configuration.md#owner), nobody knows whether there is a password. Every address then gives a 503 that says what is wrong with the file, and nothing else.
 
 A login is a signed cookie, `groove_atlas`, that stays for 30 days after the last visit. It is made from the hash of the password in `settings.yml`, so another password ends every login. The key that signs it is in `session.key`, next to the database; without that file everyone has to log in again, and a new one is made. With HTTPS, also in front of a proxy that sends `X-Forwarded-Proto`, the browser sends the cookie only that way.
+
+## ⚙️ The settings {#settings}
+
+Each form of the settings page is a template in `templates/settings/`, and a function of the same name in `app_explorer/settings_form.py` that reads it. The function gives what changes, or why it cannot be saved, per field. HTMX sends the form to `/config/<part>` and puts the answer, the same form, in its place.
+
+- **A secret never goes to the page**, not even one that was typed and refused. `settings_shown` in `app.py` says what the page gets.
+- **`save_settings`** in `settings.py` writes the file. Another password ends every login, and another key asks for access again, so after those the page opens anew.
+- **A field or button never has the name of something a form has**, such as `remove`: the browser would then give the field instead, and HTMX cannot replace the form.
 
 ## ❓ The help {#help}
 
@@ -127,10 +138,10 @@ sequenceDiagram
     actor User
     participant App
     participant Discogs
-    User->>App: /config
+    User->>App: "Allow Discogs access", /discogs_access
     App->>Discogs: request a token, with the callback address
     Discogs-->>App: authorization address
-    App-->>User: page with "Allow Discogs access"
+    App-->>User: redirect to that address
     User->>Discogs: approves
     Discogs-->>User: redirect to /receive-token
     User->>App: /receive-token?oauth_verifier=…

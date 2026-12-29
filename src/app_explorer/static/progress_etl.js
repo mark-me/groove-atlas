@@ -163,7 +163,7 @@ function showFailure({ record = 0, total = 0, no_answer: noAnswer = false } = {}
 
 function show({ title, share, percentage, time, now = '', step, connected = false, ended = '' }) {
     const card = byId('load-card');
-    byId('settings-card').classList.add('d-none');
+    byId('load-start').classList.add('d-none');
     card.classList.remove('d-none');
     card.classList.toggle('load-still', ended !== '');
     card.classList.toggle('load-stopped', ended === 'stopped');

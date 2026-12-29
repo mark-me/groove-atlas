@@ -619,7 +619,7 @@ def test_a_new_load_asks_for_each_record_again(load, query):
 def test_the_settings_offer_to_go_on_after_a_load_that_did_not_finish(load, web, client, monkeypatch):
     monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
     load(11)
-    assert ">Start<" in client.get("/config").text
+    assert ">Load now<" in client.get("/config").text
 
     with pytest.raises(Stopped):
         load(11, 12, before=stop_at("/releases/12"))

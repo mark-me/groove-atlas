@@ -1,0 +1,30 @@
+{% import 'settings/macros.html' as form with context %}
+{{ form.form_tag("loading") }}
+  <div class="settings-moment">
+    <div>
+      <label for="every" class="form-label">Load by itself</label>
+      <select id="every" name="every" class="form-select">
+        <option value="">Never</option>
+        <option value="week"{% if config.every == "week" %} selected{% endif %}>Every week</option>
+      </select>
+    </div>
+    <div>
+      <label for="day" class="form-label">On</label>
+      <select id="day" name="day" class="form-select">
+        {% for day in config.days %}<option value="{{ day }}"{% if day == config.day %} selected{% endif %}>{{ day|capitalize }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="time" class="form-label">At</label>
+      <input type="time" id="time" name="time" value="{{ config.time }}" class="form-control{% if errors.time %} is-invalid{% endif %}"{{ form.marks(errors, "time") }}>
+    </div>
+  </div>
+  {{ form.problem(errors, "time") }}
+  {% if errors %}
+  {% elif config.load_at_wrong %}
+    <p class="text-warning mb-0">No load starts by itself: <code>load_at</code> in <code>settings.yml</code> has to be a day and a time, such as <code>sunday 03:00</code>.</p>
+  {% elif config.next_load %}
+    <p class="text-body-secondary mb-0">The next load starts by itself on {{ config.next_load.strftime('%A') }} {{ config.next_load.day }} {{ config.next_load.strftime('%B %Y at %H:%M') }}.</p>
+  {% endif %}
+  {{ form.save(errors, saved, "loading") }}
+</form>

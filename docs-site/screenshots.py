@@ -54,6 +54,7 @@ SCREENS = {
     "desk": ("/figures/value", "#desk .figures-sky"),
     "wanted": ("/figures/rare", "#wanted .figures-sky"),
     "load": ("/config", "#load-card"),
+    "settings": ("/config", None),
 }
 
 # What to choose on a screen first
@@ -393,7 +394,8 @@ def shoot(base: str, names: list) -> None:
             route.fulfill(body=draw(kind, name), content_type="image/svg+xml")
 
         page.route(f"{PICTURES}/**", picture)
-        page.route("**/task_etl_id", lambda route: route.fulfill(json={"task_id": "demo"}))
+        # The settings are shown without a load that runs, which would take the place of the button
+        page.route("**/task_etl_id", lambda route: route.fulfill(json={"task_id": None if name == "settings" else "demo"}))
         page.route("**/check_task**", lambda route: route.fulfill(json=PROGRESS))
         for name in names:
             address, part = SCREENS[name]

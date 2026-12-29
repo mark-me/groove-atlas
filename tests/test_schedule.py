@@ -231,7 +231,7 @@ def test_the_settings_page_says_when_the_next_one_is(web, client, settings, monk
 
     page = client.get("/config").text
 
-    assert says in page if says else "by itself" not in page
+    assert says in page if says else "starts by itself" not in page
 
 
 def test_the_moment_is_in_the_time_zone_of_the_owner(settings):
