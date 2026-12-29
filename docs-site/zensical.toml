@@ -66,6 +66,7 @@ nav = [
         { "The Work of an Artist at a Glance" = "project/features/work-at-a-glance.md" },
         { "Also Appears On" = "project/features/also-appears-on.md" },
         { "Records" = "project/features/records.md" },
+        { "A New Page for a Record" = "project/features/record-page.md" },
       ] },
       { "Discover" = [
         { "Not in Your Collection" = "project/features/not-in-your-collection.md" },
