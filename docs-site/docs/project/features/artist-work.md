@@ -6,7 +6,7 @@ icon: lucide/gallery-vertical-end
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Planned | [#179](https://github.com/mark-me/groove-atlas/issues/179) | [The page of an artist in parts](artist-page-in-parts.md) · [The work of an artist at a glance](work-at-a-glance.md) · [An artist as a solar system](solar-system.md) · [A collection to wander through](collection-pages.md) · [D4](../decisions.md#d4) |
+| [v0.8.0](../roadmap.md#v080) | Done | [#179](https://github.com/mark-me/groove-atlas/issues/179) | [The page of an artist in parts](artist-page-in-parts.md) · [The work of an artist at a glance](work-at-a-glance.md) · [An artist as a solar system](solar-system.md) · [A collection to wander through](collection-pages.md) · [D4](../decisions.md#d4) |
 
 ## Why
 
@@ -24,10 +24,11 @@ Then follow, below each other and without tabs, the [solar system](solar-system.
 
 - **It takes the place** of **Your records**, [The work at a glance](work-at-a-glance.md) and **Not in your collection**, and holds every release that those three do.
 - **An album you have in any version** counts as one you have ([D4](../decisions.md#d4)), and is there once. Two different records of yours are both there.
-- **There are three sizes**: a third of the work of this artist in each, the best known the largest. When Discogs did not say how many people have them, all are the middle size and the page says so.
+- **There are three sizes**: a third of the work of this artist in each, the best known the largest. When Discogs did not say how many people have them, all are the middle size and the page says so. One without a number among others has the middle size too, and releases that as many people have are as large.
 - **Within a decade** the order is that of the year, then the title. What has no year comes last, under **Without a year**.
 - **A long list** starts with everything you have and the 24 best known you miss. **Show more** adds the next 24. The numbers on the buttons are always those of all the work.
 - **A decade without anything to show** is left out.
+- **An artist with nothing to miss** has no buttons, as there is nothing to choose.
 - **What is shown is in the address**, so going back returns to it, and the buttons work without JavaScript.
 - **Choosing a cover** opens your record in the app, or the release at Discogs.
 - **Having or missing** is said in words too, for who does not see the frame. The dimming is never the only sign.
@@ -45,11 +46,11 @@ None.
 
 ## Done when
 
-- [ ] Every release that is on the page now is on the new one, once, checked by a test
-- [ ] The numbers on the buttons are right, also when not everything is shown, checked by a test
-- [ ] An artist without years, without numbers, or with only records you have, has a page that makes sense, checked by a test
-- [ ] An artist with hundreds of releases opens as fast as now, measured
-- [ ] Having and missing can be told apart without seeing colours, and with a screen reader
-- [ ] It works on a screen of 360 pixels wide, and with only the keyboard
-- [ ] An address with a tab from before still leads to its part, checked by a test
-- [ ] The user guide and its screenshots show the new page
+- [x] Every release that is on the page now is on the new one, once, checked by a test
+- [x] The numbers on the buttons are right, also when not everything is shown, checked by a test
+- [x] An artist without years, without numbers, or with only records you have, has a page that makes sense, checked by a test
+- [x] An artist with hundreds of releases opens as fast as now, measured
+- [x] Having and missing can be told apart without seeing colours, and with a screen reader
+- [x] It works on a screen of 360 pixels wide, and with only the keyboard
+- [x] An address with a tab from before still leads to its part, checked by a test
+- [x] The user guide and its screenshots show the new page

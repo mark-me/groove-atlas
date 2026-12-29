@@ -1,84 +1,69 @@
-/* The page of an artist, in the colours of the logo. Yellow is what you have, an open circle in teal
+/* The page of an artist, in the colours of the logo. Yellow is what you have, dashed or open in teal
    what you do not have */
-.artist-head {
-    display: grid;
-    gap: 1.5rem;
-    padding: 1.5rem;
-    border-radius: 1rem;
-    background: radial-gradient(circle at 0 0, var(--groove-dusk), var(--groove-night));
+.opener.is-artist {
+    grid-template-columns: minmax(0, 1fr);
 }
 
-.artist-picture {
-    justify-self: center;
-    align-self: start;
-    max-height: 24rem;
-    border-radius: .75rem;
-    object-fit: cover;
-}
-
-/* The width of the screen says what goes next to the picture, and never what is in it: with many
-   labels it would drop below */
-@media (min-width: 576px) {
-    .artist-head {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    }
-}
-
-@media (min-width: 992px) {
-    .artist-head {
-        grid-template-columns: 20rem minmax(0, 1fr);
-    }
-}
-
-.artist-who {
-    min-width: 0;
-}
-
-.artist-who h1 {
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.artist-labels {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .375rem;
-}
-
-.artist-label {
-    padding: .125rem .625rem;
-    border: 1px solid var(--groove-teal);
-    border-radius: 1rem;
-    font-size: .875rem;
-}
-
-.artist-label-genre {
-    background: var(--groove-teal);
-    color: var(--groove-night);
-    font-weight: 600;
+.is-artist .opener-picture img {
+    aspect-ratio: 4 / 3;
+    /* A face is mostly in the upper half */
+    object-position: 50% 25%;
 }
 
 .artist-figures {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: .5rem 1.5rem;
-    margin: 1rem 0;
+    gap: .25rem 1.25rem;
+    margin: .5rem 0 0;
     padding: 0;
+    font-size: 1.0625rem;
     list-style: none;
 }
 
-.artist-figures a:not(.btn) {
-    color: inherit;
+.opener-who .artist-figures a {
     text-decoration: none;
 }
 
-.artist-figures a:not(.btn):hover {
+.opener-who .artist-figures a:hover {
     text-decoration: underline;
 }
 
-.artist-figures b {
-    font-size: 1.5rem;
+/* Lighter, to stand out on the blue */
+.artist-figures .artist-dot:not(.artist-have) {
+    border-color: #6CC6D1;
+}
+
+.is-artist details {
+    margin-bottom: .75rem;
+}
+
+.is-artist .opener-buttons {
+    margin-top: 1rem;
+}
+
+.artist-profile a,
+.artist-more {
+    color: inherit;
+}
+
+.artist-more {
+    padding: .25rem 0;
+    border: 0;
+    background: none;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+@media (min-width: 576px) and (max-width: 991px) {
+    .opener.is-artist {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .opener.is-artist {
+        grid-template-columns: 26.25rem minmax(0, 1fr);
+    }
 }
 
 .artist-dot {
@@ -115,13 +100,15 @@
     scroll-margin-top: 5rem;
 }
 
-/* Far enough down to keep the tabs in view as well */
-.artist-tab {
-    scroll-margin-top: 9.5rem;
+/* What the parts were called in an address, for old links */
+.artist-anchor {
+    display: block;
+    scroll-margin-top: 5rem;
 }
 
 .artist-part h2 {
     font-size: 1.375rem;
+    font-weight: 700;
 }
 
 .artist-names {
@@ -326,103 +313,108 @@
     }
 }
 
-/* What the artist released. analytics/works.py says where each is, for circles of these sizes */
-.works {
-    border-radius: 1rem;
-    overflow-x: auto;
-    background: linear-gradient(var(--groove-night), var(--groove-dusk));
+/* Everything they made. The titles are on one line, so the covers stand next to each other as on a shelf */
+.work-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: .75rem;
 }
 
-.works-plot {
-    position: relative;
-    margin-bottom: 1.75rem;
-    border-bottom: 1px solid #3FA9B580;
+.work-choice .pill:not(.is-on),
+.work-below .pill {
+    background: none;
 }
 
-.works-people,
-.works-year {
-    position: absolute;
-    color: #FFFFFFA0;
-    font-size: .75rem;
-    line-height: 1;
+.work-decade {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--bs-border-color);
 }
 
-.works-people {
-    right: 0;
-    left: 0;
-    padding: 0 0 2px 4px;
-    border-bottom: 1px solid #FFFFFF18;
+.work-decade h3 {
+    color: var(--groove-yellow);
+    font-family: Righteous, sans-serif;
+    font-size: 1.625rem;
+    font-weight: 400;
 }
 
-.works-year {
-    bottom: -1.25rem;
-    translate: -50%;
+.work-covers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem .875rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0;
+    font-size: .875rem;
+    line-height: 1.3;
+    list-style: none;
 }
 
-.works-plot a {
-    position: absolute;
-    width: 13px;
-    height: 13px;
-    border: 2px solid var(--groove-teal);
-    border-radius: 50%;
-    background: var(--groove-night);
-    color: #FFFFFF;
-    font-size: .75rem;
-    line-height: 1;
+.work-covers li {
+    width: var(--size);
+    overflow-wrap: anywhere;
+}
+
+.is-large { --size: 9.75rem; }
+.is-middle { --size: 7.25rem; }
+.is-small { --size: 6rem; }
+
+.work-covers a {
+    color: #F1F5F6;
+    font-weight: 600;
     text-decoration: none;
-    translate: -50% 50%;
 }
 
-.works-plot a.is-have {
-    border-color: var(--groove-yellow);
-    background: var(--groove-yellow);
+.work-covers a:hover {
+    text-decoration: underline;
 }
 
-.works-plot.is-many a {
-    width: 9px;
-    height: 9px;
-    border-width: 1.5px;
+.work-covers li > span {
+    display: block;
+    color: var(--bs-secondary-color);
 }
 
-.works-plot a:hover,
-.works-plot a:focus-visible,
-.works-plot a.is-chosen {
-    z-index: 1;
-    outline: 2px solid var(--groove-coral);
-    outline-offset: 2px;
+.work-frame {
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    margin-bottom: .5rem;
+    padding: 3px;
+    border: 3px dashed var(--groove-teal);
+    border-radius: .375rem;
 }
 
-.works-plot a span {
-    position: absolute;
-    top: 50%;
-    white-space: nowrap;
-    translate: 0 -50%;
+.work-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: .125rem;
+    object-fit: cover;
+    opacity: .55;
 }
 
-.works-plot .is-right {
-    left: calc(100% + 5px);
+.is-have .work-frame {
+    border: 3px solid var(--groove-yellow);
 }
 
-.works-plot .is-left {
-    right: calc(100% + 5px);
+.is-have .work-frame img,
+.work-covers a:hover img,
+.work-covers a:focus-visible img {
+    opacity: 1;
 }
 
-.works-plot .is-above,
-.works-plot .is-below {
-    left: 50%;
-    translate: -50%;
+.work-below {
+    text-align: center;
 }
 
-.works-plot .is-above {
-    top: auto;
-    bottom: calc(100% + 3px);
-}
+@media (min-width: 992px) {
+    .work-decade {
+        display: grid;
+        grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
 
-.works-plot .is-below {
-    top: calc(100% + 3px);
-}
+    .work-covers { gap: 1.5rem 1.25rem; }
 
-.works-about {
-    min-height: 1.5rem;
-    margin: .5rem 0;
+    .is-large { --size: 12.5rem; }
+    .is-middle { --size: 8.75rem; }
 }

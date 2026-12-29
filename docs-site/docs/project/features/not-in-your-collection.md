@@ -6,7 +6,7 @@ icon: lucide/circle-plus
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/collection.md#not-in-your-collection) · [D4](../decisions.md#d4) |
+| [v0.1.0](../changelog.md#v010) | Released | — | [User guide](../../user/collection.md#work) · [D4](../decisions.md#d4) |
 
 ## Why
 
@@ -14,7 +14,7 @@ The collection says what you have. What an artist also made, and you do not have
 
 ## What you see
 
-A list on the page of an artist, as the [user guide](../../user/collection.md#not-in-your-collection) describes. Each release opens at Discogs.
+A list on the page of an artist, as the [user guide](../../user/collection.md#work) describes. Each release opens at Discogs.
 
 ## Rules
 
@@ -24,6 +24,8 @@ A list on the page of an artist, as the [user guide](../../user/collection.md#no
 - **Singles are in the list**, as Discogs does not say which release is one.
 - **"Various"** has no page, so no list either: Discogs does not have it as an artist.
 - **As old as the page says**: each load [refreshes](refresh-artists.md) the lists that are the oldest.
+
+Since v0.8.0 these releases are among [everything an artist made](artist-work.md), instead of in a list of their own.
 
 ## Not included
 

@@ -104,6 +104,28 @@ class Artists(DBStorage):
         missing = [row for row in rows if row["id_release_owned"] is None]
         return {"missing": missing, "in_collection": len(rows) - len(missing), "all": rows}
 
+    def records(self, id_artist: int) -> list:
+        """The records in the collection by the artist, each once.
+
+        Args:
+            id_artist (int): The ID of the artist.
+
+        Returns:
+            list: Each with an `id_release`, `id_master`, `title`, `url_cover` and the `year` of the
+                music. What is not known is None.
+        """
+        sql = f"""
+            SELECT ci.id_release, MAX(ci.title) AS title,
+                MAX(COALESCE(NULLIF(ci.url_cover, ''), NULLIF(ci.url_thumbnail, ''))) AS url_cover,
+                MAX(COALESCE(NULLIF(ci.id_master, 0), r.id_master)) AS id_master, MAX(y.year) AS year
+            FROM collection_items ci
+            INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
+            LEFT JOIN release r ON r.id_release = ci.id_release
+            WHERE ci.id_release IN (SELECT id_release FROM release_artists WHERE id_artist = :id_artist)
+            GROUP BY ci.id_release ORDER BY ci.id_release
+        """
+        return self.read_sql(sql, id_artist=id_artist).to_dicts()
+
     def releases_loaded(self, id_artist: int) -> dt.datetime | None:
         """From when the list of what an artist released is.
 

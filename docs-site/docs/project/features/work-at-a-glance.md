@@ -6,7 +6,7 @@ icon: lucide/chart-scatter
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../changelog.md#v050) | Released | [#99](https://github.com/mark-me/groove-atlas/issues/99) | [User guide](../../user/collection.md#works) · [Not in your collection](not-in-your-collection.md) · [A new page for an artist](artist-page.md) · [Refresh the releases of an artist](refresh-artists.md) · [D4](../decisions.md#d4) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#99](https://github.com/mark-me/groove-atlas/issues/99) | [User guide](../../user/collection.md#work) · [Not in your collection](not-in-your-collection.md) · [A new page for an artist](artist-page.md) · [Refresh the releases of an artist](refresh-artists.md) · [D4](../decisions.md#d4) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -26,6 +26,8 @@ On the page of an artist, all their releases from left to right in time, and hig
 - **No circle is on another.** Much from one year makes that year wider. On a small screen, or with a lot of releases, the picture moves sideways without the page doing so.
 - **With the keyboard** the picture is one stop, and the arrows go through the releases in time.
 - **With fewer than three releases** there is only the list.
+
+Since v0.8.0, [everything an artist made](artist-work.md) takes the place of this picture.
 
 ## Not included
 

@@ -16,7 +16,11 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
-::: app_explorer.analytics.works.chart
+::: app_explorer.analytics.works.works
+    options:
+      heading_level: 3
+
+::: app_explorer.analytics.works.by_decade
     options:
       heading_level: 3
 

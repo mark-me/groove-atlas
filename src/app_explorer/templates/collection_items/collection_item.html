@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
 <script type="module" src="{{ url_for('static', filename='record.js') }}"></script>
-{% if station %}<p class="record-back"><a href="{{ url_for('collection_items', genre=station.genre, style=station.style) }}">‹ Back to {{ station.name }}</a></p>{% endif %}
+{% if station %}<p class="opener-back"><a href="{{ url_for('collection_items', genre=station.genre, style=station.style) }}">‹ Back to {{ station.name }}</a></p>{% endif %}
 
 <header class="opener is-large">
   <div class="opener-picture is-record"><img class="img-fluid" src="{{ item.url_cover or item.url_thumbnail or '/static/icons/vinyl-record.svg' }}" width="400" height="400" alt="" /></div>
@@ -63,9 +63,9 @@
   </div>
   <div class="opener-on">
     {% if item.genres or item.styles %}
-    <p class="record-labels">
-      {% for genre in item.genres %}<a class="record-label" href="{{ url_for('collection_items', genre=genre.name_genre) }}">{{ genre.name_genre }}</a>{% endfor %}
-      {% for style in item.styles %}<a class="record-label" href="{{ url_for('collection_items', style=style.name_style) }}">{{ style.name_style }}</a>{% endfor %}
+    <p class="opener-labels">
+      {% for genre in item.genres %}<a class="opener-label" href="{{ url_for('collection_items', genre=genre.name_genre) }}">{{ genre.name_genre }}</a>{% endfor %}
+      {% for style in item.styles %}<a class="opener-label" href="{{ url_for('collection_items', style=style.name_style) }}">{{ style.name_style }}</a>{% endfor %}
     </p>
     {% endif %}
     <p class="opener-since">
@@ -139,7 +139,7 @@
     </li>
     {% endfor %}
   </ul>
-  <p class="mt-3 mb-0"><a href="{{ url_for('artist', id_artist=first.id_artist) }}#missing">All that you miss</a></p>
+  <p class="mt-3 mb-0"><a href="{{ url_for('artist', id_artist=first.id_artist, work='miss', _anchor='work') }}">All that you miss</a></p>
 </section>
 {% endif %}
 {% endblock %}
