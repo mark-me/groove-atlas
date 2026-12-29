@@ -50,6 +50,7 @@ SCREENS = {
     "value": ("/figures", "#value .figures-sky"),
     "changed": ("/figures", "#changed .figures-sky"),
     "balloons": ("/figures", "#purchases .figures-sky"),
+    "desk": ("/figures", "#desk .figures-sky"),
     "load": ("/config", "#load-card"),
 }
 
@@ -287,7 +288,7 @@ def _add_history(file_db: str) -> None:
             # A price of its own, which goes its own way. One record is not for sale at first
             start, way = 6 + id_release * 7 % 19, (id_release * 5 % 11 - 4) / 12
             price = "NULL" if id_release == 1006 and week < 20 else f"{start * (1 + way * week / 52):.2f}"
-            stats.append(f"({id_release}, '{at + dt.timedelta(hours=1)}', 3, {price}, 500, 200, 4.2, 90, 'EUR')")
+            stats.append(f"({id_release}, '{at + dt.timedelta(hours=1)}', {9 - week // 13}, {price}, 500, {200 + week * (id_release % 5)}, 4.2, 90, 'EUR')")
     for table, rows in (("collection_value", values), ("collection_copies", copies), ("release_stats", stats)):
         db.execute_sql(f"DELETE FROM {table}")
         db.execute_sql(f"INSERT INTO {table} VALUES {', '.join(rows)}")

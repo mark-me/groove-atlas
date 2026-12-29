@@ -13,6 +13,7 @@ What changed for who uses the app, the newest first.
 - [What your collection is worth](features/collection-value.md) over time, on **Figures**: a sound wave with the lowest, the middle and the highest estimate of Discogs at each load. The loads from before this version are in it too.
 - What changed that value, on **Figures**: stairs from the prices then to the prices now, with a step for what you bought, what rose, what fell and what left. It starts with your second load from this version on.
 - Whether your purchases gain or lose, on **Figures**: a balloon for each record, above the horizon when it is worth more than at the start and below it when it is worth less. Choose one to open the record.
+- Where the change comes from, on **Figures**: a mixing desk with a slider for each genre, decade, format or label. Choose one to see its records, with how many more or fewer people want them and are selling them.
 - You can choose the [currency](../user/connect-discogs.md#currency) of the price of a record, with `GROOVE_ATLAS_CURRENCY`.
 - A load keeps that currency, and which records you had at that moment. The pictures of what changed the value use it, so their history starts with your first load from this version on.
 

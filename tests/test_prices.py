@@ -163,7 +163,7 @@ def test_the_page_says_the_steps(history, client):
         "Fell: −€5.00 · 1 record: First",
         "11 January 2026: €33.00",
     ]
-    assert "since=" not in page
+    assert 'aria-label="Since when"' not in page
 
 
 def test_the_page_shows_the_period_that_is_chosen(history, client):

@@ -194,3 +194,10 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **Point at a balloon** to read its prices and when you added it, and choose it to open the record. On a touch screen, tap once to read and once more to open.
 - **The start** is the first price from a load after you added the record. For what you had before the first load, it is the price of that load.
 - **The period** is when you added the records: since the first load has all of them.
+
+![A mixing desk with a slider for each genre: up for those that gained, down for those that lost](../images/screens/desk.webp){ .screenshot loading=lazy }
+
+- **Where does it come from?** has a slider for each genre. Zero is in the middle: one that is up gained, one that is down lost and is empty. Above it is by how much, and below it how many records it has. You can also divide by decade, format or label.
+- **Choose a slider** to see its records, those that changed the most first. Next to each price is how many people want the record and how many are for sale, with what changed in the same period. That can be a reason for the price, but need not be.
+- **A record in more than one genre** is divided over them, so the sliders add up to what rose and fell. What you bought and what left is not in it.
+- **A slider with fewer than three records** has a dashed edge and says so, as it says little. With more than twelve, those that changed the least are together in **Others**.

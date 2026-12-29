@@ -60,6 +60,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.desk.Desk
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.collection.Collection
     options:
       heading_level: 3
