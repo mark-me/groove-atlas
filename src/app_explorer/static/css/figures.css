@@ -133,3 +133,106 @@
     margin-top: 1.5rem;
     scroll-margin-top: 5rem;
 }
+
+/* What the collection is worth. analytics/value.py says where everything is. The amounts stay in
+   view when the wave moves sideways */
+.wave {
+    display: flex;
+    padding: .5rem 1rem 2rem .75rem;
+}
+
+.wave-amounts {
+    position: relative;
+    flex: 0 0 4.5rem;
+    color: #FFFFFFA0;
+    font-size: .8125rem;
+    line-height: 1;
+}
+
+.wave-amounts span {
+    position: absolute;
+    right: .5rem;
+    white-space: nowrap;
+    translate: 0 50%;
+}
+
+.wave-scroll {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-bottom: -1.75rem;
+    /* Room for half a date at both ends */
+    padding: 0 1.75rem 1.75rem;
+}
+
+.wave-plot {
+    position: relative;
+}
+
+.wave-plot svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.wave-plot polygon {
+    fill: var(--groove-teal);
+    opacity: .25;
+}
+
+.wave-plot polyline {
+    fill: none;
+    stroke: var(--groove-yellow);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.wave-grid {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-bottom: 1px solid #FFFFFF18;
+}
+
+.wave-load {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    outline: none;
+}
+
+.wave-bar {
+    position: absolute;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--groove-teal);
+    pointer-events: none;
+    translate: -50%;
+}
+
+.wave-dot {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--groove-yellow);
+    pointer-events: none;
+    translate: -50% 50%;
+}
+
+.wave-load.is-chosen + .wave-bar {
+    outline: 2px solid var(--groove-coral);
+    background: #FFFFFF;
+}
+
+.wave-date {
+    position: absolute;
+    bottom: -1.25rem;
+    color: #FFFFFFA0;
+    font-size: .8125rem;
+    line-height: 1;
+    white-space: nowrap;
+    translate: -50%;
+}

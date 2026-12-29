@@ -40,6 +40,14 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.value.Value
+    options:
+      heading_level: 3
+
+::: app_explorer.analytics.value.wave
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.collection.Collection
     options:
       heading_level: 3

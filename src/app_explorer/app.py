@@ -30,12 +30,15 @@ from app_explorer.analytics import (
     People,
     Release,
     Sky,
+    Value,
     chart,
+    money,
     rays,
     sky,
+    wave,
 )
 from app_explorer.celery_config import celery_app
-from app_explorer.currency import CURRENCIES, chosen_currency
+from app_explorer.currency import CURRENCIES, chosen_currency, other_than_account
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
@@ -61,6 +64,7 @@ add_login(app, config)
 app.register_blueprint(help_pages)
 app.jinja_env.globals.update(name_without_page=name_without_page)
 app.jinja_env.filters["plain_name"] = plain_name
+app.jinja_env.filters["money"] = money
 # For the foot of each page. The image knows its version; the app run from source does not.
 app.jinja_env.globals.update(
     app_version=os.environ.get("APP_VERSION") or "dev", year=lambda: datetime.date.today().year
@@ -407,11 +411,12 @@ def connections_network():
 def figures():
     """Figures page.
 
-    This route renders how many records are from each year, and were added in each year. The query
-    can have a year to show the records of: `music`, 0 for those without a year, or `added`.
+    This route renders how many records are from each year, how many were added in each year, and
+    what the collection was worth at each load. The query can have a year to show the records of: `music`, 0 for those without a year, or `added`.
     """
     db_figures = Figures(file_db=file_db)
     music = db_figures.music()
+    value = Value(file_db=file_db).loads()
     return render_template(
         "figures.html",
         music=music,
@@ -420,6 +425,9 @@ def figures():
         chosen=db_figures.chosen(
             request.args.get("music", type=int), request.args.get("added", type=int)
         ),
+        value=value,
+        wave=wave(value["loads"]),
+        chosen_currency=other_than_account(config["currency"], value["currency"]),
         title="Figures",
     )
 

@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import io
 import logging
+import math
 import os
 import sys
 import tempfile
@@ -46,6 +47,7 @@ SCREENS = {
     "connections": ("/connections", None),
     "people": ("/people", None),
     "figures": ("/figures", "#music .figures-sky"),
+    "value": ("/figures", "#value .figures-sky"),
     "load": ("/config", "#load-card"),
 }
 
@@ -253,6 +255,23 @@ def draw(kind: str, name: str) -> str:
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600"><rect width="600" height="600" fill="{ground}"/>{shapes}</svg>'
 
 
+def _add_history(file_db: str) -> None:
+    """Makes up the value at a year of weekly loads, up to a fixed day so the picture stays the same."""
+    import datetime as dt
+
+    from db_operations import DBStorage
+
+    db, last = DBStorage(file_db), dt.datetime(2026, 12, 27, 3)
+    db.execute_sql("DELETE FROM collection_value")
+    for week in range(53):
+        # Up slowly, with ups and downs, and a jump where records were bought
+        middle = 430 + 2.2 * week + 14 * math.sin(week / 4) + 9 * math.sin(week * 1.7) + 45 * (week > 30)
+        amounts = ", ".join(f"'€{amount:,.2f}'" for amount in (middle * 1.55, middle, middle * 0.52))
+        db.execute_sql(
+            f"INSERT INTO collection_value VALUES ('{last - dt.timedelta(weeks=52 - week)}', {20 + 4 * (week > 30)}, {amounts})"
+        )
+
+
 def start_app(folder: Path) -> str:
     """Loads the collection into a folder of its own and serves the app from there.
 
@@ -295,6 +314,7 @@ def start_app(folder: Path) -> str:
     logging.disable(logging.WARNING)
     discogs_etl.update_state = lambda **state: None
     discogs_etl.run()
+    _add_history(config["db_file"])
     # The same five each time, so the same app gives the same screenshots
     Artists.random = lambda self, qty_sample: self.all()[5 : 5 + qty_sample]
     server = make_server("127.0.0.1", 0, sys.modules["app_explorer.app"].app, threaded=True)

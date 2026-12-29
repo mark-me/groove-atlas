@@ -161,7 +161,7 @@ Choose a name to see the records of that person, and what they did on each. For 
 
 ## 📊 Figures {#figures}
 
-**Figures** shows your collection through the years, in two pictures. Choose a year in either to see its records below it.
+**Figures** shows your collection through the years, and what it is worth. Choose a year in one of the first two pictures to see its records below it.
 
 ![The first picture of Figures: a record with a ray for each year, the longest for the year with the most records](../images/screens/figures.webp){ .screenshot loading=lazy }
 
@@ -171,3 +171,10 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **A record without a year** is not in the first picture. The line below it says how many there are, and opens them.
 - **A record you have twice** counts twice.
 - **As a table** below each picture has the same numbers.
+
+![The value of a collection at each load, as a wave that rises, with a line through the middle](../images/screens/value.webp){ .screenshot loading=lazy }
+
+- **What is it worth?** has a bar for each load, from the lowest to the highest estimate of Discogs for your whole collection. The line goes through the middle ones. The sentence above it says what changed since the first load.
+- **Point at a bar**, or tap it, to read its date, its amounts and how many records you had. With the keyboard, the arrows go from one to the next.
+- **The line starts with the second load.** Until then you see only the amounts of now. To let it grow without thinking of it, let the app [load by itself](connect-discogs.md#schedule).
+- **It is an estimate** in the currency of your Discogs account, not what you would get for your records. When that currency changes, the wave begins again, and says how many loads are left out.

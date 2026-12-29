@@ -9,4 +9,5 @@ from .network import TIES, Network
 from .people import QTY_RECORDS, People
 from .releases import Releases, Release
 from .sky import Sky, sky
+from .value import Value, money, wave
 from .works import chart
