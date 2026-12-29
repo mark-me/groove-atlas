@@ -15,10 +15,19 @@ function readBelow(selector, idLine) {
     };
     oneStop(parts, choose);
     // A finger points at nothing, it taps
-    parts.forEach(part => part.addEventListener('click', () => choose(part)));
+    let before;
+    parts.forEach(part => {
+        part.addEventListener('pointerdown', () => { before = part.classList.contains('is-chosen'); });
+        part.addEventListener('click', event => {
+            // One that opens something does so at the second tap, so the first one can say what it is
+            if (event.pointerType === 'touch' && !before) event.preventDefault();
+            choose(part);
+        });
+    });
 }
 
 readBelow('.wave-load', 'wave-about');
 readBelow('.stairs-step', 'stairs-about');
-// The last load is what the sentence above is about
-document.querySelector('.wave-scroll')?.scrollTo({ left: 1e6 });
+readBelow('.balloon', 'balloons-about');
+// The last load and the last purchase are in view first
+document.querySelectorAll('.wave-scroll, .balloons-scroll').forEach(part => part.scrollTo({ left: 1e6 }));

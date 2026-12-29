@@ -49,6 +49,7 @@ SCREENS = {
     "figures": ("/figures", "#music .figures-sky"),
     "value": ("/figures", "#value .figures-sky"),
     "changed": ("/figures", "#changed .figures-sky"),
+    "balloons": ("/figures", "#purchases .figures-sky"),
     "load": ("/config", "#load-card"),
 }
 
@@ -268,6 +269,10 @@ def _add_history(file_db: str) -> None:
     db, last = DBStorage(file_db), dt.datetime(2026, 12, 27, 3)
     records = list(RECORDS)
     values, copies, stats = [], [], []
+    added = {
+        id_release: last.date() - dt.timedelta(days=130 - 20 * (place - 19) if place >= 19 else 420 + 75 * (18 - place))
+        for place, id_release in enumerate(records)
+    }
     for week in range(53):
         at = last - dt.timedelta(weeks=52 - week)
         there = {id_release: id_release for id_release in (records[:19] if week <= 30 else records)}
@@ -277,7 +282,7 @@ def _add_history(file_db: str) -> None:
         middle = 430 + 2.2 * week + 14 * math.sin(week / 4) + 9 * math.sin(week * 1.7) + 45 * (week > 30)
         amounts = ", ".join(f"'€{amount:,.2f}'" for amount in (middle * 1.55, middle, middle * 0.52))
         values.append(f"('{at}', {len(there)}, {amounts})")
-        copies += [f"('{at}', {id_instance}, {id_release}, '2020')" for id_instance, id_release in there.items()]
+        copies += [f"('{at}', {id_instance}, {id_release}, '{added[id_release]}')" for id_instance, id_release in there.items()]
         for id_release in set(there.values()):
             # A price of its own, which goes its own way. One record is not for sale at first
             start, way = 6 + id_release * 7 % 19, (id_release * 5 % 11 - 4) / 12

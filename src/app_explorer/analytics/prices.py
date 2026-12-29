@@ -74,8 +74,8 @@ class Prices(DBStorage):
             dict | None: The `periods` to choose from, which one is `chosen`, when it is `since` and
                 `until`; the amounts `then` and `now`; the `steps` from one to the other, each with
                 a `name`, `what` it is, the `amount` and its `size` without the sign, how many records (`qty`) and the `most`, the
-                title and amount of the one that did the most; how many records are there now
-                (`qty`) and how many never had a price (`without_price`); the `currency` and
+                title and amount of the one that did the most; the `copies` that are there now, as
+                `_copies` gives them, how many that are (`qty`) and how many never had a price (`without_price`); the `currency` and
                 `other_currency` as in `loads`. With one load there are no `periods` or `steps`.
                 None when there is no load with prices.
         """
@@ -118,6 +118,7 @@ class Prices(DBStorage):
                 }
                 for key, records in steps.items() if records
             ],
+            "copies": there,
             "qty": len(there),
             "without_price": sum(copy["price_now"] is None for copy in there),
         }
@@ -127,13 +128,14 @@ class Prices(DBStorage):
         sql = f"""
             WITH {SQL_PRICES},
             copies AS (
-                SELECT c.id_instance, c.id_release, c.dt_loaded, p.price
+                SELECT c.id_instance, c.id_release, c.dt_loaded, c.date_added, p.price
                 FROM collection_copies c ASOF LEFT JOIN prices p
                     ON p.id_release = c.id_release AND c.dt_loaded >= p.dt_loaded
                 WHERE c.dt_loaded BETWEEN :start AND :end
                     AND c.dt_loaded NOT IN (SELECT dt_loaded FROM of_load GROUP BY 1 HAVING mode(currency) <> :currency)
             )
-            SELECT c.id_instance, ANY_VALUE(r.title) AS title, MIN(c.dt_loaded) AS dt_first,
+            SELECT c.id_instance, ANY_VALUE(c.id_release) AS id_release, ANY_VALUE(r.title) AS title,
+                ANY_VALUE(TRY_CAST(LEFT(c.date_added, 10) AS DATE)) AS added, MIN(c.dt_loaded) AS dt_first,
                 MIN(c.dt_loaded) FILTER (c.price IS NOT NULL) AS dt_priced,
                 arg_min(c.price, c.dt_loaded) AS price_first,
                 BOOL_OR(c.dt_loaded = :end) AS is_there, MAX(c.price) FILTER (c.dt_loaded = :end) AS price_now

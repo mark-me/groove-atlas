@@ -2,6 +2,7 @@
 
 from .around import Around
 from .artists import Artists
+from .balloons import balloons
 from .collection import Collection
 from .discover import QTY_PER_ARTIST, Discover
 from .figures import Figures, rays

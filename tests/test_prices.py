@@ -1,6 +1,7 @@
 """Tests for what changed the value: the steps of the page Figures, from the price of each record."""
 
 import datetime as dt
+import math
 import re
 
 import pytest
@@ -189,3 +190,90 @@ def test_the_stairs_stay_in_the_picture(history, prices, amounts):
         assert level == pytest.approx(step["bottom"] if step["amount"] > 0 else step["bottom"] + step["height"], abs=0.2)
         level = step["level"]
     assert level == pytest.approx(found["now"], abs=0.2)
+
+
+def purchases(client, query: str = "") -> str:
+    """The part of the page about the purchases, with the spaces as a browser shows them."""
+    return re.sub(r"\s+", " ", client.get(f"/figures{query}").text.partition('id="purchases"')[2])
+
+
+def test_the_balloons_start_at_the_first_price_after_adding(history, prices):
+    from app_explorer.analytics import balloons
+
+    history(
+        (ONE, {1: 11, 4: 15}, {11: 20, 12: 99, 15: 5}),
+        (TWO, {1: 11, 2: 12, 3: 14}, {11: 20, 12: 10, 14: None}),
+        (THREE, {1: 11, 2: 12, 3: 14}, {11: 10, 12: None, 14: None}),
+    )
+    found = balloons(prices.changed("first"))
+
+    # 11 has three prices, of which the middle one counts; 15 left; 14 was never for sale
+    assert {item["id_release"]: (item["price_first"], item["price_now"], item["way"]) for item in found["items"]} == {
+        11: (20, 20, "same"), 12: (10, 10, "same"),
+    }
+    assert (found["qty"], found["without_price"]) == (3, 1)
+
+
+def test_twice_as_much_is_as_far_as_half_as_much(history, prices):
+    from app_explorer.analytics import balloons
+
+    history((ONE, {1: 11, 2: 12, 3: 14}, {11: 10, 12: 10, 14: 40}), (TWO, {1: 11, 2: 12, 3: 14}, {11: 20, 12: 5, 14: 40}))
+    found = balloons(prices.changed())
+    up, down, same = found["items"]
+
+    assert (found["up"], found["down"], found["same"]) == (1, 1, 1)
+    assert up["y"] - found["horizon"] == pytest.approx(found["horizon"] - down["y"]) and up["y"] > found["horizon"]
+    assert same["y"] == found["horizon"]
+    # The dearest one is the largest
+    assert same["radius"] > up["radius"] > down["radius"]
+
+
+def test_a_period_has_what_was_added_in_it(history, client):
+    history((ONE, {1: 11}, {11: 5}), (TWO, {1: 11, 2: 12}, {11: 9, 12: 4}), (THREE, {1: 11, 2: 12, 3: 14}, {11: 9, 12: 4, 14: 8}))
+
+    page = purchases(client)
+    assert "Of your 3 records with a price, <b>1 gained</b>, <b>0 lost</b> and 2 stayed the same" in page
+    assert re.findall(r'<a href="/collection_item/(\d+)" class="balloon', page) == ["11", "12", "14"]
+    page = purchases(client, "?since=last")
+    assert "Of the 1 record with a price that you added since 11 January 2026" in page
+    assert re.findall(r'<a href="/collection_item/(\d+)" class="balloon', page) == ["14"]
+
+
+def test_no_purchases_are_said_too(history, client):
+    history(*((day, {1: 11}, {11: 5}) for day in (ONE, TWO, THREE)))
+    assert "You added no records since 11 January 2026" in purchases(client, "?since=last")
+
+    history((ONE, {1: 11}, {11: 5}), (TWO, {1: 11}, {11: 5}), (THREE, {1: 11, 2: 14}, {11: 5, 14: None}))
+    page = purchases(client, "?since=last")
+    assert "What you added since 11 January 2026 has no price yet" in page
+    assert "1 record without a price is not in the picture" in page
+
+    history((ONE, {1: 11}, {11: 5}))
+    assert purchases(client) == ""
+
+
+@pytest.mark.parametrize("qty", [1, 2, 24, 150, 1500])
+@pytest.mark.parametrize("most", [1, 1.02, 7, 5000])
+def test_the_balloons_stay_in_the_picture(app_dir, qty, most):
+    from app_explorer.analytics import balloons
+
+    start = dt.datetime(2026, 1, 4)
+    copies = [
+        {
+            "id_instance": i, "id_release": i, "title": "A", "dt_first": start, "price_first": 10,
+            "added": dt.date(2010, 1, 1) + dt.timedelta(days=i * 11 % 5000) if i % 9 else None,
+            "price_now": 10 * most ** math.sin(i),
+        }
+        for i in range(qty)
+    ]
+    found = balloons({"copies": copies, "chosen": "first", "since": start})
+
+    assert len(found["items"]) == qty
+    for item in found["items"]:
+        assert item["radius"] <= item["y"] <= found["height"] - item["radius"] and 0 < item["x"] < 100
+    # In the order of adding, those without a date first
+    added = [item["added"] or dt.date.min for item in found["items"]]
+    assert added == sorted(added)
+    places = [year["x"] * found["width"] / 100 for year in found["years"]]
+    assert all(b - a >= 59 for a, b in zip(places, places[1:], strict=False))
+    assert all(0 <= line["y"] <= found["height"] for line in found["lines"])
