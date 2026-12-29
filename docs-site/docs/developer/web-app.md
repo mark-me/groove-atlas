@@ -10,7 +10,8 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page with the starry sky, or `/config` when there is no database |
+| `/`, `/home` | Home page with the search and the starry sky, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the sky |
+| `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
 | `/artists` | Five random artists and the first ten |
 | `/artists_all`, `/artists_search?query=` | All artists; the search results as a fragment |
 | `/artist/<id_artist>` | One artist |

@@ -9,6 +9,7 @@ import pytest
 ADDRESSES = {
     "/": ("Home", None),
     "/home": ("Home", None),
+    "/?q=band": ("Home", None),
     "/artists": ("Collection", "Artists"),
     "/artists_all": ("Collection", "Artists"),
     "/artist/1": ("Collection", "Artists"),
@@ -71,7 +72,7 @@ def test_every_page_of_the_collection_has_one_place(web):
 
     placed = [name for part in PARTS for tab in part.tabs for name in (tab.endpoint, *tab.pages)]
     # What a script asks for has no menu
-    fragments = {"artists_search", "collection_items_search", "connections_network"}
+    fragments = {"home_search", "artists_search", "collection_items_search", "connections_network"}
 
     assert sorted(placed) == sorted(web.COLLECTION_PAGES - fragments)
 

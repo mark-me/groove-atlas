@@ -2,6 +2,13 @@
 {% from 'macro_cards.html' import records -%}
 {% block content %}
 <h1 class="visually-hidden">Groove Atlas: the music around your collection</h1>
+{# Filters while you type, and with Enter #}
+<form action="{{ url_for('home') }}" role="search" class="mb-4">
+  <input class="form-control" type="search" name="q" placeholder="Search your artists and records" aria-label="Search your artists and records" autocomplete="off" value="{{ found.text if found }}"
+         hx-get="{{ url_for('home_search') }}" hx-trigger="input changed delay:500ms" hx-target="#found" hx-sync="this:replace">
+</form>
+{# Empty without a space or a line, as style.css then shows the sky #}
+<div id="found">{% if found %}{% include 'home_found.html' %}{% endif %}</div>
 {% if sky %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/sky.css') }}" />
 <script type="module" src="{{ url_for('static', filename='sky.js') }}"></script>

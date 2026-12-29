@@ -24,6 +24,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.search.search
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.sky.Sky
     options:
       heading_level: 3

@@ -1,0 +1,30 @@
+{# What the search on the first page found. home.html has it too, for an address with a text #}
+{% macro first_of(shown, qty) %}{% if qty > shown|length %}<p class="small text-body-secondary">The first {{ shown|length }} of {{ '{:,}'.format(qty) }}. Type more to find fewer.</p>{% endif %}{% endmacro %}
+{% if found.artists %}
+<section id="found-artists" class="mb-4">
+  <h2 class="h5">Artists</h2>
+  <ul class="covers is-wrapped">
+    {% for artist in found.artists %}
+      <li><a href="{{ url_for('artist', id_artist=artist.id_artist) }}"><img src="{{ artist.url_image or '/static/images/default_artist.png' }}" width="176" height="176" loading="lazy" alt="" />{{ artist.name_artist|plain_name }}</a></li>
+    {% endfor %}
+  </ul>
+  {{ first_of(found.artists, found.qty_artists) }}
+</section>
+{% endif %}
+{% if found.records %}
+<section id="found-records" class="mb-4">
+  <h2 class="h5">Records</h2>
+  <ul class="covers is-wrapped">
+    {% for item in found.records %}
+      <li>
+        <a href="{{ url_for('collection_item', id_release=item.id_release) }}"><img src="{{ item.url_cover or item.url_thumbnail or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>
+        <span class="small text-body-secondary">{% for artist in item.artists %}{{ artist.name_artist|plain_name if artist.name_artist else name_without_page(artist.id_artist) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  {{ first_of(found.records, found.qty_records) }}
+</section>
+{% endif %}
+{% if not found.artists and not found.records %}
+<p>No artist or record in your collection has “{{ found.text }}” in its name.</p>
+{% endif %}

@@ -6,7 +6,7 @@ icon: lucide/signpost
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | In progress | [#130](https://github.com/mark-me/groove-atlas/issues/130) | [The menu and the foot](menu.md) · [The page of an artist in parts](artist-page-in-parts.md) · [A guide that follows the app](guide-that-follows.md) |
+| [v0.7.0](../roadmap.md#v070) | Done | [#130](https://github.com/mark-me/groove-atlas/issues/130) | [The menu and the foot](menu.md) · [The page of an artist in parts](artist-page-in-parts.md) · [A guide that follows the app](guide-that-follows.md) |
 
 ## Why
 
@@ -50,5 +50,5 @@ New pictures, and a menu that you can arrange yourself.
 - [x] The menu has the five parts, with the tabs of the table, and marks where you are
 - [x] Every address of v0.6.0 leads to the page that has its content, checked by a test
 - [x] Each picture of Figures is in one tab, and a tab only works out what it shows
-- [ ] The search on Home finds artists and records
-- [ ] It can be used on a phone and with the keyboard
+- [x] The search on Home finds artists and records
+- [x] It can be used on a phone and with the keyboard
