@@ -6,11 +6,11 @@ icon: lucide/panels-top-left
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Done | [#131](https://github.com/mark-me/groove-atlas/issues/131) | [User guide](../../user/collection.md#artists-page) · [A new page for an artist](artist-page.md) · [A menu that follows your questions](find-your-way.md) |
+| [v0.7.0](../changelog.md#v070) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) | [User guide](../../user/collection.md#artists-page) · [A new page for an artist](artist-page.md) · [A menu that follows your questions](find-your-way.md) |
 
 ## Why
 
-The page of an artist can have seven parts below each other. What you came for can be far down, and nothing at the top says that it is there.
+The page of an artist could have seven parts below each other. What you came for could be far down, and nothing at the top said that it was there.
 
 ## What you see
 
@@ -34,10 +34,3 @@ At the top, always in view: who it is, and **Your records**. Below that, two tab
 ## Not included
 
 Other content than the page has now, and tabs on the page of a record.
-
-## Done when
-
-- [x] The page has the two tabs, and every part of now is in one of them or above them
-- [x] A link to a part opens its tab
-- [x] An artist with nothing in one tab, or in both, has a page without an empty place
-- [x] It can be used on a phone and with the keyboard

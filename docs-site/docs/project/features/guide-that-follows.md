@@ -6,11 +6,11 @@ icon: lucide/book-marked
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Done | [#132](https://github.com/mark-me/groove-atlas/issues/132) | [A menu that follows your questions](find-your-way.md) · [The user guide in the app](help.md) |
+| [v0.7.0](../changelog.md#v070) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) | [User guide](../../user/exploring.md) · [A menu that follows your questions](find-your-way.md) · [The user guide in the app](help.md) |
 
 ## Why
 
-One page of the user guide describes all screens, in more than 3,000 words. **Help** always opens at the start of the guide, wherever you are in the app. The functional design is one long list, in the order in which the features were made.
+One page of the user guide described all screens, in more than 3,000 words. **Help** always opened at the start of the guide, wherever you were in the app. The functional design was one long list, in the order in which the features were made.
 
 ## What you see
 
@@ -29,10 +29,3 @@ One page of the user guide describes all screens, in more than 3,000 words. **He
 ## Not included
 
 Another content or order for the pages for developers, and a guide in another language.
-
-## Done when
-
-- [x] Each part of the menu has its page in the user guide, and no page describes them all
-- [x] A test checks that each screen has its part of the guide, and that the page and the heading are there
-- [x] The functional design is in groups in the navigation
-- [x] The screenshots show the new menu
