@@ -29,8 +29,10 @@ from app_explorer.analytics import (
     Network,
     People,
     Release,
+    Sky,
     chart,
     rays,
+    sky,
 )
 from app_explorer.celery_config import celery_app
 from app_explorer.discogs_extractor import Discogs
@@ -177,9 +179,10 @@ def offline():
 def home():
     """Home page.
 
-    This route renders the home page of the application.
+    This route renders the collection as a starry sky, with the ways to the other pages.
     """
-    return render_template("home.html")
+    db_sky = Sky(file_db=file_db)
+    return render_template("home.html", sky=sky(db_sky.artists(), db_sky.ties()))
 
 
 @app.route("/artists")

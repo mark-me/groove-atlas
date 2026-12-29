@@ -10,7 +10,7 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page, or `/config` when there is no database |
+| `/`, `/home` | Home page with the starry sky, or `/config` when there is no database |
 | `/artists` | Five random artists and the first ten |
 | `/artists_all`, `/artists_search?query=` | All artists; the search results as a fragment |
 | `/artist/<id_artist>` | One artist |
@@ -87,7 +87,9 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `tape` in `analytics/tape.py` gives each record its place in time for the tape of **People**. `SQL_YEAR` in `analytics/artists.py` is the year of the music on a record: that of its master in the lists of the artists, or else of the pressing; `is_of_music` says which.
 
-`rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures** and the work of an artist use it.
+`sky` in `analytics/sky.py` places the stars of the first page in their galaxies, and the galaxies in two skies: for a wide screen and for a phone. `static/css/sky.css` chooses one. Nothing in it is random, so the same collection gives the same sky.
+
+`rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures**, the sky and the work of an artist use it.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 

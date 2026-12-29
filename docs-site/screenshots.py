@@ -35,6 +35,7 @@ PICTURES = "https://pictures.example"
 
 # name: (address, the part of the page, or None for what fits in the window)
 SCREENS = {
+    "sky": ("/", None),
     "artists": ("/artists", None),
     "artist": ("/artist/1", None),
     "around": ("/artist/1", "#around"),

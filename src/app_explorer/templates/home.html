@@ -1,7 +1,44 @@
 {% extends 'layout.html' %}
 {% block content %}
 <h1 class="visually-hidden">Groove Atlas: the music around your collection</h1>
+{% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
+{% if sky %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sky.css') }}" />
+<script type="module" src="{{ url_for('static', filename='sky.js') }}"></script>
+<section id="sky" class="mb-4">
+  <div class="sky" role="group" aria-label="Your artists, by genre" style="--wide: {{ sky.wide.width }} / {{ sky.wide.height }}; --narrow: {{ sky.narrow.width }} / {{ sky.narrow.height }}">
+    {% for screen in ('wide', 'narrow') %}
+      <svg class="sky-lines is-{{ screen }}" viewBox="0 0 {{ sky[screen].width }} {{ sky[screen].height }}" aria-hidden="true">
+        {% for line in sky[screen].lines %}<line x1="{{ line.x1 }}" y1="{{ line.y1 }}" x2="{{ line.x2 }}" y2="{{ line.y2 }}" data-stars="{{ line.ids }}" />{% endfor %}
+      </svg>
+    {% endfor %}
+    {% for galaxy in sky.galaxies %}
+      {% set wide, narrow = sky.wide.places[loop.index0], sky.narrow.places[loop.index0] %}
+      <svg class="sky-galaxy" viewBox="0 0 {{ galaxy.width }} {{ galaxy.height }}" role="group" aria-label="{{ galaxy.name }}" style="--x: {{ (wide.x / sky.wide.width * 100)|round(2) }}%; --y: {{ (wide.y / sky.wide.height * 100)|round(2) }}%; --w: {{ (galaxy.width / sky.wide.width * 100)|round(2) }}%; --nx: {{ (narrow.x / sky.narrow.width * 100)|round(2) }}%; --ny: {{ (narrow.y / sky.narrow.height * 100)|round(2) }}%; --nw: {{ (galaxy.width / sky.narrow.width * 100)|round(2) }}%">
+        <circle class="sky-haze" cx="{{ galaxy.width / 2 }}" cy="{{ galaxy.radius }}" r="{{ galaxy.radius }}" />
+        {% for star in galaxy.stars -%}
+          <a href="/artist/{{ star.id_artist }}" aria-label="{{ star.name }}: {{ records(star.qty) }}"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ star.r }}" /></a>
+        {%- endfor %}
+        <text x="{{ galaxy.width / 2 }}" y="{{ galaxy.height - 26 }}">{{ galaxy.name }} · {{ '{:,}'.format(galaxy.stars|length) }}</text>
+      </svg>
+    {% endfor %}
+    <svg class="sky-defs" aria-hidden="true"><radialGradient id="haze"><stop offset="0" stop-color="#3FA9B5" stop-opacity=".45" /><stop offset="1" stop-color="#3FA9B5" stop-opacity="0" /></radialGradient></svg>
+    <div class="sky-name" id="sky-name" aria-hidden="true" hidden></div>
+  </div>
+  <p class="small text-body-secondary mt-2 mb-2">A star is an artist, larger with more of your records. Each is in the genre that most of those have.{% if sky.wide.lines %} A line ties two who played together.{% endif %} Choose a star to open the artist.</p>
+  <details>
+    <summary>As a list</summary>
+    {% for galaxy in sky.galaxies %}
+      <h2 class="h6 mt-3">{{ galaxy.name }}</h2>
+      <ul class="sky-list">
+        {% for star in galaxy.stars|sort(attribute='name') %}<li><a href="/artist/{{ star.id_artist }}">{{ star.name }}</a> <span class="text-body-secondary">{{ star.qty }}</span></li>{% endfor %}
+      </ul>
+    {% endfor %}
+  </details>
+</section>
+{% else %}
 <img src="/static/images/banner.svg" class="img-fluid rounded w-100 mb-4" alt="" width="1200" height="300" />
+{% endif %}
   <p>
     Start from the records you own, and find the music around them.
 <br><br>
@@ -9,6 +46,7 @@
 🧭 <a href="/discover">Discover</a> – The best known releases of all your artists that you do not have.<br>
 🕸️ <a href="/connections">Connections</a> – Who played with whom, and the way from one artist to another.<br>
 🎷 <a href="/people">People</a> – Who plays on, sings on or produced several of your records.<br>
+📊 <a href="/figures">Figures</a> – From which years your music is, and when you added it.<br>
 🔀 <a href="/collection_items">Collection items</a> – Five records at random, for when you do not know where to start.
   </p>
 

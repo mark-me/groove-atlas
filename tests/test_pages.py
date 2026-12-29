@@ -136,7 +136,8 @@ def test_the_files_for_installing_the_app_are_there(client):
 
 
 def test_the_pictures_of_the_brand_are_there(load, client):
-    load(11)
+    # Only a compilation: without an artist for the sky, the first page has the banner
+    load(17)
 
     pictures = set(re.findall(r'(?:src|href)="(/static/(?:icons|images)/[^"]+)"', client.get("/").text))
 
