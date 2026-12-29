@@ -47,11 +47,11 @@ def test_a_moment_that_is_wrong_is_refused(app_dir, moment):
 
 
 @pytest.fixture
-def clock(load, monkeypatch):
+def clock(load, settings, monkeypatch):
     """The clock of the worker: gives the tasks, the loads that were queued, and a way to set it."""
     from app_explorer import tasks
 
-    monkeypatch.setenv("GROOVE_ATLAS_LOAD_AT", "sunday 03:00")
+    settings(load_at="sunday 03:00")
     monkeypatch.setattr(tasks.Discogs, "check_user_tokens", lambda self: True)
     queued = []
     monkeypatch.setattr(tasks.discogs_etl, "delay", lambda state: queued.append(state))
@@ -90,6 +90,47 @@ def test_the_worker_starts_the_load_while_it_looks(clock, monkeypatch):
         clock.tasks._keep_looking()
 
     assert clock.queued == ["empty"]
+
+
+def test_another_moment_counts_without_starting_the_worker_again(clock, settings, monkeypatch):
+    monday = SUNDAY + dt.timedelta(days=1)
+    # The first moment passes unnoticed: it is another one before that
+    times = iter([SUNDAY - MINUTE * 2, SUNDAY - MINUTE * 2, SUNDAY - MINUTE, SUNDAY - MINUTE, SUNDAY, monday, monday])
+    clock.current.now = lambda: next(times)
+    looks = []
+
+    def sleep(seconds):
+        looks.append(list(clock.queued))
+        if len(looks) == 1:
+            settings(load_at="monday 03:00")
+        if len(looks) == 4:
+            raise Stopped
+
+    monkeypatch.setattr(clock.tasks, "time", Mock(sleep=sleep))
+    with pytest.raises(Stopped):
+        clock.tasks._keep_looking()
+
+    assert looks == [[], [], [], ["empty"]]
+
+
+def test_a_mistake_in_the_file_does_not_end_the_looking(clock, settings, app_dir, monkeypatch, caplog):
+    file = app_dir / "settings.yml"
+    good = file.read_text()
+    file.write_text("pasword: sesame")
+    times = iter([SUNDAY - MINUTE, SUNDAY - MINUTE, SUNDAY, SUNDAY])
+    clock.current.now = lambda: next(times)
+
+    def sleep(seconds):
+        if clock.queued:
+            raise Stopped
+        file.write_text(good)
+
+    monkeypatch.setattr(clock.tasks, "time", Mock(sleep=sleep))
+    with pytest.raises(Stopped):
+        clock.tasks._keep_looking()
+
+    assert clock.queued == ["empty"]
+    assert "Line 1" in caplog.text and "sesame" not in caplog.text
 
 
 def test_a_start_after_the_moment_does_not_make_up_for_it(clock, monkeypatch):
@@ -169,8 +210,8 @@ def test_without_access_to_discogs_nothing_starts(clock, monkeypatch):
 
 
 @pytest.mark.parametrize("moment", ["", "zondag 03:00"])
-def test_the_worker_goes_on_without_a_moment_or_with_a_wrong_one(clock, monkeypatch, moment):
-    monkeypatch.setenv("GROOVE_ATLAS_LOAD_AT", moment)
+def test_the_worker_goes_on_without_a_moment_or_with_a_wrong_one(clock, settings, moment):
+    settings(load_at=moment)
 
     assert clock.tasks._next_planned() is None
     assert clock.look(SUNDAY, planned=None) is None
@@ -184,19 +225,19 @@ def test_the_worker_goes_on_without_a_moment_or_with_a_wrong_one(clock, monkeypa
         (None, None),
     ],
 )
-def test_the_settings_page_says_when_the_next_one_is(web, client, monkeypatch, moment, says):
+def test_the_settings_page_says_when_the_next_one_is(web, client, settings, monkeypatch, moment, says):
     monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
-    monkeypatch.setitem(web.config, "load_at", moment)
+    settings(load_at=moment)
 
     page = client.get("/config").text
 
     assert says in page if says else "by itself" not in page
 
 
-def test_the_moment_is_in_the_time_zone_of_the_owner(app_dir, monkeypatch):
+def test_the_moment_is_in_the_time_zone_of_the_owner(settings):
     from app_explorer import tasks
 
-    monkeypatch.setenv("GROOVE_ATLAS_LOAD_AT", "sunday 03:00")
+    settings(load_at="sunday 03:00")
     before = os.environ.get("TZ")
     moments = []
     try:

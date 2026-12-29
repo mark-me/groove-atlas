@@ -117,14 +117,17 @@ jobs:
       # in the checkout, or a gitleaks:allow comment, could hide a finding, as a pull request
       # can add them. The log shows where a secret is, never the secret itself.
       #
-      # A finding known not to be a secret goes into the empty .gitleaksignore, by fingerprint
+      # A finding known not to be a secret goes into that .gitleaksignore, by fingerprint
       # (commit, file, rule, line) and with the reason here, so it covers that one line of that
       # one commit and nothing that comes later.
+      #
+      # - d96bd83, tests/test_pages.py: made-up values in a test, the words "key" and "secret"
       - name: Check the history for secrets with gitleaks
         run: |
           mkdir "$RUNNER_TEMP/gitleaks"
           printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks/gitleaks.toml"
-          touch "$RUNNER_TEMP/gitleaks/.gitleaksignore"
+          echo "d96bd83fde9aeb7811a6e9dd4e667ed58ee11241:tests/test_pages.py:generic-api-key:151" \
+            > "$RUNNER_TEMP/gitleaks/.gitleaksignore"
           gitleaks git --no-banner --redact --verbose \
             --config "$RUNNER_TEMP/gitleaks/gitleaks.toml" \
             --gitleaks-ignore-path "$RUNNER_TEMP/gitleaks" \

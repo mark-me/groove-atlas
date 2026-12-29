@@ -23,8 +23,8 @@ def test_a_currency_that_discogs_does_not_have_is_refused(app_dir, setting):
 
 # The fake account has euros
 @pytest.mark.parametrize(("setting", "stored"), [("", "EUR"), ("gbp", "GBP"), ("NOK", "EUR")])
-def test_a_price_is_kept_with_its_currency(load, query, monkeypatch, setting, stored):
-    monkeypatch.setenv("GROOVE_ATLAS_CURRENCY", setting)
+def test_a_price_is_kept_with_its_currency(load, query, settings, setting, stored):
+    settings(currency=setting)
 
     load(11, 12)
 
@@ -34,9 +34,9 @@ def test_a_price_is_kept_with_its_currency(load, query, monkeypatch, setting, st
     ]
 
 
-def test_after_a_change_the_prices_from_before_stay(load, query, monkeypatch):
+def test_after_a_change_the_prices_from_before_stay(load, query, settings):
     load(12)
-    monkeypatch.setenv("GROOVE_ATLAS_CURRENCY", "GBP")
+    settings(currency="GBP")
     load(12)
 
     assert query("SELECT currency FROM release_stats ORDER BY dt_loaded") == [("EUR",), ("GBP",)]
@@ -92,8 +92,8 @@ def test_a_load_that_goes_on_keeps_them_once(load, query, address):
 
 
 @pytest.mark.parametrize(("setting", "warns"), [(None, False), ("EUR", False), ("NOK", True)])
-def test_the_settings_page_names_a_currency_that_does_not_exist(web, client, monkeypatch, setting, warns):
+def test_the_settings_page_names_a_currency_that_does_not_exist(web, client, settings, monkeypatch, setting, warns):
     monkeypatch.setattr(web.discogs, "check_user_tokens", lambda: True)
-    monkeypatch.setitem(web.config, "currency", setting)
+    settings(currency=setting)
 
-    assert ("GROOVE_ATLAS_CURRENCY" in client.get("/config").text) == warns
+    assert ("<code>currency</code>" in client.get("/config").text) == warns

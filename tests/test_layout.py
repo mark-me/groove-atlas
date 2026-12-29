@@ -38,8 +38,8 @@ def test_without_a_built_help_it_comes_from_the_site(client):
     assert client.get("/help/user/exploring/").location == "https://mark-me.github.io/groove-atlas/" + "user/exploring/"
 
 
-def test_the_help_asks_for_the_password_too(built, web, client, monkeypatch):
-    monkeypatch.setitem(web.config, "password", "secret")
+def test_the_help_asks_for_the_password_too(built, client, settings):
+    settings(password="secret")
 
     assert client.get("/help/user/").status_code == 401
     client.post("/login", data={"password": "secret"})

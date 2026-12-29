@@ -56,15 +56,16 @@ from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
 from app_explorer.navigation import PARTS, guide, place
 from app_explorer.schedule import next_load
-from app_explorer.settings import load_settings
+from app_explorer.settings import load_installation, load_settings, make_settings_file, unused_variables
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
 from utils import ManageDB
 
 logger = logging.getLogger(__name__)
 
-config = load_settings()
-file_db = config["db_file"]
+installation = load_installation()
+file_db = installation["db_file"]
+make_settings_file()
 
 app = Flask(
     __name__,
@@ -72,7 +73,7 @@ app = Flask(
     static_folder=f"{os.getcwd()}/src/app_explorer/static",
 )
 # First, so nothing is answered before someone is logged in
-add_login(app, config)
+add_login(app, file_db)
 app.register_blueprint(help_pages)
 app.jinja_env.globals.update(name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide)
 app.jinja_env.filters["plain_name"] = plain_name
@@ -85,12 +86,8 @@ app.jinja_env.globals.update(
     app_version=os.environ.get("APP_VERSION") or "dev", year=lambda: datetime.date.today().year
 )
 
-discogs = Discogs(  # Setup for discogs extraction
-    file_secrets="/data/secrets.yml",
-    file_db=file_db,
-    consumer_key=config["discogs_consumer_key"],
-    consumer_secret=config["discogs_consumer_secret"],
-)
+# The settings page gives it the key and secret, as the owner can change them
+discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db, consumer_key=None, consumer_secret=None)
 
 # The pages that show the collection
 COLLECTION_PAGES = {
@@ -485,7 +482,7 @@ def figures_value():
         "figures_value.html",
         value=value,
         wave=wave(value["loads"]),
-        chosen_currency=other_than_account(config["currency"], value["currency"]),
+        chosen_currency=other_than_account(load_settings()["currency"], value["currency"]),
         changed=changed,
         stairs=stairs(changed) if changed and changed["steps"] else None,
         balloons=balloons(compared) if compared else None,
@@ -554,27 +551,30 @@ def config_page():
     This route renders the configuration page, allowing the user to manage Discogs credentials
     and initiate the Discogs data extraction process.
     """
+    settings = load_settings()
+    discogs.use_keys(settings["discogs_consumer_key"], settings["discogs_consumer_secret"])
     dict_config = {
         "keys_ok": discogs.has_keys(),
         "credentials_ok": discogs.check_user_tokens(),
         "url_discogs": None,
         "load_unfinished": ManageDB(file_db=file_db).has_unfinished_load(),
         "load_failure": ManageDB(file_db=file_db).failure(),
+        "unused_variables": unused_variables(),
     }
     if dict_config["keys_ok"] and not dict_config["credentials_ok"]:
         try:
-            url = config["url"].rstrip("/")
+            url = settings["url"].rstrip("/")
             dict_config["url_discogs"] = discogs.request_user_access(
                 url_callback=f"{url}/receive-token"
             )
         except (DiscogsAPIError, RequestException) as e:
             logger.error(f"Discogs does not give a login: {e}")
     try:
-        dict_config["next_load"] = next_load(config["load_at"], datetime.datetime.now())
+        dict_config["next_load"] = next_load(settings["load_at"], datetime.datetime.now())
     except ValueError:
         dict_config["load_at_wrong"] = True
     try:
-        chosen_currency(config["currency"])
+        chosen_currency(settings["currency"])
     except ValueError:
         dict_config["currencies"] = CURRENCIES
     return render_template("config.html", config=dict_config)

@@ -87,3 +87,13 @@ A decision that a test checks names the test. The others are checked when a chan
 **Why:** [igraph](https://python.igraph.org) works out the network and the communities of **Connections**, and has the GPL. The Docker image holds the app together with igraph, so the whole is given to others under the terms of the GPL. "MIT" would promise more than that.
 
 **Rules out:** the MIT license, as long as the app uses igraph; packages with a license that does not go together with the GPL-3.0.
+
+### D9 · The owner's settings are in one file {#d9}
+
+**Decided:** What the owner chooses is in `settings.yml`, in the data folder. The environment only gives those settings when that file is made. What the app needs before it runs, such as the address of Redis, stays with the installation. A file that cannot be read opens nothing.
+
+**Why:** A setting that can come from two places leaves you guessing which one counts, and a page of the app cannot change a variable of its container. A mistake in the file must not take away the password.
+
+**Rules out:** a setting of the owner that the environment replaces; settings in the database, which a load and a backup copy; guessing what a wrong line in the file means.
+
+**Checked by:** `tests/test_settings.py`, `test_an_installation_that_updates_keeps_its_settings` and `test_a_file_that_cannot_be_used_opens_nothing_and_says_why`.

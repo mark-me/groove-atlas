@@ -130,9 +130,9 @@ def test_the_chosen_currency_is_compared_with_that_of_the_account(app_dir, setti
     assert other_than_account(setting, written) == other
 
 
-def test_the_page_says_that_the_account_has_another_currency(loads, web, client, monkeypatch):
+def test_the_page_says_that_the_account_has_another_currency(loads, web, client, monkeypatch, settings):
     loads(("2026-01-01", 1, "€10.00", "€20.00", "€30.00"))
-    monkeypatch.setitem(web.config, "currency", "GBP")
+    settings(currency="GBP")
 
     assert "You chose GBP for the prices of your records: this estimate stays in €" in section(client)
 

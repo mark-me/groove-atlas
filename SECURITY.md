@@ -18,6 +18,7 @@ Groove Atlas is meant to run at home, for one owner. Of particular interest are:
 
 - getting past the password, when one is set;
 - leaking the key and secret of the app at Discogs, or the owner's access to Discogs kept in `secrets.yml`;
+- a mistake in `settings.yml` that opens the app without its password;
 - cross-site scripting, also by text that comes from Discogs;
 - a query on the database that the app did not mean to do.
 

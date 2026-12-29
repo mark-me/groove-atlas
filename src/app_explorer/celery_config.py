@@ -2,9 +2,9 @@
 
 from celery import Celery
 
-from app_explorer.settings import load_settings
+from app_explorer.settings import load_installation
 
-config = load_settings()
+config = load_installation()
 
 celery_app = Celery(
     "main", broker=config["celery_broker_url"], backend=config["celery_result_backend"]

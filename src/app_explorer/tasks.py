@@ -15,7 +15,7 @@ from app_explorer.discogs_extractor import Discogs
 from app_explorer.discogs_extractor.progress import Progress
 from app_explorer.message import say_done, say_stopped
 from app_explorer.schedule import next_load
-from app_explorer.settings import load_settings
+from app_explorer.settings import SettingsError, load_settings
 from app_explorer.task_simulator import TaskSimulator
 from log_config import logging
 from utils import ManageDB
@@ -44,14 +44,18 @@ def look_after_loads(**_kwargs) -> None:
 
 
 def _keep_looking() -> None:
-    # From now on: a moment that passed while the app was off is not made up for
-    planned = _next_planned()
+    moment = planned = None
     while True:
         try:
+            if (setting := load_settings()["load_at"]) != moment:
+                # From now on: a moment that passed while the app was off is not made up for
+                moment, planned = setting, _next_planned()
             before, planned = planned, start_if_planned(planned)
             # Not in the same look, or the load could be in the queue twice
             if planned == before:
                 go_on_if_interrupted()
+        except SettingsError as e:
+            logger.error(f"No load starts or goes on by itself, as settings.yml cannot be used. {e}")
         except Exception:
             # Whatever it is, such as Redis that is away or a full disk: the next look may work
             logger.exception("Cannot look for a planned or interrupted load, trying again later")
@@ -62,7 +66,7 @@ def _next_planned() -> dt.datetime | None:
     try:
         return next_load(load_settings()["load_at"], dt.datetime.now())
     except ValueError as e:
-        logger.error(f"No load starts by itself, GROOVE_ATLAS_LOAD_AT is wrong: {e}")
+        logger.error(f"No load starts by itself, load_at in settings.yml is wrong: {e}")
         return None
 
 
@@ -115,7 +119,7 @@ def _discogs(config: dict, file_db: str) -> Discogs:
     try:
         currency = chosen_currency(config["currency"])
     except ValueError as e:
-        logger.error(f"Prices are in the currency of the account, GROOVE_ATLAS_CURRENCY is wrong: {e}")
+        logger.error(f"Prices are in the currency of the account, currency in settings.yml is wrong: {e}")
         currency = None
     return Discogs(
         file_secrets="/data/secrets.yml",

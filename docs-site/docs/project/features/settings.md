@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.7.0](../roadmap.md#v070) | Planned | [#133](https://github.com/mark-me/groove-atlas/issues/133) | [Load by itself](scheduled-load.md) · [Say when a load is done](load-message.md) · [Logging in](login.md) |
+| [v0.7.0](../roadmap.md#v070) | In progress | [#133](https://github.com/mark-me/groove-atlas/issues/133) | [Load by itself](scheduled-load.md) · [Say when a load is done](load-message.md) · [Logging in](login.md) · [D9](../decisions.md#d9) |
 
 ## Why
 
@@ -31,12 +31,12 @@ Almost every setting is a variable in the environment of the container. To chang
 - **It can be edited by hand.** The app then uses the change without starting again. Saving on the page writes the whole file, so remarks of your own in it are lost.
 - **The file is the only source.** At the first start without the file, the app makes it from the variables in the environment. After that it does not use those any more, and **Settings** names the ones that can be removed.
 - **Not in the file** are the address of Redis, the time zone and the version of the app. They belong to the installation, and the first two are needed before the app runs.
-- **A file that cannot be read** is left as it is. The app then shows no page but the message that says what is wrong, so a mistake in the file never takes away the password.
+- **A file that cannot be read** is left as it is. The app then shows no page but the message that says what is wrong, so a mistake in the file never takes away the password. A name that is not a setting, an empty file and one that is gone count as such a mistake.
 - **The file is written whole or not at all**, and only the user that the app runs as can read it.
 
 ### What is secret
 
-- **The password** is kept as a hash. Changing or removing it on the page asks for the one of now, and ends every login.
+- **The password** is kept as a hash. One that you write in the file yourself becomes a hash there once the app reads it. Changing or removing it on the page asks for the one of now, and ends every login.
 - **A forgotten password** is removed by taking its line out of the file.
 - **The key and secret of Discogs and the address at ntfy** are readable in the file, as the app needs them. The page only says that they are set, and does not show them.
 - **The access to your Discogs account** stays in `secrets.yml`.
@@ -54,9 +54,9 @@ Loading every day, as a load can take hours. A choice of what a load fetches. Se
 
 ## Done when
 
-- [ ] An installation that updates keeps its settings, without anything to do, checked by a test
+- [x] An installation that updates keeps its settings, without anything to do, checked by a test
 - [ ] Every setting of the table can be changed on the page, and works without starting the app again
 - [ ] A load starts every week or every month, at the moment that was chosen
 - [ ] No page and no log shows a secret
-- [ ] A file that cannot be read never opens the app without its password
-- [ ] The choice for one file is on the page with decisions, and the guide says where the file is and what is in it
+- [x] A file that cannot be read never opens the app without its password
+- [x] The choice for one file is on the page with decisions, and the guide says where the file is and what is in it

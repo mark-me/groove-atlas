@@ -11,9 +11,9 @@ PAGE = {"Accept": "text/html,application/xhtml+xml"}
 
 
 @pytest.fixture
-def closed(web, client, monkeypatch):
+def closed(client, settings):
     """A browser that is not logged in, at an app with a password."""
-    monkeypatch.setitem(web.config, "password", "sésame")
+    settings(password="sésame")
     return client
 
 
@@ -69,9 +69,9 @@ def test_logging_out_closes_the_app_again(closed):
     assert closed.get(NOWHERE).status_code == 401
 
 
-def test_another_password_ends_every_login(web, closed, monkeypatch):
+def test_another_password_ends_every_login(closed, settings):
     log_in(closed)
-    monkeypatch.setitem(web.config, "password", "another")
+    settings(password="another")
 
     assert closed.get(NOWHERE).status_code == 401
 
