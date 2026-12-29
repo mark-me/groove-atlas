@@ -6,7 +6,7 @@ icon: lucide/disc-album
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Planned | [#148](https://github.com/mark-me/groove-atlas/issues/148) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [Keep the answers of Discogs](keep-the-answers.md) |
+| [v0.9.0](../roadmap.md#v090) | Planned | [#148](https://github.com/mark-me/groove-atlas/issues/148) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [Keep the answers of Discogs](keep-the-answers.md) |
 
 ## Why
 

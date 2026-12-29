@@ -58,6 +58,7 @@ nav = [
         { "The User Guide in the App" = "project/features/help.md" },
       ] },
       { "Collection" = [
+        { "A Collection to Wander Through" = "project/features/collection-pages.md" },
         { "Artists" = "project/features/artists.md" },
         { "A New Page for an Artist" = "project/features/artist-page.md" },
         { "The Page of an Artist in Parts" = "project/features/artist-page-in-parts.md" },
