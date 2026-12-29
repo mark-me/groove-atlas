@@ -14,7 +14,7 @@ Discogs shows what your collection is worth today. It does not show how that cha
 
 ## What you see
 
-A part of **Figures**, with four pictures. Each answers one question, which is its heading, with the answer in a sentence above the picture.
+**Value**, a tab of **Figures**, with four pictures. Each answers one question, which is its heading, with the answer in a sentence above the picture.
 
 | Question | Picture |
 | -------- | ------- |
