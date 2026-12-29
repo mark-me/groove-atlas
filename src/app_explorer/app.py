@@ -52,6 +52,7 @@ from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
+from app_explorer.navigation import PARTS, place
 from app_explorer.schedule import next_load
 from app_explorer.settings import load_settings
 from app_explorer.tasks import discogs_etl, simulate_etl
@@ -71,7 +72,7 @@ app = Flask(
 # First, so nothing is answered before someone is logged in
 add_login(app, config)
 app.register_blueprint(help_pages)
-app.jinja_env.globals.update(name_without_page=name_without_page)
+app.jinja_env.globals.update(name_without_page=name_without_page, menu_parts=PARTS, place=place)
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
 app.jinja_env.filters["signed"] = signed
@@ -106,6 +107,8 @@ COLLECTION_PAGES = {
     "people",
     "person",
     "figures",
+    "figures_value",
+    "figures_rare",
 }
 
 # ETL task id
@@ -287,7 +290,7 @@ def collection_items():
         "collection_items/collection_items.html",
         random_items=lst_random,
         all_items=lst_all,
-        title="Collection items",
+        title="Records",
     )
 
 
@@ -302,7 +305,7 @@ def collection_items_all():
     return render_template(
         "collection_items/collection_items_all.html",
         all_items=lst_all,
-        title="Collection items",
+        title="Records",
     )
 
 
@@ -423,21 +426,16 @@ def connections_network():
 
 @app.route("/figures")
 def figures():
-    """Figures page.
+    """The years of Figures.
 
-    This route renders how many records are from each year, how many were added in each year, what
-    the collection was worth at each load, what changed the prices of its records, and which are rare
-    and wanted. The query can have a year to show the records of: `music`, 0 for those without a
-    year, or `added`; and the period in which prices changed (`since`), what to divide that change
-    `by`, and the `group` of that to show the records of.
+    This route renders how many records are from each year, and how many were added in each. The
+    query can have a year to show the records of: `music`, 0 for those without a year, or `added`.
     """
+    # Until v0.7.0 the value was on this page too, with choices of its own
+    if not {"music", "added"} & set(request.args) and {"since", "by", "group"} & set(request.args):
+        return redirect(url_for("figures_value", **request.args))
     db_figures = Figures(file_db=file_db)
     music = db_figures.music()
-    value = Value(file_db=file_db).loads()
-    changed = Prices(file_db=file_db).changed(request.args.get("since"))
-    wanted = Wanted(file_db=file_db).records()
-    # With one load there is nothing to compare yet
-    compared = changed if changed and changed["periods"] else None
     return render_template(
         "figures.html",
         music=music,
@@ -446,6 +444,24 @@ def figures():
         chosen=db_figures.chosen(
             request.args.get("music", type=int), request.args.get("added", type=int)
         ),
+        title="Years",
+    )
+
+
+@app.route("/figures/value")
+def figures_value():
+    """The value of the collection.
+
+    This route renders what the collection was worth at each load, and what changed the prices of
+    its records. The query can have the period in which they changed (`since`), what to divide that
+    change `by`, and the `group` of that to show the records of.
+    """
+    value = Value(file_db=file_db).loads()
+    changed = Prices(file_db=file_db).changed(request.args.get("since"))
+    # With one load there is nothing to compare yet
+    compared = changed if changed and changed["periods"] else None
+    return render_template(
+        "figures_value.html",
         value=value,
         wave=wave(value["loads"]),
         chosen_currency=other_than_account(config["currency"], value["currency"]),
@@ -456,9 +472,20 @@ def figures():
         if compared and compared["now"]
         else None,
         currency_prices=symbol(changed["currency"]) if changed else None,
+        title="Value",
+    )
+
+
+@app.route("/figures/rare")
+def figures_rare():
+    """The records that many people want and few have."""
+    wanted = Wanted(file_db=file_db).records()
+    return render_template(
+        "figures_rare.html",
         wanted=wanted,
         queues=queues(wanted["records"]) if wanted else None,
-        title="Figures",
+        currency=Value(file_db=file_db).loads()["currency"],
+        title="Rare and wanted",
     )
 
 

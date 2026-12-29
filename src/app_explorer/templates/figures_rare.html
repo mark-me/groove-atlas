@@ -1,9 +1,16 @@
-{# Your records that many want and few have, a part of Figures. analytics/wanted.py says how long the queues are #}
+{% extends 'layout.html' %}
+{# Your records that many want and few have. analytics/wanted.py says how long the queues are #}
 {% from 'macro_cards.html' import day, records -%}
 {% macro ratio(number) %}{{ '{:,.0f}'.format(number) if number >= 10 else ('%.1f'|format(number))|replace('.0', '') }}{% endmacro %}
-{% macro sale(record) %}{% if not record.for_sale %}none for sale{% else %}{{ '{:,}'.format(record.for_sale) }} for sale{% if record.price is not none %} from {{ record.price|money(record.currency|symbol(value.currency)) }}{% endif %}{% endif %}{% endmacro %}
+{% macro sale(record) %}{% if not record.for_sale %}none for sale{% else %}{{ '{:,}'.format(record.for_sale) }} for sale{% if record.price is not none %} from {{ record.price|money(record.currency|symbol(currency)) }}{% endif %}{% endif %}{% endmacro %}
 
-<section id="wanted" class="mt-5">
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/figures.css') }}" />
+<script type="module" src="{{ url_for('static', filename='figures.js') }}"></script>
+<h1 class="h3">Rare and wanted</h1>
+
+{% if wanted %}
+<section id="wanted" class="mt-3">
   <h2 class="h4">Which are rare and wanted?</h2>
   {% if wanted.records %}
     {% set first = wanted.records[0] %}
@@ -31,7 +38,7 @@
         <table class="table table-sm w-auto mt-2">
           <thead><tr><th>Record</th><th class="text-end">Want it for each who has it</th><th class="text-end">Want it</th><th class="text-end">Have it</th><th class="text-end">For sale</th><th class="text-end">Lowest price</th></tr></thead>
           {% for record in wanted.records %}
-            <tr><td><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a></td><td class="text-end">{{ '{:,.2f}'.format(record.ratio) }}</td><td class="text-end">{{ '{:,}'.format(record.want) }}</td><td class="text-end">{{ '{:,}'.format(record.have) }}</td><td class="text-end">{{ '{:,}'.format(record.for_sale) if record.for_sale else 'None' }}</td><td class="text-end">{% if record.for_sale and record.price is not none %}{{ record.price|money(record.currency|symbol(value.currency)) }}{% endif %}</td></tr>
+            <tr><td><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a></td><td class="text-end">{{ '{:,.2f}'.format(record.ratio) }}</td><td class="text-end">{{ '{:,}'.format(record.want) }}</td><td class="text-end">{{ '{:,}'.format(record.have) }}</td><td class="text-end">{{ '{:,}'.format(record.for_sale) if record.for_sale else 'None' }}</td><td class="text-end">{% if record.for_sale and record.price is not none %}{{ record.price|money(record.currency|symbol(currency)) }}{% endif %}</td></tr>
           {% endfor %}
         </table>
       </div>
@@ -44,3 +51,7 @@
   {% if wanted.records and wanted.too_few %}<p class="small text-body-secondary mt-2 mb-0">{{ records(wanted.too_few) }} that fewer than {{ wanted.least }} people want {{ 'does' if wanted.too_few == 1 else 'do' }} not count, as a few people more or less would change the order too much.</p>{% endif %}
   {% if wanted.unknown %}<p class="small text-body-secondary mt-2 mb-0">Of {{ records(wanted.unknown) }} the last load has no numbers.</p>{% endif %}
 </section>
+{% else %}
+<p class="mt-3">Which of your records are rare and wanted comes with the next load.</p>
+{% endif %}
+{% endblock %}

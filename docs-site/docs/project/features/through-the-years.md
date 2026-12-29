@@ -6,7 +6,7 @@ icon: lucide/calendar-range
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../changelog.md#v050) | Released | [#43](https://github.com/mark-me/groove-atlas/issues/43) | [User guide](../../user/exploring.md#figures) · [Collection items](records.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#43](https://github.com/mark-me/groove-atlas/issues/43) | [User guide](../../user/exploring.md#figures) · [Records](records.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -14,7 +14,7 @@ A collection has a history: which period you collect, and when that changed. The
 
 ## What you see
 
-**Figures** in the menu, with two pictures. The first is a record with a ray for each year: the longer, the more of your records have music from that year. The second has a bar for each year in which you added records, with its number. Choosing a year shows its records below the picture. Below each picture is a table with the same numbers.
+**Years**, the first tab of **Figures** in the menu, with two pictures. The first is a record with a ray for each year: the longer, the more of your records have music from that year. The second has a bar for each year in which you added records, with its number. Choosing a year shows its records below the picture. Below each picture is a table with the same numbers.
 
 ## Rules
 

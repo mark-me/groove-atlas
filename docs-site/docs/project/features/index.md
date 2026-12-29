@@ -31,6 +31,8 @@ The app shows its collection in pictures of its own, in the style of the logo an
 
 ## 📦 Features by release
 
+In the navigation the features are in groups, by the part of the app they belong to. This table has them by release.
+
 | Release | Feature | Status | Issue |
 | ------- | ------- | ------ | ----- |
 | [v0.8.0](../roadmap.md#v080) | [Keep the answers of Discogs](keep-the-answers.md) | Planned | [#147](https://github.com/mark-me/groove-atlas/issues/147) |
@@ -38,9 +40,9 @@ The app shows its collection in pictures of its own, in the style of the logo an
 | [v0.8.0](../roadmap.md#v080) | [A page for an album you miss](album-you-miss.md) | Planned | [#151](https://github.com/mark-me/groove-atlas/issues/151) |
 | [v0.8.0](../roadmap.md#v080) | [Not for me](not-for-me.md) | Planned | [#152](https://github.com/mark-me/groove-atlas/issues/152) |
 | [v0.8.0](../roadmap.md#v080) | [Your wantlist in Discover](wantlist.md) | Planned | [#153](https://github.com/mark-me/groove-atlas/issues/153) |
-| [v0.7.0](../roadmap.md#v070) | [A menu that follows your questions](find-your-way.md) | Planned | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
+| [v0.7.0](../roadmap.md#v070) | [A menu that follows your questions](find-your-way.md) | In progress | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../roadmap.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Planned | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
-| [v0.7.0](../roadmap.md#v070) | [A guide that follows the app](guide-that-follows.md) | Planned | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
+| [v0.7.0](../roadmap.md#v070) | [A guide that follows the app](guide-that-follows.md) | In progress | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
 | [v0.7.0](../roadmap.md#v070) | [Settings in the app](settings.md) | Planned | [#133](https://github.com/mark-me/groove-atlas/issues/133) |
 | [v0.6.0](../changelog.md#v060) | [What the collection is worth](collection-value.md) | Released | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
 | [v0.6.0](../changelog.md#v060) | [Rare and wanted](rare-and-wanted.md) | Released | [#45](https://github.com/mark-me/groove-atlas/issues/45) |
@@ -65,5 +67,5 @@ The app shows its collection in pictures of its own, in the style of the logo an
 | [v0.1.0](../changelog.md#v010) | [Loading a collection](loading.md) | Released | — |
 | [v0.1.0](../changelog.md#v010) | [Artists](artists.md) | Released | — |
 | [v0.1.0](../changelog.md#v010) | [Not in your collection](not-in-your-collection.md) | Released | — |
-| [v0.1.0](../changelog.md#v010) | [Collection items](records.md) | Released | — |
+| [v0.1.0](../changelog.md#v010) | [Records](records.md) | Released | — |
 | [v0.1.0](../changelog.md#v010) | [Connections](connections.md) | Released | — |

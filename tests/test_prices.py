@@ -47,7 +47,7 @@ def steps(changed: dict) -> dict:
 
 def section(client, query: str = "") -> str:
     """The part of the page about what changed, with the spaces as a browser shows them."""
-    return re.sub(r"\s+", " ", client.get(f"/figures{query}").text.partition('id="changed"')[2])
+    return re.sub(r"\s+", " ", client.get(f"/figures/value{query}").text.partition('id="changed"')[2])
 
 
 ONE, TWO, THREE = "2026-01-04", "2026-01-11", "2026-01-18"
@@ -194,7 +194,7 @@ def test_the_stairs_stay_in_the_picture(history, prices, amounts):
 
 def purchases(client, query: str = "") -> str:
     """The part of the page about the purchases, with the spaces as a browser shows them."""
-    return re.sub(r"\s+", " ", client.get(f"/figures{query}").text.partition('id="purchases"')[2])
+    return re.sub(r"\s+", " ", client.get(f"/figures/value{query}").text.partition('id="purchases"')[2])
 
 
 def test_the_balloons_start_at_the_first_price_after_adding(history, prices):

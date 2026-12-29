@@ -8,6 +8,16 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### 🔄 Changed
+
+- The menu has [five parts](features/find-your-way.md), each for one question: **Home**, **Collection**, **Discover**, **Connections** and **Figures**. **Artists** and **Records** are tabs of Collection, and the **Network** and **People** are tabs of Connections. Every address of before still works.
+- **Figures** has three tabs instead of seven pictures below each other: **Years**, **Value**, and **Rare and wanted**. An old link to a year, a period or a picture leads to its tab.
+- What the menu called **Collection items** is now **Records**.
+
+### 🩹 Fixed
+
+- On a phone, the page **People** no longer moves sideways as a whole; only its table does.
+
 ## 📦 v0.6.1 {#v061}
 
 <span class="md-tag">Release</span>

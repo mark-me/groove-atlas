@@ -48,11 +48,11 @@ SCREENS = {
     "connections": ("/connections", None),
     "people": ("/people", None),
     "figures": ("/figures", "#music .figures-sky"),
-    "value": ("/figures", "#value .figures-sky"),
-    "changed": ("/figures", "#changed .figures-sky"),
-    "balloons": ("/figures", "#purchases .figures-sky"),
-    "desk": ("/figures", "#desk .figures-sky"),
-    "wanted": ("/figures", "#wanted .figures-sky"),
+    "value": ("/figures/value", "#value .figures-sky"),
+    "changed": ("/figures/value", "#changed .figures-sky"),
+    "balloons": ("/figures/value", "#purchases .figures-sky"),
+    "desk": ("/figures/value", "#desk .figures-sky"),
+    "wanted": ("/figures/rare", "#wanted .figures-sky"),
     "load": ("/config", "#load-card"),
 }
 

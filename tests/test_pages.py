@@ -85,7 +85,7 @@ def test_no_page_shows_the_number_of_a_namesake(load, client, app_dir):
     load(11, 12, 13, 14)
     pages = (
         "/artists_all", "/artists_search?query=o", "/artist/1", "/artist/2", "/artist/3", "/artist/5", "/collection_items_all",
-        "/collection_items_search?query=i", "/collection_item/13", "/discover", "/people", "/person/3", "/figures", "/connections?artist=3",
+        "/collection_items_search?query=i", "/collection_item/13", "/discover", "/people", "/person/3", "/figures", "/figures/value", "/figures/rare", "/connections?artist=3",
     )
     before = [client.get(page).text for page in pages]
     for table in ("artist", "artist_masters", "release_credits", "release_track_artists"):
@@ -120,7 +120,7 @@ def test_an_artist_without_a_primary_picture_is_there_with_another_one(load, cli
 def test_without_a_collection_the_pages_go_to_the_settings(app_dir, client):
     (app_dir / "collection.db").unlink(missing_ok=True)
 
-    for page in ("/", "/artists", "/collection_item/1", "/figures"):
+    for page in ("/", "/artists", "/collection_item/1", "/figures", "/figures/value", "/figures/rare"):
         assert client.get(page).location == "/config"
     assert not (app_dir / "collection.db").exists()
 

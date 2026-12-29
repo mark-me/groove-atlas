@@ -16,15 +16,15 @@ def of_v0_5(load, app_dir):
 
 
 @pytest.mark.parametrize(
-    "address", ["/", "/artists", "/artist/5", "/collection_items", "/collection_item/12", "/discover", "/connections", "/people", "/figures"]
+    "address", ["/", "/artists", "/artist/5", "/collection_items", "/collection_item/12", "/discover", "/connections", "/people", "/figures", "/figures/value", "/figures/rare"]
 )
 def test_each_page_opens_before_the_next_load(of_v0_5, client, address):
     assert client.get(address).status_code == 200
 
 
 def test_figures_shows_what_was_loaded_before(of_v0_5, client):
-    page = client.get("/figures").text
+    value = client.get("/figures/value").text
 
+    assert 'id="value"' in value and 'id="wanted"' in client.get("/figures/rare").text
     # What needs the new table says that it waits for the next load
-    assert 'id="value"' in page and 'id="wanted"' in page
-    assert "From the next load on, you see here what your records are offered for" in page
+    assert "From the next load on, you see here what your records are offered for" in value

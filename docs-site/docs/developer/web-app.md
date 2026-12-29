@@ -23,6 +23,8 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
+| `/figures/value` | What the collection is worth at each load, and what changed the prices. `since=` is the period, `by=` what to divide the change by, and `group=` the one of those to show the records of. `/figures` with one of these leads here |
+| `/figures/rare` | The records that many people want and few have |
 | `/config` | Connecting to Discogs, or starting a load |
 | `/receive-token` | Where Discogs sends the user back with a verifier |
 | `/discogs_etl` | With POST: starts a load, or returns the id of the one that runs |
@@ -38,6 +40,10 @@ Before each request, the app checks the [login](#login) when there is a password
 It refuses a POST without the header `X-Groove-Atlas`, which the app's own script sends. A browser does not let a page elsewhere send it, so such a page cannot start a load. A new form or script that sends a POST needs the header too.
 
 The service worker keeps only the offline page, not the pages themselves: those would show an old collection after a load.
+
+## 🧭 The menu {#menu}
+
+`app_explorer/navigation.py` says which parts the menu has, which tabs each part has, and which pages belong to a tab. `layout.html` makes the menu and the tabs from it, and marks where the page is. A new page of the collection gets its place there; `tests/test_navigation.py` fails for one without.
 
 ## 🔐 Logging in {#login}
 

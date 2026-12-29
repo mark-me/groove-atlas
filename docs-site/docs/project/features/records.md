@@ -2,7 +2,7 @@
 icon: lucide/disc-3
 ---
 
-# Collection items
+# Records
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |

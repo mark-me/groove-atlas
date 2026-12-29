@@ -6,6 +6,16 @@ icon: lucide/disc-3
 
 Your own records are the way in; from an artist you go on to what they also made and who they played with. This is what each page shows once your collection is loaded.
 
+The menu has a part for each question. A part with more than one page has tabs at the top.
+
+| Menu | Question | Shows |
+| ---- | -------- | ----- |
+| **Home** | Where do I start? | [The starry sky](#sky) |
+| **Collection** | What do I have? | [Artists](#artists) and [Records](#collection-items) |
+| **Discover** | What do I miss? | [The best known you miss](#discover) |
+| **Connections** | Who belongs with whom? | [Network](#connections) and [People](#people) |
+| **Figures** | What does my collection say? | [Years](#years), [Value](#value) and [Rare and wanted](#rare) |
+
 ## 🌌 The first page {#sky}
 
 Your collection as a night sky. Every artist you have a record of is a star, and the genres are galaxies, with how many artists they hold.
@@ -20,7 +30,7 @@ Your collection as a night sky. Every artist you have a record of is a star, and
 
 ## 🎤 Artists {#artists}
 
-**Artists** in the menu shows five random artists from your collection, and below them the first ten by name. **Refresh** picks five others. The number on a picture is how many of your records are by the artist.
+**Artists**, the first tab of **Collection**, shows five random artists from your collection, and below them the first ten by name. **Refresh** picks five others. The number on a picture is how many of your records are by the artist.
 
 ![The page Artists: five artists at random, and the first of all artists below them](../images/screens/artists.webp){ .screenshot loading=lazy }
 
@@ -114,9 +124,9 @@ At the top you can narrow the list. Choose **Show** after a change.
 - **Genre:** that of the records you have by the artist, as Discogs does not give the genre of each release in its list. An artist you have both jazz and rock by is under both, with everything they made.
 - **More than 3 per artist:** the list has the best known three of each artist, so that one of them does not fill it. This shows all.
 
-## 💿 Collection items {#collection-items}
+## 💿 Records {#collection-items}
 
-**Collection items** works the same way for records: five at random, the first ten by title, and **All** with search.
+**Records**, the other tab of **Collection**, works the same way: five at random, the first ten by title, and **All** with search.
 
 A record's page shows its cover, format, genres and styles, and opens to its artists, [people](#people), tracks and videos. A video opens on the site where it is hosted.
 
@@ -124,7 +134,7 @@ A record's page shows its cover, format, genres and styles, and opens to its art
 
 ## 🕸️ Connections {#connections}
 
-**Connections** shows how the artists in your collection are tied to each other. The network is made when you load your collection. If yours was loaded before the app had this page, load it again.
+**Network**, the first tab of **Connections**, shows how the artists in your collection are tied to each other. The network is made when you load your collection. If yours was loaded before the app had this page, load it again.
 
 ![The network of artists in three colours, with the switches for each kind of tie above it](../images/screens/connections.webp){ .screenshot loading=lazy }
 
@@ -154,7 +164,7 @@ With an artist in the middle, the list below the network has every tie with its 
 
 ## 🎷 People {#people}
 
-The same drummer or producer can be on ten of your records without you knowing it. **People** lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
+The same drummer or producer can be on ten of your records without you knowing it. **People**, the other tab of **Connections**, lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
 
 ![The page People: a track per musician with a block for each record, and one record chosen that four of them are on](../images/screens/people.webp){ .screenshot loading=lazy }
 
@@ -170,7 +180,11 @@ Choose a name to see the records of that person, and what they did on each. For 
 
 ## 📊 Figures {#figures}
 
-**Figures** shows your collection through the years, what it is worth, and which records are rare. Choose a year in one of the first two pictures to see its records below it.
+**Figures** has three tabs: your collection through the years, what it is worth, and which records are rare.
+
+### Years {#years}
+
+Choose a year in one of the two pictures to see its records below it.
 
 ![The first picture of Figures: a record with a ray for each year, the longest for the year with the most records](../images/screens/figures.webp){ .screenshot loading=lazy }
 
@@ -180,6 +194,8 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **A record without a year** is not in the first picture. The line below it says how many there are, and opens them.
 - **A record you have twice** counts twice.
 - **As a table** below each picture has the same numbers.
+
+### Value {#value}
 
 ![The value of a collection at each load, as a wave that rises, with a line through the middle](../images/screens/value.webp){ .screenshot loading=lazy }
 
@@ -210,6 +226,8 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **Choose a slider** to see its records, those that changed the most first. Next to each price is how many people want the record and how many are for sale, with what changed in the same period. That can be a reason for the price, but need not be.
 - **A record in more than one genre** is divided over them, so the sliders add up to what rose and fell. What you bought and what left is not in it.
 - **A slider with fewer than three records** has a dashed edge and says so, as it says little. With more than twelve, those that changed the least are together in **Others**.
+
+### Rare and wanted {#rare}
 
 ![Queues of people behind one who has the record: the longest for the record that is the most wanted for how few have it](../images/screens/wanted.webp){ .screenshot loading=lazy }
 

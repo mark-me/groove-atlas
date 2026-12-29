@@ -26,7 +26,7 @@ The first page is a night sky. Every artist you have a record of is a star, larg
 - **Stars are small**, so pointing or tapping close to one is enough. On a phone the first tap says who it is, and the next opens the page.
 - **On a phone** the galaxies are below each other.
 - **As a list** below the sky has every artist by genre.
-- **Artists** in the menu opens the list. The sky is on the first page only.
+- **Collection** in the menu opens the list. The sky is on the first page only.
 - **"Various"** and "No Artist" are no stars.
 - **Without a collection**, the app opens the settings, as it does now.
 - **The ways to the other pages** that the first page has now stay, below the sky.

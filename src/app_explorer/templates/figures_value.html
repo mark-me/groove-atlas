@@ -1,0 +1,63 @@
+{% extends 'layout.html' %}
+{% from 'macro_cards.html' import day, records -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/figures.css') }}" />
+<script type="module" src="{{ url_for('static', filename='figures.js') }}"></script>
+<h1 class="h3">The value of your collection</h1>
+
+{% if value.loads %}
+{% set currency, first, last = value.currency, value.loads[0], value.loads[-1] %}
+<section id="value" class="mt-3">
+  <h2 class="h4">What is it worth?</h2>
+  <p>
+    About <b>{{ last.middle|money(currency) }}</b> on {{ day(last.at) }}, between {{ last.low|money(currency) }} and {{ last.high|money(currency) }}, for {{ records(last.qty) }}.
+    {% if wave %}
+      {% set more, extra = last.middle - first.middle, last.qty - first.qty %}
+      That is {% if more|way == 'same' %}as much as{% else %}<b>{{ more|abs|money(currency) }} {{ 'more' if more > 0 else 'less' }}</b> than{% endif %} on {{ day(first.at) }}, with
+      {% if extra %}{{ records(extra|abs) }} {{ 'more' if extra > 0 else 'fewer' }}{% else %}as many records{% endif %}.
+    {% else %}
+      From the next load on, you see here how that changes.
+    {% endif %}
+  </p>
+  {% if wave %}
+    <div class="figures-sky wave">
+      <div class="wave-amounts" style="height: {{ wave.height }}px" aria-hidden="true">
+        {% for line in wave.amounts %}<span style="bottom: {{ line.y }}px">{{ line.amount|money(currency) }}</span>{% endfor %}
+      </div>
+      <div class="figures-scroll wave-scroll">
+        <div class="wave-plot" style="height: {{ wave.height }}px; min-width: {{ wave.width }}px" role="group" aria-label="The value at each load">
+          {% for line in wave.amounts %}<i class="wave-grid" style="bottom: {{ line.y }}px"></i>{% endfor %}
+          <svg viewBox="0 0 100 {{ wave.height }}" preserveAspectRatio="none" aria-hidden="true"><polygon points="{{ wave.band }}" /></svg>
+          {% for load in wave.loads %}
+            {% set about = day(load.at) ~ ': ' ~ load.middle|money(currency) ~ ', between ' ~ load.low|money(currency) ~ ' and ' ~ load.high|money(currency) ~ ' · ' ~ records(load.qty) %}
+            <div class="wave-load" role="img" aria-label="{{ about }}" style="left: {{ load.left }}%; width: {{ load.width }}%"></div>
+            <i class="wave-bar" style="left: {{ load.x }}%; bottom: {{ load.bottom }}px; height: {{ load.height }}px"></i>
+          {% endfor %}
+          <svg class="wave-middle" viewBox="0 0 100 {{ wave.height }}" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ wave.line }}" /></svg>
+          {% for load in wave.loads %}<i class="wave-dot" style="left: {{ load.x }}%; bottom: {{ load.middle_y }}px"></i>{% endfor %}
+          {% for date in wave.dates %}<span class="wave-date" style="left: {{ date.x }}%" aria-hidden="true">{{ date.text }}</span>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <p id="wave-about" class="mt-2 mb-1">Each bar is a load, from the lowest to the highest estimate. The line goes through the middle ones. Point at a bar to read its amounts.</p>
+    <details class="mt-2">
+      <summary>As a table</summary>
+      <table class="table table-sm w-auto mt-2">
+        <thead><tr><th>Load</th><th class="text-end">Lowest</th><th class="text-end">Middle</th><th class="text-end">Highest</th><th class="text-end">Records</th></tr></thead>
+        {% for load in value.loads|reverse %}
+          <tr><td>{{ day(load.at) }}</td>{% for amount in (load.low, load.middle, load.high) %}<td class="text-end">{{ amount|money(currency) }}</td>{% endfor %}<td class="text-end">{{ '{:,}'.format(load.qty) }}</td></tr>
+        {% endfor %}
+      </table>
+    </details>
+  {% endif %}
+  <p class="small text-body-secondary mt-2 mb-0">An estimate of Discogs for the whole collection, in the currency of your account there. It is not what you would get for it. Exchange rates move it too, as sellers ask in currencies of their own.{% if chosen_currency %} You chose {{ chosen_currency }} for the prices of your records: this estimate stays in {{ currency }}.{% endif %}</p>
+  {% if value.other_currency %}<p class="small text-body-secondary mt-2 mb-0">{{ value.other_currency }} {{ 'load' if value.other_currency == 1 else 'loads' }} in another currency {{ 'is' if value.other_currency == 1 else 'are' }} not in the picture.</p>{% endif %}
+  {% if value.unreadable %}<p class="small text-body-secondary mt-2 mb-0">Of {{ value.unreadable }} {{ 'load' if value.unreadable == 1 else 'loads' }} the amounts cannot be read.</p>{% endif %}
+</section>
+
+{% include 'figures_changed.html' %}
+{% else %}
+<p class="mt-3">What your collection is worth comes with the next load.</p>
+{% endif %}
+{% endblock %}
