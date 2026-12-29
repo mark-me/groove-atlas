@@ -1,0 +1,114 @@
+/* The collection as a starry sky. analytics/sky.py says where everything is, for a wide screen
+   and for a phone */
+.sky {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--wide);
+    border-radius: 1rem;
+    background: radial-gradient(ellipse, #0F3D44, #06191C 75%);
+}
+
+.sky-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sky-lines line {
+    stroke: #FFFFFF;
+    stroke-width: 1.5;
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+    opacity: .45;
+}
+
+.sky-lines line.is-chosen {
+    stroke: #FF7A59;
+    stroke-width: 2.5;
+    opacity: 1;
+}
+
+.sky-lines.is-narrow {
+    display: none;
+}
+
+.sky-galaxy {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+    pointer-events: none;
+}
+
+.sky-galaxy a {
+    pointer-events: auto;
+}
+
+.sky-haze {
+    fill: url(#haze);
+}
+
+.sky-galaxy a circle {
+    fill: #FFD166;
+}
+
+.sky-galaxy a:focus {
+    outline: none;
+}
+
+.sky-galaxy a.is-chosen circle {
+    fill: #FF7A59;
+    stroke: #FFFFFF;
+    stroke-width: 2;
+}
+
+.sky-galaxy text {
+    fill: #FFFFFF;
+    font-size: 17px;
+    text-anchor: middle;
+}
+
+.sky-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.sky-name {
+    position: absolute;
+    max-width: 16rem;
+    padding: .125rem .5rem;
+    border-radius: .375rem;
+    background: #06191CE6;
+    color: #FFFFFF;
+    font-size: .875rem;
+    pointer-events: none;
+}
+
+.sky-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 14rem;
+}
+
+@media (max-width: 767.98px) {
+    .sky {
+        aspect-ratio: var(--narrow);
+    }
+
+    .sky-lines.is-wide {
+        display: none;
+    }
+
+    .sky-lines.is-narrow {
+        display: block;
+    }
+
+    .sky-galaxy {
+        top: var(--ny);
+        left: var(--nx);
+        width: var(--nw);
+    }
+}

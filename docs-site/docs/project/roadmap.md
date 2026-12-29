@@ -17,7 +17,7 @@ Most pages are lists. This release shows the collection in pictures instead, in 
 - ✅ The work of an artist at a glance · [Design](features/work-at-a-glance.md) · [#99](https://github.com/mark-me/groove-atlas/issues/99)
 - ✅ Musicians as tracks on a tape · [Design](features/musicians-as-tracks.md) · [#100](https://github.com/mark-me/groove-atlas/issues/100)
 - ✅ Through the years · [Design](features/through-the-years.md) · [#43](https://github.com/mark-me/groove-atlas/issues/43)
-- Your collection as a starry sky · [Design](features/starry-sky.md) · [#101](https://github.com/mark-me/groove-atlas/issues/101)
+- ✅ Your collection as a starry sky · [Design](features/starry-sky.md) · [#101](https://github.com/mark-me/groove-atlas/issues/101)
 
 ## v0.6.0 · The collection in figures {#v060}
 

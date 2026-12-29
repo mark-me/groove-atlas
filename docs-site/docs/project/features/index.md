@@ -36,7 +36,7 @@ The app shows its collection in pictures of its own, in the style of the logo an
 | [v0.6.0](../roadmap.md#v060) | [What the collection is worth](collection-value.md) | Planned | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
 | [v0.6.0](../roadmap.md#v060) | [Rare and wanted](rare-and-wanted.md) | Planned | [#45](https://github.com/mark-me/groove-atlas/issues/45) |
 | [v0.6.0](../roadmap.md#v060) | [Discover as a radar](discover-radar.md) | Planned | [#102](https://github.com/mark-me/groove-atlas/issues/102) |
-| [v0.5.0](../roadmap.md#v050) | [Your collection as a starry sky](starry-sky.md) | Planned | [#101](https://github.com/mark-me/groove-atlas/issues/101) |
+| [v0.5.0](../roadmap.md#v050) | [Your collection as a starry sky](starry-sky.md) | Done | [#101](https://github.com/mark-me/groove-atlas/issues/101) |
 | [v0.5.0](../roadmap.md#v050) | [A new page for an artist](artist-page.md) | Done | [#105](https://github.com/mark-me/groove-atlas/issues/105) |
 | [v0.5.0](../roadmap.md#v050) | [An artist as a solar system](solar-system.md) | Done | [#98](https://github.com/mark-me/groove-atlas/issues/98) |
 | [v0.5.0](../roadmap.md#v050) | [The work of an artist at a glance](work-at-a-glance.md) | Done | [#99](https://github.com/mark-me/groove-atlas/issues/99) |

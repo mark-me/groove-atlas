@@ -6,6 +6,18 @@ icon: lucide/disc-3
 
 Your own records are the way in; from an artist you go on to what they also made and who they played with. This is what each page shows once your collection is loaded.
 
+## 🌌 The first page {#sky}
+
+Your collection as a night sky. Every artist you have a record of is a star, and the genres are galaxies, with how many artists they hold.
+
+![The first page: a starry sky with the artists as stars, in a galaxy for each genre](../images/screens/sky.webp){ .screenshot loading=lazy }
+
+- **A larger star** is an artist with more of your records.
+- **Point at a star** to read who it is, and choose it to open [their page](#artists-page). On a phone, tap once to read it and again to open it. With the keyboard, the arrows go from star to star.
+- **An artist is in one galaxy**: the genre that most of your records by them have. The eight genres with the most artists have their own, and the others share one.
+- **A dotted line** ties two artists of different genres who played together. Those are only the strongest few: [Connections](#connections) has them all.
+- **As a list** below the sky has every artist by genre.
+
 ## 🎤 Artists {#artists}
 
 **Artists** in the menu shows five random artists from your collection, and below them the first ten by name. **Refresh** picks five others. The number on a picture is how many of your records are by the artist.
