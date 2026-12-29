@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+{% import 'connections/macro_connections.html' as net with context -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/connections.css') }}" />
+{% if not network.links %}
+  <p>There are no connections between your artists to show. The network is made when a collection is loaded: if yours was
+    loaded before the app had this page, <a href="{{ url_for('config_page') }}">load it again</a>.</p>
+{% else %}
+  <h1 class="net-title">Everyone at once</h1>
+  {{ net.bar({'show': 'all', 'community': community.id_community if community else none}) }}
+  <div id="connections-frame">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      <a class="pill" href="{{ url_for('connections', ties=kept) }}">Around one artist</a>
+      <button type="button" class="pill" data-fit>Fit</button>
+      <button type="button" class="pill" data-full aria-pressed="false">Full screen</button>
+    </div>
+    <div class="connections-box">
+      <div id="connections-network" data-url="{{ url_for('connections_network') }}" data-page="{{ url_for('connections') }}" data-ties="{{ ties|join(',') }}"{% if kept is not none %} data-kept="{{ kept }}"{% endif %}{% if community %} data-community="{{ community.id_community }}"{% endif %}></div>
+      <div class="connections-loading" data-loading><span class="spinner-border spinner-border-sm"></span> Drawing…</div>
+    </div>
+    <p class="my-2">
+      <span data-info aria-live="polite"></span>
+      <a class="pill ms-2" data-to-centre hidden>Put in the middle</a>
+      <a class="pill ms-2" data-to-page hidden>Artist page</a>
+    </p>
+    <details open data-legend-box>
+      <summary>Communities</summary>
+      <div class="connections-legend" data-legend></div>
+    </details>
+  </div>
+  {{ net.names() }}
+  <script src="{{ url_for('static', filename='vendor/cytoscape.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='connections.js') }}"></script>
+{% endif %}
+{% endblock %}

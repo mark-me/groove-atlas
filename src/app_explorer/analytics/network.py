@@ -1,5 +1,6 @@
 """The queries behind the Connections page."""
 
+from collections import Counter
 from dataclasses import dataclass, field
 
 import igraph as ig
@@ -7,6 +8,7 @@ import igraph as ig
 from db_operations import DBStorage
 
 from .artists import SQL_PICTURE
+from .ring import Size, behind, on_ring
 
 # The kinds of tie, the closest first: a line is drawn as its closest one
 TIES = {
@@ -15,6 +17,8 @@ TIES = {
     "together": "Together on a record",
     "credit": "On the record",
 }
+# Of who comes next, behind the ring
+QTY_NEXT = 12
 
 
 @dataclass
@@ -62,6 +66,8 @@ class Network(DBStorage):
             ORDER BY v.id_artist
         """
         self.artists = {row["id_artist"]: row for row in self.read_sql(sql).to_dicts()}
+        for artist in self.artists.values():
+            artist["picture"] = artist["url_image_150"] or artist["url_image"] or None
         self.communities = self.read_table("artist_community").sort("id_community").to_dicts()
         sql = """
             SELECT e.*, r.title
@@ -98,7 +104,6 @@ class Network(DBStorage):
                     "community": a["id_community"],
                     "x": a["x"],
                     "y": a["y"],
-                    "picture": a["url_image_150"] or a["url_image"] or None,
                 }
                 for a in self.artists.values()
             ],
@@ -149,9 +154,74 @@ class Network(DBStorage):
             key=lambda pair: (
                 order.index(pair[1].ties[0]),
                 -len(pair[1].records),
+                -(pair[0]["qty_collection_items"] or 0),
                 pair[0]["name_artist"].casefold(),
+                pair[0]["id_artist"],
             ),
         )
+
+    def most_tied(self) -> dict | None:
+        """The artist of the collection with the most ties, the first by name when there are more.
+
+        Returns:
+            dict | None: The artist, or None in a network without ties.
+        """
+        qty = Counter(id_artist for link in self.links for id_artist in (link.one, link.other))
+        return min(
+            (self.artists[id_artist] for id_artist in qty),
+            key=lambda a: (not a["in_collection"], -qty[a["id_artist"]], a["name_artist"].casefold(), a["id_artist"]),
+            default=None,
+        )
+
+    def picture(self, id_artist: int, around: list, ties: set, size: Size) -> dict:
+        """The network around an artist, with a place for everyone who is shown.
+
+        Args:
+            id_artist (int): The artist in the middle.
+            around (list): Who they are tied to, as `around` gives them.
+            ties (set): The kinds of tie that count.
+            size (Size): For which screen.
+
+        Returns:
+            dict: The `size`, who is on the `ring` and who comes `next`, each an artist with an `x`
+                and `y` from the middle, and the `lines`: from and to where, the closest `tie`, and
+                whether it `is_near`, so one to the middle.
+        """
+        shown = around[: size.most]
+        places = dict(zip((artist["id_artist"] for artist, _ in shown), on_ring(len(shown), size), strict=True))
+        lines = [(places[artist["id_artist"]], (0, 0), link.ties[0], True) for artist, link in shown]
+        tied = {id_artist, *(artist["id_artist"] for artist, _ in around)}
+        further = {}
+        for link in self._along(ties):
+            ends = {link.one, link.other}
+            if ends <= places.keys():
+                lines.append((places[link.one], places[link.other], link.ties[0], False))
+            elif len(ends & places.keys()) == 1 and not ends - places.keys() & tied:
+                (other,), (near,) = ends - places.keys(), ends & places.keys()
+                further.setdefault(other, []).append((places[near], link.ties[0]))
+        chosen = sorted(
+            further,
+            key=lambda id_: (-len(further[id_]), -(self.artists[id_]["qty_collection_items"] or 0), id_),
+        )[:QTY_NEXT]
+        spots = behind([[place for place, _ in further[id_]] for id_ in chosen], list(places.values()), size)
+        found = {id_: spot for id_, spot in zip(chosen, spots, strict=True) if spot}
+        lines += [(spot, place, tie, False) for id_, spot in found.items() for place, tie in further[id_]]
+        return {
+            "size": size,
+            "ring": [self._at(id_, place) for id_, place in places.items()],
+            "next": [self._at(id_, place) for id_, place in found.items()],
+            "lines": [
+                {"from": one, "to": other, "tie": tie, "is_near": is_near}
+                for one, other, tie, is_near in sorted(lines, key=lambda line: line[3])
+            ],
+        }
+
+    def _at(self, id_artist: int, place: tuple) -> dict:
+        return self.artists[id_artist] | {"x": place[0], "y": place[1]}
+
+    def community(self, id_community: int | None) -> dict | None:
+        """A community of the network, or None for who is in none."""
+        return next((c for c in self.communities if c["id_community"] == id_community), None)
 
     def way(self, id_from: int, id_to: int, ties: set) -> list:
         """The shortest way from one artist to another.

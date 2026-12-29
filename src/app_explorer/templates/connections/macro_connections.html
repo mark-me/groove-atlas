@@ -1,0 +1,86 @@
+{# An address on this page, with the kinds of tie that are on #}
+{% macro to(artist, target=none) -%}
+  {{ url_for('connections', artist=artist.id_artist, to=target.id_artist if target else none, ties=kept) }}
+{%- endmacro %}
+
+{# The same page around someone else. What to swap is with #network #}
+{% macro walk(artist) -%}
+  {% set address = to(artist) %}href="{{ address }}" hx-get="{{ address }}"
+{%- endmacro %}
+
+{% macro face(artist, size, is_centre=false, moves=false) -%}
+  <img src="{{ artist.picture or '/static/images/default_artist.png' }}" width="{{ size }}" height="{{ size }}" loading="lazy" alt="" class="net-face{% if is_centre %} is-centre{% endif %}{% if not artist.in_collection %} is-elsewhere{% endif %}"{% if moves %} style="view-transition-name: artist-{{ artist.id_artist }}"{% endif %} />
+{%- endmacro %}
+
+{% macro line(tie) -%}
+  <svg class="net-sample" viewBox="0 0 28 4" width="28" height="4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2" class="tie-{{ tie }}" /></svg>
+{%- endmacro %}
+
+{# What ties two artists, and on which records #}
+{% macro what_ties(link) %}
+  {% set names %}{% for tie in link.ties %}<span class="net-tie">{{ line(tie) }}{{ tie_names[tie] }}</span>{% endfor %}{% endset %}
+  {% if link.records %}
+    <details>
+      <summary>{{ names }}</summary>
+      <ul>
+        {% for record in link.records %}
+          <li><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a>
+            {%- if record.detail %} · {{ record.detail }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% else %}<div>{{ names }}</div>{% endif %}
+{% endmacro %}
+
+{# The kinds of tie, and the search field. `here` is what the address keeps besides the kinds #}
+{% macro bar(here) %}
+  <div class="net-bar">
+    <div class="net-kinds" role="group" aria-label="Ties to show">
+      {% for tie, name in tie_names.items() %}
+        {% set is_on = tie in ties %}
+        {% set left = ties|reject('equalto', tie)|list if is_on else ties + [tie] %}
+        {% set address = url_for('connections', ties=left|join(',') if left|length < tie_names|length else none, **here) %}
+        <a id="tie-{{ tie }}" class="pill net-kind" role="switch" aria-checked="{{ 'true' if is_on else 'false' }}" href="{{ address }}"{% if 'show' not in here %} hx-get="{{ address }}"{% endif %}>{{ line(tie) }}{{ name }}</a>
+      {% endfor %}
+    </div>
+    <form action="{{ url_for('connections') }}" role="search" class="net-search">
+      <input class="form-control" type="search" name="q" list="connections-artists" placeholder="Search all artists" aria-label="Artist to put in the middle" value="{{ request.args.get('q', '') }}" required>
+      {% if kept is not none %}<input type="hidden" name="ties" value="{{ kept }}">{% endif %}
+      <button class="pill">Show</button>
+    </form>
+  </div>
+  {{ choices(candidates, request.args.get('q')) }}
+{% endmacro %}
+
+{# A name that several share, or that nobody has #}
+{% macro choices(artists, asked, centre=none) %}
+  {% if artists %}
+    <div class="alert alert-secondary">
+      Which one?
+      {% for artist in artists[:20] %}
+        <a class="btn btn-outline-light btn-sm m-1" href="{{ to(centre, artist) if centre else to(artist) }}">{{ artist.name_artist }}</a>
+      {% endfor %}
+      {% if artists|length > 20 %}and {{ artists|length - 20 }} more{% endif %}
+    </div>
+  {% elif asked and not network.find(asked) %}
+    <div class="alert alert-secondary">No artist in the network is called “{{ asked }}”.</div>
+  {% endif %}
+{% endmacro %}
+
+{% macro find_way(centre, is_open=false) %}
+  <details class="net-find"{% if is_open %} open{% endif %}>
+    <summary class="pill">Find the way to…</summary>
+    <form action="{{ url_for('connections') }}">
+      <input type="hidden" name="artist" value="{{ centre.id_artist }}">
+      {% if kept is not none %}<input type="hidden" name="ties" value="{{ kept }}">{% endif %}
+      <input class="form-control" type="search" name="to_q" list="connections-artists" placeholder="Artist" aria-label="The way from {{ centre.name_artist }} to" value="{{ request.args.get('to_q', '') }}" required>
+      <button class="pill">Find</button>
+    </form>
+  </details>
+{% endmacro %}
+
+{% macro names() %}
+  <datalist id="connections-artists">
+    {% for artist in network.artists.values() if artist.id_community %}<option value="{{ artist.name_artist }}">{% endfor %}
+  </datalist>
+{% endmacro %}

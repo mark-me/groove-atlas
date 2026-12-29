@@ -22,9 +22,11 @@ from requests.exceptions import RequestException
 
 from app_explorer.analytics import (
     Around,
+    PHONE,
     QTY_PER_ARTIST,
     QTY_RECORDS,
     TIES,
+    WIDE,
     Artists,
     Desk,
     Discover,
@@ -519,10 +521,10 @@ def discover():
 def connections():
     """Connections page.
 
-    This route renders the network of artists: the whole of it, or around one artist. The query
-    has the artist to put in the middle (`artist`, or `q` for a name), how many steps to show
-    around it (`steps`), the kinds of tie that count (`ties`), and the artist to find the way to
-    (`to`, or `to_q` for a name).
+    This route renders the network around one artist, the way from one artist to another, or with
+    `show=all` the whole of it, with a `community` to light up. The query has the artist to put in
+    the middle (`artist`, or `q` for a name), the kinds of tie that count (`ties`), and the artist
+    to find the way to (`to`, or `to_q` for a name).
     """
     network = Network(file_db=file_db)
     given = request.args.get("ties")
@@ -536,24 +538,38 @@ def connections():
         found = network.find(request.args.get(key_name, ""))
         return (found[0], []) if len(found) == 1 else (None, found)
 
-    centre, candidates = chosen("artist", "q")
-    target, target_candidates = chosen("to", "to_q") if centre else (None, [])
-    way = network.way(centre["id_artist"], target["id_artist"], set(ties)) if target else []
+    asked, candidates = chosen("artist", "q")
+    target, target_candidates = chosen("to", "to_q") if asked else (None, [])
+    shown = {
+        "network": network, "tie_names": TIES, "ties": ties, "candidates": candidates, "target_candidates": target_candidates,
+        # In every address on the page, once someone has chosen
+        "kept": ",".join(ties) if len(ties) < len(TIES) else None,
+    }
+    if request.args.get("show") == "all" or not network.links:
+        return render_template(
+            "connections/everyone.html",
+            community=network.community(request.args.get("community", type=int)),
+            title="Connections",
+            **shown,
+        )
+    centre = asked or network.most_tied()
+    if target:
+        way = network.way(centre["id_artist"], target["id_artist"], set(ties))
+        title = f"From {centre['name_artist']} to {target['name_artist']}"
+        return render_template("connections/way.html", centre=centre, target=target, way=way, title=title, **shown)
+    around = network.around(centre["id_artist"], set(ties))
+    is_person = not centre["in_collection"] and People(file_db=file_db).person(centre["id_artist"]) is not None
     return render_template(
-        "connections/connections.html",
-        network=network,
-        tie_names=TIES,
-        ties=ties,
-        ties_given=given is not None,
+        "connections/around.html",
         centre=centre,
-        candidates=candidates,
-        target=target,
-        target_candidates=target_candidates,
-        way=way,
-        # All of them: the switches on the page show and hide them
-        around=network.around(centre["id_artist"], set(TIES)) if centre and not target else [],
-        steps=2 if request.args.get("steps") == "2" else 1,
-        title="Connections",
+        around=around,
+        pictures={
+            name: network.picture(centre["id_artist"], around, set(ties), size) for name, size in (("wide", WIDE), ("phone", PHONE))
+        },
+        community=network.community(centre["id_community"]),
+        page="artist" if centre["in_collection"] else "person" if is_person else None,
+        title=f"Connections of {centre['name_artist']}",
+        **shown,
     )
 
 

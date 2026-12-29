@@ -60,7 +60,7 @@
 {% if sky %}
 <section id="about-sky" class="mb-4">
   <p class="small text-body-secondary mt-3 mb-2">A star is an artist, larger with more of your records. Each is in the genre that most of those have. Choose a star to open the artist.
-    {%- if sky.ties %} A line ties two artists of different genres who made music together. These are only the strongest: <a href="{{ url_for('connections') }}">Connections</a> has them all.{% endif %}</p>
+    {%- if sky.ties %} A line ties two artists of different genres who made music together. These are only the strongest: <a href="{{ url_for('connections', show='all') }}">Connections</a> has them all.{% endif %}</p>
   <details>
     <summary>As a list</summary>
     {% if sky.ties %}

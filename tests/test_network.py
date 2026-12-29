@@ -1,8 +1,32 @@
 """Tests for the network of artists: how a load derives it, and the pages that show it."""
 
+import html
+import re
+
 import pytest
 
 EVERYTHING = (11, 12, 13, 14, 15, 16)
+
+
+def in_list(page: str) -> dict:
+    """Who is in the list next to the picture, each with the kinds of tie and the records."""
+    found = {}
+    for item in re.findall(r'<li>\s*<img [^>]*>\s*<div>(.*?)</div>\s*</li>', page.partition('class="net-panel"')[2], re.S):
+        ((id_artist, name),) = re.findall(r'<a href="/connections\?(?:ties=[^&"]*&amp;)?artist=(\d+)[^"]*"[^>]*>([^<]+)</a>', item)
+        kinds = re.findall(r'</svg>([^<]+)</span>', item)
+        found[int(id_artist)] = (html.unescape(name), kinds, [int(id_) for id_ in re.findall(r"/collection_item/(\d+)", item)])
+    return found
+
+
+def in_picture(page: str, kind: str = "wide", part: str = "net-planet") -> list:
+    """Who is on the ring of the picture, or behind it with `net-planet is-next`."""
+    picture = page.partition(f'class="net-picture is-{kind}"')[2].partition("</nav>")[0]
+    return [int(id_) for id_ in re.findall(rf'<a class="{part}(?: is-right)?" [^>]*?artist=(\d+)', picture)]
+
+
+def on_the_way(page: str) -> list:
+    way = page.partition('class="net-way"')[2].partition("</ol>")[0]
+    return [int(id_) for id_ in re.findall(r'class="net-stop"><a href="[^"]*?artist=(\d+)', way)]
 
 
 def ties(query):
@@ -125,17 +149,118 @@ def test_around_an_artist_are_its_ties_with_the_records(load, client):
 
     page = client.get("/connections?artist=3").text
 
-    assert "Connections of Ann O&#39;Neil" in page
-    assert "/collection_item/14" in page
-    assert "Ann O&#39;Neil: Bass" in page
+    assert 'tabindex="-1">Ann O&#39;Neil</h1>' in page and "Ann O&#39;Neil: Bass" in page
+    # The closest first: another name, the bands she is in, and those she is on a record of or with
+    assert list(in_list(page)) == [7, 1, 2, 4, 5]
+    assert in_list(page)[7][1] == ["Other name"] and in_list(page)[5][1:] == (["On the record"], [14])
+
+
+def test_every_tie_is_in_the_list_with_its_kinds_and_records(load, client, query):
+    names = {"name": "Other name", "member": "Member", "together": "Together on a record", "credit": "On the record"}
+    load(*EVERYTHING)
+    rows = query("SELECT id_artist_from, id_artist_to, relation_type, id_release FROM artist_edge")
+
+    for id_artist in {id_ for row in rows for id_ in row[:2]}:
+        expected = {}
+        for one, other, tie, id_release in rows:
+            if id_artist in (one, other):
+                kinds, records = expected.setdefault(other if id_artist == one else one, (set(), set()))
+                kinds.add(names[tie])
+                records |= {id_release} - {None}
+        page = client.get(f"/connections?artist={id_artist}").text
+        assert {id_: (set(kinds), set(records)) for id_, (_, kinds, records) in in_list(page).items()} == expected
+        assert f"tied to {len(expected)}</p>" in page
+
+
+def test_the_ring_has_the_closest_and_the_page_says_of_how_many(load, client, app_dir):
+    from db_operations import DBStorage
+
+    load(*EVERYTHING)
+    db = DBStorage(str(app_dir / "collection.db"))
+    for id_ in range(100, 115):
+        db.execute_sql(f"INSERT INTO artist_vertex BY NAME SELECT {id_} AS id_artist, 'Player {id_}' AS name_artist, 0 AS in_collection, 0 AS qty_collection_items, 1 AS id_community")
+        db.execute_sql(f"INSERT INTO artist_edge BY NAME SELECT 3 AS id_artist_from, {id_} AS id_artist_to, 'credit' AS relation_type, 14 AS id_release, 'x' AS detail")
+        db.execute_sql(f"INSERT INTO artist_edge BY NAME SELECT {id_} AS id_artist_from, {id_ + 100} AS id_artist_to, 'member' AS relation_type")
+        db.execute_sql(f"INSERT INTO artist_vertex BY NAME SELECT {id_ + 100} AS id_artist, 'Next {id_}' AS name_artist, 0 AS in_collection, 0 AS qty_collection_items, 1 AS id_community")
+
+    page = client.get("/connections?artist=3").text
+
+    everyone = list(in_list(page))
+    assert len(everyone) == 20 and "tied to 20</p>" in page
+    assert in_picture(page) == everyone[:12] and in_picture(page, "phone") == everyone[:6]
+    assert "The picture has the 12 closest of 20." in page and "The picture has the 6 closest of 20." in page
+    # Who comes next is tied to someone on the ring, and not to the middle
+    behind = in_picture(page, part="net-planet is-next")
+    assert behind and {id_ - 100 for id_ in behind} <= set(everyone[:12])
+
+
+def test_the_page_opens_with_who_has_the_most_ties_in_the_collection(load, client):
+    load(*EVERYTHING)
+
+    page = client.get("/connections").text
+
+    assert "Ann O&#39;Neil</h1>" in page and "tied to 5</p>" in page
+
+
+def test_a_kind_that_is_off_is_not_in_the_ring_nor_in_the_list(load, client):
+    load(*EVERYTHING)
+
+    page = client.get("/connections?artist=3&ties=member,name").text
+
+    assert list(in_list(page)) == in_picture(page) == [7, 1, 2]
+    assert "tied to 3</p>" in page and "/collection_item/14" not in page
+    assert re.findall(r'id="tie-(\w+)"[^>]*aria-checked="false"', page) == ["together", "credit"]
+    # Who you go on to keeps the kinds
+    assert all("ties=name,member" in address for address in re.findall(r'class="net-planet" [^>]*href="([^"]+)"', page))
+    nothing = client.get("/connections?artist=3&ties=").text
+    assert "No ties of these kinds." in nothing and not in_picture(nothing)
+
+
+def test_who_is_in_the_middle_leads_to_the_page_they_have(load, client):
+    load(11, 12)
+
+    assert re.search(r'href="/artist/1">Open the page', client.get("/connections?artist=1").text)
+    assert re.search(r'href="/person/3">Open the page', client.get("/connections?artist=3").text)
+
+
+def test_an_address_with_two_steps_opens_the_same_page(load, client):
+    load(*EVERYTHING)
+
+    assert client.get("/connections?artist=1&steps=2").text == client.get("/connections?artist=1").text
+
+
+def test_everyone_can_be_seen_with_the_community_of_the_middle(load, client):
+    load(*EVERYTHING)
+
+    ((address, _),) = re.findall(r'community <a href="([^"]+)">([^<]+)', client.get("/connections?artist=1").text)
+    page = client.get(html.unescape(address)).text
+    assert 'data-url="/connections/network.json"' in page and 'data-community="' in page
+    assert 'data-community="' not in client.get("/connections?show=all&community=999").text
+    assert 'data-ties="member"' in client.get("/connections?show=all&ties=member").text
+
+
+@pytest.mark.parametrize("name", ["WIDE", "PHONE"])
+def test_nobody_is_on_someone_else_in_the_picture(app_dir, name):
+    from app_explorer.analytics import ring
+
+    size = getattr(ring, name)
+    for qty in range(1, size.most + 1):
+        places = ring.on_ring(qty, size)
+        boxes = [ring.box((0, 0), size), *(ring.box(place, size) for place in places)]
+        half = size.next / 2
+        found = [place for place in ring.behind([[places[i % qty]] for i in range(12)], places, size) if place]
+        boxes += [(x - half, y - half, x + half, y + half) for x, y in found]
+        assert len(places) == qty and len(found) == 12
+        assert all(ring.room(one, other) > 0 for i, one in enumerate(boxes) for other in boxes[:i])
+        assert all(abs(x) <= size.width / 2 and abs(y) <= size.height / 2 for a, b, c, d in boxes for x, y in ((a, b), (c, d)))
 
 
 def test_the_way_between_two_artists_goes_along_the_ties_that_are_on(load, client):
     load(*EVERYTHING)
 
-    assert 'data-way="2,3,7"' in client.get("/connections?artist=2&to=7").text
+    assert on_the_way(client.get("/connections?artist=2&to=7").text) == [2, 3, 7]
     assert "No way leads" in client.get("/connections?artist=2&to=7&ties=member").text
-    assert 'data-way="2"' in client.get("/connections?artist=2&to=2").text
+    assert on_the_way(client.get("/connections?artist=2&to=2").text) == [2]
 
 
 def test_an_artist_is_found_by_name(load, client):
@@ -144,7 +269,7 @@ def test_an_artist_is_found_by_name(load, client):
     assert "Connections of Ann" in client.get("/connections", query_string={"q": "o'neil"}).text
     assert "Which one?" in client.get("/connections?q=ann").text
     assert "No artist in the network" in client.get("/connections?q=nobody").text
-    assert 'data-way="2,3,7"' in client.get("/connections?artist=2&to_q=annie").text
+    assert on_the_way(client.get("/connections?artist=2&to_q=annie").text) == [2, 3, 7]
 
 
 @pytest.mark.parametrize("address", ["artist=999", "artist=x", "artist=1&to=999"])
