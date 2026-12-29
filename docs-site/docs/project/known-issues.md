@@ -8,12 +8,6 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 
 **Risk** is how likely the problem is to bite, and how bad it is when it does.
 
-## 🎤 Artists {#artists}
-
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| **Similar artists** on the page of an artist can show others, or in another order, each time the page is opened: many are equally alike, and nothing decides who goes first | Low | Someone you saw a moment ago can be gone when you come back | [#194](https://github.com/mark-me/groove-atlas/issues/194) |
-
 ## 🧰 Development {#development}
 
 | Issue | Risk | Impact | More |

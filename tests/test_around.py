@@ -78,6 +78,28 @@ def test_who_has_the_most_records_is_shown_and_the_list_has_everyone(load, clien
         assert everyone.count(f">{name}<") == 1
 
 
+def test_similar_artists_stay_the_same_whatever_order_the_database_gives(load, app_dir, monkeypatch):
+    from app_explorer.analytics import Artists
+    from db_operations import DBStorage
+
+    # Forty who are equally alike, of whom 25 are shown; the last by name has the most records
+    artists, releases = dict(fake_discogs.ARTISTS), dict(fake_discogs.RELEASES)
+    for i in range(40):
+        artists[100 + i] = (f"Player {139 - i}", [], [], [], 0)
+        releases[2000 + i] = (f"Record {i}", [100 + i], ["Rock"], ["Indie Rock"], [])
+    releases[2040] = ("One more", [100], ["Rock"], ["Indie Rock"], [])
+    monkeypatch.setattr(fake_discogs, "ARTISTS", artists)
+    monkeypatch.setattr(fake_discogs, "RELEASES", releases)
+    load(11, 14, *range(2000, 2041))
+    file_db = str(app_dir / "collection.db")
+    expected = ["Player 139", *(f"Player {100 + i}" for i in range(24))]
+
+    for order in ("id_artist, id_artist_1", "id_artist DESC, id_artist_1 DESC", "hash(id_artist_1)"):
+        for table in ("artist_similarity_genres", "artist_similarity_styles"):
+            DBStorage(file_db).execute_sql(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM {table} ORDER BY {order}")
+        assert [a["name_artist"] for a in Artists(file_db=file_db).similar_genre_style(1)] == expected
+
+
 def test_everyone_leads_somewhere(load, client, orbits, band):
     records = band({100: 1, 101: 0})
     load(11, *records)
