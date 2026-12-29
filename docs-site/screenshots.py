@@ -43,6 +43,7 @@ SCREENS = {
     "works": ("/artist/1", "#works"),
     "missing": ("/artist/1", "#missing"),
     "discover": ("/discover", None),
+    "radar": ("/discover", "#radar"),
     "record": ("/collection_item/1001", None),
     "connections": ("/connections", None),
     "people": ("/people", None),

@@ -29,6 +29,39 @@
     {% if found.releases %}
       <p>{{ '{:,}'.format(found.qty) }} {{ 'release' if found.qty == 1 else 'releases' }} by your artists, singles included
         {%- if not chosen.all %}, at most {{ qty_per_artist }} per artist{% endif %}. Choose one to open it on Discogs.</p>
+      {% if radar %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/radar.css') }}" />
+        <script type="module" src="{{ url_for('static', filename='discover.js') }}"></script>
+        <section id="radar" class="radar mb-4">
+          <div class="radar-screen" role="group" aria-label="The best known, those that most people have closest to the middle">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="radar-disc" cx="50" cy="50" r="{{ radar.outer }}" />
+              {% for ring in radar.rings %}<circle class="radar-ring" cx="50" cy="50" r="{{ ring.radius }}" />{% endfor %}
+              {% for sector in radar.sectors if sector.edge %}<line class="radar-edge" x1="50" y1="50" x2="{{ sector.edge[0] }}" y2="{{ sector.edge[1] }}" />{% endfor %}
+            </svg>
+            <i class="radar-sweep" style="inset: {{ 50 - radar.outer }}%"></i>
+            {% for sector in radar.sectors %}<span class="radar-decade" style="left: {{ sector.x }}%; top: {{ sector.y }}%" aria-hidden="true">{{ sector.decade }}s</span>{% endfor %}
+            {% for ring in radar.rings %}<span class="radar-people" style="top: {{ 50 + ring.radius }}%" aria-hidden="true">{{ '{:,}'.format(ring.people) }}</span>{% endfor %}
+            {% for release in radar.releases %}
+              <a href="{{ release.url_discogs }}" target="_blank" rel="noopener" class="radar-release{% if release.number %} is-named{% endif %}" style="left: {{ release.x }}%; top: {{ release.y }}%" aria-label="{{ release.title }} by {{ release.artists|map(attribute='name_artist')|map('plain_name')|join(' and ') }}, {{ release.year }}{% if release.qty_has %} · {{ '{:,}'.format(release.qty_has) }} {{ 'has' if release.qty_has == 1 else 'have' }} it{% endif %}">{% if release.number %}<b>{{ release.number }}</b>{% endif %}</a>
+            {% endfor %}
+          </div>
+          <div class="radar-text">
+            <p id="radar-about" class="radar-about">Each circle is a release you miss, in the sector of its decade. The closer to the middle, the more people have it. Point at one to read what it is, and choose it to open it on Discogs.</p>
+            <h2 class="h5">The closest to the middle</h2>
+            <ol>
+              {% for release in radar.releases if release.number %}
+                <li><b>{{ release.title }}</b><br /><span class="small text-body-secondary">{{ release.artists|map(attribute='name_artist')|map('plain_name')|join(', ') }} · {{ release.year }}{% if release.qty_has %} · {{ '{:,}'.format(release.qty_has) }} {{ 'has' if release.qty_has == 1 else 'have' }} it{% endif %}</span></li>
+              {% endfor %}
+            </ol>
+            {% if radar.sectors|length > 1 %}
+              {% set most = radar.sectors|sort(attribute='qty')|last %}
+              <p>Most are from the <b>{{ most.decade }}s</b>: {{ most.qty }} of these {{ radar.releases|length }}.</p>
+            {% endif %}
+            <p class="small text-body-secondary mb-0">The best known {{ '{:,}'.format(found.best|length) }} of {{ '{:,}'.format(found.qty) }}{% if radar.without_year %}, of which {{ radar.without_year }} without a year {{ 'is' if radar.without_year == 1 else 'are' }} only in the list{% endif %}.{% if radar.rings %} The numbers in the rings are how many people have what is within them, at least.{% endif %}</p>
+          </div>
+        </section>
+      {% endif %}
       {{ card_macro.list_releases(found.releases, show_artist=true, shown=found.releases|length) }}
       {{ paging_macro.to_other_pages(found, 'discover', chosen) }}
     {% else %}

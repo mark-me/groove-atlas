@@ -101,6 +101,8 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `Wanted.records` in `analytics/wanted.py` compares how many want and have each record, by the last load alone. `queues` works out how many figures each queue has, and CSS repeats one figure so many times, in `figures_wanted.html`.
 
+`radar` in `analytics/radar.py` places the first two hundred of the list of **Discover**, from the same query as its first page. How far a release is from the middle goes by its place in the list, and within its sector it gets the place with the most room. `readBelow` in `static/one_stop.js` writes what you point at below a picture, for the radar and for **Figures**.
+
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
 ## 🕸️ Drawing the network

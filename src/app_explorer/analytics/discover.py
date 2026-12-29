@@ -8,6 +8,8 @@ from .paging import divide
 
 QTY_PER_ARTIST = 3
 QTY_PER_PAGE = 48
+# How many are in the radar above the first page
+QTY_BEST = 200
 
 
 class Discover(DBStorage):
@@ -76,7 +78,8 @@ class Discover(DBStorage):
 
         Returns:
             dict: The `releases`, each once with all its `artists` in the collection, the `page`
-                and how many `pages` and releases (`qty`) there are.
+                and how many `pages` and releases (`qty`) there are. With the first page also the
+                `best`, more of them for the radar.
         """
         chosen = f"""
             {self._sql_missing()},
@@ -115,13 +118,19 @@ class Discover(DBStorage):
             INNER JOIN chosen c ON c.type = m.type AND c.id = m.id
             GROUP BY m.type, m.id
             ORDER BY MAX(m.qty_has) DESC, m.type, MIN(m.year) NULLS LAST, MAX(m.title), m.id
-            LIMIT {QTY_PER_PAGE} OFFSET {(page - 1) * QTY_PER_PAGE}
+            LIMIT {QTY_BEST if page == 1 else QTY_PER_PAGE} OFFSET {(page - 1) * QTY_PER_PAGE}
         """
         releases = self.read_sql(sql, **choice).to_dicts()
         for release in releases:
             release["id_release_owned"] = None
             release["url_discogs"] = f"https://www.discogs.com/{release['type']}/{release['id']}"
-        return {"releases": releases, "qty": qty, "page": page, "pages": pages}
+        return {
+            "releases": releases[:QTY_PER_PAGE],
+            "best": releases if page == 1 else [],
+            "qty": qty,
+            "page": page,
+            "pages": pages,
+        }
 
     def _sql_missing(self) -> str:
         """The start of a query, with `missing`: a row per release and artist in the collection."""

@@ -15,6 +15,7 @@ What changed for who uses the app, the newest first.
 - Whether your purchases gain or lose, on **Figures**: a balloon for each record, above the horizon when it is worth more than at the start and below it when it is worth less. Choose one to open the record.
 - Where the change comes from, on **Figures**: a mixing desk with a slider for each genre, decade, format or label. Choose one to see its records, with how many more or fewer people want them and are selling them.
 - [Rare and wanted](features/rare-and-wanted.md), on **Figures**: your records that many people want and few have, each with a queue of those who want it. It works with what is loaded already.
+- [Discover as a radar](features/discover-radar.md), above its list: the best known two hundred that you miss, in a sector for each decade. The closer to the middle, the more people have it.
 - You can choose the [currency](../user/connect-discogs.md#currency) of the price of a record, with `GROOVE_ATLAS_CURRENCY`.
 - A load keeps that currency, and which records you had at that moment. The pictures of what changed the value use it, so their history starts with your first load from this version on.
 
