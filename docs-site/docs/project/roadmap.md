@@ -27,7 +27,9 @@ The app knows more of the albums that are not in your collection, lets you hear 
 - Hide a release that is not for you · [Design](features/not-for-me.md) · [#152](https://github.com/mark-me/groove-atlas/issues/152)
 - Your wantlist of Discogs in Discover · [Design](features/wantlist.md) · [#153](https://github.com/mark-me/groove-atlas/issues/153)
 - **Discover** opens with an album worth finding and why it suits you, and lets you look through what you miss one at a time · [Design](features/discover-page.md) · [#181](https://github.com/mark-me/groove-atlas/issues/181)
+- An artist has the same similar artists each time you open the page · [#194](https://github.com/mark-me/groove-atlas/issues/194)
 - The settings and the load get a module of their own, apart from the pages of the collection · [#171](https://github.com/mark-me/groove-atlas/issues/171)
+- Covers look the same on every page, from one style · [#195](https://github.com/mark-me/groove-atlas/issues/195)
 
 ## Not planned yet {#not-planned}
 

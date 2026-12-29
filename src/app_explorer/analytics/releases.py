@@ -5,39 +5,6 @@ from db_operations import DBStorage
 from .artists import SQL_PICTURE, SQL_YEAR
 
 
-class Releases(DBStorage):
-    """Provides methods for accessing release data.
-
-    This class interacts with the database to retrieve information about
-    music releases, including details and associated artists, videos, tracks,
-    formats, labels, genres, and styles.
-    """
-    def __init__(self, file_db, schema="main"):
-        """Initializes Releases with database connection details.
-
-        Args:
-            file_db: Path to the database file.
-            schema (str, optional): The database schema to use. Defaults to "main".
-        """
-        super().__init__(file_db, schema)
-
-    def get_release(self, id_release: int) -> dict | None:
-        """Retrieves a specific release by ID.
-
-        This method retrieves detailed information about a single release from the database,
-        including its artists, videos, tracks, formats, labels, genres, and styles.
-
-        Args:
-            id_release (int): The ID of the release to retrieve.
-
-        Returns:
-            dict | None: None when the release is not there, otherwise a dictionary containing the release information.
-        """
-        release = Release(id_release=id_release, file_db=self.file_db)
-        dict_release = release.data()
-        return dict_release
-
-
 class Release(DBStorage):
     """Provides methods for accessing data about a specific release.
 

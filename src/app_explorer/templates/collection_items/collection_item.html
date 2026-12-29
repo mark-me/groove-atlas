@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% import 'macro_cards.html' as card_macro -%}
 {% import 'people/macro_people.html' as people_macro with context -%}
 
 {% macro to_videos(videos) %}
@@ -53,7 +54,7 @@
   <div class="opener-picture is-record"><img class="img-fluid" src="{{ item.url_cover or item.url_thumbnail or '/static/icons/vinyl-record.svg' }}" width="400" height="400" alt="" /></div>
   <div class="opener-who">
     <h1>{{ item.title }}</h1>
-    {% if item.artists %}<p class="record-by">{% for artist in item.artists %}{% if artist.name_artist %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist|plain_name }}</a>{% else %}{{ name_without_page(artist.id_artist) }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    {% if item.artists %}<p class="record-by">{{ card_macro.by_artists(item.artists) }}</p>{% endif %}
     {% set facts = [] %}
     {% if item.year %}{% set _ = facts.append(item.year|string ~ (', first released in %d'|format(item.year_music) if item.year_music and item.year_music != item.year else '')) %}
     {% elif item.year_music %}{% set _ = facts.append(item.year_music) %}{% endif %}
@@ -90,7 +91,7 @@
       {% if person.others %}
       <div class="players-others">
         {% for other in person.others[:4] %}<a href="{{ url_for('collection_item', id_release=other.id_release) }}" title="{{ other.title }}"><img src="{{ other.url_thumb or '/static/icons/vinyl-record.svg' }}" width="52" height="52" loading="lazy" alt="{{ other.title }}" /></a>{% endfor %}
-        {% if person.others|length > 4 %}<a href="{{ url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist) }}">+{{ person.others|length - 4 }}<span class="visually-hidden"> other records with {{ person.name_artist }}</span></a>{% endif %}
+        {% if person.others|length > 4 %}<a href="{{ people_macro.to_person(person) }}">+{{ person.others|length - 4 }}<span class="visually-hidden"> other records with {{ person.name_artist }}</span></a>{% endif %}
       </div>
       {% endif %}
     </li>

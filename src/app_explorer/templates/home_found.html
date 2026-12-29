@@ -3,7 +3,7 @@
 {% if found.artists %}
 <section id="found-artists" class="mb-4">
   <h2 class="h5">Artists</h2>
-  <ul class="covers is-wrapped">
+  <ul class="covers">
     {% for artist in found.artists %}
       <li><a href="{{ url_for('artist', id_artist=artist.id_artist) }}"><img src="{{ artist.url_image or '/static/images/default_artist.png' }}" width="176" height="176" loading="lazy" alt="" />{{ artist.name_artist|plain_name }}</a></li>
     {% endfor %}
@@ -14,7 +14,7 @@
 {% if found.records %}
 <section id="found-records" class="mb-4">
   <h2 class="h5">Records</h2>
-  <ul class="covers is-wrapped">
+  <ul class="covers">
     {% for item in found.records %}
       <li>
         <a href="{{ url_for('collection_item', id_release=item.id_release) }}"><img src="{{ item.url_cover or item.url_thumbnail or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>

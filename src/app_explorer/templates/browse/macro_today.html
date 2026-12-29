@@ -1,5 +1,5 @@
 {# What Artists and Records open with: one of today, large, with ways to go on from there #}
-{% from 'macro_cards.html' import records as count_records %}
+{% from 'macro_cards.html' import by_names, records as count_records, years %}
 
 {% macro way(address, head, text, colour) %}
   <li><a href="{{ address }}" class="is-{{ colour }}"><b>{{ head }}</b> {{ text }}</a></li>
@@ -26,7 +26,7 @@
     <p class="opener-why">Out of your collection{% if request.args.get('another') is none %} today{% endif %}</p>
     <h2>{{ record.title }}</h2>
     <p>
-      {%- for artist in record.artists %}{% if artist.has_page %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{% else %}{{ artist.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+      {{- by_names(record.artists) }}
       {%- if record.year %}{% if record.artists %}, {% endif %}{{ record.year }}{% endif %}
       {%- if record.styles %} · {{ (record.styles|sort)[:2]|join(', ') }}{% endif -%}
     </p>
@@ -51,7 +51,7 @@
     <h2>{{ artist.name }}</h2>
     <p>
       {{- count_records(artist.qty) }}
-      {%- if artist.first_year %}, {% if artist.first_year == artist.last_year %}from {{ artist.first_year }}{% else %}{{ artist.first_year }} to {{ artist.last_year }}{% endif %}{% endif %}
+      {%- if artist.first_year %}, {{ years(artist.first_year, artist.last_year) }}{% endif %}
       {%- if artist.styles %} · {{ artist.styles|join(', ') }}{% endif -%}
     </p>
     {% if artist.added %}<p class="opener-since">In your collection since {{ artist.added.strftime('%B %Y') }}</p>{% endif %}

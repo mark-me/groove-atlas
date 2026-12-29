@@ -4,6 +4,7 @@ import math
 
 from app_explorer.names import plain_name
 
+from .artists import SQL_MEMBERS
 from .people import People
 
 # On one orbit. The page has the others in its list
@@ -83,14 +84,10 @@ class Around(People):
 
     def _offshoots(self, id_artist: int) -> list:
         """The other groups of the members, as far as the collection has something by them."""
-        sql = """
-            WITH membership AS (
-                SELECT id_artist AS id_group, id_member FROM artist_members
-                UNION SELECT id_group, id_artist FROM artist_groups
-            )
+        sql = f"""
             SELECT DISTINCT a.id_artist, a.name_artist
-            FROM membership mine
-            INNER JOIN membership other ON other.id_member = mine.id_member
+            FROM {SQL_MEMBERS} mine
+            INNER JOIN {SQL_MEMBERS} other ON other.id_member = mine.id_member
             INNER JOIN artist a ON a.id_artist = other.id_group
             WHERE mine.id_group = :id AND a.id_artist IN (
                 SELECT ra.id_artist FROM release_artists ra

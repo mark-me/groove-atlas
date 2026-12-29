@@ -16,6 +16,12 @@ SQL_PICTURE = """(
     ) = 1
 )"""
 
+# Who is or was in which group. Discogs says it with the group, with the member, or with both
+SQL_MEMBERS = """(
+    SELECT id_artist AS id_group, id_member FROM artist_members
+    UNION SELECT id_group, id_artist FROM artist_groups
+)"""
+
 # What is in the collection, for after WITH. A master stands for all versions of an album: having one
 # version is having the album.
 SQL_OWNED = """

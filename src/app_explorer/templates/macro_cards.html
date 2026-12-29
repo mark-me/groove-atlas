@@ -1,6 +1,19 @@
 {# How many records, with the word that goes with it #}
 {% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
 
+{# The years that music is from #}
+{% macro years(first, last) %}{% if first == last %}from {{ first }}{% else %}{{ first }} to {{ last }}{% endif %}{% endmacro %}
+
+{# The artists that a record is by, with a link to those with a page #}
+{% macro by_artists(artists) -%}
+  {% for artist in artists %}{% if artist.name_artist %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist|plain_name }}</a>{% else %}{{ name_without_page(artist.id_artist) }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}
+
+{# The same for the records of the tuner, which have the names as they are shown #}
+{% macro by_names(artists) -%}
+  {% for artist in artists %}{% if artist.has_page %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{% else %}{{ artist.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}
+
 {# A moment as a day, such as 4 January 2026 #}
 {% macro day(at) %}{{ at.day }} {{ at.strftime('%B %Y') }}{% endmacro %}
 
@@ -45,9 +58,9 @@
 {% endmacro %}
 
 
-{# Records of the collection as covers: in one row that moves sideways, or over several rows #}
-{% macro list_covers(items, wrapped=false) %}
-    <ul class="covers{% if wrapped %} is-wrapped{% endif %}">
+{# Records of the collection as covers #}
+{% macro list_covers(items) %}
+    <ul class="covers">
       {% for item in items %}
         <li>
           <a href="{{ url_for('collection_item', id_release=item.id_release) }}">
