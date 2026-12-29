@@ -178,3 +178,12 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **Point at a bar**, or tap it, to read its date, its amounts and how many records you had. With the keyboard, the arrows go from one to the next.
 - **The line starts with the second load.** Until then you see only the amounts of now. To let it grow without thinking of it, let the app [load by itself](connect-discogs.md#schedule).
 - **It is an estimate** in the currency of your Discogs account, not what you would get for your records. When that currency changes, the wave begins again, and says how many loads are left out.
+
+![Stairs from the amount then to the amount now: up for what was bought and what rose, down for what fell and what left](../images/screens/changed.webp){ .screenshot loading=lazy }
+
+- **What changed it?** goes from what your records were offered for then, to what they are offered for now. Each step is one cause: what you **bought**, what **rose**, what **fell**, what **left** your collection, and records that got their **first price**, as none was for sale before. The steps add up to the amount now.
+- **Point at a step**, or tap it, to read how many records it has and which one did the most.
+- **Choose the period** above it: since the last load, the last year, or since the first load.
+- **These are other amounts than the estimate** of the wave: the lowest price that each record is offered for, whatever its condition, in the [currency](connect-discogs.md#currency) you chose. Of the last three prices the middle one counts, so one odd seller does not make a step.
+- **What you bought** counts from its first price after that, as the app does not know what you paid.
+- **It needs two loads** from version 0.6.0 on, as those keep which records you had.

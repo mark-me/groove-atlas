@@ -63,15 +63,16 @@ def read_amount(text: str | None) -> tuple | None:
     return match[1], float(match[2].replace(",", "") + (match[3] or ""))
 
 
-def money(amount: float, currency: str) -> str:
+def money(amount: float, currency: str, cents: bool = False) -> str:
     """Writes an amount as Discogs does, without cents from a hundred on.
 
     Args:
         amount (float): The amount, not below zero.
         currency (str): The currency, such as `€` or `SEK`.
+        cents (bool): Always with cents, for amounts that have to add up.
     """
     space = " " if currency[-1].isalpha() else ""
-    return f"{currency}{space}{amount:,.{2 if round(amount, 2) < 100 else 0}f}"
+    return f"{currency}{space}{amount:,.{2 if cents or round(amount, 2) < 100 else 0}f}"
 
 
 def wave(loads: list) -> dict | None:
@@ -91,7 +92,7 @@ def wave(loads: list) -> dict | None:
         return None
     first, last = loads[0]["at"], loads[-1]["at"]
     seconds = (last - first).total_seconds() or 1
-    amounts = _round_amounts(min(load["low"] for load in loads), max(load["high"] for load in loads))
+    amounts = round_amounts(min(load["low"] for load in loads), max(load["high"] for load in loads))
     low, high = amounts[0], amounts[-1]
 
     def across(at: dt.datetime) -> float:
@@ -129,7 +130,7 @@ def wave(loads: list) -> dict | None:
     }
 
 
-def _round_amounts(low: float, high: float) -> list:
+def round_amounts(low: float, high: float) -> list:
     """Round amounts, a few, from below the lowest to above the highest."""
     size = 10 ** math.floor(math.log10(max(high - low, high / 100, 0.01)))
     for step in (part * size for part in (0.1, 0.2, 0.5, 1, 2, 5, 10)):

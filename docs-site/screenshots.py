@@ -48,6 +48,7 @@ SCREENS = {
     "people": ("/people", None),
     "figures": ("/figures", "#music .figures-sky"),
     "value": ("/figures", "#value .figures-sky"),
+    "changed": ("/figures", "#changed .figures-sky"),
     "load": ("/config", "#load-card"),
 }
 
@@ -256,20 +257,35 @@ def draw(kind: str, name: str) -> str:
 
 
 def _add_history(file_db: str) -> None:
-    """Makes up the value at a year of weekly loads, up to a fixed day so the picture stays the same."""
+    """Makes up a year of weekly loads, up to a fixed day so the pictures stay the same.
+
+    In it five records are bought and a second copy leaves, some prices rise and others fall.
+    """
     import datetime as dt
 
     from db_operations import DBStorage
 
     db, last = DBStorage(file_db), dt.datetime(2026, 12, 27, 3)
-    db.execute_sql("DELETE FROM collection_value")
+    records = list(RECORDS)
+    values, copies, stats = [], [], []
     for week in range(53):
+        at = last - dt.timedelta(weeks=52 - week)
+        there = {id_release: id_release for id_release in (records[:19] if week <= 30 else records)}
+        if week <= 30:
+            there[1] = records[3]
         # Up slowly, with ups and downs, and a jump where records were bought
         middle = 430 + 2.2 * week + 14 * math.sin(week / 4) + 9 * math.sin(week * 1.7) + 45 * (week > 30)
         amounts = ", ".join(f"'€{amount:,.2f}'" for amount in (middle * 1.55, middle, middle * 0.52))
-        db.execute_sql(
-            f"INSERT INTO collection_value VALUES ('{last - dt.timedelta(weeks=52 - week)}', {20 + 4 * (week > 30)}, {amounts})"
-        )
+        values.append(f"('{at}', {len(there)}, {amounts})")
+        copies += [f"('{at}', {id_instance}, {id_release}, '2020')" for id_instance, id_release in there.items()]
+        for id_release in set(there.values()):
+            # A price of its own, which goes its own way. One record is not for sale at first
+            start, way = 6 + id_release * 7 % 19, (id_release * 5 % 11 - 4) / 12
+            price = "NULL" if id_release == 1006 and week < 20 else f"{start * (1 + way * week / 52):.2f}"
+            stats.append(f"({id_release}, '{at + dt.timedelta(hours=1)}', 3, {price}, 500, 200, 4.2, 90, 'EUR')")
+    for table, rows in (("collection_value", values), ("collection_copies", copies), ("release_stats", stats)):
+        db.execute_sql(f"DELETE FROM {table}")
+        db.execute_sql(f"INSERT INTO {table} VALUES {', '.join(rows)}")
 
 
 def start_app(folder: Path) -> str:

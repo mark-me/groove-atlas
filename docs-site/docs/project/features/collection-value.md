@@ -25,7 +25,7 @@ A part of **Figures**, with four pictures. Each answers one question, which is i
 
 Choosing a balloon opens its record. Choosing a slider shows its records, those that changed the most first, each with what changed at Discogs: how many more or fewer people want it, and how many more or fewer are for sale.
 
-You choose the period for all but the first picture: since the last load, the last year, or since the first load.
+You choose the period for all but the first picture: since the last load, the last year, or since the first load. It starts with the last year, once there is more than that.
 
 ## Rules
 
@@ -46,10 +46,11 @@ You choose the period for all but the first picture: since the last load, the la
 **What counts as a gain**
 
 - **The start of a record** is its first price from a load after you added it. For what you had before the first load, that is the first load. The app does not know what you paid, and says so.
-- **One odd seller** should not make a balloon fly: a price is the middle one of the last three loads, as soon as there are three.
+- **One odd seller** should not make a balloon fly: a price is the middle one of the last three that were found, as soon as there are three.
 - **A record without a price**, as none is for sale, keeps its last one. One that never had a price is counted apart, not as zero.
 - **Twice as much and half as much** are as far from the horizon, so a gain does not look larger than a loss.
 - **A record you have twice** counts twice.
+- **A record that came and left** within the period changed nothing.
 
 **What the pictures say**
 
@@ -85,6 +86,6 @@ An amount for an insurance, a prediction, advice to buy or sell, and changing an
 - [x] A chosen currency, none, and one that does not exist each do what the rules say
 - [x] A load keeps the currency and which copies there were, also when it is stopped and goes on
 - [ ] One load, two, several, and a change of currency each show what the rules say
-- [ ] The steps add up to the amount now, with a record that was bought, one that left, one without a price and one that is there twice
+- [x] The steps add up to the amount now, with a record that was bought, one that left, one without a price and one that is there twice
 - [ ] Each picture can be understood without its explanation by someone who has not seen it before
 - [ ] The pictures can be read on a phone, with the keyboard, and without seeing the colours

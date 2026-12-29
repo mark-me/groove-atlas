@@ -28,6 +28,7 @@ from app_explorer.analytics import (
     Figures,
     Network,
     People,
+    Prices,
     Release,
     Sky,
     Value,
@@ -35,10 +36,11 @@ from app_explorer.analytics import (
     money,
     rays,
     sky,
+    stairs,
     wave,
 )
 from app_explorer.celery_config import celery_app
-from app_explorer.currency import CURRENCIES, chosen_currency, other_than_account
+from app_explorer.currency import CURRENCIES, SYMBOLS, chosen_currency, other_than_account
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.help import blueprint as help_pages
 from app_explorer.login import add_login
@@ -411,12 +413,15 @@ def connections_network():
 def figures():
     """Figures page.
 
-    This route renders how many records are from each year, how many were added in each year, and
-    what the collection was worth at each load. The query can have a year to show the records of: `music`, 0 for those without a year, or `added`.
+    This route renders how many records are from each year, how many were added in each year, what
+    the collection was worth at each load, and what changed the prices of its records. The query can
+    have a year to show the records of: `music`, 0 for those without a year, or `added`; and the
+    period in which prices changed (`since`).
     """
     db_figures = Figures(file_db=file_db)
     music = db_figures.music()
     value = Value(file_db=file_db).loads()
+    changed = Prices(file_db=file_db).changed(request.args.get("since"))
     return render_template(
         "figures.html",
         music=music,
@@ -428,6 +433,9 @@ def figures():
         value=value,
         wave=wave(value["loads"]),
         chosen_currency=other_than_account(config["currency"], value["currency"]),
+        changed=changed,
+        stairs=stairs(changed) if changed and changed["steps"] else None,
+        currency_prices=SYMBOLS.get(changed["currency"], changed["currency"]) if changed else None,
         title="Figures",
     )
 
