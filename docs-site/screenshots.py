@@ -327,7 +327,8 @@ def start_app(folder: Path) -> str:
     kombu.Connection.ensure_connection = lambda *args, **kwargs: None
     from utils.secrets_yaml import SecretsYAML
 
-    SecretsYAML._SecretsYAML__create_path = lambda self: None
+    # At a fixed place otherwise, where the real access to Discogs can be
+    SecretsYAML._SecretsYAML__create_path = lambda self: setattr(self, "_file", str(folder / "secrets.yml"))
     Client._request = lambda self, method, url, data=None: respond(url)
 
     import app_explorer  # noqa: F401

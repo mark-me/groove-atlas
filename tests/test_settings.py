@@ -152,7 +152,7 @@ def test_once_corrected_the_app_opens_again(file, client):
 
 
 def test_a_new_key_for_discogs_counts_at_once(web, settings, client, monkeypatch):
-    monkeypatch.setattr(web.discogs.user_secrets_file, "read_secrets", lambda: {"token": "t", "secret": "s"})
+    monkeypatch.setattr(web.discogs.user_secrets_file, "read_secrets", lambda: {"token": "t", "secret": "s", "key": "new"})
     settings(discogs_consumer_key=None, discogs_consumer_secret=None)
     assert "no key to identify itself" in client.get("/config").text
 

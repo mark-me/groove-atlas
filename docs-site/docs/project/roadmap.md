@@ -14,6 +14,9 @@ Clearer what is where: fewer parts in the menu, less on a page, and a guide in t
 - ✅ The page of an artist with tabs for what you miss and who is around · [Design](features/artist-page-in-parts.md) · [#131](https://github.com/mark-me/groove-atlas/issues/131)
 - ✅ A user guide in the order of the menu, and Help that opens at the screen you are on · [Design](features/guide-that-follows.md) · [#132](https://github.com/mark-me/groove-atlas/issues/132)
 - ✅ Settings on a page of the app, kept in a YAML file outside the container · [Design](features/settings.md) · [#133](https://github.com/mark-me/groove-atlas/issues/133)
+- ✅ The settings page says so when something could not be saved · [#168](https://github.com/mark-me/groove-atlas/issues/168)
+- ✅ Giving access to Discogs again cannot be disturbed, and the page says whether it worked · [#169](https://github.com/mark-me/groove-atlas/issues/169)
+- ✅ Another key for Discogs asks for access again · [#170](https://github.com/mark-me/groove-atlas/issues/170)
 
 ## v0.8.0 · More about what you miss {#v080}
 
@@ -24,6 +27,7 @@ The app knows more of the albums that are not in your collection, lets you hear 
 - A page for an album you miss, with its tracks and videos, and who on it you know · [Design](features/album-you-miss.md) · [#151](https://github.com/mark-me/groove-atlas/issues/151)
 - Hide a release that is not for you · [Design](features/not-for-me.md) · [#152](https://github.com/mark-me/groove-atlas/issues/152)
 - Your wantlist of Discogs in Discover · [Design](features/wantlist.md) · [#153](https://github.com/mark-me/groove-atlas/issues/153)
+- The settings and the load get a module of their own, apart from the pages of the collection · [#171](https://github.com/mark-me/groove-atlas/issues/171)
 
 ## Not planned yet {#not-planned}
 

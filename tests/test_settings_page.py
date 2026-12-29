@@ -241,3 +241,97 @@ def test_the_form_shows_the_moment_that_is_saved(settings, client, moment, chose
     values = [value[1] if (value := re.search(r'value="(.*?)"', option[1])) else option[2] for option in marked]
 
     assert (*values, re.search(r'id="time" name="time" value="(.*?)"', form)[1]) == chosen
+
+
+@pytest.fixture
+def access(web, settings, monkeypatch):
+    """The file with the access to Discogs, as an earlier version left it, and a Discogs that gives another."""
+    settings(discogs_consumer_key="old", discogs_consumer_secret="s")
+    # Not the key that another test left, which would count as a change
+    web.discogs.use_keys("old", "s")
+    kept = {"discogs": {"token": "t", "secret": "ts", "user": "u", "name": "n"}}
+    file = web.discogs.user_secrets_file
+    monkeypatch.setattr(file, "read_secrets", lambda: kept["discogs"])
+    monkeypatch.setattr(file, "write_secrets", lambda dict_secrets: kept.update(discogs=dict_secrets))
+    monkeypatch.setattr(web.discogs, "_login", None)
+    asked = []
+
+    def fetch(self, client, method, url, data=None, headers=None, json_format=True):
+        asked.append((url.rsplit("/", 1)[1], self.client.resource_owner_key))
+        if url.endswith("identity"):
+            return b'{"id": 1, "username": "me", "resource_url": "https://api.discogs.com/users/me"}', 200
+        if url.endswith("users/me"):
+            return b'{"id": 1, "username": "me", "name": "Me"}', 200
+        if url.endswith("access_token") and self.client.resource_owner_key != "login":
+            return b"", 401
+        return (b"oauth_token=login&oauth_token_secret=x" if url.endswith("request_token") else b"oauth_token=new&oauth_token_secret=y"), 200
+
+    monkeypatch.setattr("discogs_client.fetchers.OAuth2Fetcher.fetch", fetch)
+    return Mock(kept=kept, asked=asked)
+
+
+def test_a_login_at_discogs_goes_on_whatever_the_settings_page_does(access, client, save):
+    client.get("/config")
+    assert "oauth_token=login" in client.get("/discogs_access").location
+    client.get("/config")
+    save("discogs", currency="EUR")
+
+    assert client.get("/receive-token?oauth_verifier=v").location == "/config"
+
+    assert "The app has access to your account at Discogs." in client.get("/config").text
+    assert access.kept["discogs"] == {"token": "new", "secret": "y", "user": "me", "name": "Me", "key": "old"}
+
+
+@pytest.mark.parametrize("why", ["refused by the owner", "started again", "no answer", "refused by Discogs"])
+def test_without_access_the_page_says_so_and_the_old_one_stays(access, web, client, monkeypatch, caplog, why):
+    before = dict(access.kept["discogs"])
+    client.get("/discogs_access")
+    if why == "started again":
+        web.discogs._login = None
+    if why == "no answer":
+        monkeypatch.setattr("discogs_client.fetchers.OAuth2Fetcher.fetch", Mock(side_effect=web.RequestException("oauth_token=login")))
+    if why == "refused by Discogs":
+        monkeypatch.setattr("discogs_client.fetchers.OAuth2Fetcher.fetch", Mock(return_value=(b"", 401)))
+
+    client.get("/receive-token" + ("" if why == "refused by the owner" else "?oauth_verifier=v"))
+
+    page = client.get("/config").text
+    assert "Discogs did not give the app access" in page and "The app has access to your account." in page
+    assert access.kept["discogs"] == before
+    assert "oauth_token" not in caplog.text
+
+
+def test_access_belongs_to_the_key_it_was_given_to(access, client, save):
+    # From an earlier version, that did not keep the key
+    assert "The app has access to your account." in client.get("/config").text
+    assert "key" not in access.kept["discogs"]
+
+    save("discogs", discogs_consumer_key="new", discogs_consumer_secret="s")
+    page = client.get("/config").text
+    assert "Now give the app access" in page and "Allow Discogs access" in page and "data-start-load" not in page
+
+    save("discogs", discogs_consumer_key="old", discogs_consumer_secret="s")
+    page = client.get("/config").text
+    assert "Now give the app access" not in page and "The app has access to your account." in page
+    assert access.kept["discogs"]["token"] == "t"
+
+
+def test_a_worker_does_not_use_the_access_of_another_key(app_dir, access, client, save, monkeypatch):
+    from app_explorer import tasks
+    from app_explorer.settings import load_settings
+
+    monkeypatch.setattr("utils.secrets_yaml.SecretsYAML.read_secrets", lambda self: access.kept["discogs"])
+    has_access = lambda: tasks._discogs(load_settings(), "collection.db").check_user_tokens()  # noqa: E731
+    assert has_access()
+
+    save("discogs", discogs_consumer_key="new", discogs_consumer_secret="s")
+
+    assert not has_access()
+
+
+def test_no_test_reaches_the_real_access_to_discogs(app_dir, web):
+    from app_explorer import tasks
+    from app_explorer.settings import load_settings
+
+    for discogs in (web.discogs, tasks._discogs(load_settings(), "collection.db")):
+        assert discogs.user_secrets_file._file == str(app_dir / "secrets.yml")

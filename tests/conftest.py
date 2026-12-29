@@ -25,14 +25,18 @@ def app_dir(tmp_path_factory):
     before = os.getcwd()
     os.chdir(folder)
     with pytest.MonkeyPatch.context() as patch:
-        # Importing the app waits for Redis, and makes the folder of the secrets file
+        # Importing the app waits for Redis
         patch.setattr(kombu.Connection, "ensure_connection", lambda *args, **kwargs: None)
         # Nor what the environment or a .env of whoever runs the tests says
         for name in ("GROOVE_ATLAS_URL", "GROOVE_ATLAS_PASSWORD", "GROOVE_ATLAS_NTFY_URL", "GROOVE_ATLAS_LOAD_AT", "GROOVE_ATLAS_CURRENCY", "REDIS_URL"):
             patch.delenv(name, raising=False)
         patch.setenv("DISCOGS_CONSUMER_KEY", "key")
         patch.setenv("DISCOGS_CONSUMER_SECRET", "secret")
-        patch.setattr("utils.secrets_yaml.SecretsYAML._SecretsYAML__create_path", lambda self: None)
+        # The access to Discogs is at a fixed place, where the real one of whoever runs the tests can be
+        patch.setattr(
+            "utils.secrets_yaml.SecretsYAML._SecretsYAML__create_path",
+            lambda self: setattr(self, "_file", str(folder / "secrets.yml")),
+        )
         yield folder
     os.chdir(before)
 

@@ -63,6 +63,7 @@ Each form of the settings page is a template in `templates/settings/`, and a fun
 
 - **A secret never goes to the page**, not even one that was typed and refused. `settings_shown` in `app.py` says what the page gets.
 - **`save_settings`** in `settings.py` writes the file. Another password ends every login, and another key asks for access again, so after those the page opens anew.
+- **`static/settings.js`** says so when a form got no answer, or an error: HTMX by itself then leaves the page as it is.
 - **A field or button never has the name of something a form has**, such as `remove`: the browser would then give the field instead, and HTMX cannot replace the form.
 
 ## ❓ The help {#help}
@@ -149,6 +150,8 @@ sequenceDiagram
     App->>App: write secrets.yml
     App-->>User: redirect to /config
 ```
+
+A login has a Discogs client of its own (`Discogs.request_user_access`), so the settings page can read the access of now meanwhile. `secrets.yml` keeps the key with the access, as Discogs gives it to that key alone; access from before v0.7.0 gets it when the key changes.
 
 The callback address is `url` with `/receive-token`: see [Configuration](configuration.md).
 
