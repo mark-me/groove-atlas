@@ -13,7 +13,7 @@ You know what is on your shelves. Groove Atlas shows what is around it: the reco
 Say you own *Kind of Blue* by Miles Davis, *Blue Train* by John Coltrane and *Alone* by Bill Evans.
 
 1. **Start with the artist.** The page of [Miles Davis](collection.md#artists-page) has your record, with its tracks, and his groups.
-2. **See what you are missing.** [Not in your collection](collection.md#not-in-your-collection) lists what else he released, starting with what most people on Discogs have.
+2. **See what you are missing.** [Everything they made](collection.md#work) has all he released, decade by decade, the best known the largest.
 3. **Follow the players.** Coltrane and Evans both play on *Kind of Blue*. So [Connections](connections.md#connections) ties your three artists together, and names the record that does it.
 4. **Find the way.** Coltrane and Evans have no record together here, but the way from one to the other goes through Miles Davis. Ask for the way between any two artists in the network.
 
@@ -23,7 +23,7 @@ Nothing in mind? The pages of artists and records each open with [one of today](
 
 | You wonder | Go to |
 | ---------- | ----- |
-| What should I look for in the record shop? | An artist you like, then [Not in your collection](collection.md#not-in-your-collection) |
+| What should I look for in the record shop? | An artist you like, then **You miss** in [everything they made](collection.md#work) |
 | Which well-known record did I overlook? | [Discover](discover.md), and choose a decade or genre |
 | What else did the members of this band do? | **Offshoots** on [the band's page](collection.md#artists-page) |
 | Who sounds like this, and is on my shelves already? | **Similar artists** on [the artist's page](collection.md#artists-page) |

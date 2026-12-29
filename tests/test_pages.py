@@ -65,7 +65,7 @@ def test_an_artist_shows_genres_and_styles_and_a_picture_when_there_is_none(load
 
     page = client.get("/artist/5").text
 
-    assert "Electronic</span>" in page and "Ambient</span>" in page
+    assert "Electronic</a>" in page and "Ambient</a>" in page
     assert client.get("/static/images/default_artist.png").status_code == 200
     assert '<img src="/static/images/default_artist.png"' in page
 

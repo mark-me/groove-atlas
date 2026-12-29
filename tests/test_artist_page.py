@@ -71,14 +71,14 @@ def test_an_artist_without_a_profile_has_no_place_for_it(load, client, discogs):
 
 
 def labels(text: str) -> list:
-    return re.findall(r'class="artist-label[^"]*">([^<]+)<', text)
+    return re.findall(r'class="opener-label"[^>]*>([^<]+)<', text)
 
 
 def test_the_labels_of_the_most_records_are_in_view_genres_first(load, client, discogs):
     discogs(labels={11: (["Blues", "Rock"], list("CDEFGHIJ")), 15: (["Rock"], ["J"])})
     load(11, 15)
 
-    head = client.get("/artist/1").text.partition("</header>\n\n  <section")[0]
+    head = client.get("/artist/1").text.partition("</header>\n\n  {#")[0].partition('id="work"')[0]
     shown, _, rest = head.partition("<summary>+2")
 
     assert labels(shown) == ["Rock", "Blues", "J", "C", "D", "E", "F", "G"]
@@ -93,20 +93,19 @@ def test_what_matters_most_is_there_without_opening_anything(load, client):
 
     assert "<h1>The Duo</h1>" in in_view and "<title>Groove Atlas - The Duo</title>" in in_view
     assert "accordion" not in page
-    records = in_view.partition('id="records"')[2].partition("</section>")[0]
-    assert re.findall(r'href="/collection_item/(\d+)"', records) == ["11", "15"]
+    work = in_view.partition('<section id="work"')[2].partition("</section>")[0]
+    assert re.findall(r'href="/collection_item/(\d+)"', work) == ["15", "11"]
     figures = re.sub(r"<[^>]+>", "", in_view.partition('class="artist-figures"')[2].partition("</ul>")[0])
     assert "2 records you have" in figures
 
 
-def test_each_figure_leads_to_its_part(load, client):
-    load(11, 12, 13, 14, 15)
+def test_the_figures_choose_what_is_shown(load, client):
+    load(14)
 
-    for id_artist in (1, 2, 3, 5):
-        page = client.get(f"/artist/{id_artist}").text
-        targets = re.findall(r'href="#([\w-]+)"', page)
-        assert "records" in targets
-        assert all(f' id="{target}"' in page for target in targets)
+    figures = client.get("/artist/5").text.partition('class="artist-figures"')[2].partition("</ul>")[0]
+
+    assert re.findall(r'href="([^"]+)"', figures) == ["/artist/5?work=have#work", "/artist/5?work=miss#work"]
+    assert "1 record you have" in figures and "3 you miss" in figures
 
 
 def test_a_part_without_anything_has_no_heading(load, client):
@@ -115,57 +114,26 @@ def test_a_part_without_anything_has_no_heading(load, client):
     page = client.get("/artist/5").text
 
     assert re.findall(r"<h2>([^<]+)</h2>", page) == [
-        "Your records", "The work at a glance", "Not in your collection", "Also appears on",
+        "Everything they made", "Also appears on",
     ]
 
 
-def test_each_part_of_the_page_before_is_still_there(load, client):
+def test_the_parts_are_below_each_other(load, client):
     load(11, 12, 13, 14, 15)
 
     page = client.get("/artist/3").text
 
     assert re.findall(r"<h[23][^>]*>([^<]+)</h[23]>", page) == [
-        "Your records", "Not in your collection", "Around Ann O&#39;Neil", "Member of groups", "Similar artists", "On your records by others",
+        "Everything they made", "1990s", "Around Ann O&#39;Neil", "Member of groups", "Similar artists", "On your records by others",
     ]
 
 
-def tabs(page: str) -> tuple:
-    """The tabs with what they open, and the ids of the parts in each."""
-    links = re.findall(r'<a href="#(miss|others)">([^<]+)</a>', page)
-    held = {
-        id_: re.findall(r'<section id="([\w-]+)"', rest.partition('class="artist-tab"')[0])
-        for id_, rest in re.findall(r'<div id="(miss|others)" class="artist-tab">(.*?)(?=<div id="others" class="artist-tab">|</main>)', page, re.DOTALL)
-    }
-    return links, held
-
-
-def test_the_parts_are_in_two_tabs(load, client):
-    load(11, 12, 13, 14, 15)
-
-    links, held = tabs(client.get("/artist/3").text)
-
-    assert links == [("miss", "What you miss"), ("others", "With others")]
-    assert held == {"miss": ["missing"], "others": ["around", "on-records"]}
-
-
-def test_a_tab_without_anything_is_left_out(load, client, query, app_dir):
-    from db_operations import DBStorage
-
-    load(11, 12, 13, 14, 15)
-    DBStorage(str(app_dir / "collection.db")).execute_sql("DELETE FROM artist_masters")
-    page = client.get("/artist/3").text
-
-    # With one left its parts are there without tabs
-    assert tabs(page) == ([], {"others": ["around", "on-records"]})
-    assert "artist-tabs" not in page
-
-
-def test_an_artist_with_only_records_has_no_tabs(load, client, app_dir):
+def test_an_artist_with_only_records_has_one_part(load, client, app_dir):
     from db_operations import DBStorage
 
     load(14)
     DBStorage(str(app_dir / "collection.db")).execute_sql("DELETE FROM artist_masters")
     page = client.get("/artist/5").text
 
-    assert tabs(page) == ([], {}) and "artist-tab" not in page
-    assert re.findall(r"<h2>([^<]+)</h2>", page) == ["Your records"]
+    assert re.findall(r"<h2>([^<]+)</h2>", page) == ["Everything they made"]
+    assert 'id="others"' not in page

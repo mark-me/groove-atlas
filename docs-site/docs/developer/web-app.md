@@ -14,7 +14,7 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
 | `/artists` | One artist of today, the tuner, and the artists of the station. `genre=` and `style=` choose the station, `q=` searches in its place, `shown=` is how many to show, and `another=<id_artist>` opens with one at random that is not this one |
 | `/artists_search`, `/artists_more` | HTMX: what `q=` finds; the last 24 of `shown=`, to add to the list |
-| `/artist/<id_artist>` | One artist. The page has all its parts; `static/artist.js` makes two tabs of them, `#miss` and `#others`, and opens the one that holds the part after the `#` |
+| `/artist/<id_artist>` | One artist. `work=have` or `work=miss` chooses what to show of their work, and `shown=` how many that are missed. `genre=` and `style=` are the station they were chosen on, for the way back. The page still has the ids of the parts and tabs from before v0.8.0, for old links |
 | `/collection_items`, `/collection_items_search`, `/collection_items_more` | The same for records |
 | `/artists_all`, `/collection_items_all` | Lead to the two pages, for old links |
 | `/collection_item/<id_release>` | One record. `genre` and `style` are the station it was chosen on, for the way back |
@@ -106,7 +106,7 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `Around` finds who belongs to an artist, and works out where each of them is in the picture, in pixels for a screen of 1,200 or wider. Each orbit is turned until nobody is on top of another. The sizes in `analytics/around.py` and in `static/css/artist.css` belong together; `tests/test_around.py` tries every number of planets. On a smaller screen the same HTML is a row per orbit.
 
-`chart` in `analytics/works.py` works out the picture of an artist's releases in the same way: the height in pixels, the place in time in percent, so it can become wider. The sizes there belong with those in `static/css/artist.css`.
+`works` in `analytics/works.py` puts the records of an artist and the list that Discogs has of their work together, each release once, and gives each its size. `by_decade` divides what is shown over the decades. The buttons replace only that part of the page, with HTMX.
 
 `tape` in `analytics/tape.py` gives each record its place in time for the tape of **People**. `SQL_YEAR` in `analytics/artists.py` is the year of the music on a record: that of its master in the lists of the artists, or else of the pressing; `is_of_music` says which.
 
@@ -114,7 +114,7 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 The colours of the pictures have a name in `static/css/style.css`, such as `--groove-yellow`; what each means is in [What the pictures share](../project/features/index.md#pictures).
 
-`rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures**, the sky and the work of an artist use it.
+`rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures** and the sky use it.
 
 `Value.loads` in `analytics/value.py` reads the amounts that Discogs gives as text, such as `€1,234.50`, and keeps the loads in the currency of the last one. `wave` works out where they are: across in percent, so the page can be wide or narrow, and up in pixels. The bars are HTML, the line and the band behind them an SVG that stretches.
 
@@ -132,7 +132,7 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `sides` in `analytics/turntable.py` divides the tracks of a record over its sides by their positions, and gives each its ring, the path of the arm and its videos, so the template only draws. `static/record.js` shows one side at a time and moves the arm. The list next to the turntable has everything the picture has, which is why the picture is hidden from a screen reader.
 
-The name of a station and the line-up are in the typeface of the logo, Righteous, which is in `static/fonts/` with its licence.
+The name of a station and the line-up are in the typeface of the logo, Righteous, which is in `static/fonts/` with its licence, and so are the decades on the page of an artist. `opener.css` loads it.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 

@@ -26,7 +26,6 @@ from app_explorer.analytics import (
     QTY_RECORDS,
     TIES,
     Artists,
-    Collection,
     Desk,
     Discover,
     Figures,
@@ -42,8 +41,8 @@ from app_explorer.analytics import (
     artists_of,
     balloons,
     best_first,
+    by_decade,
     by_name,
-    chart,
     line_up,
     money,
     queues,
@@ -58,6 +57,7 @@ from app_explorer.analytics import (
     tune,
     wave,
     way,
+    works,
 )
 from app_explorer.celery_config import celery_app
 from app_explorer.currency import other_than_account, symbol
@@ -368,27 +368,54 @@ def artist(id_artist):
     Args:
         id_artist (int): The ID of the artist.
     """
-    db_collection = Collection(file_db=file_db)
     artists = Artists(file_db=file_db)
     dict_artist = artists.artist(id_artist=id_artist)
     if dict_artist is None:
         abort(404)
-    lst_all = db_collection.artist(id_artist=id_artist)
     person = People(file_db=file_db).person(id_artist=id_artist)
-    discography = artists.not_in_collection(id_artist=id_artist)
+    genres, styles = ([label["name"] for label in dict_artist["labels"] if label["is_genre"] == is_genre] for is_genre in (True, False))
     return render_template(
         "artists/artist.html",
-        all_items=lst_all,
         artist=dict_artist,
+        station=station_of(genres, styles),
         orbits=Around(file_db=file_db).orbits(id_artist, similar=dict_artist["artists_similar"]),
-        discography=discography,
-        works=chart(discography["all"]),
+        work=choose_work(works(artists.records(id_artist), artists.not_in_collection(id_artist)["all"])),
         appears_on=artists.appears_on(id_artist=id_artist),
         releases_loaded=artists.releases_loaded(id_artist=id_artist),
         on_records=person["records"] if person else [],
         has_connections=artists.has_connections(id_artist=id_artist),
         title=plain_name(dict_artist["name_artist"]),
     )
+
+
+def choose_work(found: dict) -> dict:
+    """What the address asks for of the work of an artist.
+
+    The query has what to show (`work`: `have`, `miss` or nothing for all), and how many of those
+    that are missed (`shown`).
+
+    Args:
+        found (dict): All of it, as `works` gives it.
+
+    Returns:
+        dict: The `decades` to show, what is `chosen`, how many there are to have (`qty_have`) and
+            to miss (`qty_miss`), how many of the last are shown (`qty_shown`), `more`: how many to
+            show next, or None when all are there, and `has_numbers`.
+    """
+    # With nothing to miss there is nothing to choose
+    chosen = request.args.get("work") if found["miss"] else None
+    chosen = chosen if chosen in ("have", "miss") else None
+    steps = max(1, -(-request.args.get("shown", QTY_PER_STEP, type=int) // QTY_PER_STEP))
+    missed = [] if chosen == "have" else found["miss"][: steps * QTY_PER_STEP]
+    return {
+        "decades": by_decade(([] if chosen == "miss" else found["have"]) + missed),
+        "chosen": chosen,
+        "qty_have": len(found["have"]),
+        "qty_miss": len(found["miss"]),
+        "qty_shown": len(missed),
+        "more": (steps + 1) * QTY_PER_STEP if 0 < len(missed) < len(found["miss"]) else None,
+        "has_numbers": found["has_numbers"],
+    }
 
 
 @app.route("/collection_items")
@@ -431,7 +458,7 @@ def collection_item(id_release: int):
     return render_template(
         "collection_items/collection_item.html",
         item=release,
-        station=station_of(release),
+        station=station_of([row["name_genre"] for row in release["genres"]], [row["name_style"] for row in release["styles"]]),
         people=People(file_db=file_db).with_others(id_release=id_release),
         turntable=sides(release["tracks"], release["videos"]),
         alike=sounds_like(Tuner(file_db=file_db).records(), id_release, QTY_ALIKE),
@@ -441,21 +468,18 @@ def collection_item(id_release: int):
     )
 
 
-def station_of(release: dict) -> dict | None:
-    """The station that the address says the record was chosen on, for a way back to it.
+def station_of(genres: list, styles: list) -> dict | None:
+    """The station that the address says a record or an artist was chosen on, for a way back to it.
 
     Args:
-        release (dict): The record. Its genres and styles are those it can have been on.
+        genres (list): The names of the genres that it can have been on.
+        styles (list): Those of the styles.
 
     Returns:
-        dict | None: The `genre`, `style` and `name`, or None when the record is on no such station.
+        dict | None: The `genre`, `style` and `name`, or None when it is on no such station.
     """
     genre, style = request.args.get("genre"), request.args.get("style")
-    if not (genre or style):
-        return None
-    if genre and genre not in [row["name_genre"] for row in release["genres"]]:
-        return None
-    if style and style not in [row["name_style"] for row in release["styles"]]:
+    if not (genre or style) or (genre and genre not in genres) or (style and style not in styles):
         return None
     return {"genre": genre or None, "style": style or None, "name": style or f"All {genre}"}
 

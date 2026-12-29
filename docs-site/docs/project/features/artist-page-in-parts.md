@@ -31,6 +31,8 @@ At the top, always in view: who it is, and **Your records**. Below that, two tab
 - **Without JavaScript** everything is there, below each other.
 - **The tabs look and work** as those of [the menu](find-your-way.md).
 
+Since v0.8.0, [everything an artist made](artist-work.md) takes the place of the tabs.
+
 ## Not included
 
 Other content than the page has now, and tabs on the page of a record.

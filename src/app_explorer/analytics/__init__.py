@@ -19,4 +19,4 @@ from .tuner import Tuner, artists_of, by_name, line_up, sounds_like, tune
 from .turntable import sides
 from .value import Value, money, signed, wave, way
 from .wanted import Wanted, queues
-from .works import chart
+from .works import by_decade, works

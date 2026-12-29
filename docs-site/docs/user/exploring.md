@@ -10,7 +10,7 @@ The menu has a part for each question, and this guide a page for each part. A pa
 | ---- | -------- | ------------- |
 | [**Home**](home.md) | Where do I start? | [Search](home.md#search) and [the starry sky](home.md#sky){#sky} |
 | [**Collection**](collection.md) | What do I have? | [Artists](collection.md#artists){#artists} and [Records](collection.md#collection-items){#collection-items}, each with one of today and [the tuner](collection.md#tuner) |
-| | [An artist's page](collection.md#artists-page){#artists-page} | [The work at a glance](collection.md#works){#works}, [Not in your collection](collection.md#not-in-your-collection){#not-in-your-collection}, [Around the artist](collection.md#around){#around} and [Also appears on](collection.md#also-appears-on){#also-appears-on} |
+| | [An artist's page](collection.md#artists-page){#artists-page} | [Everything they made](collection.md#work){#works}: what you have and [what you miss](collection.md#work){#not-in-your-collection}, [Around the artist](collection.md#around){#around} and [Also appears on](collection.md#also-appears-on){#also-appears-on} |
 | [**Discover**](discover.md){#discover} | What do I miss? | The best known releases you do not have, and [the radar](discover.md#radar) |
 | [**Connections**](connections.md) | Who belongs with whom? | [Network](connections.md#connections){#connections} and [People](connections.md#people){#people} |
 | [**Figures**](figures.md){#figures} | What does my collection say? | [Years](figures.md#years){#years}, [Value](figures.md#value){#value} and [Rare and wanted](figures.md#rare){#rare} |
@@ -18,7 +18,7 @@ The menu has a part for each question, and this guide a page for each part. A pa
 
 ## 👆 How to read a picture {#reading}
 
-The sky, the work of an artist, the radar and the pictures of **Figures** work in the same way.
+The sky, the radar and the pictures of **Figures** work in the same way.
 
 - **With a mouse**, point at a part to read what it is, and choose it to open it.
 - **On a touch screen**, tap once to read it. Where it opens something, tap again.

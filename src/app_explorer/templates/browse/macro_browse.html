@@ -58,18 +58,18 @@
     <h3>The line-up: the more records you have here, the larger the name</h3>
     {% if line_up[0].size == 1 %}<img src="{{ line_up[0].artists[0].url_image or '/static/images/default_artist.png' }}" width="140" height="140" alt="" />{% endif %}
     {% for row in line_up %}
-      <ul class="is-size-{{ row.size }}">{% for artist in row.artists %}<li><a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a></li>{% endfor %}</ul>
+      <ul class="is-size-{{ row.size }}">{% for artist in row.artists %}<li><a href="{{ url_for('artist', id_artist=artist.id_artist, genre=station.genre, style=station.style) }}">{{ artist.name }}</a></li>{% endfor %}</ul>
     {% endfor %}
   </div>
   {% endif %}
 </section>
 {% endmacro %}
 
-{# `on` is the station, for a way back to it from the page of a record #}
+{# `on` is the station, for a way back to it from the page of a record or an artist #}
 {% macro items(some, on={}) %}
   {% for item in some %}
     {% if kind == 'artists' %}
-      <li><a href="{{ url_for('artist', id_artist=item.id_artist) }}"><img src="{{ item.url_image or '/static/images/default_artist.png' }}" width="176" height="176" loading="lazy" alt="" />{{ item.name }}</a> <span>{{ count_records(item.qty) }}</span></li>
+      <li><a href="{{ url_for('artist', id_artist=item.id_artist, **on) }}"><img src="{{ item.url_image or '/static/images/default_artist.png' }}" width="176" height="176" loading="lazy" alt="" />{{ item.name }}</a> <span>{{ count_records(item.qty) }}</span></li>
     {% else %}
       <li><a href="{{ url_for('collection_item', id_release=item.id_release, **on) }}"><img src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>
         <span>{% for artist in item.artists %}{% if artist.has_page %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{% else %}{{ artist.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% if item.year %}{% if item.artists %}, {% endif %}{{ item.year }}{% endif %}</span></li>

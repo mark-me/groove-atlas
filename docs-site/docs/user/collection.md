@@ -38,41 +38,28 @@ The field at the top finds the artists with a text in their name, while you type
 
 ## 🪪 An artist's page {#artists-page}
 
-At the top is who it is: the picture, the genres and styles of your records by them, how many you have and how many releases you miss, and the text from Discogs. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](connections.md#connections).
+At the top is who it is: the picture, how many records you have and how many releases you miss, the genres and styles of your records by them, and the text from Discogs. A genre or a style leads to its station on [the tuner](#tuner), and coming from a station, a link at the top goes back to it. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](connections.md#connections).
 
-![The top of an artist's page: the picture, the genres and styles, the figures, the profile and the covers of your records](../images/screens/artist.webp){ .screenshot loading=lazy }
+![The top of an artist's page: the picture, the figures, the genres and styles, and the text about them](../images/screens/artist.webp){ .screenshot loading=lazy }
 
-**Your records** has the covers of the records you own, by year. Choose one for its tracks and the rest. Below it are two tabs:
+Below it is [everything they made](#work). Then follow, when there is something to show:
 
-| Tab | Part | Shows |
-| --- | ---- | ----- |
-| **What you miss** | **The work at a glance** | All releases of the artist in time: see [below](#works) |
-| | **Not in your collection** | What else the artist released, and how much: see [below](#not-in-your-collection) |
-| **With others** | **Around** the artist | Who belongs to them: see [below](#around) |
-| | **On your records by others** | Records you own by someone else that the artist is on, and what they did there: see [People](connections.md#people) |
-| | **Also appears on** | Releases of others that the artist is on: see [below](#also-appears-on) |
+- [**Around** the artist](#around): who belongs to them.
+- **On your records by others**: records you own by someone else that the artist is on, and what they did there. See [People](connections.md#people).
+- [**Also appears on**](#also-appears-on): releases of others that the artist is on.
 
-The tab is in the address, so you can share it, and the back button leads to the one you were on. The number of releases you miss, at the top, leads to their list. A tab or a part is only there when there is something to show. A long one shows the first, with the others behind a line to open.
+### Everything they made {#work}
 
-### The work at a glance {#works}
+The covers of all the artist released under their own name, decade by decade. So you see which years you skipped, and whether the one you miss is the one everybody has.
 
-What the artist released, from left to right in time. The more people on Discogs have a release, the higher it is: each line is ten times as many as the one below it. So you see which years you skipped, and whether the one you miss is the one everybody has.
+![The covers of an artist per decade: in a yellow frame what is in the collection, dimmed in a dashed one what is not, the best known the largest](../images/screens/work.webp){ .screenshot loading=lazy }
 
-![The releases of an artist in time: yellow circles for those in the collection, open ones for the others, the best known with their title](../images/screens/works.webp){ .screenshot loading=lazy }
-
-- **Yellow** is in your collection, whichever version you have, and opens your record. **An open circle** is not, and opens on Discogs.
-- **Point at a circle** to read below the picture what it is. See [how to read a picture](exploring.md#reading).
-- **It holds the same releases** as the list below it and those you have. One without a year is only in the list.
-- **It is there** from three releases on.
-
-### Not in your collection {#not-in-your-collection}
-
-The releases under the artist's own name that you do not have, those that most people on Discogs have first. Choose one to open it on Discogs.
-
-![The releases of an artist that you do not have, each with its year and how many people have it](../images/screens/missing.webp){ .screenshot loading=lazy }
-
-- **Any version counts.** With one pressing of an album you have the album, so its other versions are not listed.
-- **Singles are listed too**, as Discogs does not say in its list which release is an album and which is a single.
+- **A yellow frame** is a record you have, and opens it. **A dashed one**, with the cover dimmed, is a release you miss, and opens at Discogs.
+- **A larger cover** means that more people at Discogs have it. There are three sizes, each for a third of the work of this artist. The number is below the title.
+- **All**, **You have** and **You miss** choose what is shown. The choice is in the address, so you can share it and go back to it.
+- **A long list** starts with all you have and the 24 best known you miss. **Show more** adds the next ones.
+- **Any version counts.** With one pressing of an album you have the album, so its other versions are not there.
+- **Singles are there too**, as Discogs does not say in its list which release is an album and which is a single.
 - **Left out** are records the artist only appears on, which have [their own part](#also-appears-on), and unofficial releases.
 
 The bottom of the page says from when the list is. Each load [refreshes a part of the lists](connect-discogs.md#refresh).

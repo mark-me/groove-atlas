@@ -14,7 +14,7 @@
 {% endmacro %}
 
 {% macro missing_way(missing, them) %}
-  {{ way(url_for('artist', id_artist=missing.artist.id_artist) ~ '#missing', 'You miss %s by %s'|format('{:,}'.format(missing.qty), them), titles_of(missing.releases), 'coral') }}
+  {{ way(url_for('artist', id_artist=missing.artist.id_artist, work='miss', _anchor='work'), 'You miss %s by %s'|format('{:,}'.format(missing.qty), them), titles_of(missing.releases), 'coral') }}
 {% endmacro %}
 
 {% macro titles_of(releases) %}{% for one in releases %}{{ one.title }}{% if one.year %} ({{ one.year }}){% endif %}{% if not loop.last %} and {% endif %}{% endfor %}{% endmacro %}

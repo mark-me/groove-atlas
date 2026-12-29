@@ -8,7 +8,7 @@ icon: lucide/compass
 
 ![The list of Discover: the best known releases by all artists together, each with how many people have it](../images/screens/discover.webp){ .screenshot loading=lazy }
 
-It holds the same releases as [Not in your collection](collection.md#not-in-your-collection) on the pages of the artists. A release by two of your artists is there once, with both names.
+It holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
 
 ## 📡 The radar {#radar}
 

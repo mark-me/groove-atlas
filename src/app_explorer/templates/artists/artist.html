@@ -3,8 +3,26 @@
 {% import 'people/macro_people.html' as people_macro with context -%}
 
 {% macro label(item) -%}
-  <span class="artist-label{% if item.is_genre %} artist-label-genre{% endif %}">{{ item.name }}</span>
+  <a class="opener-label" href="{{ url_for('artists', **{'genre' if item.is_genre else 'style': item.name}) }}">{{ item.name }}</a>
 {%- endmacro %}
+
+{# The same page with something else of the work. The id brings back the focus #}
+{% macro to_work(id, show=none, more=none) -%}
+  {% set address = url_for('artist', id_artist=artist.id_artist, genre=station.genre if station else none, style=station.style if station else none, work=show, shown=more) -%}
+  id="{{ id }}" href="{{ address }}#work" hx-get="{{ address }}" hx-target="#work" hx-select="#work" hx-swap="outerHTML" hx-sync="#work:replace" hx-{{ 'replace' if more else 'push' }}-url="true"
+{%- endmacro %}
+
+{% macro choice(show, name, qty) -%}
+  <a {{ to_work('work-%s'|format(show or 'all'), show) }} class="pill{% if work.chosen == show %} is-on{% endif %}"{% if work.chosen == show %} aria-current="true"{% endif %}>{{ name }} {{ '{:,}'.format(qty) }}</a>
+{%- endmacro %}
+
+{% macro cover(item) %}
+  {% set is_have = item.id_release is not none %}
+  <li class="is-{{ item.size }}{% if is_have %} is-have{% endif %}">
+    <a {% if is_have %}href="{{ url_for('collection_item', id_release=item.id_release) }}"{% else %}href="{{ item.url_discogs }}" target="_blank" rel="noopener"{% endif %}><span class="work-frame"><img src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="200" height="200" loading="lazy" alt="" /></span>{{ item.title }}</a>
+    <span>{% if item.year %}{{ item.year }}{% endif %}{% if item.qty_has %}{% if item.year %}<br />{% endif %}{{ '{:,}'.format(item.qty_has) }} {{ 'has' if item.qty_has == 1 else 'have' }} it{% endif %}<span class="visually-hidden">, {{ 'in your collection' if is_have else 'not in your collection, opens at Discogs' }}</span></span>
+  </li>
+{% endmacro %}
 
 {# The page of someone in the app, or else the one at Discogs #}
 {% macro link_to(artist) -%}
@@ -27,90 +45,71 @@
 {% endmacro %}
 
 {% block content %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/artist.css') }}" />
   <script type="module" src="{{ url_for('static', filename='artist.js') }}"></script>
   {% set labels_shown = 8 %}
-  <header class="artist-head">
-    <img src="{{ artist.url_image or '/static/images/default_artist.png' }}" class="artist-picture img-fluid" width="400" alt="" />
-    <div class="artist-who">
+  {% if station %}<p class="opener-back"><a href="{{ url_for('artists', genre=station.genre, style=station.style) }}">‹ Back to {{ station.name }}</a></p>{% endif %}
+  <header class="opener is-artist">
+    <div class="opener-picture"><img src="{{ artist.url_image or '/static/images/default_artist.png' }}" class="img-fluid" width="400" height="300" alt="" /></div>
+    <div class="opener-who">
       <h1>{{ artist.name_artist|plain_name }}</h1>
+      <ul class="artist-figures">
+        <li><a href="{{ url_for('artist', id_artist=artist.id_artist, work='have', _anchor='work') }}"><span class="artist-dot artist-have"></span>{{ card_macro.records(work.qty_have) }} you have</a></li>
+        {% if work.qty_miss %}<li><a href="{{ url_for('artist', id_artist=artist.id_artist, work='miss', _anchor='work') }}"><span class="artist-dot"></span>{{ '{:,}'.format(work.qty_miss) }} you miss</a></li>{% endif %}
+      </ul>
+    </div>
+    <div class="opener-on">
       {% if artist.labels %}
-        <div class="artist-labels">{% for item in artist.labels[:labels_shown] %}{{ label(item) }}{% endfor %}</div>
+        <p class="opener-labels">{% for item in artist.labels[:labels_shown] %}{{ label(item) }}{% endfor %}</p>
         {% if artist.labels|length > labels_shown %}
-          <details class="mt-1">
+          <details>
             <summary>+{{ artist.labels|length - labels_shown }}<span class="visually-hidden"> genres and styles</span></summary>
-            <div class="artist-labels mt-1">{% for item in artist.labels[labels_shown:] %}{{ label(item) }}{% endfor %}</div>
+            <p class="opener-labels mt-2">{% for item in artist.labels[labels_shown:] %}{{ label(item) }}{% endfor %}</p>
           </details>
         {% endif %}
       {% endif %}
-      <ul class="artist-figures">
-        <li><a href="#records"><span class="artist-dot artist-have"></span><b>{{ all_items|length }}</b> {{ 'record' if all_items|length == 1 else 'records' }} you have</a></li>
-        {% if discography.missing %}
-          <li><a href="#missing"><span class="artist-dot"></span><b>{{ discography.missing|length }}</b> {{ 'release' if discography.missing|length == 1 else 'releases' }} you miss</a></li>
-        {% endif %}
-        {% if has_connections %}
-          <li><a href="{{ url_for('connections', artist=artist.id_artist) }}" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-circle-nodes me-1" aria-hidden="true"></i>Connections</a></li>
-        {% endif %}
-      </ul>
       {% if artist.profile %}
         {# The script shortens a long one, so without it everything is there #}
         <div id="profile" class="artist-profile">{{ artist.profile }}</div>
-        <button id="profile-more" type="button" class="btn btn-link btn-sm p-0" aria-controls="profile" aria-expanded="false" hidden>More</button>
+        <button id="profile-more" type="button" class="artist-more" aria-controls="profile" aria-expanded="false" hidden>More</button>
       {% endif %}
+      <div class="opener-buttons">
+        {% if has_connections %}<a href="{{ url_for('connections', artist=artist.id_artist) }}" class="pill is-on">Connections</a>{% endif %}
+        <a class="pill" href="https://www.discogs.com/artist/{{ artist.id_artist }}" target="_blank" rel="noopener">At Discogs</a>
+      </div>
     </div>
   </header>
 
-  <section id="records" class="artist-part">
-    <h2>Your records</h2>
-    {{ card_macro.list_covers(all_items) }}
+  {# Where the parts from before are now. An address can still have them #}
+  {% for id in ('records', 'miss', 'works', 'missing') %}<span id="{{ id }}" class="artist-anchor"></span>{% endfor %}
+  <section id="work" class="artist-part">
+    <h2>Everything they made</h2>
+    {% if work.qty_miss %}
+      <div class="work-choice" role="group" aria-label="What to show">
+        {{ choice(none, 'All', work.qty_have + work.qty_miss) }}
+        {{ choice('have', 'You have', work.qty_have) }}
+        {{ choice('miss', 'You miss', work.qty_miss) }}
+      </div>
+      <p class="text-body-secondary">{% if work.has_numbers %}A larger cover: more people at Discogs have it. {% endif %}A yellow frame: you have it. A dashed one: you miss it.
+        {%- if not work.has_numbers %} How many people have each is not known yet, so all are as large. A later load adds it.{% endif %}</p>
+    {% endif %}
+    {% for decade in work.decades %}
+      <div class="work-decade">
+        <h3>{{ decade.name }}</h3>
+        <ul class="work-covers">{% for item in decade['items'] %}{{ cover(item) }}{% endfor %}</ul>
+      </div>
+    {% endfor %}
+    {% if work.more %}
+      <div class="work-below">
+        <p class="text-body-secondary">Showing the {{ '{:,}'.format(work.qty_shown) }} best known of the {{ '{:,}'.format(work.qty_miss) }} you miss</p>
+        <a {{ to_work('work-more', work.chosen, work.more) }} class="pill">Show more</a>
+      </div>
+    {% endif %}
   </section>
 
-  {# Each tab with whether it holds anything. The script makes tabs of them, so without it all is below each other #}
-  {% set tabs = [('miss', 'What you miss', works or discography.missing), ('others', 'With others', orbits or on_records or appears_on)]|selectattr(2)|list %}
-  {% if tabs|length > 1 %}
-    <nav id="artist-tabs" class="part-tabs mt-4" aria-label="More of this artist" hidden>
-      {% for id, name, _ in tabs %}<a href="#{{ id }}">{{ name }}</a>{% endfor %}
-    </nav>
-  {% endif %}
-
-  {% if works or discography.missing %}
-  <div id="miss" class="artist-tab">
-    {% if works %}
-      <section id="works" class="artist-part">
-        <h2>The work at a glance</h2>
-        <p>
-          {{ works.releases|length }} releases in time, singles included{% if works.has_numbers %}, higher when more people at Discogs have them{% endif %}.
-          <span class="text-nowrap"><span class="artist-dot artist-have"></span>You have it</span>
-          <span class="text-nowrap ms-2"><span class="artist-dot"></span>You miss it</span>
-        </p>
-        <div class="works" tabindex="-1">
-          <div class="works-plot{% if works.is_many %} is-many{% endif %}" style="min-width: {{ works.width }}px; height: {{ works.height }}px">
-            {% for line in works.people %}<span class="works-people" style="bottom: {{ line.y }}px" aria-hidden="true">{{ '{:,}'.format(line.qty) }}</span>{% endfor %}
-            {% for line in works.years %}<span class="works-year" style="left: {{ line.x }}%" aria-hidden="true">{{ line.year }}</span>{% endfor %}
-            {% for item in works.releases %}
-              {% set about = [item.title, item.year, '{:,} {}'.format(item.qty_has, 'person has it' if item.qty_has == 1 else 'people have it') if item.qty_has else none, 'in your collection' if item.id_release_owned is not none]|select|join(' · ') %}
-              <a {% if item.id_release_owned is not none %}href="{{ url_for('collection_item', id_release=item.id_release_owned) }}" class="is-have"{% else %}href="{{ item.url_discogs }}" target="_blank" rel="noopener"{% endif %} style="left: {{ item.x }}%; bottom: {{ item.y }}px" title="{{ about }}" aria-label="{{ about }}">{% if item.side %}<span class="is-{{ item.side }}">{{ item.title|truncate(24, true, '…', 0) }}</span>{% endif %}</a>
-            {% endfor %}
-          </div>
-        </div>
-        <p id="works-about" class="works-about">Point at a release to see what it is.</p>
-        {% if not works.has_numbers %}<p class="small text-body-secondary">How many people have each is not known yet, so all are at one height. A later load adds it.</p>{% endif %}
-        {% if works.without_year %}<p class="small text-body-secondary">{{ works.without_year }} without a year {{ 'is' if works.without_year == 1 else 'are' }} not in the picture.</p>{% endif %}
-      </section>
-    {% endif %}
-
-    {% if discography.missing %}
-      <section id="missing" class="artist-part">
-        <h2>Not in your collection</h2>
-        <p>You have {{ discography.in_collection }} of the {{ discography.missing|length + discography.in_collection }} releases under this name, singles included.</p>
-        {{ card_macro.list_releases(discography.missing, shown=12) }}
-      </section>
-    {% endif %}
-  </div>
-  {% endif %}
-
   {% if orbits or on_records or appears_on %}
-  <div id="others" class="artist-tab">
+  <div id="others" class="artist-anchor">
     {% if orbits %}
       <section id="around" class="artist-part">
         <h2>Around {{ artist.name_artist|plain_name }}</h2>

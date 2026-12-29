@@ -4,23 +4,25 @@ import re
 
 
 def missing(page: str) -> list:
-    """The releases in the part, which ends where the next one begins."""
-    part = page.partition('id="missing"')[2].partition('</section>')[0]
-    return re.findall(r'<a href="https://www\.discogs\.com/(\w+/\d+)"[^>]*>([^<]+)</a>', part)
+    """The releases that are missed among everything the artist made."""
+    part = page.partition('<section id="work"')[2].partition("</section>")[0]
+    return re.findall(r'<a href="https://www\.discogs\.com/(\w+/\d+)"', part)
 
 
-def test_an_artist_shows_what_is_not_in_the_collection_the_best_known_first(load, client):
+def test_an_artist_shows_what_is_not_in_the_collection_the_best_known_first(load, app_dir, client):
+    from app_explorer.analytics import Artists
+
     load(14)
 
-    page = client.get("/artist/5").text
+    found = Artists(str(app_dir / "collection.db")).not_in_collection(5)["missing"]
 
-    assert missing(page) == [
-        ("master/202", "Well known"),
-        ("master/201", "Little known"),
-        ("release/203", "One version"),
+    assert [(row["type"], row["id_master"], row["title"]) for row in found] == [
+        ("master", 202, "Well known"),
+        ("master", 201, "Little known"),
+        ("release", 203, "One version"),
     ]
-    assert "You have 2 of the 5 releases" in page
-    assert "5,000 people have it" in page
+    # On the page they are in the order of time
+    assert sorted(missing(client.get("/artist/5").text)) == ["master/201", "master/202", "release/203"]
 
 
 def test_a_compilation_loads_without_the_releases_of_various(load, client, query):
