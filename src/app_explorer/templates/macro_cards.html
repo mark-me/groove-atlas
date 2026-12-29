@@ -1,6 +1,9 @@
 {# How many records, with the word that goes with it #}
 {% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
 
+{# A moment as a day, such as 4 January 2026 #}
+{% macro day(at) %}{{ at.day }} {{ at.strftime('%B %Y') }}{% endmacro %}
+
 {% macro card_collection_item(item) -%}
   <div class="card w-100">
     <div class="card-header text-center">

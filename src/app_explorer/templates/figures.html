@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 {% import 'macro_cards.html' as card_macro -%}
-{% from 'macro_cards.html' import records -%}
+{% from 'macro_cards.html' import day, records -%}
 
 {# The records of the year that was chosen, below the picture it was chosen in #}
 {% macro chosen_records() %}
@@ -83,7 +83,6 @@
 {% endif %}
 
 {% if value.loads %}
-{% macro day(at) %}{{ at.day }} {{ at.strftime('%B %Y') }}{% endmacro %}
 {% set currency, first, last = value.currency, value.loads[0], value.loads[-1] %}
 <section id="value" class="mt-5">
   <h2 class="h4">What is it worth?</h2>
@@ -132,5 +131,7 @@
   {% if value.other_currency %}<p class="small text-body-secondary mt-2 mb-0">{{ value.other_currency }} {{ 'load' if value.other_currency == 1 else 'loads' }} in another currency {{ 'is' if value.other_currency == 1 else 'are' }} not in the picture.</p>{% endif %}
   {% if value.unreadable %}<p class="small text-body-secondary mt-2 mb-0">Of {{ value.unreadable }} {{ 'load' if value.unreadable == 1 else 'loads' }} the amounts cannot be read.</p>{% endif %}
 </section>
+
+{% include 'figures_changed.html' %}
 {% endif %}
 {% endblock %}

@@ -7,6 +7,7 @@ from .discover import QTY_PER_ARTIST, Discover
 from .figures import Figures, rays
 from .network import TIES, Network
 from .people import QTY_RECORDS, People
+from .prices import Prices, stairs
 from .releases import Releases, Release
 from .sky import Sky, sky
 from .value import Value, money, wave

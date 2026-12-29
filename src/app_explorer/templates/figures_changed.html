@@ -1,0 +1,73 @@
+{# What changed the prices of the records, a part of Figures. analytics/prices.py says where the steps are #}
+{% from 'macro_cards.html' import day, records -%}
+{% macro signed(amount) %}{{ '+' if amount > 0 else '−' }}{{ amount|abs|money(currency_prices) }}{% endmacro %}
+{% macro about(step) %}{{ step.name }}: {{ signed(step.amount) }} · {{ records(step.qty) }}{% if step.qty > 1 %}, the most by {{ step.most[0] }}: {{ signed(step.most[1]) }}{% else %}: {{ step.most[0] }}{% endif %}{% endmacro %}
+
+<section id="changed" class="mt-5">
+  <h2 class="h4">What changed it?</h2>
+  {% if not changed %}
+    <p>From the next load on, you see here what your records are offered for, and then what changes that.</p>
+  {% else %}
+    {% if changed.periods|length > 1 %}
+      <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Since when">
+        {% for period in changed.periods %}
+          <a href="{{ url_for('figures', since=period) }}#changed" class="btn btn-outline-light{% if period == changed.chosen %} active" aria-current="true{% endif %}">{{ {'last': 'Last load', 'year': 'Last year', 'first': 'Since the first load'}[period] }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% set more = changed.now - changed.then %}
+    <p>
+      The lowest prices your records are offered for come to <b>{{ changed.now|money(currency_prices) }}</b> on {{ day(changed.until) }}.
+      {% if not changed.periods %}
+        From the next load on, you see here what changes that.
+      {% else %}
+        That is {% if more|abs < 0.005 %}as much as{% else %}<b>{{ more|abs|money(currency_prices) }} {{ 'more' if more > 0 else 'less' }}</b> than{% endif %} on {{ day(changed.since) }}.
+        {% if changed.steps %}
+          {% set largest = changed.steps|sort(attribute='size')|last %}
+          The largest step is {{ largest.what }}: {{ signed(largest.amount) }}.
+        {% else %}
+          No price changed, and no record came or left.
+        {% endif %}
+      {% endif %}
+    </p>
+    {% if stairs %}
+      <div class="figures-sky figures-scroll">
+        <div class="stairs" role="group" aria-label="The steps from then to now" style="--stairs-height: {{ stairs.height }}px">
+          <div class="stairs-step is-landing" role="img" aria-label="{{ day(changed.since) }}: {{ changed.then|money(currency_prices) }}">
+            <div class="stairs-air"><i class="stairs-level" style="bottom: {{ stairs.then }}px"></i><b style="bottom: {{ stairs.then + 6 }}px">{{ changed.then|money(currency_prices) }}</b></div>
+            <span>Then</span>
+          </div>
+          {% for step in stairs.steps %}
+            <div class="stairs-step {{ 'is-up' if step.amount > 0 else 'is-down' }}" role="img" aria-label="{{ about(step) }}">
+              <div class="stairs-air">
+                <i class="stairs-block" style="bottom: {{ step.bottom }}px; height: {{ step.height }}px"></i>
+                <i class="stairs-level" style="bottom: {{ step.level }}px"></i>
+                <b style="bottom: {{ step.bottom + step.height + 6 if step.amount > 0 else step.bottom - 22 }}px">{{ signed(step.amount) }}</b>
+              </div>
+              <span>{{ step.name }}</span>
+            </div>
+          {% endfor %}
+          <div class="stairs-step is-landing" role="img" aria-label="{{ day(changed.until) }}: {{ changed.now|money(currency_prices) }}">
+            <div class="stairs-air"><i class="stairs-level" style="bottom: {{ stairs.now }}px"></i><b style="bottom: {{ stairs.now + 6 }}px">{{ changed.now|money(currency_prices) }}</b></div>
+            <span>Now</span>
+          </div>
+        </div>
+      </div>
+      <p id="stairs-about" class="mt-2 mb-1">Each step goes up or down from where the one before it ended; the picture does not start at zero. Point at a step to read which record did the most.</p>
+      <details class="mt-2">
+        <summary>As a table</summary>
+        <table class="table table-sm w-auto mt-2">
+          <thead><tr><th>Step</th><th class="text-end">Amount</th><th class="text-end">Records</th><th>The most by</th></tr></thead>
+          <tr><td>{{ day(changed.since) }}</td><td class="text-end">{{ changed.then|money(currency_prices, cents=true) }}</td><td></td><td></td></tr>
+          {% for step in changed.steps %}
+            <tr><td>{{ step.name }}</td><td class="text-end">{{ '+' if step.amount > 0 else '−' }}{{ step.amount|abs|money(currency_prices, cents=true) }}</td><td class="text-end">{{ '{:,}'.format(step.qty) }}</td><td>{{ step.most[0] }}</td></tr>
+          {% endfor %}
+          <tr><td>{{ day(changed.until) }}</td><td class="text-end">{{ changed.now|money(currency_prices, cents=true) }}</td><td class="text-end">{{ '{:,}'.format(changed.qty) }}</td><td></td></tr>
+        </table>
+      </details>
+    {% endif %}
+    <p class="small text-body-secondary mt-2 mb-0">This adds up the lowest price that each record is offered for, whatever its condition, so it is not the estimate above. Of the last three prices the middle one counts. What you bought counts from its first price, as the app does not know what you paid.</p>
+    {% if changed.without_price %}<p class="small text-body-secondary mt-2 mb-0">{{ records(changed.without_price) }} {{ 'has' if changed.without_price == 1 else 'have' }} never been for sale at a load, and {{ 'is' if changed.without_price == 1 else 'are' }} not in it.</p>{% endif %}
+    {% if changed.other_currency %}<p class="small text-body-secondary mt-2 mb-0">{{ changed.other_currency }} {{ 'load' if changed.other_currency == 1 else 'loads' }} with prices in another currency {{ 'is' if changed.other_currency == 1 else 'are' }} left out.</p>{% endif %}
+  {% endif %}
+</section>
