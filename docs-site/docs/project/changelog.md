@@ -8,6 +8,10 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- A [search on **Home**](../user/exploring.md#sky) that finds your artists and records while you type.
+
 ### 🔄 Changed
 
 - The menu has [five parts](features/find-your-way.md), each for one question: **Home**, **Collection**, **Discover**, **Connections** and **Figures**. **Artists** and **Records** are tabs of Collection, and the **Network** and **People** are tabs of Connections. Every address of before still works.

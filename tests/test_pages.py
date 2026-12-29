@@ -84,7 +84,7 @@ def test_no_page_shows_the_number_of_a_namesake(load, client, app_dir):
 
     load(11, 12, 13, 14)
     pages = (
-        "/artists_all", "/artists_search?query=o", "/artist/1", "/artist/2", "/artist/3", "/artist/5", "/collection_items_all",
+        "/home_search?q=o", "/artists_all", "/artists_search?query=o", "/artist/1", "/artist/2", "/artist/3", "/artist/5", "/collection_items_all",
         "/collection_items_search?query=i", "/collection_item/13", "/discover", "/people", "/person/3", "/figures", "/figures/value", "/figures/rare", "/connections?artist=3",
     )
     before = [client.get(page).text for page in pages]

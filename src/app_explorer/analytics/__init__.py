@@ -12,6 +12,7 @@ from .people import QTY_RECORDS, People
 from .prices import Prices, stairs
 from .releases import Releases, Release
 from .radar import radar
+from .search import search
 from .sky import Sky, sky
 from .value import Value, money, signed, wave, way
 from .wanted import Wanted, queues

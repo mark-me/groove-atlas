@@ -47,6 +47,11 @@
     outline-offset: -3px;
 }
 
+/* On the first page, what was found takes the place of the sky */
+#found:not(:empty) ~ #sky {
+    display: none;
+}
+
 /* The page to log in */
 .login {
     max-width: 24rem;

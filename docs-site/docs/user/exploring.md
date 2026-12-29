@@ -10,7 +10,7 @@ The menu has a part for each question. A part with more than one page has tabs a
 
 | Menu | Question | Shows |
 | ---- | -------- | ----- |
-| **Home** | Where do I start? | [The starry sky](#sky) |
+| **Home** | Where do I start? | [The search and the starry sky](#sky) |
 | **Collection** | What do I have? | [Artists](#artists) and [Records](#collection-items) |
 | **Discover** | What do I miss? | [The best known you miss](#discover) |
 | **Connections** | Who belongs with whom? | [Network](#connections) and [People](#people) |
@@ -18,9 +18,11 @@ The menu has a part for each question. A part with more than one page has tabs a
 
 ## 🌌 The first page {#sky}
 
-Your collection as a night sky. Every artist you have a record of is a star, and the genres are galaxies, with how many artists they hold.
+**Search** at the top finds the artists and records with a text in their name, while you type. It shows the first twelve of each, the best match first, in place of the sky. Empty the field and the sky is back.
 
-![The first page: a starry sky with the artists as stars, in a galaxy for each genre](../images/screens/sky.webp){ .screenshot loading=lazy }
+Below it is your collection as a night sky. Every artist you have a record of is a star, and the genres are galaxies, with how many artists they hold.
+
+![The first page: a search field, and a starry sky with the artists as stars, in a galaxy for each genre](../images/screens/sky.webp){ .screenshot loading=lazy }
 
 - **A larger star** is an artist with more of your records.
 - **Point at a star** to read who it is, and choose it to open [their page](#artists-page). On a phone, tap once to read it and again to open it. With the keyboard, the arrows go from star to star.

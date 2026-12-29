@@ -9,6 +9,7 @@ from flask import (
     Flask,
     abort,
     jsonify,
+    make_response,
     redirect,
     render_template,
     request,
@@ -40,6 +41,7 @@ from app_explorer.analytics import (
     queues,
     radar,
     rays,
+    search,
     sky,
     signed,
     stairs,
@@ -93,6 +95,7 @@ discogs = Discogs(  # Setup for discogs extraction
 # The pages that show the collection
 COLLECTION_PAGES = {
     "home",
+    "home_search",
     "artists",
     "artists_all",
     "artists_search",
@@ -199,10 +202,28 @@ def offline():
 def home():
     """Home page.
 
-    This route renders the collection as a starry sky, with the ways to the other pages.
+    This route renders the collection as a starry sky, with the ways to the other pages. With a text
+    to search for (`q`), what was found takes the place of the sky.
     """
     db_sky = Sky(file_db=file_db)
-    return render_template("home.html", sky=sky(db_sky.artists(), db_sky.ties()))
+    return render_template(
+        "home.html",
+        sky=sky(db_sky.artists(), db_sky.ties()),
+        found=search(file_db, request.args.get("q", "")),
+    )
+
+
+@app.route("/home_search")
+def home_search():
+    """What the search on the home page finds, for the page to show while you type.
+
+    Without a text (`q`) it is empty, which brings the sky back.
+    """
+    found = search(file_db, request.args.get("q", ""))
+    answer = make_response(render_template("home_found.html", found=found) if found else "")
+    # So the way back from an artist or a record leads to what was found
+    answer.headers["HX-Replace-Url"] = url_for("home", q=found["text"] if found else None)
+    return answer
 
 
 @app.route("/artists")
