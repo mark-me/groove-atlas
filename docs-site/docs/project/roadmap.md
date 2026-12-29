@@ -24,6 +24,12 @@ Clearer what is where: fewer parts in the menu, less on a page, and a guide in t
 - A user guide in the order of the menu, and Help that opens at the screen you are on · [Design](features/guide-that-follows.md) · [#132](https://github.com/mark-me/groove-atlas/issues/132)
 - Settings on a page of the app, kept in a YAML file outside the container · [Design](features/settings.md) · [#133](https://github.com/mark-me/groove-atlas/issues/133)
 
+## Not planned yet {#not-planned}
+
+The [known issues](known-issues.md) without a release:
+
+- A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#144](https://github.com/mark-me/groove-atlas/issues/144)
+
 ## Ruled out
 
 What the [decisions](decisions.md) rule out on purpose, among others: keeping track of where records stand ([D1](decisions.md#d1)), changing anything at Discogs ([D2](decisions.md#d2)), accounts for several people ([D3](decisions.md#d3)) and ties made by "Various" ([D5](decisions.md#d5)).
