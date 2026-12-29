@@ -6,7 +6,7 @@ icon: lucide/eye-off
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Planned | [#152](https://github.com/mark-me/groove-atlas/issues/152) | [The best known you do not have](best-known.md) · [Not in your collection](not-in-your-collection.md) · [D2](../decisions.md#d2) · [D6](../decisions.md#d6) |
+| [v0.9.0](../roadmap.md#v090) | Planned | [#152](https://github.com/mark-me/groove-atlas/issues/152) | [The best known you do not have](best-known.md) · [Not in your collection](not-in-your-collection.md) · [D2](../decisions.md#d2) · [D6](../decisions.md#d6) |
 
 ## Why
 

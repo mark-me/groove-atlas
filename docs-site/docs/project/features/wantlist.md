@@ -6,7 +6,7 @@ icon: lucide/bookmark
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Planned | [#153](https://github.com/mark-me/groove-atlas/issues/153) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
+| [v0.9.0](../roadmap.md#v090) | Planned | [#153](https://github.com/mark-me/groove-atlas/issues/153) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
 
 ## Why
 

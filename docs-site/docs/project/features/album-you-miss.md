@@ -6,7 +6,7 @@ icon: lucide/headphones
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Planned | [#151](https://github.com/mark-me/groove-atlas/issues/151) | [Details of the albums you miss](album-details.md) · [Records](records.md) · [The best known you do not have](best-known.md) |
+| [v0.9.0](../roadmap.md#v090) | Planned | [#151](https://github.com/mark-me/groove-atlas/issues/151) | [Details of the albums you miss](album-details.md) · [Records](records.md) · [The best known you do not have](best-known.md) |
 
 ## Why
 

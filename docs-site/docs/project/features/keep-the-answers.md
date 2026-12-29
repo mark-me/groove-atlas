@@ -6,7 +6,7 @@ icon: lucide/archive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.8.0](../roadmap.md#v080) | Planned | [#147](https://github.com/mark-me/groove-atlas/issues/147) | [Loading a collection](loading.md) · [Details of the albums you miss](album-details.md) · [D6](../decisions.md#d6) |
+| [v0.9.0](../roadmap.md#v090) | Planned | [#147](https://github.com/mark-me/groove-atlas/issues/147) | [Loading a collection](loading.md) · [Details of the albums you miss](album-details.md) · [D6](../decisions.md#d6) |
 
 ## Why
 

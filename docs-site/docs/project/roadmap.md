@@ -6,7 +6,13 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.8.0 · More about what you miss {#v080}
+## v0.8.0 · A collection to wander through {#v080}
+
+The pages of your artists and records open with something to explore, also when there are many.
+
+- **Artists** and **Records** open with one of today and a tuner on genre and style · [Design](features/collection-pages.md) · [#175](https://github.com/mark-me/groove-atlas/issues/175)
+
+## v0.9.0 · More about what you miss {#v090}
 
 The app knows more of the albums that are not in your collection, lets you hear them and choose from them, and keeps what Discogs told it.
 
