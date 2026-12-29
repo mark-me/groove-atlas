@@ -56,7 +56,7 @@ nav = [
         { "An Artist as a Solar System" = "project/features/solar-system.md" },
         { "The Work of an Artist at a Glance" = "project/features/work-at-a-glance.md" },
         { "Also Appears On" = "project/features/also-appears-on.md" },
-        { "Collection Items" = "project/features/records.md" },
+        { "Records" = "project/features/records.md" },
       ] },
       { "Discover" = [
         { "Not in Your Collection" = "project/features/not-in-your-collection.md" },

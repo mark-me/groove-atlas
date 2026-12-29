@@ -39,6 +39,10 @@ It refuses a POST without the header `X-Groove-Atlas`, which the app's own scrip
 
 The service worker keeps only the offline page, not the pages themselves: those would show an old collection after a load.
 
+## 🧭 The menu {#menu}
+
+`app_explorer/navigation.py` says which parts the menu has, which tabs each part has, and which pages belong to a tab. `layout.html` makes the menu and the tabs from it, and marks where the page is. A new page of the collection gets its place there; `tests/test_navigation.py` fails for one without.
+
 ## 🔐 Logging in {#login}
 
 `app_explorer/login.py` closes every address when there is a password. Open are only the login page and what it and the installed app need: `static`, the manifest, the service worker and the offline page. A page leads to `/login`; what a script asks for gets a 401, after which the script loads its page again.
