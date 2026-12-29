@@ -28,6 +28,7 @@ class Discogs:
         file_db: str,
         consumer_key: str | None,
         consumer_secret: str | None,
+        currency: str | None = None,
     ) -> None:
         """Initializes Discogs API client and checks for user tokens.
 
@@ -39,10 +40,12 @@ class Discogs:
             file_db (str): File location of the duckdb
             consumer_key (str | None): The key of this app at Discogs
             consumer_secret (str | None): The secret that belongs to the key
+            currency (str | None): The one to ask prices in, None for that of the user's account
         """
         self.file_db = file_db
         self.consumer_key = consumer_key
         self.consumer_secret = consumer_secret
+        self.currency = currency
         self.secrets = {"name": None, "secret": None, "token": None, "user": None}
         self.user_secrets_file = SecretsYAML(
             file_path=file_secrets,
@@ -154,7 +157,10 @@ class Discogs:
         """
         be_patient(self.client_discogs, on_wait=progress.wait)
         ETLCollection(
-            discogs_client=self.client_discogs, file_db=self.file_db, progress=progress
+            discogs_client=self.client_discogs,
+            file_db=self.file_db,
+            progress=progress,
+            currency=self.currency,
         ).process()
         DiscogsDerive(file_db=self.file_db).start(progress)
         return (

@@ -11,6 +11,7 @@ FROM_ENVIRONMENT = {
     "GROOVE_ATLAS_PASSWORD": "password",
     "GROOVE_ATLAS_NTFY_URL": "ntfy_url",
     "GROOVE_ATLAS_LOAD_AT": "load_at",
+    "GROOVE_ATLAS_CURRENCY": "currency",
     "DISCOGS_CONSUMER_KEY": "discogs_consumer_key",
     "DISCOGS_CONSUMER_SECRET": "discogs_consumer_secret",
 }

@@ -33,7 +33,7 @@ The app shows its collection in pictures of its own, in the style of the logo an
 
 | Release | Feature | Status | Issue |
 | ------- | ------- | ------ | ----- |
-| [v0.6.0](../roadmap.md#v060) | [What the collection is worth](collection-value.md) | Planned | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
+| [v0.6.0](../roadmap.md#v060) | [What the collection is worth](collection-value.md) | In progress | [#44](https://github.com/mark-me/groove-atlas/issues/44) |
 | [v0.6.0](../roadmap.md#v060) | [Rare and wanted](rare-and-wanted.md) | Planned | [#45](https://github.com/mark-me/groove-atlas/issues/45) |
 | [v0.6.0](../roadmap.md#v060) | [Discover as a radar](discover-radar.md) | Planned | [#102](https://github.com/mark-me/groove-atlas/issues/102) |
 | [v0.5.0](../changelog.md#v050) | [Your collection as a starry sky](starry-sky.md) | Released | [#101](https://github.com/mark-me/groove-atlas/issues/101) |

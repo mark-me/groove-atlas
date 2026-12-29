@@ -6,7 +6,7 @@ icon: lucide/chart-line
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.6.0](../roadmap.md#v060) | Planned | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [Through the years](through-the-years.md) · [Rare and wanted](rare-and-wanted.md) · [Load by itself](scheduled-load.md) · [What the pictures share](index.md#pictures) |
+| [v0.6.0](../roadmap.md#v060) | In progress | [#44](https://github.com/mark-me/groove-atlas/issues/44) | [Through the years](through-the-years.md) · [Rare and wanted](rare-and-wanted.md) · [Load by itself](scheduled-load.md) · [What the pictures share](index.md#pictures) |
 
 ## Why
 
@@ -38,9 +38,10 @@ You choose the period for all but the first picture: since the last load, the la
 
 - **You choose it** with `GROOVE_ATLAS_CURRENCY` in `.env`, such as `EUR`. Without it, it is the one of your Discogs account. A code that Discogs does not have is named on **Settings**, and that of your account counts.
 - **The prices of the records** are asked from Discogs in that currency, so the app converts nothing itself.
-- **The estimate for the whole collection** is in the currency of your account, as far as known the only one Discogs gives it in. When that is another one, the sound wave says so. To have both the same, change it at Discogs.
+- **The estimate for the whole collection** is in the currency of your account, which the app cannot choose. When that is another one, the sound wave says so. To have both the same, change it at Discogs.
 - **After a change** the pictures begin again in the new currency, as two currencies cannot be compared. What was there is kept, and is back when you go back.
 - **Each amount** is shown with its currency.
+- **Exchange rates** can move a price too, as sellers ask in currencies of their own. The page says so.
 
 **What counts as a gain**
 
@@ -60,14 +61,14 @@ You choose the period for all but the first picture: since the last load, the la
 - **Few loads or few records** say little: a slider with fewer than three records says so.
 - **A table** below each picture has the same numbers.
 
-## What a load has to keep
+## What a load keeps
 
-A load already stores the estimates, and for each record the lowest price, how many are for sale, and how many people have and want it. Two things are missing, and cannot be found again later:
+Each load stores the estimates, and for each record the lowest price, how many are for sale, and how many people have and want it. For this feature it also keeps:
 
-- **The currency** of the price of a record. Until now that is the one of your account.
-- **Which copies you had** at each load, and when you added them. A load now replaces that list, so a record that left the collection leaves no trace.
+- **The currency** of the price of a record. A price from before that is in the one of your account.
+- **Which copies you had** at each load, and when you added them, so a record that left the collection leaves a trace. There is none of records that left before.
 
-So this part comes first: every load without it is a gap in the history.
+This part came first, as it cannot be found again later: a load without it is a gap in the history.
 
 ## Not included
 
@@ -78,15 +79,11 @@ An amount for an insurance, a prediction, advice to buy or sell, and changing an
 - **What you paid**: Discogs lets you add a field of your own to your collection, such as a price. If you fill that in, the start of a record can be what you paid. Do you, or would you?
 - **The price per condition**: Discogs can suggest a price for each condition of a record, which is steadier than the lowest price. It seems to need the settings of a seller in your account, and one more question to Discogs per record, so a longer load. The proposal is to start with the lowest price.
 
-## To check before building
-
-With a real answer of Discogs, for one record: that it gives the lowest price in the currency that was asked for, which currencies it has, and whether the estimate for the collection can be asked for in another one.
-
 ## Done when
 
 - [ ] The amounts of Discogs are read correctly, with their currency and thousands
-- [ ] A chosen currency, none, and one that does not exist each do what the rules say
-- [ ] A load keeps the currency and which copies there were, also when it is stopped and goes on
+- [x] A chosen currency, none, and one that does not exist each do what the rules say
+- [x] A load keeps the currency and which copies there were, also when it is stopped and goes on
 - [ ] One load, two, several, and a change of currency each show what the rules say
 - [ ] The steps add up to the amount now, with a record that was bought, one that left, one without a price and one that is there twice
 - [ ] Each picture can be understood without its explanation by someone who has not seen it before

@@ -156,7 +156,10 @@ def respond(url: str, collection: list) -> dict:
         case ["releases", id_release] if int(id_release) in RELEASES:
             return _release(int(id_release))
         case ["marketplace", "stats", id_release] if int(id_release) in RELEASES:
-            price = None if id_release == "11" else {"currency": "EUR", "value": 12.5}
+            currency = parse_qs(urlsplit(url).query).get("curr_abbr", ["EUR"])[0]
+            if currency not in ("EUR", "GBP"):
+                raise HTTPError("Invalid currency abbreviation.", 422)
+            price = None if id_release == "11" else {"currency": currency, "value": 12.5}
             return {"lowest_price": price, "num_for_sale": 0 if price is None else 4, "blocked_from_sale": False}
         case ["artists", id_artist] if int(id_artist) in ARTISTS and int(id_artist) not in WITHOUT_PAGE:
             return _artist(int(id_artist))

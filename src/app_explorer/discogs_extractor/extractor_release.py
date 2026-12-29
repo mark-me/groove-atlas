@@ -35,7 +35,9 @@ class ETLRelease(ETLMaster):
     information like release details, artists, labels, formats, genres, styles,
     credits, tracks, track artists, videos, and marketplace stats.
     """
-    def __init__(self, release: models.Release, file_db: str, progress: Progress) -> None:
+    def __init__(
+        self, release: models.Release, file_db: str, progress: Progress, currency: str | None = None
+    ) -> None:
         """Initializes ETLRelease with release data and database information.
 
         This method sets up the release object, database connection,
@@ -45,9 +47,11 @@ class ETLRelease(ETLMaster):
             release (models.Release): The release object to extract data from.
             file_db (str): The path to the database file.
             progress (Progress): Where to report how far the load is.
+            currency (str | None): The one to ask the price in, None for that of the account.
         """
         super().__init__(release=release, file_db=file_db, progress=progress)
         self.obj_discogs = release
+        self.currency = currency
         self.artist_etl = ETLArtist(artists=release.artists, file_db=self.file_db, progress=progress)
 
     def process(self) -> None:
@@ -223,6 +227,9 @@ class ETLRelease(ETLMaster):
             target_table (str): The name of the table to store the data in.
         """
         marketplace = self.obj_discogs.marketplace_stats
+        if self.currency:
+            # The client has no way to ask for one
+            marketplace.data["resource_url"] += f"?curr_abbr={self.currency}"
         dict_marketplace = marketplace.data
         community = self.obj_discogs.community
         dict_community = community.data
@@ -242,6 +249,7 @@ class ETLRelease(ETLMaster):
             "qty_want": dict_community["want"],
             "avg_rating": dict_community["rating"]["average"],
             "qty_ratings": dict_community["rating"]["count"],
+            "currency": (dict_marketplace["lowest_price"] or {}).get("currency"),
         }
         df_stats = pl.DataFrame([dict_stats])
         self.db.store_append(df=df_stats, name_table=target_table)

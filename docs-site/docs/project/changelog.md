@@ -8,6 +8,11 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- You can choose the [currency](../user/connect-discogs.md#currency) of the price of a record, with `GROOVE_ATLAS_CURRENCY`.
+- A load keeps that currency, and which records you had at that moment. The coming pictures of [what your collection is worth](features/collection-value.md) use it, so their history starts with your first load from this version on.
+
 ## 📦 v0.5.0 {#v050}
 
 <span class="md-tag">Release</span>

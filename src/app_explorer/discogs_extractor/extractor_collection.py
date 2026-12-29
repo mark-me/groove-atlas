@@ -29,14 +29,18 @@ class ETLCollection(DiscogsETL):
     This class handles the ETL process for a user's Discogs collection,
     including collection value, items, and artists.
     """
-    def __init__(self, discogs_client: Client, file_db: str, progress: Progress):
+    def __init__(
+        self, discogs_client: Client, file_db: str, progress: Progress, currency: str | None = None
+    ):
         """Initializes ETLCollection with Discogs client and database information.
 
         This method sets up the Discogs client, database connection,
-        and where to report progress for collection data extraction.
+        where to report progress for collection data extraction, and the currency to ask prices in:
+        None for that of the account.
         """
         super().__init__(file_db, progress=progress)
         self.discogs_client = discogs_client
+        self.currency = currency
         self.user = discogs_client.identity()
 
     def process(self):
@@ -53,6 +57,7 @@ class ETLCollection(DiscogsETL):
             self.collection_value(target_table="collection_value")
             self._set_done("collection_value")
         self.collection_items(target_table="collection_items")
+        self.keep_copies()
         try:
             self.refresh_releases()
             ETLPictures(self.discogs_client, file_db=self.file_db, progress=self.progress).process()
@@ -104,6 +109,21 @@ class ETLCollection(DiscogsETL):
             self.progress.record(i + 1, qty_items, item.data["basic_information"]["title"])
             self._collection_item(collection_item=item, target_table=target_table)
 
+    def keep_copies(self) -> None:
+        """Keeps which copies there are at this load, as the next one makes `collection_items` anew.
+
+        A load that was stopped comes here again, with the list as it is by then, so what it has
+        kept before is replaced.
+        """
+        this_load = "(SELECT MAX(dt_loaded) FROM collection_value)"
+        self.db.execute_sql(f"DELETE FROM collection_copies WHERE dt_loaded = {this_load}")
+        self.db.execute_sql(
+            f"""
+            INSERT INTO collection_copies (dt_loaded, id_instance, id_release, date_added)
+            SELECT {this_load}, id_instance, id_release, date_added FROM collection_items
+            """
+        )
+
     def _collection_item(
         self, collection_item: models.CollectionItemInstance, target_table: str
     ) -> None:
@@ -145,6 +165,7 @@ class ETLCollection(DiscogsETL):
                 collection_item.release,
                 file_db=self.file_db,
                 progress=self.progress,
+                currency=self.currency,
             )
             release.process()
             self._set_done(part)

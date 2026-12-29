@@ -12,6 +12,8 @@ TABLES = {
     "collection_items": "id_release BIGINT, date_added VARCHAR, id_instance BIGINT, title VARCHAR, "
     "id_master BIGINT, api_master VARCHAR, api_release VARCHAR, url_thumbnail VARCHAR, "
     "url_cover VARCHAR, year_released BIGINT, rating BIGINT, dt_loaded TIMESTAMP",
+    # Which copies there were at each load. Its `dt_loaded` is that of the load in `collection_value`
+    "collection_copies": "dt_loaded TIMESTAMP, id_instance BIGINT, id_release BIGINT, date_added VARCHAR",
     "release": "id_release BIGINT, id_master BIGINT, title VARCHAR, url_thumbnail VARCHAR, "
     "url_cover VARCHAR, year BIGINT, url_release VARCHAR, country VARCHAR",
     "release_artists": "id_artist BIGINT, id_release BIGINT, dt_loaded TIMESTAMP",
@@ -29,9 +31,10 @@ TABLES = {
     "id_artist BIGINT, api_artist VARCHAR, position VARCHAR, dt_loaded TIMESTAMP",
     "release_videos": "id_release BIGINT, url_video VARCHAR, title VARCHAR, duration BIGINT, "
     "dt_loaded TIMESTAMP",
+    # `currency`: empty from before it was kept, when it was that of the account at Discogs
     "release_stats": "id_release BIGINT, dt_loaded TIMESTAMP, qty_for_sale BIGINT, "
     "amt_price_lowest DOUBLE, qty_has BIGINT, qty_want BIGINT, avg_rating DOUBLE, "
-    "qty_ratings BIGINT",
+    "qty_ratings BIGINT, currency VARCHAR",
     # `dt_releases_asked`: when Discogs last answered for `artist_masters`, also if it had nothing
     "artist": "id_artist BIGINT, name_artist VARCHAR, profile VARCHAR, dt_releases_asked TIMESTAMP",
     "artist_masters": "id_artist BIGINT, id_master BIGINT, title VARCHAR, type VARCHAR, "
