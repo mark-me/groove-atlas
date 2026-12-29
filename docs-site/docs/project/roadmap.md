@@ -15,6 +15,15 @@ What the collection is worth, how that changes and what your purchases add to it
 - Discover as a radar · [Design](features/discover-radar.md) · [#102](https://github.com/mark-me/groove-atlas/issues/102)
 - A load makes tables that no page reads · [#114](https://github.com/mark-me/groove-atlas/issues/114)
 
+## v0.7.0 · Find your way {#v070}
+
+Clearer what is where: fewer parts in the menu, less on a page, and a guide in the same order. The settings get a page of their own, so that a change no longer needs a file on the server and a restart.
+
+- Five parts in the menu, each for one question, with tabs for what is below them · [Design](features/find-your-way.md) · [#130](https://github.com/mark-me/groove-atlas/issues/130)
+- The page of an artist with tabs for what you miss and who is around · [Design](features/artist-page-in-parts.md) · [#131](https://github.com/mark-me/groove-atlas/issues/131)
+- A user guide in the order of the menu, and Help that opens at the screen you are on · [Design](features/guide-that-follows.md) · [#132](https://github.com/mark-me/groove-atlas/issues/132)
+- Settings on a page of the app, kept in a YAML file outside the container · [Design](features/settings.md) · [#133](https://github.com/mark-me/groove-atlas/issues/133)
+
 ## Ruled out
 
 What the [decisions](decisions.md) rule out on purpose, among others: keeping track of where records stand ([D1](decisions.md#d1)), changing anything at Discogs ([D2](decisions.md#d2)), accounts for several people ([D3](decisions.md#d3)) and ties made by "Various" ([D5](decisions.md#d5)).
