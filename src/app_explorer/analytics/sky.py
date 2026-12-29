@@ -19,9 +19,10 @@ SPACE = 5
 MANY, ZOOM = 250, 3.5
 # Around the stars of a galaxy, and below them for its name
 MARGIN, NAME = 12, 44
-CHARACTER = 10
+# As wide as a character is on a tablet, where sky.css makes the names larger
+CHARACTER = 12
 # How wide the sky is at least: on a wide screen and on a phone
-WIDE, NARROW = 1100, 440
+WIDE, NARROW = 1500, 440
 GOLDEN = math.pi * (3 - math.sqrt(5))
 
 
@@ -65,19 +66,31 @@ class Sky(DBStorage):
         """Who played together.
 
         Returns:
-            list: Pairs of ids, the strongest first: those with the most records together. Empty
-                when the database is from before there was a network.
+            list: The two ids, on how many records they are together, and which of the two is a group
+                with the other as a member, or None. The strongest first: those with the most
+                records. Empty when the database is from before there was a network.
         """
         if not self.table_exists("artist_edge"):
             return []
         # Another name of the same artist is no one to play with
         sql = """
-            SELECT id_artist_from, id_artist_to FROM artist_edge WHERE relation_type <> 'name'
+            SELECT id_artist_from, id_artist_to, COUNT(DISTINCT id_release)
+            FROM artist_edge WHERE relation_type <> 'name'
             GROUP BY ALL
             ORDER BY COUNT(DISTINCT id_release) DESC, BOOL_OR(relation_type = 'member') DESC,
                 id_artist_from, id_artist_to
         """
-        return self.read_sql(sql).rows()
+        ties = self.read_sql(sql).rows()
+        sql = """
+            SELECT id_artist, id_member FROM artist_members
+            UNION SELECT id_group, id_artist FROM artist_groups
+        """
+        in_group = set(self.read_sql(sql).rows())
+
+        def group(one: int, other: int) -> int | None:
+            return next((g for g, member in ((one, other), (other, one)) if (g, member) in in_group), None)
+
+        return [(one, other, qty, group(one, other)) for one, other, qty in ties]
 
 
 def sky(artists: list, ties: list) -> dict | None:
@@ -91,7 +104,8 @@ def sky(artists: list, ties: list) -> dict | None:
         dict | None: The `galaxies`, the largest first, each with its `name`, `width`, `height` and
             `stars`, which have a place in it (`x`, `y`) and a radius `r`. In `wide` and `narrow` is
             the sky for a wide screen and for a phone: its `width` and `height`, the `places` of the
-            galaxies, by their left top, and the `lines` between stars. None without artists.
+            galaxies, by their left top, and the `lines` between stars. In `ties` is who each line
+            ties, `one` and `other`, and what to say `about` it. None without artists.
     """
     if not artists:
         return None
@@ -107,7 +121,8 @@ def sky(artists: list, ties: list) -> dict | None:
     pairs = _pairs(galaxies, ties)
     return {
         "galaxies": galaxies,
-        "wide": _arrange(galaxies, pairs, WIDE, (2.2, 1)),
+        "ties": [_tie(galaxies, pair) for pair in pairs],
+        "wide": _arrange(galaxies, pairs, WIDE, (2.8, 1)),
         "narrow": _arrange(galaxies, pairs, NARROW, (0.6, 1)),
     }
 
@@ -150,18 +165,31 @@ def _is_free(stars: list, x: float, y: float, room: float, away: float) -> bool:
 
 
 def _pairs(galaxies: list, ties: list) -> list:
-    """The strongest tie between two galaxies, for a few of them: the numbers of galaxy and star."""
+    """The strongest tie between two galaxies, for a few of them: the numbers of galaxy and star, and the tie."""
     where = {star["id_artist"]: (g, s) for g, galaxy in enumerate(galaxies) for s, star in enumerate(galaxy["stars"])}
     found = {}
-    for one, other in ties:
+    for one, other, qty, group in ties:
         if one not in where or other not in where:
             continue
         between = frozenset((where[one][0], where[other][0]))
         if len(between) == 2 and between not in found:
-            found[between] = (where[one], where[other])
+            found[between] = (where[one], where[other], (qty, group))
             if len(found) == LINES:
                 break
     return list(found.values())
+
+
+def _tie(galaxies: list, pair: tuple) -> dict:
+    """Who a line ties, and by what."""
+    *places, (qty, group) = pair
+    one, other = (galaxies[g]["stars"][s] for g, s in places)
+    if qty:
+        about = f"{one['name']} and {other['name']}: together on {qty:,} of your records"
+    else:
+        # The member goes first
+        one, other = (other, one) if group == one["id_artist"] else (one, other)
+        about = f"{one['name']} is a member of {other['name']}"
+    return {"one": one, "other": other, "about": about}
 
 
 def _arrange(galaxies: list, pairs: list, width: float, stretch: tuple) -> dict:
@@ -188,7 +216,7 @@ def _arrange(galaxies: list, pairs: list, width: float, stretch: tuple) -> dict:
     def ends(pair: tuple) -> dict:
         (one, x1, y1), (other, x2, y2) = (
             (star, places[g]["x"] + star["x"], places[g]["y"] + star["y"])
-            for g, star in ((g, galaxies[g]["stars"][s]) for g, s in pair)
+            for g, star in ((g, galaxies[g]["stars"][s]) for g, s in pair[:2])
         )
         return {
             "x1": round(x1, 1), "y1": round(y1, 1), "x2": round(x2, 1), "y2": round(y2, 1),

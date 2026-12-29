@@ -38,7 +38,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.8.0](../roadmap.md#v080) | [A collection to wander through](collection-pages.md) | Done | [#175](https://github.com/mark-me/groove-atlas/issues/175) |
 | [v0.8.0](../roadmap.md#v080) | [A new page for a record](record-page.md) | Done | [#177](https://github.com/mark-me/groove-atlas/issues/177) |
 | [v0.8.0](../roadmap.md#v080) | [Everything an artist made](artist-work.md) | Done | [#179](https://github.com/mark-me/groove-atlas/issues/179) |
-| [v0.8.0](../roadmap.md#v080) | [A new first page](home-page.md) | Planned | [#183](https://github.com/mark-me/groove-atlas/issues/183) |
+| [v0.8.0](../roadmap.md#v080) | [A new first page](home-page.md) | Done | [#183](https://github.com/mark-me/groove-atlas/issues/183) |
 | [v0.8.0](../roadmap.md#v080) | [A new page for a person](person-page.md) | Planned | [#184](https://github.com/mark-me/groove-atlas/issues/184) |
 | [v0.8.0](../roadmap.md#v080) | [The network around one artist](network-page.md) | Planned | [#185](https://github.com/mark-me/groove-atlas/issues/185) |
 | [v0.9.0](../roadmap.md#v090) | [Keep the answers of Discogs](keep-the-answers.md) | Planned | [#147](https://github.com/mark-me/groove-atlas/issues/147) |

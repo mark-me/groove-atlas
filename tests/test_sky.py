@@ -65,16 +65,36 @@ def test_a_line_ties_who_played_together_and_not_two_names_of_one(load, app_dir,
 
     ties = skies[0](file_db=str(app_dir / "collection.db")).ties()
 
-    assert ties == [(1, 4), (1, 3)]
+    # Of the first two records, of the other one. Artist 1 is a group with both
+    assert ties == [(1, 4, 2, 1), (1, 3, 1, 1)]
     db.execute_sql("DROP TABLE artist_edge")
     assert skies[0](file_db=str(app_dir / "collection.db")).ties() == []
 
 
 def test_only_the_strongest_tie_between_two_galaxies(skies):
-    found = skies[1]([artist(1), artist(2), artist(3, genre="Jazz"), artist(4, genre="Pop")], [(1, 2), (2, 3), (1, 3), (4, 99), (1, 4)])
+    found = skies[1]([artist(1), artist(2), artist(3, genre="Jazz"), artist(4, genre="Pop")], [(1, 2, 9, None), (2, 3, 1200, None), (1, 3, 5, None), (4, 99, 4, None), (1, 4, 0, 1)])
 
     for screen in ("wide", "narrow"):
         assert [line["ids"] for line in found[screen]["lines"]] == ["2 3", "1 4"]
+    assert [tie["about"] for tie in found["ties"]] == [
+        "Artist 2 and Artist 3: together on 1,200 of your records", "Artist 4 is a member of Artist 1",
+    ]
+
+
+def test_each_line_leads_to_the_way_between_the_two_and_is_in_the_list(load, client, query):
+    load(11, 12, 13, 14)
+
+    page = client.get("/").text
+    lines = re.findall(r'<line [^>]*data-way="([^"]+)" data-about="([^"]+)"', page)
+    listed = re.findall(r'<li><a href="([^"]+)">([^<]+)</a></li>', page.partition('class="sky-ties"')[2].partition("</ul>")[0])
+
+    # In the sky for a wide screen and in that for a phone
+    assert lines == listed * 2 != []
+    for address, about in listed:
+        one, other = map(int, re.findall(r"=(\d+)", address))
+        [(qty,)] = query(f"SELECT COUNT(DISTINCT id_release) FROM artist_edge WHERE relation_type <> 'name' AND id_artist_from = {min(one, other)} AND id_artist_to = {max(one, other)}")
+        assert f"together on {qty} of your records" in about if qty else "is a member of" in about
+        assert client.get(address.replace("&amp;", "&")).status_code == 200
 
 
 def test_eight_genres_have_their_own_galaxy_and_the_others_share_one(skies):

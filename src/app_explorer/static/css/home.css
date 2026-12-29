@@ -1,0 +1,172 @@
+/* The first page: the search with the sky below it, over the full width of the window, and the cards */
+.first {
+    margin-inline: calc(50% - 50vw);
+    padding: 1.5rem 1rem 1rem;
+    background: var(--groove-night);
+}
+
+.first form {
+    position: relative;
+    max-width: 28.75rem;
+    margin: 0 auto 1rem;
+}
+
+.first form i {
+    position: absolute;
+    top: 50%;
+    left: 1.125rem;
+    color: #C6D3D8;
+    translate: 0 -50%;
+    pointer-events: none;
+}
+
+.first form input {
+    min-height: 2.75rem;
+    padding-left: 2.75rem;
+    border-color: #8FA6B2;
+    border-radius: 1.375rem;
+    background: transparent;
+}
+
+/* As wide as the rest of the page */
+.first > img,
+#found:not(:empty) {
+    display: block;
+    max-width: 71.25rem;
+    margin-inline: auto;
+}
+
+#today h2 {
+    margin: 2rem 0 1rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.today {
+    display: grid;
+    gap: .875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.today li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding: 1.125rem;
+    border-radius: .75rem;
+    background: var(--groove-blue);
+}
+
+.today li:hover {
+    background: #30597A;
+}
+
+.today img,
+.today-figure {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.today .is-missed {
+    padding: 4px;
+    border: 3px dashed #6CC6D1;
+}
+
+.today p {
+    margin: .25rem 0 0;
+    color: #DCE7E9;
+    font-size: .9375rem;
+}
+
+.today .today-head {
+    margin: 0;
+    color: var(--groove-yellow);
+    font-weight: 600;
+}
+
+.today h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.today h3 a {
+    color: #F1F5F6;
+    text-decoration: none;
+}
+
+/* All of the card, below the other link in it */
+.today h3 a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: .75rem;
+    content: "";
+}
+
+.today h3 a:focus-visible {
+    outline: none;
+}
+
+.today h3 a:focus-visible::after {
+    outline: 3px solid var(--groove-yellow);
+    outline-offset: 2px;
+}
+
+.today .today-more {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    padding-block: .25rem;
+    color: #F1F5F6;
+    font-weight: 600;
+}
+
+/* The picture of Figures, small */
+.today-figure {
+    background: var(--groove-night);
+}
+
+.today-figure circle {
+    fill: #0B0F10;
+    stroke: var(--groove-teal);
+    stroke-width: 6;
+}
+
+.today-figure path { fill: var(--groove-yellow); }
+
+.today-figure .is-most,
+.today-figure .is-label {
+    fill: var(--groove-coral);
+    stroke: none;
+}
+
+.today-figure .is-hole { stroke: none; }
+
+@media (min-width: 576px) {
+    .today {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 992px) {
+    /* As many as there are, over the whole row, and one alone not wider than three would be */
+    .today {
+        gap: 1.25rem;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    }
+
+    .today li {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        max-width: 24rem;
+    }
+}

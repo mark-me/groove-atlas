@@ -3,9 +3,10 @@
 .sky {
     position: relative;
     overflow: hidden;
+    /* No higher than the window on a wide screen */
+    max-width: 90rem;
+    margin: 0 auto;
     aspect-ratio: var(--wide);
-    border-radius: 1rem;
-    background: radial-gradient(ellipse, var(--groove-dusk), var(--groove-night) 75%);
 }
 
 .sky-lines {
@@ -86,11 +87,23 @@
     pointer-events: none;
 }
 
+.sky-ties {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 .sky-list {
     margin: 0;
     padding: 0;
     list-style: none;
     columns: 14rem;
+}
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .sky-galaxy text {
+        font-size: 22px;
+    }
 }
 
 @media (max-width: 767.98px) {

@@ -33,7 +33,6 @@ from app_explorer.analytics import (
     People,
     Prices,
     Release,
-    Sky,
     Today,
     Tuner,
     Value,
@@ -43,6 +42,7 @@ from app_explorer.analytics import (
     best_first,
     by_decade,
     by_name,
+    first_page,
     line_up,
     money,
     queues,
@@ -50,7 +50,6 @@ from app_explorer.analytics import (
     rays,
     search,
     sides,
-    sky,
     signed,
     sounds_like,
     stairs,
@@ -199,13 +198,12 @@ def offline():
 def home():
     """Home page.
 
-    This route renders the collection as a starry sky, with the ways to the other pages. With a text
-    to search for (`q`), what was found takes the place of the sky.
+    This route renders the collection as a starry sky, and below it a card for each part of the app
+    with something of today. With a text to search for (`q`), what was found takes their place.
     """
-    db_sky = Sky(file_db=file_db)
     return render_template(
         "home.html",
-        sky=sky(db_sky.artists(), db_sky.ties()),
+        **first_page(file_db, today()),
         found=search(file_db, request.args.get("q", "")),
     )
 
