@@ -11,6 +11,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 The pages of your artists and records open with something to explore, also when there are many.
 
 - **Artists** and **Records** open with one of today and a tuner on genre and style · [Design](features/collection-pages.md) · [#175](https://github.com/mark-me/groove-atlas/issues/175)
+- The page of a record shows at once who plays on it and where else you hear them, with its tracks on a turntable · [Design](features/record-page.md) · [#177](https://github.com/mark-me/groove-atlas/issues/177)
 
 ## v0.9.0 · More about what you miss {#v090}
 
