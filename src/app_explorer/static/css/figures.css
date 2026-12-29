@@ -504,6 +504,80 @@
     object-fit: cover;
 }
 
+/* Rare and wanted, as queues. analytics/wanted.py says how long each is */
+.queues ol {
+    margin: 0;
+    padding: .5rem;
+    list-style: none;
+}
+
+/* On a wide screen the longest five are at the left */
+@media (min-width: 1200px) {
+    .queues ol {
+        display: grid;
+        grid-template-rows: repeat(5, auto);
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+    }
+}
+
+.queue {
+    --figure: clamp(11px, 2.4vw, 20px);
+
+    display: flex;
+    gap: .875rem;
+    align-items: center;
+    padding: .5rem;
+    border-radius: .5rem;
+    outline: none;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.queue:hover,
+.queue:focus-visible {
+    background: #FFFFFF14;
+    box-shadow: 0 0 0 2px var(--groove-coral);
+}
+
+.queue img {
+    flex: none;
+    border-radius: .375rem;
+    object-fit: cover;
+}
+
+.queue-about {
+    min-width: 0;
+    line-height: 1.3;
+}
+
+.queue-about > * {
+    display: block;
+}
+
+.queue-people {
+    display: flex;
+    gap: calc(var(--figure) / 2);
+    margin: .25rem 0;
+}
+
+.queue-people i {
+    width: var(--figure);
+    height: calc(var(--figure) * 1.6);
+    background: url('../icons/person-has.svg') left / var(--figure) 100% repeat-x;
+}
+
+/* As wide as there are figures, so the last one can be a part */
+.queue-people .queue-wants {
+    width: calc(var(--figures) * var(--figure));
+    background-image: url('../icons/person-wants.svg');
+}
+
+.queue-numbers {
+    color: #FFFFFFA0;
+    font-size: .8125rem;
+}
+
 @media (max-width: 575px) {
     .stairs-air b {
         font-size: .6875rem;

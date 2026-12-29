@@ -13,4 +13,5 @@ from .prices import Prices, stairs
 from .releases import Releases, Release
 from .sky import Sky, sky
 from .value import Value, money, wave
+from .wanted import Wanted, queues
 from .works import chart

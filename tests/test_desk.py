@@ -40,7 +40,7 @@ def shown(found: dict) -> dict:
 
 def section(client, query: str = "") -> str:
     """The part of the page about the desk, with the spaces as a browser shows them."""
-    return re.sub(r"\s+", " ", client.get(f"/figures{query}").text.partition('id="desk"')[2])
+    return re.sub(r"\s+", " ", client.get(f"/figures{query}").text.partition('id="desk"')[2].partition('id="wanted"')[0])
 
 
 def test_the_sliders_add_up_to_what_rose_and_fell(history, genres, desk, prices):  # noqa: F811

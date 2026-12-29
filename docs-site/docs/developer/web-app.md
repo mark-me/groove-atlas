@@ -99,6 +99,8 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `Desk.sliders` in `analytics/desk.py` divides the same changes over genres, decades, formats or labels. `SQL_GROUPS` has a query for each: another way to divide needs a line there. Its template is `figures_desk.html`.
 
+`Wanted.records` in `analytics/wanted.py` compares how many want and have each record, by the last load alone. `queues` works out how many figures each queue has, and CSS repeats one figure so many times, in `figures_wanted.html`.
+
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
 ## 🕸️ Drawing the network
