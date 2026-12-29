@@ -1,9 +1,18 @@
+/* The colours of the pictures. What they mean: see "What the pictures share" in the docs */
+:root {
+    --groove-yellow: #FFD166;
+    --groove-teal: #3FA9B5;
+    --groove-coral: #FF7A59;
+    --groove-night: #06191C;
+    --groove-dusk: #0F3D44;
+}
+
 /* The menu: the page you are on in white, the others muted until you point at them */
 .site-header .navbar {
     --bs-navbar-color: rgba(255, 255, 255, .7);
-    --bs-navbar-hover-color: #FFD166;
+    --bs-navbar-hover-color: var(--groove-yellow);
     --bs-navbar-active-color: #FFFFFF;
-    background-color: #0F3D44;
+    background-color: var(--groove-dusk);
 }
 
 /* The page to log in */
@@ -12,7 +21,7 @@
 }
 
 .login-header {
-    background-color: #0F3D44;
+    background-color: var(--groove-dusk);
 }
 
 

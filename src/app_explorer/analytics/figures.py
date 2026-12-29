@@ -5,6 +5,7 @@ from collections import Counter
 
 from .artists import SQL_YEAR
 from .collection import Collection
+from .years import year_step
 
 # The picture is a circle around 0, 0. A ray starts at the label of the record
 INNER, OUTER = 92, 234
@@ -53,6 +54,25 @@ class Figures(Collection):
         """
         return _filled(dict(self.read_sql(sql).rows()))
 
+    def chosen(self, music: int | None, added: int | None) -> dict | None:
+        """The year that was chosen, with its records. That of the music goes first.
+
+        Args:
+            music (int | None): The year of the music, 0 for the records without one.
+            added (int | None): The year in which records were added.
+
+        Returns:
+            dict | None: The `music` or else the `added` that counts, a `title` and the `items`.
+                None when no year was chosen.
+        """
+        if music is not None:
+            added, title = None, f"Music from {music}" if music else "Without a year"
+        elif added is not None:
+            title = f"Added in {added}"
+        else:
+            return None
+        return {"music": music, "added": added, "title": title, "items": self.records(music, added)}
+
     def records(self, music: int | None = None, added: int | None = None) -> list:
         """The records of one year.
 
@@ -95,7 +115,7 @@ def rays(years: list) -> list:
     first_most = next(year["year"] for year in years if year["qty"] == most)
     # Not too wide, or a collection of two years looks like a cake
     each = min((360 - GAP) / len(years), 22)
-    step = next(step for step in (1, 2, 5, 10, 20, 50, 100, 1000) if len(years) / step <= MAX_YEARS_NAMED)
+    step = year_step(len(years), MAX_YEARS_NAMED)
     result = []
     for place, year in enumerate(years):
         start = GAP / 2 + place * each

@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
+{% from 'macro_cards.html' import records -%}
 {% block content %}
 <h1 class="visually-hidden">Groove Atlas: the music around your collection</h1>
-{% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
 {% if sky %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/sky.css') }}" />
 <script type="module" src="{{ url_for('static', filename='sky.js') }}"></script>

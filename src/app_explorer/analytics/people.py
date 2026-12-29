@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from app_explorer.names import VARIOUS, plain_name
+from app_explorer.names import VARIOUS, name_without_page, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
@@ -97,8 +97,7 @@ class People(DBStorage):
             WHERE ra.id_release IN ({listed}) ORDER BY a.name_artist
         """
         for id_release, name, id_artist in self.read_sql(sql).iter_rows():
-            various = "Various" if id_artist == VARIOUS else "Unknown artist"
-            records[id_release]["artists"].append(plain_name(name) if name else various)
+            records[id_release]["artists"].append(plain_name(name) if name else name_without_page(id_artist))
         return records
 
     def person(self, id_artist: int) -> dict | None:

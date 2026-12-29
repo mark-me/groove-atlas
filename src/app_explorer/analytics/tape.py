@@ -1,5 +1,7 @@
 """The musicians on the records as tracks on a tape: a block for each record, in the order of time."""
 
+from .years import year_step
+
 # How many musicians have a track
 TRACKS = 12
 
@@ -64,7 +66,7 @@ def tape(people: list, records: dict) -> dict | None:
 
 def _years(starts: dict, end: float) -> list:
     """The years to name: round ones, and not so close that they run into each other."""
-    step = next(step for step in (1, 2, 5, 10, 20, 50, 100, 1000) if len(starts) / step <= MAX_YEARS)
+    step = year_step(len(starts), MAX_YEARS)
     found = []
     for year, at in starts.items():
         x = at / end * 100

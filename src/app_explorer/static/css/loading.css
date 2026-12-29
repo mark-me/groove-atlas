@@ -9,12 +9,12 @@
     display: block;
     width: 100%;
     height: auto;
-    background: linear-gradient(#06191C, #0F3D44);
+    background: linear-gradient(var(--groove-night), var(--groove-dusk));
 }
 
 .load-percentage {
     flex: none;
-    color: #FFD166;
+    color: var(--groove-yellow);
     font-variant-numeric: tabular-nums;
 }
 
@@ -23,11 +23,11 @@
 }
 
 .load-card .progress-bar {
-    background-color: #FFD166;
+    background-color: var(--groove-yellow);
 }
 
 .load-stopped .progress-bar {
-    background-color: #FF7A59;
+    background-color: var(--groove-coral);
 }
 
 .load-now {
@@ -64,8 +64,8 @@
 }
 
 .load-steps .busy::before {
-    border-color: #FFD166;
-    background: #FFD166;
+    border-color: var(--groove-yellow);
+    background: var(--groove-yellow);
 }
 
 .load-steps .done::before {

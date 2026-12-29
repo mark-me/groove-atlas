@@ -1,7 +1,5 @@
-{# An artist that Discogs could not give has no name and no page here. "Various" never does. #}
-{% macro name_without_page(artist) -%}
-  {{ "Various" if artist.id_artist == VARIOUS else "Unknown artist" }}
-{%- endmacro -%}
+{# How many records, with the word that goes with it #}
+{% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
 
 {% macro card_collection_item(item) -%}
   <div class="card w-100">
@@ -14,7 +12,7 @@
         {% if artist.name_artist %}
           <i><a href="/artist/{{ artist.id_artist }}">{{ artist.name_artist|plain_name }}</a></i><br />
         {% else %}
-          <i>{{ name_without_page(artist) }}</i><br />
+          <i>{{ name_without_page(artist.id_artist) }}</i><br />
         {% endif %}
       {% endfor %}
     </div>
@@ -27,7 +25,7 @@
     <div class="card-body text-center">
       <img src="/static/images/default_artist.png" class="rounded" height="150" alt="" />
     </div>
-    <div class="card-footer text-center"><b>{{ name_without_page(artist) }}</b></div>
+    <div class="card-footer text-center"><b>{{ name_without_page(artist.id_artist) }}</b></div>
     {% else %}
     <div class="card-body text-center">
       <div class="position-relative d-inline-block">

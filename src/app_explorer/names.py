@@ -19,3 +19,12 @@ def plain_name(name: str | None) -> str:
         str: The name to show, "?" when there is none.
     """
     return re.sub(r" \(\d+\)", "", name or "?")
+
+
+def name_without_page(id_artist: int) -> str:
+    """What to call an artist that Discogs could not give, and that has no name and no page here.
+
+    Args:
+        id_artist (int): The artist. "Various" never has a page.
+    """
+    return "Various" if id_artist == VARIOUS else "Unknown artist"

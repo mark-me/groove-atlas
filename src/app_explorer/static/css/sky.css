@@ -5,7 +5,7 @@
     overflow: hidden;
     aspect-ratio: var(--wide);
     border-radius: 1rem;
-    background: radial-gradient(ellipse, #0F3D44, #06191C 75%);
+    background: radial-gradient(ellipse, var(--groove-dusk), var(--groove-night) 75%);
 }
 
 .sky-lines {
@@ -24,7 +24,7 @@
 }
 
 .sky-lines line.is-chosen {
-    stroke: #FF7A59;
+    stroke: var(--groove-coral);
     stroke-width: 2.5;
     opacity: 1;
 }
@@ -50,7 +50,7 @@
 }
 
 .sky-galaxy a circle {
-    fill: #FFD166;
+    fill: var(--groove-yellow);
 }
 
 .sky-galaxy a:focus {
@@ -58,7 +58,7 @@
 }
 
 .sky-galaxy a.is-chosen circle {
-    fill: #FF7A59;
+    fill: var(--groove-coral);
     stroke: #FFFFFF;
     stroke-width: 2;
 }

@@ -1,13 +1,12 @@
 {% extends 'layout.html' %}
 {% import 'macro_cards.html' as card_macro -%}
-
-{% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
+{% from 'macro_cards.html' import records -%}
 
 {# The records of the year that was chosen, below the picture it was chosen in #}
 {% macro chosen_records() %}
   <section id="chosen" class="figures-chosen">
-    <h3 class="h5">{{ chosen.title }} · {{ records(items|length) }}</h3>
-    {% if items %}{{ card_macro.list_covers(items, wrapped=true) }}{% endif %}
+    <h3 class="h5">{{ chosen.title }} · {{ records(chosen['items']|length) }}</h3>
+    {% if chosen['items'] %}{{ card_macro.list_covers(chosen['items'], wrapped=true) }}{% endif %}
   </section>
 {% endmacro %}
 
