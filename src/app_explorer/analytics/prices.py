@@ -52,6 +52,9 @@ class Prices(DBStorage):
             dict: The `loads`, when each started, in the order of time; the `currency` as a code, and
                 `other_currency`, how many loads had another one.
         """
+        # A load makes this table, so after an update from before v0.6.0 it is not there until the next one
+        if not self.table_exists("collection_copies"):
+            return {"loads": [], "currency": None, "other_currency": 0}
         sql = f"""
             WITH of_load AS (SELECT * FROM ({SQL_AT_LOAD}) WHERE amount IS NOT NULL)
             SELECT c.dt_loaded, mode(o.currency) FROM (SELECT DISTINCT dt_loaded FROM collection_copies) c

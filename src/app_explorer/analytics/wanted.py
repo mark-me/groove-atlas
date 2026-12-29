@@ -24,10 +24,12 @@ class Wanted(Collection):
                 your records do not (`too_few`), and of how many there are no numbers (`unknown`).
                 None when nothing is loaded.
         """
-        sql = """
+        # A load adds this column, so after an update from before v0.6.0 it is not there until the next one
+        currency = "currency" if self.column_exists("release_stats", "currency") else "NULL::VARCHAR"
+        sql = f"""
             WITH last_load AS (SELECT MAX(dt_loaded) AS dt_last FROM collection_value),
             numbers AS (
-                SELECT id_release, arg_max({w: qty_want, h: qty_has, s: qty_for_sale, p: amt_price_lowest, c: currency}, dt_loaded) AS n
+                SELECT id_release, arg_max({{w: qty_want, h: qty_has, s: qty_for_sale, p: amt_price_lowest, c: {currency}}}, dt_loaded) AS n
                 FROM release_stats WHERE dt_loaded >= (SELECT dt_last FROM last_load) GROUP BY 1
             )
             SELECT ci.id_release, ANY_VALUE(ci.title) AS title,
