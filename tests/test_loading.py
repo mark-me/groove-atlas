@@ -17,7 +17,7 @@ from requests.exceptions import ConnectionError as RequestsConnectionError
 def test_a_load_fills_the_pages(load, client):
     load(11, 12, 13, 14, 15)
 
-    for page in ("/artists", "/artists_all", "/collection_items", "/collection_items_all"):
+    for page in ("/artists", "/collection_items"):
         assert client.get(page).status_code == 200
     duo = client.get("/artist/1").text
     assert "Group members" in duo and "Bob" in duo
@@ -294,11 +294,11 @@ def test_the_worker_listens_to_the_queue_of_the_load(app_dir):
 
 def test_the_pages_show_the_new_collection_right_after_a_load(load, client):
     load(11)
-    assert "First" in client.get("/collection_items_all").text
+    assert "First" in client.get("/collection_items").text
 
     load(12)
 
-    page = client.get("/collection_items_all").text
+    page = client.get("/collection_items").text
     assert "Second" in page and "First" not in page
 
 

@@ -37,7 +37,7 @@ def test_each_artist_is_there_once_in_the_genre_of_most_records(load, client):
     load(11, 12, 13, 14, 15, 16, 17, 18)
 
     page = client.get("/").text
-    listed = {int(i) for i in re.findall(r'href="/artist/(\d+)"', client.get("/artists_all").text)}
+    listed = {int(i) for i in re.findall(r'href="/artist/(\d+)"', client.get("/artists").text.partition('id="station-list"')[2])}
 
     assert stars(page) == {"Rock": [1, 2, 7], "Jazz": [3, 4], "Electronic": [5]}
     assert listed == {1, 2, 3, 4, 5, 7}

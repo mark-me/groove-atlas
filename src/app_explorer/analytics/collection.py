@@ -28,69 +28,6 @@ class Collection(DBStorage):
             FROM collection.main.collection_items ci
         """
 
-    def all(self) -> list:
-        """Retrieves all collection items.
-
-        This method retrieves all items from the user's collection, ordered alphabetically by title,
-        and includes nested information such as artists, formats, genres, and styles.
-
-        Returns:
-            list: A list of dictionaries, each representing a collection item.
-        """
-        sql = (
-            self.sql_all
-            + """
-        ORDER BY
-            LTRIM(
-                LTRIM(
-                    LTRIM(
-                    UPPER(ci.title),
-                    '.'),
-                    ''''
-                    ), '"'
-                    )"""
-        )
-        lst_items = self.read_sql(sql=sql).to_dicts()
-        lst_items = self._add_nested_information(lst_items=lst_items)
-        return lst_items
-
-    def all_top_10(self) -> list:
-        """Retrieves the top 10 collection items.
-
-        This method retrieves the first 10 items from the user's collection, ordered alphabetically by title,
-        and includes nested information such as artists, formats, genres, and styles.
-
-        Returns:
-            list: A list of dictionaries, each representing a collection item.
-        """
-        sql = (
-            self.sql_all
-            + """
-        ORDER BY
-            REGEXP_REPLACE(UPPER(ci.title), '([.''"])', '')
-        LIMIT 10"""
-        )
-        lst_items = self.read_sql(sql=sql).to_dicts()
-        lst_items = self._add_nested_information(lst_items=lst_items)
-        return lst_items
-
-    def random(self, qty_sample: int = 20) -> list:
-        """Retrieves a random sample of collection items.
-
-        This method retrieves a random sample of items from the user's collection,
-        including nested information such as artists, formats, genres, and styles.
-
-        Args:
-            qty_sample (int, optional): The number of items to sample. Defaults to 20.
-
-        Returns:
-            list: A list of dictionaries, each representing a collection item.
-        """
-        df = self.read_sql(sql=self.sql_all)
-        lst_items = df.sample(n=min(qty_sample, df.height)).to_dicts()
-        lst_items = self._add_nested_information(lst_items=lst_items)
-        return lst_items
-
     def search(self, text_search: str) -> list:
         """Searches for collection items by title.
 

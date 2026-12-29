@@ -1,0 +1,4 @@
+{# The next ones, which HTMX adds to the list, and the new line below it #}
+{% from 'browse/macro_browse.html' import below, items with context -%}
+{{ items(added) }}
+{{ below(found, choice, 'search' if text else 'station', in_place=true) }}

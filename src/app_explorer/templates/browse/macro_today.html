@@ -1,0 +1,68 @@
+{# What Artists and Records open with: one of today, large, with ways to go on from there #}
+{% from 'macro_cards.html' import records as count_records %}
+
+{% macro way(address, head, text, colour) %}
+  <li><a href="{{ address }}" class="is-{{ colour }}"><b>{{ head }}</b> {{ text }}</a></li>
+{% endmacro %}
+
+{% macro buttons(address, word, id) %}
+  {% set another = url_for(kind, genre=choice.genre, style=choice.style, another=id) %}
+  <div class="opener-buttons">
+    <a class="pill is-on" href="{{ address }}">Open this {{ word }}</a>
+    <a class="pill" id="another" href="{{ another }}" hx-get="{{ another }}" hx-target="#today" hx-select="#today" hx-swap="outerHTML" hx-sync="this:drop">Another one</a>
+  </div>
+{% endmacro %}
+
+{% macro missing_way(missing, them) %}
+  {{ way(url_for('artist', id_artist=missing.artist.id_artist) ~ '#missing', 'You miss %s by %s'|format('{:,}'.format(missing.qty), them), titles_of(missing.releases), 'coral') }}
+{% endmacro %}
+
+{% macro titles_of(releases) %}{% for one in releases %}{{ one.title }}{% if one.year %} ({{ one.year }}){% endif %}{% if not loop.last %} and {% endif %}{% endfor %}{% endmacro %}
+
+{% macro record_of_today(record) %}
+<section class="opener" id="today" aria-label="Out of your collection today">
+  <div class="opener-picture is-record"><img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="260" height="260" alt="" /></div>
+  <div class="opener-who">
+    <p class="opener-why">Out of your collection{% if request.args.get('another') is none %} today{% endif %}</p>
+    <h2>{{ record.title }}</h2>
+    <p>
+      {%- for artist in record.artists %}{% if artist.has_page %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{% else %}{{ artist.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+      {%- if record.year %}{% if record.artists %}, {% endif %}{{ record.year }}{% endif %}
+      {%- if record.styles %} · {{ (record.styles|sort)[:2]|join(', ') }}{% endif -%}
+    </p>
+    {% if record.added %}<p class="opener-since">In your collection since {{ record.added.strftime('%B %Y') }}</p>{% endif %}
+  </div>
+  <div class="opener-on">
+    <ul>
+      {% if record.person %}{{ way(url_for('person', id_artist=record.person.id_artist), record.person.name_artist ~ ' is on it', '%s, and on %s you have'|format(record.person.roles[:2]|join(' and '), '1 other' if record.person.qty_others == 1 else '{:,} others'.format(record.person.qty_others)), 'yellow') }}{% endif %}
+      {% if record.same_year %}{{ way(url_for('figures', music=record.same_year.year) ~ '#chosen', '%s from %d'|format('1 other' if record.same_year.qty == 1 else '{:,} others'.format(record.same_year.qty), record.same_year.year), ('such as ' if record.same_year.qty > record.same_year.titles|length else '') ~ record.same_year.titles|join(' and '), 'teal') }}{% endif %}
+      {% if record.missing %}{{ missing_way(record.missing, 'them' if record.artists|length == 1 else record.missing.artist.name) }}{% endif %}
+    </ul>
+    {{ buttons(url_for('collection_item', id_release=record.id_release), 'record', record.id_release) }}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro artist_of_today(artist) %}
+<section class="opener" id="today" aria-label="Out of your collection today">
+  <div class="opener-picture"><img src="{{ artist.url_image or '/static/images/default_artist.png' }}" width="260" height="260" alt="" /></div>
+  <div class="opener-who">
+    <p class="opener-why">Out of your collection{% if request.args.get('another') is none %} today{% endif %}</p>
+    <h2>{{ artist.name }}</h2>
+    <p>
+      {{- count_records(artist.qty) }}
+      {%- if artist.first_year %}, {% if artist.first_year == artist.last_year %}from {{ artist.first_year }}{% else %}{{ artist.first_year }} to {{ artist.last_year }}{% endif %}{% endif %}
+      {%- if artist.styles %} · {{ artist.styles|join(', ') }}{% endif -%}
+    </p>
+    {% if artist.added %}<p class="opener-since">In your collection since {{ artist.added.strftime('%B %Y') }}</p>{% endif %}
+  </div>
+  <div class="opener-on">
+    <ul>
+      {% if artist.person %}{{ way(url_for('person', id_artist=artist.person.id_artist), '%s is on their %s'|format(artist.person.name_artist, 'record' if artist.qty == 1 else 'records'), 'and on %s by others'|format(count_records(artist.person.qty_others)), 'yellow') }}{% endif %}
+      {% if artist.group %}{{ way(url_for('artist', id_artist=artist.group.id_artist), ('Also in ' if artist.group.is_member else 'Shares a member with ') ~ artist.group.name, 'you have %s by them'|format(count_records(artist.group.qty)), 'teal') }}{% endif %}
+      {% if artist.missing %}{{ missing_way(artist.missing, 'them') }}{% endif %}
+    </ul>
+    {{ buttons(url_for('artist', id_artist=artist.id_artist), 'artist', artist.id_artist) }}
+  </div>
+</section>
+{% endmacro %}

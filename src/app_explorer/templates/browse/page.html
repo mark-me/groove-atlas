@@ -1,0 +1,27 @@
+{% extends 'layout.html' %}
+{% from 'browse/macro_browse.html' import list_found, tuner with context -%}
+{% from 'browse/macro_today.html' import artist_of_today, record_of_today with context -%}
+{% set noun = 'artists' if kind == 'artists' else 'records' %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tuner.css') }}" />
+<script type="module" src="{{ url_for('static', filename='tuner.js') }}"></script>
+<h1 class="visually-hidden">Your {{ noun }}</h1>
+{# Filters while you type, and with Enter #}
+<form action="{{ url_for(kind) }}" role="search" class="browse-search">
+  <input class="form-control" type="search" name="q" autocomplete="off" value="{{ text }}"
+         placeholder="Search all {{ '{:,}'.format(qty_all) }} {{ noun }}" aria-label="Search all your {{ noun }}"
+         hx-get="{{ url_for(kind ~ '_search') }}" hx-trigger="input changed delay:500ms" hx-target="#found" hx-sync="this:replace" hx-include="#on">
+</form>
+{# Empty without a space or a line, as style.css then shows the rest #}
+<div id="found">{% if text %}{% include 'browse/found.html' %}{% endif %}</div>
+<div id="browse">
+  {% if opener %}{% if kind == 'artists' %}{{ artist_of_today(opener) }}{% else %}{{ record_of_today(opener) }}{% endif %}{% endif %}
+  <div id="station">
+    {# What is on, for the search to come back to #}
+    <div id="on">{% for key in ('genre', 'style') if choice[key] %}<input type="hidden" name="{{ key }}" value="{{ choice[key] }}">{% endfor %}</div>
+    {{ tuner(station, line_up) }}
+    {{ list_found(on_station, {'genre': station.genre, 'style': station.style}, 'station') }}
+  </div>
+</div>
+{% endblock %}

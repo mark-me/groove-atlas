@@ -19,7 +19,7 @@ Your collection is where it begins, not where it ends. For every artist on your 
 - **How artists are connected:** shared members, records made together, and who plays on whose record
 - **Who is behind your records:** the players, singers and producers who are on several of them
 - **Where to go from an artist:** group members, groups, offshoots, and artists in your collection that are alike
-- **A place to start:** five artists or records at random, or all of them with search
+- **A place to start:** an artist and a record of today, and your collection as a radio with a station for each style
 
 ## 🧭 Where to go
 

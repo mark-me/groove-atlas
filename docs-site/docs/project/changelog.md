@@ -6,6 +6,17 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- **Artists** and **Records** open with [one of today](../user/collection.md#today): a record or an artist out of your collection, with who is on it, what else is from that year or which group belongs to it, and what you miss.
+- [The tuner](../user/collection.md#tuner): your collection as a radio, with a genre to choose and its largest styles as stations. **Artists** also has the line-up of the station, as on the poster of a festival.
+
+### 🔄 Changed
+
+- The lists of **Artists** and **Records** are covers and faces without boxes around them, 24 at a time, which follow the tuner. The five at random and the button **All** are gone: **Another one** and [the search](../user/collection.md#search) take their place.
+
 ## 📦 v0.7.0 {#v070}
 
 <span class="md-tag">Release</span>

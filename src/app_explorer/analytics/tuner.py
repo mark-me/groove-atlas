@@ -1,0 +1,205 @@
+"""The collection as a radio: a genre, and the styles in it as stations on a dial."""
+
+from collections import Counter, defaultdict
+
+from app_explorer.names import VARIOUS, name_without_page, plain_name
+from db_operations import DBStorage
+
+from .artists import SQL_PICTURE, SQL_YEAR
+
+# On the dial, besides the station with all of the genre
+STATIONS = 8
+# Where the first and the last station are, in percent of the width. The last needs room for its name
+FIRST, LAST = 4, 91
+# So many styles are named as often heard with the one that is on
+OFTEN_WITH = 2
+# In the line-up at most, and at least, as the faces say the same when there are fewer
+LINE_UP, LINE_UP_MIN = 13, 3
+# The last place in the line-up of each size of name, the largest first
+SIZES = (1, 4, 8, LINE_UP)
+
+
+class Tuner(DBStorage):
+    """Reads the collection as the tuner needs it: all of it at once, as a station can be any part."""
+
+    def records(self) -> dict:
+        """The records in the collection, each once.
+
+        Returns:
+            dict: By id, in the order of the title: the `title`, `url_cover`, the `year` of the
+                music, `genres` and `styles` as sets, and `artists`. Those have an `id_artist`, a
+                `name`, and `has_page`, which "Various" has not.
+        """
+        sql = f"""
+            SELECT ci.id_release, MAX(ci.title) AS title, MAX(y.year) AS year,
+                COALESCE(MAX(NULLIF(ci.url_cover, '')), MAX(ci.url_thumbnail)) AS url_cover
+            FROM collection_items ci
+            INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
+            GROUP BY ci.id_release
+        """
+        rows = self.read_sql(sql).to_dicts()
+        rows.sort(key=lambda row: (by_name(row["title"]), row["id_release"]))
+        records = {
+            row["id_release"]: row | {"genres": set(), "styles": set(), "artists": []} for row in rows
+        }
+        for table, column, key in (
+            ("release_genres", "name_genre", "genres"), ("release_styles", "name_style", "styles")
+        ):
+            for id_release, name in self.read_sql(f"SELECT id_release, {column} FROM {table}").iter_rows():
+                if id_release in records and name:
+                    records[id_release][key].add(name)
+        sql = """
+            SELECT DISTINCT ra.id_release, ra.id_artist, a.name_artist FROM release_artists ra
+            LEFT JOIN artist a ON a.id_artist = ra.id_artist
+            ORDER BY ra.id_release, a.name_artist, ra.id_artist
+        """
+        for id_release, id_artist, name in self.read_sql(sql).iter_rows():
+            if id_release in records:
+                has_page = bool(name) and id_artist != VARIOUS
+                records[id_release]["artists"].append({
+                    "id_artist": id_artist,
+                    "name": plain_name(name) if has_page else name_without_page(id_artist),
+                    "has_page": has_page,
+                })
+        return records
+
+    def add_pictures(self, artists: list) -> None:
+        """Adds `url_image` to artists, None for who has no picture.
+
+        Args:
+            artists (list): The artists, each with an `id_artist`.
+        """
+        ids = ", ".join(str(int(artist["id_artist"])) for artist in artists) or "NULL"
+        pictures = dict(
+            self.read_sql(f"SELECT id_artist, url_image FROM {SQL_PICTURE} WHERE id_artist IN ({ids})").iter_rows()
+        )
+        for artist in artists:
+            artist["url_image"] = pictures.get(artist["id_artist"])
+
+
+def by_name(name: str | None) -> str:
+    """What to sort a title or name by: without the quotes and dots in front, or capitals."""
+    return (name or "").lstrip(".'\"“‘… ").casefold()
+
+
+def artists_of(records: dict) -> list:
+    """The artists with a page on these records.
+
+    Args:
+        records (dict): The records, as `Tuner.records` gives them.
+
+    Returns:
+        list: Each once, those on the most of these records first, with that number in `qty`.
+    """
+    found = {}
+    for record in records.values():
+        for artist in record["artists"]:
+            if artist["has_page"]:
+                known = found.setdefault(artist["id_artist"], {**artist, "qty": 0})
+                known["qty"] += 1
+    return sorted(found.values(), key=lambda a: (-a["qty"], by_name(a["name"]), a["id_artist"]))
+
+
+def tune(records: dict, genre: str | None = None, style: str | None = None, count_artists: bool = False) -> dict:
+    """Finds the station.
+
+    Args:
+        records (dict): The records, as `Tuner.records` gives them.
+        genre (str | None): The genre, None for everything. One that is not in the collection, such
+            as in an old bookmark, counts as None.
+        style (str | None): The style, None for all. One that is not in the genre counts as None.
+        count_artists (bool): Whether the numbers of the genres and styles are of artists. What only
+            has records without an artist to show is then left out.
+
+    Returns:
+        dict: What is on, in `genre`, `style` and `name`, and its `records`. For choosing another:
+            the `genres`, the `stations` on the dial, the `before` and `after` of this one, and
+            `more`, the smaller styles. About the station: `artists`, `first_year`, `last_year`
+            and `often`, the styles that are heard with it the most.
+    """
+    if count_artists:
+        records = {i: r for i, r in records.items() if any(a["has_page"] for a in r["artists"])}
+
+    def size(some: dict) -> int:
+        return len(artists_of(some)) if count_artists else len(some)
+
+    in_genre, in_style = defaultdict(dict), defaultdict(dict)
+    for id_release, record in records.items():
+        for name in record["genres"]:
+            in_genre[name][id_release] = record
+    genre = genre if genre in in_genre else None
+    heard = in_genre[genre] if genre else records
+    for id_release, record in heard.items():
+        for name in record["styles"]:
+            in_style[name][id_release] = record
+    style = style if style in in_style else None
+    on = in_style[style] if style else heard
+    styles = _largest_first(in_style)
+    dial = styles[:STATIONS]
+    if style and style not in dial:
+        dial = [*dial, style]
+    years = [record["year"] for record in on.values() if record["year"]]
+    with_it = Counter(name for record in on.values() for name in record["styles"] if style and name != style)
+    return {
+        "genre": genre,
+        "style": style,
+        "name": style or (f"All {genre}" if genre else "Everything"),
+        "records": on,
+        "artists": artists_of(on),
+        "first_year": min(years, default=None),
+        "last_year": max(years, default=None),
+        "often": sorted(with_it, key=lambda name: (-with_it[name], name.casefold()))[:OFTEN_WITH],
+        "genres": [{"name": None, "qty": size(records)}]
+        + [{"name": name, "qty": size(in_genre[name])} for name in _largest_first(in_genre)],
+        "more": [{"name": name, "qty": size(in_style[name])} for name in styles[STATIONS:]],
+        **_dial([None, *dial], style),
+    }
+
+
+def _largest_first(groups: dict) -> list:
+    return sorted(groups, key=lambda name: (-len(groups[name]), name.casefold()))
+
+
+def _dial(names: list, on: str | None) -> dict:
+    """Puts the stations on the dial, at a `place` in percent.
+
+    On a phone there is only room for this one and those next to it: `side` says which that are.
+    After the last comes the first.
+    """
+    at, qty = names.index(on), len(names)
+    sides = {(at - 1) % qty: "before", (at + 1) % qty: "after", at: "on"}
+    return {
+        "stations": [
+            {
+                "name": name,
+                "place": round(FIRST + (LAST - FIRST) * place / max(qty - 1, 1), 2),
+                "side": sides.get(place),
+            }
+            for place, name in enumerate(names)
+        ],
+        # None is a station too: all of the genre
+        "has_others": qty > 1,
+        "before": names[(at - 1) % qty],
+        "after": names[(at + 1) % qty],
+    }
+
+
+def line_up(artists: list) -> list:
+    """The artists as on the poster of a festival.
+
+    Args:
+        artists (list): The artists, as `artists_of` gives them.
+
+    Returns:
+        list: The rows, each with a `size` from 1, the largest, to 4 and its `artists`. Artists with
+            as many records are in the same row. Empty when there are too few.
+    """
+    if len(artists) < LINE_UP_MIN:
+        return []
+    shown = artists[:LINE_UP]
+    last_place = {artist["qty"]: place for place, artist in enumerate(shown, start=1)}
+    rows = {}
+    for artist in shown:
+        size = next(size for size, last in enumerate(SIZES, start=1) if last_place[artist["qty"]] <= last)
+        rows.setdefault(size, []).append(artist)
+    return [{"size": size, "artists": some} for size, some in rows.items()]

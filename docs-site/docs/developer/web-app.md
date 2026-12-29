@@ -12,11 +12,11 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | ----- | ---- |
 | `/`, `/home` | Home page with the search and the starry sky, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the sky |
 | `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
-| `/artists` | Five random artists and the first ten |
-| `/artists_all`, `/artists_search?query=` | All artists; the search results as a fragment |
+| `/artists` | One artist of today, the tuner, and the artists of the station. `genre=` and `style=` choose the station, `q=` searches in its place, `shown=` is how many to show, and `another=<id_artist>` opens with one at random that is not this one |
+| `/artists_search`, `/artists_more` | HTMX: what `q=` finds; the last 24 of `shown=`, to add to the list |
 | `/artist/<id_artist>` | One artist. The page has all its parts; `static/artist.js` makes two tabs of them, `#miss` and `#others`, and opens the one that holds the part after the `#` |
-| `/collection_items` | Five random records and the first ten |
-| `/collection_items_all`, `/collection_items_search?query=` | All records; the search results as a fragment |
+| `/collection_items`, `/collection_items_search`, `/collection_items_more` | The same for records |
+| `/artists_all`, `/collection_items_all` | Lead to the two pages, for old links |
 | `/collection_item/<id_release>` | One record |
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, and `page=` the next ones |
 | `/connections` | The network of artists: all of it, or around `artist=<id_artist>` with `steps=2` for two steps. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
@@ -96,7 +96,7 @@ They come along with the help, so together they stay below 2 MB. `tests/test_scr
 
 ## 🔎 Queries
 
-The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Collection`, `Release`, `Discover`, `People` and `Network`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
+The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Collection`, `Release`, `Discover`, `People`, `Network`, `Tuner` and `Today`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
 
 What counts as having a release is in one place, `SQL_OWNED` in `analytics/artists.py`, for the lists on an artist's page and for `Discover`.
 
@@ -125,6 +125,12 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 `Wanted.records` in `analytics/wanted.py` compares how many want and have each record, by the last load alone. `queues` works out how many figures each queue has, and CSS repeats one figure so many times, in `figures_wanted.html`.
 
 `radar` in `analytics/radar.py` places the first two hundred of the list of **Discover**, from the same query as its first page. How far a release is from the middle goes by its place in the list, and within its sector it gets the place with the most room. `readBelow` in `static/one_stop.js` writes what you point at below a picture, for the radar and for **Figures**.
+
+`Tuner.records` in `analytics/tuner.py` reads the whole collection for **Artists** and **Records**, with the genres, styles and artists of each record. `tune` then works out in Python what is on, how large every genre and style is, and where the stations are on the dial, in percent. For 1,500 records a page takes less than a tenth of a second.
+
+`Today` in `analytics/today.py` goes through the collection in an order that the date decides, up to the first one with a way to go on. `browse` in `app.py` is what the two pages share; their templates are in `templates/browse/`. `static/css/opener.css` has the blue band at the top, for other pages to use too.
+
+The name of a station and the line-up are in the typeface of the logo, Righteous, which is in `static/fonts/` with its licence.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
