@@ -187,3 +187,10 @@ Choose a name to see the records of that person, and what they did on each. For 
 - **These are other amounts than the estimate** of the wave: the lowest price that each record is offered for, whatever its condition, in the [currency](connect-discogs.md#currency) you chose. Of the last three prices the middle one counts, so one odd seller does not make a step.
 - **What you bought** counts from its first price after that, as the app does not know what you paid.
 - **It needs two loads** from version 0.6.0 on, as those keep which records you had.
+
+![Balloons above and below a line: full ones for records that gained, empty ones for records that lost](../images/screens/balloons.webp){ .screenshot loading=lazy }
+
+- **Do your purchases gain or lose?** has a balloon for each record, from the first you added to the last. Above the line it is worth more than at the start, below it less, and then it is empty. The larger the balloon, the higher its price now.
+- **Point at a balloon** to read its prices and when you added it, and choose it to open the record. On a touch screen, tap once to read and once more to open.
+- **The start** is the first price from a load after you added the record. For what you had before the first load, it is the price of that load.
+- **The period** is when you added the records: since the first load has all of them.

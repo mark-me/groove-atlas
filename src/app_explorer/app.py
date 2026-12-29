@@ -32,6 +32,7 @@ from app_explorer.analytics import (
     Release,
     Sky,
     Value,
+    balloons,
     chart,
     money,
     rays,
@@ -435,6 +436,7 @@ def figures():
         chosen_currency=other_than_account(config["currency"], value["currency"]),
         changed=changed,
         stairs=stairs(changed) if changed and changed["steps"] else None,
+        balloons=balloons(changed) if changed and changed["periods"] else None,
         currency_prices=SYMBOLS.get(changed["currency"], changed["currency"]) if changed else None,
         title="Figures",
     )

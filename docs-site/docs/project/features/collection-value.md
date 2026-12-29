@@ -20,7 +20,7 @@ A part of **Figures**, with four pictures. Each answers one question, which is i
 | -------- | ------- |
 | **What is it worth?** | A sound wave over time. The line is the middle estimate of Discogs, and the wave around it reaches from the lowest to the highest |
 | **What changed it?** | Steps from the amount then to the amount now: what you bought, what rose, what fell, and what left the collection. Each step has its amount |
-| **Do your purchases gain or lose?** | Balloons at a horizon. Each record you added is a balloon at the moment you added it: above the horizon it is worth more than at the start, below it less. The larger the balloon, the higher the price now |
+| **Do your purchases gain or lose?** | Balloons at a horizon. Each record you added is a balloon, in the order in which you added them: above the horizon it is worth more than at the start, below it less. The larger the balloon, the higher the price now |
 | **Where does it come from?** | A mixing desk with a slider for each genre. Zero is in the middle: a slider that is up gained, one that is down lost, with the amount and the number of records. You can switch it to decade, format or label |
 
 Choosing a balloon opens its record. Choosing a slider shows its records, those that changed the most first, each with what changed at Discogs: how many more or fewer people want it, and how many more or fewer are for sale.
@@ -48,6 +48,7 @@ You choose the period for all but the first picture: since the last load, the la
 - **The start of a record** is its first price from a load after you added it. For what you had before the first load, that is the first load. The app does not know what you paid, and says so.
 - **One odd seller** should not make a balloon fly: a price is the middle one of the last three that were found, as soon as there are three.
 - **A record without a price**, as none is for sale, keeps its last one. One that never had a price is counted apart, not as zero.
+- **The period of the balloons** is when you added the records. Since the first load has all of them, also those you had before it.
 - **Twice as much and half as much** are as far from the horizon, so a gain does not look larger than a loss.
 - **A record you have twice** counts twice.
 - **A record that came and left** within the period changed nothing.

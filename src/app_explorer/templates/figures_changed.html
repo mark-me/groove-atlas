@@ -2,19 +2,23 @@
 {% from 'macro_cards.html' import day, records -%}
 {% macro signed(amount) %}{{ '+' if amount > 0 else '−' }}{{ amount|abs|money(currency_prices) }}{% endmacro %}
 {% macro about(step) %}{{ step.name }}: {{ signed(step.amount) }} · {{ records(step.qty) }}{% if step.qty > 1 %}, the most by {{ step.most[0] }}: {{ signed(step.most[1]) }}{% else %}: {{ step.most[0] }}{% endif %}{% endmacro %}
+{# The period counts for each picture of the prices. `part` is the one to come back to #}
+{% macro choose_period(part) %}
+  {% if changed.periods|length > 1 %}
+    <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Since when">
+      {% for period in changed.periods %}
+        <a href="{{ url_for('figures', since=period) }}#{{ part }}" class="btn btn-outline-light{% if period == changed.chosen %} active" aria-current="true{% endif %}">{{ {'last': 'Last load', 'year': 'Last year', 'first': 'Since the first load'}[period] }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endmacro %}
 
 <section id="changed" class="mt-5">
   <h2 class="h4">What changed it?</h2>
   {% if not changed %}
     <p>From the next load on, you see here what your records are offered for, and then what changes that.</p>
   {% else %}
-    {% if changed.periods|length > 1 %}
-      <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Since when">
-        {% for period in changed.periods %}
-          <a href="{{ url_for('figures', since=period) }}#changed" class="btn btn-outline-light{% if period == changed.chosen %} active" aria-current="true{% endif %}">{{ {'last': 'Last load', 'year': 'Last year', 'first': 'Since the first load'}[period] }}</a>
-        {% endfor %}
-      </div>
-    {% endif %}
+    {{ choose_period('changed') }}
     {% set more = changed.now - changed.then %}
     <p>
       The lowest prices your records are offered for come to <b>{{ changed.now|money(currency_prices) }}</b> on {{ day(changed.until) }}.
@@ -71,3 +75,52 @@
     {% if changed.other_currency %}<p class="small text-body-secondary mt-2 mb-0">{{ changed.other_currency }} {{ 'load' if changed.other_currency == 1 else 'loads' }} with prices in another currency {{ 'is' if changed.other_currency == 1 else 'are' }} left out.</p>{% endif %}
   {% endif %}
 </section>
+
+{% if balloons %}
+{% macro percent(part) %}{{ '+' if part > 0 else '−' if part < 0 else '' }}{{ '{:,.0f}'.format(part|abs * 100) }}%{% endmacro %}
+{% macro price_change(item) %}{{ item.price_first|money(currency_prices) }} → {{ item.price_now|money(currency_prices) }}, {{ 'the same' if item.way == 'same' else percent(item.changed) }}{% endmacro %}
+<section id="purchases" class="mt-5">
+  <h2 class="h4">Do your purchases gain or lose?</h2>
+  {{ choose_period('purchases') }}
+  {% if balloons['items'] %}
+    {% set more = balloons.now - balloons.then %}
+    <p>
+      {% if changed.chosen == 'first' %}Of your {{ records(balloons['items']|length) }} with a price{% else %}Of the {{ records(balloons['items']|length) }} with a price that you added since {{ day(changed.since) }}{% endif %},
+      <b>{{ '{:,}'.format(balloons.up) }} gained</b>, <b>{{ '{:,}'.format(balloons.down) }} lost</b> and {{ '{:,}'.format(balloons.same) }} stayed the same.
+      Together they went from {{ balloons.then|money(currency_prices) }} to {{ balloons.now|money(currency_prices) }}{% if more|abs >= 0.005 %}: {{ signed(more) }}{% endif %}.
+    </p>
+    <div class="figures-sky balloons">
+      <div class="balloons-lines" style="height: {{ balloons.height }}px" aria-hidden="true">
+        {% for line in balloons.lines %}<span style="bottom: {{ line.y }}px">{{ percent(line.part) }}</span>{% endfor %}
+        <span style="bottom: {{ balloons.horizon }}px">Start</span>
+      </div>
+      <div class="figures-scroll balloons-scroll">
+        <div class="balloons-air" style="height: {{ balloons.height }}px; min-width: {{ balloons.width }}px" role="group" aria-label="Your records, in the order you added them">
+          {% for line in balloons.lines %}<i class="balloons-line" style="bottom: {{ line.y }}px"></i>{% endfor %}
+          <i class="balloons-horizon" style="height: {{ balloons.horizon }}px"></i>
+          {% for item in balloons['items'] %}
+            <a href="{{ url_for('collection_item', id_release=item.id_release) }}" class="balloon is-{{ item.way }}" style="left: {{ item.x }}%; bottom: {{ item.y }}px; --r: {{ item.radius }}px; --reach: {{ item.reach }}px" aria-label="{{ item.title }}: {{ price_change(item) }}{% if item.added %} · added {{ day(item.added) }}{% endif %}"></a>
+          {% endfor %}
+          {% for year in balloons.years %}<span class="balloons-year" style="left: {{ year.x }}%" aria-hidden="true">{{ year.year }}</span>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <p id="balloons-about" class="mt-2 mb-1">Each balloon is a record, from the first you added to the last. Above the line it is worth more than at the start, below it less. The larger, the higher its price now. Choose one to open it.</p>
+    <details class="mt-2">
+      <summary>As a table</summary>
+      <table class="table table-sm w-auto mt-2">
+        <thead><tr><th>Record</th><th>Added</th><th class="text-end">Start</th><th class="text-end">Now</th><th class="text-end">Change</th></tr></thead>
+        {% for item in balloons['items']|sort(attribute='changed', reverse=true) %}
+          <tr><td><a href="{{ url_for('collection_item', id_release=item.id_release) }}">{{ item.title }}</a></td><td>{% if item.added %}{{ day(item.added) }}{% endif %}</td><td class="text-end">{{ item.price_first|money(currency_prices, cents=true) }}</td><td class="text-end">{{ item.price_now|money(currency_prices, cents=true) }}</td><td class="text-end">{{ percent(item.changed) }}</td></tr>
+        {% endfor %}
+      </table>
+    </details>
+    <p class="small text-body-secondary mt-2 mb-0">The start of a record is its first price from a load after you added it, and for what you had before the first load that of the first load. The app does not know what you paid. Twice as much is as far from the line as half as much.</p>
+  {% elif balloons.qty %}
+    <p>What you added since {{ day(changed.since) }} has no price yet.</p>
+  {% else %}
+    <p>You added no records since {{ day(changed.since) }}.</p>
+  {% endif %}
+  {% if balloons.without_price %}<p class="small text-body-secondary mt-2 mb-0">{{ records(balloons.without_price) }} without a price {{ 'is' if balloons.without_price == 1 else 'are' }} not in the picture.</p>{% endif %}
+</section>
+{% endif %}

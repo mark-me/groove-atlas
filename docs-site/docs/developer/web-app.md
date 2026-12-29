@@ -95,7 +95,7 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `Value.loads` in `analytics/value.py` reads the amounts that Discogs gives as text, such as `€1,234.50`, and keeps the loads in the currency of the last one. `wave` works out where they are: across in percent, so the page can be wide or narrow, and up in pixels. The bars are HTML, the line and the band behind them an SVG that stretches.
 
-`analytics/prices.py` has the price of each record at each load, in `SQL_PRICES`. A price belongs to the last load that started before it, so a load that was stopped and went on is one load. Only loads with rows in `collection_copies` count, as those have all their records. `Prices.changed` compares two of them per copy, and `stairs` works out where each step is. The part of the page is in `figures_changed.html`.
+`analytics/prices.py` has the price of each record at each load, in `SQL_PRICES`. A price belongs to the last load that started before it, so a load that was stopped and went on is one load. Only loads with rows in `collection_copies` count, as those have all their records. `Prices.changed` compares two of them per copy, and `stairs` works out where each step is. `balloons` in `analytics/balloons.py` places the same copies above and below the horizon, on a logarithmic scale. They stand next to each other in the order of adding and not by date, as many records are often added on one day. Both parts of the page are in `figures_changed.html`.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.
 
