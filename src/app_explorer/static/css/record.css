@@ -1,0 +1,358 @@
+/* The page of a record. analytics/turntable.py says how wide the rings are */
+.record-back {
+    margin: -.5rem 0 1rem;
+}
+
+.record-by {
+    color: var(--groove-yellow);
+}
+
+.opener-who .record-by {
+    font-size: 1.25rem;
+}
+
+.record-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 0 0 .75rem;
+}
+
+.record-label {
+    padding: .25rem .75rem;
+    border: 1px solid #8FA6B2;
+    border-radius: 1rem;
+    color: #F1F5F6;
+    font-size: .875rem;
+    text-decoration: none;
+}
+
+.record-label:hover {
+    border-color: var(--groove-yellow);
+}
+
+.opener-on .opener-since {
+    margin-bottom: 1rem;
+    color: #C6D3D8;
+}
+
+.record-part {
+    margin-top: 2.25rem;
+    /* Below the menu, which stays at the top */
+    scroll-margin-top: 5rem;
+}
+
+.record-part h2 {
+    margin-bottom: 1rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.record-part .is-teal { color: #6CC6D1; }
+.record-part .is-coral { color: #FF8F73; }
+
+.record-part h3 {
+    color: var(--groove-yellow);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.players,
+.record-alike,
+.record-missing,
+.record-videos,
+.turntable-tracks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.players {
+    display: grid;
+    gap: 1rem 2.5rem;
+}
+
+.players li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: .5rem .75rem;
+    align-items: center;
+}
+
+.players li > img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.players-who a,
+.record-alike a,
+.record-missing a {
+    color: #F1F5F6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.players-who a:hover,
+.record-alike a:hover,
+.record-missing a:hover {
+    text-decoration: underline;
+}
+
+.players-who,
+.record-alike,
+.record-missing {
+    overflow-wrap: anywhere;
+}
+
+.players-who span,
+.record-alike span,
+.record-missing span {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.players-others {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: .5rem;
+    align-items: center;
+}
+
+.players-others img {
+    border-radius: .1875rem;
+    object-fit: cover;
+}
+
+.players-others a {
+    padding-block: .125rem;
+    color: var(--bs-secondary-color);
+}
+
+/* The first four on a phone, and eight on a larger screen */
+.players.is-short li:nth-child(n+5),
+.players:not(:has(li:nth-child(5))) + [data-all] {
+    display: none;
+}
+
+[data-all] {
+    margin-top: 1rem;
+    background: none;
+}
+
+@media (min-width: 992px) {
+    .players {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .players li {
+        grid-template-columns: 3.5rem minmax(0, 1fr) 17.5rem;
+    }
+
+    .players-others {
+        grid-column: auto;
+    }
+
+    .players.is-short li:nth-child(-n+8) {
+        display: grid;
+    }
+
+    .players:not(:has(li:nth-child(9))) + [data-all] {
+        display: none;
+    }
+}
+
+.turntable-side {
+    display: grid;
+    gap: 1rem 3rem;
+    align-items: start;
+    margin-bottom: 1.5rem;
+}
+
+.turntable-side[hidden],
+.turntable-turn[hidden],
+.pill[hidden] {
+    display: none;
+}
+
+.turntable-record {
+    width: 100%;
+    max-width: 35rem;
+}
+
+.turntable-disc,
+.turntable-hole { fill: #0B0D0E; }
+
+.turntable-ring {
+    fill: none;
+    stroke: #1C2A2E;
+    cursor: pointer;
+}
+
+.turntable-ring:nth-of-type(odd) { stroke: #2A3A3F; }
+.turntable-ring:hover { stroke: #3F5960; }
+.turntable-ring.is-on { stroke: var(--groove-yellow); }
+
+.turntable-label { fill: var(--groove-coral); }
+
+.turntable-record text {
+    fill: var(--groove-night);
+    font-size: 2.25rem;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.turntable-arm {
+    fill: none;
+    stroke: #DCE7E9;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: d .35s;
+}
+
+.turntable-foot { fill: #6C7A80; }
+.turntable-pin { fill: #DCE7E9; }
+
+.turntable-tracks li {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.turntable-tracks .is-heading {
+    padding: 1rem .75rem .375rem;
+    color: var(--bs-secondary-color);
+}
+
+.turntable-tracks button,
+.turntable-track {
+    display: flex;
+    flex-grow: 1;
+    gap: .875rem;
+    align-items: center;
+    min-width: 0;
+    min-height: 2.875rem;
+    padding: .375rem .75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+}
+
+.turntable-tracks b {
+    flex-grow: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.turntable-tracks button > span,
+.turntable-track > span {
+    min-width: 1.5rem;
+    color: var(--bs-secondary-color);
+}
+
+.turntable-tracks .is-on {
+    background: var(--groove-dusk);
+}
+
+.turntable-tracks .is-on b {
+    color: var(--groove-yellow);
+}
+
+.record-listen {
+    min-height: 2rem;
+    margin-right: .5rem;
+    padding: .125rem .75rem;
+    font-size: .875rem;
+}
+
+.is-on > .record-listen {
+    border-color: var(--groove-yellow);
+    background: var(--groove-yellow);
+    color: var(--groove-night);
+}
+
+.turntable-turn {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+}
+
+.turntable-turn .pill {
+    background: none;
+}
+
+.record-videos li {
+    padding: .375rem 0;
+}
+
+.record-alike {
+    display: grid;
+    gap: 1.125rem .75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-size: .875rem;
+    line-height: 1.3;
+}
+
+.record-alike img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    margin-bottom: .5rem;
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.record-missing {
+    display: grid;
+    gap: 1rem;
+}
+
+.record-missing li {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+}
+
+/* Dashed, as what you do not have is in every picture */
+.record-missing img {
+    padding: 2px;
+    border: 2px dashed #8FA6B2;
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+@media (min-width: 768px) {
+    .record-alike { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
+    .record-missing { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 992px) {
+    .turntable-side:has(.turntable-record) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .opener.is-large,
+    .opener.is-large:has(.is-record) {
+        grid-template-columns: 27.5rem minmax(0, 1fr);
+    }
+
+    .opener.is-large .opener-picture {
+        width: 22rem;
+    }
+
+    .opener.is-large .opener-picture.is-record::before {
+        right: -5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .turntable-arm { transition: none; }
+}

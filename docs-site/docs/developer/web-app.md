@@ -17,7 +17,7 @@ The Flask app in `src/app_explorer/app.py`. Its pages are Jinja templates with B
 | `/artist/<id_artist>` | One artist. The page has all its parts; `static/artist.js` makes two tabs of them, `#miss` and `#others`, and opens the one that holds the part after the `#` |
 | `/collection_items`, `/collection_items_search`, `/collection_items_more` | The same for records |
 | `/artists_all`, `/collection_items_all` | Lead to the two pages, for old links |
-| `/collection_item/<id_release>` | One record |
+| `/collection_item/<id_release>` | One record. `genre` and `style` are the station it was chosen on, for the way back |
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, and `page=` the next ones |
 | `/connections` | The network of artists: all of it, or around `artist=<id_artist>` with `steps=2` for two steps. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/connections/network.json` | The whole network, for the script that draws it |
@@ -129,6 +129,8 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 `Tuner.records` in `analytics/tuner.py` reads the whole collection for **Artists** and **Records**, with the genres, styles and artists of each record. `tune` then works out in Python what is on, how large every genre and style is, and where the stations are on the dial, in percent. For 1,500 records a page takes less than a tenth of a second.
 
 `Today` in `analytics/today.py` goes through the collection in an order that the date decides, up to the first one with a way to go on. `browse` in `app.py` is what the two pages share; their templates are in `templates/browse/`. `static/css/opener.css` has the blue band at the top, for other pages to use too.
+
+`sides` in `analytics/turntable.py` divides the tracks of a record over its sides by their positions, and gives each its ring, the path of the arm and its videos, so the template only draws. `static/record.js` shows one side at a time and moves the arm. The list next to the turntable has everything the picture has, which is why the picture is hidden from a screen reader.
 
 The name of a station and the line-up are in the typeface of the logo, Righteous, which is in `static/fonts/` with its licence.
 

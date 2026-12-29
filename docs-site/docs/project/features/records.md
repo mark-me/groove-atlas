@@ -14,7 +14,7 @@ To pick a record when you do not know where to start, and to see who and what is
 
 ## What you see
 
-The records in the collection, with search, and a page per record. How the list looks is in [A collection to wander through](collection-pages.md). The [user guide](../../user/collection.md#collection-items) says what is on it.
+The records in the collection, with search, and a page per record. How the list looks is in [A collection to wander through](collection-pages.md), and the page in [A new page for a record](record-page.md). The [user guide](../../user/collection.md#collection-items) says what is on it.
 
 ## Rules
 

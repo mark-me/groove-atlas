@@ -4,36 +4,6 @@
 {# A moment as a day, such as 4 January 2026 #}
 {% macro day(at) %}{{ at.day }} {{ at.strftime('%B %Y') }}{% endmacro %}
 
-{% macro card_artist(artist) -%}
-  <div class="card w-100">
-    {% if not artist.name_artist %}
-    <div class="card-body text-center">
-      <img src="/static/images/default_artist.png" class="rounded" height="150" alt="" />
-    </div>
-    <div class="card-footer text-center"><b>{{ name_without_page(artist.id_artist) }}</b></div>
-    {% else %}
-    <div class="card-body text-center">
-      <div class="position-relative d-inline-block">
-        <a href="/artist/{{ artist.id_artist }}">
-          {% if artist.url_image %}
-            <img src="{{ artist.url_image }}" class="rounded" height="150" />
-          {% else %}
-            <img src="/static/images/default_artist.png" class="rounded" height="150" />
-          {% endif %}
-        </a>
-        <a href="/artist/{{ artist.id_artist }}">
-          <span class="position-absolute bottom-20 end-0 translate-middle badge rounded-pill text-bg-secondary">{{ artist.qty_collection_items }}</span>
-          <span class="visually-hidden">Items collected</span>
-        </a>
-      </div>
-    </div>
-    <div class="card-footer text-center">
-      <a href="/artist/{{ artist.id_artist }}"><b>{{ artist.name_artist|plain_name }}</b></a>
-    </div>
-    {% endif %}
-  </div>
-{%- endmacro -%}
-
 {# A release from the list of an artist at Discogs, which may be in the collection #}
 {% macro card_release(item, show_artist) %}
   <div class="col-6 col-md-4 col-xl-3 mb-3">

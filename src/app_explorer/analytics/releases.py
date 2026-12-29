@@ -2,7 +2,7 @@
 
 from db_operations import DBStorage
 
-from .artists import SQL_PICTURE
+from .artists import SQL_PICTURE, SQL_YEAR
 
 
 class Releases(DBStorage):
@@ -77,6 +77,7 @@ class Release(DBStorage):
                 "labels": self.labels(),
                 "genres": self.genres(),
                 "styles": self.styles(),
+                **self.in_collection(),
             }
         )
         return dict_release
@@ -103,6 +104,24 @@ class Release(DBStorage):
         """
         lst_release = self.read_sql(sql=sql).to_dicts()
         return lst_release[0] if lst_release else None
+
+    def in_collection(self) -> dict:
+        """What the collection and Discogs know of the release.
+
+        Returns:
+            dict: How many `copies` are in the collection and the day the first was `added`, the
+                `year_music`, which is that of the first pressing, and how many people have it
+                (`qty_has`) and want it (`qty_want`). What is not known is None.
+        """
+        sql = f"""
+            SELECT
+                (SELECT COUNT(DISTINCT id_instance) FROM collection_items WHERE id_release = :id) AS copies,
+                (SELECT MIN(TRY_CAST(LEFT(date_added, 10) AS DATE)) FROM collection_items WHERE id_release = :id) AS added,
+                (SELECT MAX(year) FROM {SQL_YEAR} WHERE id_release = :id) AS year_music,
+                (SELECT ARG_MAX(qty_has, dt_loaded) FROM release_stats WHERE id_release = :id) AS qty_has,
+                (SELECT ARG_MAX(qty_want, dt_loaded) FROM release_stats WHERE id_release = :id) AS qty_want
+        """
+        return self.read_sql(sql, id=self.id_release).to_dicts()[0]
 
     def artists(self) -> list:
         """Retrieves artists associated with the release.
@@ -165,7 +184,8 @@ class Release(DBStorage):
                 ,rt.title
                 ,rt.duration
             FROM collection.main.release_tracks rt
-            WHERE id_release={self.id_release}"""
+            WHERE id_release={self.id_release}
+            ORDER BY rt.rowid"""
         lst_tracks = self.read_sql(sql=sql).to_dicts()
         return lst_tracks
 
@@ -225,7 +245,7 @@ class Release(DBStorage):
     def labels(self) -> list:
         """Retrieves labels associated with the release.
 
-        This method retrieves the names of the record labels associated with the release.
+        This method retrieves the names and catalogue numbers of the record labels associated with the release.
 
         Returns:
             list: A list of dictionaries, where each dictionary represents a label
@@ -234,6 +254,7 @@ class Release(DBStorage):
         sql = f"""
             SELECT
                 rl.name_label
+                ,rl.catno
             FROM collection.main.release_labels rl
             WHERE id_release={self.id_release}"""
         lst_labels = self.read_sql(sql=sql).to_dicts()

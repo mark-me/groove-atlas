@@ -65,12 +65,13 @@
 </section>
 {% endmacro %}
 
-{% macro items(some) %}
+{# `on` is the station, for a way back to it from the page of a record #}
+{% macro items(some, on={}) %}
   {% for item in some %}
     {% if kind == 'artists' %}
       <li><a href="{{ url_for('artist', id_artist=item.id_artist) }}"><img src="{{ item.url_image or '/static/images/default_artist.png' }}" width="176" height="176" loading="lazy" alt="" />{{ item.name }}</a> <span>{{ count_records(item.qty) }}</span></li>
     {% else %}
-      <li><a href="{{ url_for('collection_item', id_release=item.id_release) }}"><img src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>
+      <li><a href="{{ url_for('collection_item', id_release=item.id_release, **on) }}"><img src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>
         <span>{% for artist in item.artists %}{% if artist.has_page %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{% else %}{{ artist.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% if item.year %}{% if item.artists %}, {% endif %}{{ item.year }}{% endif %}</span></li>
     {% endif %}
   {% endfor %}
@@ -88,6 +89,6 @@
 {% endmacro %}
 
 {% macro list_found(found, choice, part) %}
-<ul class="browse-list{% if kind == 'artists' %} is-faces{% endif %}" id="{{ part }}-list">{{ items(found.shown) }}</ul>
+<ul class="browse-list{% if kind == 'artists' %} is-faces{% endif %}" id="{{ part }}-list">{{ items(found.shown, choice if part == 'station' else {}) }}</ul>
 {{ below(found, choice, part) }}
 {% endmacro %}

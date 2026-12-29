@@ -50,8 +50,10 @@ from app_explorer.analytics import (
     radar,
     rays,
     search,
+    sides,
     sky,
     signed,
+    sounds_like,
     stairs,
     tune,
     wave,
@@ -106,6 +108,8 @@ COLLECTION_PAGES = PAGES | {
 
 # So many artists or records at a time, so a large collection opens as fast as a small one
 QTY_PER_STEP = 24
+# On the page of a record: how many that are like it, and that you miss by its artist
+QTY_ALIKE, QTY_MISSING = 6, 3
 
 # ETL task id
 id_task_etl = None
@@ -423,11 +427,37 @@ def collection_item(id_release: int):
     release = Release(id_release=id_release, file_db=file_db).data()
     if release is None:
         abort(404)
+    first = next((artist for artist in release["artists"] if artist["name_artist"]), None)
     return render_template(
         "collection_items/collection_item.html",
         item=release,
-        people=People(file_db=file_db).of_record(id_release=id_release),
+        station=station_of(release),
+        people=People(file_db=file_db).with_others(id_release=id_release),
+        turntable=sides(release["tracks"], release["videos"]),
+        alike=sounds_like(Tuner(file_db=file_db).records(), id_release, QTY_ALIKE),
+        first=first,
+        missing=Artists(file_db=file_db).not_in_collection(first["id_artist"])["missing"][:QTY_MISSING] if first else [],
+        title=release["title"],
     )
+
+
+def station_of(release: dict) -> dict | None:
+    """The station that the address says the record was chosen on, for a way back to it.
+
+    Args:
+        release (dict): The record. Its genres and styles are those it can have been on.
+
+    Returns:
+        dict | None: The `genre`, `style` and `name`, or None when the record is on no such station.
+    """
+    genre, style = request.args.get("genre"), request.args.get("style")
+    if not (genre or style):
+        return None
+    if genre and genre not in [row["name_genre"] for row in release["genres"]]:
+        return None
+    if style and style not in [row["name_style"] for row in release["styles"]]:
+        return None
+    return {"genre": genre or None, "style": style or None, "name": style or f"All {genre}"}
 
 
 @app.route("/discover")

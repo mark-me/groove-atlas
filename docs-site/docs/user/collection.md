@@ -112,6 +112,13 @@ The ways to go on from the record of today are someone on it who is also on othe
 
 ### A record's page {#record}
 
-It shows its cover, format, genres and styles, and opens to its artists, [people](connections.md#people), tracks and videos. A video opens on the site where it is hosted.
+It opens with the cover, the artists, the year, the format and the label, since when you have it, and how many people at Discogs have it and want it. A genre or a style leads to its station on [the tuner](#tuner). Did you come from a station, then a link at the top goes back to it.
 
-![The page of a record: the cover with its format, genres and styles, and the artist next to it](../images/screens/record.webp){ .screenshot loading=lazy }
+![The page of a record: the cover with the record coming out of it, and below it the people who play on it with the covers of your other records they are on](../images/screens/record.webp){ .screenshot loading=lazy }
+
+- **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other records they are on. Those by the same artist are left out.
+- **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** opens the video of a track on the site where it is hosted; videos that belong to no track are below it.
+- **Sounds like it, from your collection**: records by others that share its styles.
+- **You miss by** the artist: the best known albums that you do not have, at Discogs.
+
+What Discogs does not know of a record is left out.

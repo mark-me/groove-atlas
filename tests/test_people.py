@@ -90,10 +90,10 @@ def test_a_record_leads_to_its_people(load, client):
     load(11)
 
     page = client.get("/collection_item/11").text
-    part = page.partition('id="collapsePeople"')[2].partition('class="accordion-item"')[0]
+    part = page.partition('id="people"')[2].partition("</section>")[0]
 
     # Bob made the artwork
-    assert re.findall(r'<a href="([^"]+)">([^<]+)</a></td>\s*<td>([^<]+)</td>', part) == [
+    assert re.findall(r'<a href="([^"]+)">([^<]+)</a><span>([^<]+)</span>', part) == [
         ("/person/3", "Ann O&#39;Neil", "Bass, Guitar")
     ]
     assert client.get("/person/3").status_code == 200
