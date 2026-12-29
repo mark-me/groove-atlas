@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 from unittest.mock import Mock
 
+import fake_discogs
 import pytest
 from celery.signals import worker_ready
 from discogs_client.exceptions import HTTPError, MalformedResponseError
@@ -41,7 +42,6 @@ def test_a_second_load_adds_what_is_new_and_drops_what_is_gone(load, query):
     assert query("SELECT id_release FROM collection_items ORDER BY 1") == [(12,), (16,)]
     assert query("SELECT id_release, count(*) FROM release GROUP BY 1 ORDER BY 1") == [(11, 1), (12, 1), (16, 1)]
     assert query("SELECT count(*) FROM collection_value") == [(2,)]
-    assert query("SELECT role FROM role ORDER BY 1") == [("Artwork",), ("Bass",), ("Guitar",), ("Written-By",)]
 
 
 def test_a_release_that_discogs_does_not_have_does_not_end_the_load(load, query):
@@ -106,15 +106,46 @@ def test_all_pages_of_an_artists_releases_are_read(load, query):
     assert query("SELECT id_artist, count(*) FROM artist_masters GROUP BY 1 ORDER BY 1") == [(1, 2), (5, 12)]
 
 
-def test_who_plays_counts_as_a_tie_and_who_wrote_or_drew_does_not(load, query):
-    load(11, 12)
+def test_who_plays_counts_as_a_tie_and_who_wrote_or_drew_does_not(load, query, monkeypatch):
+    # Artists 3 and 4 have record 13, and are both in the credits of a record by artist 5, who knows neither
+    title, artists, genres, styles, _ = fake_discogs.RELEASES[14]
+    monkeypatch.setitem(
+        fake_discogs.RELEASES, 14, (title, artists, genres, styles, [(3, "Guitar"), (4, "Artwork"), (4, "Written-By")])
+    )
+    load(13, 14)
 
-    assert query("SELECT role, as_edge FROM role ORDER BY 1") == [
-        ("Artwork", 0),
-        ("Bass", 1),
-        ("Guitar", 1),
-        ("Written-By", 0),
-    ]
+    ties = query("SELECT id_artist_from, id_artist_to FROM artist_edge WHERE relation_type = 'credit' AND id_release = 14")
+    assert ties == [(3, 5)]
+
+
+def test_the_tables_that_no_page_reads_go_at_the_next_load(load, query, app_dir):
+    from app_explorer.discogs_extractor.schema import UNUSED
+    from db_operations import DBStorage, close_database
+    from utils import ManageDB
+
+    def there() -> list:
+        return query(f"SELECT table_name FROM duckdb_tables() WHERE table_name IN {UNUSED}")
+
+    def as_an_earlier_version(file_db: str):
+        for table in UNUSED:
+            DBStorage(file_db).execute_sql(f"CREATE TABLE {table} (id_artist BIGINT)")
+        close_database(file_db)
+
+    file_db = str(app_dir / "collection.db")
+    load(11, 12)
+    assert there() == []
+    as_an_earlier_version(file_db)
+    assert len(there()) == len(UNUSED)
+    load(11, 12)
+    assert there() == []
+
+    # Also when an earlier version was stopped, and the load goes on in this one
+    with pytest.raises(Stopped):
+        load(11, 12, 13, before=stop_at("/releases/13"))
+    as_an_earlier_version(ManageDB(file_db).path_load)
+    load(11, 12, 13)
+    assert there() == []
+    assert query("SELECT id_release FROM release ORDER BY 1") == [(11,), (12,), (13,)]
 
 
 def test_an_artist_has_the_thumbnail_a_group_gives(load, query):
@@ -125,7 +156,7 @@ def test_an_artist_has_the_thumbnail_a_group_gives(load, query):
 
 def test_a_load_that_fails_keeps_the_database(load, query, monkeypatch):
     load(11)
-    monkeypatch.setattr("app_explorer.discogs_extractor.derive.DeriveRelease.process", lambda self: 1 / 0)
+    monkeypatch.setattr("app_explorer.discogs_extractor.derive.DeriveArtist.process", lambda self: 1 / 0)
     with pytest.raises(ZeroDivisionError):
         load(12)
 

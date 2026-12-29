@@ -520,33 +520,3 @@ class Artists(DBStorage):
         lst_styles = self.read_sql(sql=sql).to_dicts()
         dict_styles = self._dicts_to_dict(key_field="id_artist", lst_dicts=lst_styles)
         return dict_styles
-
-    def _related(self, str_artist_ids: str) -> dict:
-        sql = f"""
-            SELECT
-                a_from.id_artist,
-                a_to.id_artist AS id_artist_to,
-                a_to.name_artist,
-                ar.relation_type,
-                ai.url_image,
-                ai.url_image_150,
-                ai.width_image,
-            FROM artist a_from
-            INNER JOIN artist_relations ar
-            ON ar.id_artist_from = a_from.id_artist
-            INNER JOIN artist a_to
-            ON a_to.id_artist = ar.id_artist_to
-            LEFT JOIN {SQL_PICTURE} ai
-            ON ai.id_artist = a_to.id_artist
-            WHERE ( a_from.id_artist IN ({str_artist_ids}) OR
-            a_to.id_artist IN ({str_artist_ids}))
-        """
-        lst_relations = self.read_sql(sql=sql).to_dicts()
-        dict_relations = self._dicts_to_dict(key_field="id_artist", lst_dicts=lst_relations)
-        for key, artists in dict_relations.items():
-            new_list = []
-            for artist in artists:
-                artist["id_artist"] = artist.pop("id_artist_to")
-                new_list.append(artist)
-            dict_relations.update({key: new_list})
-        return dict_relations

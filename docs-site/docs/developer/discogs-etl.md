@@ -112,12 +112,11 @@ When Discogs does not answer, `patience.py` asks again: for a quarter of an hour
 
 ## 🧮 Deriving {#deriving}
 
-In this order, as the ties between artists use the roles:
+In this order:
 
 | Class | Makes |
 | ----- | ----- |
-| `DeriveRelease` | `role`: the roles in the credits, and which count as a tie between artists |
-| `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The tables `artist_relations`, `group_membership` and the two for similarity |
+| `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The two tables for similarity |
 | `DeriveArtistNetwork` | The network behind [Connections](../user/exploring.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
 
 ### The network of artists {#network}
