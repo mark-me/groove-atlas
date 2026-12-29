@@ -194,3 +194,26 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* The page of an artist or a person: a wide picture, above the name on a phone */
+.opener.is-face {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.is-face .opener-picture img {
+    aspect-ratio: 4 / 3;
+    /* A face is mostly in the upper half */
+    object-position: 50% 25%;
+}
+
+@media (min-width: 576px) and (max-width: 991px) {
+    .opener.is-face {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .opener.is-face {
+        grid-template-columns: 26.25rem minmax(0, 1fr);
+    }
+}

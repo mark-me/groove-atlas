@@ -134,6 +134,8 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `sides` in `analytics/turntable.py` divides the tracks of a record over its sides by their positions, and gives each its ring, the path of the arm and its videos, so the template only draws. `static/record.js` shows one side at a time and moves the arm. The list next to the turntable has everything the picture has, which is why the picture is hidden from a screen reader.
 
+`People.person` gives the records of someone and `People.about` what those say about them: the roles on the most of them, the years, the groups and who is on several of them too. Every cover is in the page; `static/person.js` hides those after the first, and shows them in steps.
+
 The name of a station and the line-up are in the typeface of the logo, Righteous, which is in `static/fonts/` with its licence, and so are the decades on the page of an artist. `opener.css` loads it.
 
 `Genre_Styles` counts records and artists per genre and style. No page uses it.

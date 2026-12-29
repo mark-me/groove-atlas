@@ -48,6 +48,7 @@ SCREENS = {
     "record": ("/collection_item/1001", None),
     "connections": ("/connections", None),
     "people": ("/people", None),
+    "person": ("/person/42", None),
     "figures": ("/figures", "#music .figures-sky"),
     "value": ("/figures/value", "#value .figures-sky"),
     "changed": ("/figures/value", "#changed .figures-sky"),

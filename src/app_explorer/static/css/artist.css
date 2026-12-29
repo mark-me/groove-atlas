@@ -1,15 +1,5 @@
 /* The page of an artist, in the colours of the logo. Yellow is what you have, dashed or open in teal
    what you do not have */
-.opener.is-artist {
-    grid-template-columns: minmax(0, 1fr);
-}
-
-.is-artist .opener-picture img {
-    aspect-ratio: 4 / 3;
-    /* A face is mostly in the upper half */
-    object-position: 50% 25%;
-}
-
 .artist-figures {
     display: flex;
     flex-wrap: wrap;
@@ -52,18 +42,6 @@
     background: none;
     font-weight: 700;
     text-decoration: underline;
-}
-
-@media (min-width: 576px) and (max-width: 991px) {
-    .opener.is-artist {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    }
-}
-
-@media (min-width: 992px) {
-    .opener.is-artist {
-        grid-template-columns: 26.25rem minmax(0, 1fr);
-    }
 }
 
 .artist-dot {

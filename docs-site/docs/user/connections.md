@@ -44,10 +44,22 @@ The same drummer or producer can be on ten of your records without you knowing i
 
 Above the list, the first twelve are tracks on a tape. Each block is one of your records, at the year of its music. A record is at the same place on every track, so blocks above each other are people who are on it together. Choose a block to mark them, and to read below the tape which record it is and what each did there.
 
-Choose a name to see the records of that person, and what they did on each. For an artist in your collection, that is a part of the artist's page.
+Choose a name to see [the page of that person](#person). For an artist in your collection, their records by others are a part of the artist's page.
 
 - **Who counts** is who plays, sings, arranges, conducts or produces, on a whole record or on one track. Writing, recording, mastering and design do not count, as in [Connections](#connections).
-- **Records of their own group** do not count for the list, nor those under another name of theirs. They are apart on the person's page.
+- **Records of their own group** do not count for the list, nor those under another name of theirs. They are apart on [the person's page](#person).
 - **The page of a record** names all its people, also those who are on no other record of yours.
 - **Their pictures** come in [over several loads](connect-discogs.md#pictures). Who has none yet gets a standard one.
 - **Left out** is a name that Discogs does not link to an artist, as two people can have it.
+
+### The page of a person {#person}
+
+The top says on how many of your records by others someone is, what they mostly do and between which years, and which groups of your collection they are in.
+
+![The page of a person: what they mostly do and between which years, and the covers of your records they are on](../images/screens/person.webp){ .screenshot loading=lazy }
+
+- **On your records by others** has the covers of those records, by the year of the music, with what they did on each.
+- **With their own groups** has the records of a group they are in, or under another name of theirs.
+- **Often together with** names up to six people who are on two or more of these records with them, those on the most first. Choose one to walk on from there.
+
+Of a long list you see the first covers, and **Show more** adds the next ones.

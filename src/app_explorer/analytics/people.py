@@ -20,6 +20,9 @@ SQL_CREDITS = """(
 # On this many records of others, someone is in the list
 QTY_RECORDS = 2
 QTY_PER_PAGE = 100
+# So many roles are what someone mostly does, and so many people someone is often together with
+QTY_ROLES = 3
+QTY_TOGETHER = 6
 
 
 class People(DBStorage):
@@ -43,9 +46,8 @@ class People(DBStorage):
         shown = found[(page - 1) * QTY_PER_PAGE : page * QTY_PER_PAGE]
         for person in shown:
             credits = person["credits"]
-            roles = Counter(role for credit in credits for role in credit["roles"])
             person["qty_records"] = len(credits)
-            person["roles"] = [role for role, _ in roles.most_common(3)]
+            person["roles"] = _mostly(credits)
         self._add_pictures(shown)
         first = shown[:TRACKS] if page == 1 else []
         records = self._on_tape({c["id_release"] for person in first for c in person["credits"]})
@@ -131,7 +133,7 @@ class People(DBStorage):
             id_artist (int): The id of the person at Discogs.
 
         Returns:
-            dict | None: The `records` of others, by year, and `own_records`: those under their own
+            dict | None: The `records` of others, by the year of the music, and `own_records`: those under their own
                 name, or of a group they are in. None when they are on no record.
         """
         credits = self._credits("AND c.id_artist = :id", id=id_artist)
@@ -148,6 +150,61 @@ class People(DBStorage):
         person = self._who(credits[0]) | {"records": found[False], "own_records": found[True]}
         self._add_pictures([person])
         return person
+
+    def about(self, person: dict) -> dict:
+        """What the records of someone say about them, for the top of their page and its end.
+
+        Args:
+            person (dict): The person, as `person` gives them.
+
+        Returns:
+            dict: The `roles` they have on most records, the `first` and `last` year of the music,
+                None without one, the `groups` they are in that the collection has records of, how
+                many those are (`qty_groups`), whether all their `own_records` are by those groups
+                (`only_groups`), and who they are on several records with (`together`), each with
+                `qty_records` and their picture.
+        """
+        records = person["records"] + person["own_records"]
+        years = [record["year"] for record in records if record["year"]]
+        groups = self._groups_with_records(person["id_artist"])
+        by_groups = {id_ for group in groups for id_ in group["records"]}
+        return {
+            "roles": _mostly(records),
+            "first": min(years, default=None),
+            "last": max(years, default=None),
+            "groups": groups,
+            "qty_groups": len(by_groups),
+            "only_groups": all(record["id_release"] in by_groups for record in person["own_records"]),
+            "together": self._together(person["id_artist"], [record["id_release"] for record in records]),
+        }
+
+    def _groups_with_records(self, id_artist: int) -> list:
+        """The groups someone is or was in that the collection has records of, by name."""
+        sql = """
+            SELECT DISTINCT a.id_artist, a.name_artist, ra.id_release FROM (
+                SELECT id_group FROM artist_groups WHERE id_artist = :id
+                UNION SELECT id_artist FROM artist_members WHERE id_member = :id
+            ) g
+            INNER JOIN artist a ON a.id_artist = g.id_group
+            INNER JOIN release_artists ra ON ra.id_artist = a.id_artist
+            WHERE ra.id_release IN (SELECT id_release FROM collection_items)
+        """
+        groups = {}
+        for id_group, name, id_release in self.read_sql(sql, id=id_artist).iter_rows():
+            group = groups.setdefault(id_group, {"id_artist": id_group, "name_artist": plain_name(name), "records": []})
+            group["records"].append(id_release)
+        return sorted(groups.values(), key=lambda group: (group["name_artist"].casefold(), group["id_artist"]))
+
+    def _together(self, id_artist: int, ids: list) -> list:
+        """Who else is on several of these records, those on the most first."""
+        credits = self._credits(f"AND c.id_artist <> :id AND c.id_release IN ({', '.join(map(str, ids))})", id=id_artist)
+        qty = Counter(credit["id_artist"] for credit in credits)
+        people = {credit["id_artist"]: self._who(credit) for credit in credits}
+        found = [person | {"qty_records": qty[id_]} for id_, person in people.items() if qty[id_] >= QTY_RECORDS]
+        found.sort(key=lambda p: (-p["qty_records"], p["name_artist"].casefold(), p["id_artist"]))
+        found = found[:QTY_TOGETHER]
+        self._add_pictures(found)
+        return found
 
     def of_record(self, id_release: int) -> list:
         """Who is on a record, the artists it is by included.
@@ -294,9 +351,9 @@ class People(DBStorage):
             dict: The records per id.
         """
         sql = f"""
-            SELECT ci.id_release, MAX(ci.title) AS title, MAX(NULLIF(ci.year_released, 0)) AS year,
-                MAX(ci.url_thumbnail) AS url_thumb
-            FROM collection_items ci
+            SELECT ci.id_release, MAX(ci.title) AS title, MAX(y.year) AS year,
+                MAX(ci.url_thumbnail) AS url_thumb, MAX(ci.url_cover) AS url_cover
+            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
             WHERE ci.id_release IN (
                 SELECT id_release FROM {SQL_CREDITS} WHERE id_artist = :id
             )
@@ -318,3 +375,9 @@ class People(DBStorage):
             if row["id_release"] in records:
                 records[row["id_release"]]["artists"].append(row)
         return records
+
+
+def _mostly(credits: list) -> list:
+    """The roles that are on the most of these records, each of which has its `roles`."""
+    roles = Counter(role for credit in credits for role in credit["roles"])
+    return [role for role, _ in roles.most_common(QTY_ROLES)]

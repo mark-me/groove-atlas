@@ -1,30 +1,77 @@
 {% extends 'layout.html' %}
-{% import 'people/macro_people.html' as people_macro with context -%}
+
+{% macro qty_records(qty) %}{{ qty }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
+
+{# "a", "a and b", or "a, b and c" #}
+{% macro between(loop) %}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endmacro %}
+
+{% macro covers(records) %}
+  <ul class="person-covers">
+    {% for record in records %}
+    <li>
+      <a href="{{ url_for('collection_item', id_release=record.id_release) }}"><img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" /><span class="person-role">{{ record.roles|join(', ') }}</span> {{ record.title }}</a>
+      <span>
+        {%- for artist in record.artists %}
+          {%- if artist.name_artist %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist|plain_name }}</a>
+          {%- else %}{{ name_without_page(artist.id_artist) }}{% endif %}{% if not loop.last %}, {% endif %}
+        {%- endfor %}
+        {%- if record.year %}{% if record.artists %}, {% endif %}{{ record.year }}{% endif -%}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="person-more" hidden><button type="button" class="pill">Show more</button></p>
+{% endmacro %}
+
 {% block content %}
-<div class="card">
-  <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
-    <b>{{ person.name_artist }}</b>
-    <div class="d-flex gap-2">
-      {% if has_connections %}<a href="{{ url_for('connections', artist=person.id_artist) }}" class="btn btn-primary btn-sm">Connections</a>{% endif %}
-      <a href="https://www.discogs.com/artist/{{ person.id_artist }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Discogs</a>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/person.css') }}" />
+<script type="module" src="{{ url_for('static', filename='person.js') }}"></script>
+{# With one role, or one record, it is not most of it but all #}
+{% set is_mostly = about.roles|length > 1 and person.records|length + person.own_records|length > 1 %}
+<header class="opener is-face is-person">
+  <div class="opener-picture"><img src="{{ person.url_image or '/static/images/default_artist.png' }}" class="img-fluid" width="400" height="300" alt="" /></div>
+  <div class="opener-who">
+    <p class="opener-why">On {{ (person.records or person.own_records)|length }} of your records{% if person.records %} by others{% endif %}</p>
+    <h1>{{ person.name_artist }}</h1>
+    <p>
+      {%- if is_mostly %}Mostly {% endif %}
+      {%- for role in about.roles %}{{ role if role == role|upper or (loop.first and not is_mostly) else role|lower }}{{ between(loop) }}{% endfor %}.
+      {%- if about.first %} {% if about.first == about.last %}In {{ about.first }}{% else %}Between {{ about.first }} and {{ about.last }}{% endif %}.{% endif -%}
+    </p>
+    {% if about.groups %}<p>Also in {% for group in about.groups %}<a href="{{ url_for('artist', id_artist=group.id_artist) }}"><b>{{ group.name_artist }}</b></a>{{ between(loop) }}{% endfor %}, of whom you have {{ qty_records(about.qty_groups) }}.</p>{% endif %}
+  </div>
+  <div class="opener-on">
+    <div class="opener-buttons">
+      {% if has_connections %}<a class="pill is-on" href="{{ url_for('connections', artist=person.id_artist) }}">Connections</a>{% endif %}
+      <a class="pill" href="https://www.discogs.com/artist/{{ person.id_artist }}" target="_blank" rel="noopener">At Discogs</a>
     </div>
   </div>
-  <div class="card-body">
-    <div class="row g-4">
-    <div class="col-md-auto">
-      <img src="{{ person.url_image or '/static/images/default_artist.png' }}" class="rounded img-fluid" width="280" alt="" />
-    </div>
-    <div class="col">
-    {% if person.records %}
-      <h2 class="h6">On {{ person.records|length }} of your records</h2>
-      {{ people_macro.list_records(person.records) }}
-    {% endif %}
-    {% if person.own_records %}
-      <h2 class="h6{% if person.records %} mt-4{% endif %}">With their own groups, or under another name</h2>
-      {{ people_macro.list_records(person.own_records) }}
-    {% endif %}
-    </div>
-    </div>
-  </div>
-</div>
+</header>
+
+{% if person.records %}
+<section id="by-others" class="record-part">
+  <h2>On your records by others</h2>
+  {{ covers(person.records) }}
+</section>
+{% endif %}
+
+{% if person.own_records %}
+<section id="own" class="record-part">
+  <h2>{% if not about.only_groups %}With their own groups, or under another name{% elif about.groups|length == 1 %}With their own group{% else %}With their own groups{% endif %}</h2>
+  {{ covers(person.own_records) }}
+</section>
+{% endif %}
+
+{% if about.together %}
+<section id="together" class="record-part">
+  <h2 class="is-teal">Often together with</h2>
+  <ul class="person-together">
+    {% for other in about.together %}
+    <li><a href="{{ url_for('artist' if other.has_artist_page else 'person', id_artist=other.id_artist) }}"><img src="{{ other.url_image_small or '/static/images/default_artist.png' }}" width="110" height="110" loading="lazy" alt="" />{{ other.name_artist }}</a>{{ qty_records(other.qty_records) }} together</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% endblock %}

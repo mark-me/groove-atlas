@@ -652,7 +652,8 @@ def person(id_artist: int):
     Args:
         id_artist (int): The id of the person at Discogs.
     """
-    found = People(file_db=file_db).person(id_artist=id_artist)
+    people = People(file_db=file_db)
+    found = people.person(id_artist=id_artist)
     if found is None:
         abort(404)
     if found["has_artist_page"]:
@@ -660,6 +661,7 @@ def person(id_artist: int):
     return render_template(
         "people/person.html",
         person=found,
+        about=people.about(found),
         has_connections=Artists(file_db=file_db).has_connections(id_artist=id_artist),
         title=found["name_artist"],
     )
