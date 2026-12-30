@@ -2,11 +2,9 @@
 
 from collections import defaultdict
 
-import polars as pl
-
 from db_operations import DBStorage
 
-from app_explorer.names import VARIOUS, plain_name
+from app_explorer.names import NOBODY, plain_name
 from app_explorer.roles import on_the_record, plays
 
 # From this many records, someone without a record of their own in the collection is in the network
@@ -78,7 +76,7 @@ class DeriveArtistNetwork(DBStorage):
             FROM release_artists ra
             INNER JOIN collection_items ci ON ci.id_release = ra.id_release
             INNER JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ra.id_artist <> {VARIOUS}
+            WHERE ra.id_artist NOT IN {NOBODY}
             GROUP BY ra.id_artist
         """
         return dict(self.read_sql(sql).rows())
@@ -108,7 +106,7 @@ class DeriveArtistNetwork(DBStorage):
             INNER JOIN collection_items ci ON ci.id_release = a.id_release
             WHERE a.id_artist IN (SELECT id_artist FROM artist)
                 AND b.id_artist IN (SELECT id_artist FROM artist)
-                AND a.id_artist <> {VARIOUS} AND b.id_artist <> {VARIOUS}
+                AND a.id_artist NOT IN {NOBODY} AND b.id_artist NOT IN {NOBODY}
         """
         return [((one, other), id_release) for one, other, id_release in self.read_sql(sql).rows()]
 
@@ -130,7 +128,7 @@ class DeriveArtistNetwork(DBStorage):
             ) c
             INNER JOIN collection_items ci ON ci.id_release = c.id_release
             INNER JOIN release_artists ra ON ra.id_release = c.id_release
-            WHERE c.id_artist NOT IN (0, {VARIOUS}) AND ra.id_artist <> {VARIOUS}
+            WHERE c.id_artist NOT IN {NOBODY} AND ra.id_artist NOT IN {NOBODY}
                 AND NOT EXISTS (
                     SELECT 1 FROM release_artists own
                     WHERE own.id_release = c.id_release AND own.id_artist = c.id_artist
@@ -173,7 +171,7 @@ class DeriveArtistNetwork(DBStorage):
             for i, on in records.items()
             if len(on) >= MUSICIAN_RECORDS and len(played_with[i]) > 1
         }
-        return found - {VARIOUS}
+        return found - set(NOBODY)
 
     def _store(self, names: dict, collection: dict, points: set, edges: list) -> None:
         """Stores the network.
@@ -184,25 +182,10 @@ class DeriveArtistNetwork(DBStorage):
             points (set): The artists in the network.
             edges (list): What ties them.
         """
-        tables = {
-            "artist_vertex": (
-                "id_artist BIGINT, name_artist VARCHAR, in_collection INT, "
-                "qty_collection_items INT",
-                [
-                    (i, names[i], int(i in collection), collection.get(i, 0))
-                    for i in sorted(points)
-                ],
-            ),
-            "artist_edge": (
-                "id_artist_from BIGINT, id_artist_to BIGINT, relation_type VARCHAR, "
-                "id_release BIGINT, detail VARCHAR",
-                edges,
-            ),
+        columns = {"id_artist": "BIGINT", "name_artist": "VARCHAR", "in_collection": "INT", "qty_collection_items": "INT"}
+        rows = [(i, names[i], int(i in collection), collection.get(i, 0)) for i in sorted(points)]
+        self.store_rows("artist_vertex", columns, rows)
+        columns = {
+            "id_artist_from": "BIGINT", "id_artist_to": "BIGINT", "relation_type": "VARCHAR", "id_release": "BIGINT", "detail": "VARCHAR",
         }
-        for name_table, (columns, rows) in tables.items():
-            self.drop_table(name_table=name_table)
-            self.execute_sql(f"CREATE TABLE {name_table} ({columns})")
-            if rows:
-                names_columns = [column.split()[0] for column in columns.split(", ")]
-                df = pl.DataFrame(rows, schema=names_columns, orient="row", infer_schema_length=None)
-                self.store_append(df=df, name_table=name_table)
+        self.store_rows("artist_edge", columns, edges)

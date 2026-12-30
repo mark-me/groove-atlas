@@ -2,9 +2,9 @@
 
 import math
 
+from app_explorer.missing import SQL_ALBUM
 from app_explorer.names import NOBODY, plain_name
 
-from .artists import SQL_ALBUM
 from .people import People
 
 # With fewer styles there is no map

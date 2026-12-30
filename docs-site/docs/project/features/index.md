@@ -47,10 +47,10 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.9.0](../changelog.md#v090) | [Not for me](not-for-me.md) | Released | [#152](https://github.com/mark-me/groove-atlas/issues/152) |
 | [v0.9.0](../changelog.md#v090) | [Your wantlist in Discover](wantlist.md) | Released | [#153](https://github.com/mark-me/groove-atlas/issues/153) |
 | [v0.9.0](../changelog.md#v090) | [A new page for Discover](discover-page.md) | Released | [#181](https://github.com/mark-me/groove-atlas/issues/181) |
-| [v0.10.0](../roadmap.md#v0100) | [Close to it](close-to-it.md) | Done | [#205](https://github.com/mark-me/groove-atlas/issues/205) |
-| [v0.10.0](../roadmap.md#v0100) | [Your collection as a universe](universe.md) | Done | [#202](https://github.com/mark-me/groove-atlas/issues/202) |
-| [v0.10.0](../roadmap.md#v0100) | [Scenes](scenes.md) | Done | [#206](https://github.com/mark-me/groove-atlas/issues/206) |
-| [v0.10.0](../roadmap.md#v0100) | [Connections along albums](along-albums.md) | Done | [#216](https://github.com/mark-me/groove-atlas/issues/216) |
+| [v0.10.0](../changelog.md#v0100) | [Close to it](close-to-it.md) | Released | [#205](https://github.com/mark-me/groove-atlas/issues/205) |
+| [v0.10.0](../changelog.md#v0100) | [Your collection as a universe](universe.md) | Released | [#202](https://github.com/mark-me/groove-atlas/issues/202) |
+| [v0.10.0](../changelog.md#v0100) | [Scenes](scenes.md) | Released | [#206](https://github.com/mark-me/groove-atlas/issues/206) |
+| [v0.10.0](../changelog.md#v0100) | [Connections along albums](along-albums.md) | Released | [#216](https://github.com/mark-me/groove-atlas/issues/216) |
 | [v0.11.0](../roadmap.md#v0110) | [A map of styles](style-map.md) | Done | [#221](https://github.com/mark-me/groove-atlas/issues/221) |
 | [v0.11.0](../roadmap.md#v0110) | [The career of an artist or a person](career.md) | Done | [#222](https://github.com/mark-me/groove-atlas/issues/222) |
 | [v0.11.0](../roadmap.md#v0110) | [How the collection grew](growth.md) | Planned | [#223](https://github.com/mark-me/groove-atlas/issues/223) |
