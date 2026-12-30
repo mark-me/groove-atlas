@@ -186,6 +186,49 @@ def test_every_video_is_on_the_page_once(load, client, execute):
     assert 'href="https://example.org/v"' in page.partition("Other videos")[2]
 
 
+@pytest.mark.parametrize("address", ["/collection_item/12", "/album/master/202"])
+def test_nothing_is_asked_of_youtube_before_a_video_is_chosen(load, client, address):
+    load(12, 14)
+
+    answer = client.get(address)
+    tracks = part(answer.text, "tracks")
+
+    # The screen is empty, and the links work without the script
+    assert '<div class="tv" role="group" aria-label="Television" hidden>' in tracks and '<div class="tv-screen"></div>' in tracks
+    assert "<iframe" not in answer.text
+    assert not re.search(r'(src|href)="[^"]*(youtube|ytimg)', answer.text)
+    assert re.search(r'<a [^>]*href="https://example.org/[^"]+" target="_blank" rel="noopener"', tracks)
+
+
+def test_youtube_hears_which_site_shows_the_player(load, client):
+    load(12)
+
+    # Without it the player refuses with error 153. The browser sends it unless the app says otherwise
+    assert client.get("/collection_item/12").headers.get("Referrer-Policy") in (None, "strict-origin-when-cross-origin")
+    script = client.get("/static/record.js").text
+    assert "player.referrerPolicy = 'strict-origin-when-cross-origin'" in script
+
+
+def test_the_television_is_outside_the_sides(load, client, execute):
+    load(12)
+    execute("UPDATE release_tracks SET position = 'B1' WHERE id_release = 12 AND title = 'Two'")
+
+    tracks = part(client.get("/collection_item/12").text, "tracks")
+
+    # In a side it would move when the record is turned, and the video would start again
+    assert "Turn to side" in tracks
+    assert tracks.index('class="tv"') < tracks.index('class="turntable-side"') and tracks.count('class="tv"') == 1
+
+
+def test_a_record_without_a_video_has_no_television(load, client, execute):
+    load(12)
+    execute("DELETE FROM release_videos WHERE id_release = 12")
+
+    tracks = part(client.get("/collection_item/12").text, "tracks")
+
+    assert "turntable-record" in tracks and 'class="tv"' not in tracks
+
+
 def test_you_miss_the_best_known_by_the_first_artist(load, client):
     load(14)
 
