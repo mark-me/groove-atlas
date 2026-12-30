@@ -110,7 +110,7 @@ It opens with the cover, the artists, the year, the format and the label, since 
 
 - **In the scene of**, at the top, leads to [the scene](connections.md#scenes) the record is in, if any: people who kept playing together. A record can be in more than one.
 - **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other records they are on. Those by the same artist are left out.
-- **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** opens the video of a track on the site where it is hosted; videos that belong to no track are below it.
+- **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** plays the video of a track [on a television](#television); videos that belong to no track are below it.
 - **Close to it**: up to four albums of yours by other artists that are the closest to this one, with why: who is on both, and the styles they share. Who is on few of your albums says more than who is on many, and so does a rare style. When they share no style, it names two that often go together in your collection. Choose one to walk on from album to album.
 
     ![Four albums that are close to the one of the page, each with the people and the styles they share](../images/screens/close.webp){ .screenshot loading=lazy }
@@ -119,3 +119,11 @@ It opens with the cover, the artists, the year, the format and the label, since 
 - **You miss by** the artist: the best known albums that you do not have. They open [their page](discover.md#album) or else Discogs.
 
 What Discogs does not know of a record is left out.
+
+#### On television {#television}
+
+Press **Listen**, and a television takes the place of the turntable. Choose another track with a video, and it changes channel; **Next** goes to the next video of the record. You can turn the record while a video plays. **Off** brings the turntable back.
+
+- **Does it not play?** The owner of a video can forbid that it plays on another site; the player then says so. **Open it at YouTube**, below the television, opens it there.
+- **YouTube only hears of you when you press Listen.** Until then the page asks nothing of it. From then on YouTube knows what you watch, as on its own site.
+- **In a new tab instead**: hold Ctrl, or Cmd on a Mac, when you choose **Listen**. A video that is not at YouTube always opens that way.

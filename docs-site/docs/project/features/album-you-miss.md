@@ -26,7 +26,7 @@ A button opens the album at Discogs.
 
 - **It opens from** every place that shows what you miss: **Discover**, the radar, the pages of an artist and a record, and **Worth finding** on the first page.
 - **An album without details yet** opens at Discogs, as before. The app never asks Discogs for them while you wait.
-- **A video** opens on the site where it is hosted, as on the page of a record.
+- **A video** opens on the site where it is hosted, as on the page of a record. Since v0.12.0 it plays [on a television](television.md).
 - **The people** are those that Discogs names with the tracks of the album. That is not filled in for every album, so the page does not say that nobody else is on it. Which roles count follows [D5](../decisions.md#d5).
 - **A part without anything** is left out.
 - **An album you have by now** leads to your record, whichever version it is ([D4](../decisions.md#d4)).
