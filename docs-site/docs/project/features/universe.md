@@ -110,7 +110,7 @@ flowchart LR
     Galaxies --> Lines["Lines between them"]
 ```
 
-How alike two albums are comes from [Close to it](close-to-it.md#how). From there:
+How alike two albums are comes from [Close to it](../../developer/discogs-etl.md#alike). From there:
 
 1. **Ties**: each album keeps its 15 strongest of each kind. Both kinds are scaled to an average of 1 and added.
 2. **Galaxies**: the Leiden method of igraph, at the resolution that comes closest to ten. A galaxy has at least one seventieth of the albums.
