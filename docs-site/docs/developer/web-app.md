@@ -238,11 +238,14 @@ The worker reports with `Progress` in `discogs_extractor/progress.py`, and the s
   "now": "Name of the artist, releases, page 3 of 12",
   "waiting": false,
   "seconds_left": 14400,
+  "share": 0.0312,
   "seconds_running": 520
 }
 ```
 
 `step` is `start`, `value`, `records`, `releases`, `pictures`, `albums` or `connections`. During `releases`, `pictures` and `albums`, `artist` and `artists` say which list, person or album is being fetched, and of how many. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
+
+`share` is the part of the load that is done, from 0 to 1, and gives the percentage. A record, a list, a picture and an album each count for the seconds they take: those in `SECONDS`, measured in a real load, until ten of them were timed in this load. The load says with `Progress.plan` how many lists, pictures and albums there are at most, before the first record. `seconds_left` counts the steps that are still to come in the same way.
 
 - **Done:** the answer has the numbers of `records` and `artists`, and the `seconds` it took, unless the load went on after a stop.
 - **An error:** `failure` says at which record, and whether Discogs did not answer. It comes from `collection_load.failed`, so the page also knows it later.

@@ -245,9 +245,10 @@ def clock(monkeypatch):
 
 
 def test_the_time_left_follows_from_the_records_that_were_fetched(app_dir, clock):
-    from app_explorer.discogs_extractor.progress import RECORDS_MIN, Progress
+    from app_explorer.discogs_extractor.progress import RECORDS_MIN, SECONDS, Progress
 
     progress = Progress(Mock(), continued=True)
+    progress.step("records")
     for number in range(1, 101):
         progress.record(number, 200, "Loaded before the stop")
         progress.skip_record()
@@ -256,14 +257,76 @@ def test_the_time_left_follows_from_the_records_that_were_fetched(app_dir, clock
         assert progress.state["seconds_left"] is None
         clock(30)
     progress.record(101 + RECORDS_MIN, 200, "New")
-    assert progress.state["seconds_left"] == (100 - RECORDS_MIN) * 30
+    # And the connections, which come after the records
+    assert progress.state["seconds_left"] == (100 - RECORDS_MIN) * 30 + SECONDS["connections"]
 
     # A failure of the network says nothing about the records to come
     progress.wait(True)
     clock(900)
     progress.wait(False)
     progress.record(102 + RECORDS_MIN, 200, "New")
-    assert progress.state["seconds_left"] == (99 - RECORDS_MIN) * 30
+    assert progress.state["seconds_left"] == (99 - RECORDS_MIN) * 30 + SECONDS["connections"]
+
+
+def test_the_percentage_and_the_time_left_are_about_the_whole_load(app_dir, clock):
+    """As long as the load of a real collection took, in which the records were about two thirds."""
+    from app_explorer.discogs_extractor.progress import Progress
+
+    task = Mock()
+    progress = Progress(task)
+    progress.plan(releases=50, pictures=200, albums=500)
+    progress.step("records")
+    for number in range(1, 1484):
+        progress.record(number, 1483, "A record")
+        clock(4)
+    assert 0.6 < progress.state["share"] < 0.7
+    assert progress.state["seconds_left"] > 50 * 40 + 200 * 2 + 500 * 2
+    for step, qty, seconds in (("releases", 50, 40), ("pictures", 200, 2), ("albums", 500, 2)):
+        progress.step(step)
+        # Known at once, from what such a step usually takes
+        assert progress.state["seconds_left"] >= qty * seconds
+        before = progress.state["share"]
+        for number in range(1, qty + 1):
+            progress.artist(number, qty, "Someone")
+            clock(seconds)
+        assert progress.state["share"] > before
+    progress.step("connections")
+
+    shares = [call.kwargs["meta"]["share"] for call in task.update_state.call_args_list]
+    assert shares == sorted(shares)
+    assert 0.99 < shares[-1] < 1
+
+
+def test_the_percentage_goes_forward_when_there_is_less_to_do(app_dir, clock):
+    from app_explorer.discogs_extractor.progress import Progress
+
+    task = Mock()
+    progress = Progress(task)
+    progress.plan(releases=0, pictures=200, albums=500)
+    progress.step("records")
+    for number in range(1, 101):
+        progress.record(number, 100, "A record")
+        # Slower and slower, so what was done seems less each time
+        clock(number)
+    before = progress.state["share"]
+    # No pictures to fetch, and only a few albums
+    progress.step("albums")
+    progress.artist(1, 3, "An album")
+
+    assert progress.state["share"] > before
+    shares = [call.kwargs["meta"]["share"] for call in task.update_state.call_args_list]
+    assert shares == sorted(shares)
+
+
+def test_a_first_load_does_not_count_lists_to_refresh(load, monkeypatch):
+    from app_explorer.discogs_extractor.progress import Progress
+
+    planned = []
+    monkeypatch.setattr(Progress, "plan", lambda self, **totals: planned.append(totals["releases"]))
+    load(11)
+    load(11)
+
+    assert planned == [0, 1]
 
 
 @pytest.mark.parametrize(
@@ -304,8 +367,11 @@ def test_the_settings_say_where_a_load_failed(load, settings_page, client, monke
     with pytest.raises(error):
         load(11, 12, before=fail)
 
-    failure = {"record": 2, "total": 2, "no_answer": no_answer}
-    assert settings_page.ManageDB(settings_page.file_db).failure() == failure
+    failure = settings_page.ManageDB(settings_page.file_db).failure()
+    # One of the two records is done, and most of the rest is still to come
+    assert 0 < failure.pop("share") < 0.5
+    assert failure == {"record": 2, "total": 2, "no_answer": no_answer}
+    failure = settings_page.ManageDB(settings_page.file_db).failure()
     assert f"showLoads({json.dumps(failure, sort_keys=True)})" in client.get("/config").text
 
     # As an older version of the app left it

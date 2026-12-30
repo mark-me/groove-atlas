@@ -12,8 +12,8 @@ from utils.manage_db import TABLE_DONE
 
 from .extractor import CANNOT_GIVE, DiscogsETL
 from .extractor_artist import ETLArtist
-from .extractor_album import ETLAlbums
-from .extractor_picture import ETLPictures
+from .extractor_album import ALBUMS_PER_LOAD, ETLAlbums
+from .extractor_picture import PICTURES_PER_LOAD, ETLPictures
 from .extractor_release import ETLRelease
 from .progress import Progress
 from .schema import create_tables
@@ -59,6 +59,7 @@ class ETLCollection(DiscogsETL):
         if not self._is_done("collection_value"):
             self.collection_value(target_table="collection_value")
             self._set_done("collection_value")
+        self.progress.plan(releases=self._qty_to_refresh(), pictures=PICTURES_PER_LOAD, albums=ALBUMS_PER_LOAD)
         self.collection_items(target_table="collection_items")
         self.keep_copies()
         try:
@@ -207,6 +208,13 @@ class ETLCollection(DiscogsETL):
         self.db.replace_all(pl.DataFrame(rows, schema=schema) if rows else None, name_table="wantlist")
         self._set_done("wantlist")
         logger.info(f"The wantlist has {len(rows)} releases")
+
+    def _qty_to_refresh(self) -> int:
+        """How many lists `refresh_releases` will fetch at most: none in a first load, which fetches all itself."""
+        qty_known = self.db.read_sql(
+            f"SELECT count(*) FROM artist WHERE 'artist ' || id_artist NOT IN (SELECT part FROM {TABLE_DONE})"
+        ).item()
+        return min(qty_known, LISTS_PER_LOAD)
 
     def refresh_releases(self) -> None:
         """Fetches the releases of some artists again, those that were asked for longest ago first.

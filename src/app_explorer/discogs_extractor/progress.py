@@ -7,6 +7,10 @@ from collections import deque
 RECORDS_PACE = 50
 # With fewer, one artist with many releases would decide it
 RECORDS_MIN = 10
+# The steps that count for how far a load is, in their order, with about how many seconds one record,
+# list, picture or album takes. Measured in a load of 1,483 records; the connections are one, and a
+# guess. Once a step has done enough of them itself, its own pace counts
+SECONDS = {"records": 4, "releases": 40, "pictures": 2, "albums": 2, "connections": 30}
 
 
 class Progress:
@@ -23,6 +27,10 @@ class Progress:
         self._began = time.monotonic()
         self._began_record = None
         self._pace = deque(maxlen=RECORDS_PACE)
+        # How many each step does, how many of those are done, and the seconds each that was timed took
+        self._totals = dict.fromkeys(SECONDS, 0) | {"connections": 1}
+        self._done = dict.fromkeys(SECONDS, 0)
+        self._timed = {step: [] for step in SECONDS}
         self.state = {
             "step": "start",
             "continued": continued,
@@ -33,7 +41,16 @@ class Progress:
             "now": "",
             "waiting": False,
             "seconds_left": None,
+            "share": 0,
         }
+
+    def plan(self, **totals: int) -> None:
+        """Says how much the steps after the records will do at most, so the load counts them from the start.
+
+        Args:
+            **totals (int): How many, by the name of the step.
+        """
+        self._totals |= totals
 
     def step(self, name: str) -> None:
         """Begins a step.
@@ -42,9 +59,14 @@ class Progress:
             name (str): `value`, `records`, `releases`, `pictures`, `albums` or `connections`.
         """
         self._end_record()
+        # What comes before is over, also a step that had nothing to do
+        steps = list(SECONDS)
+        for before in steps[: steps.index(name)] if name in SECONDS else ():
+            self._done[before] = self._totals[before]
         # A record says nothing about how long a list of releases takes
         self._pace.clear()
-        self._report(step=name, now="", seconds_left=None)
+        self.state["step"] = name
+        self._report(now="", seconds_left=self._seconds_left())
 
     def record(self, number: int, total: int, title: str) -> None:
         """Begins the next record.
@@ -91,19 +113,51 @@ class Progress:
         self._report(waiting=waiting)
 
     def _begin(self, number: int, total: int) -> int | None:
-        """Begins the next one, and gives the seconds left once that can be said."""
+        """Begins the next one, and gives the seconds left in the whole load once that can be said."""
         self._end_record()
         self._began_record = time.monotonic()
-        if len(self._pace) < RECORDS_MIN:
+        step = self.state["step"]
+        self._totals[step] = total
+        self._done[step] = min(number - 1, total)
+        return self._seconds_left()
+
+    def _seconds_left(self) -> int | None:
+        """The rest of this step at the pace of the last ones, and the steps after it at the usual pace."""
+        step = self.state["step"]
+        if step not in SECONDS:
             return None
-        return round(sum(self._pace) / len(self._pace) * max(total - number + 1, 0))
+        if len(self._pace) >= RECORDS_MIN:
+            pace = sum(self._pace) / len(self._pace)
+        elif step == "records":
+            # In a first load a record takes many times as long as in a later one
+            return None
+        else:
+            pace = SECONDS[step]
+        steps = list(SECONDS)
+        later = sum(self._totals[name] * SECONDS[name] for name in steps[steps.index(step) + 1 :])
+        return round((self._totals[step] - self._done[step]) * pace + later)
+
+    def _share(self) -> float:
+        """Which part of the load is done, from 0 to 1, by how long everything takes."""
+        done = total = 0
+        for step, usual in SECONDS.items():
+            timed = self._timed[step]
+            pace = sum(timed) / len(timed) if len(timed) >= RECORDS_MIN else usual
+            done += self._done[step] * pace
+            total += self._totals[step] * pace
+        # What is still to come can turn out to take longer, but the page does not go back
+        return max(self.state["share"], round(done / total, 4))
 
     def _end_record(self) -> None:
         if self._began_record is not None:
-            self._pace.append(time.monotonic() - self._began_record)
+            seconds = time.monotonic() - self._began_record
+            self._pace.append(seconds)
+            if self.state["step"] in SECONDS:
+                self._timed[self.state["step"]].append(seconds)
             self._began_record = None
 
     def _report(self, **changes) -> None:
         self.state |= changes
+        self.state["share"] = self._share()
         self.state["seconds_running"] = round(time.monotonic() - self._began)
         self._task.update_state(state="PROGRESS", meta=dict(self.state))

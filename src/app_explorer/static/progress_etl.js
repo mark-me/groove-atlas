@@ -123,12 +123,13 @@ function showProgress(load) {
     const connected = load.step === 'connections';
     // After the records, a part of the lists, the pictures and the albums
     const extra = { releases: 'New releases, artist', pictures: 'Pictures, person', albums: 'Albums you miss, album' }[load.step];
-    // The record that is being loaded is not done yet
-    const share = connected || extra ? 1 : load.total ? Math.min((load.record - 1) / load.total, 1) : 0;
+    // Before the worker has begun, there is none yet
+    const { share = 0 } = load;
     show({
         title: connected ? 'Making the connections' : extra ? `${extra} ${count(load.artist)} of ${count(load.artists)}` : records,
-        share: Math.max(share, 0),
-        percentage: Math.min(Math.floor(Math.max(share, 0) * 100), 99),
+        // The last step ties the stars together, so all of them have to be there
+        share: connected ? 1 : share,
+        percentage: Math.min(Math.floor(share * 100), 99),
         time: timeText(load),
         now: load.now ? `Now: ${load.now}` : '',
         step: load.step,
@@ -148,8 +149,7 @@ function showDone({ records, artists, seconds }) {
     });
 }
 
-function showFailure({ record = 0, total = 0, no_answer: noAnswer = false } = {}) {
-    const share = total ? Math.max(record - 1, 0) / total : 0;
+function showFailure({ record = 0, total = 0, share = 0, no_answer: noAnswer = false } = {}) {
     const why = noAnswer ? 'Discogs did not answer, also not after trying again.' : 'Something went wrong. The log of the worker says what.';
     show({
         title: total ? `Stopped at record ${count(record)} of ${count(total)}` : 'The load has stopped',

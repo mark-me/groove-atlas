@@ -29,6 +29,7 @@ class TaskSimulator:
         Returns:
             dict: How many records and artists it had.
         """
+        self.progress.plan(**dict.fromkeys(("releases", "pictures", "albums"), len(ARTISTS)))
         self.progress.step("value")
         time.sleep(self.pause)
         self.progress.step("records")
