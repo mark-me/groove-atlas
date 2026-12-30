@@ -4,9 +4,11 @@ icon: lucide/orbit
 
 # Your collection as a universe
 
-An [idea](../ideas.md), not planned in a release. It is worked out this far because it was tried on a real collection of 1,412 albums, with a sketch of the page. When it is planned, this page moves to the [functional design](../features/index.md), and [How it works](#how) to the developer guide.
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.10.0](../roadmap.md#v0100) | Planned | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [A new page for a record](record-page.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
-It would replace [the starry sky](../features/starry-sky.md) on the first page.
+It was tried on a real collection of 1,412 albums, with a sketch of the page: see [What was tried](#tried). It takes the place of the starry sky on the first page.
 
 ## Why
 
@@ -28,7 +30,7 @@ The sky puts every artist in one genre: the one that most of their records have.
 
 - **An album is a star once**, however many pressings you have ([D4](../decisions.md#d4)). It is the master release, or the release when there is no master. The star leads to the page of the pressing that was added first.
 - **Who is on it** follows [D5](../decisions.md#d5), with `roles.py`: playing, singing, arranging, conducting and producing. "Various" and "No Artist" are nobody.
-- **The colours** follow [what the pictures share](../features/index.md#pictures): yellow for what you have, coral for what is chosen or lit up. A galaxy has no colour of its own: its place and its name say which it is.
+- **The colours** follow [what the pictures share](index.md#pictures): yellow for what you have, coral for what is chosen or lit up. A galaxy has no colour of its own: its place and its name say which it is.
 - **An outsider** is related to at most 10% of its group. The card says so. When Discogs has no style for the album, the card says that too, as that is nearly always the reason.
 - **A small group stays whole.** One that is too small to stand alone joins another in one piece, so the five albums of one band are never spread over three groups.
 - **The numbers stay**: a galaxy keeps its number after a load, so its address goes on working.
@@ -82,7 +84,7 @@ Each with what the trial suggests.
 - **What about the lines** between the galaxies? Leave them out. An artist that is lit up shows the same, and more.
 - **Ten galaxies, or eleven?** Ten, as those were recognised. Eleven stayed the same a little better when albums were left out.
 - **An album without a style**: use its genre? Try it first. It gives those albums a place, but a coarse one.
-- **Is it opened again after a week?** The sketch is there to find out. If not, **Close to it** on [the page of a record](../features/record-page.md) may be worth more than the picture, and needs only the first two steps [below](#build).
+- **Is it opened again after a week?** The sketch is there to find out. If not, **Close to it** on [the page of a record](record-page.md) may be worth more than the picture, and needs only the first two steps [below](#build).
 
 ## Done when
 
@@ -97,6 +99,8 @@ Each with what the trial suggests.
 - [ ] The user guide and its screenshots show it
 
 ## How it works {#how}
+
+This part goes to the developer guide when it is built.
 
 ```mermaid
 flowchart LR

@@ -50,6 +50,7 @@ nav = [
       { "Overview" = "project/features/index.md" },
       { "Home and the App as a Whole" = [
         { "Your Collection as a Starry Sky" = "project/features/starry-sky.md" },
+        { "Your Collection as a Universe" = "project/features/universe.md" },
         { "A New First Page" = "project/features/home-page.md" },
         { "A Menu That Follows Your Questions" = "project/features/find-your-way.md" },
         { "The Menu and the Foot" = "project/features/menu.md" },
@@ -105,10 +106,7 @@ nav = [
     { "Known Issues" = "project/known-issues.md" },
     { "Decisions" = "project/decisions.md" },
     { "Changelog" = "project/changelog.md" },
-    { "Ideas" = [
-      { "Overview" = "project/ideas.md" },
-      { "Your Collection as a Universe" = "project/ideas/universe.md" },
-    ] },
+    { "Ideas" = "project/ideas.md" },
   ] },
 ]
 

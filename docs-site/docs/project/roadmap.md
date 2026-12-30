@@ -20,12 +20,18 @@ The app knows more of the albums that are not in your collection, lets you hear 
 - ✅ The settings and the load get a module of their own, apart from the pages of the collection · [#171](https://github.com/mark-me/groove-atlas/issues/171)
 - Covers look the same on every page, from one style · [#195](https://github.com/mark-me/groove-atlas/issues/195)
 
+## v0.10.0 · Insights from the network {#v0100}
+
+What the people and the styles of your records say about them together.
+
+- The first page shows your albums as a universe, in galaxies of what belongs together, instead of the artists by genre · [Design](features/universe.md) · [#202](https://github.com/mark-me/groove-atlas/issues/202)
+- Artists with many styles get the similar artists they should have · [#201](https://github.com/mark-me/groove-atlas/issues/201)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
 
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#144](https://github.com/mark-me/groove-atlas/issues/144)
-- Artists with many styles get the similar artists they should have · [#201](https://github.com/mark-me/groove-atlas/issues/201)
 
 ## Ruled out
 
