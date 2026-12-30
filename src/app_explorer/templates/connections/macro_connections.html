@@ -55,15 +55,15 @@
 {# A name that several share, or that nobody has #}
 {% macro choices(artists, asked, centre=none) %}
   {% if artists %}
-    <div class="alert alert-secondary">
+    <div class="alert">
       Which one?
       {% for artist in artists[:20] %}
-        <a class="btn btn-outline-light btn-sm m-1" href="{{ to(centre, artist) if centre else to(artist) }}">{{ artist.name_artist }}</a>
+        <a class="pill m-1" href="{{ to(centre, artist) if centre else to(artist) }}">{{ artist.name_artist }}</a>
       {% endfor %}
       {% if artists|length > 20 %}and {{ artists|length - 20 }} more{% endif %}
     </div>
   {% elif asked and not network.find(asked) %}
-    <div class="alert alert-secondary">No artist in the network is called “{{ asked }}”.</div>
+    <div class="alert">No artist in the network is called “{{ asked }}”.</div>
   {% endif %}
 {% endmacro %}
 

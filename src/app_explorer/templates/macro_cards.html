@@ -50,9 +50,9 @@
           {# Above the link of the whole card #}
           <br />{% for artist in item.artists %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}" class="position-relative z-2">{{ artist.name_artist|plain_name }}</a></i>{% if not loop.last %}, {% endif %}{% endfor %}
         {% elif show_artist and item.name_artist %}<br /><i>{{ item.name_artist|plain_name }}</i>{% endif %}
-        {% if item.id_release_owned is not none %}<br /><span class="badge text-bg-success">In your collection</span>{% endif %}
+        {% if item.id_release_owned is not none %}<br /><span class="badge is-yours">In your collection</span>{% endif %}
       </div>
-      <div class="card-footer small text-secondary">
+      <div class="card-footer small text-body-secondary">
         {{- [item.year or none, item.name_format]|select|join(' · ') or 'Year unknown' -}}
         {% if item.qty_has %}<br />{{ have_it(item.qty_has) }}{% endif %}
         {% if item.is_wanted %}<br />{{ on_wantlist() }}{% endif %}

@@ -1,6 +1,6 @@
 /* The collection through the years. analytics/figures.py says how long each ray is */
 .figures-sky {
-    border-radius: 1rem;
+    border-radius: var(--panel-corners);
     background: radial-gradient(circle, var(--groove-dusk), var(--groove-night) 75%);
 }
 

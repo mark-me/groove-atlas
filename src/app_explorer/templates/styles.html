@@ -45,7 +45,7 @@
     <h2 id="chosen" tabindex="-1">{{ chosen.name }}</h2>
     <p>On {{ albums(chosen.qty) }} of yours{% if not ties %}. It has no family in your collection{% endif %}.</p>
     <p class="styles-buttons">
-      <a class="pill is-on" href="{{ url_for('artists', style=chosen.name) }}">Its artists</a>
+      <a class="pill is-main" href="{{ url_for('artists', style=chosen.name) }}">Its artists</a>
       <a class="pill" href="{{ url_for('collection_items', style=chosen.name) }}">Its records</a>
     </p>
     {% for other in ties %}

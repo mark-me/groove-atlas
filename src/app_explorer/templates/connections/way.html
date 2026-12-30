@@ -27,7 +27,7 @@
       <p>No way leads from {{ centre.name_artist }} to {{ target.name_artist }} along these ties.</p>
     {% endif %}
     <div class="net-buttons">
-      <a class="pill is-on" {{ net.walk(centre) }}>Around {{ centre.name_artist }}</a>
+      <a class="pill is-main" {{ net.walk(centre) }}>Around {{ centre.name_artist }}</a>
       {{ net.find_way(centre) }}
     </div>
   </section>

@@ -79,7 +79,7 @@
         <button id="profile-more" type="button" class="artist-more" aria-controls="profile" aria-expanded="false" hidden>More</button>
       {% endif %}
       <div class="opener-buttons">
-        {% if has_connections %}<a href="{{ url_for('connections', artist=artist.id_artist) }}" class="pill is-on">Connections</a>{% endif %}
+        {% if has_connections %}<a href="{{ url_for('connections', artist=artist.id_artist) }}" class="pill is-main">Connections</a>{% endif %}
         <a class="pill" href="https://www.discogs.com/artist/{{ artist.id_artist }}" target="_blank" rel="noopener">At Discogs</a>
       </div>
     </div>

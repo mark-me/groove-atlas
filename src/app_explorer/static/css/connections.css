@@ -68,7 +68,7 @@
 
 /* The picture, with who is in the middle next to it */
 .net-sky {
-    border-radius: .875rem;
+    border-radius: var(--panel-corners);
     background: var(--groove-night);
     color: #F1F5F6;
 }

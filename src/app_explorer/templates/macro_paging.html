@@ -2,9 +2,9 @@
 {% macro to_other_pages(found, endpoint, query) %}
   {% if found.pages > 1 %}
     <nav class="d-flex justify-content-center align-items-center gap-3" aria-label="Pages">
-      {% if found.page > 1 %}<a class="btn btn-secondary btn-sm" href="{{ url_for(endpoint, page=found.page - 1, **query) }}">Previous</a>{% endif %}
-      <span class="small text-secondary">Page {{ found.page }} of {{ found.pages }}</span>
-      {% if found.page < found.pages %}<a class="btn btn-secondary btn-sm" href="{{ url_for(endpoint, page=found.page + 1, **query) }}">Next</a>{% endif %}
+      {% if found.page > 1 %}<a class="pill" href="{{ url_for(endpoint, page=found.page - 1, **query) }}">Previous</a>{% endif %}
+      <span class="small text-body-secondary">Page {{ found.page }} of {{ found.pages }}</span>
+      {% if found.page < found.pages %}<a class="pill" href="{{ url_for(endpoint, page=found.page + 1, **query) }}">Next</a>{% endif %}
     </nav>
   {% endif %}
 {% endmacro %}

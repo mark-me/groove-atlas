@@ -61,7 +61,7 @@ def test_the_record_of_today_is_that_of_records(load, web, client, monkeypatch):
         monkeypatch.setattr(web, "today", lambda days=days: DAY + dt.timedelta(days))
         [first, _] = cards(client.get("/").text)["Out of your collection"]
         opener = client.get("/collection_items").text.partition('id="today"')[2].partition("</section>")[0]
-        assert f'<a class="pill is-on" href="{first}">' in opener
+        assert f'<a class="pill is-main" href="{first}">' in opener
         seen.add(first)
     assert len(seen) > 1
 

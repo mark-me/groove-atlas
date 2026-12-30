@@ -377,7 +377,7 @@
     overflow: auto;
     padding: 1rem;
     border: 1px solid #8FA6B2;
-    border-radius: .75rem;
+    border-radius: var(--panel-corners);
     background: var(--groove-dusk);
     font-size: .875rem;
 }
