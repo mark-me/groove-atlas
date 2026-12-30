@@ -218,6 +218,20 @@ class DBStorage:
         with self.engine.connect() as con:
             df.write_database(table_name=name_table, connection=con, if_table_exists="append")
 
+    def store_rows(self, name_table: str, columns: dict, rows: list) -> None:
+        """Makes a table anew with these rows, in the place of what was there.
+
+        Args:
+            name_table (str): The name of the table.
+            columns (dict): The type of each column, by its name.
+            rows (list): The rows, with a value for each column.
+        """
+        self.drop_table(name_table=name_table)
+        self.execute_sql(f"CREATE TABLE {name_table} ({', '.join(f'{name} {type_}' for name, type_ in columns.items())})")
+        if rows:
+            df = pl.DataFrame(rows, schema=list(columns), orient="row", infer_schema_length=None)
+            self.store_append(df=df, name_table=name_table)
+
     def replace_all(self, df: pl.DataFrame | None, name_table: str) -> None:
         """Puts new rows in the place of all that a table has, all of it or nothing.
 
