@@ -47,3 +47,21 @@ def test_text_and_lines_stand_out(front, behind, least):
     lights = sorted(_light(name if name.startswith("#") else _colour(name)) for name in (front, behind))
 
     assert (lights[1] + 0.05) / (lights[0] + 0.05) >= least
+
+
+def test_the_page_to_log_in_uses_only_what_is_open(settings, client):
+    settings(password="sésame")
+    page = client.get("/login").text
+    own = set(re.findall(r'(?:src|href)="(/[^"]+)"', page))
+    own |= {f"/static/{name}" for name in re.findall(r"url\(\.\./([^)]+)\)", STYLE)}
+
+    assert "/static/images/boomerangs-left.svg" in own
+    for address in own:
+        assert client.get(address).status_code == 200, address
+
+
+def test_the_offline_page_needs_nothing_else():
+    page = (APP / "static" / "offline.html").read_text()
+
+    assert not re.findall(r"<script|<link|<img|url\(|@import", page)
+    assert re.findall(r'(?:src|href)="([^"]*)"', page) == [""]
