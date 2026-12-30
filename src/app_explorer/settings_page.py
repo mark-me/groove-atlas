@@ -23,6 +23,10 @@ file_db = load_installation()["db_file"]
 discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db, consumer_key=None, consumer_secret=None)
 
 
+# The tabs of the page, and the forms on each
+TABS = {"loading": ("loading", "messages"), "discogs": ("discogs", "address"), "password": ("password",)}
+
+
 def use_keys(settings: dict) -> None:
     """Lets the app identify itself to Discogs with the key and secret of the settings."""
     discogs.use_keys(settings["discogs_consumer_key"], settings["discogs_consumer_secret"])
@@ -35,17 +39,44 @@ def settings_shown() -> dict:
     return shown(settings) | {"keys_ok": discogs.has_keys(), "credentials_ok": discogs.check_user_tokens()}
 
 
-@blueprint.route("/config")
-def page():
-    """Settings page.
+def problems(config: dict) -> dict:
+    """What needs attention on each tab, so another tab can say so.
 
-    This route renders the settings, with a form for each part, and what is needed to start a load
-    and to see how far it is.
+    Args:
+        config (dict): What the page shows, from `settings_shown`.
+
+    Returns:
+        dict: What is wrong, by the tab it is on. A tab without a problem is not in it.
+    """
+    found = {}
+    if config.get("load_at_wrong"):
+        found["loading"] = "no load starts by itself"
+    if not config["credentials_ok"]:
+        found["discogs"] = "the app has no access"
+    elif config.get("currency_wrong"):
+        found["discogs"] = "the currency is not used"
+    return found
+
+
+@blueprint.route("/config")
+@blueprint.route("/config/<any(loading, discogs, password):tab>")
+def page(tab: str | None = None):
+    """One tab of the settings: its forms, and on that for loading how far a load is.
+
+    Args:
+        tab (str | None): Which one, of `TABS`. Without it that for loading, as the page is opened for
+            that the most, or that for Discogs as long as the app has no access.
     """
     db = ManageDB(file_db=file_db)
+    config = settings_shown()
+    tab = tab or ("loading" if config["credentials_ok"] else "discogs")
     return render_template(
         "config.html",
-        config=settings_shown(),
+        config=config,
+        open_tab=tab,
+        tabs=TABS,
+        problems=problems(config),
+        help_for=f"settings.{tab}",
         load_unfinished=db.has_unfinished_load(),
         load_failure=db.failure(),
         unused_variables=unused_variables(),
@@ -78,19 +109,22 @@ def save(part: str):
     # What was typed stays, except a secret
     typed = {name: request.form[name] for name in ("url", "every", "day", "date", "time") if name in request.form}
     config = settings_shown()
+    # With the tabs, as a problem can be solved now. HTMX puts them in their place
+    tab = next(name for name, parts in TABS.items() if part in parts)
     form = render_template(f"settings/{part}.html", config=config | (typed if errors else {}), errors=errors, saved=not errors)
+    form += render_template("settings/tabs.html", open_tab=tab, tabs=TABS, problems=problems(config), is_answer=True)
     if errors:
         return form
     answer = make_response(form)
     if part == "password":
         # Every login has ended, this one too
         flash("The password is changed." if changes["password"] else "The app does not ask for a password any more.", "success")
-        answer.headers["HX-Redirect"] = url_for("settings.page")
+        answer.headers["HX-Redirect"] = url_for("settings.page", tab=tab)
     elif "discogs_consumer_key" in changes:
         # Access belongs to the key it was given to
         then = "" if config["credentials_ok"] else " Now give the app access to your account."
         flash(f"The key and secret are saved.{then}", "success")
-        answer.headers["HX-Redirect"] = url_for("settings.page")
+        answer.headers["HX-Redirect"] = url_for("settings.page", tab=tab)
     return answer
 
 
@@ -112,7 +146,7 @@ def give_access():
     except (DiscogsAPIError, RequestException) as e:
         logger.error(f"Discogs does not give a login: {e}")
     flash("Discogs does not answer, or does not accept the key of the app. The log says what went wrong.", "warning")
-    return redirect(url_for("settings.page"))
+    return redirect(url_for("settings.page", tab="discogs"))
 
 
 @blueprint.route("/receive-token", methods=["GET"])
@@ -128,7 +162,7 @@ def accept_user_token():
         flash("The app has access to your account at Discogs.", "success")
     else:
         flash("Discogs did not give the app access. Nothing has changed: try it again.", "warning")
-    return redirect(url_for("settings.page"))
+    return redirect(url_for("settings.page", tab="discogs"))
 
 
 def celery_tasks_running() -> str | None:
@@ -192,7 +226,7 @@ def start_simulate_ETL():
     if not id_task_etl:
         task = simulate_etl.delay()
         id_task_etl = task.id
-    return redirect(url_for("settings.page"))
+    return redirect(url_for("settings.page", tab="loading"))
 
 
 @blueprint.route("/check_task/<task_id>", methods=["GET"])

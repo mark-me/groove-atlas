@@ -20,6 +20,12 @@ def save(client):
     return lambda part, **form: client.post(f"/config/{part}", data=form, headers=FROM_THE_APP)
 
 
+@pytest.fixture
+def every_tab(client):
+    """The text of all tabs of the page, for what has to be on one of them, or on none."""
+    return lambda: "".join(client.get(f"/config/{tab}").text for tab in ("loading", "discogs", "password"))
+
+
 def read() -> dict:
     from app_explorer.settings import load_settings
 
@@ -89,14 +95,14 @@ def test_what_cannot_be_right_is_not_saved_and_the_field_says_why(settings, save
     assert (app_dir / "settings.yml").read_bytes() == before
 
 
-def test_the_page_shows_no_secret(settings, client, save):
+def test_the_page_shows_no_secret(settings, client, save, every_tab):
     hashed = generate_password_hash("sesame")
     settings(**SECRETS)
-    pages = [client.get("/config").text, save("messages", ntfy_url="tk_typed").text]
+    pages = [every_tab(), save("messages", ntfy_url="tk_typed").text]
     pages.append(save("discogs", discogs_consumer_secret="typed_secret").text)
     settings(password=hashed)
     client.post("/login", data={"password": "sesame"})
-    pages += [client.get("/config").text, save("password", current="typed_secret", new="typed_secret").text]
+    pages += [every_tab(), save("password", current="typed_secret", new="typed_secret").text]
 
     for page in pages:
         assert "settings-form" in page
@@ -109,7 +115,7 @@ def test_a_refused_field_keeps_what_was_typed(save):
 
 def test_a_password_can_be_set_changed_and_removed(settings, web, client, save):
     settings(password=None)
-    assert save("password", new="sesame", again="sesame").headers["HX-Redirect"] == "/config"
+    assert save("password", new="sesame", again="sesame").headers["HX-Redirect"] == "/config/password"
     assert check_password_hash(read()["password"], "sesame")
     # The one who set it has to log in as well
     assert client.get("/config", headers={"Accept": "text/html"}).status_code == 302
@@ -177,7 +183,7 @@ def test_a_new_key_leads_to_giving_access(settings_page, settings, save, monkeyp
 
     answer = save("discogs", discogs_consumer_key="abc", discogs_consumer_secret="def")
 
-    assert answer.headers["HX-Redirect"] == "/config"
+    assert answer.headers["HX-Redirect"] == "/config/discogs"
     assert settings_page.discogs.consumer_key == "abc"
 
 
@@ -185,7 +191,7 @@ def test_discogs_that_does_not_answer_leads_back_to_the_page(settings_page, sett
     settings(**SECRETS)
     monkeypatch.setattr(settings_page.discogs, "request_user_access", Mock(side_effect=settings_page.RequestException("oauth_token=hidden")))
 
-    assert client.get("/discogs_access").location == "/config"
+    assert client.get("/discogs_access").location == "/config/discogs"
     assert "Discogs does not answer" in client.get("/config").text
 
 
@@ -202,25 +208,27 @@ def test_a_test_message_goes_to_the_address_that_is_saved(settings, save, monkey
     assert "tk_hidden" not in caplog.text
 
 
-def test_without_an_address_there_is_no_button_for_a_test(settings, client, save):
-    settings(ntfy_url=None)
+def test_without_an_address_there_is_no_button_for_a_test(settings, save, every_tab):
+    settings(ntfy_url=SECRETS["ntfy_url"])
+    assert "Send a test message" in every_tab()
 
-    assert "Send a test message" not in client.get("/config").text
+    settings(ntfy_url=None)
+    assert "Send a test message" not in every_tab()
     assert "there is no address" in save("try_message").text
 
 
 def test_a_moment_that_is_wrong_in_the_file_can_be_corrected(settings, client, save):
     settings(load_at="zondag 03:00")
-    assert "No load starts by itself" in client.get("/config").text
+    assert "No load starts by itself" in client.get("/config/loading").text
 
     assert "The next load starts by itself on Monday" in save("loading", every="week", day="monday", time="04:00").text
 
 
-def test_no_field_takes_the_name_of_something_a_form_has(client, settings):
+def test_no_field_takes_the_name_of_something_a_form_has(settings, every_tab):
     """`form.remove` would be the button of that name, and HTMX could not put the answer in place."""
     settings(ntfy_url=SECRETS["ntfy_url"])
 
-    names = re.findall(r'name="(\w+)"', client.get("/config").text)
+    names = re.findall(r'name="(\w+)"', every_tab())
 
     assert "unset" in names
     assert not {"remove", "submit", "reset", "action", "method", "id", "name", "elements", "closest", "matches"} & set(names)
@@ -233,7 +241,7 @@ def test_no_field_takes_the_name_of_something_a_form_has(client, settings):
 def test_the_form_shows_the_moment_that_is_saved(settings, client, moment, chosen):
     settings(load_at=moment)
 
-    page = client.get("/config").text
+    page = client.get("/config/loading").text
     form = page[page.index('id="form-loading"'):page.index('id="save-loading"')]
     lists = [re.search(rf'id="{name}".*?</select>', form, re.S)[0] for name in ("every", "day", "date")]
     # Without a choice that is marked, the browser takes the first
@@ -276,7 +284,7 @@ def test_a_login_at_discogs_goes_on_whatever_the_settings_page_does(access, clie
     client.get("/config")
     save("discogs", currency="EUR")
 
-    assert client.get("/receive-token?oauth_verifier=v").location == "/config"
+    assert client.get("/receive-token?oauth_verifier=v").location == "/config/discogs"
 
     assert "The app has access to your account at Discogs." in client.get("/config").text
     assert access.kept["discogs"] == {"token": "new", "secret": "y", "user": "me", "name": "Me", "key": "old"}
@@ -295,7 +303,7 @@ def test_without_access_the_page_says_so_and_the_old_one_stays(access, settings_
 
     client.get("/receive-token" + ("" if why == "refused by the owner" else "?oauth_verifier=v"))
 
-    page = client.get("/config").text
+    page = client.get("/config/discogs").text
     assert "Discogs did not give the app access" in page and "The app has access to your account." in page
     assert access.kept["discogs"] == before
     assert "oauth_token" not in caplog.text
@@ -303,16 +311,18 @@ def test_without_access_the_page_says_so_and_the_old_one_stays(access, settings_
 
 def test_access_belongs_to_the_key_it_was_given_to(access, client, save):
     # From an earlier version, that did not keep the key
-    assert "The app has access to your account." in client.get("/config").text
+    assert "The app has access to your account." in client.get("/config/discogs").text
     assert "key" not in access.kept["discogs"]
 
     save("discogs", discogs_consumer_key="new", discogs_consumer_secret="s")
-    page = client.get("/config").text
-    assert "Now give the app access" in page and "Allow Discogs access" in page and "data-start-load" not in page
+    page = client.get("/config/discogs").text
+    assert "Now give the app access" in page and "Allow Discogs access" in page
+    assert "data-start-load" not in client.get("/config/loading").text
 
     save("discogs", discogs_consumer_key="old", discogs_consumer_secret="s")
-    page = client.get("/config").text
+    page = client.get("/config/discogs").text
     assert "Now give the app access" not in page and "The app has access to your account." in page
+    assert "data-start-load" in client.get("/config/loading").text
     assert access.kept["discogs"]["token"] == "t"
 
 
@@ -335,3 +345,66 @@ def test_no_test_reaches_the_real_access_to_discogs(app_dir, settings_page):
 
     for discogs in (settings_page.discogs, tasks._discogs(load_settings(), "collection.db")):
         assert discogs.user_secrets_file._file == str(app_dir / "secrets.yml")
+
+
+@pytest.fixture
+def has_access(settings_page, monkeypatch):
+    """Says whether the app has access to Discogs."""
+    return lambda answer: monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: answer)
+
+
+def tabs(page: str) -> dict:
+    """The tabs of the page, with what a screen reader says of each, and the one that is open."""
+    row = re.search(r'<nav class="part-tabs" id="settings-tabs".*?</nav>', page, re.S)[0]
+    links = re.findall(r"<a ([^>]*)>(.*?)</a>", row)
+    return {"open": [re.sub(r"<.*", "", text) for marks, text in links if "aria-current" in marks]} | {
+        re.search(r'href="/config/(\w+)"', marks)[1]: re.sub(r"<[^>]+>", "", text) for marks, text in links
+    }
+
+
+def test_every_form_is_on_one_tab_and_what_it_saves_leads_back_there(settings_page, has_access, client, settings, save):
+    from app_explorer.settings_form import FORMS
+
+    has_access(True)
+    settings(password=None)
+    pages = {tab: client.get(f"/config/{tab}").text for tab in settings_page.TABS}
+
+    for part in FORMS:
+        assert [tab for tab, page in pages.items() if f'id="form-{part}"' in page] == [
+            tab for tab, parts in settings_page.TABS.items() if part in parts
+        ]
+        # An answer has the row of tabs, with the one it was sent from open
+        tab = next(tab for tab, parts in settings_page.TABS.items() if part in parts)
+        assert tabs(save(part, currency="XXX", time="no", url="no").text)["open"] == [tab.capitalize()]
+
+
+def test_the_page_opens_on_discogs_until_the_app_has_access(has_access, client):
+    has_access(False)
+    assert tabs(client.get("/config").text)["open"] == ["Discogs"]
+
+    has_access(True)
+    assert tabs(client.get("/config").text)["open"] == ["Loading"]
+    assert client.get("/config/elsewhere").status_code in (404, 405)
+
+
+@pytest.mark.parametrize("on", ["loading", "discogs", "password"])
+def test_each_tab_says_which_of_them_has_a_problem(has_access, settings, client, on):
+    says = lambda: {name: text for name, text in tabs(client.get(f"/config/{on}").text).items() if ":" in text}  # noqa: E731
+    has_access(True)
+    settings(load_at="sunday 03:00", currency="EUR")
+    assert says() == {}
+
+    settings(load_at="zondag 03:00", currency="XXX")
+    assert says() == {"loading": "Loading: no load starts by itself", "discogs": "Discogs: the currency is not used"}
+
+    has_access(False)
+    assert says()["discogs"] == "Discogs: the app has no access"
+
+
+def test_a_problem_that_is_solved_leaves_the_tab_at_once(has_access, settings, save):
+    has_access(True)
+    settings(load_at="zondag 03:00")
+
+    assert ":" in tabs(save("loading", every="week", day="monday", time="").text)["loading"]
+    answer = save("loading", every="week", day="monday", time="04:00").text
+    assert 'hx-swap-oob="true"' in answer and tabs(answer)["loading"] == "Loading"

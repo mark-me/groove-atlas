@@ -295,7 +295,7 @@ def test_the_settings_page_says_when_the_next_one_is(settings_page, client, sett
     monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     settings(load_at=moment)
 
-    page = client.get("/config").text
+    page = client.get("/config/loading").text
 
     assert says in page if says else "starts by itself" not in page
 

@@ -28,7 +28,7 @@ def headings(page: str) -> list:
 def test_each_screen_has_its_part_of_the_guide(navigation):
     screens = {page for part in navigation.PARTS for tab in part.tabs for page in (tab.endpoint, *tab.pages)}
 
-    assert set(navigation.GUIDE) == screens | {"settings.page"}
+    assert set(navigation.GUIDE) == screens | {"settings.loading", "settings.discogs", "settings.password"}
 
 
 def test_the_page_and_the_heading_are_there(navigation):
@@ -51,7 +51,8 @@ def test_help_opens_the_guide_at_the_screen_you_are_on(load, settings_page, clie
 
     for address, part in {
         "/": "home/", "/artist/1": "collection/#artists-page", "/collection_item/12": "collection/#record",
-        "/person/3": "connections/#person", "/figures/value": "figures/#value", "/config": "settings/",
+        "/person/3": "connections/#person", "/figures/value": "figures/#value", "/config": "settings/#loading",
+        "/config/discogs": "settings/#discogs", "/config/password": "settings/#password",
     }.items():
         assert f'href="/help/user/{part}" target="groove-atlas-help"' in client.get(address).text
 

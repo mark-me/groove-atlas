@@ -51,7 +51,7 @@ There is a mistake in [`settings.yml`](settings.md#file), and the page says on w
 | ------------ | ---------- |
 | "The app has no key to identify itself to Discogs" | Fill in the key and secret on the settings page, under **Discogs**. Step 3 of the [installation](installation.md#install-with-docker-compose) says where they come from. |
 | "Discogs does not answer, or does not accept the key of the app" | Open [Discogs](https://www.discogs.com) to see whether it works. If it does, compare the key and the secret with those at Discogs. |
-| After you approve, a page that cannot be found | Discogs sends you to the **Address of the app** on the settings page. Set it, under **Access**, to the address at which you open the app. |
+| After you approve, a page that cannot be found | Discogs sends you to the **Address of the app** on the settings page. Set it, on the tab **Discogs**, to the address at which you open the app. |
 
 After a change, open the settings page again and choose **Allow Discogs access** again.
 

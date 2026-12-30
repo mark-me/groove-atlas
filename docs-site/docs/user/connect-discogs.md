@@ -12,14 +12,14 @@ The app reads your collection with your permission, which you give once on the D
 2. Choose **Allow Discogs access**. Discogs opens in a new tab. Access belongs to the key of the app: after another key, the page asks for it again.
 3. Log in and approve the request. Discogs sends you back to the app.
 
-The settings page now shows **Retrieve Discogs data** instead.
+The tab **Discogs** now says that the app has access, and you can load your collection.
 
 !!! note "Back on a page that does not exist?"
-    Discogs sends you to the **Address of the app** on the settings page.
+    Discogs sends you to the **Address of the app**, on the tab **Discogs** of the settings.
 
 ## 📥 Load your collection {#load}
 
-Choose **Load now** on the settings page. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again. When it is done, **Open your collection** leads to your records.
+Choose **Load now** in **Settings**, on the tab **Loading**. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again. When it is done, **Open your collection** leads to your records.
 
 ![A load that is under way: a record with a satellite around it, the record that is being loaded, the percentage and the time left](../images/screens/load.webp){ .screenshot loading=lazy }
 

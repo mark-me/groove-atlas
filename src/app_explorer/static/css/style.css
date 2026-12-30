@@ -321,6 +321,17 @@ body:has(.htmx-request) .waiting g {
     color: var(--bs-emphasis-color);
 }
 
+/* On this tab something needs attention */
+.part-tabs .has-problem {
+    display: inline-block;
+    width: .5rem;
+    height: .5rem;
+    margin-left: .375rem;
+    border-radius: 50%;
+    background: var(--groove-yellow);
+    vertical-align: middle;
+}
+
 /* Within the tab, as the row cuts off what is outside it */
 .part-tabs a:focus-visible {
     outline: 2px solid var(--groove-yellow);

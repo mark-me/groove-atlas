@@ -64,11 +64,11 @@
             <ul class="navbar-nav ms-auto">
               <li class="nav-item">
                 {# Beside the app: once installed, it has no button to go back #}
-                <a class="nav-link" href="{{ guide(request.endpoint) }}" target="groove-atlas-help">
+                <a class="nav-link" href="{{ guide(help_for or request.endpoint) }}" target="groove-atlas-help">
                   <i class="fa-regular fa-circle-question me-1" aria-hidden="true"></i>Help
                 </a>
               </li>
-              {{ menu_item("/config", "gear", "Settings", "page" if request.endpoint == "settings.page") }}
+              {{ menu_item("/config", "gear", "Settings", "true" if request.endpoint == "settings.page") }}
               {% if can_log_out() %}
               <li class="nav-item">
                 <form method="post" action="{{ url_for('login.logout') }}">
