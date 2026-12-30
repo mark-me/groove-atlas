@@ -1,0 +1,144 @@
+/* The map of styles, and below it the family of the one that is chosen. style_map.py keeps the names off
+   each other, in the size they have here */
+.styles-about {
+    max-width: 50rem;
+}
+
+.styles-sky {
+    border-radius: .75rem;
+    background: var(--groove-night);
+    overflow-x: auto;
+}
+
+/* On a phone it moves sideways, so that the names can be read */
+.styles-sky svg {
+    display: block;
+    width: 100%;
+    min-width: 72rem;
+}
+
+.styles-sky line {
+    stroke: #4D6A71;
+    stroke-width: 1.2;
+}
+
+.styles-sky rect {
+    fill: transparent;
+}
+
+.styles-sky circle {
+    fill: var(--groove-yellow);
+}
+
+.styles-sky text {
+    fill: #F1F5F6;
+    font-size: 12px;
+    text-anchor: middle;
+    /* An edge, as lines run behind the names */
+    paint-order: stroke;
+    stroke: var(--groove-night);
+    stroke-width: 3px;
+}
+
+.styles-sky .is-small text {
+    font-size: 10.5px;
+}
+
+.styles-sky a:hover text {
+    text-decoration: underline;
+}
+
+.styles-sky a:focus {
+    outline: none;
+}
+
+.styles-sky a:focus-visible rect {
+    stroke: var(--groove-yellow);
+    stroke-width: 2;
+}
+
+.has-chosen a:not(.is-lit, .is-chosen):not(:hover, :focus-visible),
+.has-chosen line:not(.is-lit) {
+    opacity: .35;
+}
+
+.styles-sky line.is-lit {
+    stroke: var(--groove-coral);
+    stroke-width: 2.4;
+}
+
+.styles-sky .is-chosen circle,
+.styles-sky .is-chosen text {
+    fill: var(--groove-coral);
+}
+
+.styles-chosen {
+    margin-top: 1.5rem;
+}
+
+.styles-chosen > h2 {
+    margin: 0;
+    color: var(--groove-coral);
+    font-size: 1.5rem;
+}
+
+.styles-chosen > h2:focus {
+    outline: none;
+}
+
+.styles-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.styles-tie {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.styles-tie h3 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.styles-tie h3 a,
+.styles-list a {
+    color: var(--groove-yellow);
+}
+
+.styles-tie p a {
+    color: inherit;
+}
+
+.styles-tie .covers {
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+
+.styles-tie details {
+    margin-top: 1rem;
+}
+
+.styles-tie summary {
+    margin-bottom: 1rem;
+}
+
+.styles-list {
+    margin-top: 1.5rem;
+}
+
+.styles-list ul {
+    margin: 1rem 0 0;
+    padding: 0;
+    columns: 22rem;
+    list-style: none;
+}
+
+.styles-list li {
+    margin-bottom: .5rem;
+    break-inside: avoid;
+}
+
+.styles-list span {
+    color: var(--bs-secondary-color);
+}

@@ -65,6 +65,8 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `album_place` | Per album its galaxy, its group, and its place in that from the middle. `id_album` is the master, or minus the release without one; a loose one has no galaxy | [The first page](../user/home.md#universe) |
 | `galaxy` | The galaxies, and with an `id_group` their groups: artists, styles, years and size | [The first page](../user/home.md#universe) |
 | `galaxy_line` | The lines from an album that ties two galaxies, one per album at the other end | [The first page](../user/home.md#universe) |
+| `style_place` | Where each style is on the map, and the number of its albums | [Styles](../user/connections.md#styles) |
+| `style_line` | The styles that are the closest family, and how much | [Styles](../user/connections.md#styles) |
 | `scene` | The scenes, with their size and the years of the middle half of their albums. `id_scene` is the id of their first person | [Scenes](../user/connections.md#scenes) |
 | `scene_person` | Who is in a scene, those on the most of its albums first | [Scenes](../user/connections.md#scenes) |
 | `scene_album` | The albums of a scene by year, each with who of it is on that | [Scenes](../user/connections.md#scenes) |

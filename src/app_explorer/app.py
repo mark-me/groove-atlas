@@ -53,6 +53,7 @@ from app_explorer.analytics import (
     radars,
     rays,
     Scenes,
+    Styles,
     search,
     sides,
     signed,
@@ -91,6 +92,7 @@ app.register_blueprint(settings_page)
 app.jinja_env.globals.update(
     name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide,
     has_scenes=lambda: Path(file_db).exists() and Scenes(file_db=file_db).are_there(),
+    has_styles=lambda: Path(file_db).exists() and Styles(file_db=file_db).are_there(),
 )
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
@@ -688,6 +690,22 @@ def scene(id_artist: int):
         return redirect(url_for("scene", id_artist=id_scene))
     found = db.scene(id_scene)
     return render_template("scenes/scene.html", scene=found, title=" & ".join(found["names"]))
+
+
+@app.route("/styles")
+def styles():
+    """The map of styles. With `style=` one is chosen, and what ties it to its family is below the map."""
+    db = Styles(file_db=file_db)
+    found, name = db.map(), request.args.get("style")
+    chosen = next((style for style in found["styles"] if style["name"] == name), None) if found else None
+    return render_template(
+        "styles.html",
+        map=found,
+        chosen=chosen,
+        ties=db.ties(name, chosen["family"]) if chosen else [],
+        asked=name,
+        title=f"{name} on the map of styles" if chosen else "Styles",
+    )
 
 
 if __name__ == "__main__":

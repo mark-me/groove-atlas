@@ -145,6 +145,7 @@ In this order:
 | `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The two tables for similarity |
 | `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex` and `artist_edge` |
 | `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
+| `DeriveStyleMap` | `style_place` and `style_line`: [the map of styles](#styles) |
 | `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page |
 | `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
 
@@ -208,6 +209,22 @@ flowchart LR
 | Memory | 380 MB | 700 MB |
 
 The 4,000 were drawn from the 1,412, with repeats. The memory is that of the whole process.
+
+### The map of styles {#styles}
+
+`style_map.py` places them, and `DeriveStyleMap` reads and stores. How much two styles are family is that of [Albums that are close](#alike), and the idea of the map is in [Places on a Map](../graphs/maps.md#springs).
+
+1. **On the map** is a style on three or more albums (`ALBUMS`), with a line to the three it is the closest to (`CLOSEST`).
+2. **The first map** is drawn by springs, with the Kamada-Kawai method of igraph: the closer the family, the shorter the line. Styles that are not tied to the largest part are in rows below it.
+3. **After that** each style starts where the last load left it, and a new one in the middle of its family. With a place for less than half of the styles (`KNOWN`), the map is drawn anew.
+4. **The names** are moved off each other, those on the most albums the least.
+
+| Measured on 1,412 albums | |
+| ------------------------ | --- |
+| Styles | 186, of which 102 are on the map |
+| Lines | 152 |
+| Family closer on the map than two that are not | 0.92 of the pairs, and 0.86 in the made-up collection of the screenshots; 0.5 is a guess |
+| Time | 1.3 seconds for the first map, 0.2 when nothing moves |
 
 ### The scenes {#scenes}
 

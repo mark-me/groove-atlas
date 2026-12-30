@@ -25,9 +25,10 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/album/<type>/<id_album>/hide`, `/bring_back` | A POST that hides an album, or brings it back. Answers with JSON: `problem` says what went wrong |
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, `wantlist=only` or `without` goes by the wantlist, and `shown=` is how many covers there are. It opens with the album of today, with the one in `worth=` (such as `master-202`), or with `another=` one at random that is not this one |
 | `/discover_more` | The last step of the covers of `/discover`, with the same query, for HTMX to add to them |
-| `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id. |
+| `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
+| `/styles` | The map of styles. `style=` is the one that is chosen, with below the map what ties it to its family |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
 | `/figures/value` | What the collection is worth at each load, and what changed the prices. `since=` is the period, `by=` what to divide the change by, and `group=` the one of those to show the records of. `/figures` with one of these leads here |
@@ -156,13 +157,15 @@ The album next to the radar and the one on top of the stack are the same HTML, o
 
 The name of a station and the line-up are in the typeface of the logo, Righteous, which is in `static/fonts/` with its licence, and so are the decades on the page of an artist. `opener.css` loads it.
 
-`Genre_Styles` counts records and artists per genre and style. No page uses it.
-
 ## 🕸️ Drawing the network
 
 The server draws the network around one artist. `Network.picture` chooses who is on the ring and who comes next, and `analytics/ring.py` gives each a place, so that no name is on another. It does so for two sizes, a wide screen and a phone; both are in the page, and `static/css/connections.css` shows one of them. Choosing someone lets htmx put the page around them in its place, and a view transition moves everyone who is in both.
 
 The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their lines are in `static/css/connections.css`. A pair is drawn as one line, that of its closest tie that is switched on.
+
+### The map of styles {#styles}
+
+`Styles.map` reads the places a load worked out, and the template draws them as one SVG. The size of the names in `static/css/styles.css` and the room in `style_map.py` belong together: 104 by 26 units for each name. Choosing a style puts the same page with that one chosen in its place, and `static/styles.js` keeps the map where it was scrolled to. With the keyboard, or from the list, the focus goes to what is chosen, below the map.
 
 ### The way from one artist to another {#way}
 

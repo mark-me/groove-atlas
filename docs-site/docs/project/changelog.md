@@ -12,6 +12,7 @@ What changed for who uses the app, the newest first.
 
 - The first page shows your collection as [a universe](../user/home.md#universe): every album is a star, in galaxies of albums that share musicians or styles, with the albums that tie two galaxies. A galaxy opens in groups, an album has a card with what is close to it, and you can light up an artist to see where their albums are. The next load makes the galaxies; until then the page asks for one.
 - **Connections** has a tab for [scenes](../user/connections.md#scenes): people who kept playing together for a few years, on your records by several artists. The next load finds them. The page of a person and of a record leads to the scene they are in.
+- **Connections** has a tab with [a map of your styles](../user/connections.md#styles): the closer two are, the more they share albums and artists. Choose one to see what ties it to its family. The next load draws the map.
 - The page of a record shows [the albums closest to it](../user/collection.md#record) in your collection, by who is on them and by style, and says why. They are there after the next load.
 
 ### 🔄 Changed
