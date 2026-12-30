@@ -47,7 +47,9 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.9.0](../roadmap.md#v090) | [Not for me](not-for-me.md) | Planned | [#152](https://github.com/mark-me/groove-atlas/issues/152) |
 | [v0.9.0](../roadmap.md#v090) | [Your wantlist in Discover](wantlist.md) | Planned | [#153](https://github.com/mark-me/groove-atlas/issues/153) |
 | [v0.9.0](../roadmap.md#v090) | [A new page for Discover](discover-page.md) | Planned | [#181](https://github.com/mark-me/groove-atlas/issues/181) |
+| [v0.10.0](../roadmap.md#v0100) | [Close to it](close-to-it.md) | Planned | [#205](https://github.com/mark-me/groove-atlas/issues/205) |
 | [v0.10.0](../roadmap.md#v0100) | [Your collection as a universe](universe.md) | Planned | [#202](https://github.com/mark-me/groove-atlas/issues/202) |
+| [v0.10.0](../roadmap.md#v0100) | [Scenes](scenes.md) | Planned | [#206](https://github.com/mark-me/groove-atlas/issues/206) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |

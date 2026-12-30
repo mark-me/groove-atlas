@@ -24,7 +24,9 @@ The app knows more of the albums that are not in your collection, lets you hear 
 
 What the people and the styles of your records say about them together.
 
+- The page of a record leads to the albums closest to it, by who is on them and by style, and says why · [Design](features/close-to-it.md) · [#205](https://github.com/mark-me/groove-atlas/issues/205)
 - The first page shows your albums as a universe, in galaxies of what belongs together, instead of the artists by genre · [Design](features/universe.md) · [#202](https://github.com/mark-me/groove-atlas/issues/202)
+- **Connections** shows scenes: people who kept playing together on records by several artists · [Design](features/scenes.md) · [#206](https://github.com/mark-me/groove-atlas/issues/206)
 - Artists with many styles get the similar artists they should have · [#201](https://github.com/mark-me/groove-atlas/issues/201)
 
 ## Not planned yet {#not-planned}
@@ -32,6 +34,7 @@ What the people and the styles of your records say about them together.
 The [known issues](known-issues.md) without a release:
 
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#144](https://github.com/mark-me/groove-atlas/issues/144)
+- "Unknown Artist" no longer counts as one musician · [#204](https://github.com/mark-me/groove-atlas/issues/204)
 
 ## Ruled out
 
