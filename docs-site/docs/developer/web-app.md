@@ -100,7 +100,7 @@ They come along with the help, so together they stay below 2 MB. `tests/test_scr
 
 The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Collection`, `Release`, `Discover`, `People`, `Network`, `Tuner` and `Today`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
 
-What counts as having a release is in one place, `SQL_OWNED` in `analytics/artists.py`, for the lists on an artist's page and for `Discover`.
+What counts as having a release is in one place, `SQL_OWNED` in `app_explorer/missing.py`, for the lists on an artist's page and for `sql_missing`. That is what is missing over all artists, for `Discover` and for the load, which fetches [the details](discogs-etl.md#albums) of a part of it.
 
 `People` reads the credits when a page asks for them, with the rules of `app_explorer/roles.py`, so a change of those needs no load there.
 
@@ -193,7 +193,7 @@ The worker reports with `Progress` in `discogs_extractor/progress.py`, and the s
 }
 ```
 
-`step` is `start`, `value`, `records`, `releases`, `pictures` or `connections`. During `releases` and `pictures`, `artist` and `artists` say which list or person is being fetched, and of how many. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
+`step` is `start`, `value`, `records`, `releases`, `pictures`, `albums` or `connections`. During `releases`, `pictures` and `albums`, `artist` and `artists` say which list, person or album is being fetched, and of how many. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
 
 - **Done:** the answer has the numbers of `records` and `artists`, and the `seconds` it took, unless the load went on after a stop.
 - **An error:** `failure` says at which record, and whether Discogs did not answer. It comes from `collection_load.failed`, so the page also knows it later.

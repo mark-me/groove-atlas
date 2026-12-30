@@ -12,6 +12,7 @@ from utils.manage_db import TABLE_DONE
 
 from .extractor import CANNOT_GIVE, DiscogsETL
 from .extractor_artist import ETLArtist
+from .extractor_album import ETLAlbums
 from .extractor_picture import ETLPictures
 from .extractor_release import ETLRelease
 from .progress import Progress
@@ -48,7 +49,7 @@ class ETLCollection(DiscogsETL):
 
         This method orchestrates the extraction and loading of collection value
         and collection items data, refreshes the oldest lists of releases, and fetches some of
-        the pictures that are missing.
+        the pictures and of the details of albums that are missing.
         """
         logger.info("Started ETL for collection")
         self.db.drop_table(name_table="collection_items")
@@ -61,9 +62,10 @@ class ETLCollection(DiscogsETL):
         try:
             self.refresh_releases()
             ETLPictures(self.discogs_client, file_db=self.file_db, progress=self.progress).process()
+            ETLAlbums(self.discogs_client, file_db=self.file_db, progress=self.progress).process()
         except RequestException as e:
             # All records are in, and those should not wait for this. The next load tries again
-            logger.error(f"Discogs does not answer, so not all lists and pictures are fetched: {e}")
+            logger.error(f"Discogs does not answer, so not all lists, pictures and albums are fetched: {e}")
             self.progress.wait(False)
 
     def collection_value(self, target_table: str) -> None:

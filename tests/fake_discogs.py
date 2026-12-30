@@ -108,6 +108,21 @@ def _release(id_release: int) -> dict:
     return data
 
 
+def _album(id_master: int) -> dict:
+    """What Discogs has of an album, whichever version: less than of a release."""
+    return {
+        "id": id_master,
+        "title": f"Album {id_master}",
+        "genres": ["Jazz", "Rock"],
+        "styles": ["Fusion"],
+        "tracklist": [
+            {"position": "", "type_": "heading", "title": "Side one", "duration": ""},
+            {"position": "A1", "type_": "track", "title": "Start", "duration": "4:05", "extraartists": [_artist_ref(3, role="Guitar")]},
+        ],
+        "videos": [{"uri": f"https://example.org/{id_master}", "title": "Start", "duration": 245, "description": "", "embed": True}],
+    }
+
+
 def _collection_item(id_release: int) -> dict:
     title = RELEASES[id_release][0] if id_release in RELEASES else "Gone"
     return {
@@ -155,6 +170,8 @@ def respond(url: str, collection: list) -> dict:
             return {"pagination": {"pages": 1, "items": len(collection)}, "releases": [_collection_item(i) for i in collection]}
         case ["releases", id_release] if int(id_release) in RELEASES:
             return _release(int(id_release))
+        case ["masters", id_master]:
+            return _album(int(id_master))
         case ["marketplace", "stats", id_release] if int(id_release) in RELEASES:
             currency = parse_qs(urlsplit(url).query).get("curr_abbr", ["EUR"])[0]
             if currency not in ("EUR", "GBP"):

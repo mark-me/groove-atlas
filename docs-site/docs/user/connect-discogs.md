@@ -23,7 +23,7 @@ Choose **Load now** on the settings page. The page shows which record is being l
 
 ![A load that is under way: a record with a satellite around it, the record that is being loaded, the percentage and the time left](../images/screens/load.webp){ .screenshot loading=lazy }
 
-The first load can take hours: a collection of 1,483 records by 737 artists took about nine. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new, [some lists again](#refresh) and [some pictures](#pictures).
+The first load can take hours: a collection of 1,483 records by 737 artists took about nine. The app asks Discogs for each record, each artist and every release of that artist, and Discogs limits how many questions it answers per minute. A later load only fetches the details of what is new, [some lists again](#refresh), [some pictures](#pictures) and [some of the albums you miss](#albums).
 
 The pages keep showing the old collection until the load is done.
 
@@ -36,6 +36,10 @@ This comes after the records. Artists that are new in this load are not fetched 
 ### Pictures of people {#pictures}
 
 The artists of your records get their picture along with the rest. For the [people](connections.md#people) on them, each load fetches 200, which takes a few minutes: those on the most of your records first, and only who is on two or more. Until then, they have the small picture that came along with an artist of yours, or a standard one. Someone without a picture at Discogs keeps the standard one.
+
+### Albums you miss {#albums}
+
+Each load also asks for the genres, tracks and videos of 500 albums you do not have, which takes about nine minutes. Of each artist these are the ten best known, and what most people have goes first. Each album is asked for once. No page shows them yet.
 
 ### Make it your own
 

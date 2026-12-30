@@ -176,7 +176,7 @@ def test_the_page_shows_how_far_the_pictures_are(load, play):
 
     told = [state["meta"] for state in load(11, 12)]
 
-    assert list(dict.fromkeys(state["step"] for state in told)) == ["start", "value", "records", "pictures", "connections"]
+    assert list(dict.fromkeys(state["step"] for state in told)) == ["start", "value", "records", "pictures", "albums", "connections"]
     assert {(state["artist"], state["artists"], state["now"]) for state in told if state["artist"]} >= {(1, 2, "Ann O'Neil")}
 
 

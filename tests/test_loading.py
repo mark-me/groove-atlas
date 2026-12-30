@@ -169,8 +169,8 @@ def test_a_load_reports_its_progress(load):
 
     told = [state["meta"] for state in reported]
     steps = [state["step"] for state in told]
-    assert list(dict.fromkeys(steps)) == ["start", "value", "records", "pictures", "connections"]
-    assert steps == sorted(steps, key=["start", "value", "records", "pictures", "connections"].index)
+    assert list(dict.fromkeys(steps)) == ["start", "value", "records", "pictures", "albums", "connections"]
+    assert steps == sorted(steps, key=["start", "value", "records", "pictures", "albums", "connections"].index)
     assert (2, 2, "Second") in [(state["record"], state["total"], state["now"]) for state in told]
     assert "The Duo, releases, page 2 of 2" in [state["now"] for state in told]
     assert not any(state["continued"] for state in told)

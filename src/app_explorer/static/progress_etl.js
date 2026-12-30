@@ -4,7 +4,7 @@ import { drawLoad } from './load_picture.js';
 const ASK_EVERY = 2000;  // Milliseconds
 const INTERRUPTED = 150000;  // The worker looks every minute for a load that was cut off
 const QUIET = 60000;  // Without a change for this long, the load may have stopped, or have another id
-const STEPS = ['value', 'records', 'releases', 'pictures', 'connections'];
+const STEPS = ['value', 'records', 'releases', 'pictures', 'albums', 'connections'];
 
 const byId = id => document.getElementById(id);
 const count = number => number.toLocaleString('en');
@@ -121,8 +121,8 @@ function timeText(load) {
 function showProgress(load) {
     const records = load.total ? `Record ${count(load.record)} of ${count(load.total)}` : 'Getting ready';
     const connected = load.step === 'connections';
-    // After the records, a part of the lists and of the pictures
-    const extra = { releases: 'New releases, artist', pictures: 'Pictures, person' }[load.step];
+    // After the records, a part of the lists, the pictures and the albums
+    const extra = { releases: 'New releases, artist', pictures: 'Pictures, person', albums: 'Albums you miss, album' }[load.step];
     // The record that is being loaded is not done yet
     const share = connected || extra ? 1 : load.total ? Math.min((load.record - 1) / load.total, 1) : 0;
     show({
