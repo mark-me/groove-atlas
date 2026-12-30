@@ -19,7 +19,7 @@ The app gets the look of its pictures everywhere, and says more clearly what it 
 - **Figures** goes into **Collection**: one part of the menu for all that is about what you have · [Design](features/collection-menu.md) · [#270](https://github.com/mark-me/groove-atlas/issues/270)
 - An album that you have more than once has one cover, which says how many pressings you have · [Design](features/one-cover.md) · [#271](https://github.com/mark-me/groove-atlas/issues/271)
 - **People** says what its picture shows, and its search finds everyone, also who is not in the list, with why · [Design](features/people-explained.md) · [#274](https://github.com/mark-me/groove-atlas/issues/274)
-- A video plays on the page itself, on a television that takes the place of the turntable · [Design](features/television.md) · [#289](https://github.com/mark-me/groove-atlas/issues/289)
+- ✅ A video plays on the page itself, on a television that takes the place of the turntable · [Design](features/television.md) · [#289](https://github.com/mark-me/groove-atlas/issues/289)
 
 Fixes for [known issues](known-issues.md):
 
