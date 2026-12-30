@@ -25,7 +25,7 @@ The sky puts every artist in one genre: the one that most of their records have.
 - **Outsiders** are faint stars in a ring around the group they are closest to. An album that fits nowhere floats between the galaxies.
 - **Lighting up an artist**, by typing a name, colours all their albums and dims the rest, with the number in each galaxy. That shows at once who is in one corner and who is all over the place.
 - **Choosing a star** in an open galaxy shows a card with the album, and what is [close to it](close-to-it.md). Choosing one of those goes there, so you can walk on from album to album.
-- **A few dotted lines** between the galaxies are the albums that tie two of them nearly by themselves. Pointing at one says which album it is, and through whom.
+- **A few bundles of thin lines** run between the galaxies. Each is one album that ties two of them nearly by itself: it leaves that album as one line, and fans out to every album it shares a player with. Choosing a bundle lights up its albums and dims the rest, with a card that names each of them and through whom.
 
 ## Rules
 
@@ -36,7 +36,11 @@ The sky puts every artist in one genre: the one that most of their records have.
 - **A small group stays whole.** One that is too small to stand alone joins another in one piece, so the five albums of one band are never spread over three groups.
 - **A load moves nothing** that was there. A new album goes to the galaxy and the group it has the strongest ties with. Only when more than 5% of the albums are new since the last division, everything is divided again.
 - **The numbers stay**: also then, a galaxy keeps the number of the one it shares the most albums with, so its address goes on working.
-- **A line** is there when at least half of the ties between two galaxies go through one album, by who plays on it. An artist with themselves is no tie. There are at most eight, those with the most ties first.
+- **A bundle** is there when at least half of the ties between two galaxies go through one album, by who plays on it. An artist with themselves is no tie. There are at most eight, those with the most ties first.
+- **One line is one tie**, from the album to one other. So all lines are as thick, and how many there are says how strong it is.
+- **Choosing a bundle opens nothing.** A line belongs to two galaxies, so it is not clear which one it would be. The albums on its card lead to their place. Escape, the cross, or choosing an empty place ends it.
+- **Galaxies that are tied** are next to each other where that fits, so the lines are short and hardly cross.
+- **On a phone** there are no lines, as they would run over several screens. What ties the galaxies is in the list, there and on a wide screen, and choosing it shows the same card.
 - **The open galaxy and the artist** are in the address, so going back returns to them.
 - **As a list** below it has every album by galaxy and group, the outsiders and the loose ones included.
 - **On a phone** the galaxies are below each other, and the groups of an open one too where they do not fit side by side.
@@ -71,7 +75,7 @@ The owner recognised those ten as corners of the collection. The code below give
 - **Albums without a style** at Discogs were 60 of the 67 outsiders in the sketch.
 - **Small worlds** get a group at best, not a galaxy. In the sketch a few Latin albums were spread over hard bop and pop. With the code below eight are a group together, but in the galaxy of bop.
 - **Labels that differ and music that does not**: "Bop" and "Bop, Hard Bop" are two groups.
-- **The place of a galaxy**, and of a star within its group, says nothing yet. Only the distance to the middle does.
+- **The place of a star** within its group says nothing but how typical it is. The place of a galaxy only follows the lines, not how alike the galaxies are.
 - **Names by style** can miss the point, as when nearly all of a group is one artist.
 
 ## Open questions
@@ -87,7 +91,8 @@ Each with what the trial suggests.
 - [ ] Every album of the collection is in the picture once, and in the list, checked by a test
 - [ ] The same collection gives the same galaxies, and a load with one new record leaves all others where they were, checked by a test
 - [ ] A small group is never pulled apart, checked by a test
-- [ ] The album of a line has at least half of the ties between its two galaxies, checked by a test
+- [ ] The album of a bundle has at least half of the ties between its two galaxies, and a line to each of them, checked by a test
+- [ ] Choosing a bundle lights up its albums and no others, and opens nothing
 - [ ] It works without records, with one, with forty and with four thousand
 - [ ] No name is over a star or another name, on a wide screen and on one of 360 pixels
 - [ ] Everything can be reached with the keyboard, and nothing moves for who asked their device for less motion
@@ -315,7 +320,7 @@ In this order, each a pull request that works by itself:
     | ----- | ------- |
     | `album_place` | `id_album` (the master, or minus the release), `id_release` to open, `id_galaxy` and `id_group` (empty for a loose one), `place` (0 is the middle), `is_outsider`, `is_new` (came after everything was divided) |
     | `galaxy` | `id_galaxy`, `id_group` (empty for the galaxy itself), `names_artist`, `names_style`, `year_from`, `year_to`, `qty_albums` |
-    | `galaxy_line` | `id_album`, `id_other` (the end of the line), `id_galaxy_1`, `id_galaxy_2`, `people` (at most three names) |
+    | `galaxy_line` | A row per line: `id_album` (where the bundle starts), `id_other` (the end of the line), `id_galaxy_1`, `id_galaxy_2`, `qty_ties` (between those two in all), `people` (at most three names) |
 
 2. **The picture**, with the lines. `analytics/universe.py` works out the places, as `sky.py` does now, and takes its place in `first_page` in `home.py`, which already keeps the answer until the database changes. `sky.py`, `sky.js`, `sky.css` and `test_sky.py` go.
 3. **An open galaxy**, with the card and an artist lit up. The guide and the screenshots.
@@ -324,6 +329,9 @@ What the sketch found out about drawing it:
 
 - **A group** is a sunflower: star `k` at a distance of `6.44 × √(k + 0.3)` and an angle of `k × 137.5°`, with a radius of 4. Its own radius is `6.44 × √n + 9`. The outsiders are spread over a ring 5 outside that.
 - **Groups in a galaxy, and galaxies in the sky**, are packed the largest first: each goes to the first free place on a spiral from the middle, stretched to the shape of the screen.
+- **The order of the galaxies** is the best of 150 at random, always the same ones: of those at most 7% smaller than the largest that fits, the one with the shortest lines, where a crossing counts for 250 units. It took a second in the browser, so work it out once and keep it, not on every visit.
+- **A bundle** is a set of curves (cubic Béziers) from one star, with the same two control points at 0.3 and 0.72 of the way to the middle of its ends. It tries nine bends, up to half its length to either side, and takes the one that crosses the fewest names, groups and other bundles.
+- **The lines of a bundle** are faint as a group, not one by one: where they overlap they would otherwise be brighter.
 - **An open galaxy needs places of its own**, with room for a name below each group: 32 units on a wide screen, 84 on a phone, and a width of at least 84 and 124. With the places of the overview the names were over the stars.
 - **Names are HTML over the picture**, not text in it, so they stay the same size while it zooms. Their place follows from the zoom.
 - **Pointing** takes the star nearest to it within 18 pixels, as a star is small.
