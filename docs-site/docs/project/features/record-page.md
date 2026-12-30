@@ -34,7 +34,7 @@ The opener of [the new page of the collection](collection-pages.md) goes on here
 - **Without the length of every track of a side**, its rings are equally wide, and the page says that the lengths are not known.
 - **A side with more than 20 tracks** has only the list, as its rings would be too thin to choose.
 - **A video belongs to a track** when the title of the track is in the title of the video. The videos that belong to no track are in a list below the turntable, so none gets lost. When two tracks fit, the longest title wins.
-- **A video** opens on the site where it is hosted.
+- **A video** opens on the site where it is hosted. Since v0.12.0 it plays [on a television](television.md).
 - **Sounds like it** has at most six records by other artists: first those that share the most styles, then those closest in year. A record without styles has none.
 - **You miss by** follows [the best known you do not have](best-known.md), for the first artist of the record, with at most three. "Various" has none.
 - **With two copies**, the page says since when you have the first one, and that there are two.

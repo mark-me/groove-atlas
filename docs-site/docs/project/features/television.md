@@ -6,7 +6,7 @@ icon: lucide/tv
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Planned | [#289](https://github.com/mark-me/groove-atlas/issues/289) | [A new page for a record](record-page.md) · [An album you miss](album-you-miss.md) · [The look of the app](look.md) |
+| [v0.12.0](../roadmap.md#v0120) | Done | [#289](https://github.com/mark-me/groove-atlas/issues/289) | [A new page for a record](record-page.md) · [An album you miss](album-you-miss.md) · [The look of the app](look.md) |
 
 ## Why
 
@@ -16,9 +16,9 @@ icon: lucide/tv
 
 The page opens with the turntable, as now. Press **Listen**, and a television from about 1958 takes its place: a walnut case on splayed legs, with an antenna on top. The video plays on its screen, and the tracks stay next to it, with the one that plays marked.
 
-Below the screen are the name of the track and two knobs:
+Below the screen are the title of the video and two knobs:
 
-- **Next** goes to the next video of the record.
+- **Next** goes to the next video of the record, and after the last one to the first. A record with one video does not have it.
 - **Off** stops the video and brings the turntable back.
 
 **Listen** at another track changes the channel. The videos that belong to no track play on the television too.
@@ -34,7 +34,7 @@ Below the screen are the name of the track and two knobs:
 - **On a wide screen** the set stays in view while you go down a long list of tracks. On a phone it is above the list, and the page moves to it when you press **Listen**.
 - **Without a turntable**, for a side with more than 20 tracks or a record with only loose videos, the television comes in the same place and goes away with **Off**.
 - **A video that is not at YouTube** opens in a new tab, as now. So does every video without JavaScript, and one you open with Ctrl or the middle button.
-- **With the keyboard**: the focus stays on **Listen**, and goes back to it after **Off**.
+- **With the keyboard**: the focus stays on **Listen**, and goes back to it after **Off**, or to the button that turns the record when that track is on the other side.
 
 ## Not included
 
@@ -58,11 +58,12 @@ Below the screen are the name of the track and two knobs:
 
 ## Done when
 
-- [ ] A video plays on the page of a record and of an album you miss, on the server of the owner as well, with the address used there
-- [ ] The page asks nothing of YouTube before **Listen** is pressed, checked by a test
-- [ ] A video that may not play elsewhere leaves a way to open it at YouTube
-- [ ] Turning the record while a video plays does not start it again
-- [ ] The knobs work with the keyboard, and the focus is on **Listen** again after **Off**
-- [ ] Without scripts **Listen** opens the video at YouTube, as it does now
-- [ ] The set fits on a screen of 360 pixels wide, with a player of at least 200 pixels high
-- [ ] The user guide says how it works, and what YouTube gets to know
+- [x] A video plays on the page of a record and of an album you miss
+- [ ] It plays on the server of the owner as well, with the address used there
+- [x] The page asks nothing of YouTube before **Listen** is pressed, checked by a test
+- [x] A video that may not play elsewhere leaves a way to open it at YouTube
+- [x] Turning the record while a video plays does not start it again
+- [x] The knobs work with the keyboard, and the focus is on **Listen** again after **Off**
+- [x] Without scripts **Listen** opens the video at YouTube, as it does now
+- [x] The set fits on a screen of 360 pixels wide, with a player of at least 200 pixels high
+- [x] The user guide says how it works, and what YouTube gets to know

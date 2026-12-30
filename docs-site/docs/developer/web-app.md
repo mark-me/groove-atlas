@@ -185,6 +185,8 @@ The album next to the radar and the one on top of the stack are the same HTML, o
 
 `sides` in `analytics/turntable.py` divides the tracks of a record over its sides by their positions, and gives each its ring, the path of the arm and its videos, so the template only draws. `static/record.js` shows one side at a time and moves the arm. The list next to the turntable has everything the picture has, which is why the picture is hidden from a screen reader.
 
+The [television](../project/features/television.md#how) is in the page from the start, hidden and with an empty screen. `play` in `static/record.js` puts an iframe of `youtube-nocookie.com` on it, a new one for each video, and `switchOff` takes it out again. It is beside the sides of the record and not in one, as an iframe that moves in the page starts again. YouTube refuses to play for a page that does not say which site it is on, so the app must not send a `Referrer-Policy` of `no-referrer`. The iframe has no `integrity`: what is in it cannot reach the page.
+
 `People.person` gives the records of someone and `People.about` what those say about them: the roles on the most of them, the years, the groups and who is on several of them too. Every cover is in the page; `static/person.js` hides those after the first, and shows them in steps.
 
 The name of a station and the line-up are in the typeface of the logo, Righteous, which is in `static/fonts/` with its licence, and so are the decades on the page of an artist. `opener.css` loads it.

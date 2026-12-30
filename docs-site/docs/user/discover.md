@@ -77,7 +77,7 @@ You know it, and you do not want it? **Not for me** is with each album in **Disc
 ![The page of an album you miss: the cover in a dashed frame, its genres and styles, a button to listen, and below it who you know it from with the covers of your records](../images/screens/album.webp){ .screenshot loading=lazy }
 
 - **You know them from**: the artists, and the [people](connections.md#people) who play on it and are on records of yours, with the covers of those. Records by the artist of the album count in the number, but only have their cover with the artist. Discogs does not name everyone on every album, so there can be others you know.
-- **Tracks**: on a turntable, as with a record of your own. **Listen** opens a video on the site where it is hosted.
+- **Tracks**: on a turntable, as with a record of your own. **Listen** plays a video [on a television](collection.md#television).
 - **A genre or a style** that you have records of leads to its station on [the tuner](collection.md#tuner).
 - **At Discogs** has the versions of the album, and who sells it.
 
