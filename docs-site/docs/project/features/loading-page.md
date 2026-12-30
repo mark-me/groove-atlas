@@ -20,11 +20,11 @@ Below it are the record that is being loaded, one bar and one percentage for the
 
 ## Rules
 
-- **The percentage** counts the records that are done. It stays at 99% while the lists of artists are [refreshed](refresh-artists.md), the [pictures of people](people-pictures.md) come in and the connections are made. During the first two, the title says at which artist or person it is.
-- **The time left** follows from the last 50 records that were fetched, lists that were refreshed or pictures that came in, and is there after ten. It is a guess: a record with many new artists takes far longer than one without.
+- **The percentage** is about the whole load: each step counts for about as long as it takes. After the records it goes on while the lists of artists are [refreshed](refresh-artists.md), and the [pictures of people](people-pictures.md) and the details of the albums you miss come in. The title says at which artist, person or album it is. It never goes back, and goes forward at once when a step has less to do than expected.
+- **The time left** is that of the whole load. For the step that runs it follows from the last 50 records, lists, pictures or albums, and for the steps after it from what they usually take. It is there after ten records. It is a guess: a record with many new artists takes far longer than one without.
 - **After a stop** the page says that the load went on where it was. A page that stayed open follows it by itself. What was loaded before does not count for the time left.
 - **When Discogs does not answer**, the page says that the load is trying again.
-- **After an error** the page says at which record the load stopped, and whether Discogs did not answer or something else went wrong. **Continue** goes on. This is still there when you open the page later.
+- **After an error** the page says at which record and at which percentage the load stopped, and whether Discogs did not answer or something else went wrong. **Continue** goes on. This is still there when you open the page later.
 - **When it is done**, the page says how many records and artists there are, and leads to the collection.
 - **Who asked their device for less motion** gets a picture that stands still, apart from the satellite, which moves along with the load.
 

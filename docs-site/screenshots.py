@@ -151,7 +151,7 @@ PROFILE = (
 # What the page of a load shows, as the worker would tell it
 PROGRESS = {
     "status": "PROGRESS", "step": "records", "continued": False, "record": 612, "total": 1483, "artist": None, "artists": None,
-    "now": "The Paper Lanterns, releases, page 2 of 4", "waiting": False, "seconds_left": 15600, "seconds_running": 11400,
+    "now": "The Paper Lanterns, releases, page 2 of 4", "waiting": False, "seconds_left": 15600, "seconds_running": 11400, "share": 0.3927,
 }
 
 

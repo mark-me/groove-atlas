@@ -217,6 +217,7 @@ def _load(task, config: dict, db: ManageDB) -> dict:
             {
                 "record": progress.state["record"],
                 "total": progress.state["total"],
+                "share": progress.state["share"],
                 "no_answer": isinstance(e, RequestException),
             },
         )
