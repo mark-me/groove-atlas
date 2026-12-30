@@ -73,7 +73,10 @@ class Desk(DBStorage):
         }
 
     def _at_discogs(self, records: list, until) -> list:
-        """Adds how many people wanted each record and how many were for sale, at its start and now."""
+        """Adds how many people wanted each record and how many were for sale, at its start and now.
+
+        Also its cover, the `year` of its music and its `year_pressing`.
+        """
         if not records:
             return []
         ids = ", ".join(str(int(record["id_release"])) for record in records)
@@ -84,20 +87,19 @@ class Desk(DBStorage):
         at_load, last = {}, {}
         for id_release, load, *numbers in self.read_sql(sql, until=until).rows():
             at_load[id_release, load] = last[id_release] = numbers
-        covers = {
-            id_release: url
-            for id_release, *urls in self.read_sql(
-                f"SELECT id_release, url_cover, url_thumbnail FROM collection_items WHERE id_release IN ({ids})"
-            ).rows()
-            if (url := next(filter(None, urls), None))
-        }
+        sql = f"""
+            SELECT DISTINCT ON (ci.id_release) ci.id_release, y.year, y.year_pressing,
+                COALESCE(NULLIF(ci.url_cover, ''), NULLIF(ci.url_thumbnail, '')) AS url_cover
+            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
+            WHERE ci.id_release IN ({ids}) ORDER BY ci.id_release, url_cover NULLS LAST
+        """
+        about = {row.pop("id_release"): row for row in self.read_sql(sql).to_dicts()}
         found = []
         for record in records:
             # The price of a load without one is from before the period, so then there is no start
             then = at_load.get((record["id_release"], record["dt_priced"]), (None, None))
             now = last.get(record["id_release"], (None, None))
-            found.append(record | {
-                "url_cover": covers.get(record["id_release"]),
+            found.append(record | about.get(record["id_release"], {}) | {
                 "want": {"now": now[0], "change": _difference(then[0], now[0])},
                 "for_sale": {"now": now[1], "change": _difference(then[1], now[1])},
             })

@@ -15,6 +15,7 @@ Choose a year in one of the two pictures to see its records below it.
 - **When your music is from** is a record with a ray for each year, from the earliest at the top round with the clock. The longer the ray, the more of your records have music from that year. The year with the most is marked, with its number. Point at a ray to read its year and number in the middle.
 - **When you added them** has a bar for each year in which you put records in your collection on Discogs.
 - **The year is that of the music**: a reissue from 2020 of an album from 1971 counts as 1971. Where the app does not know that year, it takes the year of the pressing, and says for how many records.
+- **1971 · 2020 pressing** below a cover is music from 1971 on a record from 2020. With one year, both are the same, or Discogs knows only one.
 - **A record without a year** is not in the first picture. The line below it says how many there are, and opens them.
 - **A record you have twice** counts twice.
 - **As a table** below each picture has the same numbers.
@@ -47,7 +48,7 @@ Choose a year in one of the two pictures to see its records below it.
 ![A mixing desk with a slider for each genre: up for those that gained, down for those that lost](../images/screens/desk.webp){ .screenshot loading=lazy }
 
 - **Where does it come from?** has a slider for each genre. Zero is in the middle: one that is up gained, one that is down lost and is empty. Above it is by how much, and below it how many records it has. You can also divide by decade, format or label.
-- **Choose a slider** to see its records, those that changed the most first. Next to each price is how many people want the record and how many are for sale, with what changed in the same period. That can be a reason for the price, but need not be.
+- **Choose a slider** to see its records, those that changed the most first. Below its name is the year of the music, and that of your pressing when it is another one. Next to each price is how many people want the record and how many are for sale, with what changed in the same period. That can be a reason for the price, but need not be.
 - **A record in more than one genre** is divided over them, so the sliders add up to what rose and fell. What you bought and what left is not in it.
 - **A slider with fewer than three records** has a dashed edge and says so, as it says little. With more than twelve, those that changed the least are together in **Others**.
 
@@ -56,6 +57,7 @@ Choose a year in one of the two pictures to see its records below it.
 ![Queues of people behind one who has the record: the longest for the record that is the most wanted for how few have it](../images/screens/wanted.webp){ .screenshot loading=lazy }
 
 - **Which are rare and wanted?** has a queue for ten of your records. In front, in yellow, is one who has the record, and behind them are the people who want it. A queue of six means that six people want it for each one who has it.
+- **The years** are that of the music, and that of your pressing when it is another one. The queue is about your pressing.
 - **The numbers** are those of Discogs at your last load, with how many are for sale and the lowest price. Choose a record to open it. The table below has the first hundred.
 - **A record counts** from 20 people who want it.
 - **It is about your pressing**: a first pressing can be rare while the album is not.

@@ -81,13 +81,15 @@ class Figures(Collection):
             added (int | None): Or else the year in which they were added.
 
         Returns:
-            list: The records, by title.
+            list: The records, by title, each with the `year` of its music and its `year_pressing`.
         """
-        if music is not None:
-            sql = f"INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release WHERE COALESCE(y.year, 0) = :year"
-        else:
-            sql = "WHERE TRY_CAST(LEFT(ci.date_added, 4) AS INTEGER) = :year"
-        items = self.read_sql(f"{self.sql_all} {sql} ORDER BY UPPER(ci.title), ci.id_release", year=added if music is None else music)
+        chosen = "TRY_CAST(LEFT(ci.date_added, 4) AS INTEGER)" if music is None else "COALESCE(y.year, 0)"
+        sql = f"""
+            SELECT ci.id_release, ci.title, ci.url_thumbnail, ci.url_cover, y.year, y.year_pressing
+            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
+            WHERE {chosen} = :year ORDER BY UPPER(ci.title), ci.id_release
+        """
+        items = self.read_sql(sql, year=added if music is None else music)
         return self._add_nested_information(lst_items=items.to_dicts())
 
 

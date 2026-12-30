@@ -102,7 +102,7 @@ The ways to go on from the record of today are someone on it who is also on othe
 
 ### A record's page {#record}
 
-It opens with the cover, the artists, the year, the format and the label, since when you have it, and how many people at Discogs have it and want it. A genre or a style leads to its station on [the tuner](#tuner). Did you come from a station, then a link at the top goes back to it.
+It opens with the cover, the artists, the year, the format and the label, since when you have it, and how many people at Discogs have it and want it. A reissue has two years: **1971 · 2020 pressing** is music from 1971 on a record from 2020. Elsewhere in the app a year is that of the music. A genre or a style leads to its station on [the tuner](#tuner). Did you come from a station, then a link at the top goes back to it.
 
 ![The page of a record: the cover with the record coming out of it, and below it the people who play on it with the covers of your other records they are on](../images/screens/record.webp){ .screenshot loading=lazy }
 

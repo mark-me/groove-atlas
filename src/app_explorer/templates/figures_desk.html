@@ -1,5 +1,5 @@
 {# Where the change of the prices comes from, a part of Figures. analytics/desk.py says where the sliders are #}
-{% from 'macro_cards.html' import day, records -%}
+{% from 'macro_cards.html' import both_years, day, records -%}
 {% macro number(what) %}{% if what.now is none %}–{% else %}{{ '{:,}'.format(what.now) }}{% if what.change %} <span class="text-body-secondary">({{ '+' if what.change > 0 else '−' }}{{ '{:,}'.format(what.change|abs) }})</span>{% endif %}{% endif %}{% endmacro %}
 {% macro choose_slider(slider) %}{{ url_for('figures_value', since=changed.chosen, by=desk.by, group=slider.name) }}#desk-records{% endmacro %}
 
@@ -58,7 +58,7 @@
           <thead><tr><th>Record</th><th class="text-end">Change</th><th class="text-end">Price now</th><th class="text-end">Want it</th><th class="text-end">For sale</th></tr></thead>
           {% for record in desk.chosen.records %}
             <tr>
-              <td><a class="d-flex align-items-center gap-2" href="{{ url_for('collection_item', id_release=record.id_release) }}"><img class="d-none d-sm-block" src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="40" height="40" loading="lazy" alt="" /> {{ record.title }}</a></td>
+              <td><a class="d-flex align-items-center gap-2" href="{{ url_for('collection_item', id_release=record.id_release) }}"><img class="d-none d-sm-block" src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="40" height="40" loading="lazy" alt="" /> <span>{{ record.title }}{% if record.year %}<br /><span class="d-inline-block small text-body-secondary">{{ both_years(record.year, record.year_pressing) }}</span>{% endif %}</span></a></td>
               <td class="text-end">{{ record.change|signed(currency_prices) }}{% if record.parts > 1 and record.change|way != 'same' %}<br /><span class="small text-body-secondary">{{ record.share|signed(currency_prices) }} here</span>{% endif %}</td>
               <td class="text-end">{{ record.price_now|money(currency_prices) }}</td>
               <td class="text-end">{{ number(record.want) }}</td>
