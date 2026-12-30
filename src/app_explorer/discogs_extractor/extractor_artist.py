@@ -6,7 +6,7 @@ import polars as pl
 from discogs_client import models
 from discogs_client.exceptions import HTTPError, MalformedResponseError
 
-from app_explorer.names import VARIOUS
+from app_explorer.names import NOBODY
 from log_config import logging
 
 from .extractor import CANNOT_GIVE, DiscogsETL
@@ -67,8 +67,8 @@ class ETLArtist(DiscogsETL):
                 if profile is None:
                     continue
                 self._clear(TABLES_ARTIST, name_column="id_artist", value=artist.id)
-                # Fetching everything by "Various" would never end
-                if self.process_masters and artist.id != VARIOUS:
+                # Fetching everything by "Various" and the like would never end
+                if self.process_masters and artist.id not in NOBODY:
                     if not self.masters(artist=artist, target_table="artist_masters"):
                         # Without its row in `artist`, the next load asks again
                         continue

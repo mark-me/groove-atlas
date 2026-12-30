@@ -66,12 +66,13 @@ def test_the_list_has_who_is_on_several_records_the_most_first(load, credit, peo
 def test_who_did_not_make_the_music_is_not_there(load, credit, people, client, role):
     load(14, 17)
     credit((50, "Max", role, 14, 17), (0, "No link", "Drums", 14, 17), (194, "Various", "Drums", 14, 17))
+    credit((355, "Unknown Artist", "Drums", 14, 17), (118760, "No Artist", "Drums", 14, 17))
 
     assert [name for _, name, *_ in people()] == ["Ann O&#39;Neil"]
     assert client.get("/person/50").status_code == 404
-    assert client.get("/person/0").status_code == 404
-    assert "Max" not in client.get("/collection_item/14").text
-    assert "No link" not in client.get("/collection_item/14").text
+    record = client.get("/collection_item/14").text
+    assert not [name for name in ("Max", "No link", "Unknown Artist", "No Artist") if name in record]
+    assert {client.get(f"/person/{id_}").status_code for id_ in (0, 194, 355, 118760)} == {404}
 
 
 def covers(page: str, part: str) -> list:

@@ -13,6 +13,11 @@ What changed for who uses the app, the newest first.
 - The first page shows your collection as [a universe](../user/home.md#universe): every album is a star, in galaxies of albums that share musicians or styles, with the albums that tie two galaxies. A galaxy opens in groups, an album has a card with what is close to it, and you can light up an artist to see where their albums are. The next load makes the galaxies; until then the page asks for one.
 - The page of a record shows [the albums closest to it](../user/collection.md#record) in your collection, by who is on them and by style, and says why. They are there after the next load.
 
+### 🩹 Fixed
+
+- "Unknown Artist" and "No Artist", as Discogs calls musicians without a name, no longer count as one person. They are not in the list of **People** or on the page of a record any more. In **Connections** they no longer tie artists that have nothing in common, from the next load on.
+- **Similar artists** no longer leaves out artists that share nearly every style with an artist who has many. How alike two artists are was divided by the wrong number, which made it lower the more genres and styles they had. It is right after the next load.
+
 ### 🗑️ Removed
 
 - The starry sky on the first page, with its list of artists by genre. The universe takes its place, and [Artists](../user/collection.md#artists) can filter by genre.
