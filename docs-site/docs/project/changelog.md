@@ -14,6 +14,10 @@ What changed for who uses the app, the newest first.
 - **Connections** has a tab for [scenes](../user/connections.md#scenes): people who kept playing together for a few years, on your records by several artists. The next load finds them. The page of a person and of a record leads to the scene they are in.
 - The page of a record shows [the albums closest to it](../user/collection.md#record) in your collection, by who is on them and by style, and says why. They are there after the next load.
 
+### 🔄 Changed
+
+- **Find the way to…** goes [along your albums](../user/connections.md#connections): it shows the cover of the album two people are both on, with what each did, and is often shorter, as two guests on one album are now one step apart.
+
 ### 🩹 Fixed
 
 - "Unknown Artist" and "No Artist", as Discogs calls musicians without a name, no longer count as one person. They are not in the list of **People** or on the page of a record any more. In **Connections** they no longer tie artists that have nothing in common, from the next load on.

@@ -165,6 +165,14 @@ The server draws the network around one artist. `Network.picture` chooses who is
 
 `static/connections.js` draws everyone, with Cytoscape. It fetches the whole network once; the load has worked out the places. The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their lines are in `static/css/connections.css`. A pair is drawn as one line, that of its closest tie that is switched on.
 
+### The way from one artist to another {#way}
+
+`find_way` in `analytics/way.py` finds it, without a database, in a graph of igraph with both the artists and the albums as points; `Network.way` gives it the ties. `artist_edge` has what is needed, as a tie of the kind *together* or *credit* has its record: everyone in the ties of one record is on it. Any version of an album counts as that album ([D4](../project/decisions.md#d4)).
+
+Half a step leads to an album and half a step from it. A tie without a record is a little more than a step, and an album with more people a little longer than one with fewer, so both only decide between ways that are as short. Why an album is a point of its own is in [Who and What Counts](../graphs/ties.md#points).
+
+On 1,483 records it takes 0.1 seconds at most. For 400 pairs of artists, the ways were the same ones as from artist to artist, none was longer, and more than half were shorter.
+
 ## 🔑 Connecting to Discogs
 
 ```mermaid

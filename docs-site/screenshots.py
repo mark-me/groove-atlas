@@ -52,6 +52,7 @@ SCREENS = {
     "record": ("/collection_item/1001", None),
     "close": ("/collection_item/1001", "#close"),
     "connections": ("/connections", None),
+    "way": ("/connections?artist=13&to=12", "#network .net-sky"),
     "everyone": ("/connections?show=all", None),
     "people": ("/people", None),
     "person": ("/person/42", None),

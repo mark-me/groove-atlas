@@ -33,7 +33,10 @@ How the app decides who belongs with whom, and what the pictures can and cannot 
 
 - **Look for an artist** in the field at the top, and choose **Show** to put that artist in the middle.
 - **Open the page** goes to the page of who is in the middle.
-- **Find the way to…** finds the shortest way to another artist, along the ties that are switched on, and shows what ties each two.
+- **Find the way to…** finds the shortest way to another artist, along the ties that are switched on. Between each two is the album of yours they are both on, with what they did on it, or how they belong together without one, such as a member and their band. Two people on one album are one step apart, also when it is by someone else. Of ways that are as short, you see the one along the albums with the fewest people.
+
+    ![The way from one artist to another: a row of artists, with between them the cover of the album they are both on and what each did on it](../images/screens/way.webp){ .screenshot loading=lazy }
+
 - **Going back** in your browser returns to who was in the middle before.
 
 **Connections** on the page of an artist or a person opens the network around them.

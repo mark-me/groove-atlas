@@ -11,9 +11,16 @@
     {% if way %}
       <p>{% if way|length == 1 %}That is the same artist.{% else %}{{ way|length - 1 }} {{ 'step' if way|length == 2 else 'steps' }}, along the ties that are on.{% endif %}</p>
       <ol class="net-way">
-        {% for artist, link in way %}
-          {% if link %}<li class="net-between">{{ net.what_ties(link) }}</li>{% endif %}
-          <li class="net-stop"><a {{ net.walk(artist) }}>{{ net.face(artist, 76, moves=true) }}{{ artist.name_artist }}</a></li>
+        {% for step in way %}
+          {% if step.album %}
+            <li class="net-between is-album">
+              <a href="{{ url_for('collection_item', id_release=step.album.id_release) }}"><img src="{{ step.album.url_cover or '/static/icons/vinyl-record.svg' }}" width="76" height="76" loading="lazy" alt="" />{{ step.album.title }}</a>
+              {% for part in step.parts %}<div>{{ part }}</div>{% else %}<div>By both</div>{% endfor %}
+            </li>
+          {% elif step.ties %}
+            <li class="net-between">{% for tie in step.ties %}<span class="net-tie">{{ net.line(tie) }}{{ tie_names[tie] }}</span>{% endfor %}</li>
+          {% endif %}
+          <li class="net-stop"><a {{ net.walk(step.artist) }}>{{ net.face(step.artist, 76, moves=true) }}{{ step.artist.name_artist }}</a></li>
         {% endfor %}
       </ol>
     {% else %}
