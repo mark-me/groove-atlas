@@ -18,6 +18,11 @@ Most of these use what a load already stores, and no page shows. Where one needs
 - **A map of the world**: how many of your records were pressed in each country. The country of each pressing is loaded. It comes close to what [D1](decisions.md#d1) rules out, a page that only repeats what Discogs shows, so that decision comes first.
 - **Labels**: a page per label, with your records on it in the order of their catalogue number.
 
+## The look of the app
+
+- **A picture when there is nothing to show**: a satellite without a signal when a search finds nothing, an empty radar in **Discover**, and loose stars where there are no scenes. In the style of [the look of the app](features/look.md), with what to do next.
+- **A drawn cover** for an album without one at Discogs: rings, boomerangs, a starburst or waves, with colours by the genre and the rest by the number of the album, so it is the same each time. Of all versions in the lists of the artists of one collection 1.8 percent has no cover, and of its own 1,483 records none, so it would be seen little.
+
 ## Listening
 
 - **From record to record**: start with a record and get the next one by itself, while you listen. [Close to it](features/close-to-it.md) finds which one, and why.
