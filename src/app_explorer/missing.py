@@ -20,6 +20,15 @@ SQL_OWNED = """
     )
 """
 
+# Which releases of the collection are the same album: the master, or minus the release without one
+SQL_ALBUM = """(
+    SELECT ci.id_release,
+        COALESCE(NULLIF(MAX(ci.id_master), 0), NULLIF(MAX(r.id_master), 0), -ci.id_release) AS id_album
+    FROM collection_items ci
+    LEFT JOIN release r ON r.id_release = ci.id_release
+    GROUP BY ci.id_release
+)"""
+
 
 def sql_missing(db: DBStorage, with_hidden: bool = False) -> str:
     """The start of a query, with `missing`: a row per release and artist in the collection.

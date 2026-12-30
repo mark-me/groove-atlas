@@ -2,8 +2,6 @@
 
 from collections import defaultdict
 
-import polars as pl
-
 from db_operations import DBStorage
 
 from app_explorer.names import NOBODY, plain_name
@@ -184,25 +182,10 @@ class DeriveArtistNetwork(DBStorage):
             points (set): The artists in the network.
             edges (list): What ties them.
         """
-        tables = {
-            "artist_vertex": (
-                "id_artist BIGINT, name_artist VARCHAR, in_collection INT, "
-                "qty_collection_items INT",
-                [
-                    (i, names[i], int(i in collection), collection.get(i, 0))
-                    for i in sorted(points)
-                ],
-            ),
-            "artist_edge": (
-                "id_artist_from BIGINT, id_artist_to BIGINT, relation_type VARCHAR, "
-                "id_release BIGINT, detail VARCHAR",
-                edges,
-            ),
+        columns = {"id_artist": "BIGINT", "name_artist": "VARCHAR", "in_collection": "INT", "qty_collection_items": "INT"}
+        rows = [(i, names[i], int(i in collection), collection.get(i, 0)) for i in sorted(points)]
+        self.store_rows("artist_vertex", columns, rows)
+        columns = {
+            "id_artist_from": "BIGINT", "id_artist_to": "BIGINT", "relation_type": "VARCHAR", "id_release": "BIGINT", "detail": "VARCHAR",
         }
-        for name_table, (columns, rows) in tables.items():
-            self.drop_table(name_table=name_table)
-            self.execute_sql(f"CREATE TABLE {name_table} ({columns})")
-            if rows:
-                names_columns = [column.split()[0] for column in columns.split(", ")]
-                df = pl.DataFrame(rows, schema=names_columns, orient="row", infer_schema_length=None)
-                self.store_append(df=df, name_table=name_table)
+        self.store_rows("artist_edge", columns, edges)
