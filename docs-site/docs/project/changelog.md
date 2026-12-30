@@ -10,6 +10,7 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- [Figures](../user/figures.md#years) has a switch: count your records by the year of the music, or by that of your pressings. Below it is how much of each decade you have from the time itself, and how much was pressed later ([#265](https://github.com/mark-me/groove-atlas/issues/265)).
 - [Connections](../user/connections.md#connections) says why it opens with the artist it does, and offers others to start from: the next best connected ones, one at random, and who you were with the last time ([#264](https://github.com/mark-me/groove-atlas/issues/264)).
 
 ### 🔄 Changed
