@@ -3,7 +3,7 @@
 import math
 from collections import Counter, defaultdict
 
-from app_explorer.names import VARIOUS, plain_name
+from app_explorer.names import NOBODY, plain_name
 from db_operations import DBStorage
 
 from .artists import SQL_MEMBERS
@@ -44,7 +44,7 @@ class Sky(DBStorage):
             INNER JOIN release_artists ra ON ra.id_artist = a.id_artist
             INNER JOIN collection_items ci ON ci.id_release = ra.id_release
             LEFT JOIN release_genres rg ON rg.id_release = ci.id_release
-            WHERE a.id_artist <> {VARIOUS}
+            WHERE a.id_artist NOT IN {NOBODY}
         """
         names, records, genres, in_genre = {}, defaultdict(set), defaultdict(Counter), defaultdict(set)
         for id_artist, name, id_release, genre in self.read_sql(sql).rows():
