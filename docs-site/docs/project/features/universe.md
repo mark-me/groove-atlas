@@ -69,7 +69,7 @@ The owner recognised those ten as corners of the collection. The code below give
 ### Where it falls short {#gaps}
 
 - **Albums without a style** at Discogs were 60 of the 67 outsiders in the sketch.
-- **Small worlds** have no corner of their own. A few Latin albums among a thousand of rock and jazz end up between ballads, hard bop or pop.
+- **Small worlds** get a group at best, not a galaxy. In the sketch a few Latin albums were spread over hard bop and pop. With the code below eight are a group together, but in the galaxy of bop.
 - **Labels that differ and music that does not**: "Bop" and "Bop, Hard Bop" are two groups.
 - **The place of a galaxy**, and of a star within its group, says nothing yet. Only the distance to the middle does.
 - **Names by style** can miss the point, as when nearly all of a group is one artist.
