@@ -163,6 +163,14 @@ The server draws the network around one artist. `Network.picture` chooses who is
 
 The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their lines are in `static/css/connections.css`. A pair is drawn as one line, that of its closest tie that is switched on.
 
+### Someone's career {#career}
+
+`galaxies_of` in `analytics/career.py` gives the tracks for the pages of an artist and of a person, and `tape` draws them, with a galaxy in the place of a musician. `career` divides the albums: those by one artist stay together, in the galaxy with most of them, except someone's own, as `leader` of `alike.py` says whose they are. `because` counts what ties an album to the others of its galaxy.
+
+It needs who is on all the albums, which `Albums` of the load reads. That takes up to a second, so `keep` holds it until the next load, and it is only read for someone who is on five records or more. After that it takes a tenth of a second or less.
+
+On 1,412 albums, 47 people and artists have a career, 22 of them with the page of an artist. Of its 492 blocks, 486 have a reason.
+
 ### The map of styles {#styles}
 
 `Styles.map` reads the places a load worked out, and the template draws them as one SVG. The size of the names in `static/css/styles.css` and the room in `style_map.py` belong together: 104 by 26 units for each name. Choosing a style puts the same page with that one chosen in its place, and `static/styles.js` keeps the map where it was scrolled to. With the keyboard, or from the list, the focus goes to what is chosen, below the map.

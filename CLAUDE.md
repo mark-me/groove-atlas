@@ -19,7 +19,7 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | -------------- | ------------ | ---- |
 | `app_explorer/app.py`, `navigation.py`, `templates/`, `static/` | The pages of the collection and the menu | `analytics`, `hidden`, `names`, `settings_page.py` |
 | `app_explorer/settings_page.py` | The settings page, the access to Discogs, and the start of a load | `discogs_extractor`, `message.py`, `tasks`, `utils` |
-| `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `hidden`, `missing`, `names`, `roles` |
+| `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `hidden`, `missing`, `names`, `roles`, and `albums.py` and `alike.py` of `discogs_extractor` |
 | `app_explorer/tasks.py`, `celery_config.py`, `message.py`, `schedule.py` | The load as a task of the worker, when it starts by itself, and the message about how it ended | `discogs_extractor`, `utils` |
 | `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest | `db_operations`, `missing`, `names`, `roles`, `utils` |
 | `app_explorer/missing.py` | Which releases are the same album, and which albums count as missing ([D4](docs-site/docs/project/decisions.md#d4)), for the pages and the load | `db_operations`, `hidden`, `names` |

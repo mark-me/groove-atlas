@@ -11,6 +11,7 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - **Connections** has a tab with [a map of your styles](../user/connections.md#styles): the closer two are, the more they share albums and artists. Choose one to see what ties it to its family. The next load draws the map.
+- The page of an artist and of a person shows [through which galaxies](../user/connections.md#career) they moved: a track for each, named after whom they played with there, with why each album is in it.
 
 ## 📦 v0.10.0 {#v0100}
 

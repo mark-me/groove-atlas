@@ -113,6 +113,8 @@
     {% if qty_hidden %}<p class="text-body-secondary mt-3">Without {{ '{:,}'.format(qty_hidden) }} that you chose <b>Not for me</b> for. <a href="{{ url_for('discover', _anchor='hidden') }}">Discover</a> has a list of them.</p>{% endif %}
   </section>
 
+  {% include 'people/career.html' %}
+
   {% if orbits or on_records or appears_on %}
   <div id="others" class="artist-anchor">
     {% if orbits %}

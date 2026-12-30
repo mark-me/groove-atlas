@@ -18,9 +18,11 @@ function choose(block) {
     const link = document.createElement('a');
     link.href = block.href;
     link.textContent = block.dataset.title;
-    const who = same.map(other => `${other.closest('.tape-track').dataset.name} (${other.dataset.roles})`);
+    // On a career a track is no musician, so the block says what there is to tell
+    const about = block.dataset.about
+        ?? same.map(other => `${other.closest('.tape-track').dataset.name} (${other.dataset.roles})`).join(', ');
     document.getElementById('tape-about').replaceChildren(
-        link, ` · ${block.dataset.by}`, document.createElement('br'), who.join(', '),
+        link, ` · ${block.dataset.by}`, document.createElement('br'), about,
     );
 }
 

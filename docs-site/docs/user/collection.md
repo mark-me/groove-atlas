@@ -44,6 +44,7 @@ At the top is who it is: the picture, how many records you have and how many rel
 
 Below it is [everything they made](#work). Then follow, when there is something to show:
 
+- [**Through the galaxies**](connections.md#career): in which corners of your collection they played, with whom, and when.
 - [**Around** the artist](#around): who belongs to them.
 - **On your records by others**: records you own by someone else that the artist is on, and what they did there. See [People](connections.md#people).
 - [**Also appears on**](#also-appears-on): releases of others that the artist is on.

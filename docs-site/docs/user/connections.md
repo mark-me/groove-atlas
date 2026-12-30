@@ -63,12 +63,23 @@ The top says on how many of your records by others someone is, what they mostly 
 
 ![The page of a person: what they mostly do and between which years, and the covers of your records they are on](../images/screens/person.webp){ .screenshot loading=lazy }
 
+- **Through the galaxies** has a track for each [galaxy](home.md#universe) someone played in, with a block for each album of yours, at its year. So you see who stayed in one corner, who left it, and who went back and forth. See [below](#career).
 - **On your records by others** has the covers of those records, by the year of the music, with what they did on each.
 - **With their own groups** has the records of a group they are in, or under another name of theirs.
 - **In the scene of** leads to [the scene](#scenes) someone is in, if any.
 - **Often together with** names up to six people who are on two or more of these records with them, those on the most first. Choose one to walk on from there.
 
 Of a long list you see the first covers, and **Show more** adds the next ones.
+
+### Through the galaxies {#career}
+
+![The career of a person: a track for each galaxy, named after whom they played with there, with a block for each album at its year](../images/screens/career.webp){ .screenshot loading=lazy }
+
+A track is named after whom someone played with there, with the galaxy in small letters below it. Choose the name to open the galaxy with their albums lit up. Choose a block to see what they did on the album, and what ties it to the others in that galaxy: who is on many of those too, and which styles it shares, each with how many.
+
+- **It is on the page** of a person or an artist who is on five or more of your albums, with two or more of them in each of two galaxies.
+- **The albums by one artist stay together**, in the galaxy that has most of them, as a band is one job. Someone's own albums are where they are, so you see their own music change.
+- **It is about your records.** An empty stretch is one you have no album of, not one in which nothing was made.
 
 ## 🎬 Scenes {#scenes}
 

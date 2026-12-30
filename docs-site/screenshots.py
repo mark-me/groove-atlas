@@ -55,6 +55,7 @@ SCREENS = {
     "way": ("/connections?artist=13&to=12", "#network .net-sky"),
     "people": ("/people", None),
     "person": ("/person/42", None),
+    "career": ("/person/42", "#career"),
     "scenes": ("/scenes", None),
     "styles": ("/styles?style=Folk+Rock", None),
     "figures": ("/figures", "#music .figures-sky"),

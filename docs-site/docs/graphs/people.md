@@ -51,6 +51,6 @@ Each album on it can say why it is where it is: who is on many others there, and
 
 ## 🚪 From here {#from-here}
 
-- **In the app**: [Connections](../user/connections.md#connections) finds the way between two artists, and has [the scenes](../user/connections.md#scenes). [Careers](../project/features/career.md) are a design.
-- **In the code**: [The way](../developer/web-app.md#way), [the scenes](../developer/discogs-etl.md#scenes) and [the careers](../project/features/career.md#code), each with their tests or trial.
+- **In the app**: [Connections](../user/connections.md#connections) finds the way between two artists, and has [the scenes](../user/connections.md#scenes). [Careers](../user/connections.md#career) are on the pages of a person and an artist.
+- **In the code**: [The way](../developer/web-app.md#way), [the scenes](../developer/discogs-etl.md#scenes) and [the careers](../developer/web-app.md#career), each with their tests.
 - **Next**: [Places on a map](maps.md)
