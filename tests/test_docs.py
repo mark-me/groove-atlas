@@ -1,6 +1,7 @@
 """Tests for the documentation: what the playbook asks of every project."""
 
 import importlib.util
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -58,6 +59,8 @@ def test_the_help_is_the_user_guide_alone_with_its_version(tmp_path):
     pages = [page for page in (tmp_path / "help" / "user").rglob("*.html")]
     assert len(pages) == len(list((DOCS / "user").glob("*.md")))
     assert all("Groove Atlas · version 1.2.3+test" in page.read_text() for page in pages)
+    # What plays on the pages about graphs stays out, as those pages do
+    assert not any("graphs/play" in page.read_text() for page in pages)
     # The script of the theme asks GitHub about a repository that a page names this way
     assert not any('data-md-component="source"' in page.read_text() for page in pages)
     assert not (tmp_path / "help" / "developer").exists()
@@ -84,3 +87,20 @@ def test_every_feature_is_in_the_overview():
     overview = (features / "index.md").read_text()
 
     assert [page.name for page in features.glob("*.md") if page.name != "index.md" and f"({page.name})" not in overview] == []
+
+
+def test_every_picture_that_plays_has_its_scene_and_is_shown_once():
+    made = (DOCS / "graphs" / "play" / "scenes.js").read_text()
+    scenes = json.loads(made[made.index("{") : made.rindex("}") + 1])
+    asked = [name for page in DOCS.rglob("*.md") for name in re.findall(r'data-scene="([^"]*)"', page.read_text())]
+
+    assert sorted(asked) == sorted(scenes)
+
+
+def test_a_step_only_ties_points_that_are_there():
+    made = (DOCS / "graphs" / "play" / "scenes.js").read_text()
+    for name, scene in json.loads(made[made.index("{") : made.rindex("}") + 1]).items():
+        there = set()
+        for step in scene["steps"]:
+            there |= set(step["n"])
+            assert {end for line in step["l"] for end in line.split("|")} <= there, name

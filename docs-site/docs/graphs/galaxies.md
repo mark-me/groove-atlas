@@ -34,13 +34,17 @@ A **group** is a set of points with more ties to each other than you would expec
 
 Here that gives the two groups of the drawing. Nobody said "jazz" or "rock". The names of the styles were not even looked at, only whether they were the same or family.
 
+This is how it goes for a made-up collection that is a little larger. The groups are what the method of the app finds in it.
+
+<div class="graph-play" data-scene="groups"></div>
+
 !!! note "For who wants the name"
 
     The measure is the modularity, and the way to find a good one is the Leiden method, from [igraph](https://python.igraph.org). The communities of artists in **Everyone at once** come from an older method for the same measure, the fast greedy one.
 
 ## 🔭 How many there are is a choice {#how-many}
 
-Is jazz one corner, or are bop and swing two? Both are true, as with a map: a country and its provinces. The method has a setting for this, the **resolution**: how fine it looks. The app tries several, and takes the one that gives about ten galaxies, as that is what a person can still take in. Inside a large galaxy it looks once more, finer, for the groups in it.
+The last two steps of the picture above show it. Is jazz one corner, or are bop and swing two? Both are true, as with a map: a country and its provinces. The method has a setting for this, the **resolution**: how fine it looks. The app tries several, and takes the one that gives about ten galaxies, as that is what a person can still take in. Inside a large galaxy it looks once more, finer, for the groups in it.
 
 So "your collection has ten corners" is not a fact about your collection. *Which* albums share a corner is what the records say.
 
@@ -60,11 +64,15 @@ The styles below the name are those that are more common there than in the rest 
 
 The best division hangs on small things. Add one album, and another division can be just a little better, with a hundred albums in another place. Both are as good, but you would lose your way in your own collection every week.
 
+<div class="graph-play" data-scene="still"></div>
+
 So a new album takes a place in what is there, with those it is the most like. Only when more than one in twenty albums is new, everything is divided again.
 
 ## 🌉 What ties two galaxies {#bridges}
 
 Between two galaxies there are few lines, and sometimes nearly all go through one album. In the small collection that is **Low Sun**: Vera plays on it, and she is on both **Night Ferry** and **Slow Tide**. Take that one album away, and by who plays on them the two halves have nothing to do with each other.
+
+<div class="graph-play" data-scene="bridge"></div>
 
 Such a **bridge** is often the most interesting record of the two corners: the one with which you can get someone from one side to the other.
 

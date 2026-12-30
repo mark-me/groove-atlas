@@ -6,7 +6,7 @@ icon: lucide/share-2
 
 How the app gets from the credits on a sleeve to a picture of what belongs together.
 
-These pages are the bridge between the two guides. The [user guide](../user/connections.md) says what you see and what you can do with it; the [developer guide](../developer/discogs-etl.md#deriving) says how it is built. Here is the idea in between: why it is made this way, and what that means for what you see. You need no code or formulas to follow it, and each page ends with the way to both sides.
+These pages are the bridge between the two guides. The [user guide](../user/connections.md) says what you see and what you can do with it; the [developer guide](../developer/discogs-etl.md#deriving) says how it is built. Here is the idea in between: why it is made this way, and what that means for what you see. You need no code or formulas to follow it, and each page ends with the way to both sides. The pictures on them play: **Play** goes through the steps, and **Next** and **Back** do so at your own pace.
 
 ## 🕸️ What a graph is
 

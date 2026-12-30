@@ -10,6 +10,8 @@ Galaxies are about albums. These three are about people, and each uses the lines
 
 The shortest way over a graph is the one with the fewest steps. With [albums as steps](ties.md#points), everyone on one album is a step apart, also when neither of them made it.
 
+<div class="graph-play" data-scene="way"></div>
+
 There are often several ways that are as short. Then the way over the album with the fewest people wins. Two members of a trio surely know each other; two names in an orchestra of eighty perhaps do not.
 
 A short way is not always a meaningful one. It says that there is a line, not that the music is alike.
@@ -22,14 +24,7 @@ The same people can be behind records by five artists, and no sleeve says so. A 
 - **By two artists or more.** Otherwise every band is a scene.
 - **Within eight years.** Two people who met in 1967 and again in 1999 did not form a scene.
 
-```mermaid
-flowchart LR
-    B((Bass)) === D((Drums))
-    P((Piano)) === D
-    G((Guitar)) === D
-    B === P
-    P === G
-```
+<div class="graph-play" data-scene="earned"></div>
 
 In this example four players are together in changing line-ups, on four albums by three artists from 1967 to 1970. Bass and guitar are together too, but only on the two albums by one artist. That gives no line, yet the others hold them in one scene.
 
@@ -40,6 +35,8 @@ What is left are the studio musicians, and the circles in which everyone played 
 ## 🛤️ A career {#careers}
 
 Someone's albums can be in several galaxies. Set out by year, with a track for each galaxy, that shows a working life: who stayed in one corner, who left it, who had two jobs at once.
+
+<div class="graph-play" data-scene="career"></div>
 
 It needs no new graph, only the division of the albums and their years. It does need care with what a track means:
 
