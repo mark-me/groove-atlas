@@ -3,7 +3,7 @@
 import math
 from collections import Counter, defaultdict
 
-from app_explorer.names import VARIOUS, name_without_page, plain_name
+from app_explorer.names import NOBODY, name_without_page, plain_name
 from db_operations import DBStorage
 
 from .artists import SQL_PICTURE, SQL_YEAR
@@ -56,7 +56,7 @@ class Tuner(DBStorage):
         """
         for id_release, id_artist, name in self.read_sql(sql).iter_rows():
             if id_release in records:
-                has_page = bool(name) and id_artist != VARIOUS
+                has_page = bool(name) and id_artist not in NOBODY
                 records[id_release]["artists"].append({
                     "id_artist": id_artist,
                     "name": plain_name(name) if has_page else name_without_page(id_artist),

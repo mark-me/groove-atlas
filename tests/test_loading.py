@@ -35,6 +35,49 @@ def test_similar_artists_share_genres_and_styles(load, client):
     assert "Solo" not in similar
 
 
+def test_how_alike_two_artists_are_does_not_depend_on_how_many_styles_they_have(load, query, monkeypatch):
+    many = [f"Style {i}" for i in range(12)]
+    releases = dict(fake_discogs.RELEASES)
+    # Artists 1 and 2 have the same twelve styles on two records each, 5 has three of them, 7 has none
+    releases |= {
+        2000: ("A", [1], ["Rock"], many[:8], []), 2001: ("B", [1], ["Jazz"], many[6:], []),
+        2002: ("C", [2], ["Rock", "Jazz"], many, []), 2003: ("D", [2], ["Rock"], many[:1], []),
+        2004: ("E", [5], ["Rock"], many[:3], []), 2005: ("F", [7], ["Folk"], None, []),
+    }
+    monkeypatch.setattr(fake_discogs, "RELEASES", releases)
+    load(*range(2000, 2006))
+
+    def alike(kind: str) -> dict:
+        rows = query(f"SELECT id_artist, id_artist_1, similarity_jaccard FROM artist_similarity_{kind}s")
+        assert len(rows) == 12  # Every pair, both ways round
+        return {(a, b): value for a, b, value in rows}
+
+    assert alike("style") == pytest.approx({
+        (1, 2): 1, (2, 1): 1, (1, 5): 0.25, (5, 1): 0.25, (2, 5): 0.25, (5, 2): 0.25,
+        (1, 7): 0, (7, 1): 0, (2, 7): 0, (7, 2): 0, (5, 7): 0, (7, 5): 0,
+    })
+    genres = alike("genre")
+    assert (genres[1, 2], genres[1, 5], genres[1, 7]) == (1, 0.5, 0)
+
+
+def test_an_artist_with_many_styles_has_similar_artists(load, client, monkeypatch):
+    many = [f"Style {i}" for i in range(12)]
+    artists, releases = dict(fake_discogs.ARTISTS), dict(fake_discogs.RELEASES)
+    releases |= {2000: ("A", [1], ["Rock"], many, []), 2001: ("B", [5], ["Rock"], many, [])}
+    # More who only share the genre, with one style that is their own
+    for i in range(6):
+        artists[100 + i] = (f"Player {i}", [], [], [], 0)
+        releases[2002 + i] = (f"Record {i}", [100 + i], ["Rock"], [f"Other {i}"], [])
+    monkeypatch.setattr(fake_discogs, "ARTISTS", artists)
+    monkeypatch.setattr(fake_discogs, "RELEASES", releases)
+    load(*range(2000, 2008))
+
+    similar = client.get("/artist/1").text.split("Similar artists")[1]
+
+    assert "Solo" in similar
+    assert "Player" not in similar
+
+
 def test_a_second_load_adds_what_is_new_and_drops_what_is_gone(load, query):
     load(11, 12)
     load(12, 16)
