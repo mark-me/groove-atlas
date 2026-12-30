@@ -67,6 +67,7 @@ Everything is in `/data/groove-atlas` on the host.
 | Path | Holds |
 | ---- | ----- |
 | `collection.db` | Your collection |
+| `answers.db` | What Discogs answered to your loads, for later versions of the app. It is not in the backups. You can delete it when no load is running: the next load starts a new one, and nothing on the pages changes. During a load there are also `answers.db-wal` and `answers.db-shm` |
 | `collection_load.db` | The load that is running, or that [did not finish](connect-discogs.md#resume) |
 | `collection_load.failed` | Where the last load stopped, when that was with an error |
 | `collection_load.lock` | Empty; it keeps a second load away |
