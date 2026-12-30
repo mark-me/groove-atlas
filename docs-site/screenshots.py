@@ -1,17 +1,21 @@
-"""Makes the screenshots in the user guide, from the app with a made-up collection.
+"""Makes the screenshots in the user guide, from the app with a real collection and with a made-up one.
 
 Run it from the repository after a change to a screen, and before each release:
 
     uv run --group screenshots playwright install chromium   # once
     uv run --group screenshots python docs-site/screenshots.py
+    uv run --group screenshots python docs-site/screenshots.py --collection <collection.db>
 
-It loads a collection from a Discogs of its own, opens each screen in a browser without a window,
-and saves it in docs/images/screens/. A screen that does not open or logs an error stops it, and so
-do screenshots that are larger than MAX_TOTAL together. `--only <name>` makes one of them.
+The first makes the screens with prices and settings, from a collection that it loads from a Discogs of
+its own. The second makes the screens in OWN, from a copy of a real collection. Each is opened in a
+browser without a window, and saved in docs/images/screens/. A screen that does not open or logs an
+error stops it, and so do screenshots that are larger than MAX_TOTAL together. `--only <name>` makes
+one of them.
 
-Everything in it is made up: the artists, the records and the pictures, which are drawn here. It
-needs no Redis, account or /data, and touches no collection. The pages do get Bootstrap from the
-internet, as they always do.
+In the made-up collection the pictures are drawn here. The covers and faces of a real one come from
+Discogs, which gives them for personal use: the browser only gets them blurred, so they cannot be
+recognised. It needs no Redis or account, and only reads the collection. The pages get Bootstrap from
+the internet, as they always do.
 """
 
 import argparse
@@ -21,6 +25,7 @@ import io
 import logging
 import math
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -72,6 +77,24 @@ SCREENS = {
 
 # What to choose on a screen first
 CHOSEN = {"people": ".tape-block[data-record='1001']", "stack": "#look-through"}
+
+# The screens that show a real collection when there is one, and where they are in it. Not those with
+# what it is worth, nor the settings
+OWN = {
+    "universe": "/", "galaxy": "/?album=1993722", "growth": "/?until=2021", "artists": "/artists?genre=Rock",
+    "records": "/collection_items?genre=Rock&style=Folk+Rock", "artist": "/artist/36665", "around": "/artist/36665#around",
+    "work": "/artist/36665", "discover": "/discover", "radar": "/discover", "stack": "/discover",
+    "record": "/collection_item/380464", "close": "/collection_item/380464", "connections": "/connections?artist=36665",
+    "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "person": "/person/20661",
+    "career": "/person/20661", "scenes": "/scenes", "styles": "/styles?style=Hard+Bop", "figures": "/figures",
+}
+OWN_CHOSEN = {"people": ".tape-block[data-record='1993722']", "stack": "#look-through"}
+# A part that is as long as the work of an artist shows its beginning only
+CUT_OFF = {"work"}
+# Where the covers and faces of a real collection come from. Discogs gives them for personal use, so of each
+# only this many patches of colour are left on a side: enough to see that it is a cover, too few to know which
+DISCOGS_PICTURES = "https://i.discogs.com"
+PATCHES = 6
 
 # id: name, members. A person's groups follow from these
 GROUPS = {
@@ -151,7 +174,7 @@ PROFILE = (
 # What the page of a load shows, as the worker would tell it
 PROGRESS = {
     "status": "PROGRESS", "step": "records", "continued": False, "record": 612, "total": 1483, "artist": None, "artists": None,
-    "now": "The Paper Lanterns, releases, page 2 of 4", "waiting": False, "seconds_left": 15600, "seconds_running": 11400, "share": 0.3927,
+    "now": "Nick Cave & The Bad Seeds, releases, page 2 of 4", "waiting": False, "seconds_left": 15600, "seconds_running": 11400, "share": 0.3927,
 }
 
 
@@ -354,11 +377,24 @@ def _add_history(file_db: str) -> None:
         db.execute_sql(f"INSERT INTO {table} VALUES {', '.join(rows)}")
 
 
-def start_app(folder: Path) -> str:
-    """Loads the collection into a folder of its own and serves the app from there.
+def _derive(file_db: str) -> None:
+    """Works out again what the pages show, as the last load can be from before a page was there. Discogs is not asked."""
+    from unittest.mock import MagicMock
+
+    from app_explorer.discogs_extractor.derive import DiscogsDerive
+    from app_explorer.discogs_extractor.schema import create_tables
+    from db_operations import DBStorage
+
+    create_tables(DBStorage(file_db))
+    DiscogsDerive(file_db=file_db).start(MagicMock())
+
+
+def start_app(folder: Path, collection: Path | None = None) -> str:
+    """Serves the app from a folder of its own, with the made-up collection or a copy of a real one.
 
     Args:
         folder (Path): An empty folder.
+        collection (Path | None): The database of a real collection. It is only read.
 
     Returns:
         str: The address of the app.
@@ -392,15 +428,20 @@ def start_app(folder: Path) -> str:
     from app_explorer.analytics import growth
     from app_explorer.discogs_extractor import Discogs
 
-    # This collection is smaller than those of which the first page shows how they grew
-    growth.ALBUMS = 10
+    if not collection:
+        # This collection is smaller than those of which the first page shows how they grew
+        growth.ALBUMS = 10
 
     # With access to Discogs, or the settings page has no load on it
     Discogs.has_keys = Discogs.check_user_tokens = lambda self: True
     logging.disable(logging.WARNING)
-    discogs_etl.update_state = lambda **state: None
-    discogs_etl.run()
-    _add_history(config["db_file"])
+    if collection:
+        shutil.copyfile(collection, config["db_file"])
+        _derive(config["db_file"])
+    else:
+        discogs_etl.update_state = lambda **state: None
+        discogs_etl.run()
+        _add_history(config["db_file"])
     # The same day each time, so the same app gives the same screenshots
     sys.modules["app_explorer.app"].today = lambda: datetime.date(2026, 12, 29)
     server = make_server("127.0.0.1", 0, sys.modules["app_explorer.app"].app, threaded=True)
@@ -431,12 +472,30 @@ def looks_the_same(new: io.BytesIO, file: Path) -> bool:
     return sum(ImageChops.difference(one, other).histogram()[25:]) < 50
 
 
-def shoot(base: str, names: list) -> None:
+def blur(data: bytes) -> bytes:
+    """A cover or a face that cannot be recognised any more.
+
+    Args:
+        data (bytes): The picture.
+
+    Returns:
+        bytes: The blurred one, as a PNG of the same size.
+    """
+    from PIL import Image
+
+    picture, result = Image.open(io.BytesIO(data)).convert("RGB"), io.BytesIO()
+    patches = picture.resize((PATCHES, PATCHES), Image.Resampling.BOX)
+    patches.resize(picture.size, Image.Resampling.BICUBIC).save(result, "PNG")
+    return result.getvalue()
+
+
+def shoot(base: str, names: list, own: bool = False) -> None:
     """Saves the screenshots.
 
     Args:
         base (str): The address of the app.
         names (list): Which ones.
+        own (bool): Whether the app has a real collection.
     """
     from PIL import Image
     from playwright.sync_api import sync_playwright
@@ -452,27 +511,45 @@ def shoot(base: str, names: list) -> None:
             kind, name = urlsplit(route.request.url).path.strip("/").removesuffix(".svg").split("/")
             route.fulfill(body=draw(kind, name), content_type="image/svg+xml")
 
+        def blurred(route) -> None:
+            address = route.request.url
+            if address not in seen:
+                answer = route.fetch()
+                if not answer.ok:
+                    errors.append(f"{address} answers {answer.status}.")
+                    return route.abort()
+                seen[address] = blur(answer.body())
+            route.fulfill(body=seen[address], content_type="image/png")
+
+        seen = {}
         page.route(f"{PICTURES}/**", picture)
+        page.route(f"{DISCOGS_PICTURES}/**", blurred)
         # The settings are shown without a load that runs, which would take the place of the button
         page.route("**/task_etl_id", lambda route: route.fulfill(json={"task_id": None if name == "settings" else "demo"}))
         page.route("**/check_task**", lambda route: route.fulfill(json=PROGRESS))
         for name in names:
             address, part = SCREENS[name]
+            if own:
+                address = OWN[name]
+            chosen = (OWN_CHOSEN if own else CHOSEN).get(name)
             # Another part of the page that is open would not be loaded again
             page.goto("about:blank")
             answer = page.goto(base + address, wait_until="networkidle" if name != "load" else "load")
             page.wait_for_timeout(2500 if name == "load" else 300)
             if not answer.ok or errors:
                 raise SystemExit(f"{name}: {address} answers {answer.status}. {' '.join(errors)}")
-            if name in CHOSEN:
-                page.locator(CHOSEN[name]).first.click()
+            if chosen:
+                page.locator(chosen).first.click()
                 page.mouse.move(0, 0)
             if part:
                 # The menu stays at the top of the window, so it would be in front of a part
-                page.add_style_tag(content=".sticky-top { position: static !important }")
+                page.add_style_tag(content=".sticky-top, .universe-growth { position: static !important }")
             data = page.locator(part).screenshot() if part else page.screenshot()
             new, file = io.BytesIO(), OUT / f"{name}.webp"
-            Image.open(io.BytesIO(data)).convert("RGB").save(new, "WEBP", quality=82, method=6)
+            shot = Image.open(io.BytesIO(data)).convert("RGB")
+            if own and name in CUT_OFF:
+                shot = shot.crop((0, 0, shot.width, min(shot.height, HEIGHT)))
+            shot.save(new, "WEBP", quality=82, method=6)
             if not looks_the_same(new, file):
                 file.write_bytes(new.getvalue())
             print(f"{name:12} {(OUT / f'{name}.webp').stat().st_size // 1024:5} KB")
@@ -485,7 +562,12 @@ def shoot(base: str, names: list) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--only", action="append", choices=SCREENS, help="only this screen; can be repeated")
+    parser.add_argument("--collection", type=Path, help="the database of a real collection, for the screens in OWN")
     arguments = parser.parse_args()
+    own = arguments.collection is not None
+    names = arguments.only or [name for name in SCREENS if (name in OWN) == own]
+    if own and (others := set(names) - set(OWN)):
+        parser.error(f"not from a real collection: {', '.join(sorted(others))}")
     with tempfile.TemporaryDirectory() as folder:
-        shoot(start_app(Path(folder)), arguments.only or list(SCREENS))
+        shoot(start_app(Path(folder), arguments.collection and arguments.collection.resolve()), names, own)
         os.chdir(ROOT)

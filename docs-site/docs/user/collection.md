@@ -8,7 +8,7 @@ icon: lucide/disc-3
 
 ## 🎤 Artists {#artists}
 
-![The page Artists: one artist of today with three ways to go on, the tuner on Rock, and the artists of that genre as on the poster of a festival](../images/screens/artists.webp){ .screenshot loading=lazy }
+![The page Artists: one artist of today with ways to go on, and the tuner on Rock](../images/screens/artists.webp){ .screenshot loading=lazy }
 
 ### Out of your collection today {#today}
 

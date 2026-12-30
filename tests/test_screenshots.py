@@ -30,3 +30,12 @@ def test_the_screenshots_are_small_enough_for_the_image():
     limit = eval(compile(ast.Expression(_value("MAX_TOTAL")), "screenshots.py", "eval"))
 
     assert sum(file.stat().st_size for file in SCREENS.iterdir()) <= limit
+
+
+def test_no_screen_with_prices_or_settings_is_of_a_real_collection():
+    own = ast.literal_eval(_value("OWN"))
+    screens = ast.literal_eval(_value("SCREENS"))
+
+    assert set(own) < set(screens)
+    private = [name for name, (address, _) in screens.items() if address.startswith(("/figures/", "/config"))]
+    assert private and not set(private) & set(own)

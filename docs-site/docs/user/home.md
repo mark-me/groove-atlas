@@ -14,7 +14,7 @@ The field at the top finds the artists and records with a text in their name, wh
 
 Your collection as a universe. Every album you have is a star, and albums that belong together are a galaxy: they share musicians, or have styles that often go together in your collection.
 
-![The first page: the search field, and below it the albums as stars in four galaxies, each with its name and styles, with thin lines between them, and then the cards of today](../images/screens/universe.webp){ .screenshot loading=lazy }
+![The first page: the search field, and below it the albums as stars in galaxies, each with its name and styles, with thin lines between them](../images/screens/universe.webp){ .screenshot loading=lazy }
 
 - **A galaxy** is named after the two artists with the most albums in it. Below that are the styles that are more common there than in the rest of your collection, and how many albums it has. [Choose one](#galaxy) to see what is in it.
 - **Point at a star** to read which album it is, and choose it for [its card](#galaxy). See [how to read a picture](exploring.md#reading).

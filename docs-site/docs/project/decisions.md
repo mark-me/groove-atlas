@@ -97,3 +97,11 @@ A decision that a test checks names the test. The others are checked when a chan
 **Rules out:** a setting of the owner that the environment replaces; settings in the database, which a load and a backup copy; guessing what a wrong line in the file means.
 
 **Checked by:** `tests/test_settings.py`, `test_an_installation_that_updates_keeps_its_settings` and `test_a_file_that_cannot_be_used_opens_nothing_and_says_why`.
+
+### D10 · Screenshots show no cover that can be recognised {#d10}
+
+**Decided:** The screenshots in the user guide and the README are of the owner's own collection, with the covers and the pictures of artists blurred until they cannot be recognised. What the collection is worth is not in them: the screens with prices, and the settings, show a made-up collection.
+
+**Why:** Records that exist say more than made-up ones. Discogs gives its images for personal use, and the guide is public. What a collection is worth is nobody else's business.
+
+**Rules out:** a cover or a face in the documentation that can be recognised; prices or the value of a real collection in it.
