@@ -1,5 +1,6 @@
 """What the pages show: the queries on the collection, without any HTML."""
 
+from .album import Album
 from .around import Around
 from .artists import Artists
 from .balloons import balloons

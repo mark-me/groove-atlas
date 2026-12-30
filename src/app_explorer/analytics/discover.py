@@ -1,6 +1,6 @@
 """The queries behind the page with what is missing from the collection, over all its artists."""
 
-from app_explorer.missing import sql_missing
+from app_explorer.missing import add_addresses, sql_missing, with_details
 from db_operations import DBStorage
 
 from .paging import divide
@@ -145,7 +145,7 @@ class Discover(DBStorage):
         releases = self.read_sql(sql, **choice).to_dicts()
         for release in releases:
             release["id_release_owned"] = None
-            release["url_discogs"] = f"https://www.discogs.com/{release['type']}/{release['id']}"
+        add_addresses(releases, with_details(self))
         return {
             "releases": releases[:QTY_PER_PAGE],
             "best": releases if page == 1 else [],

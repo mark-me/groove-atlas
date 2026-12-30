@@ -45,8 +45,8 @@ TABLES = {
     # Who is on the records and was asked for a picture, also if Discogs had none
     "picture_asked": "id_artist BIGINT, dt_asked TIMESTAMP",
     # What is missing of an artist and was asked for: `type` and `id_album` are those of `artist_masters`.
-    # `is_known`: whether Discogs has it
-    "album": "type VARCHAR, id_album BIGINT, is_known BOOLEAN, dt_asked TIMESTAMP",
+    # `is_known`: whether Discogs has it. `url_cover` is larger than the picture in `artist_masters`
+    "album": "type VARCHAR, id_album BIGINT, is_known BOOLEAN, dt_asked TIMESTAMP, url_cover VARCHAR",
     "album_genres": "type VARCHAR, id_album BIGINT, name_genre VARCHAR",
     "album_styles": "type VARCHAR, id_album BIGINT, name_style VARCHAR",
     "album_tracks": "type VARCHAR, id_album BIGINT, position VARCHAR, title VARCHAR, duration VARCHAR",

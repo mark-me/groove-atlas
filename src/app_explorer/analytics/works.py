@@ -17,10 +17,11 @@ def works(records: list, releases: list) -> dict:
     Returns:
         dict: What is there to `have` and to `miss`, the best known of those first, and whether it
             `has_numbers`: how many people have a release. Each has an `id_release`, None for what
-            is missed, a `title`, `year`, `url_cover`, `url_discogs`, `qty_has` and `size`.
+            is missed, a `title`, `year`, `url_cover`, `url_discogs`, `album` (for the
+            address of its page), `qty_has` and `size`.
     """
     have = {
-        record["id_release"]: {**record, "url_discogs": None, "qty_has": None} for record in records
+        record["id_release"]: {**record, "url_discogs": None, "album": None, "qty_has": None} for record in records
     }
     albums = {}
     for record in records:
@@ -35,6 +36,7 @@ def works(records: list, releases: list) -> dict:
             "year": release["year"] or None,
             "url_cover": release["url_thumb"],
             "url_discogs": release["url_discogs"],
+            "album": release["album"],
             # A database from before the numbers were kept has no such column
             "qty_has": release.get("qty_has"),
         }

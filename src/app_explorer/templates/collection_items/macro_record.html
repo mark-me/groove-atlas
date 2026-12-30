@@ -1,0 +1,76 @@
+{% import 'people/macro_people.html' as people_macro -%}
+
+{# Someone on a record or an album, with the covers of your records they are on #}
+{% macro player(person, text) %}
+    <li>
+      {{ people_macro.picture_small(person) }}
+      <div class="players-who">{{ people_macro.link_person(person) }}<span>{{ text }}</span></div>
+      {% if person.others %}
+      <div class="players-others">
+        {% for other in person.others[:4] %}<a href="{{ url_for('collection_item', id_release=other.id_release) }}" title="{{ other.title }}"><img src="{{ other.url_thumb or '/static/icons/vinyl-record.svg' }}" width="52" height="52" loading="lazy" alt="{{ other.title }}" /></a>{% endfor %}
+        {% if person.others|length > 4 %}<a href="{{ people_macro.to_person(person) }}">+{{ person.others|length - 4 }}<span class="visually-hidden"> other records with {{ person.name_artist }}</span></a>{% endif %}
+      </div>
+      {% endif %}
+    </li>
+{% endmacro %}
+
+{% macro to_videos(videos) %}
+  {% for video in videos %}<a class="pill record-listen" href="{{ video.url_video }}" target="_blank" rel="noopener" title="{{ video.title }}">Listen{% if videos|length > 1 %} {{ loop.index }}{% endif %}</a>{% endfor %}
+{% endmacro %}
+
+{% macro side(one, place) %}
+<div class="turntable-side" data-side="{{ place }}">
+  {% if one.has_rings %}
+  {% set tracks = one.tracks|rejectattr('is_heading')|list %}
+  {# The list next to it holds the same, for the keyboard and for who does not see it #}
+  <svg class="turntable-record" viewBox="0 0 580 500" aria-hidden="true">
+    <circle cx="250" cy="250" r="242" class="turntable-disc" />
+    {% for track in tracks %}<circle cx="250" cy="250" r="{{ track.ring.radius }}" stroke-width="{{ track.ring.width }}" class="turntable-ring{% if loop.first %} is-on{% endif %}" data-ring="{{ loop.index0 }}"><title>{{ track.title }}</title></circle>{% endfor %}
+    <circle cx="250" cy="250" r="80" class="turntable-label" />
+    {% if one.name and one.name.startswith('side') %}<text x="250" y="226">{{ one.name[5:] }}</text>{% endif %}
+    <circle cx="250" cy="250" r="5" class="turntable-hole" />
+    <path class="turntable-arm" d="{{ tracks[0].ring.arm }}" />
+    <circle cx="540" cy="70" r="22" class="turntable-foot" /><circle cx="540" cy="70" r="9" class="turntable-pin" />
+  </svg>
+  {% endif %}
+  <div>
+    {% if one.name or one.length %}<h3>{{ one.name|capitalize if one.name and not one.name.startswith('side') else one.name|replace('side', 'Side') if one.name else 'In all' }}{% if one.length %}, {{ one.length }}{% endif %}</h3>{% endif %}
+    <ol class="turntable-tracks">
+      {% set count = namespace(at=0) %}
+      {% for track in one.tracks %}
+        {% if track.is_heading %}<li class="is-heading">{{ track.title }}</li>
+        {% else %}
+        <li{% if count.at == 0 and one.has_rings %} class="is-on"{% endif %}>
+          {% if one.has_rings %}<button type="button" data-track="{{ count.at }}" data-arm="{{ track.ring.arm }}" aria-pressed="{{ 'true' if count.at == 0 else 'false' }}">
+          {%- else %}<span class="turntable-track">{% endif -%}
+            <span>{{ track.position or '' }}</span><b>{{ track.title }}</b><span>{{ track.duration or '' }}</span>
+          {%- if one.has_rings %}</button>{% else %}</span>{% endif %}
+          {{ to_videos(track.videos) }}
+        </li>
+        {% set count.at = count.at + 1 %}
+        {% endif %}
+      {% endfor %}
+    </ol>
+    {% if one.has_rings and not one.has_lengths %}<p class="small text-body-secondary">The length of every track is not known, so the rings are equally wide.</p>{% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{# A turntable per side, and the videos that belong to no track #}
+{% macro tracks(turntable) %}
+{% if turntable.sides or turntable.videos %}
+<section id="tracks" class="record-part">
+  <h2>{{ 'Tracks' if turntable.sides else 'Videos' }}</h2>
+  {% for one in turntable.sides %}{{ side(one, loop.index0) }}{% endfor %}
+  {% if turntable.sides|length > 1 %}
+  <div class="turntable-turn" hidden>
+    {% for one in turntable.sides %}<button type="button" class="pill" data-turn="{{ loop.index0 }}">Turn to {{ one.name }}</button>{% endfor %}
+  </div>
+  {% endif %}
+  {% if turntable.videos %}
+    {% if turntable.sides %}<h3>Other videos</h3>{% endif %}
+    <ul class="record-videos">{% for video in turntable.videos %}<li><a href="{{ video.url_video }}" target="_blank" rel="noopener">{{ video.title or 'Video' }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endmacro %}

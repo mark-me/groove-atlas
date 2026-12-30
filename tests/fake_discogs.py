@@ -119,6 +119,7 @@ def _album(id_master: int) -> dict:
             {"position": "", "type_": "heading", "title": "Side one", "duration": ""},
             {"position": "A1", "type_": "track", "title": "Start", "duration": "4:05", "extraartists": [_artist_ref(3, role="Guitar")]},
         ],
+        "images": [{"type": kind, "uri": f"{kind}-{id_master}.jpg"} for kind in ("secondary", "primary")],
         "videos": [{"uri": f"https://example.org/{id_master}", "title": "Start", "duration": 245, "description": "", "embed": True}],
     }
 

@@ -124,7 +124,7 @@
     text-decoration: none;
 }
 
-.opener-label:hover {
+a.opener-label:hover {
     border-color: var(--groove-yellow);
 }
 

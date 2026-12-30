@@ -11,7 +11,8 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - A load [keeps the answers of Discogs](features/keep-the-answers.md) in `answers.db`, next to the database, so a later version can use more of them without asking again. Nothing on the pages uses it yet. You can [remove it](../user/installation.md#storage).
-- A load fetches [the genres, tracks and videos](../user/connect-discogs.md#albums) of 500 albums you miss, the best known first, which takes about nine minutes. No page shows the tracks and videos yet.
+- A load fetches [the genres, tracks and videos](../user/connect-discogs.md#albums) of 500 albums you miss, the best known first, which takes about nine minutes.
+- An album you miss has [a page of its own](../user/discover.md#album), with its tracks and videos, and who on it you know from your records. It opens from **Discover**, the radar, the first page, and the pages of artists and records. One that no load has the details of opens at Discogs, as before.
 
 ### 🔄 Changed
 

@@ -6,7 +6,7 @@ icon: lucide/headphones
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Planned | [#151](https://github.com/mark-me/groove-atlas/issues/151) | [Details of the albums you miss](album-details.md) · [Records](records.md) · [The best known you do not have](best-known.md) |
+| [v0.9.0](../roadmap.md#v090) | Done | [#151](https://github.com/mark-me/groove-atlas/issues/151) | [Details of the albums you miss](album-details.md) · [Records](records.md) · [The best known you do not have](best-known.md) |
 
 ## Why
 
@@ -24,7 +24,7 @@ A button opens the album at Discogs.
 
 ## Rules
 
-- **It opens from** **Discover**, the radar, and **What you miss** on the page of an artist.
+- **It opens from** every place that shows what you miss: **Discover**, the radar, the pages of an artist and a record, and **Worth finding** on the first page.
 - **An album without details yet** opens at Discogs, as now. The app never asks Discogs for them while you wait.
 - **A video** opens on the site where it is hosted, as on the page of a record.
 - **The people** are those that Discogs names with the tracks of the album. That is not filled in for every album, so the page does not say that nobody else is on it. Which roles count follows [D5](../decisions.md#d5).
@@ -37,7 +37,7 @@ Prices, the versions of an album, and playing a video on the page itself.
 
 ## Done when
 
-- [ ] An album with details has its page, and one without opens at Discogs
-- [ ] The artists and people you know are on it, with a link that works
-- [ ] The address of an album that you have by now leads to your record
-- [ ] It can be used on a phone and with the keyboard
+- [x] An album with details has its page, and one without opens at Discogs
+- [x] The artists and people you know are on it, with a link that works
+- [x] The address of an album that you have by now leads to your record
+- [x] It can be used on a phone and with the keyboard

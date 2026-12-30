@@ -28,7 +28,7 @@ def titles(client):
     def run(**query) -> list:
         page = client.get("/discover", query_string=query)
         assert page.status_code == 200
-        return re.findall(r'<a href="https://www\.discogs\.com/[^"]+"[^>]*>([^<]+)</a>', page.text)
+        return re.findall(r'<a href="(?:https://www\.discogs\.com|/album)/[^"]+"[^>]*>([^<]+)</a>', page.text)
 
     return run
 

@@ -43,7 +43,7 @@ PARTS = (
             Tab("Records", "collection_items", ("collection_items_all", "collection_item")),
         ),
     ),
-    Part("Discover", "compass", (Tab("Discover", "discover"),)),
+    Part("Discover", "compass", (Tab("Discover", "discover", ("album",)),)),
     Part(
         "Connections",
         "circle-nodes",
@@ -69,6 +69,7 @@ GUIDE = {
     "collection_items_all": "collection/#collection-items",
     "collection_item": "collection/#record",
     "discover": "discover/",
+    "album": "discover/#album",
     "connections": "connections/#connections",
     "people": "connections/#people",
     "person": "connections/#person",

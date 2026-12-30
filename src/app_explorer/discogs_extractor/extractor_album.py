@@ -109,7 +109,10 @@ class ETLAlbums(DiscogsETL):
             self._details(key, details)
         # Last, as this row says that the album is complete
         self.db.store_append(
-            pl.DataFrame([key | {"is_known": details is not None, "dt_asked": dt.datetime.now()}]),
+            pl.DataFrame(
+                [key | {"is_known": details is not None, "dt_asked": dt.datetime.now(), "url_cover": _cover(details or {})}],
+                schema_overrides={"url_cover": pl.String},
+            ),
             name_table="album",
         )
 
@@ -136,3 +139,9 @@ class ETLAlbums(DiscogsETL):
                 self.db.store_append(
                     self._to_frame([row | key for row in rows], keys | columns), name_table=name_table
                 )
+
+
+def _cover(details: dict) -> str | None:
+    """The address of the cover: the image that Discogs calls the primary one, or else the first."""
+    images = sorted(details.get("images") or [], key=lambda image: image.get("type") != "primary")
+    return next((image["uri"] for image in images if image.get("uri")), None)

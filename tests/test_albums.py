@@ -64,7 +64,7 @@ def test_what_discogs_has_of_an_album_is_kept(load, query, works):
 
     load(14)
 
-    assert query("SELECT type, id_album, is_known FROM album") == [("master", 301, True)]
+    assert query("SELECT type, id_album, is_known, url_cover FROM album") == [("master", 301, True, "primary-301.jpg")]
     kept = {
         table: query(f"SELECT * EXCLUDE (type, id_album) FROM album_{table} WHERE type = 'master' AND id_album = 301")
         for table in ("genres", "styles", "tracks", "track_artists", "videos")

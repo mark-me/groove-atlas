@@ -29,7 +29,7 @@ Four cards with something of your collection, another each day:
 | Card | Shows |
 | ---- | ----- |
 | **Out of your collection** | The [record of today](collection.md#today) |
-| **Worth finding** | One of the fifty [best known releases you do not have](discover.md), which opens at Discogs |
+| **Worth finding** | One of the fifty [best known releases you do not have](discover.md), which opens [its page](discover.md#album) or else Discogs |
 | **On many of your records** | One of the twelve [people](connections.md#people) who play on the most of your records by others |
 | **In figures** | The [year](figures.md#years) that most of your music is from |
 

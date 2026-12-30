@@ -52,3 +52,33 @@ def sql_missing(db: DBStorage) -> str:
             GROUP BY am.type, am.id_master, am.id_artist, a.name_artist
         )
     """
+
+
+def with_details(db: DBStorage) -> set:
+    """The albums that a load has the details of, so they have a page.
+
+    Args:
+        db (DBStorage): The database to look in.
+
+    Returns:
+        set: The type and the id of each.
+    """
+    # A database from before the app kept them does not have the table
+    if not db.table_exists("album"):
+        return set()
+    return set(db.read_sql("SELECT type, id_album FROM album WHERE is_known").iter_rows())
+
+
+def add_addresses(rows: list, details: set, name_id: str = "id") -> None:
+    """Adds where a release opens: `album`, for the address of its page, and `url_discogs`.
+
+    Args:
+        rows (list): The releases, each with a `type` and an id.
+        details (set): Which have a page, as `with_details` gives them. The others get None as `album`.
+        name_id (str): What the id is called.
+    """
+    for row in rows:
+        type_album, id_album = row["type"], row[name_id]
+        row["url_discogs"] = f"https://www.discogs.com/{type_album}/{id_album}"
+        has_page = (type_album, id_album) in details
+        row["album"] = {"type_album": type_album, "id_album": id_album} if has_page else None

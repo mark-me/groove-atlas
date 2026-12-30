@@ -1,0 +1,50 @@
+{% extends 'layout.html' %}
+{% import 'macro_cards.html' as card_macro -%}
+{% import 'collection_items/macro_record.html' as record_macro -%}
+
+{% macro label(kind, one) -%}
+  {% if one.is_owned %}<a class="opener-label" href="{{ url_for('collection_items', **{kind: one.name}) }}">{{ one.name }}</a>{% else %}<span class="opener-label">{{ one.name }}</span>{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
+<script type="module" src="{{ url_for('static', filename='record.js') }}"></script>
+
+<header class="opener is-large">
+  <div class="opener-picture is-missed"><img class="img-fluid" src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="400" height="400" alt="" /></div>
+  <div class="opener-who">
+    <h1>{{ item.title }}</h1>
+    <p class="record-by">{{ card_macro.by_artists(item.artists) }}</p>
+    {% if item.year or item.name_format %}<p>{{ [item.year, item.name_format]|select|join(' · ') }}</p>{% endif %}
+  </div>
+  <div class="opener-on">
+    {% if item.genres or item.styles %}
+    <p class="opener-labels">
+      {% for genre in item.genres %}{{ label('genre', genre) }}{% endfor %}
+      {% for style in item.styles %}{{ label('style', style) }}{% endfor %}
+    </p>
+    {% endif %}
+    <p class="opener-since">Not in your collection.{% if item.qty_has %} {{ '{:,}'.format(item.qty_has) }} {{ 'person has' if item.qty_has == 1 else 'people have' }} it.{% endif %}</p>
+    <div class="opener-buttons">
+      {% if item.videos %}<a class="pill is-on" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a>{% endif %}
+      <a class="pill" href="{{ url_discogs }}" target="_blank" rel="noopener">At Discogs</a>
+    </div>
+  </div>
+</header>
+
+{% if people %}
+<section id="people" class="record-part">
+  <h2>You know them from</h2>
+  <ul class="players">
+    {% for person in people %}
+    {{ record_macro.player(person, [person.roles|join(', '), 'on ' ~ card_macro.records(person.qty_records) ~ ' of yours']|select|join(' · ')) }}
+    {% endfor %}
+  </ul>
+  {# Without the script everyone is shown #}
+  <button type="button" class="pill" data-all hidden>Show all {{ people|length }}</button>
+</section>
+{% endif %}
+
+{{ record_macro.tracks(turntable) }}
+{% endblock %}
