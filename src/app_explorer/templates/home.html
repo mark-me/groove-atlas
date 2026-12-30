@@ -4,14 +4,6 @@
 
 {% macro album(id_release) %}<a href="/collection_item/{{ id_release }}">{{ universe.albums[id_release] }}</a>{% endmacro %}
 
-{# Where something is in the picture, in percent: --x, --y and --w for a wide screen, with an m or n for the others #}
-{% macro at(places) -%}
-  {%- for screen, letter in (('wide', ''), ('middle', 'm'), ('narrow', 'n')) -%}
-    {%- set all, place = universe.screens[screen], places[screen] -%}
-    --{{ letter }}x: {{ (place.x / all.width * 100)|round(2) }}%; --{{ letter }}y: {{ (place.y / all.height * 100)|round(2) }}%; --{{ letter }}w: {{ (place.box / all.width * 100)|round(2) }}%{% if place.part %}; --{{ letter }}p: {{ place.part }}%{% endif %}{% if not loop.last %}; {% endif %}
-  {%- endfor -%}
-{%- endmacro %}
-
 {# The picture of a card is what is between the tags of the call. The link of the title is over all of it #}
 {% macro card(head, title, address, text, more, more_address, elsewhere=false) %}
 <li>
@@ -40,45 +32,7 @@
   {# Empty without a space or a line, as style.css then shows the universe #}
   <div id="found">{% if found %}{% include 'home_found.html' %}{% endif %}</div>
   {% if universe %}
-  {# The names of over a thousand albums are here once, in the list. universe.js gives each star its name
-     from there; without it the stars are only for a mouse, and the list is there for everyone #}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/universe.css') }}" />
-  <script type="module" src="{{ url_for('static', filename='universe.js') }}"></script>
-  <div id="universe">
-  <div class="universe" role="group" aria-label="Your albums, in galaxies" style="{% for screen, all in universe.screens.items() %}--{{ screen }}: {{ all.width }} / {{ all.height }}{% if not loop.last %}; {% endif %}{% endfor %}">
-    {% for galaxy in universe.galaxies %}
-      {% set nth = loop.index0 %}
-      {% set places = {} %}
-      {% for screen, all in universe.screens.items() %}{% set _ = places.update({screen: dict(all.places[nth], part=(galaxy.width / all.places[nth].box * 100)|round(2))}) %}{% endfor %}
-      <div class="universe-galaxy" role="group" aria-label="{{ galaxy.name or 'Your albums' }}" style="{{ at(places) }}">
-        <svg viewBox="0 0 {{ galaxy.width }} {{ galaxy.height }}" aria-hidden="true">
-          <ellipse class="universe-haze" cx="{{ galaxy.width / 2 }}" cy="{{ galaxy.height / 2 }}" rx="{{ galaxy.width * 0.6 }}" ry="{{ galaxy.height * 0.6 }}" />
-          {% for star in galaxy.stars -%}
-            <a href="/collection_item/{{ star.id_release }}" data-star="{{ star.id_release }}"{% if star.is_faint %} class="is-faint"{% endif %} tabindex="-1"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ universe.r }}" /></a>
-          {%- endfor %}
-        </svg>
-        {% if galaxy.name %}<a class="universe-name" href="#galaxy-{{ galaxy.id_galaxy }}"><b>{{ galaxy.name }}</b> <span>{{ galaxy.about }}</span></a>{% endif %}
-      </div>
-    {% endfor %}
-    {% for id_release in universe.loose %}
-      {% set nth = loop.index0 %}
-      {% set places = {} %}
-      {% for screen, all in universe.screens.items() %}{% set _ = places.update({screen: dict(all.loose[nth], box=2 * universe.r)}) %}{% endfor %}
-      <a class="universe-loose is-faint" href="/collection_item/{{ id_release }}" data-star="{{ id_release }}" tabindex="-1" aria-hidden="true" style="{{ at(places) }}"></a>
-    {% endfor %}
-    {% for screen in ('wide', 'middle') %}
-      <svg class="universe-lines is-{{ screen }}" viewBox="0 0 {{ universe.screens[screen].width }} {{ universe.screens[screen].height }}" aria-hidden="true">
-        {% for lines in universe.screens[screen].lines %}<g data-bundle="{{ loop.index0 }}">{% for path in lines %}<path d="{{ path }}" />{% endfor %}</g>{% endfor %}
-      </svg>
-    {% endfor %}
-    <svg class="universe-defs" aria-hidden="true"><radialGradient id="haze"><stop offset="0" stop-color="#3FA9B5" stop-opacity=".45" /><stop offset="1" stop-color="#3FA9B5" stop-opacity="0" /></radialGradient></svg>
-    <div class="universe-tip" id="universe-tip" aria-hidden="true" hidden></div>
-    <section class="universe-card" id="universe-card" tabindex="-1" aria-label="What ties two galaxies" hidden>
-      <button type="button" class="btn-close" aria-label="Close"></button>
-      <div></div>
-    </section>
-  </div>
-  </div>
+  {% include 'universe.html' %}
   {% elif needs_load %}
   <p class="text-center mb-0" id="needs-load">Your albums are not in galaxies yet. The next load puts them there: start one at <a href="{{ url_for('settings.page') }}">Settings</a>.</p>
   {% endif %}
@@ -86,8 +40,11 @@
 
 {% if universe %}
 <section id="about-universe" class="mb-4">
-  <p class="small text-body-secondary mt-3 mb-2">A star is an album. Albums are together when they share musicians, or have styles that often go together in your collection. A faint star is an outsider: it has little in common with the others. Choose a star to open the album.
-    {%- if universe.bundles %}<span class="universe-has-lines"> A bundle of lines is one album that ties two galaxies nearly by itself: each line goes to an album it shares a player with.</span>{% endif %}</p>
+  <p class="small text-body-secondary mt-3 mb-2" id="universe-about">
+    {%- if look.galaxy %}Each group has its styles and its main artists below it. In its middle are the albums most like the others, and a faint star around it is an outsider. Choose a star to see what it is close to.{% if look.galaxy.name %} All of them are <a href="#galaxy-{{ look.galaxy.id_galaxy }}">in the list</a>.{% endif %}
+    {%- else %}A star is an album. Albums are together when they share musicians, or have styles that often go together in your collection. A faint star is an outsider: it has little in common with the others. Choose a galaxy to see the groups in it, or a star to see what the album is close to.
+      {%- if universe.bundles and not look.artist %}<span class="universe-has-lines"> A bundle of lines is one album that ties two galaxies nearly by itself: each line goes to an album it shares a player with.</span>{% endif %}
+    {%- endif %}</p>
   <details id="universe-list">
     <summary>As a list</summary>
     {% if universe.bundles %}

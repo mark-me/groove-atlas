@@ -78,8 +78,36 @@
     opacity: .2;
 }
 
+/* An artist that is lit up, and the album of the card */
+.universe.has-lit a:not(.is-lit) circle,
+.universe.has-lit .universe-loose:not(.is-lit) {
+    opacity: .2;
+}
+
+.universe .is-lit circle,
+.universe .is-open circle {
+    fill: var(--groove-coral);
+    opacity: 1;
+}
+
+.universe .is-open circle {
+    stroke: #FFFFFF;
+    stroke-width: 1.5;
+}
+
+.universe-loose.is-lit,
+.universe-loose.is-open {
+    background: var(--groove-coral);
+    opacity: 1;
+}
+
+.universe-loose.is-open {
+    box-shadow: 0 0 0 1.5px #FFFFFF;
+}
+
 .universe-name {
     display: block;
+    margin: 0;
     padding: 2px 4px;
     border-radius: .375rem;
     color: #FFFFFF;
@@ -107,6 +135,67 @@
 .universe-name span {
     color: #C6D3D8;
     font-size: .8125rem;
+}
+
+.universe-name i {
+    color: var(--groove-coral);
+    font-style: normal;
+    font-weight: 600;
+}
+
+/* Below the menu, which stays at the top of the window */
+#universe {
+    scroll-margin-top: 5rem;
+}
+
+/* Room for the card, which is higher than the picture of a few albums */
+#universe:has(.universe-album) {
+    min-height: 37rem;
+}
+
+/* What is above the picture: where you are, and who to light up */
+.universe-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    align-items: center;
+    max-width: 71rem;
+    margin: 0 auto .75rem;
+}
+
+.universe-tools p {
+    margin: 0;
+}
+
+.universe-tools p:focus,
+.universe-card:focus {
+    outline: none;
+}
+
+.universe-tools span {
+    color: #C6D3D8;
+    font-size: .875rem;
+}
+
+.universe-tools form {
+    margin-left: auto;
+}
+
+.universe-tools input[type="search"] {
+    width: 15rem;
+    min-height: 2.75rem;
+    border-color: #8FA6B2;
+    border-radius: 1.375rem;
+    background: transparent;
+}
+
+#universe-lit:empty {
+    display: none;
+}
+
+#universe-lit {
+    width: 100%;
+    text-align: right;
 }
 
 .universe-lines {
@@ -164,11 +253,12 @@
 
 .universe-card {
     position: absolute;
+    top: 0;
     right: 0;
-    bottom: 0;
     z-index: 3;
     width: 22rem;
-    max-height: 75%;
+    /* A small picture can be lower than the card */
+    max-height: max(100%, 32rem);
     overflow: auto;
     padding: 1rem;
     border: 1px solid #8FA6B2;
@@ -185,6 +275,32 @@
 .universe-card .btn-close {
     float: right;
     margin: 0 0 .5rem .5rem;
+}
+
+.universe-album img {
+    float: left;
+    margin: 0 .75rem .5rem 0;
+    border-radius: .25rem;
+}
+
+.universe-album h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.universe-album h3 {
+    clear: left;
+    margin: .75rem 0 .25rem;
+    font-size: .875rem;
+}
+
+.universe-album p {
+    margin: 0;
+}
+
+.universe-album .universe-why {
+    clear: left;
+    color: var(--groove-yellow);
 }
 
 .universe-card ul,
@@ -272,6 +388,15 @@
         display: none;
     }
 
+    #universe:has(.universe-album) { min-height: 0; }
+
+    .universe-tools form,
+    .universe-tools input[type="search"] {
+        width: 100%;
+    }
+
+    #universe-lit { text-align: left; }
+
     .universe-card {
         position: fixed;
         inset: auto .5rem .5rem !important;
@@ -286,4 +411,15 @@
     .universe-lines g {
         transition: none;
     }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/* A galaxy that opens grows from where it was, and goes back there. The rest of the page stays */
+::view-transition-group(*) {
+    animation-duration: .45s;
 }

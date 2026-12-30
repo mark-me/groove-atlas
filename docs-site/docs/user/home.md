@@ -16,16 +16,26 @@ Your collection as a universe. Every album you have is a star, and albums that b
 
 ![The first page: the search field, and below it the albums as stars in four galaxies, each with its name and styles, with thin lines between them, and then the cards of today](../images/screens/universe.webp){ .screenshot loading=lazy }
 
-- **A galaxy** is named after the two artists with the most albums in it. Below that are the styles that are more common there than in the rest of your collection, and how many albums it has. Choose the name to go to its albums in the list.
-- **Within a galaxy** the stars are in groups. The most typical albums are in the middle of a group.
-- **Point at a star** to read which album it is, and choose it to open [its page](collection.md#record). See [how to read a picture](exploring.md#reading).
+- **A galaxy** is named after the two artists with the most albums in it. Below that are the styles that are more common there than in the rest of your collection, and how many albums it has. [Choose one](#galaxy) to see what is in it.
+- **Point at a star** to read which album it is, and choose it for [its card](#galaxy). See [how to read a picture](exploring.md#reading).
 - **A faint star** is an outsider: it has little in common with the others. In a ring around a group it is with those it is closest to. Between the galaxies it fits nowhere.
 - **A bundle of thin lines** is one album that ties two galaxies nearly by itself. Each line goes to an album it shares a player with. Choose a bundle to light up its albums, with a card that names them and says through whom. Escape, the cross or an empty place ends it.
+- **Light up an artist**: type a name, and the albums they are on turn coral, with how many there are in each galaxy. It finds everyone who plays, sings, arranges, conducts or produces, not only who a record is by. **Show everything again** ends it.
 - **As a list** below the picture has what ties the galaxies, and every album by galaxy and group. On a phone there are no lines, and **Show it in the picture** in the list lights up the same albums.
 
-You have an album in more than one pressing? It is one star, and it opens the one you added first.
+You have an album in more than one pressing? It is one star, for the one you added first.
 
 A load makes the galaxies. With only a few albums they are all in one, without a name. A later load gives new albums a place and leaves the others where they are, until more than one in twenty is new: then everything is divided again. After an update from a version without galaxies, the first page asks for a load.
+
+### 🔭 In a galaxy {#galaxy}
+
+![An open galaxy: its name and styles above it, the albums as larger stars, and the card of the album that was chosen with what is close to it](../images/screens/galaxy.webp){ .screenshot loading=lazy }
+
+A galaxy opens in groups of up to five, each with its styles and its two main artists below it. The most typical albums are in the middle of a group. **All galaxies** or Escape goes back.
+
+Choosing a star shows a card with the album and [what is close to it](collection.md#record), and why. Choose one of those to go there, also in another galaxy, and walk on from album to album. The card of an outsider says that it is one. **Open the record** leads to its page.
+
+The galaxy, the album and the artist that is lit up are in the address, so your browser's back button returns to them and you can bookmark them.
 
 How the app finds what belongs together is explained on the website, in [From Alike to Galaxies](https://mark-me.github.io/groove-atlas/graphs/galaxies/).
 

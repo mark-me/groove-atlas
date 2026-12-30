@@ -10,7 +10,7 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
-- The first page shows your collection as [a universe](../user/home.md#universe): every album is a star, in galaxies of albums that share musicians or styles, with the albums that tie two galaxies. The next load makes the galaxies; until then the page asks for one.
+- The first page shows your collection as [a universe](../user/home.md#universe): every album is a star, in galaxies of albums that share musicians or styles, with the albums that tie two galaxies. A galaxy opens in groups, an album has a card with what is close to it, and you can light up an artist to see where their albums are. The next load makes the galaxies; until then the page asks for one.
 - The page of a record shows [the albums closest to it](../user/collection.md#record) in your collection, by who is on them and by style, and says why. They are there after the next load.
 
 ### 🗑️ Removed

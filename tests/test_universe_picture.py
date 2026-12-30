@@ -44,7 +44,7 @@ def part(page: str, start: str, end: str) -> str:
 
 
 def ids(text: str) -> list:
-    return [int(id_) for id_ in re.findall(r'href="/collection_item/(\d+)"', text)]
+    return [int(id_) for id_ in re.findall(r'href="/(?:collection_item/|\?album=)(\d+)"', text)]
 
 
 def made_up(*sizes: int, name: str = "Someone") -> list:
@@ -70,16 +70,17 @@ def test_every_album_is_a_star_once_and_is_in_the_list(two_galaxies, client):
     assert ids(part(page, 'id="galaxy-7"', "<h2")) == [3003, 3004, 3006]
     assert ids(part(page, "In no galaxy", "</details>")) == [3005]
     assert re.findall(r'data-star="(\d+)" class="is-faint"', picture) == ["3002"]
-    assert re.findall(r'class="universe-loose is-faint" href="/collection_item/(\d+)"', picture) == ["3005"]
+    assert re.findall(r'class="universe-loose is-faint" href="/\?album=(\d+)"', picture) == ["3005"]
     assert '<a href="/collection_item/3000">Player 100 – Record 3000 (1990)</a>' in listed
 
 
-def test_a_galaxy_has_its_name_and_leads_to_its_part_of_the_list(two_galaxies, client):
+def test_a_galaxy_has_its_name_and_opens(two_galaxies, client):
     page = client.get("/").text
 
-    names = re.findall(r'class="universe-name" href="#([^"]+)"><b>([^<]+)</b> <span>([^<]+)</span>', page)
-    assert names == [("galaxy-4", "Around Ann &amp; Co &amp; Bob", "Bop ·\N{NO-BREAK SPACE}3"), ("galaxy-7", "Around Max", "Dub, Roots ·\N{NO-BREAK SPACE}3")]
-    assert all(f'id="{address}"' in page for address, *_ in names)
+    names = re.findall(r'class="universe-name" href="/\?([^"]+)" data-galaxy="\d"><b>([^<]+)</b> <span>([^<]+)</span>', page)
+    assert names == [("galaxy=4", "Around Ann &amp; Co &amp; Bob", "Bop ·\N{NO-BREAK SPACE}3"), ("galaxy=7", "Around Max", "Dub, Roots ·\N{NO-BREAK SPACE}3")]
+    # Its part of the list is there from the galaxy that is open
+    assert 'href="#galaxy-4"' in client.get("/?galaxy=4").text and 'id="galaxy-4"' in page
 
 
 def test_what_ties_two_galaxies_is_a_bundle_and_in_the_list(two_galaxies, client):

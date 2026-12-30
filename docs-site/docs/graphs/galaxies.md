@@ -74,6 +74,6 @@ To find where an album you do not have would belong, the same is asked as for a 
 
 ## 🚪 From here {#from-here}
 
-- **In the app**: [The universe](../user/home.md#universe) on the first page shows the galaxies and what ties them. [Everyone at once](../user/connections.md#everyone) shows the communities of artists.
+- **In the app**: [The universe](../user/home.md#universe) on the first page shows the galaxies and what ties them, and each opens in its groups. [Everyone at once](../user/connections.md#everyone) shows the communities of artists.
 - **In the code**: [The network of artists](../developer/discogs-etl.md#network) has how the communities are made, [The galaxies](../developer/discogs-etl.md#galaxies) how the albums are divided, and [the design](../project/features/universe.md#tried) what was tried.
 - **Next**: [People and time](people.md)

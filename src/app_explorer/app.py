@@ -48,6 +48,7 @@ from app_explorer.analytics import (
     line_up,
     look_for,
     money,
+    names_like,
     queues,
     radars,
     rays,
@@ -100,7 +101,7 @@ app.jinja_env.globals.update(
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
     "home_search", "artists_search", "artists_more", "collection_items_search", "collection_items_more", "connections_network",
-    "discover_more",
+    "discover_more", "universe_artists",
 }
 
 # On the page of a record: how many that are like it, and that you miss by its artist
@@ -173,10 +174,18 @@ def home():
 
     This route renders the collection as a universe, and below it a card for each part of the app
     with something of today. With a text to search for (`q`), what was found takes their place.
+    The query can also have the `galaxy` to open, the `album` to show a card of, and the name of an
+    `artist` to light up.
     """
     return render_template(
         "home.html",
-        **first_page(file_db, today()),
+        **first_page(
+            file_db,
+            today(),
+            galaxy=request.args.get("galaxy", type=int),
+            album=request.args.get("album", type=int),
+            artist=request.args.get("artist", ""),
+        ),
         found=search(file_db, request.args.get("q", "")),
     )
 
@@ -192,6 +201,12 @@ def home_search():
     # So the way back from an artist or a record leads to what was found
     answer.headers["HX-Replace-Url"] = url_for("home", q=found["text"] if found else None)
     return answer
+
+
+@app.route("/universe_artists")
+def universe_artists():
+    """HTMX: the names to choose from while you type who to light up in the universe (`artist`)."""
+    return render_template("universe_artists.html", names=names_like(file_db, request.args.get("artist", "")))
 
 
 def today() -> datetime.date:
