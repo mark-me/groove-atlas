@@ -128,7 +128,7 @@ For as long as a load talks to Discogs, `keep_answers` in `answers.py` puts a fe
 - **What is kept** is each answer to a GET with status 200 that is JSON, in the place of the one before it at that address. What is under `/oauth/` is left out. The login goes in a header, so it is not in an address.
 - **A stop loses nothing**: each answer is committed at once, in the write-ahead log of SQLite. That does not wait for the disk, so a power cut can cost the last few.
 - **A damaged file** is replaced by a new one. After any other error, such as a full disk, the load keeps no more answers and goes on.
-- **It takes about 1.5 ms per answer**, measured with made-up answers of a hundred releases, while Discogs gives one answer a second. The log says at the end of a load how many answers it has kept, how long that took and how large the file is.
+- **It takes about 2 ms per answer**, while Discogs gives one answer a second. A load of a collection of 1,483 records kept 5,060 answers in 9.8 seconds, and `answers.db` was then 25.9 MB. The log says at the end of a load how many answers it has kept, how long that took and how large the file is.
 
 To read one:
 
