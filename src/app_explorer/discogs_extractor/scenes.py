@@ -1,12 +1,12 @@
 """Finds scenes: people who keep playing together, on records by several artists."""
 
-import random
 from collections import Counter, defaultdict
 from itertools import combinations
 
 import igraph as ig
 
 from .alike import LINE_UP
+from .leiden import leiden
 
 # Two people are tied when they are on so many albums together, by so many artists, within so many years
 TOGETHER, ARTISTS, YEARS = 2, 2, 8
@@ -51,13 +51,8 @@ def scenes(players: dict, leaders: dict, years: dict) -> list:
         return []
     place = {person: i for i, person in enumerate(ids)}
     graph = ig.Graph(n=len(ids), edges=[(place[a], place[b]) for a, b in tied])
-    ig.set_random_number_generator(random.Random(1))
-    try:
-        parts = graph.community_leiden(objective_function="modularity", weights=list(tied.values()), n_iterations=10)
-    finally:
-        ig.set_random_number_generator(random)
     found = []
-    for part in parts:
+    for part in leiden(graph, list(tied.values())):
         core = {ids[i] for i in part}
         albums = [
             a for a in players

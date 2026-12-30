@@ -109,84 +109,45 @@ class DeriveArtist(DBStorage):
         self.drop_table(name_table="qty_collection_items")
 
     def _create_tables_genre_style_similarity(self) -> None:
-        """Creates tables for artist similarity based on genres and styles.
+        """Creates the tables with how alike two artists are, by the genres and styles of your records.
 
-        This method creates two tables: 'artist_similarity_genres' and 'artist_similarity_styles'.
-        These tables store Jaccard similarity coefficients between artists based on shared
-        genres and styles in their releases within the user's collection.
+        'artist_similarity_genres' and 'artist_similarity_styles' have every pair of artists, also those
+        that share nothing. How alike they are is the Jaccard index: how many genres they share, divided
+        by how many different ones they have together. Two with the same ones score 1.
         """
-        if self.table_exists("artist_similarity_genres"):
-            self.drop_table("artist_similarity_genres")
-        if self.table_exists("artist_similarity_styles"):
-            self.drop_table("artist_similarity_styles")
-        sql_genres = """
-            CREATE TABLE artist_similarity_genres AS
-            SELECT a.id_artist,
-                b.id_artist,
-                SUM(CAST(a.name_genre = b.name_genre AS INT)) AS qty_similar,
-                COUNT(*) AS qty_all,
-                (qty_similar/qty_all) as similarity_jaccard
-            FROM (
-                        SELECT DISTINCT
-                            ra.id_artist,
-                            rg.name_genre
-                        FROM collection_items ci
-                        INNER JOIN release_artists ra
-                        ON ra.id_release = ci.id_release
-                        LEFT JOIN release_genres rg
-                        ON rg.id_release = ci.id_release
-                        LEFT JOIN release_styles rs
-                        ON rs.id_release = ci.id_release
-            ) AS a
-            FULL JOIN (
-                        SELECT DISTINCT
-                            ra.id_artist,
-                            rg.name_genre
-                        FROM collection_items ci
-                        INNER JOIN release_artists ra
-                        ON ra.id_release = ci.id_release
-                        LEFT JOIN release_genres rg
-                        ON rg.id_release = ci.id_release
-                        LEFT JOIN release_styles rs
-                        ON rs.id_release = ci.id_release
-            ) as b
-            ON a.id_artist <> b.id_artist
-            GROUP BY
+        for kind in ("genre", "style"):
+            sql = f"""
+                CREATE OR REPLACE TABLE artist_similarity_{kind}s AS
+                WITH has AS (
+                    SELECT DISTINCT ra.id_artist, rk.name_{kind} AS name
+                    FROM collection_items ci
+                    INNER JOIN release_artists ra
+                    ON ra.id_release = ci.id_release
+                    LEFT JOIN release_{kind}s rk
+                    ON rk.id_release = ci.id_release
+                ),
+                counted AS (
+                    SELECT id_artist, COUNT(name) AS qty
+                    FROM has
+                    GROUP BY id_artist
+                ),
+                shared AS (
+                    SELECT a.id_artist, b.id_artist AS id_artist_1, COUNT(*) AS qty
+                    FROM has a
+                    INNER JOIN has b
+                    ON b.name = a.name AND b.id_artist <> a.id_artist
+                    GROUP BY a.id_artist, b.id_artist
+                )
+                SELECT
                     a.id_artist,
-                    b.id_artist
-        """
-        self.execute_sql(sql=sql_genres)
-
-        sql_styles = """
-            CREATE TABLE artist_similarity_styles AS
-            SELECT a.id_artist,
-                b.id_artist,
-                SUM(CAST(a.name_style = b.name_style AS INT)) AS qty_similar,
-                COUNT(*) AS qty_all,
-                (qty_similar/qty_all) as similarity_jaccard
-            FROM (
-                        SELECT DISTINCT
-                            ra.id_artist,
-                            rs.name_style
-                        FROM collection_items ci
-                        INNER JOIN release_artists ra
-                        ON ra.id_release = ci.id_release
-                        LEFT JOIN release_styles rs
-                        ON rs.id_release = ci.id_release
-            ) AS a
-            FULL JOIN (
-                        SELECT DISTINCT
-                            ra.id_artist,
-                            rs.name_style
-                        FROM collection_items ci
-                        INNER JOIN release_artists ra
-                        ON ra.id_release = ci.id_release
-                        LEFT JOIN release_styles rs
-                        ON rs.id_release = ci.id_release
-            ) as b
-            ON a.id_artist <> b.id_artist
-            GROUP BY
-                    a.id_artist,
-                    b.id_artist
-        """
-        self.execute_sql(sql=sql_styles)
+                    b.id_artist AS id_artist_1,
+                    IFNULL(shared.qty, 0) AS qty_similar,
+                    a.qty + b.qty - IFNULL(shared.qty, 0) AS qty_all,
+                    IFNULL(qty_similar / NULLIF(qty_all, 0), 0) AS similarity_jaccard
+                FROM counted a
+                INNER JOIN counted b
+                ON b.id_artist <> a.id_artist
+                LEFT JOIN shared
+                ON shared.id_artist = a.id_artist AND shared.id_artist_1 = b.id_artist
+            """
+            self.execute_sql(sql=sql)

@@ -85,7 +85,7 @@ flowchart TB
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time. After the last record, `keep_copies` adds the list to `collection_copies`. A load that goes on after a stop replaces what it had kept there, so each load is in it once.
 - **Wantlist:** `wantlist` is replaced as a whole, once all its pages are in. When Discogs does not give one of them, the list of the load before stays.
 - **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load, with the price in the [chosen currency](../user/settings.md#currency); the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
-- **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. When Discogs fails to give its releases, the artist gets no row, so the next load tries again. Discogs answers "not found" for the artists "Various" and "No Artist", so they get no row, and a page shows "Various" or "Unknown artist" without a link. If it ever gives "Various", its releases are left out: there is no end to them.
+- **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. When Discogs fails to give its releases, the artist gets no row, so the next load tries again. Discogs answers "not found" for the artists "Various", "Unknown Artist" and "No Artist", so they get no row, and a page shows "Various" or "Unknown artist" without a link. If it ever gives one of them, its releases are left out: there is no end to them.
 
 ### Refreshing the releases {#refresh}
 
@@ -128,7 +128,7 @@ For as long as a load talks to Discogs, `keep_answers` in `answers.py` puts a fe
 - **What is kept** is each answer to a GET with status 200 that is JSON, in the place of the one before it at that address. What is under `/oauth/` is left out. The login goes in a header, so it is not in an address.
 - **A stop loses nothing**: each answer is committed at once, in the write-ahead log of SQLite. That does not wait for the disk, so a power cut can cost the last few.
 - **A damaged file** is replaced by a new one. After any other error, such as a full disk, the load keeps no more answers and goes on.
-- **It takes about 1.5 ms per answer**, measured with made-up answers of a hundred releases, while Discogs gives one answer a second. The log says at the end of a load how many answers it has kept, how long that took and how large the file is.
+- **It takes about 2 ms per answer**, while Discogs gives one answer a second. A load of a collection of 1,483 records kept 5,060 answers in 9.8 seconds, and `answers.db` was then 25.9 MB. The log says at the end of a load how many answers it has kept, how long that took and how large the file is.
 
 To read one:
 
@@ -158,7 +158,7 @@ The points are the artists with a record in the collection, and those outside it
 - who is a member, group or other name of at least two artists in the collection;
 - who plays on five records or more, of more than one artist (`MUSICIAN_RECORDS`).
 
-"Various" is never a point, as it would tie artists that have nothing in common.
+"Various", "Unknown Artist" and "No Artist" are never a point, as they would tie artists that have nothing in common. Which ids are nobody is in `NOBODY` in `names.py`.
 
 | `relation_type` | Two artists are tied when |
 | --------------- | ------------------------- |

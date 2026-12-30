@@ -57,7 +57,7 @@ def test_an_artist_that_discogs_does_not_have_gets_a_name_and_no_link(load, clie
         text = client.get(page).text
         assert name in text
         assert "None" not in text
-        assert "/artist/194" not in text and "/artist/900" not in text
+        assert "/artist/194" not in text and "/artist/118760" not in text
     assert 'href="/artist/5"' in client.get("/collection_items").text
 
 
