@@ -107,6 +107,42 @@ def test_a_pressing_has_its_own_people_and_not_itself_as_another_record(collecti
     assert set(records(client.get(f"/collection_item/{OTHER}").text)) & {LP, CD} == {CD}
 
 
+def switch(page: str) -> list:
+    """The pressings to choose from on the page of a record: the address, the name and whether it is this one."""
+    part = page.partition('aria-label="Your pressings"')[2].partition("</nav>")[0]
+    return [(address, name, "aria-current" in more) for more, address, name in re.findall(r'<a class="([^>]*) href="([^"]+)">([^<]+)</a>', part)]
+
+
+def test_each_pressing_leads_to_the_others(collection, client):
+    collection.execute_sql(f"UPDATE collection_items SET year_released = 2010 WHERE id_release = {CD}")
+    collection.execute_sql(f"UPDATE release_formats SET name_format = 'CD' WHERE id_release = {CD}")
+    for this in (LP, CD):
+        assert switch(client.get(f"/collection_item/{this}").text) == [
+            (f"/collection_item/{LP}", "Vinyl 1990", this == LP), (f"/collection_item/{CD}", "CD 2010", this == CD),
+        ]
+    assert switch(client.get(f"/collection_item/{OTHER}").text) == []
+
+
+def test_another_pressing_keeps_the_station(collection, client):
+    page = client.get(f"/collection_item/{CD}?genre=Rock").text
+
+    assert [address for address, _, _ in switch(page)] == [f"/collection_item/{id_}?genre=Rock" for id_ in (LP, CD)]
+
+
+@pytest.mark.parametrize(("pressings", "names"), [
+    ([(["Vinyl"], 1994, "Mute", "A1"), (["CD"], 2010, "Mute", "A1")], ["Vinyl 1994", "CD 2010"]),
+    ([(["CD"], 1994, "Mute", "A1"), (["CD"], 1994, "Sire", "A1"), (["CD"], 1995, "Mute", "A1")], ["CD 1994 · Mute", "CD 1994 · Sire", "CD 1995"]),
+    ([(["CD"], 1994, "Mute", "A1"), (["CD"], 1994, "Mute", "A2")], ["CD 1994 · A1", "CD 1994 · A2"]),
+    ([(["CD"], 1994, "Mute", "none"), (["CD"], 1994, "Mute", None)], ["CD 1994 · no. 1", "CD 1994 · no. 2"]),
+    ([(["All Media", "CD", "DVD"], None, None, None), (None, 0, None, None)], ["CD + DVD", "Pressing"]),
+])
+def test_two_pressings_can_be_told_apart(app_dir, pressings, names):
+    from app_explorer.analytics.releases import names_of
+
+    assert names_of([{"formats": f, "year": y, "label": {"label": label, "catno": catno}} for f, y, label, catno in pressings]) == names
+    assert len(set(names)) == len(names)
+
+
 def test_a_year_of_the_music_has_it_once_and_the_other_years_have_each(collection, client, app_dir):
     from app_explorer.analytics import Figures
 

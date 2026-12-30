@@ -7,6 +7,17 @@
     font-size: 1.25rem;
 }
 
+.record-pressings {
+    margin: .5rem 0 .75rem;
+}
+
+/* A name with a label in it can be long */
+.record-pressings .pill {
+    max-width: 100%;
+    font-size: .875rem;
+    white-space: normal;
+}
+
 .record-part {
     margin-top: 2.25rem;
     /* Below the menu, which stays at the top */

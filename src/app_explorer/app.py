@@ -401,6 +401,7 @@ def collection_item(id_release: int):
         people=People(file_db=file_db).with_others(id_release=id_release),
         in_scenes=Scenes(file_db=file_db).of_record(id_release),
         turntable=sides(release["tracks"], release["videos"]),
+        pressings=record.pressings(),
         close=close,
         alike=sounds_like(records, this["id_release"], QTY_ALIKE, without=tuple(one["id_release"] for one in close)),
         first=first,
