@@ -28,6 +28,8 @@ What two albums share is set against everything that is on them. This way a long
 
 **Night Ferry** and **Harbour Lights** share Theo and Milo. The only one they do not share is Vera, so they are alike for **0.88**. **Night Ferry** and **Low Sun** share only Vera, who is not so rare, and both have others: **0.25**.
 
+<div class="graph-play" data-scene="number"></div>
+
 !!! note "For who wants the name"
 
     This is the cosine similarity, with the inverse document frequency as weight. It is how search engines compare texts: an album is the text, and the players are its words.
@@ -44,6 +46,8 @@ A related style then counts for a part:
 | ------------------------- | -------------- |
 | By the letter | 0 |
 | With related styles | 0.19 |
+
+<div class="graph-play" data-scene="family"></div>
 
 It is no knowledge from a book about music: it is what your own records say. In another collection other styles can be family.
 

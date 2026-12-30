@@ -57,6 +57,9 @@ def help_config(config: dict, docs_dir: Path, site_dir: Path, version: str) -> d
     project.pop("repo_name", None)
     # Only for the reference pages, which the help does not have
     project.pop("plugins", None)
+    # Nor what belongs to pages that are not in it
+    for extra in ("extra_css", "extra_javascript"):
+        project[extra] = [path for path in project.get(extra, []) if path.split("/")[0] in PARTS]
     theme = dict(project.get("theme", {}))
     # Nor the buttons to see and edit the source: a page in the help is of a released version
     left_out = ("navigation.tabs", "content.action")
