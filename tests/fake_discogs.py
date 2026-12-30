@@ -15,11 +15,12 @@ ARTISTS = {
     5: ("Solo", [], [], [], 1),
     7: ("Annie", [], [], [3], 1),
     194: ("Various", [], [], [], 1),
-    900: ("No Artist", [], [], [], 1),
+    355: ("Unknown Artist", [], [], [], 1),
+    118760: ("No Artist", [], [], [], 1),
 }
-NO_ARTIST = 900
+NO_ARTIST = 118760
 # Named on a record, but "not found" when asked for, as at Discogs
-WITHOUT_PAGE = (194, NO_ARTIST)
+WITHOUT_PAGE = (194, 355, NO_ARTIST)
 # id: title, artists, genres, styles, credits
 RELEASES = {
     11: ("First", [1], ["Rock"], ["Indie Rock"], [(3, "Guitar"), (4, "Artwork")]),
