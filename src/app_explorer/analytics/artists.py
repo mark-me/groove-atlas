@@ -38,6 +38,15 @@ SQL_YEAR = """(
     GROUP BY ci.id_release
 )"""
 
+# Which releases are the same album, as the load says it in `Albums`: the master, or minus the release without one
+SQL_ALBUM = """(
+    SELECT ci.id_release,
+        COALESCE(NULLIF(MAX(ci.id_master), 0), NULLIF(MAX(r.id_master), 0), -ci.id_release) AS id_album
+    FROM collection_items ci
+    LEFT JOIN release r ON r.id_release = ci.id_release
+    GROUP BY ci.id_release
+)"""
+
 
 class Artists(DBStorage):
     """Provides methods for accessing and analyzing artist data.

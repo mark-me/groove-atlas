@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% import 'scenes/macro_scenes.html' as scene_macro -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+<h1 class="h3">Scenes</h1>
+{% if scenes %}
+<p class="scenes-about">People who kept playing together for a few years, on records by different artists. The app finds them by who Discogs names on your albums. Not every sleeve is written out there, so a scene can be missing.</p>
+<ul class="scenes">
+  {% for scene in scenes %}
+  <li>
+    <h2><a href="{{ url_for('scene', id_artist=scene.id_scene) }}">{{ scene_macro.names(scene.names) }}</a></h2>
+    <p>{{ scene_macro.about(scene) }}</p>
+    {% if scene.artists %}<p class="text-body-secondary">With {{ scene_macro.names(scene.artists) }}</p>{% endif %}
+    <div class="scenes-covers" aria-hidden="true">{% for record in scene.covers %}<img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="120" height="120" loading="lazy" alt="" />{% endfor %}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>There are no scenes in your collection: people who played together on three or more of your albums, by different artists and within a few years. A small collection often has none. After an update, the next load looks for them.</p>
+{% endif %}
+{% endblock %}

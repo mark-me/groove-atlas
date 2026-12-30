@@ -146,6 +146,7 @@ In this order:
 | `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
 | `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
 | `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page |
+| `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
 
 ### The network of artists {#network}
 
@@ -207,3 +208,15 @@ flowchart LR
 | Memory | 380 MB | 700 MB |
 
 The 4,000 were drawn from the 1,412, with repeats. The memory is that of the whole process.
+
+### The scenes {#scenes}
+
+`scenes.py` finds them, without a database, and `DeriveScenes` reads and stores. The idea is in [People and time](../graphs/people.md#scenes), the rules in [the design](../project/features/scenes.md).
+
+1. **Ties** (`pairs`): two people who play or sing on two or more albums together, by two or more artists, within eight years. The weight is the number of those albums. An album without a year, by nobody in particular, or with more than forty players does not count.
+2. **Dividing**: the Leiden method of igraph, always with the same dice, so the same collection gives the same scenes.
+3. **What stays**: at least four people, on three or more albums with three or more of them on each, by three or more artists, of whom none has more than 60% of the albums.
+
+A group counts as who it is named after (`leader`), so a band that changes its name with each record is still one artist. A scene has the id of who is on the most of its albums, so its address changes when someone else gets ahead; the old one then leads on, as that person is still in it.
+
+With 1,412 albums it takes 3 seconds, nearly all of it for reading the credits.

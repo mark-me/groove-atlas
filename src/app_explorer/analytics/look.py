@@ -4,6 +4,7 @@ from app_explorer.names import NOBODY, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
+from .artists import SQL_ALBUM
 from .keep import keep
 from .releases import Release
 from .search import best_first
@@ -30,17 +31,10 @@ class OnAlbums(DBStorage):
                 SELECT id_release, id_artist, name_artist, role FROM release_credits
                 UNION SELECT id_release, id_artist, name_artist, role FROM release_track_artists
                 UNION SELECT id_release, id_artist, NULL, NULL FROM release_artists
-            ),
-            pressing AS (
-                SELECT ci.id_release,
-                    COALESCE(NULLIF(MAX(ci.id_master), 0), NULLIF(MAX(r.id_master), 0), -ci.id_release) AS id_album
-                FROM collection_items ci
-                LEFT JOIN release r ON r.id_release = ci.id_release
-                GROUP BY ci.id_release
             )
             SELECT DISTINCT place.id_release, COALESCE(a.name_artist, named.name_artist) AS name, named.role
             FROM named
-            INNER JOIN pressing ON pressing.id_release = named.id_release
+            INNER JOIN {SQL_ALBUM} pressing ON pressing.id_release = named.id_release
             INNER JOIN album_place place ON place.id_album = pressing.id_album
             LEFT JOIN artist a ON a.id_artist = named.id_artist
             WHERE named.id_artist NOT IN {NOBODY} AND name IS NOT NULL

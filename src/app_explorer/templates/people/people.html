@@ -19,27 +19,7 @@
       <p>{{ '{:,}'.format(found.qty) }} {{ 'person who is' if found.qty == 1 else 'people who are' }} on {{ qty_records }} or more of your records by others, not counting those of their own groups.</p>
       {% if found.tape %}
         {% set tape = found.tape %}
-        <div class="tape" style="--width: {{ tape.width }}px; --size: {{ tape.size }}%">
-          <div class="tape-years" aria-hidden="true">
-            <div class="tape-name"></div>
-            <div class="tape-lane">{% for line in tape.years %}<span style="left: {{ line.x }}%">{{ line.year }}</span>{% endfor %}</div>
-          </div>
-          {% for person in tape.tracks %}
-            <div class="tape-track" data-name="{{ person.name_artist }}" role="group" aria-label="{{ person.name_artist }}">
-              <div class="tape-name">
-                {{ people_macro.picture_small(person) }}
-                <div>{{ people_macro.link_person(person) }}<small>{{ person.roles|join(', ') }}</small></div>
-              </div>
-              <div class="tape-lane">
-                {% for block in person.blocks %}
-                  {% set by = (block.artists|unique|join(', ')) ~ ' · ' ~ block.year %}
-                  <a class="tape-block" href="{{ url_for('collection_item', id_release=block.id_release) }}" style="--x: {{ block.x }}%" title="{{ block.title }} · {{ by }}" aria-label="{{ block.title }}, {{ by }}: {{ block.roles|join(', ') }}" data-record="{{ block.id_release }}" data-title="{{ block.title }}" data-by="{{ by }}" data-roles="{{ block.roles|join(', ') }}"></a>
-                {% endfor %}
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-        <p id="tape-about" class="mt-2 mb-4" style="min-height: 3rem;" aria-live="polite">Each block is one of your records. Choose one to see who is on it together.</p>
+        {{ people_macro.on_tape(tape) }}
         {% if tape.without_year %}<p class="small text-body-secondary">{{ tape.without_year }} of their records {{ 'has' if tape.without_year == 1 else 'have' }} no year, and {{ 'is' if tape.without_year == 1 else 'are' }} only in the numbers below.</p>{% endif %}
       {% endif %}
       {# On a phone the table moves sideways, not the page #}

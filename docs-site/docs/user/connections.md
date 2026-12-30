@@ -4,7 +4,7 @@ icon: lucide/waypoints
 
 # Connections
 
-**Who belongs with whom?** **Connections** has two tabs: **Network** has the ties between your artists, and **People** those who play on several of your records.
+**Who belongs with whom?** **Connections** has three tabs: **Network** has the ties between your artists, **People** those who play on several of your records, and **Scenes** the groups who kept finding each other.
 
 ## 🕸️ Network {#connections}
 
@@ -73,3 +73,24 @@ The top says on how many of your records by others someone is, what they mostly 
 - **Often together with** names up to six people who are on two or more of these records with them, those on the most first. Choose one to walk on from there.
 
 Of a long list you see the first covers, and **Show more** adds the next ones.
+
+## 🎬 Scenes {#scenes}
+
+The same studio musicians can be behind records by five different artists, and no sleeve says so. A scene is such a group: people who kept playing together for a few years, on your records by several artists.
+
+![The page Scenes: a scene called after three of its people, with how many are in it, the years it is mostly from, the artists it plays with and the covers of its records](../images/screens/scenes.webp){ .screenshot loading=lazy }
+
+A scene is called after the three people who are on the most of its albums. Choose one to see:
+
+- **Who was there when**: its people as tracks on a tape, as on [**People**](#people). So you see who was there from the start, and who came later.
+- **Everyone in it**, with what they mostly do and on how many of these albums they are. A name leads to their page.
+- **Its records**, with who of the scene is on each.
+
+What makes a scene:
+
+- **Two people belong together** when they are on two or more of your albums together, by two or more artists, within eight years. Playing and singing counts, producing alone does not.
+- **At least four of them**, on three or more albums by three or more artists.
+- **A band is no scene.** When most of the albums are by one artist, it is left out.
+- **Someone is in one scene at most.** A record can be in more than one.
+
+A small collection often has no scene, and then there is no tab. The app only knows who Discogs names on a record, so a scene can also be missing because its sleeves are not written out there. A load finds the scenes, so after an update they come with the next one. When a scene goes, its old address says so.

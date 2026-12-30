@@ -55,6 +55,7 @@ SCREENS = {
     "everyone": ("/connections?show=all", None),
     "people": ("/people", None),
     "person": ("/person/42", None),
+    "scenes": ("/scenes", None),
     "figures": ("/figures", "#music .figures-sky"),
     "value": ("/figures/value", "#value .figures-sky"),
     "changed": ("/figures/value", "#changed .figures-sky"),
