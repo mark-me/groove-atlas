@@ -11,7 +11,7 @@
 {# Filters while you type, and with Enter #}
 <form action="{{ url_for(kind) }}" role="search" class="browse-search">
   <input class="form-control" type="search" name="q" autocomplete="off" value="{{ text }}"
-         placeholder="Search all {{ '{:,}'.format(qty_all) }} {{ noun }}" aria-label="Search all your {{ noun }}"
+         placeholder="Search all {{ '{:,}'.format(qty_all) }} {{ 'artists' if kind == 'artists' else 'albums' }}" aria-label="Search all your {{ noun }}"
          hx-get="{{ url_for(kind ~ '_search') }}" hx-trigger="input changed delay:500ms" hx-target="#found" hx-sync="this:replace" hx-include="#on">
 </form>
 {# Empty without a space or a line, as style.css then shows the rest #}
