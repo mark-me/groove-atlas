@@ -8,9 +8,9 @@ The sleeves are read, and only the names that count are left. What is on the tab
 
 ## 📋 It starts with a list {#list}
 
-Vera is on Night Ferry. Theo is on Night Ferry. Vera is on Low Sun. Thirteen of those small facts are all there is for the six records. Each of them comes from Discogs, and you can check it on the sleeve.
+Ron Carter is on Miles Smiles. Wayne Shorter is on Miles Smiles. Ron Carter is on The Low End Theory. Twenty-two of those small facts are all there is for the six records, and you can check each of them on a sleeve.
 
-Nothing in the list says that Night Ferry and Low Sun have anything to do with each other. You have to put two facts together for that: Vera is on the one, *and* on the other. Building a graph is doing that for everything at once.
+Nothing in the list says that Miles Smiles and The Low End Theory have anything to do with each other. You have to put two facts together for that: Ron Carter is on the one, *and* on the other. Building a graph is doing that for everything at once.
 
 ## 💿 Fold it one way: albums {#albums}
 
@@ -20,12 +20,12 @@ To compare albums, every person who is on two of them becomes a line between tho
 
 What happened, in words:
 
-1. **Look for what is shared.** Vera is on three albums, which gives three lines. Jon is on one, which gives none.
+1. **Look for what is shared.** Ron Carter is on four albums, which gives six lines. Miles Davis is on one, which gives none.
 2. **Weigh it.** A line gets heavier when what is shared is rare, and lighter when much is not shared. [The next page](alike.md) is about that.
 3. **Do it again for the styles**, and add the two.
 4. **Keep the strongest.** With six records every line can stay. With a thousand, each album keeps only the ones [that matter most](galaxies.md#strongest).
 
-And there is the line from the shelf: a thin one, from Low Sun to the jazz. It is no more than Vera, seen from the side of the records.
+And there is the line from the shelf: a thin one, from The Low End Theory to the jazz. It is no more than Ron Carter, seen from the side of the records.
 
 ## 👥 Fold it the other way: people {#people}
 
@@ -33,7 +33,7 @@ The same list can be folded the other way. Now every album becomes lines between
 
 <div class="graph-play" data-scene="to_people"></div>
 
-This graph knows other things. It says at once that Theo and Milo are a pair, and that everything between left and right goes through Vera and Rex. What it no longer says is what they made: Low Sun is only a line here.
+This graph knows other things. It says at once that Herbie Hancock and Ron Carter kept meeting, on all three jazz records, and that everything between left and right goes through Ron Carter. What it no longer says is what they made: The Low End Theory is only a few lines here.
 
 The app looks for [scenes](people.md#scenes) in a graph like this one. There a line has to be earned: one album together is not enough.
 
@@ -43,7 +43,7 @@ Put the styles in the place of the people, and the list makes a third graph.
 
 <div class="graph-play" data-scene="to_styles"></div>
 
-Here the two sides have nothing to do with each other. If the app looked at styles only, Low Sun would be one more rock record, and there would be no story.
+Here the two sides have nothing to do with each other. If the app looked at styles only, The Low End Theory would be one more hip-hop record, and there would be no story. Jazzy Hip-Hop has the word in its name, but to a computer that is another style, as long as none of your records is both that and Modal.
 
 So none of the three is the true one. Each forgets something, to show something else. Which one to build depends on the question.
 
@@ -83,7 +83,7 @@ The outcome is kept, so a page only has to look it up. It also means that a grap
 
 ## 🔎 What we know now {#so-far}
 
-There is a line between Low Sun and the jazz, and we know what it is made of: one person who is on both sides. What we do not know is whether it means much. That depends on how heavy it is.
+There is a line between The Low End Theory and the jazz, and we know what it is made of: one person who is on both sides. What we do not know is whether it means much. That depends on how heavy it is.
 
 ## 🚪 From here {#from-here}
 

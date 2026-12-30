@@ -4,7 +4,7 @@ icon: lucide/link
 
 # Who and What Counts
 
-Turn over the sleeve of **Low Sun** and you find more names than you would think: who played, who wrote the songs, who took the photograph, who cut the lacquer. Discogs has nearly all of them.
+Turn over the sleeve of **The Low End Theory** and you find more names than you would think: who raps, who plays, who recorded and mixed it, who took the photograph. Discogs has nearly all of them.
 
 It is tempting to use everything. But a graph is as good as its lines. Tie everything to everything, and every picture becomes one grey ball in which no record stands out. So the story starts with leaving things out.
 
@@ -33,7 +33,7 @@ You can have the same album twice: the first pressing and a reissue. For what be
 
 This choice matters more than any other.
 
-**Artists as points** answers who played with whom. But an artist is not in one place: someone can start in bop and end in electric jazz. As one point, they are both at once, and pull both corners together.
+**Artists as points** answers who played with whom. But an artist is not in one place: Ron Carter played with Miles Davis in the sixties, and with A Tribe Called Quest in 1991. As one point he is in both corners at once, and pulls them together.
 
 **Albums as points** solves that. An album has one line-up, one year, and a few styles. An artist is then not a point but a thread, running past all their albums. They can be in several corners, and that is no longer a problem but [something to show](people.md#careers).
 
@@ -43,10 +43,10 @@ This choice matters more than any other.
 
 ```mermaid
 flowchart LR
-    Theo((Theo)) --- NF[Night Ferry] --- Vera((Vera)) --- LS[Low Sun] --- Rex((Rex))
+    M(("Miles Davis")) --- MS[Miles Smiles] --- R(("Ron Carter")) --- L[The Low End Theory] --- Q(("Q-Tip"))
 ```
 
-Theo and Rex never met. They are two albums apart, and the picture says which.
+No record here has both Miles Davis and Q-Tip on it. They are two albums apart, and the picture says which.
 
 ## 🏷️ Why a style is not a point {#styles}
 
@@ -54,7 +54,7 @@ It is tempting to give styles a point too, with a line to each album that has th
 
 ## 🔎 What we know now {#so-far}
 
-Of all the names on Low Sun two are left: Rex and Vera. They played on it. We also know what we want to compare: albums, as those have one line-up and one place in time.
+Of the names on The Low End Theory those are left who are to be heard on it: the three of the group, and a bass player, Ron Carter. We also know what we want to compare: albums, as those have one line-up and one place in time.
 
 What we have is a list of names per record. Next, it has to become a graph.
 
