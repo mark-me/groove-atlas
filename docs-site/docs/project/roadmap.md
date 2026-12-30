@@ -25,6 +25,7 @@ The app knows more of the albums that are not in your collection, lets you hear 
 The [known issues](known-issues.md) without a release:
 
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#144](https://github.com/mark-me/groove-atlas/issues/144)
+- Artists with many styles get the similar artists they should have · [#201](https://github.com/mark-me/groove-atlas/issues/201)
 
 ## Ruled out
 
