@@ -13,12 +13,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
     <title>Groove Atlas - {{ title }}</title>
 </head>
-<body class="d-flex min-vh-100 p-3">
+<body class="d-flex flex-column min-vh-100 p-3">
     <main class="login card m-auto w-100 overflow-hidden">
       <div class="login-header p-4 text-center">
         <img src="/static/images/logo-on-dark.svg" class="img-fluid" alt="Groove Atlas" width="275" height="50">
       </div>
       {% block content %}{% endblock %}
     </main>
+    <footer class="text-body-secondary text-center small pt-3">{% include 'discogs_notice.html' %}</footer>
 </body>
 </html>

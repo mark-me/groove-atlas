@@ -22,6 +22,7 @@ The app gets the look of its pictures everywhere, and says more clearly what it 
 Fixes for [known issues](known-issues.md):
 
 - ✅ The percentage and the time left of a load are about the whole load · [#256](https://github.com/mark-me/groove-atlas/issues/256)
+- ✅ Every page says that the data comes from Discogs · [#279](https://github.com/mark-me/groove-atlas/issues/279)
 - The covers of a year in **Figures** show the year they were chosen by · [#258](https://github.com/mark-me/groove-atlas/issues/258)
 
 ## Not planned yet {#not-planned}
