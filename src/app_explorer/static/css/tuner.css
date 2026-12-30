@@ -232,54 +232,7 @@
 .line-up .is-size-2 a { color: #F1F5F6; }
 
 .browse-list {
-    display: grid;
-    gap: 1.125rem .75rem;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    font-size: .875rem;
-    line-height: 1.3;
-    list-style: none;
-    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-}
-
-.browse-list li {
-    max-width: 11rem;
-    color: var(--bs-secondary-color);
-    overflow-wrap: anywhere;
-}
-
-.browse-list li > a {
-    display: block;
-    color: #F1F5F6;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.browse-list span a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.browse-list a:hover {
-    text-decoration: underline;
-}
-
-.browse-list img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    margin-bottom: .5rem;
-    border-radius: .25rem;
-    object-fit: cover;
-}
-
-.browse-list.is-faces li {
-    text-align: center;
-}
-
-.browse-list.is-faces img {
-    border-radius: 50%;
+    margin-top: 1.5rem;
 }
 
 .browse-below {
@@ -329,11 +282,6 @@
     .tuner-needle {
         left: var(--place);
         transition: left .35s;
-    }
-
-    .browse-list {
-        gap: 1.375rem 1rem;
-        grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
     }
 }
 

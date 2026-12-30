@@ -95,25 +95,38 @@ body {
     background-color: var(--groove-dusk);
 }
 
-
-/* Records as covers, two next to each other on a phone */
+/* Records as covers, or artists as faces, with their name below. A page can have other columns and gaps */
 .covers {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-    gap: 1rem;
+    gap: 1.125rem .75rem;
     margin: 0;
-    padding: .25rem .25rem .75rem;
+    padding: 0;
+    font-size: .875rem;
+    line-height: 1.3;
     list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
 }
 
 .covers li {
     max-width: 11rem;
+    color: var(--bs-secondary-color);
+    overflow-wrap: anywhere;
 }
 
-.covers a {
+.covers li > a {
     display: block;
+    color: #F1F5F6;
+    font-weight: 600;
     text-decoration: none;
-    overflow-wrap: anywhere;
+}
+
+.covers span a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.covers a:hover {
+    text-decoration: underline;
 }
 
 .covers img {
@@ -121,7 +134,22 @@ body {
     width: 100%;
     height: auto;
     aspect-ratio: 1;
-    margin-bottom: .375rem;
-    border-radius: .5rem;
+    margin-bottom: .5rem;
+    border-radius: .25rem;
     object-fit: cover;
+}
+
+.covers.is-faces li {
+    text-align: center;
+}
+
+.covers.is-faces img {
+    border-radius: 50%;
+}
+
+@media (min-width: 992px) {
+    .covers {
+        gap: 1.375rem 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    }
 }

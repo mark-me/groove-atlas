@@ -121,7 +121,7 @@
 {% if alike %}
 <section id="alike" class="record-part">
   <h2 class="is-teal">Sounds like it, from your collection</h2>
-  <ul class="record-alike">
+  <ul class="covers record-alike">
     {% for one in alike %}
     <li><a href="{{ url_for('collection_item', id_release=one.id_release) }}"><img src="{{ one.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ one.title }}</a><span>{{ one.artists|map(attribute='name')|join(', ') }}{% if one.year %}, {{ one.year }}{% endif %}</span></li>
     {% endfor %}

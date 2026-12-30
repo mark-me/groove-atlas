@@ -67,7 +67,7 @@
             <img src="{{ item.url_cover or item.url_thumbnail or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />
             {{ item.title }}
           </a>
-          <span class="small text-body-secondary">{{ [item.year_released or none, item.formats|default([])|map(attribute='name_format')|unique|join(', ')]|select|join(' · ') }}</span>
+          <span>{{ [item.year_released or none, item.formats|default([])|map(attribute='name_format')|unique|join(', ')]|select|join(' · ') }}</span>
         </li>
       {% endfor %}
     </ul>

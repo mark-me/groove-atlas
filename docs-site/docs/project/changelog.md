@@ -8,6 +8,10 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### 🔄 Changed
+
+- What [the search on the first page](../user/home.md#search) finds, and the records of a year in **Figures**, look as on **Artists** and **Records**: artists with a round picture, and more next to each other, so three on a phone.
+
 ### 🩹 Fixed
 
 - **Similar artists** on [the page of an artist](../user/collection.md#artists-page) are the same each time you open it. When many are equally alike, those with the most of your records go first.
