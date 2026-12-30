@@ -18,6 +18,11 @@ Most of these use what a load already stores, and no page shows. Where one needs
 - **A map of the world**: how many of your records were pressed in each country. The country of each pressing is loaded. It comes close to what [D1](decisions.md#d1) rules out, a page that only repeats what Discogs shows, so that decision comes first.
 - **Labels**: a page per label, with your records on it in the order of their catalogue number.
 
+## The look of the app
+
+- **A picture when there is nothing to show**: a satellite without a signal when a search finds nothing, an empty radar in **Discover**, and loose stars where there are no scenes. In the style of [the look of the app](features/look.md), with what to do next.
+- **The record goes back into its sleeve** when you choose **Another one**, and the next one comes out. It takes just over half a second, and does nothing for who asked their device for less motion.
+
 ## Listening
 
 - **From record to record**: start with a record and get the next one by itself, while you listen. [Close to it](features/close-to-it.md) finds which one, and why.
