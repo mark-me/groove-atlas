@@ -4,28 +4,22 @@ masters 201 and 202, and release 203.
 
 import re
 
-import fake_discogs
 import pytest
 from discogs_client.exceptions import HTTPError
+from test_discover import covers
 from test_loading import Stopped, stop_at
 
 from db_operations import DBStorage
 
 
-@pytest.fixture
-def wants(monkeypatch):
-    """Puts versions on the wantlist: (release, master), with 0 for one without a master."""
-    return lambda *rows: monkeypatch.setattr(fake_discogs, "WANTS", [fake_discogs._want(*row) for row in rows])
-
-
 def wanted(page: str) -> list:
-    """The titles in the list of Discover that have the mark."""
-    listed = page.rpartition("</section>")[2].partition("<details")[0]
-    return [re.search(r'class="stretched-link">([^<]+)<', card)[1] for card in listed.split('<div class="card h-100')[1:] if "On your wantlist" in card]
+    """The covers of Discover that have the mark."""
+    listed = page.partition('id="covers">')[2].partition("</ul>")[0]
+    return [covers('id="covers"><li>' + one)[0] for one in listed.split("<li>")[1:] if "On your wantlist" in one]
 
 
 def titles(client, query: str = "") -> list:
-    return re.findall(r'class="stretched-link">([^<]+)<', client.get(f"/discover?{query}").text)
+    return covers(client.get(f"/discover?{query}").text)
 
 
 # The load
@@ -117,17 +111,7 @@ def test_the_choice_works_together_with_the_others(load, wants, client, app_dir)
     assert titles(client, "wantlist=only&genre=Jazz&all=1") == ["Well known"]
     assert titles(client, "wantlist=nonsense") == titles(client)
     page = client.get("/discover?wantlist=only").text
-    assert re.findall(r'<option value="(\w*)" selected>(?:On|Not|With)', page) == ["only"]
-
-
-def test_the_next_pages_keep_the_choice(load, wants, client, monkeypatch):
-    from app_explorer.analytics import discover
-
-    monkeypatch.setattr(discover, "QTY_PER_PAGE", 1)
-    wants((9999, 202), (203, 0))
-    load(14)
-
-    assert "wantlist=only" in re.search(r'href="([^"]+)">Next<', client.get("/discover?wantlist=only").text)[1]
+    assert re.findall(r'id="wantlist-\d"[^>]*aria-current="true">([^<]+)<', page) == ["On my wantlist"]
 
 
 def test_what_is_on_it_by_others_is_counted(load, wants, client):
@@ -147,7 +131,7 @@ def test_without_a_wantlist_the_choice_is_not_there(load, client, app_dir, befor
 
     page = client.get("/discover?wantlist=only").text
 
-    assert 'name="wantlist"' not in page and "On your wantlist" not in page
+    assert 'id="wantlist-1"' not in page and "On your wantlist" not in page
     assert len(titles(client, "wantlist=only")) == 3
     assert client.get("/artist/5").status_code == client.get("/album/master/202").status_code == 200
 

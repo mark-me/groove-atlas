@@ -1,0 +1,137 @@
+{# The parts of Discover. `chosen` is the choice as it is in the address #}
+{% from 'macro_cards.html' import by_artists, not_for_me, on_wantlist, records as count_records, to_missed %}
+
+{% macro have_it(qty) %}{{ '{:,}'.format(qty) }} {{ 'person has' if qty == 1 else 'people have' }} it{% endmacro %}
+
+{% macro names(artists) %}{{ artists|map(attribute='name_artist')|map('plain_name')|join(' and ') }}{% endmacro %}
+
+{# What the page opens with: one album, large, with why it would suit you #}
+{% macro worth_finding(album) %}
+{% set key = album.type ~ '-' ~ album.id %}
+{% set another = url_for('discover', another=key, **chosen) %}
+<section class="opener" id="today" data-worth="{{ key }}" aria-label="Worth finding">
+  <div class="opener-picture is-missed"><img src="{{ album.url_cover or '/static/icons/vinyl-record.svg' }}" width="260" height="260" alt="" /></div>
+  <div class="opener-who">
+    <p class="opener-why">Worth finding{% if album.is_today %} today{% endif %}</p>
+    <h2>{{ album.title }}</h2>
+    <p>{{ by_artists(album.artists) }}{% if album.year %}, {{ album.year }}{% endif %}</p>
+  </div>
+  <div class="opener-on">
+    <ul>
+      {% for reason in album.reasons %}
+      <li>
+        {% if reason == 'wanted' %}<a class="is-yellow" href="{{ url_for('discover', wantlist='only') }}"><b>On your wantlist</b> See what else is on it</a>
+        {% elif reason == 'person' %}{% set person = album.people[0] %}<a class="is-yellow" href="{{ url_for('person', id_artist=person.id_artist) }}"><b>{{ person.name_artist }} is on it</b> {{ person.roles[:2]|join(' and ') }}, and on {{ count_records(person.qty_others) }} you have by others</a>
+        {% elif reason == 'records' %}<a class="is-teal" href="{{ url_for('artist', id_artist=album.artist.id_artist) }}"><b>You have {{ count_records(album.qty_records) }} by {{ album.artist.name_artist|plain_name }}</b> See them, and what else you miss</a>
+        {% else %}<div class="is-coral"><b>{{ have_it(album.qty_has) }}</b> Number {{ album.place }} of the best known you miss</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="opener-buttons">
+      <a class="pill is-on" {{ to_missed(album) }}>Open it</a>
+      {% if album.is_another %}<a class="pill" id="another" href="{{ another }}" hx-get="{{ another }}" hx-target="#today" hx-select="#today" hx-swap="outerHTML" hx-sync="this:drop">Another one</a>{% endif %}
+      {{ not_for_me(album) }}
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{# A link that changes one part of the choice, and replaces all below the opener. The id brings back the focus #}
+{% macro choice(id, name, is_on, change) -%}
+  {% set address = url_for('discover', **dict(chosen, **change)) -%}
+  <a class="pill{% if is_on %} is-on{% endif %}" id="{{ id }}" href="{{ address }}" hx-get="{{ address }}" hx-target="#found" hx-select="#found" hx-swap="outerHTML" hx-push-url="true"{% if is_on %} aria-current="true"{% endif %}>{{ name }}</a>
+{%- endmacro %}
+
+{% macro choose(choices, qty_per_artist) %}
+<div class="choices">
+  {% if choices.genres %}
+  <div class="tuner-genres" role="group" aria-label="Genre">
+    {{ choice('genre-all', 'Every genre', not chosen.genre, {'genre': none}) }}
+    {% for genre in choices.genres %}{{ choice('genre-%d'|format(loop.index), genre, genre == chosen.genre, {'genre': genre}) }}{% endfor %}
+  </div>
+  {% endif %}
+  {% if choices.decades %}
+  <div class="tuner-genres" role="group" aria-label="Decade">
+    {{ choice('decade-all', 'Any year', not chosen.decade, {'decade': none}) }}
+    {% for decade in choices.decades %}{{ choice('decade-%d'|format(decade), '%ds'|format(decade), decade == chosen.decade, {'decade': decade}) }}{% endfor %}
+  </div>
+  {% endif %}
+  <div class="tuner-genres">
+    {% if choices.wantlist %}
+    <div class="choices-part" role="group" aria-label="Wantlist">
+      {% for value, name in ((none, 'With or without my wantlist'), ('only', 'On my wantlist'), ('without', 'Not on my wantlist')) %}{{ choice('wantlist-%d'|format(loop.index), name, value == chosen.wantlist, {'wantlist': value}) }}{% endfor %}
+    </div>
+    {% endif %}
+    <div class="choices-part" role="group" aria-label="For each artist">
+      {{ choice('few', 'At most %d per artist'|format(qty_per_artist), not chosen.all, {'all': none}) }}
+      {{ choice('all', 'More than %d per artist'|format(qty_per_artist), chosen.all, {'all': 1}) }}
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{# The rings, the sectors and what is written in the picture. On a phone there are fewer in it, at other places #}
+{% macro screen(radar, size) %}
+<svg class="is-{{ size }}" viewBox="0 0 100 100" aria-hidden="true">
+  <circle class="radar-disc" cx="50" cy="50" r="{{ radar.outer }}" />
+  {% for ring in radar.rings %}<circle class="radar-ring" cx="50" cy="50" r="{{ ring.radius }}" />{% endfor %}
+  {% for sector in radar.sectors if sector.edge %}<line class="radar-edge" x1="50" y1="50" x2="{{ sector.edge[0] }}" y2="{{ sector.edge[1] }}" />{% endfor %}
+</svg>
+{% for sector in radar.sectors %}<span class="radar-decade is-{{ size }}" style="left: {{ sector.x }}%; top: {{ sector.y }}%" aria-hidden="true">{{ sector.decade }}s</span>{% endfor %}
+{% for ring in radar.rings %}<span class="radar-people is-{{ size }}" style="top: {{ 50 + ring.radius }}%" aria-hidden="true">{{ '{:,}'.format(ring.people) }}</span>{% endfor %}
+{% endmacro %}
+
+{% macro circles(radars) %}
+{% set on_phone = radars.phone.releases if radars.phone else [] %}
+{% for release in radars.wide.releases %}
+  {% set small = on_phone[loop.index0] if loop.index0 < on_phone|length else none %}
+  <a {{ to_missed(release) }} class="radar-release{% if release.number %} is-named{% endif %}{% if release.is_wanted %} is-wanted{% endif %}{% if not small %} is-wide{% endif %}" data-place="{{ release.place }}" style="--x: {{ release.x }}%; --y: {{ release.y }}%{% if small %}; --phone-x: {{ small.x }}%; --phone-y: {{ small.y }}%{% endif %}" aria-label="{{ release.title }} by {{ names(release.artists) }}, {{ release.year }}{% if release.qty_has %} · {{ '{:,}'.format(release.qty_has) }} {{ 'has' if release.qty_has == 1 else 'have' }} it{% endif %}{% if release.is_wanted %} · on your wantlist{% endif %}">{% if release.number %}<b>{{ release.number }}</b>{% endif %}</a>
+{% endfor %}
+{% endmacro %}
+
+{# What the picture says, of so many #}
+{% macro about(radar, qty_best, qty, size) %}
+<div class="is-{{ size }}">
+  {% if radar.sectors|length > 1 %}
+    {% set most = radar.sectors|sort(attribute='qty')|last %}
+    <p>Most are from the <b>{{ most.decade }}s</b>: {{ most.qty }} of these {{ radar.releases|length }}.</p>
+  {% endif %}
+  <p class="small text-body-secondary mb-0">The best known {{ '{:,}'.format(qty_best) }} of {{ '{:,}'.format(qty) }}{% if radar.without_year %}, of which {{ radar.without_year }} without a year {{ 'is' if radar.without_year == 1 else 'are' }} only below{% endif %}.{% if radar.rings %} The numbers in the rings are how many people have what is within them, at least.{% endif %}</p>
+</div>
+{% endmacro %}
+
+{# One album with its cover: next to the radar, or on top of the stack. discover.js shows another #}
+{% macro one(album, is_shown) %}
+<li class="one" id="one-{{ album.place }}" data-hide-address="{{ url_for('album', type_album=album.type, id_album=album.id) }}"{% if not is_shown %} hidden{% endif %}>
+  <img src="{{ album.url_cover or '/static/icons/vinyl-record.svg' }}" width="300" height="300" loading="lazy" alt="" />
+  <div>
+    <h3><a {{ to_missed(album) }}>{{ album.title }}</a></h3>
+    <p>{{ by_artists(album.artists) }}{% if album.year %}, {{ album.year }}{% endif %}</p>
+    {% if album.is_wanted %}<p>{{ on_wantlist() }}</p>{% endif %}
+    {% if album.qty_has %}<p>{{ have_it(album.qty_has) }}</p>{% endif %}
+    <p>You have {{ count_records(album.qty_records) }} by {{ album.artist.name_artist|plain_name if album.artists|length > 1 else 'them' }}</p>
+    {% if album.people %}<p>You know {% for person in album.people[:3] %}<a href="{{ url_for('person', id_artist=person.id_artist) }}">{{ person.name_artist }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if album.people|length > 3 %} and {{ album.people|length - 3 }} more{% endif %} on it</p>{% endif %}
+  </div>
+</li>
+{% endmacro %}
+
+{% macro covers(some) %}
+  {% for item in some %}
+    <li><a {{ to_missed(item) }}><img src="{{ item.url_thumb or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>
+      <span>{{ by_artists(item.artists) }}{% if item.year %}, {{ item.year }}{% endif %}</span>
+      {% if item.qty_has %}<br /><span>{{ have_it(item.qty_has) }}</span>{% endif %}
+      {% if item.is_wanted %}<br />{{ on_wantlist() }}{% endif %}
+      <br />{{ not_for_me(item) }}</li>
+  {% endfor %}
+{% endmacro %}
+
+{# How many there are, and the button for the next #}
+{% macro below(found, in_place=false) %}
+<div class="browse-below" id="covers-below"{% if in_place %} hx-swap-oob="true"{% endif %}>
+  <p>Showing {{ '{:,}'.format(found.shown|length) }} of {{ '{:,}'.format(found.qty) }}</p>
+  {% if found.more %}
+    <a class="pill" id="covers-more" href="{{ url_for('discover', shown=found.more, **chosen) }}"
+       hx-get="{{ url_for('discover_more', shown=found.more, **chosen) }}" hx-target="#covers" hx-swap="beforeend" hx-sync="this:drop">Show more</a>
+  {% endif %}
+</div>
+{% endmacro %}

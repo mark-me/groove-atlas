@@ -1,4 +1,38 @@
-/* The best known you miss, as a radar. analytics/radar.py says where everything is */
+/* The page Discover: the choices, the radar with one album next to it, and the covers.
+   analytics/radar.py says where everything is in the radar */
+.choices {
+    padding: 1rem 1rem .5rem;
+    border-radius: 1rem;
+    background: var(--groove-night);
+}
+
+.choices .tuner-genres {
+    margin-bottom: .5rem;
+}
+
+.choices-part {
+    display: flex;
+    gap: .5rem;
+}
+
+.choices-part + .choices-part {
+    margin-left: 1rem;
+}
+
+.found-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin: 1.25rem 0 .75rem;
+}
+
+.found-line h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
 .radar {
     display: grid;
     gap: 1.5rem;
@@ -12,6 +46,14 @@
     .radar {
         grid-template-columns: minmax(0, 40rem) minmax(16rem, 1fr);
     }
+}
+
+.radar.is-empty {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.radar.is-empty:not(.is-stack) {
+    display: none;
 }
 
 .radar-screen {
@@ -84,6 +126,8 @@
 
 .radar-release {
     position: absolute;
+    top: var(--y);
+    left: var(--x);
     width: clamp(10px, 2.6cqw, 15px);
     height: clamp(10px, 2.6cqw, 15px);
     border: 2px solid var(--groove-teal);
@@ -131,17 +175,187 @@
     box-shadow: 0 0 0 3px var(--groove-coral);
 }
 
-/* As high as two lines, so the rest stays in place */
-.radar-about {
-    min-height: 4.5rem;
+.radar .is-phone {
+    display: none;
 }
 
-.radar-text ol {
+/* The one that is chosen, and in the stack the one on top */
+.ones {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.one {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+}
+
+.one[hidden] {
+    display: none;
+}
+
+.one img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 3px;
+    border: 2px dashed #6CC6D1;
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.one h3 {
+    margin: 0 0 .25rem;
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+}
+
+.one p {
+    margin: 0;
+    color: #DCE7E9;
+    font-size: .9375rem;
+}
+
+.one a {
+    color: inherit;
+}
+
+.one h3 a:not(:hover) {
+    text-decoration: none;
+}
+
+.ones-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1rem;
+}
+
+.ones-buttons[hidden],
+.found-line [hidden],
+.ones-buttons [hidden] {
+    display: none;
+}
+
+#one-hide {
+    min-height: 2.75rem;
+    margin: 0;
+    padding: .375rem 1rem;
+    font-size: inherit;
+}
+
+#stack-left {
+    margin: .75rem 0 0;
+    color: #DCE7E9;
+}
+
+#stack-left:empty {
+    display: none;
+}
+
+.radar-about {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #FFFFFF30;
+    color: #DCE7E9;
+    font-size: .875rem;
+}
+
+.radar-about h3 {
+    font-size: 1rem;
+}
+
+.radar-about ol {
     padding-left: 1.25rem;
 }
 
-.radar-text li {
-    margin-bottom: .375rem;
+/* As high as the one before, so the buttons stay where they are */
+@media (min-width: 992px) {
+    .radar:not(.is-stack) .one { min-height: 11.5rem; }
+}
+
+.radar.is-stack {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.is-stack .radar-screen,
+.is-stack .radar-about {
+    display: none;
+}
+
+.is-stack .radar-text {
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 auto;
+}
+
+.is-stack .one {
+    justify-items: center;
+    align-content: start;
+    min-height: 26rem;
+    text-align: center;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.is-stack .one img {
+    width: 15rem;
+}
+
+/* The covers that are still to come, below the one on top */
+.is-stack .one:not(:last-child) img {
+    box-shadow: 6px 6px 0 -1px #1B4A53, 12px 12px 0 -2px #143B42;
+}
+
+.is-stack .ones-buttons {
+    justify-content: center;
+}
+
+.is-stack #stack-left,
+#stack-end {
+    text-align: center;
+}
+
+#stack-end {
+    padding: 3rem 0;
+    outline: none;
+}
+
+@media (min-width: 768px) {
+    .is-stack .one {
+        gap: 2rem;
+        justify-items: start;
+        min-height: 20rem;
+        text-align: left;
+        grid-template-columns: 18.75rem minmax(0, 1fr);
+    }
+
+    .is-stack .one img { width: 18.75rem; }
+    .is-stack .one h3 { font-size: 1.75rem; }
+    .is-stack .one > div { align-self: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .is-stack .one {
+        animation: from-the-stack .25s ease-out;
+    }
+}
+
+@keyframes from-the-stack {
+    from { opacity: 0; translate: 1.5rem 0; }
+}
+
+/* With a mouse, only for the cover that is pointed at */
+@media (hover: hover) {
+    #covers li:not(:hover, :focus-within) .not-for-me {
+        opacity: 0;
+    }
+}
+
+@media (max-width: 991px) {
+    .is-stack .one { margin-top: .5rem; }
 }
 
 @media (max-width: 575px) {
@@ -149,9 +363,17 @@
         padding: .5rem;
     }
 
+    .radar .is-phone { display: block; }
+
+    .radar .is-wide { display: none; }
+
+    /* discover.js takes the one nearest to the finger */
+    .radar-release,
     .radar-release.is-named {
-        width: 18px;
-        height: 18px;
-        font-size: .6875rem;
+        top: var(--phone-y);
+        left: var(--phone-x);
+        width: 16px;
+        height: 16px;
+        font-size: .625rem;
     }
 }

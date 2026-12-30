@@ -18,6 +18,7 @@ What changed for who uses the app, the newest first.
 
 ### 🔄 Changed
 
+- [Discover](../user/discover.md) opens with an album worth finding and why it would suit you. Buttons for the genre and the decade take the place of the form, the radar shows the cover of what you choose, and [the stack](../user/discover.md#stack) goes through the best known one at a time. On a phone the radar has fifty circles, so each can be chosen with a finger. **Worth finding** on the first page is the same album.
 - Choosing a genre in [Discover](../user/discover.md) gives the albums that are of that genre themselves, also in the radar. Of an album whose genre is not known, that of your records by the artist still counts, and the page says for how many.
 - What [the search on the first page](../user/home.md#search) finds, and the records of a year in **Figures**, look as on **Artists** and **Records**: artists with a round picture, and more next to each other, so three on a phone.
 

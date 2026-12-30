@@ -3,6 +3,8 @@
 import math
 from collections import Counter, defaultdict
 
+# So many on a phone, as a finger needs more room than a mouse
+QTY_PHONE = 50
 # In percent of the width of the picture, from the middle. The names of the decades are outside it
 INNER, OUTER, NAMES = 9, 43, 47.5
 # The farthest release, so its circle stays within the edge

@@ -10,28 +10,44 @@ const [line, undo, close] = notice.children;
 html.classList.add('can-hide');
 
 const region = () => document.querySelector('[data-missed]');
+// Discover opens with one album, which stays when another one is hidden
+const worth = () => document.querySelector('[data-worth]')?.dataset.worth;
+const keyOf = address => address.split('/').slice(-2).join('-');
+// Where the last one was hidden, for Undo
+let from = {};
 
 function say(text, address = '') {
+    // Going back can put in the page as it was before
+    document.querySelectorAll('.notice').forEach(other => { if (other !== notice) other.remove(); });
+    if (!notice.isConnected) document.body.append(notice);
     notice.hidden = false;
     line.textContent = text;
     undo.hidden = !address;
     undo.dataset.undo = address;
 }
 
-async function refresh() {
+async function refresh(first) {
     const open = [...region().querySelectorAll('details[id][open]')].map(part => part.id);
     const target = `#${region().id}`;
-    await htmx.ajax('GET', location.href, { target, select: target, swap: 'outerHTML' });
+    const address = new URL(location.href);
+    if (first) address.searchParams.set('worth', first);
+    // Only then the new part is as it should be
+    const settled = new Promise(done => {
+        document.addEventListener('htmx:afterSettle', done, { once: true });
+        setTimeout(done, 5000);
+    });
+    await htmx.ajax('GET', address.pathname + address.search, { target, select: target, swap: 'outerHTML' });
+    await settled;
     open.forEach(id => document.getElementById(id)?.setAttribute('open', ''));
 }
 
 // Whether it worked. If not, the page says why
-async function change(address, action) {
+async function change(address, action, first = worth()) {
     let problem = 'The app cannot be reached, so nothing has changed.';
     try {
         const answer = await fetch(`${address}/${action}`, { method: 'POST', headers: { 'X-Groove-Atlas': '1' } });
         if (answer.ok) {
-            await refresh();
+            await refresh(first);
             return true;
         }
         problem = (await answer.json()).problem;
@@ -50,17 +66,26 @@ document.addEventListener('click', async event => {
     // A second click while the first is on its way would come out on another album
     button.setAttribute('aria-disabled', 'true');
     if (button.dataset.hide) {
-        if (await change(button.dataset.hide, 'hide')) {
-            say(`${button.dataset.title} is hidden.`, button.dataset.hide);
+        const address = button.dataset.hide;
+        const title = button.dataset.title;
+        const now = { part: button.closest('#today, #radar, #covers')?.id, isFirst: worth() === keyOf(address) };
+        if (await change(address, 'hide')) {
+            from = now;
+            say(`${title} is hidden.`, address);
             // The button that had the focus is gone
             undo.focus({ preventScroll: true });
         }
     } else {
         const address = button.dataset.undo || button.dataset.bringBack;
-        if (await change(address, 'bring_back')) {
+        const isUndo = button === undo;
+        const first = isUndo && from.isFirst ? keyOf(address) : worth();
+        if (await change(address, 'bring_back', first)) {
             say('It is back.');
-            const next = button === undo ? `[data-hide="${address}"]` : '[data-bring-back]';
-            (document.querySelector(next) ?? close).focus({ preventScroll: button === undo });
+            if (isUndo && from.part === 'radar') document.dispatchEvent(new CustomEvent('missed:back', { detail: address }));
+            const part = isUndo && from.part ? `#${from.part} ` : '';
+            const again = isUndo ? `[data-hide="${address}"]` : '[data-bring-back]';
+            const places = [...document.querySelectorAll(part + again), ...document.querySelectorAll(again)];
+            (places.find(place => place.offsetParent) ?? close).focus({ preventScroll: isUndo });
         }
     }
     button.removeAttribute('aria-disabled');

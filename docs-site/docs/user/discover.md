@@ -4,31 +4,54 @@ icon: lucide/compass
 
 # Discover
 
-**What do I miss?** Everything you do not have by any of your artists is in one list: those that most people on Discogs have first. Choose a release to open [its page](#album), or the name of an artist to open theirs.
-
-![The list of Discover: the best known releases by all artists together, each with how many people have it](../images/screens/discover.webp){ .screenshot loading=lazy }
+**What do I miss?** Everything you do not have by any of your artists is on one page: one album to start with, the best known in a picture, and all of it as covers.
 
 It holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
 
+## 💡 Worth finding today {#today}
+
+The page opens with an album you miss, and why it would suit you.
+
+![The top of Discover: the cover of an album in a dashed frame, with who on it you know, how many records you have by the artist, and how many people have it](../images/screens/discover.webp){ .screenshot loading=lazy }
+
+- **Why this one:** it is on your wantlist, someone you know from your records by others is on it, you have records by the artist, many people have it. At most three are shown, and only what is true. Who is on it is known once [a load](connect-discogs.md#albums) has fetched its details.
+- **It is the same all day**, and also on [the first page](home.md#today). It comes from the best known two hundred, those with the most reasons first.
+- **Another one** gives one at random. **Not for me** [hides it](#not-for-me).
+
+It does not follow the choices below it.
+
+## 🔎 Choose {#narrow}
+
+The buttons below it hold for the rest of the page. They are in the address, so you can keep a choice as a bookmark.
+
+- **Genre:** that of the album itself, once [a load](connect-discogs.md#albums) has asked Discogs for it. Of the other releases it is that of the records you have by the artist: one you have both jazz and rock by is then under both. When you choose a genre, the page says for how many releases that is.
+- **Decade:** a release of which Discogs does not know the year is only there with **Any year**.
+- **Wantlist:** everything, only what is on your wantlist at Discogs, or only what is not. Without a wantlist this choice is not there.
+- **At most 3 per artist** keeps one of them from filling the page. **More than 3 per artist** shows all.
+
 ## 📡 The radar {#radar}
 
-Above the list is a radar with the best known two hundred.
+The best known two hundred of what you chose.
 
-![The radar of Discover: circles for the releases you miss, in sectors for the decades, with the five best known numbered in the middle](../images/screens/radar.webp){ .screenshot loading=lazy }
+![The radar of Discover: circles for the releases you miss, in sectors for the decades, with one of them chosen and its cover next to it](../images/screens/radar.webp){ .screenshot loading=lazy }
 
 - **Each circle** is a release you miss, in the sector of its decade. A decade with more of them has a wider sector.
-- **The closer to the middle**, the more people have it. The rings say how many have what is within them. The five closest have a number, with their titles next to the radar.
-- **Point at a circle** to read what it is, and choose it to open it. See [how to read a picture](exploring.md#reading).
-- **It follows your choices** of decade and genre, like the list. A release without a year is only in the list.
+- **The closer to the middle**, the more people have it. The rings say how many have what is within them. The five closest have a number.
+- **Choose a circle** to see its cover, how many records you have by the artist, and who on it you know. **Open it** leads to [its page](#album). With the keyboard, the arrows go from one circle to the next.
+- **On a phone** it has the best known fifty, so there is room for a finger.
+- **A release without a year** is not in it, but is below it and in the stack.
 
-## 🔎 Narrow the list {#narrow}
+## 🗂️ Look through them {#stack}
 
-At the top you can narrow the list. Choose **Show** after a change.
+**Look through them**, above the radar, turns the same two hundred into a stack that you go through one by one.
 
-- **Decade:** a release of which Discogs does not know the year is only there with **Any year**.
-- **Genre:** that of the album itself, once [a load](connect-discogs.md#albums) has asked Discogs for it. Of the other releases it is that of the records you have by the artist: one you have both jazz and rock by is then under both. When you choose a genre, the page says for how many releases that is.
-- **Wantlist:** everything, only what is on your wantlist at Discogs, or only what is not. Without a wantlist this choice is not there.
-- **More than 3 per artist:** the list has the best known three of each artist, so that one of them does not fill it. This shows all.
+![The stack: one large cover with who made it and who on it you know, and the buttons Next, Open it and Not for me](../images/screens/stack.webp){ .screenshot loading=lazy }
+
+**Next** only goes on: nothing is hidden, and the next time the stack starts at the beginning. **Back to the radar** is where the button was.
+
+## 🖼️ All of them {#covers}
+
+Below the radar are the covers of everything you chose, the best known first. **Show more** adds the next ones.
 
 ## 🔖 Your wantlist {#wantlist}
 
@@ -40,9 +63,9 @@ What is on your wantlist at Discogs says **On your wantlist**: here, on the page
 
 ## 🙈 Not for me {#not-for-me}
 
-You know it, and you do not want it? **Not for me** is with each album in the list, below the covers of [an artist](collection.md#work), and on [the page of an album](#album). With a mouse, it shows on the page of an artist when you point at a cover.
+You know it, and you do not want it? **Not for me** is with each album in **Discover**, below the covers of [an artist](collection.md#work), and on [the page of an album](#album). With a mouse, it shows below a cover when you point at it.
 
-- **It is gone everywhere**: from **Discover** and the radar, the pages of artists and records, and the first page. The next best known takes its place, and the numbers do not count it.
+- **It is gone everywhere**: from every part of **Discover**, the pages of artists and records, and the first page. The next best known takes its place, and the numbers do not count it.
 - **Undo** is in the line that says so. Later, open **You chose Not for me for** at the bottom of **Discover**, and choose **Bring back**.
 - **It stays hidden** after a load and an update. Your choices are in [`hidden.yml`](installation.md#storage), next to your collection. Nothing changes at Discogs.
 - **One that you buy after all** is in your collection as any other.

@@ -4,12 +4,21 @@ from app_explorer.hidden import load_hidden
 from app_explorer.missing import SQL_OWNED, add_addresses, add_wanted, sql_missing, sql_wanted, with_details
 from db_operations import DBStorage
 
-from .paging import divide
+from .paging import QTY_PER_STEP
+from .people import People
 
 QTY_PER_ARTIST = 3
-QTY_PER_PAGE = 48
-# How many are in the radar above the first page
+# How many are in the radar and in the stack
 QTY_BEST = 200
+
+# A part of a query: the genres of the records in the collection by each artist
+SQL_BY_ARTIST = """
+    by_artist AS (
+        SELECT DISTINCT ra.id_artist, rg.name_genre FROM release_artists ra
+        INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+        INNER JOIN release_genres rg ON rg.id_release = ra.id_release
+    )
+"""
 
 
 class Discover(DBStorage):
@@ -34,27 +43,22 @@ class Discover(DBStorage):
         ).is_empty()
 
     def genres(self) -> list:
-        """The genres to choose from: of the records in the collection, and of the albums that are missing.
+        """The genres to choose from: those with something that is missing.
 
         Returns:
             list: Their names, by name.
         """
-        sql = """
-            SELECT DISTINCT rg.name_genre FROM release_genres rg
-            INNER JOIN collection_items ci ON ci.id_release = rg.id_release
-            WHERE rg.name_genre IS NOT NULL
+        sql = f"""
+            {sql_missing(self)}, {self._sql_genres()}, {SQL_BY_ARTIST}
+            SELECT DISTINCT name_genre FROM (
+                SELECT g.name_genre FROM of_album g INNER JOIN missing m ON m.type = g.type AND m.id = g.id
+                UNION ALL
+                SELECT b.name_genre FROM by_artist b
+                INNER JOIN missing m ON m.id_artist = b.id_artist
+                WHERE (m.type, m.id) NOT IN (SELECT (type, id) FROM of_album)
+            ) WHERE name_genre IS NOT NULL ORDER BY name_genre
         """
-        genres = set(self.read_sql(sql)["name_genre"])
-        of_albums = set(self.read_sql(f"WITH {self._sql_genres()} SELECT DISTINCT name_genre FROM of_album")["name_genre"])
-        # What is missing takes a while to find, and there are few genres that no record of yours has
-        if of_albums - genres:
-            sql = f"""
-                {sql_missing(self)}, {self._sql_genres()}
-                SELECT DISTINCT g.name_genre FROM of_album g
-                INNER JOIN missing m ON m.type = g.type AND m.id = g.id
-            """
-            genres |= set(self.read_sql(sql)["name_genre"])
-        return sorted(genres)
+        return self.read_sql(sql)["name_genre"].to_list()
 
     def decades(self) -> list:
         """The decades in which something came out that is missing.
@@ -74,10 +78,10 @@ class Discover(DBStorage):
         decade: int | None = None,
         genre: str | None = None,
         limit_artist: bool = True,
-        page: int = 1,
         is_wanted: bool | None = None,
+        shown: int = QTY_PER_STEP,
     ) -> dict:
-        """A page of what is missing, those that most people at Discogs have first.
+        """What is missing, those that most people at Discogs have first.
 
         Args:
             decade (int | None): The first year of the decade it came out in. None for any year,
@@ -85,17 +89,17 @@ class Discover(DBStorage):
             genre (str | None): A genre of the album. When that is not known, one of the records in the
                 collection by its artist counts.
             limit_artist (bool): Whether to give only the best known few of each artist.
-            page (int): Which page, from 1. One past the end gives the last one.
             is_wanted (bool | None): Only what is on the wantlist, or only what is not. None for both.
+            shown (int): How many to show as covers. Rounded up to a whole number of steps, one at least.
 
         Returns:
-            dict: The `releases`, each once with all its `artists` in the collection, the `page`
-                and how many `pages` and releases (`qty`) there are. `qty_by_artist` is of how many
-                the genre is that of the artist. With the first page also the `best`, more of them for
-                the radar.
+            dict: What is `shown`, each release once with all its `artists` in the collection, how many
+                to show next (`more`, None when all are), and how many there are (`qty`).
+                `qty_by_artist` is of how many the genre is that of the artist. `best` has the first of
+                them for the radar and the stack, with what `_add_reasons` adds.
         """
         chosen = f"""
-            {sql_missing(self)}, {self._sql_genres()}, {sql_wanted(self)},
+            {sql_missing(self)}, {self._sql_genres()}, {sql_wanted(self)}, {SQL_BY_ARTIST},
             ranked AS (
                 SELECT *, ROW_NUMBER() OVER (
                     PARTITION BY id_artist
@@ -109,12 +113,7 @@ class Discover(DBStorage):
                         OR EXISTS (
                             SELECT 1 FROM of_album g WHERE g.type = m.type AND g.id = m.id AND g.name_genre = :genre
                         )
-                        OR id_artist IN (
-                            SELECT ra.id_artist FROM release_artists ra
-                            INNER JOIN collection_items ci ON ci.id_release = ra.id_release
-                            INNER JOIN release_genres rg ON rg.id_release = ra.id_release
-                            WHERE rg.name_genre = :genre
-                        ) AND NOT EXISTS (SELECT 1 FROM of_album g WHERE g.type = m.type AND g.id = m.id)
+                        OR id_artist IN (SELECT id_artist FROM by_artist WHERE name_genre = :genre) AND NOT EXISTS (SELECT 1 FROM of_album g WHERE g.type = m.type AND g.id = m.id)
                     )
             ),
             chosen AS (
@@ -130,7 +129,8 @@ class Discover(DBStorage):
             )) FROM chosen c
         """
         qty, qty_by_artist = self.read_sql(sql, **choice).row(0)
-        page, pages = divide(qty, QTY_PER_PAGE, page)
+        steps = min(max(1, -(-shown // QTY_PER_STEP)), max(1, -(-qty // QTY_PER_STEP)))
+        shown = steps * QTY_PER_STEP
         # From `missing`, for the artists of a release that are not of the genre, or have better known
         # releases of their own
         sql = f"""
@@ -144,21 +144,55 @@ class Discover(DBStorage):
             INNER JOIN chosen c ON c.type = m.type AND c.id = m.id
             GROUP BY m.type, m.id
             ORDER BY MAX(m.qty_has) DESC, m.type, MIN(m.year) NULLS LAST, MAX(m.title), m.id
-            LIMIT {QTY_BEST if page == 1 else QTY_PER_PAGE} OFFSET {(page - 1) * QTY_PER_PAGE}
+            LIMIT {max(QTY_BEST, shown)}
         """
         releases = self.read_sql(sql, **choice).to_dicts()
-        for release in releases:
-            release["id_release_owned"] = None
         add_addresses(releases, with_details(self))
         add_wanted(releases, self)
+        best = releases[:QTY_BEST]
+        self._add_reasons(best)
         return {
-            "releases": releases[:QTY_PER_PAGE],
-            "best": releases if page == 1 else [],
+            "shown": releases[:shown],
+            "more": shown + QTY_PER_STEP if qty > shown else None,
+            "best": best,
             "qty": qty,
             "qty_by_artist": qty_by_artist,
-            "page": page,
-            "pages": pages,
         }
+
+    def _add_reasons(self, releases: list) -> None:
+        """Adds why a release would suit the owner, as far as the collection says so.
+
+        Args:
+            releases (list): The releases. Each gets its place among them (`place`, from 1), the `artist`
+                of it with the most records in the collection and how many that are (`qty_records`), the
+                `people` on it who are also on records by others, as `People.on_albums` gives them, and
+                its large cover as `url_cover`. Without details `people` is empty: who is on it is not
+                known then.
+        """
+        sql = """
+            SELECT ra.id_artist, COUNT(DISTINCT ra.id_release) FROM release_artists ra
+            INNER JOIN collection_items ci ON ci.id_release = ra.id_release GROUP BY ra.id_artist
+        """
+        qty_records = dict(self.read_sql(sql).iter_rows())
+        with_page = [release for release in releases if release["album"]]
+        covers = self._covers() if with_page else {}
+        people = People(file_db=self.file_db).on_albums(
+            {(release["type"], release["id"]): [by["id_artist"] for by in release["artists"]] for release in with_page}
+        )
+        for place, release in enumerate(releases, start=1):
+            key = release["type"], release["id"]
+            release["place"] = place
+            release["artist"] = max(release["artists"], key=lambda by: qty_records[by["id_artist"]])
+            release["qty_records"] = qty_records[release["artist"]["id_artist"]]
+            release["people"] = people.get(key, [])
+            release["url_cover"] = covers.get(key) or release["url_thumb"]
+
+    def _covers(self) -> dict:
+        """The large covers of the albums with details, which the first loads with details did not keep."""
+        if not self.column_exists("album", "url_cover"):
+            return {}
+        sql = "SELECT type, id_album, url_cover FROM album WHERE url_cover <> ''"
+        return {(type_, id_): url for type_, id_, url in self.read_sql(sql).iter_rows()}
 
     def wantlist(self) -> dict | None:
         """How the wantlist and the list of what is missing fit.
