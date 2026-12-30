@@ -1,0 +1,151 @@
+"""Reads the albums of the collection for what a load derives of them."""
+
+from collections import defaultdict
+
+from db_operations import DBStorage
+
+from app_explorer.names import NOBODY, plain_name
+from app_explorer.roles import on_the_record, plays
+
+from .alike import leader
+
+
+class Albums(DBStorage):
+    """The albums of the collection, each once, however many pressings of it there are.
+
+    An album has a number from 0, in the order they were added, and what is read is by that number.
+
+    Attributes:
+        ids (list): The id of each album: that of the master, or minus that of the release without one.
+        first (list): The release of each album that was added first.
+        album_of (dict): The number of the album per release.
+        styles (dict): The styles of an album, of all its pressings.
+        artists (dict): The ids of the artists an album is by.
+        people (dict): The ids of everyone on it, its artists included.
+        names (dict): The name per id, without the number that tells namesakes apart.
+    """
+
+    def __init__(self, file_db: str) -> None:
+        """Reads the albums.
+
+        Args:
+            file_db (str): The path to the database file.
+        """
+        super().__init__(file_db)
+        first, self.album_of = self._albums()
+        self.ids, self.first = list(first), list(first.values())
+        self.styles = self._styles()
+        self.artists, self.people, self.names = self._people()
+
+    def players(self) -> dict[int, set]:
+        """Who plays or sings on each album, its artists included. A group is no player."""
+        members = self._members()
+        sql = "SELECT id_artist FROM artist WHERE is_group = 1"
+        groups = set(members) | {id_ for (id_,) in self.read_sql(sql).rows()}
+        found = {album: by - groups for album, by in self.artists.items()}
+        for id_release, id_artist, _, role in self._credits():
+            if id_artist not in groups and plays(role):
+                found.setdefault(self.album_of[id_release], set()).add(id_artist)
+        return found
+
+    def leaders(self) -> dict[int, set]:
+        """The artists of each album, where a group named after a member counts as that member."""
+        members = self._members()
+        return {album: {leader(artist, self.names, members) for artist in by} for album, by in self.artists.items()}
+
+    def years(self) -> dict[int, int]:
+        """The earliest year that is known of each album."""
+        sql = """
+            SELECT ci.id_release, LEAST(
+                MIN(IF(ci.year_released > 0, ci.year_released, NULL)),
+                MIN(IF(r.year > 0, r.year, NULL)),
+                MIN(IF(am.year > 0, am.year, NULL))
+            )
+            FROM collection_items ci
+            LEFT JOIN release r ON r.id_release = ci.id_release
+            LEFT JOIN artist_masters am
+            ON am.type = 'master' AND am.id_master = COALESCE(NULLIF(ci.id_master, 0), r.id_master)
+            GROUP BY ci.id_release
+        """
+        years = {}
+        for id_release, year in self.read_sql(sql).rows():
+            if year:
+                album = self.album_of[id_release]
+                years[album] = min(year, years.get(album, year))
+        return years
+
+    def _members(self) -> dict[int, set]:
+        """The members per group."""
+        members = defaultdict(set)
+        sql = "SELECT id_artist, id_member FROM artist_members UNION SELECT id_group, id_artist FROM artist_groups"
+        for group, member in self.read_sql(sql).rows():
+            members[group].add(member)
+        return dict(members)
+
+    def _credits(self) -> list:
+        """Who is named on the records of the collection: the release, the id, the name and the role."""
+        sql = f"""
+            SELECT id_release, id_artist, name_artist, role FROM release_credits WHERE id_artist NOT IN {NOBODY}
+            UNION
+            SELECT id_release, id_artist, name_artist, role FROM release_track_artists WHERE id_artist NOT IN {NOBODY}
+            ORDER BY ALL
+        """
+        return [row for row in self.read_sql(sql).rows() if row[0] in self.album_of]
+
+    def _albums(self) -> tuple[dict, dict]:
+        """The albums of the collection.
+
+        Returns:
+            tuple[dict, dict]: Per id of an album the release that was added first, in the order they
+                were added, and per release the number of its album.
+        """
+        sql = """
+            SELECT ci.id_release,
+                COALESCE(NULLIF(MAX(ci.id_master), 0), NULLIF(MAX(r.id_master), 0), -ci.id_release) AS id_album
+            FROM collection_items ci
+            LEFT JOIN release r ON r.id_release = ci.id_release
+            GROUP BY ci.id_release
+            ORDER BY MIN(ci.date_added) NULLS LAST, ci.id_release
+        """
+        pressings = self.read_sql(sql).rows()
+        first = {}
+        for id_release, id_album in pressings:
+            first.setdefault(id_album, id_release)
+        place = {id_album: i for i, id_album in enumerate(first)}
+        return first, {id_release: place[id_album] for id_release, id_album in pressings}
+
+    def _styles(self) -> dict[int, set]:
+        """The styles per album, of all its pressings."""
+        styles = defaultdict(set)
+        for id_release, name in self.read_sql("SELECT id_release, name_style FROM release_styles").rows():
+            if name and id_release in self.album_of:
+                styles[self.album_of[id_release]].add(name)
+        return dict(styles)
+
+    def _people(self) -> tuple[dict, dict, dict]:
+        """Who the albums are by, and who is on them.
+
+        Returns:
+            tuple[dict, dict, dict]: The ids of the artists per album, those of everyone on it, the
+                artists included, and the name per id.
+        """
+        artists, people = defaultdict(set), defaultdict(set)
+        # The one an artist has at Discogs goes before the one on a record, and that before the one in a group
+        sql = "SELECT DISTINCT id_member, name_member FROM artist_members ORDER BY ALL"
+        names = {id_: plain_name(name) for id_, name in self.read_sql(sql).rows()}
+        for id_release, id_artist, name, role in self._credits():
+            if on_the_record(role):
+                people[self.album_of[id_release]].add(id_artist)
+                names[id_artist] = plain_name(name)
+        sql = f"""
+            SELECT ra.id_release, ra.id_artist, a.name_artist FROM release_artists ra
+            LEFT JOIN artist a ON a.id_artist = ra.id_artist
+            WHERE ra.id_artist NOT IN {NOBODY}
+        """
+        for id_release, id_artist, name in self.read_sql(sql).rows():
+            if id_release in self.album_of:
+                artists[self.album_of[id_release]].add(id_artist)
+                people[self.album_of[id_release]].add(id_artist)
+                if name:
+                    names[id_artist] = plain_name(name)
+        return dict(artists), dict(people), names

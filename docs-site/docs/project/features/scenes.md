@@ -162,6 +162,8 @@ Tested in the trial, for `src/app_explorer/discogs_extractor/scenes.py`. `LINE_U
 - **`players`** has per album who plays or sings, the artists of the album included, without groups: whoever has members in `artist_members`, is a group in `artist_groups`, or has `artist.is_group`.
 - **`leaders`** has per album its artists, each through `leader`.
 
+`Albums` in `albums.py` gives both, and the years.
+
 ### Building it {#build}
 
 Two pull requests, after **Close to it**:
