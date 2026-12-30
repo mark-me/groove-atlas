@@ -125,7 +125,7 @@
     {% endif %}
     {% if cards.year %}
       {% set year = cards.year %}
-      {% call card('In figures', 'Most is from %s'|format(year.year), url_for('figures', music=year.year, _anchor='chosen'), '%s of your %s.'|format('{:,}'.format(year.qty), records(year.qty_all)), 'All the figures', url_for('figures')) %}
+      {% call card('When your music is from', 'Most is from %s'|format(year.year), url_for('figures', music=year.year, _anchor='chosen'), '%s of your %s.'|format('{:,}'.format(year.qty), records(year.qty_all)), 'All the years', url_for('figures')) %}
         <svg class="today-figure" viewBox="-280 -280 560 560" aria-hidden="true">
           <circle r="262" />{% for ray in year.rays %}<path d="{{ ray.path }}"{% if ray.is_most %} class="is-most"{% endif %} />{% endfor %}<circle class="is-label" r="84" /><circle class="is-hole" r="7" />
         </svg>
