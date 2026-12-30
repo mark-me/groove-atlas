@@ -1,4 +1,4 @@
-{# Where the change of the prices comes from, a part of Figures. analytics/desk.py says where the sliders are #}
+{# Where the change of the prices comes from, a part of figures_changed.html. analytics/desk.py says where the sliders are #}
 {% from 'macro_cards.html' import both_years, day, records -%}
 {% macro number(what) %}{% if what.now is none %}–{% else %}{{ '{:,}'.format(what.now) }}{% if what.change %} <span class="text-body-secondary">({{ '+' if what.change > 0 else '−' }}{{ '{:,}'.format(what.change|abs) }})</span>{% endif %}{% endif %}{% endmacro %}
 {% macro choose_slider(slider) %}{{ url_for('figures_value', since=changed.chosen, by=desk.by, group=slider.name) }}#desk-records{% endmacro %}

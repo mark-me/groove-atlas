@@ -10,22 +10,23 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
-- [Figures](../user/figures.md#years) has a switch: count your records by the year of the music, or by that of your pressings. Below it is how much of each decade you have from the time itself, and how much was pressed later ([#265](https://github.com/mark-me/groove-atlas/issues/265)).
+- [Years](../user/figures.md#years) has a switch: count your records by the year of the music, or by that of your pressings. Below it is how much of each decade you have from the time itself, and how much was pressed later ([#265](https://github.com/mark-me/groove-atlas/issues/265)).
 - [Connections](../user/connections.md#connections) says why it opens with the artist it does, and offers others to start from: the next best connected ones, one at random, and who you were with the last time ([#264](https://github.com/mark-me/groove-atlas/issues/264)).
 
 ### 🔄 Changed
 
+- The menu has four parts: **Years**, **Value** and **Rare and wanted** are tabs of [**Collection**](../user/collection.md), and **Figures** is gone. Every address of before still works ([#270](https://github.com/mark-me/groove-atlas/issues/270)).
 - **Another one** in [Records](../user/collection.md#collection-items) puts the record back in its sleeve, and takes out the next ([#269](https://github.com/mark-me/groove-atlas/issues/269)).
 - The app has a look of its own on every page: a dark petrol ground, panels with the corners of an old television, headings in the letter of the tuner, and one cream button for what you mostly want to do. An atom turns while you wait. The page to log in, one that is not there and the one without a connection have boomerangs and stars around them ([#260](https://github.com/mark-me/groove-atlas/issues/260)).
 - [The settings](../user/settings.md) are in three tabs: **Loading**, **Discogs** and **Password**. The address of the app is next to the access to Discogs, which needs it. A dot on a tab says that something on it needs your attention ([#263](https://github.com/mark-me/groove-atlas/issues/263)).
 - The steps of [a load](../user/connect-discogs.md#load) are a numbered track, with a check for what is done, and the one that runs stands out. They looked like a legend ([#285](https://github.com/mark-me/groove-atlas/issues/285)).
-- A record from another year than its music has both in one way, such as **1971 · 2020 pressing**: on its page, below the covers in **Figures**, with the prices and in **Rare and wanted** ([#266](https://github.com/mark-me/groove-atlas/issues/266)).
+- A record from another year than its music has both in one way, such as **1971 · 2020 pressing**: on its page, below the covers in **Years**, with the prices and in **Rare and wanted** ([#266](https://github.com/mark-me/groove-atlas/issues/266)).
 - **The Graphs Explained** is now [From Sleeve to Insight](../graphs/index.md): one record is followed from the names on its sleeve to what it says about a collection. A new page, [Building a Graph](../graphs/build.md), shows how the same six records become three graphs ([#292](https://github.com/mark-me/groove-atlas/issues/292)).
 - The screenshots in the user guide are of a real collection, with the covers and the pictures of artists blurred ([#277](https://github.com/mark-me/groove-atlas/issues/277)).
 
 ### 🩹 Fixed
 
-- The covers of a year in [Figures](../user/figures.md#years) say the year they were chosen by. They said that of the pressing, so 1971 could have 2020 below a cover ([#258](https://github.com/mark-me/groove-atlas/issues/258)).
+- The covers of a year in [Years](../user/figures.md#years) say the year they were chosen by. They said that of the pressing, so 1971 could have 2020 below a cover ([#258](https://github.com/mark-me/groove-atlas/issues/258)).
 - The percentage of [a load](../user/connect-discogs.md#load) is about the whole load. It stood still at 99% after the last record, while the lists, the pictures and the albums you miss could take most of an hour. The time left counts them too ([#256](https://github.com/mark-me/groove-atlas/issues/256)).
 - Every page says at its foot that the data comes from Discogs, and that the app is not affiliated with it, as the terms of the Discogs API ask ([#279](https://github.com/mark-me/groove-atlas/issues/279)).
 

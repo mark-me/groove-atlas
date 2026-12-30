@@ -40,9 +40,11 @@ def test_the_page_and_the_heading_are_there(navigation):
 
 
 def test_a_part_of_the_menu_has_a_page_of_the_same_name(navigation):
-    pages = {navigation.GUIDE[tab.endpoint].partition("/")[0] for part in navigation.PARTS for tab in part.tabs}
+    for part in navigation.PARTS:
+        pages = {navigation.GUIDE[tab.endpoint].partition("/")[0] for tab in part.tabs}
 
-    assert pages == {part.label.lower() for part in navigation.PARTS}
+        # The numbers of the collection have a page of their own below it, at the address they had
+        assert pages == {part.label.lower()} | ({"figures"} if part.label == "Collection" else set())
 
 
 def test_help_opens_the_guide_at_the_screen_you_are_on(load, settings_page, client, monkeypatch):

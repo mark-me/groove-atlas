@@ -2,15 +2,15 @@
 icon: lucide/chart-column
 ---
 
-# Figures
+# Years, Value and Rare
 
-**What does my collection say?** **Figures** has three tabs: your collection through the years, what it is worth, and which records are rare.
+**What does my collection say?** Next to **Artists** and **Records**, [**Collection**](collection.md) has three tabs with numbers: your collection through the years, what it is worth, and which records are rare.
 
 ## 📅 Years {#years}
 
 Choose a year in one of the two pictures to see its records below it.
 
-![The first picture of Figures: a record with a ray for each year, the longest for the year with the most records](../images/screens/figures.webp){ .screenshot loading=lazy }
+![The first picture of Years: a record with a ray for each year, the longest for the year with the most records](../images/screens/figures.webp){ .screenshot loading=lazy }
 
 - **When your music is from** is a record with a ray for each year, from the earliest at the top round with the clock. The longer the ray, the more of your records have music from that year. The year with the most is marked, with its number. Point at a ray to read its year and number in the middle.
 - **When you added them** has a bar for each year in which you put records in your collection on Discogs.

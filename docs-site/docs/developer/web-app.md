@@ -161,7 +161,7 @@ The name of an album is in that page once, in the list. `static/universe.js` giv
 
 The colours of the pictures have a name in `static/css/style.css`, such as `--groove-yellow`; what each means is in [What the pictures share](../project/features/index.md#pictures).
 
-`rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures** and the universe use it.
+`rays` in `analytics/figures.py` works out the record of **Years**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Years** and the universe use it.
 
 `Value.loads` in `analytics/value.py` reads the amounts that Discogs gives as text, such as `€1,234.50`, and keeps the loads in the currency of the last one. `wave` works out where they are: across in percent, so the page can be wide or narrow, and up in pixels. The bars are HTML, the line and the band behind them an SVG that stretches.
 
@@ -177,7 +177,7 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 The album next to the radar and the one on top of the stack are the same HTML, one item per release, of which `static/discover.js` shows one. The buttons below it get the address of that one. Without the script the first is there, and a circle opens its album.
 
-`readBelow` in `static/one_stop.js` writes what you point at below a picture of **Figures**.
+`readBelow` in `static/one_stop.js` writes what you point at below a picture of **Value**.
 
 `Tuner.records` in `analytics/tuner.py` reads the whole collection for **Artists** and **Records**, with the genres, styles and artists of each record. `tune` then works out in Python what is on, how large every genre and style is, and where the stations are on the dial, in percent. For 1,500 records a page takes less than a tenth of a second.
 

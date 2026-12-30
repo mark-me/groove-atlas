@@ -306,6 +306,12 @@ body:has(.htmx-request) .waiting g {
     margin-bottom: 1.5rem;
     border-bottom: 1px solid var(--bs-border-color);
     overflow-x: auto;
+    /* A glow at a side where more tabs are. The first two move along with the tabs, and cover it at the end */
+    background:
+        linear-gradient(to right, var(--groove-ground) 40%, transparent) left / 3rem 100% no-repeat local,
+        linear-gradient(to left, var(--groove-ground) 40%, transparent) right / 3rem 100% no-repeat local,
+        linear-gradient(to right, var(--groove-teal), transparent) left / 1.25rem 100% no-repeat scroll,
+        linear-gradient(to left, var(--groove-teal), transparent) right / 1.25rem 100% no-repeat scroll;
 }
 
 .part-tabs a {

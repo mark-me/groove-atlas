@@ -27,10 +27,12 @@ nav = [
     { "Exploring Your Collection" = [
       { "Overview" = "user/exploring.md" },
       { "Home" = "user/home.md" },
-      { "Collection" = "user/collection.md" },
+      { "Collection" = [
+        { "Artists and Records" = "user/collection.md" },
+        { "Years, Value and Rare" = "user/figures.md" },
+      ] },
       { "Discover" = "user/discover.md" },
       { "Connections" = "user/connections.md" },
-      { "Figures" = "user/figures.md" },
     ] },
     { "Settings" = "user/settings.md" },
     { "When Something Goes Wrong" = "user/troubleshooting.md" },
@@ -91,6 +93,10 @@ nav = [
         { "Also Appears On" = "project/features/also-appears-on.md" },
         { "Records" = "project/features/records.md" },
         { "A New Page for a Record" = "project/features/record-page.md" },
+        { "The Year of the Music and of the Pressing" = "project/features/two-years.md" },
+        { "Through the Years" = "project/features/through-the-years.md" },
+        { "What the Collection Is Worth" = "project/features/collection-value.md" },
+        { "Rare and Wanted" = "project/features/rare-and-wanted.md" },
       ] },
       { "Discover" = [
         { "Not in Your Collection" = "project/features/not-in-your-collection.md" },
@@ -115,12 +121,6 @@ nav = [
         { "A New Page for a Person" = "project/features/person-page.md" },
         { "Musicians as Tracks on a Tape" = "project/features/musicians-as-tracks.md" },
         { "Pictures of the People on Your Records" = "project/features/people-pictures.md" },
-      ] },
-      { "Figures" = [
-        { "The Year of the Music and of the Pressing" = "project/features/two-years.md" },
-        { "Through the Years" = "project/features/through-the-years.md" },
-        { "What the Collection Is Worth" = "project/features/collection-value.md" },
-        { "Rare and Wanted" = "project/features/rare-and-wanted.md" },
       ] },
       { "Loading" = [
         { "Loading a Collection" = "project/features/loading.md" },

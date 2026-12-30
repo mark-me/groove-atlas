@@ -25,7 +25,7 @@ class Part:
     Attributes:
         label (str): What the menu calls it.
         icon (str): Its icon of Font Awesome.
-        tabs (tuple[Tab, ...]): Its pages. The menu opens the first; one alone is not shown as a tab.
+        tabs (tuple[Tab, ...]): Its pages, at most five. The menu opens the first; one alone is not shown as a tab.
     """
 
     label: str
@@ -41,6 +41,9 @@ PARTS = (
         (
             Tab("Artists", "artists", ("artists_all", "artist")),
             Tab("Records", "collection_items", ("collection_items_all", "collection_item")),
+            Tab("Years", "figures"),
+            Tab("Value", "figures_value"),
+            Tab("Rare and wanted", "figures_rare"),
         ),
     ),
     Part("Discover", "compass", (Tab("Discover", "discover", ("album",)),)),
@@ -53,11 +56,6 @@ PARTS = (
             Tab("Scenes", "scenes", ("scene",)),
             Tab("Styles", "styles"),
         ),
-    ),
-    Part(
-        "Figures",
-        "chart-simple",
-        (Tab("Years", "figures"), Tab("Value", "figures_value"), Tab("Rare and wanted", "figures_rare")),
     ),
 )
 
