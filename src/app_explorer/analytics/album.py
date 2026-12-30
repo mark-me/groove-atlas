@@ -1,7 +1,7 @@
 """The queries behind the page of an album that is missing."""
 
 from app_explorer.hidden import hidden_keys
-from app_explorer.missing import SQL_OWNED, add_addresses, sql_missing, with_details
+from app_explorer.missing import SQL_OWNED, add_addresses, add_wanted, sql_missing, with_details
 from app_explorer.names import plain_name
 from db_operations import DBStorage
 
@@ -29,8 +29,8 @@ class Album(DBStorage):
         """What the lists of the artists have of it, with or without details.
 
         Returns:
-            dict | None: The `type`, `id`, `title`, who it is `by` as text, and `url_discogs`. None
-                when it is not in the list of any artist.
+            dict | None: The `type`, `id`, `title`, who it is `by` as text, `url_discogs`, and whether
+                it is on the wantlist (`is_wanted`). None when it is not in the list of any artist.
         """
         sql = """
             SELECT am.type, am.id_master AS id, MAX(am.title) AS title,
@@ -41,6 +41,7 @@ class Album(DBStorage):
         rows = self.read_sql(sql, **self.key).to_dicts()
         # From what the list says, and not from what someone put in the address of the page
         add_addresses(rows, set())
+        add_wanted(rows, self)
         for row in rows:
             row["by"] = ", ".join(plain_name(name) for name in row.pop("artists") or [])
         return rows[0] if rows else None

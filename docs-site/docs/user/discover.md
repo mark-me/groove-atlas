@@ -27,7 +27,16 @@ At the top you can narrow the list. Choose **Show** after a change.
 
 - **Decade:** a release of which Discogs does not know the year is only there with **Any year**.
 - **Genre:** that of the album itself, once [a load](connect-discogs.md#albums) has asked Discogs for it. Of the other releases it is that of the records you have by the artist: one you have both jazz and rock by is then under both. When you choose a genre, the page says for how many releases that is.
+- **Wantlist:** everything, only what is on your wantlist at Discogs, or only what is not. Without a wantlist this choice is not there.
 - **More than 3 per artist:** the list has the best known three of each artist, so that one of them does not fill it. This shows all.
+
+## 🔖 Your wantlist {#wantlist}
+
+What is on your wantlist at Discogs says **On your wantlist**: here, on the page of an artist and on [the page of an album](#album). In the radar it is a square.
+
+- **Any version counts.** With one pressing on your wantlist, the album has the mark.
+- **It is as it was at the last load.** The app only reads your wantlist. To put something on it or take it off, go to Discogs.
+- **Not all of it is here.** An album that is not among what your artists released is not in **Discover**. The page says how many those are.
 
 ## 🙈 Not for me {#not-for-me}
 

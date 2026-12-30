@@ -57,6 +57,14 @@ DISCOGRAPHY = [
 ]
 
 
+# What the tester wants: a page for each. `_want` makes one
+WANTS = []
+
+
+def _want(id_release: int, id_master: int = 0, title: str = "Wanted") -> dict:
+    return {"id": id_release, "rating": 0, "basic_information": {"id": id_release, "title": title, "master_id": id_master}}
+
+
 def _artist_ref(id_artist: int, **fields) -> dict:
     name = ARTISTS[id_artist][0]
     return {"id": id_artist, "name": name, "resource_url": f"{API}/artists/{id_artist}", **fields}
@@ -162,7 +170,9 @@ def respond(url: str, collection: list) -> dict:
         case ["oauth", "identity"]:
             return {"id": 1, "username": "tester", "resource_url": user}
         case ["users", "tester"]:
-            return {"id": 1, "username": "tester", "name": "Tester", "num_collection": len(collection), "collection_folders_url": f"{user}/collection/folders"}
+            return {"id": 1, "username": "tester", "name": "Tester", "num_collection": len(collection), "collection_folders_url": f"{user}/collection/folders", "wantlist_url": f"{user}/wants"}
+        case ["users", "tester", "wants"]:
+            return {"pagination": {"pages": max(len(WANTS), 1), "items": len(WANTS)}, "wants": WANTS[page - 1 : page]}
         case ["users", "tester", "collection", "value"]:
             return {"maximum": "€30.00", "median": "€20.00", "minimum": "€10.00"}
         case ["users", "tester", "collection", "folders"]:

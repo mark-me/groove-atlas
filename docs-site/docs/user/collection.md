@@ -56,6 +56,7 @@ The covers of all the artist released under their own name, decade by decade. So
 
 - **A yellow frame** is a record you have, and opens it. **A dashed one**, with the cover dimmed, is a release you miss, and opens [its page](discover.md#album) or else Discogs.
 - **A larger cover** means that more people at Discogs have it. There are three sizes, each for a third of the work of this artist. The number is below the title.
+- **On your wantlist** is below [an album you want](discover.md#wantlist).
 - **Not for me** hides [an album you do not want](discover.md#not-for-me). Below the covers is how many you hid.
 - **All**, **You have** and **You miss** choose what is shown. The choice is in the address, so you can share it and go back to it.
 - **A long list** starts with all you have and the 24 best known you miss. **Show more** adds the next ones.

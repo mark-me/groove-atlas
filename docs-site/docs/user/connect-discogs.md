@@ -37,6 +37,10 @@ This comes after the records. Artists that are new in this load are not fetched 
 
 The artists of your records get their picture along with the rest. For the [people](connections.md#people) on them, each load fetches 200, which takes a few minutes: those on the most of your records first, and only who is on two or more. Until then, they have the small picture that came along with an artist of yours, or a standard one. Someone without a picture at Discogs keeps the standard one.
 
+### Your wantlist {#wantlist}
+
+Each load reads your wantlist, for the marks in [Discover](discover.md#wantlist). When Discogs does not give it, the app keeps the one it had.
+
 ### Albums you miss {#albums}
 
 Each load also asks for the genres, tracks and videos of 500 albums you do not have, which takes about nine minutes. Of each artist these are the ten best known, and what most people have goes first. Each album is asked for once. With the genres, [Discover](discover.md) puts an album under its own genre, and the rest is on [its page](discover.md#album).

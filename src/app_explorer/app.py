@@ -373,8 +373,8 @@ def discover():
     """Discover page.
 
     This route renders what the artists in the collection made that is not in it, the best known
-    first. The query can have a `decade`, a `genre`, `all=1` for more than a few of each artist, and
-    the `page`.
+    first. The query can have a `decade`, a `genre`, `all=1` for more than a few of each artist,
+    `wantlist=only` or `without`, and the `page`.
     """
     db_discover = Discover(file_db=file_db)
     chosen = {
@@ -382,11 +382,15 @@ def discover():
         "genre": request.args.get("genre") or None,
         "all": 1 if request.args.get("all") == "1" else None,
     }
+    wantlist = db_discover.wantlist()
+    if wantlist and request.args.get("wantlist") in ("only", "without"):
+        chosen["wantlist"] = request.args["wantlist"]
     found = db_discover.missing(
         decade=chosen["decade"],
         genre=chosen["genre"],
         limit_artist=not chosen["all"],
         page=request.args.get("page", 1, type=int),
+        is_wanted={"only": True, "without": False}.get(chosen.get("wantlist")),
     )
     hidden, hidden_wrong = [], None
     try:
@@ -398,6 +402,7 @@ def discover():
         found=found,
         hidden=hidden,
         hidden_wrong=hidden_wrong,
+        wantlist=wantlist,
         radar=radar(found["best"]),
         chosen=chosen,
         decades=db_discover.decades(),

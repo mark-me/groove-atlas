@@ -40,6 +40,12 @@ body {
     color: var(--groove-night);
 }
 
+.on-wantlist {
+    display: inline-block;
+    color: var(--groove-yellow);
+    font-weight: 600;
+}
+
 /* "Not for me", and bringing back. hidden.js shows them, as nothing happens without it */
 .not-for-me {
     display: none;

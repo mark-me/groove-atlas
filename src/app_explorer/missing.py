@@ -60,6 +60,38 @@ def sql_missing(db: DBStorage, with_hidden: bool = False) -> str:
     """
 
 
+def sql_wanted(db: DBStorage) -> str:
+    """A part of a query, with `wanted`: the type and the id of each album on the wantlist.
+
+    Args:
+        db (DBStorage): The database that the query is for.
+    """
+    # A database from before the app read the wantlist does not have the table
+    if not db.table_exists("wantlist"):
+        return "wanted AS (SELECT 'master' AS type, 0 AS id WHERE false)"
+    # With one version on it, the album is on it
+    return """
+        wanted AS (
+            SELECT 'release' AS type, id_release AS id FROM wantlist
+            UNION
+            SELECT 'master', id_master FROM wantlist WHERE id_master > 0
+        )
+    """
+
+
+def add_wanted(rows: list, db: DBStorage, name_id: str = "id") -> None:
+    """Adds to each release whether it is on the wantlist, as `is_wanted`.
+
+    Args:
+        rows (list): The releases, each with a `type` and an id.
+        db (DBStorage): The database to look in.
+        name_id (str): What the id is called.
+    """
+    wanted = set(db.read_sql(f"WITH {sql_wanted(db)} SELECT type, id FROM wanted").iter_rows())
+    for row in rows:
+        row["is_wanted"] = (row["type"], row[name_id]) in wanted
+
+
 def with_details(db: DBStorage) -> set:
     """The albums that a load has the details of, so they have a page.
 

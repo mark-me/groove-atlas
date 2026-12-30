@@ -75,13 +75,15 @@ flowchart TB
     Artist -->|no| Stats
     Stats --> Remember["Add to load_done"]
     Remember --> Item
-    Item -->|none left| Refresh["Refresh the<br>oldest lists"]
+    Item -->|none left| Wantlist["Read the<br>wantlist"]
+    Wantlist --> Refresh["Refresh the<br>oldest lists"]
     Refresh --> Pictures["Fetch pictures<br>of people"]
     Pictures --> Albums["Fetch details of<br>missing albums"]
     Albums --> Derive(["Deriving"])
 ```
 
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time. After the last record, `keep_copies` adds the list to `collection_copies`. A load that goes on after a stop replaces what it had kept there, so each load is in it once.
+- **Wantlist:** `wantlist` is replaced as a whole, once all its pages are in. When Discogs does not give one of them, the list of the load before stays.
 - **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load, with the price in the [chosen currency](../user/settings.md#currency); the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
 - **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. When Discogs fails to give its releases, the artist gets no row, so the next load tries again. Discogs answers "not found" for the artists "Various" and "No Artist", so they get no row, and a page shows "Various" or "Unknown artist" without a link. If it ever gives "Various", its releases are left out: there is no end to them.
 

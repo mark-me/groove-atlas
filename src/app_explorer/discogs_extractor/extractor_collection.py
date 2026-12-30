@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 
 # How many artists get their list of releases again in one load, so that it does not take hours
 LISTS_PER_LOAD = 50
+# The most that Discogs gives at once
+WANTS_PER_PAGE = 100
 
 
 class ETLCollection(DiscogsETL):
@@ -48,7 +50,7 @@ class ETLCollection(DiscogsETL):
         """Processes collection value and items.
 
         This method orchestrates the extraction and loading of collection value
-        and collection items data, refreshes the oldest lists of releases, and fetches some of
+        and collection items data, reads the wantlist, refreshes the oldest lists of releases, and fetches some of
         the pictures and of the details of albums that are missing.
         """
         logger.info("Started ETL for collection")
@@ -60,12 +62,13 @@ class ETLCollection(DiscogsETL):
         self.collection_items(target_table="collection_items")
         self.keep_copies()
         try:
+            self.wantlist()
             self.refresh_releases()
             ETLPictures(self.discogs_client, file_db=self.file_db, progress=self.progress).process()
             ETLAlbums(self.discogs_client, file_db=self.file_db, progress=self.progress).process()
         except RequestException as e:
             # All records are in, and those should not wait for this. The next load tries again
-            logger.error(f"Discogs does not answer, so not all lists, pictures and albums are fetched: {e}")
+            logger.error(f"Discogs does not answer, so not the wantlist and all lists, pictures and albums are fetched: {e}")
             self.progress.wait(False)
 
     def collection_value(self, target_table: str) -> None:
@@ -174,6 +177,36 @@ class ETLCollection(DiscogsETL):
         except CANNOT_GIVE as e:
             # One record that Discogs can't give should not end a load of hours
             logger.error(f"Could not extract release '{dict_item['title']}': {e}")
+
+    def wantlist(self) -> None:
+        """Reads the wantlist of the account, in the place of the one from the load before.
+
+        When Discogs does not give all of it, the one that is there stays.
+        """
+        if self._is_done("wantlist"):
+            return
+        self.progress.now("Your wantlist")
+        wants = self.user.wantlist
+        wants.per_page = WANTS_PER_PAGE
+        loaded = dt.datetime.now()
+        try:
+            rows = [
+                {
+                    "id_release": want.data["id"],
+                    # 0 for what came out in one version only
+                    "id_master": want.data["basic_information"].get("master_id") or None,
+                    "title": want.data["basic_information"].get("title"),
+                    "dt_loaded": loaded,
+                }
+                for want in wants
+            ]
+        except CANNOT_GIVE as e:
+            logger.error(f"Discogs does not give the wantlist, so the one of before stays: {e}")
+            return
+        schema = {"id_release": pl.Int64, "id_master": pl.Int64, "title": pl.String, "dt_loaded": pl.Datetime}
+        self.db.replace_all(pl.DataFrame(rows, schema=schema) if rows else None, name_table="wantlist")
+        self._set_done("wantlist")
+        logger.info(f"The wantlist has {len(rows)} releases")
 
     def refresh_releases(self) -> None:
         """Fetches the releases of some artists again, those that were asked for longest ago first.

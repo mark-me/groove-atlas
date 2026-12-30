@@ -44,6 +44,8 @@ TABLES = {
     "width_image BIGINT, height_image BIGINT, dt_loaded TIMESTAMP",
     # Who is on the records and was asked for a picture, also if Discogs had none
     "picture_asked": "id_artist BIGINT, dt_asked TIMESTAMP",
+    # The wantlist of the account, as it was at the last load that could read it
+    "wantlist": "id_release BIGINT, id_master BIGINT, title VARCHAR, dt_loaded TIMESTAMP",
     # What is missing of an artist and was asked for: `type` and `id_album` are those of `artist_masters`.
     # `is_known`: whether Discogs has it. `url_cover` is larger than the picture in `artist_masters`
     "album": "type VARCHAR, id_album BIGINT, is_known BOOLEAN, dt_asked TIMESTAMP, url_cover VARCHAR",

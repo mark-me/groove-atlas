@@ -109,6 +109,23 @@
     text-decoration: none;
 }
 
+/* Another shape, and not only another colour */
+.radar-release.is-wanted,
+.radar-legend {
+    border-color: #FFFFFF;
+    border-radius: 2px;
+}
+
+.radar-legend {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: .25rem;
+    border: 2px solid;
+    background: var(--groove-night);
+    vertical-align: -1px;
+}
+
 .radar-release.is-chosen {
     z-index: 2;
     box-shadow: 0 0 0 3px var(--groove-coral);

@@ -22,7 +22,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/collection_item/<id_release>` | One record. `genre` and `style` are the station it was chosen on, for the way back |
 | `/album/<type>/<id_album>` | One album that is missing. `type` is `master`, or `release` for what came out in one version only. Leads to the record when that is in the collection by now, and to Discogs when there are no details of it |
 | `/album/<type>/<id_album>/hide`, `/bring_back` | A POST that hides an album, or brings it back. Answers with JSON: `problem` says what went wrong |
-| `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, and `page=` the next ones |
+| `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, `wantlist=only` or `without` goes by the wantlist, and `page=` the next ones |
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id. `show=all` has everyone, with `community=` for the one to light up |
 | `/connections/network.json` | The whole network, for the script that draws it |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |

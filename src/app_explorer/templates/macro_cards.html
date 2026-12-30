@@ -22,6 +22,11 @@
   {% if item.album %}href="{{ url_for('album', **item.album) }}"{% else %}href="{{ item.url_discogs }}" target="_blank" rel="noopener"{% endif %}
 {%- endmacro %}
 
+{# In words, so it does not depend on a colour #}
+{% macro on_wantlist() -%}
+  <span class="on-wantlist"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> On your wantlist</span>
+{%- endmacro %}
+
 {# Hides what is missing. hidden.js does it, and shows the button #}
 {% macro not_for_me(item) -%}
   <button type="button" class="pill not-for-me" data-hide="{{ url_for('album', type_album=item.type, id_album=item.id) }}" data-title="{{ item.title }}">Not for me<span class="visually-hidden">: {{ item.title }}</span></button>
@@ -47,6 +52,7 @@
       <div class="card-footer small text-secondary">
         {{- [item.year or none, item.name_format]|select|join(' · ') or 'Year unknown' -}}
         {% if item.qty_has %}<br />{{ '{:,}'.format(item.qty_has) }} {{ 'person has' if item.qty_has == 1 else 'people have' }} it{% endif %}
+        {% if item.is_wanted %}<br />{{ on_wantlist() }}{% endif %}
         {# Above the link of the whole card #}
         {% if can_hide %}<br /><span class="position-relative z-2">{{ not_for_me(item) }}</span>{% endif %}
       </div>

@@ -16,6 +16,11 @@
         <option value="">Any genre</option>
         {% for genre in genres %}<option{% if genre == chosen.genre %} selected{% endif %}>{{ genre }}</option>{% endfor %}
       </select>
+      {% if wantlist %}
+      <select class="form-select form-select-sm w-auto" name="wantlist" aria-label="Wantlist">
+        {% for value, name in (('', 'With or without my wantlist'), ('only', 'On my wantlist'), ('without', 'Not on my wantlist')) %}<option value="{{ value }}"{% if value == (chosen.wantlist or '') %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+      {% endif %}
       <label class="form-check mb-0">
         <input class="form-check-input" type="checkbox" name="all" value="1"{% if chosen.all %} checked{% endif %}>
         More than {{ qty_per_artist }} per artist
@@ -36,6 +41,9 @@
       {% if chosen.genre and found.qty_by_artist %}
         <p id="genre-by-artist" class="small text-body-secondary">Of {{ 'all' if found.qty_by_artist == found.qty else '{:,}'.format(found.qty_by_artist) }} of these the genre is not known, so that of your records by the artist counts.</p>
       {% endif %}
+      {% if wantlist and wantlist.qty_elsewhere and chosen.wantlist != 'without' %}
+        <p id="wanted-elsewhere" class="small text-body-secondary">Your wantlist has {{ '{:,}'.format(wantlist.qty_elsewhere) }} more, which {{ 'is' if wantlist.qty_elsewhere == 1 else 'are' }} not among what your artists released.</p>
+      {% endif %}
       {% if radar %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/radar.css') }}" />
         <script type="module" src="{{ url_for('static', filename='discover.js') }}"></script>
@@ -50,11 +58,12 @@
             {% for sector in radar.sectors %}<span class="radar-decade" style="left: {{ sector.x }}%; top: {{ sector.y }}%" aria-hidden="true">{{ sector.decade }}s</span>{% endfor %}
             {% for ring in radar.rings %}<span class="radar-people" style="top: {{ 50 + ring.radius }}%" aria-hidden="true">{{ '{:,}'.format(ring.people) }}</span>{% endfor %}
             {% for release in radar.releases %}
-              <a {{ card_macro.to_missed(release) }} class="radar-release{% if release.number %} is-named{% endif %}" style="left: {{ release.x }}%; top: {{ release.y }}%" aria-label="{{ release.title }} by {{ release.artists|map(attribute='name_artist')|map('plain_name')|join(' and ') }}, {{ release.year }}{% if release.qty_has %} · {{ '{:,}'.format(release.qty_has) }} {{ 'has' if release.qty_has == 1 else 'have' }} it{% endif %}">{% if release.number %}<b>{{ release.number }}</b>{% endif %}</a>
+              <a {{ card_macro.to_missed(release) }} class="radar-release{% if release.number %} is-named{% endif %}{% if release.is_wanted %} is-wanted{% endif %}" style="left: {{ release.x }}%; top: {{ release.y }}%" aria-label="{{ release.title }} by {{ release.artists|map(attribute='name_artist')|map('plain_name')|join(' and ') }}, {{ release.year }}{% if release.qty_has %} · {{ '{:,}'.format(release.qty_has) }} {{ 'has' if release.qty_has == 1 else 'have' }} it{% endif %}{% if release.is_wanted %} · on your wantlist{% endif %}">{% if release.number %}<b>{{ release.number }}</b>{% endif %}</a>
             {% endfor %}
           </div>
           <div class="radar-text">
             <p id="radar-about" class="radar-about">Each circle is a release you miss, in the sector of its decade. The closer to the middle, the more people have it. Point at one to read what it is, and choose it to open it.</p>
+            {% if radar.releases|selectattr('is_wanted')|first %}<p><span class="radar-legend" aria-hidden="true"></span> A square is on your wantlist.</p>{% endif %}
             <h2 class="h5">The closest to the middle</h2>
             <ol>
               {% for release in radar.releases if release.number %}

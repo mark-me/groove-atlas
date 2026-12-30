@@ -13,6 +13,7 @@ What changed for who uses the app, the newest first.
 - A load [keeps the answers of Discogs](features/keep-the-answers.md) in `answers.db`, next to the database, so a later version can use more of them without asking again. Nothing on the pages uses it yet. You can [remove it](../user/installation.md#storage).
 - A load fetches [the genres, tracks and videos](../user/connect-discogs.md#albums) of 500 albums you miss, the best known first, which takes about nine minutes.
 - An album you miss has [a page of its own](../user/discover.md#album), with its tracks and videos, and who on it you know from your records. It opens from **Discover**, the radar, the first page, and the pages of artists and records. One that no load has the details of opens at Discogs, as before.
+- A load reads your wantlist at Discogs. What is on it [has a mark](../user/discover.md#wantlist) in **Discover** and on the pages of artists and albums, and you can narrow **Discover** to it.
 - **Not for me** [hides an album](../user/discover.md#not-for-me) that you miss and do not want, on every page, and the next one takes its place. You can bring it back. Your choices are in a file of their own, `hidden.yml`.
 
 ### 🔄 Changed
