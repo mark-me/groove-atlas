@@ -8,6 +8,12 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 
 **Risk** is how likely the problem is to bite, and how bad it is when it does.
 
+## 🎤 Artists {#artists}
+
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| How alike two artists are is divided by the wrong number, so it gets lower the more genres and styles they have | Low | **Similar artists** can leave out artists that share nearly every style, when both have many | [#201](https://github.com/mark-me/groove-atlas/issues/201) |
+
 ## 🧰 Development {#development}
 
 | Issue | Risk | Impact | More |
