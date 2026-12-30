@@ -21,6 +21,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/artists_all`, `/collection_items_all` | Lead to the two pages, for old links |
 | `/collection_item/<id_release>` | One record. `genre` and `style` are the station it was chosen on, for the way back |
 | `/album/<type>/<id_album>` | One album that is missing. `type` is `master`, or `release` for what came out in one version only. Leads to the record when that is in the collection by now, and to Discogs when there are no details of it |
+| `/album/<type>/<id_album>/hide`, `/bring_back` | A POST that hides an album, or brings it back. Answers with JSON: `problem` says what went wrong |
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, and `page=` the next ones |
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id. `show=all` has everyone, with `community=` for the one to light up |
 | `/connections/network.json` | The whole network, for the script that draws it |
@@ -102,6 +103,8 @@ They come along with the help, so together they stay below 2 MB. `tests/test_scr
 The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Collection`, `Release`, `Album`, `Discover`, `People`, `Network`, `Tuner` and `Today`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
 
 What counts as having a release is in one place, `SQL_OWNED` in `app_explorer/missing.py`, for the lists on an artist's page and for `sql_missing`. That is what is missing over all artists, for `Discover` and for the load, which fetches [the details](discogs-etl.md#albums) of a part of it. `add_addresses` in the same file says of each release whether it has a page, and the macro `to_missed` makes the link: to that page, or else to Discogs.
+
+What the owner has hidden is in `hidden.yml`, next to the database, as a load replaces that. `app_explorer/hidden.py` reads and writes it, and keeps what it read until the file changes. `sql_missing` and the lists of an artist leave it out, so the load does not ask for its details either. `static/hidden.js` sends the choice, and then puts the part of the page with `data-missed` in anew.
 
 `People` reads the credits when a page asks for them, with the rules of `app_explorer/roles.py`, so a change of those needs no load there.
 

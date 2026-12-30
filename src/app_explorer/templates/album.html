@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
 <script type="module" src="{{ url_for('static', filename='record.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
 
 <header class="opener is-large">
   <div class="opener-picture is-missed"><img class="img-fluid" src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="400" height="400" alt="" /></div>
@@ -28,7 +29,11 @@
     <p class="opener-since">Not in your collection.{% if item.qty_has %} {{ '{:,}'.format(item.qty_has) }} {{ 'person has' if item.qty_has == 1 else 'people have' }} it.{% endif %}</p>
     <div class="opener-buttons">
       {% if item.videos %}<a class="pill is-on" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a>{% endif %}
-      <a class="pill" href="{{ url_discogs }}" target="_blank" rel="noopener">At Discogs</a>
+      <a class="pill" href="{{ listed.url_discogs }}" target="_blank" rel="noopener">At Discogs</a>
+      <span id="choice" data-missed>
+        {%- if is_hidden %}<button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=listed.type, id_album=listed.id) }}">Hidden. Bring it back</button>
+        {%- else %}{{ card_macro.not_for_me(listed) }}{% endif -%}
+      </span>
     </div>
   </div>
 </header>

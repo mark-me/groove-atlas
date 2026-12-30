@@ -40,6 +40,67 @@ body {
     color: var(--groove-night);
 }
 
+/* "Not for me", and bringing back. hidden.js shows them, as nothing happens without it */
+.not-for-me {
+    display: none;
+}
+
+.can-hide .not-for-me {
+    display: inline-flex;
+}
+
+.pill.not-for-me:not(.opener .not-for-me) {
+    min-height: 2rem;
+    margin-top: .375rem;
+    padding: .125rem .75rem;
+    font-size: .8125rem;
+}
+
+.hidden-albums {
+    margin: .75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hidden-albums li {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: .375rem 0;
+    border-bottom: 1px solid var(--bs-border-color);
+    overflow-wrap: anywhere;
+}
+
+/* What was done, with a way back, at the bottom of the window */
+.notice {
+    position: fixed;
+    right: 0;
+    bottom: 1rem;
+    left: 0;
+    z-index: 1030;
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    width: fit-content;
+    max-width: calc(100vw - 1.5rem);
+    margin-inline: auto;
+    padding: .5rem 1rem;
+    border: 1px solid var(--groove-teal);
+    border-radius: .75rem;
+    background: var(--groove-night);
+}
+
+.notice p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.notice[hidden],
+.notice [hidden] {
+    display: none;
+}
+
 /* The menu: the page you are on in white, the others muted until you point at them */
 .site-header .navbar {
     --bs-navbar-color: rgba(255, 255, 255, .7);

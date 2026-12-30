@@ -17,7 +17,7 @@ def works(records: list, releases: list) -> dict:
     Returns:
         dict: What is there to `have` and to `miss`, the best known of those first, and whether it
             `has_numbers`: how many people have a release. Each has an `id_release`, None for what
-            is missed, a `title`, `year`, `url_cover`, `url_discogs`, `album` (for the
+            is missed, which has a `type` and `id` at Discogs, a `title`, `year`, `url_cover`, `url_discogs`, `album` (for the
             address of its page), `qty_has` and `size`.
     """
     have = {
@@ -32,6 +32,8 @@ def works(records: list, releases: list) -> dict:
         id_owned = release["id_release_owned"]
         item = {
             "id_release": id_owned,
+            "type": release["type"],
+            "id": release["id_master"],
             "title": release["title"],
             "year": release["year"] or None,
             "url_cover": release["url_thumb"],

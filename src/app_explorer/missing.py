@@ -1,5 +1,6 @@
 """Which releases count as in the collection, and what is missing of its artists."""
 
+from app_explorer.hidden import hidden_keys
 from app_explorer.names import VARIOUS
 from db_operations import DBStorage
 
@@ -20,12 +21,16 @@ SQL_OWNED = """
 """
 
 
-def sql_missing(db: DBStorage) -> str:
+def sql_missing(db: DBStorage, with_hidden: bool = False) -> str:
     """The start of a query, with `missing`: a row per release and artist in the collection.
 
     Args:
         db (DBStorage): The database that the query is for.
+        with_hidden (bool): Whether what the owner has hidden is in it too.
     """
+    hidden = set() if with_hidden else hidden_keys(db.file_db)
+    listed = ", ".join(f"('{type_album}', {id_album})" for type_album, id_album in sorted(hidden))
+    not_hidden = f"AND (am.type, am.id_master) NOT IN ({listed})" if listed else ""
     # A database from before the app kept them does not have these columns
     name_format, qty_has = (
         f"MAX(am.{column})" if db.column_exists("artist_masters", column) else "NULL"
@@ -49,6 +54,7 @@ def sql_missing(db: DBStorage) -> str:
                 AND NOT EXISTS (
                     SELECT 1 FROM owned_once o WHERE o.type = am.type AND o.id = am.id_master
                 )
+                {not_hidden}
             GROUP BY am.type, am.id_master, am.id_artist, a.name_artist
         )
     """

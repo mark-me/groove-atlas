@@ -13,7 +13,7 @@ The app knows more of the albums that are not in your collection, lets you hear 
 - The answers of Discogs are kept, so a new feature does not have to ask for everything again · [Design](features/keep-the-answers.md) · [#147](https://github.com/mark-me/groove-atlas/issues/147)
 - ✅ Details of the best known albums you miss, and their own genre in Discover · [Design](features/album-details.md) · [#148](https://github.com/mark-me/groove-atlas/issues/148)
 - ✅ A page for an album you miss, with its tracks and videos, and who on it you know · [Design](features/album-you-miss.md) · [#151](https://github.com/mark-me/groove-atlas/issues/151)
-- Hide a release that is not for you · [Design](features/not-for-me.md) · [#152](https://github.com/mark-me/groove-atlas/issues/152)
+- ✅ Hide a release that is not for you · [Design](features/not-for-me.md) · [#152](https://github.com/mark-me/groove-atlas/issues/152)
 - Your wantlist of Discogs in Discover · [Design](features/wantlist.md) · [#153](https://github.com/mark-me/groove-atlas/issues/153)
 - **Discover** opens with an album worth finding and why it suits you, and lets you look through what you miss one at a time · [Design](features/discover-page.md) · [#181](https://github.com/mark-me/groove-atlas/issues/181)
 - ✅ An artist has the same similar artists each time you open the page · [#194](https://github.com/mark-me/groove-atlas/issues/194)

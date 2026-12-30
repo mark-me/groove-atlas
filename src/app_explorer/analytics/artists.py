@@ -4,6 +4,7 @@ import datetime as dt
 
 import polars as pl
 
+from app_explorer.hidden import hidden_keys
 from app_explorer.missing import SQL_OWNED, add_addresses, with_details
 from db_operations import DBStorage
 
@@ -89,11 +90,13 @@ class Artists(DBStorage):
 
         Returns:
             dict: The `missing` ones, those that most people at Discogs have first, how many
-                there are `in_collection`, and `all` of them together.
+                there are `in_collection`, and `all` of them together. What the owner has hidden is
+                in none of them: `qty_hidden` is how many those are.
         """
-        rows = [row for row in self._discography(id_artist) if row["is_own"]]
+        found = [row for row in self._discography(id_artist) if row["is_own"]]
+        rows = [row for row in found if not row["is_hidden"]]
         missing = [row for row in rows if row["id_release_owned"] is None]
-        return {"missing": missing, "in_collection": len(rows) - len(missing), "all": rows}
+        return {"missing": missing, "in_collection": len(rows) - len(missing), "all": rows, "qty_hidden": len(found) - len(rows)}
 
     def records(self, id_artist: int) -> list:
         """The records in the collection by the artist, each once.
@@ -136,10 +139,11 @@ class Artists(DBStorage):
             id_artist (int): The ID of the artist.
 
         Returns:
-            list: The releases, those that most people at Discogs have first. The ones in the
-                collection have the id of the record there in `id_release_owned`.
+            list: The releases, those that most people at Discogs have first, without what the owner
+                has hidden. The ones in the collection have the id of the record there in
+                `id_release_owned`.
         """
-        return [row for row in self._discography(id_artist) if not row["is_own"]]
+        return [row for row in self._discography(id_artist) if not row["is_own"] and not row["is_hidden"]]
 
     def _discography(self, id_artist: int) -> list:
         """The releases an artist made or appears on, and which of them are in the collection.
@@ -152,7 +156,8 @@ class Artists(DBStorage):
 
         Returns:
             list: Each release once, those that most people at Discogs have first. `is_own` is for
-                those under the name of the artist, `id_release_owned` for those in the collection.
+                those under the name of the artist, `id_release_owned` for those in the collection,
+                and `is_hidden` for those that are not, and that the owner has hidden.
         """
         sql = f"""
             WITH {SQL_OWNED}
@@ -170,6 +175,9 @@ class Artists(DBStorage):
             .to_dicts()
         )
         add_addresses(rows, with_details(self), name_id="id_master")
+        hidden = hidden_keys(self.file_db)
+        for row in rows:
+            row["is_hidden"] = row["id_release_owned"] is None and (row["type"], row["id_master"]) in hidden
         rows.sort(
             key=lambda row: (
                 # A database from before the numbers were kept has no such column

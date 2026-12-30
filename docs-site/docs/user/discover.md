@@ -29,6 +29,15 @@ At the top you can narrow the list. Choose **Show** after a change.
 - **Genre:** that of the album itself, once [a load](connect-discogs.md#albums) has asked Discogs for it. Of the other releases it is that of the records you have by the artist: one you have both jazz and rock by is then under both. When you choose a genre, the page says for how many releases that is.
 - **More than 3 per artist:** the list has the best known three of each artist, so that one of them does not fill it. This shows all.
 
+## 🙈 Not for me {#not-for-me}
+
+You know it, and you do not want it? **Not for me** is with each album in the list, below the covers of [an artist](collection.md#work), and on [the page of an album](#album). With a mouse, it shows on the page of an artist when you point at a cover.
+
+- **It is gone everywhere**: from **Discover** and the radar, the pages of artists and records, and the first page. The next best known takes its place, and the numbers do not count it.
+- **Undo** is in the line that says so. Later, open **You chose Not for me for** at the bottom of **Discover**, and choose **Bring back**.
+- **It stays hidden** after a load and an update. Your choices are in [`hidden.yml`](installation.md#storage), next to your collection. Nothing changes at Discogs.
+- **One that you buy after all** is in your collection as any other.
+
 ## 🎧 An album you miss {#album}
 
 **Is this one for me?** The page of an album is like that of [a record you have](collection.md#record), with a dashed frame around the cover: what it is, how many people have it, and who made it.
