@@ -26,5 +26,6 @@ Your collection is where it begins, not where it ends. For every artist on your 
 | You want to | Read |
 | ----------- | ---- |
 | Install the app and use it | [User Guide](user/index.md) |
+| Understand how it finds what belongs together | [The Graphs Explained](graphs/index.md) |
 | Change the code | [Developer Guide](developer/index.md) |
 | Know what is broken | [Known Issues](project/known-issues.md) |

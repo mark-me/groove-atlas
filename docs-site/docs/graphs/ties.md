@@ -1,0 +1,53 @@
+---
+icon: lucide/link
+---
+
+# Who and What Counts
+
+A graph is as good as its lines. Tie everything to everything, and every picture becomes one grey ball. So the first step is to leave things out.
+
+## 🎷 Playing makes a tie {#playing}
+
+Discogs names everyone who worked on a record, from the singer to who cut the lacquer. The app counts those who shape the music: playing, singing, arranging, conducting and producing. It leaves out writing, recording, mastering and design ([D5](../project/decisions.md#d5)).
+
+- **A songwriter** is not on a record for having written it. Otherwise everyone who ever recorded a standard would be tied to everyone else who did.
+- **A mastering engineer** can be on hundreds of records that have nothing in common but the studio.
+
+For [scenes](people.md#scenes) it is stricter still: a producer alone does not count, as one producer can tie a whole label together.
+
+## 👤 Who is nobody {#nobody}
+
+"Various", "No Artist" and "Unknown Artist" look like artists at Discogs, with a number like everyone else. As a point they would tie all compilations to each other. In the designs they are nobody. In the network as it is released only "Various" is; the other is [a known issue](../project/known-issues.md).
+
+An album with a very long line-up is a milder form of the same problem. A box with a hundred players ties each of them to ninety-nine others, though most never met. Where people are compared by who they were on an album with, albums above forty people do not count.
+
+## 💿 An album, not a pressing {#albums}
+
+You can have the same album twice: the first pressing and a reissue. For what belongs together they are one, so all versions are one point ([D4](../project/decisions.md#d4)). Otherwise the closest thing to any album would be itself.
+
+## 🔀 Artists or albums as points {#points}
+
+This choice matters more than any other.
+
+**Artists as points** answers who played with whom. But an artist is not in one place: someone can start in bop and end in electric jazz. As one point, they are both at once, and pull both corners together.
+
+**Albums as points** solves that. An album has one line-up, one year, and a few styles. An artist is then not a point but a thread, running past all their albums. They can be in several corners, and that is no longer a problem but [something to show](people.md#careers).
+
+**Both** are points when you look for a way. A step goes from an artist to an album they are on, and from there to someone else on it:
+
+```mermaid
+flowchart LR
+    Theo((Theo)) --- NF[Night Ferry] --- Vera((Vera)) --- LS[Low Sun] --- Rex((Rex))
+```
+
+Theo and Rex never met. They are two albums apart, and the picture says which.
+
+## 🏷️ Why a style is not a point {#styles}
+
+It is tempting to give styles a point too, with a line to each album that has them. It was tried, and does not work: a style such as Alternative Rock is on hundreds of albums, so every album is two steps from every other. Styles are of use in another way: as a reason why two albums are alike. That is the next page.
+
+## 🚪 From here {#from-here}
+
+- **In the app**: [Connections](../user/connections.md#connections) has the kinds of tie, to switch on and off, and [People](../user/connections.md#people) says who counts.
+- **In the code**: [The network of artists](../developer/discogs-etl.md#network) in the developer guide, and `roles.py`, which reads the credits. Albums as steps are in [Connections along albums](../project/features/along-albums.md#code).
+- **Next**: [How alike two albums are](alike.md)
