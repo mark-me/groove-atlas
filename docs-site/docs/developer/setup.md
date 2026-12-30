@@ -58,11 +58,11 @@ Once the app is connected to Discogs, the settings page shows its progress.
 ## 🧪 Tests {#tests}
 
 ```bash
-uv run python -m pytest
+uv run python -m pytest -n auto --dist worksteal   # On every core; about four minutes with eight
 uv run python -m ruff check src tests
 ```
 
-The tests load small made-up collections and open the pages on the result. `tests/fake_discogs.py` answers in place of the Discogs API, so they need no Redis, login or internet. Ruff finds unused names, missing docstrings and functions that are too complex; its rules are in `pyproject.toml`. GitHub runs both, and [more](checks.md), on every pull request.
+The tests load small made-up collections and open the pages on the result. `tests/fake_discogs.py` answers in place of the Discogs API, so they need no Redis, login or internet. Each process has a folder and a database of its own, so the tests can run at the same time; for one file, `uv run python -m pytest tests/<file>` is quicker. Ruff finds unused names, missing docstrings and functions that are too complex; its rules are in `pyproject.toml`. GitHub runs both, and [more](checks.md), on every pull request.
 
 ## 📚 The documentation
 
