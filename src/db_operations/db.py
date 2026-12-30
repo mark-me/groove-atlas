@@ -140,6 +140,18 @@ class DBStorage:
         does_exist = df.item(0, 0) > 0
         return does_exist
 
+    def columns(self, name_table: str) -> list:
+        """The names of the columns of a table.
+
+        Args:
+            name_table (str): The name of the table.
+
+        Returns:
+            list: The names, in their order.
+        """
+        with self.engine.connect() as con:
+            return pl.read_database(f"PRAGMA table_info({name_table})", connection=con)["name"].to_list()
+
     def column_exists(self, name_table: str, name_column: str) -> bool:
         """Checks if a column exists in a table.
 
@@ -150,12 +162,7 @@ class DBStorage:
         Returns:
             bool: True if the column exists, False otherwise.
         """
-        sql = f"PRAGMA table_info({name_table})"
-        with self.engine.connect() as con:
-            series_names = pl.read_database(sql, connection=con)["name"]
-        columns = series_names.to_list()
-        exists = name_column in columns
-        return exists
+        return name_column in self.columns(name_table)
 
     def column_add(self, name_table: str, name_column: str, type_data: str) -> None:
         """Adds a column to a table if it doesn't exist.
