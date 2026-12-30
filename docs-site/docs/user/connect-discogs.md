@@ -19,7 +19,7 @@ The tab **Discogs** now says that the app has access, and you can load your coll
 
 ## 📥 Load your collection {#load}
 
-Choose **Load now** in **Settings**, on the tab **Loading**. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. You can close the page; the load goes on, and its progress is back when you open the settings again. When it is done, **Open your collection** leads to your records.
+Choose **Load now** in **Settings**, on the tab **Loading**. The page shows which record is being loaded, how far the whole load is and, after the first ten records, about how long it still takes. Below that are the steps of the load: a check for what is done, and yellow for the one that runs. You can close the page; the load goes on, and its progress is back when you open the settings again. When it is done, **Open your collection** leads to your records.
 
 ![A load that is under way: a record with a satellite around it, the record that is being loaded, the percentage and the time left](../images/screens/load.webp){ .screenshot loading=lazy }
 
