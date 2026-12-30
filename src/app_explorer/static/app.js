@@ -11,3 +11,10 @@ function showConnection() {
 window.addEventListener('online', showConnection);
 window.addEventListener('offline', showConnection);
 showConnection();
+
+// The tab you are on is in view, where they do not fit next to each other. Only the row moves: with
+// scrollIntoView the page would leave the part that an address leads to
+for (const row of document.querySelectorAll('.part-tabs')) {
+    const tab = row.querySelector('[aria-current]');
+    if (tab) row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+}

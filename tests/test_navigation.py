@@ -22,7 +22,10 @@ ADDRESSES = {
     "/connections?artist=1&steps=2": ("Connections", "Network"),
     "/people?q=a": ("Connections", "People"),
     "/person/3": ("Connections", "People"),
-    "/figures?music=1971": ("Figures", "Years"),
+    "/figures?music=1971": ("Collection", "Years"),
+    # And those that came after it
+    "/figures/value": ("Collection", "Value"),
+    "/figures/rare": ("Collection", "Rare and wanted"),
 }
 
 
@@ -53,19 +56,27 @@ def test_every_address_leads_to_its_page_and_marks_where_that_is(load, client, a
     assert answer.text.partition("<main")[0].count('aria-current="page"') + _tabs(answer.text).count('aria-current="page"') == 1
 
 
-def test_the_menu_has_the_five_parts_and_opens_the_first_tab(load, client):
+def test_the_menu_has_the_four_parts_and_opens_the_first_tab(load, client):
     load(12)
 
     links = re.findall(r'<a class="nav-link[^"]*" href="([^"]*)"', _menu(client.get("/").text))
 
-    assert links == ["/home", "/artists", "/discover", "/connections", "/figures"]
+    assert links == ["/home", "/artists", "/discover", "/connections"]
 
 
 def test_the_tabs_lead_to_the_pages_of_the_part(load, client):
     load(12)
 
-    assert re.findall(r'href="([^"]*)"', _tabs(client.get("/artists").text)) == ["/artists", "/collection_items"]
+    assert re.findall(r'href="([^"]*)"', _tabs(client.get("/artists").text)) == [
+        "/artists", "/collection_items", "/figures", "/figures/value", "/figures/rare",
+    ]
     assert re.findall(r'href="([^"]*)"', _tabs(client.get("/people").text)) == ["/connections", "/people"]
+
+
+def test_a_part_has_five_tabs_at_most(web):
+    from app_explorer.navigation import PARTS
+
+    assert max(len(part.tabs) for part in PARTS) <= 5
 
 
 def test_every_page_of_the_collection_has_one_place(web):

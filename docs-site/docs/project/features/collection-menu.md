@@ -6,7 +6,7 @@ icon: lucide/panels-top-left
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Planned | [#270](https://github.com/mark-me/groove-atlas/issues/270) | [A menu that follows your questions](find-your-way.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.12.0](../roadmap.md#v0120) | Done | [#270](https://github.com/mark-me/groove-atlas/issues/270) | [A menu that follows your questions](find-your-way.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
@@ -32,7 +32,7 @@ Four parts in the menu instead of five:
 - **Five tabs is the most** a part has. A sixth means that something has to go together first.
 - **On a phone** the tabs stay on one line that moves sideways, and the one you are on is in view.
 - **The card "In figures"** on **Home** gets another name, as nothing in the menu is called that any more.
-- **The guide follows the menu**: what is about the three pages goes under the collection. A link to the old place in the guide leads to the new one.
+- **The guide follows the menu**: what is about the three pages goes under the collection, at the address it had, so a link to it still works.
 
 ## Not included
 
@@ -40,7 +40,7 @@ Another order or other names for the tabs, and moving **Styles** or **People**: 
 
 ## Done when
 
-- [ ] The menu has four parts, and each page marks its part and tab, checked by a test
-- [ ] Every address of before works, checked by a test
-- [ ] On a screen of 360 pixels wide the tab one is on can be seen
-- [ ] The guide has the same order as the menu, and **Help** opens the right part of it
+- [x] The menu has four parts, and each page marks its part and tab, checked by a test
+- [x] Every address of before works, checked by a test
+- [x] On a screen of 360 pixels wide the tab one is on can be seen
+- [x] The guide has the same order as the menu, and **Help** opens the right part of it
