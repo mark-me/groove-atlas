@@ -12,6 +12,7 @@
       <p>The app has no key to identify itself to Discogs. Make one at Discogs, and fill it in here.</p>
     {% endif %}
     {% include 'settings/discogs.html' %}
+    {% include 'settings/address.html' %}
   </section>
 {% endmacro %}
 
@@ -26,9 +27,21 @@
       </div>
       {% include 'load_card.html' %}
     {% else %}
-      <p>A load can start once the app has access to Discogs.</p>
+      <p>A load can start once the app has access to <a href="{{ url_for('settings.page', tab='discogs') }}">Discogs</a>.</p>
     {% endif %}
     {% include 'settings/loading.html' %}
+  </section>
+  <section id="messages">
+    <h2 class="h4">Messages</h2>
+    <p>The app can send a message to your phone when a load is done, or has stopped and waits for you. It uses <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a> for that.</p>
+    {% include 'settings/messages.html' %}
+  </section>
+{% endmacro %}
+
+{% macro password() %}
+  <section id="password-part">
+    <h2 class="h4">Password</h2>
+    {% include 'settings/password.html' %}
   </section>
 {% endmacro %}
 
@@ -38,18 +51,8 @@
   {# The app refuses a POST without this header: a page elsewhere cannot send it #}
   <div class="settings" hx-headers='{"X-Groove-Atlas": "1"}'>
     <h1 class="h3">Settings</h1>
-    {# Loading is what the page is opened for most, but without access that has to come first #}
-    {% if config.credentials_ok %}{{ loading() }}{{ discogs() }}{% else %}{{ discogs() }}{{ loading() }}{% endif %}
-    <section id="messages">
-      <h2 class="h4">Messages</h2>
-      <p>The app can send a message to your phone when a load is done, or has stopped and waits for you. It uses <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a> for that.</p>
-      {% include 'settings/messages.html' %}
-    </section>
-    <section id="access">
-      <h2 class="h4">Access</h2>
-      {% include 'settings/address.html' %}
-      {% include 'settings/password.html' %}
-    </section>
+    {% include 'settings/tabs.html' %}
+    {% if open_tab == 'loading' %}{{ loading() }}{% elif open_tab == 'discogs' %}{{ discogs() }}{% else %}{{ password() }}{% endif %}
     {% if unused_variables %}
     <details class="text-body-secondary">
       <summary>The settings are in <code>settings.yml</code> now, not in <code>.env</code></summary>
@@ -59,7 +62,7 @@
     {% endif %}
   </div>
   <script type="module" src="{{ url_for('static', filename='settings.js') }}"></script>
-  {% if config.credentials_ok %}
+  {% if open_tab == 'loading' and config.credentials_ok %}
   <script type="module">
     import { showLoads } from "{{ url_for('static', filename='progress_etl.js') }}";
     showLoads({{ load_failure | tojson }});

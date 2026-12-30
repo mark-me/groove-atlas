@@ -33,7 +33,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
 | `/figures/value` | What the collection is worth at each load, and what changed the prices. `since=` is the period, `by=` what to divide the change by, and `group=` the one of those to show the records of. `/figures` with one of these leads here |
 | `/figures/rare` | The records that many people want and few have |
-| `/config` | The [settings](#settings), and starting a load |
+| `/config/loading`, `/config/discogs`, `/config/password` | A tab of the [settings](#settings); the first also starts a load and shows how far it is. `/config` opens the one for Discogs as long as the app has no access, and else the one for loading |
 | `/config/<part>` | POST: saves one form of the settings |
 | `/config/try_message` | POST: sends a test message |
 | `/discogs_access` | Leads to Discogs, to give the app access |
@@ -80,8 +80,9 @@ A login is a signed cookie, `groove_atlas`, that stays for 30 days after the las
 
 ## ⚙️ The settings {#settings}
 
-Each form of the settings page is a template in `templates/settings/`, and a function of the same name in `app_explorer/settings_form.py` that reads it. The function gives what changes, or why it cannot be saved, per field. HTMX sends the form to `/config/<part>` and puts the answer, the same form, in its place.
+Each form of the settings page is a template in `templates/settings/`, and a function of the same name in `app_explorer/settings_form.py` that reads it. The function gives what changes, or why it cannot be saved, per field. `TABS` in `settings_page.py` says which forms are on which tab. HTMX sends the form to `/config/<part>` and puts the answer, the same form, in its place.
 
+- **`problems`** in `settings_page.py` gives what needs attention, for the dot on a tab. An answer to a form has the row of tabs too, so the dot goes when the problem is solved.
 - **A secret never goes to the page**, not even one that was typed and refused. `shown` in `settings_form.py` says what the page gets.
 - **`save_settings`** in `settings.py` writes the file. Another password ends every login, and another key asks for access again, so after those the page opens anew.
 - **`static/settings.js`** says so when a form got no answer, or an error: HTMX by itself then leaves the page as it is.

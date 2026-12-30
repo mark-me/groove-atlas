@@ -6,7 +6,7 @@ icon: lucide/panel-top
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Planned | [#263](https://github.com/mark-me/groove-atlas/issues/263) | [Settings in the app](settings.md) · [The look of the app](look.md) |
+| [v0.12.0](../roadmap.md#v0120) | Done | [#263](https://github.com/mark-me/groove-atlas/issues/263) | [Settings in the app](settings.md) · [The look of the app](look.md) |
 
 ## Why
 
@@ -39,8 +39,8 @@ Other settings than there are now, and a tab for the messages: they are only abo
 
 ## Done when
 
-- [ ] Every setting is on one tab, and saving it leads back there, checked by a test
-- [ ] The page opens on **Discogs** without access and on **Loading** with it, checked by a test
-- [ ] A problem on another tab can be seen from each tab, checked by a test
-- [ ] The old address `/config` works
-- [ ] The guide follows the tabs
+- [x] Every setting is on one tab, and saving it leads back there, checked by a test
+- [x] The page opens on **Discogs** without access and on **Loading** with it, checked by a test
+- [x] A problem on another tab can be seen from each tab, checked by a test
+- [x] The old address `/config` works
+- [x] The guide follows the tabs

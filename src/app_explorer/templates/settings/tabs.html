@@ -1,0 +1,4 @@
+{# The tabs of the settings. An answer to a form has them too, for a problem that is solved by it #}
+<nav class="part-tabs" id="settings-tabs" aria-label="Settings"{% if is_answer %} hx-swap-oob="true"{% endif %}>
+  {% for name in tabs %}<a href="{{ url_for('settings.page', tab=name) }}"{% if name == open_tab %} aria-current="page"{% endif %}>{{ name|capitalize }}{% if name in problems %}<span class="has-problem" title="{{ problems[name]|capitalize }}"></span><span class="visually-hidden">: {{ problems[name] }}</span>{% endif %}</a>{% endfor %}
+</nav>

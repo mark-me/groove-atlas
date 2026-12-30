@@ -54,8 +54,10 @@ def test_the_menu_says_where_you_are(settings_page, client, monkeypatch):
     monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     page = client.get("/config").text
 
-    assert page.count('aria-current="page"') == 1
-    assert re.search(r'href="/config" aria-current="page"', page)
+    # The menu has the part, and the row of tabs the page itself
+    assert page.count('aria-current="page"') == page.count('aria-current="true"') == 1
+    assert re.search(r'href="/config" aria-current="true"', page)
+    assert re.search(r'href="/config/loading" aria-current="page"', page)
 
 
 def test_the_foot_names_the_version(web, client, monkeypatch):

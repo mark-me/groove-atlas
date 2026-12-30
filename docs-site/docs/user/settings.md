@@ -6,18 +6,70 @@ icon: lucide/settings
 
 **How do I want it to work?** **Settings** in the menu connects the app to Discogs, loads your collection, and holds what you can choose.
 
-![The settings page, with the parts Loading and Discogs](../images/screens/settings.webp){ .screenshot loading=lazy }
+![The settings page, open on the tab Loading](../images/screens/settings.webp){ .screenshot loading=lazy }
 
-| Part | What you do there |
+| Tab | What you do there |
 | ---- | ----------------- |
-| **Loading** | [Load your collection](connect-discogs.md#load) now, [go on](connect-discogs.md#resume) after an error, or let a load [start by itself](#schedule) |
-| **Discogs** | [Give access](connect-discogs.md#access) to your account, fill in the key and secret of the app, and choose the [currency](#currency) |
-| **Messages** | Get [a message](#message) on your phone when a load is done |
-| **Access** | Set the [password](#password), and the address at which you open the app |
+| [**Loading**](#loading) | Load your collection now or let a load start by itself, and get a message when it is done |
+| [**Discogs**](#discogs) | Give access to your account, fill in the key and secret and the address of the app, and choose the currency |
+| [**Password**](#password) | Set the password, change it or remove it |
 
-- **Each part has its own Save.** A change counts at once. A load that runs goes on with the settings it started with.
+The page opens on **Loading**, and on **Discogs** as long as the app has no access to your account. **A yellow dot** on a tab says that something on it needs your attention.
+
+- **Each form has its own Save.** A change counts at once. A load that runs goes on with the settings it started with.
 - **What cannot be right is not saved.** The page says why, next to the field.
 - **Secrets are not shown**: of the key and secret of Discogs and the address for messages, the page only says that they are saved. Fill in another one to change it.
+
+## 🛰️ Loading {#loading}
+
+**Load now** fetches what is new in your collection, and shows how far it is. See [Load your collection](connect-discogs.md#load), and [how to go on](connect-discogs.md#resume) after an error.
+
+### ⏰ Let a load start by itself {#schedule}
+
+A load can start by itself, once a week or once a month. Set **Load by itself** to **Every week** or **Every month**, and choose the day and the time. The page then says when the next load is.
+
+The time is that of the time zone in `docker-compose.yml`: change `TZ` when you live elsewhere than in the Netherlands. In [the file](#file) it is a day, in English, and a time: `load_at: sunday 03:00`, or `load_at: day 15 03:00` for every month.
+
+- **A load that runs already** at that moment just goes on, and one that had stopped is continued.
+- **A day of the month** goes up to 28, as every month has that one.
+- **When the app is off** at that moment, nothing is loaded until the next week or month. Choose a time at which the computer is on.
+
+With [a message](#message) you hear when it has worked, and when it has not.
+
+### 💬 Get a message when it is done {#message}
+
+The app can send a message to your phone when a load is done, or has stopped and waits for you. It does so through [ntfy](https://ntfy.sh), which is free and needs no account.
+
+1. Install the ntfy app on your phone, and subscribe to a topic. Choose a name that nobody guesses, such as `groove-atlas-` with a row of random letters: whoever knows the name can read the messages.
+2. Under **Messages**, on the tab **Loading**, fill in its address, such as `https://ntfy.sh/groove-atlas-k3v9x2q7`, and choose **Save**. It counts from the next load that starts.
+3. Choose **Send a test message**. The page says whether it was sent, and it is on your phone in a moment.
+
+**Remove the address** ends the messages.
+
+The message says how many records there are, or at which record the load stopped. It has no names or titles from your collection.
+
+A load that is interrupted and goes on by itself sends nothing until it is done. Without internet no message gets through, also not later.
+
+!!! note "Your own ntfy server"
+    Use its address instead, with `https://` when it has that. For a topic that needs an access token, put the token in front, after a colon: `https://:tk_yourtoken@ntfy.example.org/groove-atlas`.
+
+## 🔗 Discogs {#discogs}
+
+- **The access** to your account, and the key and secret that the app has for it. See [Give access](connect-discogs.md#access).
+- **The address of the app** is the one at which you open it. Discogs sends you back to it when you give access, so with a wrong one that fails.
+
+### 💶 Choose the currency {#currency}
+
+Each load keeps the lowest price that each of your records is offered for. That is in the currency of your Discogs account, unless you choose another one here. The list has the ones that Discogs has. With another one in [the file](#file), the page says so, and the currency of your account counts.
+
+- **It counts from the next load on.** Prices from before stay as they are, in the currency they were in.
+- **What Discogs estimates for your whole collection** stays in the currency of your account.
+
+## 🔑 The password {#password}
+
+Here you set a password, change it or remove it. To change or remove it, fill in the one of now as well. After that, every browser has to log in again, yours too. Without a password, everybody who can open the app can also change its settings.
+
+**Forgot it?** Write a new one after `password:` in [the file](#file), and open the app. The app then replaces it by a hash: a text from which nobody can read the password. With nothing after `password:` the app asks for none.
 
 ## 📄 The file with settings {#file}
 
@@ -46,45 +98,3 @@ sudo nano /data/groove-atlas/settings.yml
 
 !!! note "Coming from `.env`"
     Before v0.7.0 the settings were in `.env` and `docker-compose.yml`. The first time that the app starts without `settings.yml`, it makes the file from them. After that it does not use them any more, and the settings page names the ones that you can remove. `REDIS_URL` and `TZ` stay in `docker-compose.yml`.
-
-## 🔑 The password {#password}
-
-Under **Access** you set a password, change it or remove it. To change or remove it, fill in the one of now as well. After that, every browser has to log in again, yours too. Without a password, everybody who can open the app can also change its settings.
-
-**Forgot it?** Write a new one after `password:` in [the file](#file), and open the app. The app then replaces it by a hash: a text from which nobody can read the password. With nothing after `password:` the app asks for none.
-
-## ⏰ Let a load start by itself {#schedule}
-
-A load can start by itself, once a week or once a month. Under **Loading**, set **Load by itself** to **Every week** or **Every month**, and choose the day and the time. The page then says when the next load is.
-
-The time is that of the time zone in `docker-compose.yml`: change `TZ` when you live elsewhere than in the Netherlands. In [the file](#file) it is a day, in English, and a time: `load_at: sunday 03:00`, or `load_at: day 15 03:00` for every month.
-
-- **A load that runs already** at that moment just goes on, and one that had stopped is continued.
-- **A day of the month** goes up to 28, as every month has that one.
-- **When the app is off** at that moment, nothing is loaded until the next week or month. Choose a time at which the computer is on.
-
-With [a message](#message) you hear when it has worked, and when it has not.
-
-## 💶 Choose the currency {#currency}
-
-Each load keeps the lowest price that each of your records is offered for. That is in the currency of your Discogs account, unless you choose another one under **Discogs**. The list has the ones that Discogs has. With another one in [the file](#file), the page says so, and the currency of your account counts.
-
-- **It counts from the next load on.** Prices from before stay as they are, in the currency they were in.
-- **What Discogs estimates for your whole collection** stays in the currency of your account.
-
-## 💬 Get a message when it is done {#message}
-
-The app can send a message to your phone when a load is done, or has stopped and waits for you. It does so through [ntfy](https://ntfy.sh), which is free and needs no account.
-
-1. Install the ntfy app on your phone, and subscribe to a topic. Choose a name that nobody guesses, such as `groove-atlas-` with a row of random letters: whoever knows the name can read the messages.
-2. Under **Messages**, fill in its address, such as `https://ntfy.sh/groove-atlas-k3v9x2q7`, and choose **Save**. It counts from the next load that starts.
-3. Choose **Send a test message**. The page says whether it was sent, and it is on your phone in a moment.
-
-**Remove the address** ends the messages.
-
-The message says how many records there are, or at which record the load stopped. It has no names or titles from your collection.
-
-A load that is interrupted and goes on by itself sends nothing until it is done. Without internet no message gets through, also not later.
-
-!!! note "Your own ntfy server"
-    Use its address instead, with `https://` when it has that. For a topic that needs an access token, put the token in front, after a colon: `https://:tk_yourtoken@ntfy.example.org/groove-atlas`.

@@ -4,13 +4,14 @@
     margin: 0 auto;
 }
 
-.settings section {
+.settings section + section {
     margin-top: 1.25rem;
+}
+
+.settings section {
     padding: 1.5rem;
     border-radius: var(--panel-corners);
     background: var(--groove-panel);
-    /* Below the menu, which stays in view */
-    scroll-margin-top: 4.5rem;
 }
 
 .settings-form {

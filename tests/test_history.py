@@ -96,4 +96,4 @@ def test_the_settings_page_names_a_currency_that_does_not_exist(settings_page, c
     monkeypatch.setattr(settings_page.discogs, "check_user_tokens", lambda: True)
     settings(currency=setting)
 
-    assert ("Discogs does not have the currency" in client.get("/config").text) == warns
+    assert ("Discogs does not have the currency" in client.get("/config/discogs").text) == warns
