@@ -8,9 +8,14 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- The page of a record shows [the albums closest to it](../user/collection.md#record) in your collection, by who is on them and by style, and says why. They are there after the next load.
+
 ### 🩹 Fixed
 
 - "Unknown Artist" and "No Artist", as Discogs calls musicians without a name, no longer count as one person. They are not in the list of **People** or on the page of a record any more. In **Connections** they no longer tie artists that have nothing in common, from the next load on.
+- **Similar artists** no longer leaves out artists that share nearly every style with an artist who has many. How alike two artists are was divided by the wrong number, which made it lower the more genres and styles they had. It is right after the next load.
 
 ## 📦 v0.9.0 {#v090}
 

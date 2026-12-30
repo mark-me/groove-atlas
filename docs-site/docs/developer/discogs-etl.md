@@ -144,6 +144,7 @@ In this order:
 | ----- | ----- |
 | `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The two tables for similarity |
 | `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
+| `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
 
 ### The network of artists {#network}
 
@@ -166,3 +167,16 @@ The points are the artists with a record in the collection, and those outside it
 `app_explorer/roles.py` decides which credits count, here and for [People](../user/connections.md#people): playing, singing, arranging, conducting and producing do; writing, recording, mastering and design do not.
 
 [igraph](https://python.igraph.org) then divides the artists into communities, with more ties inside than to others, using the fast greedy method. A community is named after its three most central artists, those in the collection first. igraph also works out where each artist is drawn, as doing that in the browser would hold up the page. With 1,100 artists the network takes about six seconds. The same collection gives the same network.
+
+### Albums that are close {#alike}
+
+`alike.py` does the arithmetic, on albums that are numbers from 0. `DeriveAlike` reads what it needs and stores the outcome. The idea behind it is in [How Alike Two Albums Are](../graphs/alike.md).
+
+1. **Alike by people**: the cosine of who is on two albums, where someone on few albums counts for more. Those on one album only count in the length, so a large line-up counts for less per person. Who counts follows `roles.py`.
+2. **Which styles are family**: how often two styles are together on an album, or with the same artist (that counts for 0.7), next to how often each is there. Below 0.12 they are not.
+3. **Alike by style**: as with people, where a related style counts in part.
+4. **Closest**: the average of the two. Four per album, none by an artist of the album itself, and at most two by one other artist (`QTY_CLOSE`, `QTY_PER_ARTIST`).
+
+An album is a master release, or the release when it has none, with the styles and the people of all its pressings in the collection. `album_close` has a row per pressing and place, and leads to the pressing that was added first. Its `people`, `styles` and `related` are the reason that the page gives.
+
+It was tried on a collection of 1,412 albums. How well does style alone tell pairs of albums by one artist from other pairs, with what is related taken from the albums only? Without related styles 0.79, with them 0.84, and with styles related at random 0.79, where 0.5 is a guess. That collection takes three to six seconds.

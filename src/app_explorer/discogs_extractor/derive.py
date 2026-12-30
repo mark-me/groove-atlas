@@ -1,5 +1,6 @@
 """Runs the steps that derive data after a load, in their order."""
 
+from .derive_alike import DeriveAlike
 from .derive_artist_network import DeriveArtistNetwork
 from .derive_artists import DeriveArtist
 from .progress import Progress
@@ -8,8 +9,8 @@ from .progress import Progress
 class DiscogsDerive:
     """Orchestrates the derivation of Discogs data.
 
-    This class initializes and runs the derivation processes for artists: what the pages show of
-    each, who is alike, and the network of artists.
+    This class initializes and runs the derivation processes: what the pages show of each artist,
+    who is alike, the network of artists, and which albums are close to each other.
     """
     def __init__(self, file_db: str) -> None:
         """Initializes DiscogsDerive with database information.
@@ -21,11 +22,12 @@ class DiscogsDerive:
         """
         self.artist = DeriveArtist(file_db=file_db)
         self.artist_network = DeriveArtistNetwork(file_db=file_db)
+        self.alike = DeriveAlike(file_db=file_db)
 
     def start(self, progress: Progress) -> None:
         """Starts the derivation processes.
 
-        This method triggers the data derivation for artists, and then for the network of them.
+        This method triggers the data derivation for artists, for the network of them, and for the albums.
 
         Args:
             progress (Progress): Where to report how far the load is.
@@ -35,3 +37,5 @@ class DiscogsDerive:
         self.artist.process()
         progress.now("who played with whom")
         self.artist_network.process()
+        progress.now("which albums are close to each other")
+        self.alike.process()
