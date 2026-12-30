@@ -112,16 +112,19 @@ A page shows one with `<div class="graph-play" data-scene="groups"></div>`. The 
 
 ### Screenshots in the user guide {#screenshots}
 
-`docs-site/screenshots.py` makes them, from the app with a made-up collection: it answers as Discogs would, loads that, and opens each screen in a browser without a window. Run it by hand when a screen changes, and before each release:
+`docs-site/screenshots.py` makes them, from the app, in a browser without a window. Run it by hand when a screen changes, and before each release:
 
 ```bash
 uv run --group screenshots playwright install chromium   # Once
-uv run --group screenshots python docs-site/screenshots.py
+uv run --group screenshots python docs-site/screenshots.py                              # Prices, settings
+uv run --group screenshots python docs-site/screenshots.py --collection collection.db   # The rest
 ```
 
-- **It needs** the internet, for Bootstrap, but no Redis, account at Discogs or `/data`. Everything in the pictures is made up and drawn by the script.
+- **Without `--collection`** it answers as Discogs would, with a made-up collection and drawn covers, and loads that. It makes the screens that are not in `OWN`.
+- **With `--collection`** it makes those in `OWN`, from a copy of the database of a real collection. The database itself is only read, and Discogs is asked for nothing but the pictures. The browser gets those blurred, so a sharp one cannot end up in a screenshot ([D10](../project/decisions.md#d10)). The addresses in `OWN` are of records in the owner's collection.
+- **It needs** the internet, for Bootstrap, but no Redis or account at Discogs.
 - **A new one** gets a line in `SCREENS`, and a place in the guide, written as the others there.
-- **One of them** again: `--only <name>`.
+- **One of them** again: `--only <name>`. Without a real collection, this also makes one of `OWN` with the made-up one, to see how it looks.
 
 They come along with the help, so together they stay below 2 MB. `tests/test_screenshots.py` checks that, and that each one is made by the script, kept and shown.
 

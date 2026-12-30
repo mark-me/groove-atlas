@@ -13,6 +13,12 @@ Groove Atlas starts from the records you own and shows you the music around them
 
 🔀 **A place to start** – Get five artists or records at random from your own collection.
 
+![The first page of Groove Atlas: albums as stars, in galaxies named after the artists in them](docs-site/docs/images/screens/universe.webp)
+
+![Connections: an artist in the middle of a ring of others, with lines for who played with whom](docs-site/docs/images/screens/connections.webp)
+
+<sub>The covers and the pictures of artists are blurred here. In the app you see them sharp.</sub>
+
 ## Documentation
 
 The documentation is at [mark-me.github.io/groove-atlas](https://mark-me.github.io/groove-atlas/):

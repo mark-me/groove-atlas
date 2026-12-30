@@ -11,6 +11,7 @@ What changed for who uses the app, the newest first.
 ### 🔄 Changed
 
 - The app has a look of its own on every page: a dark petrol ground, panels with the corners of an old television, headings in the letter of the tuner, and one cream button for what you mostly want to do. An atom turns while you wait ([#261](https://github.com/mark-me/groove-atlas/issues/261)).
+- The screenshots in the user guide are of a real collection, with the covers and the pictures of artists blurred ([#277](https://github.com/mark-me/groove-atlas/issues/277)).
 
 ### 🩹 Fixed
 

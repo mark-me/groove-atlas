@@ -12,7 +12,7 @@ It holds the same releases as **You miss** on [the pages of the artists](collect
 
 The page opens with an album you miss, and why it would suit you.
 
-![The top of Discover: the cover of an album in a dashed frame, with who on it you know, how many records you have by the artist, and how many people have it](../images/screens/discover.webp){ .screenshot loading=lazy }
+![The top of Discover: the cover of an album in a dashed frame, with how many records you have by the artist, and how many people have it](../images/screens/discover.webp){ .screenshot loading=lazy }
 
 - **Why this one:** it is on your wantlist, someone you know from your records by others is on it, you have records by the artist, many people have it. At most three are shown, and only what is true. Who is on it is known once [a load](connect-discogs.md#albums) has fetched its details.
 - **It is the same all day**, and also on [the first page](home.md#today). It comes from the best known two hundred, those with the most reasons first.
@@ -45,7 +45,7 @@ The best known two hundred of what you chose.
 
 **Look through them**, above the radar, turns the same two hundred into a stack that you go through one by one.
 
-![The stack: one large cover with who made it and who on it you know, and the buttons Next, Open it and Not for me](../images/screens/stack.webp){ .screenshot loading=lazy }
+![The stack: one large cover with who made it and how many people have it, and the buttons Next, Open it and Not for me](../images/screens/stack.webp){ .screenshot loading=lazy }
 
 **Next** only goes on: nothing is hidden, and the next time the stack starts at the beginning. **Back to the radar** is where the button was.
 

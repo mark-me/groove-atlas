@@ -45,7 +45,7 @@ How the app decides who belongs with whom, and what the pictures can and cannot 
 
 The same drummer or producer can be on ten of your records without you knowing it. The second tab lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
 
-![The page People: a track per musician with a block for each record, and one record chosen that four of them are on](../images/screens/people.webp){ .screenshot loading=lazy }
+![The page People: a track per musician with a block for each record, and one record chosen that two of them are on](../images/screens/people.webp){ .screenshot loading=lazy }
 
 Above the list, the first twelve are tracks on a tape. Each block is one of your records, at the year of its music. A record is at the same place on every track, so blocks above each other are people who are on it together. Choose a block to mark them, and to read below the tape which record it is and what each did there.
 
@@ -61,7 +61,7 @@ Choose a name to see [the page of that person](#person). For an artist in your c
 
 The top says on how many of your records by others someone is, what they mostly do and between which years, and which groups of your collection they are in.
 
-![The page of a person: what they mostly do and between which years, and the covers of your records they are on](../images/screens/person.webp){ .screenshot loading=lazy }
+![The page of a person: what they mostly do and between which years, and a track for each galaxy they played in](../images/screens/person.webp){ .screenshot loading=lazy }
 
 - **Through the galaxies** has a track for each [galaxy](home.md#universe) someone played in, with a block for each album of yours, at its year. So you see who stayed in one corner, who left it, and who went back and forth. See [below](#career).
 - **On your records by others** has the covers of those records, by the year of the music, with what they did on each.
