@@ -2,13 +2,15 @@
 icon: lucide/share-2
 ---
 
-# From Sleeve to Insight
+# The Lines Between Your Records
+
+Your shelf knows where a record stands. It does not know what it belongs with. These pages show how the app finds out, and when not to believe it.
 
 You pull a record from the shelf: **Low Sun**. It sits with your rock records, and nobody would look for it anywhere else. Yet the app draws a line from it to the jazz at the other end of the shelf, and says: with this one you can get from here to there.
 
 Nobody told it so. It is not on the sleeve, and not at Discogs. So where does it come from?
 
-These pages follow that one record, from the names on its sleeve to the moment you know something you did not know before. You need no code or formulas to come along. The pictures play: **Play** goes through the steps, and **Next** and **Back** do so at your own pace.
+The story follows that one record, from the names on its sleeve to the moment you know something you did not know before. You need no code or formulas to come along. The pictures play: **Play** goes through the steps, and **Next** and **Back** do so at your own pace.
 
 ## 🎼 Six records on the table {#example}
 

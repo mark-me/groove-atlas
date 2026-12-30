@@ -1,4 +1,4 @@
-"""Makes the scenes that the pages of From Sleeve to Insight play: docs/graphs/play/scenes.js.
+"""Makes the scenes that the pages of The Lines Between Your Records play: docs/graphs/play/scenes.js.
 
 A scene is a list of steps. A step says one sentence, and gives the places, sizes and colours that
 change; the rest stays as it was. `play.js` draws them and moves from one step to the next. Groups

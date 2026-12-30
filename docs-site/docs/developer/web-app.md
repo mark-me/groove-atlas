@@ -103,7 +103,7 @@ uv run python build_help.py --strict
 
 ### Pictures that play {#pictures}
 
-The pages of [From Sleeve to Insight](../graphs/index.md) have pictures that change in steps. `docs-site/graph_scenes.py` makes what they show, on made-up collections, with igraph where a method decides and `alike.py` of the app where it weighs, so a picture shows what the method does and not what someone drew. Its result, `docs/graphs/play/scenes.js`, is committed. `play.js` in that folder draws it, and nothing comes from outside. To change a picture, change the script and run it:
+The pages of [The Lines Between Your Records](../graphs/index.md) have pictures that change in steps. `docs-site/graph_scenes.py` makes what they show, on made-up collections, with igraph where a method decides and `alike.py` of the app where it weighs, so a picture shows what the method does and not what someone drew. Its result, `docs/graphs/play/scenes.js`, is committed. `play.js` in that folder draws it, and nothing comes from outside. To change a picture, change the script and run it:
 
 ```bash
 uv run python docs-site/graph_scenes.py

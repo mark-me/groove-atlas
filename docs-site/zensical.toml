@@ -15,7 +15,7 @@ repo_name = "mark-me/groove-atlas"
 edit_uri = "edit/main/docs-site/docs/"
 
 extra_css = ["stylesheets/extra.css", "stylesheets/home.css", "graphs/play/play.css"]
-# The pictures that play in From Sleeve to Insight. graph_scenes.py makes what they show
+# The pictures that play in The Lines Between Your Records. graph_scenes.py makes what they show
 extra_javascript = ["graphs/play/play.js"]
 
 nav = [
@@ -35,7 +35,7 @@ nav = [
     { "Settings" = "user/settings.md" },
     { "When Something Goes Wrong" = "user/troubleshooting.md" },
   ] },
-  { "From Sleeve to Insight" = [
+  { "The Lines Between Your Records" = [
     { "Overview" = "graphs/index.md" },
     { "Who and What Counts" = "graphs/ties.md" },
     { "Building a Graph" = "graphs/build.md" },
