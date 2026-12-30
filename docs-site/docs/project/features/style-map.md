@@ -6,15 +6,15 @@ icon: lucide/map
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Done | [#221](https://github.com/mark-me/groove-atlas/issues/221) | [Close to it](close-to-it.md) · [Connections along albums](along-albums.md) · [A collection to wander through](collection-pages.md) |
+| [v0.11.0](../changelog.md#v0110) | Released | [#221](https://github.com/mark-me/groove-atlas/issues/221) | [User guide](../../user/connections.md#styles) · [Close to it](close-to-it.md) · [Connections along albums](along-albums.md) · [A collection to wander through](collection-pages.md) |
 
 ## Why
 
-A record has two or three styles at Discogs, and there are some two hundred names. The tuner lists them, and nothing says that Hard Bop is next to Soul-Jazz, or what takes you from one to the other in your own collection.
+A record has two or three styles at Discogs, and there are some two hundred names. The tuner lists them, and nothing said that Hard Bop is next to Soul-Jazz, or what takes you from one to the other in your own collection.
 
 ## What you see
 
-**Connections** gets a tab **Styles**: a map with the name of each style and a dot, larger with more of your albums. Styles that belong together are close to each other, with a line between the closest.
+**Connections** has a tab **Styles**: a map with the name of each style and a dot, larger with more of your albums. Styles that belong together are close to each other, with a line between the closest.
 
 Choosing a style lights it up with its family, and dims the rest. Below the map is then, for each of them, how many albums have both, with their covers, and which artists have albums of either. Two buttons open the station of the style, in **Artists** and in **Records**.
 
@@ -33,19 +33,6 @@ Choosing a style lights it up with its family, and dims the rest. Below the map 
 ## Not included
 
 Styles that you have no album of, a map of all music, and genres: a style belongs to several.
-
-## Open questions
-
-None.
-
-## Done when
-
-- [x] Two styles that share more albums and artists are closer than two that share none, measured on the demo collection
-- [x] No name is over another, checked by a test
-- [x] After a load a style is where it was, checked by a test
-- [x] Every style leads to its station, and every line to the albums that have both
-- [x] It works on a screen of 360 pixels wide, with the keyboard and with a screen reader
-- [x] The guides and the screenshots show it
 
 ## How it works {#how}
 

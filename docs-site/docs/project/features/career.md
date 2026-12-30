@@ -6,15 +6,15 @@ icon: lucide/route
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Done | [#222](https://github.com/mark-me/groove-atlas/issues/222) | [Your collection as a universe](universe.md) · [Scenes](scenes.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) · [A new page for a person](person-page.md) |
+| [v0.11.0](../changelog.md#v0110) | Released | [#222](https://github.com/mark-me/groove-atlas/issues/222) | [User guide](../../user/connections.md#career) · [Your collection as a universe](universe.md) · [Scenes](scenes.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) · [A new page for a person](person-page.md) |
 
 ## Why
 
-The page of a person has their records by year. It does not say that a bass player went back and forth between singers and small jazz groups for thirty years.
+The page of a person has their records by year. It did not say that a bass player went back and forth between singers and small jazz groups for thirty years.
 
 ## What you see
 
-The page of an artist and that of a person get a part **Through the galaxies**: a track for each galaxy they played in, with a block for each album of yours they are on, at its year. A track is named after whom they played with there, such as "PJ Harvey, John Parish", with the galaxy in small letters below it. So you see at once who stayed in one corner, who went from one to the next, and who went back and forth.
+The page of an artist and that of a person have a part **Through the galaxies**: a track for each galaxy they played in, with a block for each album of yours they are on, at its year. A track is named after whom they played with there, such as "PJ Harvey, John Parish", with the galaxy in small letters below it. So you see at once who stayed in one corner, who went from one to the next, and who went back and forth.
 
 Choosing a block shows a card with:
 
@@ -43,20 +43,6 @@ The galaxy below the name of a track opens it, with their albums lit up. The [sc
 ## Not included
 
 Albums you do not have, the career of a band next to those of its members, and comparing two people.
-
-## Open questions
-
-None.
-
-## Done when
-
-- [x] Each galaxy has a track, in the order of the years, checked by a test
-- [x] Who is on too few albums, or in one galaxy, has no such part on their page, checked by a test
-- [x] The albums by one artist are on one track, except someone's own, checked by a test
-- [x] Every block says what they did, and why it is there or that it is not known
-- [x] Every block leads to a record, and every track to its galaxy
-- [x] It works on a screen of 360 pixels wide, with the keyboard and with a screen reader
-- [x] The guides and the screenshots show it
 
 ## How it works {#how}
 

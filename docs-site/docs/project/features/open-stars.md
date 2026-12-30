@@ -6,11 +6,11 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Done | [#224](https://github.com/mark-me/groove-atlas/issues/224) | [Your collection as a universe](universe.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Close to it](close-to-it.md) |
+| [v0.11.0](../changelog.md#v0110) | Released | [#224](https://github.com/mark-me/groove-atlas/issues/224) | [User guide](../../user/home.md#open-stars) · [Your collection as a universe](universe.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Close to it](close-to-it.md) |
 
 ## Why
 
-**Discover** puts what most people have first. It does not say which of the albums you miss belongs with what you already love, and why.
+**Discover** puts what most people have first. It did not say which of the albums you miss belongs with what you already love, and why.
 
 ## What you see
 
@@ -35,20 +35,6 @@ A switch turns them off. The overview of all galaxies has no open stars; the nam
 ## Not included
 
 Albums by artists you have nothing of, prices, and learning from what you hide.
-
-## Open questions
-
-- **Who is on it** follows from the tracks: Discogs has no other credits for an album you miss. In the trial that made hardly any difference. Is that so for rock too, where tracks name fewer people? Look at it on the page first.
-
-## Done when
-
-- [x] A missed album is as alike to yours as it would be when you had it, checked by a test
-- [x] Nothing that you have, or that is hidden with **Not for me**, is an open star, checked by a test
-- [x] Every open star says which albums of yours it belongs with, and why
-- [x] It says for how many albums the details are not there yet
-- [x] The time and memory it adds to a load are measured
-- [x] It works on a screen of 360 pixels wide, with the keyboard and with a screen reader
-- [x] The guides and the screenshots show it
 
 ## How it works {#how}
 
