@@ -220,7 +220,7 @@ def test_having_and_missing_are_in_words_too(load, client):
         assert (", in your collection<" in item) == ("is-have" in item.partition(">")[0])
         assert (", not in your collection" in item) != ("is-have" in item.partition(">")[0])
         # Without details it has no page here
-        assert (", opens at Discogs<" in item) == ("https://www.discogs.com/" in item)
+        assert (", opens at Discogs<" in item) == ('<a href="/' not in item)
 
 
 @pytest.mark.parametrize("part", ["records", "miss", "works", "missing", "others"])

@@ -1,6 +1,6 @@
 """The queries behind the page of an album that is missing."""
 
-from app_explorer.missing import SQL_OWNED, sql_missing, with_details
+from app_explorer.missing import SQL_OWNED, add_addresses, sql_missing, with_details
 from db_operations import DBStorage
 
 
@@ -23,10 +23,13 @@ class Album(DBStorage):
         sql = f"WITH {SQL_OWNED} SELECT MIN(id_release_owned) FROM owned_once WHERE type = :type AND id = :id"
         return self.read_sql(sql, **self.key).item()
 
-    def is_listed(self) -> bool:
-        """Whether it is in the list of an artist, with or without details."""
-        sql = "SELECT 1 FROM artist_masters WHERE type = :type AND id_master = :id LIMIT 1"
-        return not self.read_sql(sql, **self.key).is_empty()
+    def url_discogs(self) -> str | None:
+        """Its address at Discogs, None when it is not in the list of any artist."""
+        sql = "SELECT type, id_master FROM artist_masters WHERE type = :type AND id_master = :id LIMIT 1"
+        rows = self.read_sql(sql, **self.key).to_dicts()
+        # From what the list says, and not from what someone put in the address of the page
+        add_addresses(rows, set(), name_id="id_master")
+        return rows[0]["url_discogs"] if rows else None
 
     def data(self) -> dict | None:
         """What is known of it.

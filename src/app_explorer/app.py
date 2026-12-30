@@ -409,15 +409,16 @@ def album(type_album: str, id_album: int):
     id_release = missed.owned()
     if id_release is not None:
         return redirect(url_for("collection_item", id_release=id_release))
+    url_discogs = missed.url_discogs()
+    if url_discogs is None:
+        abort(404)
     found = missed.data()
     if found is None:
-        if not missed.is_listed():
-            abort(404)
-        return redirect(f"https://www.discogs.com/{type_album}/{id_album}")
+        return redirect(url_discogs)
     return render_template(
         "album.html",
         item=found,
-        url_discogs=f"https://www.discogs.com/{type_album}/{id_album}",
+        url_discogs=url_discogs,
         people=People(file_db=file_db).you_know([by["id_artist"] for by in found["artists"]], found["credits"]),
         turntable=sides(found["tracks"], found["videos"]),
         title=found["title"],
