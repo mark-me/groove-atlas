@@ -67,6 +67,21 @@ def load(app_dir, monkeypatch):
 
 
 @pytest.fixture
+def records(load, monkeypatch):
+    """Loads these records: id, artists, styles, and who plays drums on it."""
+
+    def run(*rows: tuple) -> None:
+        found = {id_: (f"Record {id_}", by, ["Rock"], styles, [(i, "Drums") for i in on]) for id_, by, styles, on in rows}
+        everyone = {i for _, by, _, on in rows for i in (*by, *on)}
+        made_up = {i: (f"Player {i}", [], [], [], 0) for i in everyone if i not in fake_discogs.ARTISTS}
+        monkeypatch.setattr(fake_discogs, "ARTISTS", fake_discogs.ARTISTS | made_up)
+        monkeypatch.setattr(fake_discogs, "RELEASES", found)
+        load(*found)
+
+    return run
+
+
+@pytest.fixture
 def query(app_dir):
     """Runs a query on the database that the pages read."""
     from db_operations import DBStorage

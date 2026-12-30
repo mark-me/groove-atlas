@@ -145,6 +145,7 @@ In this order:
 | `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The two tables for similarity |
 | `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
 | `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
+| `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page that is being built |
 
 ### The network of artists {#network}
 
@@ -170,7 +171,7 @@ The points are the artists with a record in the collection, and those outside it
 
 ### Albums that are close {#alike}
 
-`alike.py` does the arithmetic, on albums that are numbers from 0. `DeriveAlike` reads what it needs and stores the outcome. The idea behind it is in [How Alike Two Albums Are](../graphs/alike.md).
+`alike.py` does the arithmetic, on albums that are numbers from 0. `Albums` in `albums.py` reads what it needs, and `DeriveAlike` stores the outcome. The idea behind it is in [How Alike Two Albums Are](../graphs/alike.md).
 
 1. **Alike by people**: the cosine of who is on two albums, where someone on few albums counts for more. Those on one album only count in the length, so a large line-up counts for less per person. Who counts follows `roles.py`.
 2. **Which styles are family**: how often two styles are together on an album, or with the same artist (that counts for 0.7), next to how often each is there. Below 0.12 they are not.
@@ -180,3 +181,29 @@ The points are the artists with a record in the collection, and those outside it
 An album is a master release, or the release when it has none, with the styles and the people of all its pressings in the collection. `album_close` has a row per pressing and place, and leads to the pressing that was added first. Its `people`, `styles` and `related` are the reason that the page gives.
 
 It was tried on a collection of 1,412 albums. How well does style alone tell pairs of albums by one artist from other pairs, with what is related taken from the albums only? Without related styles 0.79, with them 0.84, and with styles related at random 0.79, where 0.5 is a guess. That collection takes three to six seconds.
+
+### The galaxies {#galaxies}
+
+```mermaid
+flowchart LR
+    Alike["Alike by people<br>and by style"] --> Ties["The 15 strongest ties<br>of each album, added"]
+    Ties --> Galaxies["Galaxies"] --> Groups["Groups"] --> Outsiders["Outsiders"]
+    Galaxies --> Lines["Lines between them"]
+```
+
+`universe.py` divides, without a database, and `DeriveUniverse` reads and stores. The idea is in [From Alike to Galaxies](../graphs/galaxies.md).
+
+1. **Ties**: each album keeps its 15 strongest of each kind. Both kinds are scaled to an average of 1 and added.
+2. **Galaxies**: the Leiden method of igraph, at the resolution that comes closest to ten. A galaxy has at least one seventieth of the albums. A smaller one joins another as a whole. With fewer than two, all albums are in one.
+3. **Groups**: the same within each galaxy of sixty albums or more, in the most groups up to five, of at least eight albums.
+4. **Outsiders** share someone or a related style with at most 10% of their group.
+5. **Lines**: when half of the ties between two galaxies, by who plays, go through one album, that album gets a line to each it is tied to. At most eight albums have them.
+
+**A load moves nothing.** It works in a copy of the last database, so it finds the last division in `album_place` and only looks for a place for the new albums and the loose ones (`add_new`). `is_new` stays with an album until everything is divided again, which happens when more than 5% of the albums have it. A galaxy then keeps the number of the last one it shares the most albums with (`keep_numbers`).
+
+| Measured | 1,412 albums | 4,000 albums |
+| -------- | ------------ | ------------ |
+| What it adds to a load, with everything divided again | 1.4 seconds | 5 seconds |
+| Memory | 380 MB | 700 MB |
+
+The 4,000 were drawn from the 1,412, with repeats. The memory is that of the whole process.

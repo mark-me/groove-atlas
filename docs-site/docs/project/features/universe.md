@@ -6,7 +6,7 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../roadmap.md#v0100) | Planned | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.10.0](../roadmap.md#v0100) | In progress | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 It was tried on a real collection of 1,412 albums, with a sketch of the page: see [What was tried](#tried). It takes the place of the starry sky on the first page.
 
@@ -59,9 +59,9 @@ Covers in place of stars, moving stars around, changing what is in which galaxy 
 | Style alone | 12, one with 484 of the 1,412 albums | 142 |
 | People alone | 12 | 381 |
 | Both, in the sketch | 10, of 26 to 235 albums | 29 |
-| Both, with the code below | 10, of 26 to 191 albums | 29 |
+| Both, as it is built | 10, of 26 to 235 albums | 29 |
 
-The owner recognised those ten as corners of the collection. The code below gives ten as well, but not all the same: nine tenths of the division is as it was. Country and old blues have a galaxy of their own in it, and pop and the sixties share one. What else came out of it:
+The owner recognised those ten as corners of the collection. What is built gives ten as well, but not all the same: nine tenths of the division is as it was. Country and old blues have a galaxy of their own in it, and pop and the sixties share one. What else came out of it:
 
 - **Styles as points in the network** do not work: a style as common as Alternative Rock ties hundreds of albums, so everything is close to everything. As a measure of how alike two albums are, they do.
 - **Related styles** make it better. Without them Electric Blues is as far from Blues Rock as from Synth-pop. Of the twenty outsiders with a style, seven were left. As a check: how well does style alone tell pairs of albums by one artist from other pairs, with what is related taken from the albums only? That went from 0.79 to 0.84, where 0.5 is a guess. Styles made related at random gave 0.79.
@@ -73,7 +73,7 @@ The owner recognised those ten as corners of the collection. The code below give
 ### Where it falls short {#gaps}
 
 - **Albums without a style** at Discogs were 60 of the 67 outsiders in the sketch.
-- **Small worlds** get a group at best, not a galaxy. In the sketch a few Latin albums were spread over hard bop and pop. With the code below eight are a group together, but in the galaxy of bop.
+- **Small worlds** get a group at best, not a galaxy. In the sketch a few Latin albums were spread over hard bop and pop. As it is built eight are a group together, but in the galaxy of bop.
 - **Labels that differ and music that does not**: "Bop" and "Bop, Hard Bop" are two groups.
 - **The place of a star** within its group says nothing but how typical it is. The place of a galaxy only follows the lines, not how alike the galaxies are.
 - **Names by style** can miss the point, as when nearly all of a group is one artist.
@@ -89,9 +89,9 @@ Each with what the trial suggests.
 ## Done when
 
 - [ ] Every album of the collection is in the picture once, and in the list, checked by a test
-- [ ] The same collection gives the same galaxies, and a load with one new record leaves all others where they were, checked by a test
-- [ ] A small group is never pulled apart, checked by a test
-- [ ] The album of a bundle has at least half of the ties between its two galaxies, and a line to each of them, checked by a test
+- [x] The same collection gives the same galaxies, and a load with one new record leaves all others where they were, checked by a test
+- [x] A small group is never pulled apart, checked by a test
+- [x] The album of a bundle has at least half of the ties between its two galaxies, and a line to each of them, checked by a test
 - [ ] Choosing a bundle lights up its albums and no others, and opens nothing
 - [ ] It works without records, with one, with forty and with four thousand
 - [ ] No name is over a star or another name, on a wide screen and on one of 360 pixels
@@ -101,227 +101,13 @@ Each with what the trial suggests.
 
 ## How it works {#how}
 
-This part goes to the developer guide when it is built.
-
-```mermaid
-flowchart LR
-    Alike["Alike by people<br>and by style"] --> Ties["The 15 strongest ties<br>of each album, added"]
-    Ties --> Galaxies["Galaxies"] --> Groups["Groups"] --> Outsiders["Outsiders"]
-    Galaxies --> Lines["Lines between them"]
-```
-
-How alike two albums are comes from [Close to it](../../developer/discogs-etl.md#alike). From there:
-
-1. **Ties**: each album keeps its 15 strongest of each kind. Both kinds are scaled to an average of 1 and added.
-2. **Galaxies**: the Leiden method of igraph, at the resolution that comes closest to ten. A galaxy has at least one seventieth of the albums.
-3. **Groups**: the same within each galaxy of sixty albums or more, in the most groups up to five, of at least eight albums.
-
-| Measured | 1,412 albums | 4,000 albums |
-| -------- | ------------ | ------------ |
-| Galaxies | 1.7 seconds | 12 seconds |
-| With groups and outsiders | 2.1 seconds | not measured |
-| Memory | 160 MB | 500 MB |
-
-The 4,000 were drawn from the 1,412, with repeats.
-
-### The code {#code}
-
-Tested in the trial, for `src/app_explorer/discogs_extractor/universe.py`. It has no database in it, so it can be tested by itself.
-
-??? example "universe.py"
-
-    ```python
-    """Divides the albums of a collection into galaxies, and those into groups, and finds what ties them."""
-
-    import math
-    import random
-    from collections import Counter, defaultdict
-    from itertools import combinations
-
-    import igraph as ig
-    import numpy as np
-
-    from .alike import LINE_UP
-
-    # An album is tied to so many of those most like it, by people and by style
-    NEIGHBOURS = 15
-    # So many galaxies is what to aim for, by trying these resolutions
-    GALAXIES, RESOLUTIONS = 10, (0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.8, 1.0, 1.3)
-    # Divided anew when more than this part of the albums came after the last division
-    RENEW = 0.05
-    # A galaxy from so many albums on is divided, in at most so many groups of at least so many albums
-    DIVIDE, GROUPS, GROUP = 60, 5, 8
-    GROUP_RESOLUTIONS = (0.3, 0.5, 0.7, 0.9, 1.1, 1.4)
-    # An outsider is related to at most this part of its group
-    OUTSIDER = 0.1
-    ALONE = -1
-
-
-    def ties(alike: np.ndarray) -> np.ndarray:
-        """Only the strongest ties of each album, with 1 as their average, so two kinds can be added."""
-        kept = np.zeros_like(alike)
-        for album, row in enumerate(alike):
-            best = np.argsort(-row, kind="stable")[:NEIGHBOURS]
-            kept[album, best] = row[best]
-        kept = np.maximum(kept, kept.T)
-        return kept / kept[kept > 0].mean() if kept.any() else kept
-
-
-    def divide(tied: np.ndarray, resolution: float) -> np.ndarray:
-        """Leiden: albums with more ties to each other than to the rest get the same number."""
-        one, other = np.nonzero(np.triu(tied))
-        graph = ig.Graph(n=len(tied), edges=list(zip(one.tolist(), other.tolist())))
-        ig.set_random_number_generator(random.Random(1))
-        try:
-            found = graph.community_leiden(
-                objective_function="modularity", weights=tied[one, other].tolist(), resolution=resolution,
-                n_iterations=10,
-            )
-        finally:
-            ig.set_random_number_generator(random)
-        return np.array(found.membership)
-
-
-    def join_small(parts: np.ndarray, tied: np.ndarray, least: int) -> np.ndarray:
-        """A part that is too small goes, as a whole, to the one it has the strongest ties with."""
-        parts = parts.copy()
-        while True:
-            sizes = Counter(parts[parts != ALONE].tolist())
-            small = min(((n, part) for part, n in sizes.items() if n < least), default=None)
-            if small is None:
-                return parts
-            mine = parts == small[1]
-            pull = {p: tied[np.ix_(mine, parts == p)].sum() / math.sqrt(n) for p, n in sizes.items() if p != small[1]}
-            to = max(pull, key=pull.get, default=ALONE)
-            parts[mine] = to if to != ALONE and pull[to] > 0 else ALONE
-
-
-    def galaxies(tied: np.ndarray, last: np.ndarray | None = None, qty_new: int = 0) -> np.ndarray:
-        """The galaxy of each album, ALONE for one without. Aims for GALAXIES of them.
-
-        Args:
-            tied (np.ndarray): The ties.
-            last (np.ndarray | None): The last division, ALONE for a new album and a loose one.
-            qty_new (int): How many albums came after the collection was last divided as a whole.
-        """
-        least = max(3, round(len(tied) / 70))
-        if last is not None and qty_new <= RENEW * len(tied):
-            # Everything stays where it is. Who has no galaxy goes to the one with the strongest ties
-            parts, loose = last.copy(), last == ALONE
-            parts[loose] = last.max() + 1 + np.arange(loose.sum())
-            return join_small(parts, tied, least)
-        found = [join_small(divide(tied, resolution), tied, least) for resolution in RESOLUTIONS]
-        return min(found, key=lambda parts: abs(len(set(parts.tolist()) - {ALONE}) - GALAXIES))
-
-
-    def groups(tied: np.ndarray, albums: np.ndarray) -> tuple[np.ndarray, set]:
-        """The group of each album of a galaxy, and which albums came in a small group that was joined."""
-        if len(albums) < DIVIDE:
-            return np.zeros(len(albums), int), set()
-        inside, best = tied[np.ix_(albums, albums)], None
-        for resolution in GROUP_RESOLUTIONS:
-            raw = divide(inside, resolution)
-            parts = join_small(raw, inside, GROUP)
-            qty = len(set(parts.tolist()) - {ALONE})
-            if qty <= GROUPS and (best is None or qty > best[0]):
-                best = qty, raw, parts
-        if best is None:
-            return np.zeros(len(albums), int), set()
-        sizes = Counter(best[1].tolist())
-        return best[2], {int(a) for a, part in zip(albums, best[1]) if 2 < sizes[part] < GROUP}
-
-
-    def outsiders(group: list, kept: set, related) -> set:
-        """Who has something in common with hardly anyone in the group. A joined small group stays whole."""
-        return {
-            a for a in group
-            if a not in kept and len(group) > 1
-            and sum(related(a, b) for b in group if b != a) <= OUTSIDER * (len(group) - 1)
-        }
-
-
-    def by_typical(group: list, alike: np.ndarray) -> list:
-        """The albums of a group, those most like the others first. They go in the middle.
-
-        Args:
-            group (list): The albums.
-            alike (np.ndarray): The average of how alike they are by people and by style, before `ties`.
-        """
-        mean = alike[np.ix_(group, group)].mean(axis=1)
-        return [group[i] for i in np.argsort(-mean, kind="stable")]
-
-
-    def typical_styles(group: list, whole: list, styles: dict) -> list:
-        """At most two styles to name a group by: on a quarter of it, and more there than in the whole."""
-        here = Counter(s for a in group for s in sorted(styles.get(a, ())))
-        there = Counter(s for a in whole for s in styles.get(a, ()))
-        part = {s: n / len(group) for s, n in here.items()}
-        often = [s for s in here if part[s] >= 0.25] or [s for s, _ in here.most_common(1)]
-        return sorted(often, key=lambda s: -part[s] * math.log(max(part[s] / (there[s] / len(whole)), 1.01)))[:2]
-
-
-    def bridges(players: dict, leaders: dict, galaxy: dict, most: int = 8) -> list:
-        """The albums that tie two galaxies nearly by themselves.
-
-        Args:
-            players (dict): Per album who plays on it.
-            leaders (dict): Per album the artists it is by.
-            galaxy (dict): Per album its galaxy.
-            most (int): At most so many.
-
-        Returns:
-            list: Each with the `album`, the `other` albums it reaches in the other galaxy, the two
-                `galaxies`, and `ties`: how many there are between those two in all.
-        """
-        on = defaultdict(set)
-        for album, who in players.items():
-            if album in galaxy and leaders.get(album) and len(who) <= LINE_UP:
-                for person in who:
-                    on[person].add(album)
-        between = defaultdict(set)
-        for albums in on.values():
-            for a, b in combinations(sorted(albums), 2):
-                if galaxy[a] != galaxy[b] and not leaders[a] & leaders[b]:
-                    between[tuple(sorted((galaxy[a], galaxy[b])))].add((a, b))
-        all_over = Counter(a for ties in between.values() for tie in ties for a in tie)
-        found = []
-        for two, ties in between.items():
-            count = Counter(a for tie in ties for a in tie)
-            album = min(count, key=lambda a: (-count[a], -all_over[a], a))
-            if count[album] * 2 >= len(ties):
-                other = sorted(b if a == album else a for a, b in ties if album in (a, b))
-                found.append({"album": album, "other": other, "galaxies": two, "ties": len(ties)})
-        return sorted(found, key=lambda b: (-len(b["other"]), b["ties"], b["album"]))[:most]
-    ```
-
-Albums are numbers from 0 in it. `by_style`, `by_people` and `kin` come from `alike.py`:
-
-```python
-alike = (by_style + by_people) / 2          # for by_typical
-tied = ties(by_style) + ties(by_people)     # for galaxies and groups
-galaxy = galaxies(tied, last, qty_new)
-```
-
-- **`last`** is the last division, `ALONE` for a new or a loose album, and **`qty_new`** how many albums came since everything was divided. The first time both are left out.
-- **The groups** follow the same rule: when the galaxies stay, so do they, and `join_small` finds the group of a new album. They are divided when the galaxies are.
-- **The number of a galaxy**, after dividing again, is that of the last one it shares the most albums with, the largest first; otherwise the next free one.
-- **`bridges`** takes `players` and `leaders` as [the scenes](scenes.md#code) do.
-- **`related(a, b)`**, for `outsiders`: they share someone, or have two styles with a `kin` above 0.
-- **The years** of a galaxy are those that the middle half of its albums is from. The year of an album is the earliest known, so not that of a later pressing.
-- **The name of a galaxy** has the two artists with the most albums in it. `typical_styles` gives the styles, next to the whole collection for a galaxy and next to its galaxy for a group.
+How a load divides the albums, and what it stores, is in the developer guide: [The galaxies](../../developer/discogs-etl.md#galaxies).
 
 ### Building it {#build}
 
 In this order, each a pull request that works by itself:
 
-1. **Derive it**, after [Close to it](close-to-it.md), which brings `alike.py`. `universe.py` as above, and a class `DeriveUniverse` that reads and stores, run by `DiscogsDerive.start`. A load works in a copy of the last database, so the last division is there to go on from. A load that fails here leaves the old database in place, as it does for the other steps ([D6](../decisions.md#d6)).
-
-    | Table | Columns |
-    | ----- | ------- |
-    | `album_place` | `id_album` (the master, or minus the release), `id_release` to open, `id_galaxy` and `id_group` (empty for a loose one), `place` (0 is the middle), `is_outsider`, `is_new` (came after everything was divided) |
-    | `galaxy` | `id_galaxy`, `id_group` (empty for the galaxy itself), `names_artist`, `names_style`, `year_from`, `year_to`, `qty_albums` |
-    | `galaxy_line` | A row per line: `id_album` (where the bundle starts), `id_other` (the end of the line), `id_galaxy_1`, `id_galaxy_2`, `qty_ties` (between those two in all), `people` (at most three names) |
-
+1. **Derive it** ([#208](https://github.com/mark-me/groove-atlas/issues/208)): built. The tables `album_place`, `galaxy` and `galaxy_line` are there after a load, and nothing shows them yet.
 2. **The picture**, with the lines. `analytics/universe.py` works out the places, as `sky.py` does now, and takes its place in `first_page` in `home.py`, which already keeps the answer until the database changes. `sky.py`, `sky.js`, `sky.css` and `test_sky.py` go.
 3. **An open galaxy**, with the card and an artist lit up. The guide and the screenshots.
 

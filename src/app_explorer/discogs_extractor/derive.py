@@ -3,6 +3,7 @@
 from .derive_alike import DeriveAlike
 from .derive_artist_network import DeriveArtistNetwork
 from .derive_artists import DeriveArtist
+from .derive_universe import DeriveUniverse
 from .progress import Progress
 
 
@@ -10,7 +11,8 @@ class DiscogsDerive:
     """Orchestrates the derivation of Discogs data.
 
     This class initializes and runs the derivation processes: what the pages show of each artist,
-    who is alike, the network of artists, and which albums are close to each other.
+    who is alike, the network of artists, which albums are close to each other, and the galaxies they
+    are in.
     """
     def __init__(self, file_db: str) -> None:
         """Initializes DiscogsDerive with database information.
@@ -23,6 +25,7 @@ class DiscogsDerive:
         self.artist = DeriveArtist(file_db=file_db)
         self.artist_network = DeriveArtistNetwork(file_db=file_db)
         self.alike = DeriveAlike(file_db=file_db)
+        self.universe = DeriveUniverse(file_db=file_db)
 
     def start(self, progress: Progress) -> None:
         """Starts the derivation processes.
@@ -39,3 +42,5 @@ class DiscogsDerive:
         self.artist_network.process()
         progress.now("which albums are close to each other")
         self.alike.process()
+        progress.now("which galaxies the albums are in")
+        self.universe.process()
