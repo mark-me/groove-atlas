@@ -107,14 +107,13 @@ class Added(DBStorage):
         return [day for day, in self.read_sql(sql).rows()]
 
     def albums(self) -> dict:
-        """Per star, by its release, the day that the first record of its album was added."""
+        """Per star, by its release, the day that the first record of its album was added. None when it is not known."""
         sql = f"""
             SELECT place.id_release, MIN(TRY_CAST(LEFT(ci.date_added, 10) AS DATE)) AS day
             FROM collection_items ci
             INNER JOIN {SQL_ALBUM} pressing ON pressing.id_release = ci.id_release
             INNER JOIN album_place place ON place.id_album = pressing.id_album
             GROUP BY place.id_release
-            HAVING day IS NOT NULL
         """
         return dict(self.read_sql(sql).rows())
 
@@ -132,7 +131,8 @@ def growth(file_db: str, galaxies: list) -> dict | None:
             first. None when too little came after the start.
     """
     db = Added(file_db)
-    days, added = db.days(), db.albums()
+    days, stars = db.days(), db.albums()
+    added = {id_: day for id_, day in stars.items() if day}
     until = entered_until(days)
     galaxy = {id_: one["id_galaxy"] for one in galaxies for group in one["groups"] for id_ in group["core"] + group["outsiders"]}
     found = periods(added, galaxy, until)
@@ -140,7 +140,7 @@ def growth(file_db: str, galaxies: list) -> dict | None:
         return None
     has_start = found[0]["year"] is None
     start = found[1]["year"] - 1 if has_start else found[0]["year"]
-    came = {id_: added[id_].year if id_ in added and (until is None or added[id_] > until) else start for id_ in galaxy.keys() | added.keys()}
+    came = {id_: added[id_].year if id_ in added and (until is None or added[id_] > until) else start for id_ in galaxy.keys() | stars.keys()}
     new_all = Counter(came.values())
     whole = sum((one["new"] for one in found[has_start:]), Counter())
     names = {one["id_galaxy"]: one["name"] or "Your albums" for one in galaxies}

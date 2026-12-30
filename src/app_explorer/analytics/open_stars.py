@@ -1,13 +1,11 @@
 """The open stars of the universe: albums you miss, next to those of yours they belong with."""
 
+from app_explorer.discogs_extractor.open_stars import SHOWN
 from app_explorer.missing import sql_missing, sql_to_fetch
 from app_explorer.names import plain_name
 from db_operations import DBStorage
 
 from .releases import reasons
-
-# So many are shown in a galaxy, those that fit best
-SHOWN = 12
 
 
 class OpenStars(DBStorage):
