@@ -61,11 +61,15 @@ from app_explorer.analytics import (
 )
 from app_explorer.currency import other_than_account, symbol
 from app_explorer.help import blueprint as help_pages
+from app_explorer.hidden import HiddenError, bring_back, hide
 from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
 from app_explorer.navigation import PAGES, PARTS, guide, place
 from app_explorer.settings import load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
+from log_config import logging
+
+logger = logging.getLogger(__name__)
 
 file_db = load_installation()["db_file"]
 make_settings_file()
@@ -288,6 +292,7 @@ def artist(id_artist):
     if dict_artist is None:
         abort(404)
     person = People(file_db=file_db).person(id_artist=id_artist)
+    made = artists.not_in_collection(id_artist)
     genres, styles = ([label["name"] for label in dict_artist["labels"] if label["is_genre"] == is_genre] for is_genre in (True, False))
     return render_template(
         "artists/artist.html",
@@ -295,10 +300,11 @@ def artist(id_artist):
         station=station_of(request.args.get("genre"), request.args.get("style"), genres, styles),
         orbits=Around(file_db=file_db).orbits(id_artist, similar=dict_artist["artists_similar"]),
         work=choose_work(
-            works(artists.records(id_artist), artists.not_in_collection(id_artist)["all"]),
+            works(artists.records(id_artist), made["all"]),
             chosen=request.args.get("work"),
             qty=request.args.get("shown", QTY_PER_STEP, type=int),
         ),
+        qty_hidden=made["qty_hidden"],
         appears_on=artists.appears_on(id_artist=id_artist),
         releases_loaded=artists.releases_loaded(id_artist=id_artist),
         on_records=person["records"] if person else [],
@@ -382,9 +388,16 @@ def discover():
         limit_artist=not chosen["all"],
         page=request.args.get("page", 1, type=int),
     )
+    hidden, hidden_wrong = [], None
+    try:
+        hidden = db_discover.hidden()
+    except HiddenError as e:
+        hidden_wrong = str(e)
     return render_template(
         "discover.html",
         found=found,
+        hidden=hidden,
+        hidden_wrong=hidden_wrong,
         radar=radar(found["best"]),
         chosen=chosen,
         decades=db_discover.decades(),
@@ -409,20 +422,46 @@ def album(type_album: str, id_album: int):
     id_release = missed.owned()
     if id_release is not None:
         return redirect(url_for("collection_item", id_release=id_release))
-    url_discogs = missed.url_discogs()
-    if url_discogs is None:
+    listed = missed.listed()
+    if listed is None:
         abort(404)
     found = missed.data()
     if found is None:
-        return redirect(url_discogs)
+        return redirect(listed["url_discogs"])
     return render_template(
         "album.html",
         item=found,
-        url_discogs=url_discogs,
+        listed=listed,
+        is_hidden=missed.is_hidden(),
         people=People(file_db=file_db).you_know([by["id_artist"] for by in found["artists"]], found["credits"]),
         turntable=sides(found["tracks"], found["videos"]),
         title=found["title"],
     )
+
+
+@app.route("/album/<any(master, release):type_album>/<int:id_album>/<any(hide, bring_back):action>", methods=["POST"])
+def change_hidden(type_album: str, id_album: int, action: str):
+    """Hides an album that is missing, or brings it back. Says as JSON what went wrong.
+
+    Args:
+        type_album (str): `master`, or `release` for what came out in one version only.
+        id_album (int): Its id at Discogs, among those of that type.
+        action (str): `hide` or `bring_back`.
+    """
+    try:
+        if action == "bring_back":
+            bring_back(file_db, type_album, id_album)
+        else:
+            listed = Album(type_album, id_album, file_db=file_db).listed()
+            if listed is None:
+                return jsonify({"problem": "This album is not in the list of any of your artists any more."}), 404
+            hide(file_db, listed)
+    except HiddenError:
+        return jsonify({"problem": "The file hidden.yml cannot be used, so nothing has changed. Discover says why."}), 409
+    except OSError as e:
+        logger.error(f"Cannot write hidden.yml: {e}")
+        return jsonify({"problem": "The app cannot write hidden.yml, so nothing has changed. The log says why."}), 500
+    return jsonify({"success": True})
 
 
 @app.route("/connections")

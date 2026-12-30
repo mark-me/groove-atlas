@@ -22,8 +22,13 @@
   {% if item.album %}href="{{ url_for('album', **item.album) }}"{% else %}href="{{ item.url_discogs }}" target="_blank" rel="noopener"{% endif %}
 {%- endmacro %}
 
+{# Hides what is missing. hidden.js does it, and shows the button #}
+{% macro not_for_me(item) -%}
+  <button type="button" class="pill not-for-me" data-hide="{{ url_for('album', type_album=item.type, id_album=item.id) }}" data-title="{{ item.title }}">Not for me<span class="visually-hidden">: {{ item.title }}</span></button>
+{%- endmacro %}
+
 {# A release from the list of an artist at Discogs, which may be in the collection #}
-{% macro card_release(item, show_artist) %}
+{% macro card_release(item, show_artist, can_hide=false) %}
   <div class="col-6 col-md-4 col-xl-3 mb-3">
     <div class="card h-100 text-center">
       <div class="card-body p-2">
@@ -42,21 +47,23 @@
       <div class="card-footer small text-secondary">
         {{- [item.year or none, item.name_format]|select|join(' · ') or 'Year unknown' -}}
         {% if item.qty_has %}<br />{{ '{:,}'.format(item.qty_has) }} {{ 'person has' if item.qty_has == 1 else 'people have' }} it{% endif %}
+        {# Above the link of the whole card #}
+        {% if can_hide %}<br /><span class="position-relative z-2">{{ not_for_me(item) }}</span>{% endif %}
       </div>
     </div>
   </div>
 {% endmacro %}
 
 {# The first ones, and the rest behind a line to open: an artist can have thousands #}
-{% macro list_releases(items, show_artist=false, shown=24) %}
+{% macro list_releases(items, show_artist=false, shown=24, can_hide=false) %}
   <div class="row">
-    {% for item in items[:shown] %}{{ card_release(item, show_artist) }}{% endfor %}
+    {% for item in items[:shown] %}{{ card_release(item, show_artist, can_hide) }}{% endfor %}
   </div>
   {% if items|length > shown %}
     <details>
       <summary class="mb-3">The other {{ items|length - shown }}</summary>
       <div class="row">
-        {% for item in items[shown:] %}{{ card_release(item, show_artist) }}{% endfor %}
+        {% for item in items[shown:] %}{{ card_release(item, show_artist, can_hide) }}{% endfor %}
       </div>
     </details>
   {% endif %}

@@ -1,6 +1,7 @@
 """The queries behind the page with what is missing from the collection, over all its artists."""
 
-from app_explorer.missing import add_addresses, sql_missing, with_details
+from app_explorer.hidden import load_hidden
+from app_explorer.missing import SQL_OWNED, add_addresses, sql_missing, with_details
 from db_operations import DBStorage
 
 from .paging import divide
@@ -154,6 +155,20 @@ class Discover(DBStorage):
             "page": page,
             "pages": pages,
         }
+
+    def hidden(self) -> list:
+        """What the owner has hidden and does not have by now, the last one first.
+
+        Returns:
+            list: As `load_hidden` gives them, with `album` and `url_discogs` for where they open.
+
+        Raises:
+            HiddenError: If the file with them cannot be used.
+        """
+        owned = set(self.read_sql(f"WITH {SQL_OWNED} SELECT type, id FROM owned_once").iter_rows())
+        found = [dict(one) for one in reversed(load_hidden(self.file_db)) if (one["type"], one["id"]) not in owned]
+        add_addresses(found, with_details(self))
+        return found
 
     def _sql_genres(self) -> str:
         """A part of a query, with `of_album`: the genres of the albums that a load has the details of."""

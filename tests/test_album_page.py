@@ -130,7 +130,7 @@ def test_a_database_from_before_the_details_leads_to_discogs(load, execute, clie
     execute("DROP TABLE album")
 
     assert client.get("/album/master/202").location == "https://www.discogs.com/master/202"
-    assert "/album/" not in client.get("/discover").text
+    assert 'href="/album/' not in client.get("/discover").text
 
 
 def test_the_cover_from_before_it_was_kept_is_that_of_the_list(load, execute, client):
@@ -176,7 +176,7 @@ def test_every_list_of_what_you_miss_opens_the_page_or_else_discogs(load, execut
     for part in (radar, listed, client.get("/artist/5?work=miss").text, client.get("/collection_item/14").text):
         assert re.search(r'href="/album/master/202"(?! target)', part)
         assert 'href="https://www.discogs.com/master/201" target="_blank" rel="noopener"' in part
-        assert "discogs.com/master/202" not in part and "/album/master/201" not in part
+        assert "discogs.com/master/202" not in part and 'href="/album/master/201"' not in part
 
 
 def test_the_card_of_today_opens_the_page(load, client):

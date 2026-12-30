@@ -1,6 +1,8 @@
 """The queries behind the page of an album that is missing."""
 
+from app_explorer.hidden import hidden_keys
 from app_explorer.missing import SQL_OWNED, add_addresses, sql_missing, with_details
+from app_explorer.names import plain_name
 from db_operations import DBStorage
 
 
@@ -23,13 +25,29 @@ class Album(DBStorage):
         sql = f"WITH {SQL_OWNED} SELECT MIN(id_release_owned) FROM owned_once WHERE type = :type AND id = :id"
         return self.read_sql(sql, **self.key).item()
 
-    def url_discogs(self) -> str | None:
-        """Its address at Discogs, None when it is not in the list of any artist."""
-        sql = "SELECT type, id_master FROM artist_masters WHERE type = :type AND id_master = :id LIMIT 1"
+    def listed(self) -> dict | None:
+        """What the lists of the artists have of it, with or without details.
+
+        Returns:
+            dict | None: The `type`, `id`, `title`, who it is `by` as text, and `url_discogs`. None
+                when it is not in the list of any artist.
+        """
+        sql = """
+            SELECT am.type, am.id_master AS id, MAX(am.title) AS title,
+                LIST(DISTINCT a.name_artist ORDER BY a.name_artist) FILTER (am.role = 'Main') AS artists
+            FROM artist_masters am LEFT JOIN artist a ON a.id_artist = am.id_artist
+            WHERE am.type = :type AND am.id_master = :id GROUP BY am.type, am.id_master
+        """
         rows = self.read_sql(sql, **self.key).to_dicts()
         # From what the list says, and not from what someone put in the address of the page
-        add_addresses(rows, set(), name_id="id_master")
-        return rows[0]["url_discogs"] if rows else None
+        add_addresses(rows, set())
+        for row in rows:
+            row["by"] = ", ".join(plain_name(name) for name in row.pop("artists") or [])
+        return rows[0] if rows else None
+
+    def is_hidden(self) -> bool:
+        """Whether the owner chose "Not for me" for it."""
+        return (self.key["type"], self.key["id"]) in hidden_keys(self.file_db)
 
     def data(self) -> dict | None:
         """What is known of it.
@@ -43,7 +61,7 @@ class Album(DBStorage):
         if (self.key["type"], self.key["id"]) not in with_details(self):
             return None
         sql = f"""
-            {sql_missing(self)}
+            {sql_missing(self, with_hidden=True)}
             SELECT MAX(title) AS title, MIN(year) AS year, MAX(NULLIF(url_thumb, '')) AS url_cover,
                 MAX(name_format) AS name_format, MAX(qty_has) AS qty_has,
                 LIST({{'id_artist': id_artist, 'name_artist': name_artist}} ORDER BY name_artist, id_artist) AS artists

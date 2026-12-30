@@ -381,6 +381,13 @@
     opacity: 1;
 }
 
+/* With a mouse, only where it points: an artist can have hundreds */
+@media (hover: hover) {
+    .work-covers li:not(:hover, :focus-within) .not-for-me {
+        opacity: 0;
+    }
+}
+
 .work-below {
     text-align: center;
 }

@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash
 
 from log_config import logging
+from utils.whole_file import write_whole
 
 logger = logging.getLogger(__name__)
 
@@ -220,13 +221,4 @@ def _write(file: Path, settings: dict) -> None:
         value = settings.get(name)
         lines.append(f"\n# {remark}\n" if remark else "")
         lines.append(yaml.safe_dump({name: value}, allow_unicode=True, width=float("inf")) if value else f"{name}:\n")
-    part = file.with_name(f"{file.name}.{os.getpid()}")
-    try:
-        with open(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as opened:
-            opened.writelines(lines)
-            opened.flush()
-            # Before it gets its name, or a power cut could leave an empty file
-            os.fsync(opened.fileno())
-        os.replace(part, file)
-    finally:
-        part.unlink(missing_ok=True)
+    write_whole(file, "".join(lines))

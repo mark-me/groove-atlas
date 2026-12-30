@@ -3,6 +3,7 @@
 {% import 'macro_paging.html' as paging_macro -%}
 
 {% block content %}
+<script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
 <div class="card">
   <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
     <b>The best known you do not have</b>
@@ -22,7 +23,10 @@
       <button class="btn btn-primary btn-sm">Show</button>
     </form>
   </div>
-  <div class="card-body">
+  <div class="card-body" id="missed" data-missed>
+    {% if hidden_wrong %}
+      <div class="alert alert-warning">What you chose <b>Not for me</b> for is shown again, as the file <code>hidden.yml</code> cannot be used. {{ hidden_wrong }} The app leaves the file as it is, and hides nothing new until it is right.</div>
+    {% endif %}
     {% if not has_numbers %}
       <div class="alert alert-secondary">Some of your artists were loaded before the app kept how many people have a release, so the best known are not all first. Each load refreshes a part of them.</div>
     {% endif %}
@@ -65,10 +69,21 @@
           </div>
         </section>
       {% endif %}
-      {{ card_macro.list_releases(found.releases, show_artist=true, shown=found.releases|length) }}
+      {{ card_macro.list_releases(found.releases, show_artist=true, shown=found.releases|length, can_hide=true) }}
       {{ paging_macro.to_other_pages(found, 'discover', chosen) }}
     {% else %}
       <p class="mb-0">Nothing by your artists fits this.</p>
+    {% endif %}
+    {% if hidden %}
+      <details id="hidden" class="mt-4">
+        <summary>You chose Not for me for {{ '{:,}'.format(hidden|length) }}</summary>
+        <ul class="hidden-albums">
+          {% for item in hidden %}
+            <li><span><a {{ card_macro.to_missed(item) }}>{{ item.title }}</a> <span class="text-body-secondary">by {{ item.by }}</span></span>
+              <button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=item.type, id_album=item.id) }}">Bring back<span class="visually-hidden">: {{ item.title }}</span></button></li>
+          {% endfor %}
+        </ul>
+      </details>
     {% endif %}
   </div>
 </div>

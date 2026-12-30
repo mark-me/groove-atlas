@@ -17,15 +17,16 @@ For the review before a release. How it works is in the [developer guide](docs-s
 
 | Part of `src/` | What it does | Uses, besides the log and the settings |
 | -------------- | ------------ | ---- |
-| `app_explorer/app.py`, `navigation.py`, `templates/`, `static/` | The pages of the collection and the menu | `analytics`, `names`, `settings_page.py` |
+| `app_explorer/app.py`, `navigation.py`, `templates/`, `static/` | The pages of the collection and the menu | `analytics`, `hidden`, `names`, `settings_page.py` |
 | `app_explorer/settings_page.py` | The settings page, the access to Discogs, and the start of a load | `discogs_extractor`, `message.py`, `tasks`, `utils` |
-| `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `missing`, `names`, `roles` |
+| `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `hidden`, `missing`, `names`, `roles` |
 | `app_explorer/tasks.py`, `celery_config.py`, `message.py`, `schedule.py` | The load as a task of the worker, when it starts by itself, and the message about how it ended | `discogs_extractor`, `utils` |
 | `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest | `db_operations`, `missing`, `names`, `roles`, `utils` |
-| `app_explorer/missing.py` | Which albums count as missing ([D4](docs-site/docs/project/decisions.md#d4)), for the pages and the load | `db_operations`, `names` |
+| `app_explorer/missing.py` | Which albums count as missing ([D4](docs-site/docs/project/decisions.md#d4)), for the pages and the load | `db_operations`, `hidden`, `names` |
+| `app_explorer/hidden.py` | The albums that the owner has hidden, in `hidden.yml` | `utils` |
 | `app_explorer/names.py` | What the ids and names of artists at Discogs mean, such as "Various" | nothing |
 | `app_explorer/roles.py` | Which credits put someone on a record ([D5](docs-site/docs/project/decisions.md#d5)) | nothing |
-| `db_operations/`, `utils/`, `log_config/` | The database; its copies and backups, and the secrets file; the log | nothing of `app_explorer`; `utils` uses `db_operations` |
+| `db_operations/`, `utils/`, `log_config/` | The database; its copies and backups, the secrets file, and writing a file as a whole; the log | nothing of `app_explorer`; `utils` uses `db_operations` |
 
 A mistake costs the most in the load: `tasks.py`, `utils/manage_db.py` and the order in which `discogs_extractor` stores things. A load takes hours, and has to survive a stop at any moment ([D6](docs-site/docs/project/decisions.md#d6)).
 
