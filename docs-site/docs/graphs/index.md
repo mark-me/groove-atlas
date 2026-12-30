@@ -38,10 +38,10 @@ There is not one graph but several, as each question needs other points.
 | Question | Points | A line means | Where | In |
 | -------- | ------ | ------------ | ----- | -- |
 | Who has played with whom? | Artists | A member, another name, or a record together | [Connections](../user/connections.md#connections) | Released |
-| How do I get from one artist to another? | Artists and albums | Being on that album, or belonging together | [**Find the way to…**](../user/connections.md#connections) | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
-| What belongs with this album? | Albums | Being alike, by people and style | [**Close to it**](../user/collection.md#record), on the page of a record | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
-| What corners does my collection have? | Albums | The same, only the strongest | [**The universe**](../user/home.md#universe), on the first page | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
-| Who kept finding each other? | People | Several albums together within a few years | [**Scenes**](../user/connections.md#scenes) | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
+| How do I get from one artist to another? | Artists and albums | Being on that album, or belonging together | [**Find the way to…**](../user/connections.md#connections) | Released |
+| What belongs with this album? | Albums | Being alike, by people and style | [**Close to it**](../user/collection.md#record), on the page of a record | Released |
+| What corners does my collection have? | Albums | The same, only the strongest | [**The universe**](../user/home.md#universe), on the first page | Released |
+| Who kept finding each other? | People | Several albums together within a few years | [**Scenes**](../user/connections.md#scenes) | Released |
 | Which styles are family? | Styles | Often together on an album, or with one artist | [A map of styles](../project/features/style-map.md) | [v0.11.0](../project/roadmap.md#v0110) |
 | Where would an album I miss belong? | Albums | As for the universe | [What you miss](../project/features/open-stars.md) | [v0.11.0](../project/roadmap.md#v0110) |
 

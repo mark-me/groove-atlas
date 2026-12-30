@@ -6,7 +6,17 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.10.0 {#v0100}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-30
+
+What the people and the styles of your records say about them together: your collection is a universe of galaxies, **Connections** shows who kept finding each other, and a record leads to the albums closest to it.
+
+### ⚠️ Update notes
+
+[Start a load](../user/connect-discogs.md#load) after updating. It makes the galaxies, the scenes and the albums closest to a record. Until then the first page asks for one, and the other two are not there.
 
 ### ✨ Added
 

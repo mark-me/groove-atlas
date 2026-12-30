@@ -6,11 +6,11 @@ icon: lucide/footprints
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../roadmap.md#v0100) | Done | [#205](https://github.com/mark-me/groove-atlas/issues/205) | [A new page for a record](record-page.md) · [Your collection as a universe](universe.md) · [D5](../decisions.md#d5) |
+| [v0.10.0](../changelog.md#v0100) | Released | [#205](https://github.com/mark-me/groove-atlas/issues/205) | [User guide](../../user/collection.md#record) · [A new page for a record](record-page.md) · [Your collection as a universe](universe.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
-The page of a record leads to the other records of the people on it, one person at a time. It does not say which albums are closest to this one as a whole, and nothing leads to an album that sounds alike without anyone in common.
+The page of a record led to the other records of the people on it, one person at a time. It did not say which albums are closest to this one as a whole, and nothing led to an album that sounds alike without anyone in common.
 
 ## What you see
 
@@ -31,16 +31,3 @@ On the page of a record, **Close to it** shows up to four albums of your collect
 ## Not included
 
 Albums you do not have, as who is on those is not loaded, and a list of more than four.
-
-## Open questions
-
-None. On a collection of 1,412 albums one artist filled three or four of the places for one album in eleven, so it is at most two.
-
-## Done when
-
-- [x] Each reason is true, checked by a test
-- [x] No album by one of its own artists is there, nor one twice, checked by a test
-- [x] Two styles that are often together are family, and two that never are, are not, checked by a test
-- [x] The same collection gives the same albums, checked by a test
-- [x] It works for an album without styles, without credits, and for the only one in a collection
-- [x] The user guide and its screenshots show it
