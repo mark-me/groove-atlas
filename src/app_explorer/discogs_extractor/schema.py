@@ -79,8 +79,10 @@ def create_tables(db: DBStorage) -> None:
     for name_table, columns in TABLES.items():
         db.execute_sql(f"CREATE TABLE IF NOT EXISTS {name_table} ({columns})")
         # A table from before a column was added here
+        there = db.columns(name_table)
         for column in columns.split(", "):
             name_column, type_data = column.split()
-            db.column_add(name_table=name_table, name_column=name_column, type_data=type_data)
+            if name_column not in there:
+                db.column_add(name_table=name_table, name_column=name_column, type_data=type_data)
     for name_table in UNUSED:
         db.drop_table(name_table)

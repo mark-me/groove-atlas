@@ -54,7 +54,8 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Run tests
-        run: uv run --locked python -m pytest
+        # On every core: each process has a folder and a database of its own
+        run: uv run --locked python -m pytest -n auto --dist worksteal --durations 10
 
   # Unused and undefined names, docstrings and complexity; the rules are in pyproject.toml.
   lint:

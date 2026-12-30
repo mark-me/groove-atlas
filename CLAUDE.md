@@ -7,7 +7,7 @@ Follows the playbook, version 2.10 ([PLAYBOOK.md](https://github.com/mark-me/.gi
 - Main branch: `main`. Project board: [Groove Atlas](https://github.com/users/mark-me/projects/6).
 - Branches that stay: `main`, and `test` when there is one (its push builds the `test` image). Others go once merged, as the playbook says.
 - Decisions: [docs-site/docs/project/decisions.md](docs-site/docs/project/decisions.md). A decision names the test that checks it, where there is one.
-- Tests: `uv run python -m pytest` and `uv run python -m ruff check src tests`. They need no Redis, Discogs or `/data`; the fixtures `app_dir`, `load` and `client` in `tests/conftest.py` see to that. A test that imports `app_explorer` without `app_dir` waits for Redis and hangs.
+- Tests: `uv run python -m pytest -n auto --dist worksteal` (on every core, about four minutes; leave out the options for a few tests) and `uv run python -m ruff check src tests`. They need no Redis, Discogs or `/data`; the fixtures `app_dir`, `load` and `client` in `tests/conftest.py` see to that. A test that imports `app_explorer` without `app_dir` waits for Redis and hangs.
 - Docs: `docs-site/docs`, built with Zensical. Check a change with `uv run --only-group docs python -m zensical build --strict` from `docs-site`, in a copy without `docs-site/.cache`.
 - Its own issue forms are in [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE). The pull request template comes from `mark-me/.github`.
 
