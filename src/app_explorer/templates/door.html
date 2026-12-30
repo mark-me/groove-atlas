@@ -14,12 +14,14 @@
     <title>Groove Atlas - {{ title }}</title>
 </head>
 <body class="d-flex flex-column min-vh-100 p-3">
+    <div class="among-boomerangs">
     <main class="login card m-auto w-100 overflow-hidden">
       <div class="login-header p-4 text-center">
         <img src="/static/images/logo-on-dark.svg" class="img-fluid" alt="Groove Atlas" width="275" height="50">
       </div>
       {% block content %}{% endblock %}
     </main>
+    </div>
     <footer class="text-body-secondary text-center small pt-3">{% include 'discogs_notice.html' %}</footer>
 </body>
 </html>

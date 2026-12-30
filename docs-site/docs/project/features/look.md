@@ -6,7 +6,7 @@ icon: lucide/palette
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | In progress | [#260](https://github.com/mark-me/groove-atlas/issues/260) | [What the pictures share](index.md#pictures) · [The menu](menu.md) · [Settings in tabs](settings-tabs.md) |
+| [v0.12.0](../roadmap.md#v0120) | Done | [#260](https://github.com/mark-me/groove-atlas/issues/260) | [What the pictures share](index.md#pictures) · [The menu](menu.md) · [Settings in tabs](settings-tabs.md) |
 
 ## Why
 
@@ -60,5 +60,5 @@ The service worker keeps the offline page, so its number goes up when that page 
 - [x] No page has a blue button or the grey ground of Bootstrap, checked by a test on the templates
 - [x] Text and lines have the contrast above, measured on the pages of the demo collection
 - [x] The pages work on a screen of 360 pixels wide, and with the keyboard one sees where one is
-- [ ] The offline page shows without the app and without a connection
-- [ ] The guides and the screenshots show the new look
+- [x] The offline page shows without the app and without a connection
+- [x] The guides and the screenshots show the new look

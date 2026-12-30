@@ -1,26 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Offline!</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0F3D44">
+    <title>Groove Atlas - No connection</title>
+    <!-- Everything is in this file, as nothing else can be fetched when it shows. After a change, raise the
+         number in service-worker.js. The colours are those of css/style.css -->
     <style>
-        .container {
-            max-width: 960px;
-            margin: 20px auto;
-            text-align: center;
-        }
+        * { box-sizing: border-box; }
+        body { display: flex; min-height: 100vh; margin: 0; padding: 1rem; position: relative; overflow: hidden; background: #0A2226; color: #F1F5F6; font: 1rem/1.5 system-ui, sans-serif; }
+        .boomerangs { position: absolute; width: min(45%, 18.75rem); }
+        .is-left { top: 1rem; left: 1rem; }
+        .is-right { right: 1rem; bottom: 1rem; }
+        main { position: relative; width: 100%; max-width: 24rem; margin: auto; padding: 1.5rem; border-radius: 2.25rem .75rem; background: #0F3036; }
+        h1 { margin: 0 0 .5rem; font-size: 1.5rem; }
+        p { margin: 0 0 1.25rem; }
+        a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border-radius: 2rem; background: #EFE6D0; box-shadow: 0 3px 0 #A99C7C; color: #06191C; font-weight: 700; text-decoration: none; }
+        a:active { box-shadow: none; transform: translateY(3px); }
+        a:focus-visible { outline: 3px solid #FFD166; outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) { a:active { transform: none; } }
     </style>
 </head>
 <body>
-    <div class="container">
-        <svg xmlns="http://www.w3.org/2000/svg" width="200" height="180" stroke-linejoin="round">
-            <path stroke="#DDD" stroke-width="25" d="M99,18 15,162H183z"/>
-            <path stroke-width="17" fill="#FFF" d="M99,18 15,162H183z" stroke="#eee"/>
-            <path d="M91,70a9,9 0 0,1 18,0l-5,50a4,4 0 0,1-8,0z" fill="#aaa"/>
-            <circle cy="138" r="9" cx="100" fill="#aaa"/>
-        </svg>
-        <h1>It seems you might be offline!</h1>
-        <p><a href="/">Go back to home page </a></p>
-    </div>
+    <svg class="boomerangs is-left" viewBox="0 0 300 360" fill="none" aria-hidden="true"><path d="M20 30Q190 10 230 185Q145 90 20 30Z" fill="#3FA9B5"/><path d="M60 330Q180 320 220 230Q150 285 60 330Z" fill="#274B63"/><g stroke="#EFE6D0" stroke-width="2.5" stroke-linecap="round"><path d="M60 175v56M32 203h56M40 183l40 40M80 183l-40 40"/></g><g fill="#EFE6D0"><circle cx="262" cy="40" r="3"/><circle cx="270" cy="300" r="2"/></g></svg>
+    <svg class="boomerangs is-right" viewBox="0 0 300 360" fill="none" aria-hidden="true"><path d="M280 330Q100 360 65 175Q150 275 280 330Z" fill="#FF7A59"/><path d="M205 20Q95 40 75 145Q125 70 205 20Z" fill="#FFD166"/><g stroke="#EFE6D0" stroke-width="2.5" stroke-linecap="round"><path d="M225 135v40M205 155h40M211 141l28 28M239 141l-28 28"/></g><g fill="#EFE6D0"><circle cx="20" cy="335" r="3"/><circle cx="30" cy="60" r="2"/></g></svg>
+    <main>
+        <h1>No connection</h1>
+        <p>Groove Atlas does not answer. You are offline, or the app is not running. The collection is there again when you are back.</p>
+        <!-- An empty address is the page that was asked for -->
+        <a href="">Try again</a>
+    </main>
 </body>
 </html>

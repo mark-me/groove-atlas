@@ -333,7 +333,18 @@ body:has(.htmx-request) .waiting g {
     display: none;
 }
 
-/* The page to log in */
+/* Around the few pages that have nothing of the collection on them. offline.html has its own copy */
+.among-boomerangs {
+    display: flex;
+    flex-grow: 1;
+    min-height: 30rem;
+    padding: 1rem 0;
+    background:
+        url(../images/boomerangs-left.svg) left top / min(45%, 18.75rem) no-repeat,
+        url(../images/boomerangs-right.svg) right bottom / min(45%, 18.75rem) no-repeat;
+}
+
+/* The page to log in, and one that is not there */
 .login {
     max-width: 24rem;
 }
