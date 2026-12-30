@@ -4,7 +4,7 @@ icon: lucide/disc-3
 
 # Collection
 
-**What do I have?** Your own records are the way in; from an artist you go on to what they also made and who they played with. **Collection** has two tabs: **Artists** and **Records**.
+**What do I have?** Your own records are the way in; from an artist you go on to what they also made and who they played with. **Collection** has five tabs: **Artists** and **Records**, which are on this page, and **Years**, **Value** and **Rare and wanted**, which are on [the next](figures.md).
 
 ## 🎤 Artists {#artists}
 
