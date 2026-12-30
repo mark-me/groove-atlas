@@ -1,5 +1,6 @@
 """The queries behind the Connections page."""
 
+import random
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -18,6 +19,9 @@ TIES = {
 }
 # These are there without a record that shows them
 WITHOUT_RECORD = ("name", "member")
+# How many ties someone has at least to be worth a start, and how many of the best are offered as one
+WELL_CONNECTED = 3
+QTY_STARTS = 5
 # Of who comes next, behind the ring
 QTY_NEXT = 12
 
@@ -135,18 +139,29 @@ class Network(DBStorage):
             ),
         )
 
-    def most_tied(self) -> dict | None:
-        """The artist of the collection with the most ties, the first by name when there are more.
+    def best_connected(self) -> list:
+        """The artists with a tie, those with the most ties first, then by name.
 
         Returns:
-            dict | None: The artist, or None in a network without ties.
+            list: Those in the collection, each with `qty_ties`, whatever the kind. Only in a network
+                with none of them, the others.
         """
         qty = Counter(id_artist for link in self.links for id_artist in (link.one, link.other))
-        return min(
-            (self.artists[id_artist] for id_artist in qty),
-            key=lambda a: (not a["in_collection"], -qty[a["id_artist"]], a["name_artist"].casefold(), a["id_artist"]),
-            default=None,
-        )
+        found = [self.artists[id_artist] | {"qty_ties": qty[id_artist]} for id_artist in qty]
+        found = [artist for artist in found if artist["in_collection"]] or found
+        return sorted(found, key=lambda a: (-a["qty_ties"], a["name_artist"].casefold(), a["id_artist"]))
+
+    def another(self, not_this: int | None) -> dict | None:
+        """One of the well connected artists, at random.
+
+        Args:
+            not_this (int | None): The artist to pass over.
+
+        Returns:
+            dict | None: The artist, or None when there is no other.
+        """
+        found = [a for a in self.best_connected() if a["qty_ties"] >= WELL_CONNECTED and a["id_artist"] != not_this]
+        return random.choice(found) if found else None
 
     def picture(self, id_artist: int, around: list, ties: set, size: Size) -> dict:
         """The network around an artist, with a place for everyone who is shown.

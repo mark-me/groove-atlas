@@ -8,6 +8,10 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- [Connections](../user/connections.md#connections) says why it opens with the artist it does, and offers others to start from: the next best connected ones, one at random, and who you were with the last time ([#264](https://github.com/mark-me/groove-atlas/issues/264)).
+
 ### 🔄 Changed
 
 - The app has a look of its own on every page: a dark petrol ground, panels with the corners of an old television, headings in the letter of the tuner, and one cream button for what you mostly want to do. An atom turns while you wait. The page to log in, one that is not there and the one without a connection have boomerangs and stars around them ([#260](https://github.com/mark-me/groove-atlas/issues/260)).

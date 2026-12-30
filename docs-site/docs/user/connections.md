@@ -8,7 +8,7 @@ icon: lucide/waypoints
 
 ## 🕸️ Network {#connections}
 
-The first tab shows one artist in the middle, with who they are tied to in a ring around them. Choose someone to put them in the middle, and so walk through your collection. It opens with the artist of yours who has the most ties.
+The first tab shows one artist in the middle, with who they are tied to in a ring around them. Choose someone to put them in the middle, and so walk through your collection. It opens with the best connected artist in your collection: the one with the most ties. The page says so above the picture.
 
 ![One artist in the middle of a ring of others, with lines between them, and next to it a list of who they are tied to and by what](../images/screens/connections.webp){ .screenshot loading=lazy }
 
@@ -31,6 +31,10 @@ How the app decides who belongs with whom, and what the pictures can and cannot 
 
 ### Finding your way
 
+- **At the start** there are other ways in, below the search. They make room for the network once you have chosen someone.
+    - **Also well connected** are the next five artists of yours with the most ties, on a phone three.
+    - **Another one** is an artist of yours at random, with three ties or more.
+    - **Back to …** is who was in the middle when you left the page the last time, in this browser.
 - **Look for an artist** in the field at the top, and choose **Show** to put that artist in the middle.
 - **Open the page** goes to the page of who is in the middle.
 - **Find the way to…** finds the shortest way to another artist, along the ties that are switched on. Between each two is the album of yours they are both on, with what they did on it, or how they belong together without one, such as a member and their band. Two people on one album are one step apart, also when it is by someone else. Of ways that are as short, you see the one along the albums with the fewest people.
