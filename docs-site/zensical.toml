@@ -105,7 +105,10 @@ nav = [
     { "Known Issues" = "project/known-issues.md" },
     { "Decisions" = "project/decisions.md" },
     { "Changelog" = "project/changelog.md" },
-    { "Ideas" = "project/ideas.md" },
+    { "Ideas" = [
+      { "Overview" = "project/ideas.md" },
+      { "Your Collection as a Universe" = "project/ideas/universe.md" },
+    ] },
   ] },
 ]
 
