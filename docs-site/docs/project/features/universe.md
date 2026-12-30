@@ -6,17 +6,17 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../roadmap.md#v0100) | Done | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.10.0](../changelog.md#v0100) | Released | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [User guide](../../user/home.md#universe) · [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 It was tried on a real collection of 1,412 albums, with a sketch of the page: see [What was tried](#tried). It takes the place of the starry sky on the first page, and of its list of artists by genre: two pictures of the same collection ask for a choice nobody needs, and **Artists** can filter by genre.
 
 ## Why
 
-The sky puts every artist in one genre: the one that most of their records have. In the collection it was tried on, 74% of the artists are then in Rock or Jazz. That says little about a collection, for three reasons:
+The starry sky put every artist in one genre: the one that most of their records had. In the collection it was tried on, 74% of the artists were then in Rock or Jazz. That says little about a collection, for three reasons:
 
 - **A genre belongs to an album**, not to an artist. An artist who went from bop to electric jazz is in one place, for all of it.
-- **Styles say more than genres**, and the sky does not use them.
-- **Who plays on an album** says what belongs together just as well, and the sky only draws a few lines for it.
+- **Styles say more than genres**, and the sky did not use them.
+- **Who plays on an album** says what belongs together just as well, and the sky only drew a few lines for it.
 
 ## What you see
 
@@ -46,7 +46,7 @@ The sky puts every artist in one genre: the one that most of their records have.
 - **On a phone** the galaxies are below each other, and the groups of an open one too where they do not fit side by side.
 - **A small collection**: with fewer than two galaxies, all albums are in one, without a name. Up to about forty albums a third of them can be loose.
 - **A database from before this** has no galaxies until the next load. The first page then shows the banner, as it does without artists, and says that a load makes them.
-- **The search** on the first page and the cards of today stay as they are.
+- **The search** on the first page and the cards stay as they were.
 
 ## Not included
 
@@ -77,26 +77,6 @@ The owner recognised those ten as corners of the collection. What is built gives
 - **Labels that differ and music that does not**: "Bop" and "Bop, Hard Bop" are two groups.
 - **The place of a star** within its group says nothing but how typical it is. The place of a galaxy only follows the lines, not how alike the galaxies are.
 - **Names by style** can miss the point, as when nearly all of a group is one artist.
-
-## Open questions
-
-Each with what the trial suggests.
-
-- **An album without a style**: use its genre? Try it first. It gives those albums a place, but a coarse one.
-- **Is it opened again after a week?** The sketch is there to find out.
-
-## Done when
-
-- [x] Every album of the collection is in the picture once, and in the list, checked by a test
-- [x] The same collection gives the same galaxies, and a load with one new record leaves all others where they were, checked by a test
-- [x] A small group is never pulled apart, checked by a test
-- [x] The album of a bundle has at least half of the ties between its two galaxies, and a line to each of them, checked by a test
-- [x] Choosing a bundle lights up its albums and no others, and opens nothing
-- [x] It works without records, with one, with forty and with four thousand
-- [x] No name is over a star or another name, on a wide screen and on one of 360 pixels
-- [x] Everything can be reached with the keyboard, and nothing moves for who asked their device for less motion
-- [x] The first page opens about as fast as with the starry sky. Measured with 1,412 albums: 0.13 s in the browser, and it was 0.11 s; the first time after a load 1.0 s, and it was 0.9 s
-- [x] The user guide and its screenshots show it
 
 ## How it works {#how}
 

@@ -2,9 +2,9 @@
 
 from collections import Counter
 
-from app_explorer.names import VARIOUS, plain_name
+from app_explorer.missing import SQL_ALBUM
+from app_explorer.names import NOBODY, plain_name
 
-from .artists import SQL_ALBUM
 from .people import People
 from .tape import TRACKS, tape
 
@@ -159,6 +159,6 @@ def _artists(records: list) -> list:
     """The names of who most of the records are by."""
     qty = Counter(
         plain_name(artist["name_artist"]) for record in records for artist in record["artists"]
-        if artist["name_artist"] and artist["id_artist"] != VARIOUS
+        if artist["name_artist"] and artist["id_artist"] not in NOBODY
     )
     return sorted(qty, key=lambda name: (-qty[name], name.casefold()))[:QTY_ARTISTS]

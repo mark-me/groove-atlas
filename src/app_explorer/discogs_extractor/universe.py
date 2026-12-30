@@ -1,7 +1,6 @@
 """Divides the albums of a collection into galaxies, and those into groups, and finds what ties them."""
 
 import math
-import random
 from collections import Counter, defaultdict
 from itertools import combinations
 
@@ -9,6 +8,7 @@ import igraph as ig
 import numpy as np
 
 from .alike import LINE_UP
+from .leiden import leiden
 
 # An album is tied to so many of those most like it, by people and by style
 NEIGHBOURS = 15
@@ -46,14 +46,7 @@ def divide(tied: np.ndarray, resolution: float) -> np.ndarray:
     """Leiden: albums with more ties to each other than to the rest get the same number."""
     one, other = np.nonzero(np.triu(tied))
     graph = ig.Graph(n=len(tied), edges=list(zip(one.tolist(), other.tolist())))
-    ig.set_random_number_generator(random.Random(1))
-    try:
-        found = graph.community_leiden(
-            objective_function="modularity", weights=tied[one, other].tolist(), resolution=resolution,
-            n_iterations=10,
-        )
-    finally:
-        ig.set_random_number_generator(random)
+    found = leiden(graph, tied[one, other].tolist(), resolution)
     return np.array(found.membership)
 
 
