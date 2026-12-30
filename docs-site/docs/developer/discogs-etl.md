@@ -145,6 +145,8 @@ In this order:
 
 ### The network of artists {#network}
 
+Why it is made this way, without the code, is in [The Graphs Explained](../graphs/index.md).
+
 The points are the artists with a record in the collection, and those outside it who tie them together:
 
 - who is a member, group or other name of at least two artists in the collection;

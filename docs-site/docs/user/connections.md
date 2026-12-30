@@ -27,6 +27,8 @@ The buttons above the picture switch each kind on and off, and have the line it 
 
 The network is made when you load your collection. If yours was loaded before the app had this page, load it again.
 
+How the app decides who belongs with whom, and what the pictures can and cannot say, is explained on the website, in [The Graphs Explained](https://mark-me.github.io/groove-atlas/graphs/).
+
 ### Finding your way
 
 - **Look for an artist** in the field at the top, and choose **Show** to put that artist in the middle.

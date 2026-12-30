@@ -32,6 +32,15 @@ nav = [
     { "Settings" = "user/settings.md" },
     { "When Something Goes Wrong" = "user/troubleshooting.md" },
   ] },
+  { "The Graphs Explained" = [
+    { "Overview" = "graphs/index.md" },
+    { "Who and What Counts" = "graphs/ties.md" },
+    { "How Alike Two Albums Are" = "graphs/alike.md" },
+    { "From Alike to Galaxies" = "graphs/galaxies.md" },
+    { "People and Time" = "graphs/people.md" },
+    { "Places on a Map" = "graphs/maps.md" },
+    { "What a Graph Can and Cannot Say" = "graphs/trust.md" },
+  ] },
   { "Developer Guide" = [
     { "Overview" = "developer/index.md" },
     { "Running from Source" = "developer/setup.md" },
