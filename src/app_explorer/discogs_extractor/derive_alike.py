@@ -35,7 +35,7 @@ class DeriveAlike(DBStorage):
             style_names, kin = style_kinship(styles, artists)
             by_style = alike_by_style(styles, style_names, kin, qty)
             alike = (by_style + alike_by_people(people, qty)) / 2
-            why = _Why(styles, people, albums.names, style_names, kin, qty)
+            why = Why(styles, people, albums.names, style_names, kin, qty)
             close = [
                 [(first[other], place, *why.close(album, other)) for place, other in enumerate(close_to(album, alike, artists), start=1)]
                 for album in range(qty)
@@ -48,7 +48,7 @@ class DeriveAlike(DBStorage):
         self.store_rows("album_close", columns, rows)
 
 
-class _Why:
+class Why:
     """Says why two albums are close, with what is rare in the collection first."""
 
     def __init__(self, styles: dict, people: dict, names: dict, style_names: list, kin: np.ndarray, qty: int) -> None:
@@ -56,6 +56,11 @@ class _Why:
         self.style_names, self.kin = style_names, kin
         self.rare_people, self.rare_styles = rarity(people, qty), rarity(styles, qty)
         self.column = {name: i for i, name in enumerate(style_names)}
+
+    def add(self, album: int, styles: set, people: set) -> None:
+        """Adds an album that is not in the collection. What is rare stays that of the collection."""
+        self.styles = self.styles | {album: styles & self.column.keys()}
+        self.people = self.people | {album: people}
 
     def close(self, album: int, other: int) -> tuple[list, list, list]:
         """The people on both, the styles of both, and without such a style the two that are the closest family."""

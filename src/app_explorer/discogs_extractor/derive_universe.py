@@ -52,7 +52,7 @@ class DeriveUniverse(DBStorage):
         names, kin = style_kinship(albums.styles, albums.artists)
         by_style = alike_by_style(albums.styles, names, kin, qty)
         by_people = alike_by_people(albums.people, qty)
-        tied = universe.ties(by_style) + universe.ties(by_people)
+        tied = universe.ties(by_style)[0] + universe.ties(by_people)[0]
         related = _related(albums.styles, names, kin, qty) | (by_people > 0)
 
         last = self._last(albums.ids)

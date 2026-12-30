@@ -24,14 +24,22 @@ OUTSIDER = 0.1
 ALONE = -1
 
 
-def ties(alike: np.ndarray) -> np.ndarray:
-    """Only the strongest ties of each album, with 1 as their average, so two kinds can be added."""
+def ties(alike: np.ndarray) -> tuple[np.ndarray, float]:
+    """Only the strongest ties of each album, with 1 as their average, so two kinds can be added.
+
+    Args:
+        alike (np.ndarray): How alike the albums are, by people or by style.
+
+    Returns:
+        tuple[np.ndarray, float]: The ties, and what their average was. That is 1 without any.
+    """
     kept = np.zeros_like(alike)
     for album, row in enumerate(alike):
         best = np.argsort(-row, kind="stable")[:NEIGHBOURS]
         kept[album, best] = row[best]
     kept = np.maximum(kept, kept.T)
-    return kept / kept[kept > 0].mean() if kept.any() else kept
+    mean = float(kept[kept > 0].mean()) if kept.any() else 1.0
+    return kept / mean, mean
 
 
 def divide(tied: np.ndarray, resolution: float) -> np.ndarray:
