@@ -62,6 +62,7 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `artist_vertex` | The artists in the network, with their community and where they are drawn | **Connections** |
 | `artist_edge` | The ties between them: a row per kind and record, the lower id first | **Connections** |
 | `artist_community` | The communities, with a name and size | **Connections** |
+| `album_close` | Per record the albums that are the closest to it, with the people and styles they share | **Close to it** |
 
 How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
 

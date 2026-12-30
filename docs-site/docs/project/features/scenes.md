@@ -75,7 +75,7 @@ The people are the points of a network, tied as the rules say, by the number of 
 
 ### The code {#code}
 
-Tested in the trial, for `src/app_explorer/discogs_extractor/scenes.py`. `LINE_UP` and `leader` come from `alike.py` of [Close to it](close-to-it.md#code).
+Tested in the trial, for `src/app_explorer/discogs_extractor/scenes.py`. `LINE_UP` and `leader` are in `alike.py` already.
 
 ??? example "scenes.py"
 

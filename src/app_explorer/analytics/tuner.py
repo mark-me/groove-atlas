@@ -179,13 +179,14 @@ def station_of(genre: str | None, style: str | None, genres: list, styles: list)
     return {"genre": genre or None, "style": style or None, "name": station_name(genre, style)}
 
 
-def sounds_like(records: dict, id_release: int, qty: int) -> list:
+def sounds_like(records: dict, id_release: int, qty: int, without: tuple = ()) -> list:
     """The records by others that share the most styles with one, and then those closest in year.
 
     Args:
         records (dict): The records, as `Tuner.records` gives them.
         id_release (int): The record.
         qty (int): How many at most.
+        without (tuple): The ids of the records to leave out.
 
     Returns:
         list: The records. Empty for one that is not in the collection or has no style.
@@ -197,7 +198,7 @@ def sounds_like(records: dict, id_release: int, qty: int) -> list:
     found = [
         record
         for id_, record in records.items()
-        if id_ != id_release
+        if id_ not in (id_release, *without)
         and this["styles"] & record["styles"]
         and not by & {artist["id_artist"] for artist in record["artists"]}
     ]

@@ -53,6 +53,17 @@
 
 {{ record_macro.tracks(turntable) }}
 
+{% if close %}
+<section id="close" class="record-part">
+  <h2>Close to it</h2>
+  <ul class="covers record-close">
+    {% for one in close %}
+    <li><a href="{{ url_for('collection_item', id_release=one.id_release) }}"><img src="{{ one.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ one.title }}</a><span>{{ one.artists|map(attribute='name')|join(', ') }}</span><span>{{ one.reasons|join(' · ') }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% if alike %}
 <section id="alike" class="record-part">
   <h2 class="is-teal">Sounds like it, from your collection</h2>

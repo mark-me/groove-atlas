@@ -49,6 +49,7 @@ SCREENS = {
     "stack": ("/discover", "#radar"),
     "album": ("/album/release/10000", None),
     "record": ("/collection_item/1001", None),
+    "close": ("/collection_item/1001", "#close"),
     "connections": ("/connections", None),
     "everyone": ("/connections?show=all", None),
     "people": ("/people", None),
