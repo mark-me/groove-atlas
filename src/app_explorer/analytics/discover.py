@@ -4,8 +4,10 @@ from app_explorer.hidden import load_hidden
 from app_explorer.missing import SQL_OWNED, add_addresses, add_wanted, sql_missing, sql_wanted, with_details
 from db_operations import DBStorage
 
+from .keep import keep
 from .paging import QTY_PER_STEP
 from .people import People
+from .radar import QTY_PHONE, radar
 
 QTY_PER_ARTIST = 3
 # How many are in the radar and in the stack
@@ -236,3 +238,72 @@ class Discover(DBStorage):
         # A database from before the app kept them does not have the table
         table = "album_genres" if self.table_exists("album_genres") else "(SELECT '' AS type, 0 AS id_album, '' AS name_genre WHERE false)"
         return f"of_album AS (SELECT type, id_album AS id, name_genre FROM {table})"
+
+
+def what_is_missing(file_db: str, **choice) -> dict:
+    """What is missing, as `Discover.missing` gives it, kept as long as nothing changes.
+
+    Args:
+        file_db (str): The database.
+        **choice: What `Discover.missing` takes. What is None is as if it is not asked for.
+    """
+    asked = {name: value for name, value in choice.items() if value is not None}
+    return keep("missed", file_db, lambda: Discover(file_db=file_db).missing(**asked), *sorted(asked.items()))
+
+
+def look_for(
+    file_db: str, genre: str | None = None, decade: int | None = None, wantlist: str | None = None,
+    has_all: bool = False, qty: int = QTY_PER_STEP,
+) -> dict:
+    """Finds what **Discover** shows for a choice.
+
+    Args:
+        file_db (str): The database.
+        genre (str | None): The genre, None for each.
+        decade (int | None): The first year of the decade, None for any year.
+        wantlist (str | None): `only` or `without` what is on the wantlist. Anything else is both, and
+            so is a choice without a wantlist.
+        has_all (bool): Whether there can be more than the best known few of an artist.
+        qty (int): How many covers to show. Rounded up to a whole number of steps.
+
+    Returns:
+        dict: The choice as it belongs in an address (`chosen`), what is missing for it (`found`), as
+            `Discover.missing` gives it, and what there is to choose from (`choices`): the `genres`,
+            the `decades` and the `wantlist`, and whether the page `has_numbers`.
+    """
+    db_discover = Discover(file_db=file_db)
+    choices = keep("choices", file_db, lambda: {
+        "genres": db_discover.genres(),
+        "decades": db_discover.decades(),
+        "wantlist": db_discover.wantlist(),
+        "has_numbers": db_discover.has_numbers(),
+    })
+    chosen = {
+        "genre": genre or None,
+        "decade": decade,
+        "wantlist": wantlist if choices["wantlist"] and wantlist in ("only", "without") else None,
+        "all": 1 if has_all else None,
+    }
+    found = what_is_missing(
+        file_db,
+        decade=decade,
+        genre=chosen["genre"],
+        limit_artist=False if has_all else None,
+        is_wanted={"only": True, "without": False}.get(chosen["wantlist"]),
+        # The first step is what the album of today asks for too
+        shown=qty if qty > QTY_PER_STEP else None,
+    )
+    return {"chosen": chosen, "choices": choices, "found": found}
+
+
+def radars(file_db: str, asked: dict) -> dict:
+    """The radar of a choice, for a `wide` screen and for a `phone`.
+
+    Args:
+        file_db (str): The database.
+        asked (dict): What `look_for` gave.
+    """
+    best = asked["found"]["best"]
+    return keep(
+        "radars", file_db, lambda: {"wide": radar(best), "phone": radar(best[:QTY_PHONE])}, *asked["chosen"].items()
+    )

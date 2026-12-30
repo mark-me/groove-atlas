@@ -49,7 +49,7 @@ def ties(query):
 def test_only_some_roles_put_someone_on_the_record(app_dir, role, parts):
     from app_explorer.roles import on_the_record
 
-    assert on_the_record(role) == parts
+    assert list(on_the_record(role)) == parts
 
 
 def test_a_producer_does_not_play(app_dir):

@@ -3,22 +3,11 @@
 import datetime as dt
 import random
 
-from .discover import Discover
-from .keep import keep
+from .discover import what_is_missing
 
 # At least so many take turns: those with the most reasons, and more when they are fewer than this
 TURNS = 30
 MOST_REASONS = 3
-
-
-def what_is_missing(file_db: str, **choice) -> dict:
-    """What is missing, as `Discover.missing` gives it, kept as long as nothing changes.
-
-    Args:
-        file_db (str): The database.
-        **choice: What `Discover.missing` takes.
-    """
-    return keep("missed", file_db, lambda: Discover(file_db=file_db).missing(**choice), *sorted(choice.items()))
 
 
 def worth_finding(file_db: str, day: dt.date, this: tuple | None = None, not_this: tuple | None = None) -> dict | None:
