@@ -5,6 +5,7 @@ from .around import Around
 from .artists import Artists
 from .balloons import balloons
 from .browse import browse, first_of_station
+from .career import galaxies_of
 from .collection import Collection
 from .desk import Desk
 from .discover import QTY_PER_ARTIST, Discover, look_for, radars

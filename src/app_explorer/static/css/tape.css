@@ -114,6 +114,18 @@
     box-shadow: inset 4px 0 var(--groove-coral);
 }
 
+/* A career: a track has the names of a few artists instead of one */
+.is-career .tape-name {
+    flex-basis: 18rem;
+}
+
+.is-career .tape-name a {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
 @media (max-width: 575px) {
     .tape-name {
         flex-basis: 7.5rem;
@@ -124,5 +136,28 @@
     .tape-name img,
     .tape-name small {
         display: none;
+    }
+    /* The names go above their track, and stay there while it moves sideways */
+    .is-career .tape-track {
+        flex-wrap: wrap;
+        width: calc(var(--width) + 1rem);
+    }
+
+    .is-career .tape-years .tape-name {
+        display: none;
+    }
+
+    .is-career .tape-track .tape-name {
+        flex: 0 0 auto;
+        max-width: calc(100vw - 1.5rem);
+        background: none;
+    }
+
+    .is-career .tape-name small {
+        display: block;
+    }
+
+    .is-career .tape-track .tape-lane {
+        flex-basis: 100%;
     }
 }

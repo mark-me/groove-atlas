@@ -1,0 +1,29 @@
+{# On the page of an artist and of a person: the galaxies they played in, as tracks. tape.js says about a block what it is #}
+{% if career %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tape.css') }}" />
+<script type="module" src="{{ url_for('static', filename='tape.js') }}"></script>
+{% set who = (artist.name_artist if artist else person.name_artist)|plain_name %}
+<section id="career" class="{{ 'artist-part' if artist else 'record-part' }}">
+  <h2>Through the galaxies</h2>
+  <p>Each track is a galaxy of your collection, named after whom {{ who }} played with there. Its name opens the galaxy. In an empty stretch you have no album.
+    {%- if career.qty_off %} {{ career.qty_off }} {{ 'album is' if career.qty_off == 1 else 'albums are' }} not on it, as {{ 'it has' if career.qty_off == 1 else 'they have' }} no year or {{ 'is' if career.qty_off == 1 else 'are' }} in no galaxy.{% endif %}</p>
+  <div class="tape is-career" style="--width: {{ career.width }}px; --size: {{ career.size }}%">
+    <div class="tape-years" aria-hidden="true">
+      <div class="tape-name"></div>
+      <div class="tape-lane">{% for line in career.years %}<span style="left: {{ line.x }}%">{{ line.year }}</span>{% endfor %}</div>
+    </div>
+    {% for track in career.tracks %}
+    <div class="tape-track" role="group" aria-label="{{ track.name }}">
+      <div class="tape-name"><div><a href="{{ url_for('home', galaxy=track.id_galaxy, artist=who) }}" title="{{ track.name }}">{{ track.name }}</a><small>{{ track.galaxy }}</small></div></div>
+      <div class="tape-lane">
+        {% for block in track.blocks %}
+        {% set by = (block.artists|unique|join(', ')) ~ ' · ' ~ block.year %}
+        <a class="tape-block" href="{{ url_for('collection_item', id_release=block.id_release) }}" style="--x: {{ block.x }}%" title="{{ block.title }} · {{ by }}" aria-label="{{ block.title }}, {{ by }}" data-record="{{ block.id_release }}" data-title="{{ block.title }}" data-by="{{ by }}" data-about="{{ block.what or 'They made it' }}. {{ block.why }}"></a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <p id="tape-about" class="mt-2" style="min-height: 4.5rem;" aria-live="polite">Each block is an album of yours. Choose one to see what they did on it, and why it is in that galaxy.</p>
+</section>
+{% endif %}
