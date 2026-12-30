@@ -47,7 +47,7 @@ def test_records_has_it_once_with_how_many_pressings(collection, client):
 
     assert listed(page) == [CD, OTHER, BY_SOLO]
     assert page.partition('id="station-list"')[2].count("2 pressings") == 1
-    assert "3 albums by 2 artists" in page and "Search all 3 " in page
+    assert "3 albums by 2 artists" in page and "Search all 3 albums" in page
 
 
 @pytest.mark.parametrize(("station", "expected"), [
@@ -141,6 +141,24 @@ def test_two_pressings_can_be_told_apart(app_dir, pressings, names):
 
     assert names_of([{"formats": f, "year": y, "label": {"label": label, "catno": catno}} for f, y, label, catno in pressings]) == names
     assert len(set(names)) == len(names)
+
+
+def test_the_network_names_an_album_once_with_what_someone_did_on_any_pressing(collection, client, app_dir):
+    from app_explorer.analytics import Network
+
+    for id_release, roles in ((LP, "Drums"), (CD, "Drums, Vocals")):
+        collection.execute_sql(
+            f"INSERT INTO artist_edge BY NAME SELECT 2 AS id_artist_from, 5 AS id_artist_to, 'credit' AS relation_type, "
+            f"{id_release} AS id_release, 'Other Band: {roles}' AS detail"
+        )
+    network = Network(file_db=str(app_dir / "collection.db"))
+
+    assert network.artists[5]["qty_albums"] == 2
+    link = next(link for link in network.links if (link.one, link.other) == (2, 5))
+    assert [(record["id_release"], record["detail"]) for record in link.records] == [(CD, "Other Band: Drums, Vocals")]
+    assert [step["album"]["id_release"] for step in network.way(2, 5, {"credit"})[1:]] == [CD]
+    page = client.get("/connections?artist=5").text
+    assert "2 albums, tied to 1" in page and page.count(f'"/collection_item/{CD}"') == 1 and f"/collection_item/{LP}" not in page
 
 
 def test_a_year_of_the_music_has_it_once_and_the_other_years_have_each(collection, client, app_dir):
