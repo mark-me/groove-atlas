@@ -10,6 +10,14 @@ from app_explorer.roles import on_the_record, plays
 from .alike import leader
 
 
+def middle_half(years: list) -> tuple[int | None, int | None]:
+    """The first and the last year of the middle half. Those say more than the first and the last of all."""
+    years = sorted(years)
+    if not years:
+        return None, None
+    return years[len(years) // 4], years[-(len(years) // 4) - 1]
+
+
 class Albums(DBStorage):
     """The albums of the collection, each once, however many pressings of it there are.
 

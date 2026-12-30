@@ -28,6 +28,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id. `show=all` has everyone, with `community=` for the one to light up |
 | `/connections/network.json` | The whole network, for the script that draws it |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
+| `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
 | `/figures/value` | What the collection is worth at each load, and what changed the prices. `since=` is the period, `by=` what to divide the change by, and `group=` the one of those to show the records of. `/figures` with one of these leads here |

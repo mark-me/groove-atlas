@@ -42,7 +42,7 @@ There is not one graph but several, as each question needs other points.
 | How do I get from one artist to another? | Artists and albums | Being on that album, or belonging together | [Connections along albums](../project/features/along-albums.md) | [v0.10.0](../project/roadmap.md#v0100) |
 | What belongs with this album? | Albums | Being alike, by people and style | [**Close to it**](../user/collection.md#record), on the page of a record | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
 | What corners does my collection have? | Albums | The same, only the strongest | [**The universe**](../user/home.md#universe), on the first page | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
-| Who kept finding each other? | People | Several albums together within a few years | [Scenes](../project/features/scenes.md) | [v0.10.0](../project/roadmap.md#v0100) |
+| Who kept finding each other? | People | Several albums together within a few years | [**Scenes**](../user/connections.md#scenes) | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
 | Which styles are family? | Styles | Often together on an album, or with one artist | [A map of styles](../project/features/style-map.md) | [v0.11.0](../project/roadmap.md#v0110) |
 | Where would an album I miss belong? | Albums | As for the universe | [What you miss](../project/features/open-stars.md) | [v0.11.0](../project/roadmap.md#v0110) |
 

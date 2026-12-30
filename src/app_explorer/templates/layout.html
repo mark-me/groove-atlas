@@ -96,7 +96,8 @@
           {% endwith %}
           {% if part and part.tabs|length > 1 %}
           <nav class="part-tabs" aria-label="{{ part.label }}">
-            {% for item in part.tabs %}<a href="{{ url_for(item.endpoint) }}"{% if item == tab %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+            {# Without a scene there is no tab for them #}
+            {% for item in part.tabs if item.endpoint != 'scenes' or has_scenes() %}<a href="{{ url_for(item.endpoint) }}"{% if item == tab %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
           </nav>
           {% endif %}
           {% block content %}{% endblock %}

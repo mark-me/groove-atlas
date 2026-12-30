@@ -1,0 +1,5 @@
+{# "Ann, Bob and Max" #}
+{% macro names(some) %}{% for name in some %}{{ name }}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}{% endmacro %}
+
+{# How large it is, and when most of it was #}
+{% macro about(scene) %}{{ scene.qty_people }} people on {{ scene.qty_albums }} of your albums, mostly {% if scene.year_from == scene.year_to %}from {{ scene.year_from }}{% else %}{{ scene.year_from }}–{{ scene.year_to }}{% endif %}{% endmacro %}

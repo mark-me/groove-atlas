@@ -8,7 +8,7 @@ import numpy as np
 from db_operations import DBStorage
 
 from . import universe
-from .albums import Albums
+from .albums import Albums, middle_half
 from .alike import alike_by_people, alike_by_style, style_kinship
 from .universe import ALONE
 
@@ -182,9 +182,7 @@ def _named(albums: Albums, leaders: dict, now: _Division) -> list:
     def row(one: int, part: int | None, members: list, among: list) -> tuple:
         qty = Counter(artist for album in members for artist in leaders.get(album, ()) if artist in albums.names)
         most = sorted(qty, key=lambda artist: (-qty[artist], albums.names[artist].casefold(), artist))[:QTY_ARTISTS]
-        since = sorted(years[album] for album in members if album in years)
-        # Those of the middle half say more than the first and the last
-        middle = (since[len(since) // 4], since[-(len(since) // 4) - 1]) if since else (None, None)
+        middle = middle_half([years[album] for album in members if album in years])
         styles = universe.typical_styles(members, among, albums.styles)
         return one, part, [albums.names[artist] for artist in most], styles, *middle, len(members)
 

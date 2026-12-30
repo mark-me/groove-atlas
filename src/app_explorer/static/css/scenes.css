@@ -1,0 +1,88 @@
+/* The scenes: all of them, and the head of the page of one. Its other parts are those of record.css and tape.css */
+.scenes-about,
+.scene-head > p {
+    max-width: 50rem;
+}
+
+.scenes {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scenes li {
+    position: relative;
+    padding: 1.125rem;
+    border-radius: .75rem;
+    background: var(--groove-dusk);
+}
+
+.scenes li:hover {
+    background: #164A52;
+}
+
+.scenes h2 {
+    margin: 0 0 .25rem;
+    font-size: 1.25rem;
+}
+
+/* The link of the name is over all of it */
+.scenes h2 a {
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.scenes h2 a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: .75rem;
+    content: "";
+}
+
+.scenes h2 a:focus-visible {
+    outline: none;
+}
+
+.scenes h2 a:focus-visible::after {
+    outline: 2px solid var(--groove-yellow);
+}
+
+.scenes p {
+    margin: 0;
+}
+
+/* One row: what does not fit is on the page of the scene */
+.scenes-covers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    height: 7.5rem;
+    margin-top: .75rem;
+    overflow: hidden;
+}
+
+.scenes-covers img {
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+@media (max-width: 575px) {
+    .scenes-covers {
+        height: 5rem;
+    }
+
+    .scenes-covers img {
+        width: 5rem;
+        height: 5rem;
+    }
+}
+
+.scene-head p {
+    margin: 0 0 .5rem;
+}
+
+.scene-head h1 {
+    font-size: 1.75rem;
+}

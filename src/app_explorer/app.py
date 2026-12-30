@@ -52,6 +52,7 @@ from app_explorer.analytics import (
     queues,
     radars,
     rays,
+    Scenes,
     search,
     sides,
     signed,
@@ -87,7 +88,10 @@ app = Flask(
 add_login(app, file_db)
 app.register_blueprint(help_pages)
 app.register_blueprint(settings_page)
-app.jinja_env.globals.update(name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide)
+app.jinja_env.globals.update(
+    name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide,
+    has_scenes=lambda: Path(file_db).exists() and Scenes(file_db=file_db).are_there(),
+)
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
 app.jinja_env.filters["signed"] = signed
@@ -670,6 +674,30 @@ def person(id_artist: int):
         has_connections=Artists(file_db=file_db).has_connections(id_artist=id_artist),
         title=found["name_artist"],
     )
+
+
+@app.route("/scenes")
+def scenes():
+    """The scenes: groups of people who kept playing together, on records by several artists."""
+    return render_template("scenes/scenes.html", scenes=Scenes(file_db=file_db).all(), title="Scenes")
+
+
+@app.route("/scene/<int:id_artist>")
+def scene(id_artist: int):
+    """Page of a scene, with its people on a tape and its records.
+
+    Args:
+        id_artist (int): The id of its first person. That of another one leads to the scene they are in.
+    """
+    db = Scenes(file_db=file_db)
+    id_scene = db.id_of(id_artist)
+    if id_scene is None:
+        # The records that made it can have left the collection
+        return render_template("scenes/gone.html", title="No scene any more"), 404
+    if id_scene != id_artist:
+        return redirect(url_for("scene", id_artist=id_scene))
+    found = db.scene(id_scene)
+    return render_template("scenes/scene.html", scene=found, title=" & ".join(found["names"]))
 
 
 if __name__ == "__main__":

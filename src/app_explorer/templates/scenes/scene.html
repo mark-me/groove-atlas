@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% import 'macro_cards.html' as card_macro -%}
+{% import 'people/macro_people.html' as people_macro with context -%}
+{% import 'scenes/macro_scenes.html' as scene_macro -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/person.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tape.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+<script type="module" src="{{ url_for('static', filename='tape.js') }}"></script>
+<header class="scene-head">
+  <p><a href="{{ url_for('scenes') }}">← All scenes</a></p>
+  <h1>{{ scene_macro.names(scene.names) }}</h1>
+  <p>{{ scene_macro.about(scene) }}.{% if scene.artists %} With {{ scene_macro.names(scene.artists) }}.{% endif %}</p>
+</header>
+
+<section id="tape" class="record-part">
+  <h2>Who was there when</h2>
+  {% if scene.people|length > scene.tape.tracks|length %}<p>The {{ scene.tape.tracks|length }} who are on the most of these albums. The others are below.</p>{% endif %}
+  {{ people_macro.on_tape(scene.tape) }}
+</section>
+
+<section id="people" class="record-part">
+  <h2 class="is-teal">Everyone in it</h2>
+  <ul class="covers is-faces person-together">
+    {% for person in scene.people %}
+    <li><a href="{{ people_macro.to_person(person) }}"><img src="{{ person.url_image_small or '/static/images/default_artist.png' }}" width="110" height="110" loading="lazy" alt="" />{{ person.name_artist }}</a><span>{{ person.roles|join(', ') }} · {{ person.qty_records }} {{ 'album' if person.qty_records == 1 else 'albums' }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section id="records" class="record-part">
+  <h2>Its records</h2>
+  <ul class="covers person-covers">
+    {% for record in scene.records %}
+    <li>
+      <a href="{{ url_for('collection_item', id_release=record.id_release) }}"><img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ record.title }}</a>
+      <span>{{ card_macro.by_artists(record.artists) }}{% if record.artists %}, {% endif %}{{ record.year }}</span>
+      <span class="text-body-secondary">{{ record.who|join(', ') }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
