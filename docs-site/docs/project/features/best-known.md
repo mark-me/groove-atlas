@@ -25,6 +25,8 @@ icon: lucide/telescope
 - **A release without a year** is only in the list when no decade is chosen.
 - **A database from before** the app kept how many people have a release says that the best known are not all first, until each list has been [refreshed](refresh-artists.md).
 
+Since v0.9.0, it is a part of [the new page of Discover](discover-page.md), with covers and buttons in the place of the list and the form. An album with [details](album-details.md) goes by its own genre.
+
 ## Not included
 
 Hiding a release you do not want, and telling albums from singles.

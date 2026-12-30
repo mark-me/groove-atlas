@@ -27,6 +27,8 @@ Above the list of **Discover**, a radar: a sector per decade, and an open circle
 - **A release without a year** is only in the list.
 - **While the best known are not known** for every artist, the message that Discover shows now is there too.
 
+Since v0.9.0, choosing a circle shows its cover next to the radar, and a phone has fifty circles: see [the new page of Discover](discover-page.md).
+
 ## Not included
 
 A radar per artist: [the work of an artist](work-at-a-glance.md) shows that.

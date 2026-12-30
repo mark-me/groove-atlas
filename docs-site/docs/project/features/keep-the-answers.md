@@ -6,11 +6,11 @@ icon: lucide/archive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | In progress | [#147](https://github.com/mark-me/groove-atlas/issues/147) | [Loading a collection](loading.md) · [Details of the albums you miss](album-details.md) · [D6](../decisions.md#d6) |
+| [v0.9.0](../changelog.md#v090) | Released | [#147](https://github.com/mark-me/groove-atlas/issues/147) | [User guide](../../user/installation.md#storage) · [Loading a collection](loading.md) · [Details of the albums you miss](album-details.md) · [D6](../decisions.md#d6) |
 
 ## Why
 
-A load keeps only the fields that the app uses. A feature that needs another field has to ask Discogs for everything again, which takes hours. With the answers kept, the app can take that field from what it has.
+A load kept only the fields that the app uses. A feature that needed another field had to ask Discogs for everything again, which takes hours. With the answers kept, the app can take that field from what it has.
 
 ## What you see
 
@@ -34,15 +34,3 @@ It fills load by load. The answers about your records are in it after one load, 
 ## Not included
 
 Reading the answers back: that comes with the first feature that needs it. Earlier versions of an answer, a page to look through them, and making the whole database again without Discogs.
-
-## Open questions
-
-- How large does the file get with a collection of a thousand records? The log of a load says so. It decides whether some kinds of answers are left out.
-
-## Done when
-
-- [x] Every answer of a load is in the file, checked by a test
-- [x] A load that is stopped and goes on keeps what it had, and one without the file works
-- [x] A test shows that no secret is in it
-- [ ] The size and the time it adds to a load are measured, and are in the developer guide
-- [x] The guide says what the file is, and that it can be removed
