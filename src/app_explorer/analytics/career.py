@@ -8,7 +8,7 @@ from app_explorer.discogs_extractor.alike import LINE_UP
 
 from .keep import keep
 from .tape import tape
-from .universe import Universe
+from .universe import Universe, name_of
 
 # Someone is on so many albums with a year, with so many of them in each of two galaxies
 ALBUMS, OF_EACH = 5, 2
@@ -166,7 +166,7 @@ class _Collection:
         for album, id_galaxy in self.galaxy.items():
             self.mates[id_galaxy].append(album)
         self.called = {
-            one["id_galaxy"]: "Around " + " & ".join(one["artists"]) if one["artists"] else ", ".join(one["styles"]) or "Other"
+            one["id_galaxy"]: name_of(one) or ", ".join(one["styles"]) or "Other"
             for one in universe.galaxies()
         }
 

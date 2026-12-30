@@ -149,3 +149,8 @@ def test_an_album_without_a_day_was_there_at_the_start(growth):
     found = growth.periods(added, dict.fromkeys(added, 4) | {99: 5}, None)
 
     assert found[0] == {"year": None, "new": {5: 1}}
+
+
+def test_a_loose_album_without_a_day_was_there_at_the_start_too(grown, client):
+    grown.execute_sql("UPDATE collection_items SET date_added = NULL WHERE id_release = 3051")
+    assert 3051 not in stars(client.get("/?until=2020").text, "is-later")

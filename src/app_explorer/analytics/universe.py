@@ -148,7 +148,7 @@ def _galaxy(galaxy: dict, zoom: float, spread: float) -> dict:
         one for group, (x, y), (r, _) in zip(galaxy["groups"], places, circles, strict=True)
         for one in _open_stars(group.get("missed", ()), stars, (x - left, y - top, r - OPEN * zoom), zoom)
     ]
-    names = {"name": "Around " + " & ".join(galaxy["artists"]) if galaxy["artists"] else None, "about": about(galaxy)}
+    names = {"name": name_of(galaxy), "about": about(galaxy)}
     return names | galaxy | {
         "stars": stars,
         "open": found,
@@ -282,6 +282,11 @@ def _name_height(galaxy: dict, pixels: float) -> float:
     in_line = max(pixels, NAME) / CHARACTER - 2
     lines = sum(math.ceil(len(text) / in_line) for text in (galaxy["name"], galaxy["about"]))
     return lines * LINE + 10
+
+
+def name_of(galaxy: dict) -> str | None:
+    """What a galaxy is called, after its artists. None when it has none."""
+    return "Around " + " & ".join(galaxy["artists"]) if galaxy["artists"] else None
 
 
 def about(part: dict) -> str:
