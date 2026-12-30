@@ -6,7 +6,8 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/tuner.css') }}" />
 <script type="module" src="{{ url_for('static', filename='tuner.js') }}"></script>
-<h1 class="visually-hidden">Your {{ noun }}</h1>
+{% if kind != 'artists' %}<script type="module" src="{{ url_for('static', filename='sleeve.js') }}"></script>
+{% endif %}<h1 class="visually-hidden">Your {{ noun }}</h1>
 {# Filters while you type, and with Enter #}
 <form action="{{ url_for(kind) }}" role="search" class="browse-search">
   <input class="form-control" type="search" name="q" autocomplete="off" value="{{ text }}"

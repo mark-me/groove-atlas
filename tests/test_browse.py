@@ -403,3 +403,11 @@ def test_a_way_on_leads_to_a_page(load, client):
         assert len(links) >= 3
         for link in links:
             assert client.get(link.replace("&amp;", "&"), follow_redirects=True).status_code == 200
+
+
+def test_only_a_record_goes_back_into_its_sleeve(load, client):
+    load(11, 12)
+    records, artists = client.get("/collection_items").text, client.get("/artists").text
+
+    assert "/static/sleeve.js" in records and "is-record" in records and 'id="another"' in records
+    assert "/static/sleeve.js" not in artists

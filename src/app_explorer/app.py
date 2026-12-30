@@ -585,21 +585,24 @@ def figures():
     """The years of Figures.
 
     This route renders how many records are from each year, and how many were added in each. The
-    query can have a year to show the records of: `music`, 0 for those without a year, or `added`.
+    query can have a year to show the records of: `music` or `pressing`, 0 for those without one, or
+    `added`. With `years=pressings` the first picture is about the pressings, as with a `pressing`.
     """
     # Until v0.7.0 the value was on this page too, with choices of its own
-    if not {"music", "added"} & set(request.args) and {"since", "by", "group"} & set(request.args):
+    if not {"music", "pressing", "years", "added"} & set(request.args) and {"since", "by", "group"} & set(request.args):
         return redirect(url_for("figures_value", **request.args))
     db_figures = Figures(file_db=file_db)
-    music = db_figures.music()
+    music, pressing, added = (request.args.get(name, type=int) for name in ("music", "pressing", "added"))
+    of_pressings = music is None and (pressing is not None or request.args.get("years") == "pressings")
+    counted = db_figures.pressings() if of_pressings else db_figures.music()
     return render_template(
         "figures.html",
-        music=music,
-        rays=rays(music["years"]),
+        by="pressing" if of_pressings else "music",
+        counted=counted,
+        rays=rays(counted["years"]),
+        decades=db_figures.decades(),
         added=db_figures.added(),
-        chosen=db_figures.chosen(
-            request.args.get("music", type=int), request.args.get("added", type=int)
-        ),
+        chosen=db_figures.chosen(music, pressing, added),
         title="Years",
     )
 

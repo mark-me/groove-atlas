@@ -10,11 +10,13 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- [Figures](../user/figures.md#years) has a switch: count your records by the year of the music, or by that of your pressings. Below it is how much of each decade you have from the time itself, and how much was pressed later ([#265](https://github.com/mark-me/groove-atlas/issues/265)).
 - [Connections](../user/connections.md#connections) says why it opens with the artist it does, and offers others to start from: the next best connected ones, one at random, and who you were with the last time ([#264](https://github.com/mark-me/groove-atlas/issues/264)).
 - A video plays on the page of a record, or of an album you miss, on [a television](../user/collection.md#television) that takes the place of the turntable. It opened in a new tab ([#289](https://github.com/mark-me/groove-atlas/issues/289)).
 
 ### 🔄 Changed
 
+- **Another one** in [Records](../user/collection.md#collection-items) puts the record back in its sleeve, and takes out the next ([#269](https://github.com/mark-me/groove-atlas/issues/269)).
 - The app has a look of its own on every page: a dark petrol ground, panels with the corners of an old television, headings in the letter of the tuner, and one cream button for what you mostly want to do. An atom turns while you wait. The page to log in, one that is not there and the one without a connection have boomerangs and stars around them ([#260](https://github.com/mark-me/groove-atlas/issues/260)).
 - [The settings](../user/settings.md) are in three tabs: **Loading**, **Discogs** and **Password**. The address of the app is next to the access to Discogs, which needs it. A dot on a tab says that something on it needs your attention ([#263](https://github.com/mark-me/groove-atlas/issues/263)).
 - The steps of [a load](../user/connect-discogs.md#load) are a numbered track, with a check for what is done, and the one that runs stands out. They looked like a legend ([#285](https://github.com/mark-me/groove-atlas/issues/285)).
