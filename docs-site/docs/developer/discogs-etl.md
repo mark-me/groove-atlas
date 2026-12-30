@@ -213,12 +213,12 @@ The 4,000 were drawn from the 1,412, with repeats. The memory is that of the who
 
 ### Where the albums you miss belong {#open-stars}
 
-`open_stars.py` works it out, and `DeriveOpenStars` reads and stores. It runs after the galaxies and moves nothing of them. No page shows it yet: that is [#226](https://github.com/mark-me/groove-atlas/issues/226).
+`open_stars.py` works it out, and `DeriveOpenStars` reads and stores. It runs after the galaxies and moves nothing of them. [The first page](../user/home.md#open-stars) shows it.
 
 1. **Which albums**: what is missed by an artist of the collection ([D4](../project/decisions.md#d4)) and has [its details](#albums). Who is on it follows from its tracks, as Discogs has no other credits for an album.
 2. **How alike** each is to every album of the collection, as it would be if it were there. What is rare is that of the collection, so a missed album changes nothing for the others.
 3. **The galaxy** is the one it has the strongest ties with, and then the group in it, as for a new album.
-4. **Which are kept**: per galaxy the 36 (`KEPT`) that fit best with four albums by other artists, one per artist. The page is to show twelve. What is hidden with **Not for me** is kept too, so it can be brought back without a load.
+4. **Which are kept**: per galaxy the 36 (`KEPT`) that fit best with four albums by other artists, one per artist. The page shows twelve. What is hidden with **Not for me** is kept too, so it can be brought back without a load.
 
 `open_star_next` has those four albums, with the people and the styles they share.
 

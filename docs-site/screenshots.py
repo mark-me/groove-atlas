@@ -39,6 +39,7 @@ PICTURES = "https://pictures.example"
 SCREENS = {
     "universe": ("/", None),
     "galaxy": ("/?album=1005", "#universe"),
+    "open-stars": ("/?missed=release-70000", "#universe"),
     "growth": ("/?until=2021", "#universe"),
     "artists": ("/artists?genre=Rock", None),
     "records": ("/collection_items?genre=Rock&style=Folk+Rock", None),

@@ -105,6 +105,49 @@
     box-shadow: 0 0 0 1.5px #FFFFFF;
 }
 
+/* What you miss is an open circle, and coral with those it belongs with when it is chosen */
+.universe .is-missed circle {
+    fill: var(--groove-night);
+    stroke: #FFFFFF;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.universe .is-missed:is(.is-chosen, .is-open) circle {
+    fill: var(--groove-night);
+    stroke: var(--groove-coral);
+    stroke-width: 3;
+}
+
+.universe .is-near circle {
+    fill: var(--groove-coral);
+    opacity: 1;
+}
+
+#universe-missed[aria-pressed="true"] {
+    border-color: var(--groove-yellow);
+    background: var(--groove-yellow);
+    color: var(--groove-night);
+}
+
+.universe-belongs {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.universe-belongs line {
+    stroke: var(--groove-coral);
+    stroke-width: 1.5;
+}
+
+.universe-card img.is-missed {
+    outline: 2px dashed #8FA6B2;
+    outline-offset: 1px;
+}
+
 /* How it grew: what you had by then, what came in that year, and what came later */
 .universe.is-growing .is-new circle {
     fill: var(--groove-coral);

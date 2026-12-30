@@ -24,6 +24,8 @@ NAME, LINE, CHARACTER = 170, 18, 8.2
 ORDERS, AS_GOOD = 60, 1.07
 # How much a crossing of two bundles counts for, in units of their length
 CROSSING = 250
+# An open star is a bit smaller, and has this much room around it. It takes a free place in steps of so much
+OPEN, ROOM, STEP = 3.4, 1.2, 1.5
 # The ways a bundle can bend, as a part of its length
 BENDS = (0, 0.12, -0.12, 0.24, -0.24, 0.36, -0.36, 0.5, -0.5)
 
@@ -40,7 +42,7 @@ class Universe(DBStorage):
 
         Returns:
             list: Each with its `id_galaxy`, `artists` and `styles` to name it by, `year_from`,
-                `year_to` and `qty`, and its `groups`. Those have the same, but for the id, and their
+                `year_to` and `qty`, and its `groups`. Those have the same, with their `id_group`, and their
                 `core` and `outsiders`: the ids of releases, from the middle.
         """
         albums = defaultdict(lambda: ([], []))
@@ -58,7 +60,7 @@ class Universe(DBStorage):
                 found[id_galaxy] = {"id_galaxy": id_galaxy, **part, "groups": []}
             else:
                 core, outsiders = albums[id_galaxy, id_group]
-                found[id_galaxy]["groups"].append(part | {"core": core, "outsiders": outsiders})
+                found[id_galaxy]["groups"].append(part | {"id_group": id_group, "core": core, "outsiders": outsiders})
         return list(found.values())
 
     def loose(self) -> list:
@@ -90,21 +92,22 @@ class Universe(DBStorage):
         return sorted(found.values(), key=lambda b: (-len(b["to"]), b["qty_ties"], b["id_release"], b["galaxies"]))
 
 
-def universe(galaxies: list, loose: list, bundles: list, many: int = MANY, most: int = ZOOM) -> dict | None:
+def universe(galaxies: list, loose: list, bundles: list, many: int = MANY, most: int = ZOOM, spread: float = 1) -> dict | None:
     """Works out where everything is. The same collection gives the same picture.
 
     Args:
         galaxies (list): The galaxies, as `Universe.galaxies` gives them. One can have a `name` and
-            a text `about` it of its own.
+            a text `about` it of its own. A group can have `missed`: the open stars in it, as `OpenStars` gives them.
         loose (list): The releases in none of them.
         bundles (list): What ties them, as `Universe.bundles` gives them.
         many (int): With fewer albums than this everything is larger.
         most (int): So many times at most.
+        spread (float): How much further apart the stars are than they have to be.
 
     Returns:
         dict | None: The `galaxies`, each with its `name` and `about` too, and its `width`, `height` and `stars`:
             a dictionary with the `id_release`, `x`, `y` and whether it is an outsider (`is_faint`).
-            The radius of a star is `r`. In `screens` is the picture for each of SCREENS: its `width`
+            The radius of a star is `r`, and that of an open one `r_open`. Those are in `open`, each with its `x` and `y`. In `screens` is the picture for each of SCREENS: its `width`
             and `height`, the `places` of the galaxies by their left top with the `box` they have in
             all and the height of the `name` below, the `loose` stars, and the `lines` of each
             bundle as paths; a narrow one has none. None without albums.
@@ -113,20 +116,21 @@ def universe(galaxies: list, loose: list, bundles: list, many: int = MANY, most:
         return None
     qty = sum(galaxy["qty"] for galaxy in galaxies) + len(loose)
     zoom = min(max(math.sqrt(many / qty), 1), most)
-    drawn = [_galaxy(galaxy, zoom) for galaxy in galaxies]
+    drawn = [_galaxy(galaxy, zoom, spread) for galaxy in galaxies]
     return {
         "galaxies": drawn,
         "r": round(STAR * zoom, 1),
+        "r_open": round(OPEN * zoom, 1),
         "screens": {name: _arrange(drawn, loose, bundles if name != "narrow" else [], *SCREENS[name]) for name in SCREENS},
     }
 
 
-def _galaxy(galaxy: dict, zoom: float) -> dict:
+def _galaxy(galaxy: dict, zoom: float, spread: float) -> dict:
     """Puts the groups next to each other, the largest in the middle, and the stars in them."""
-    apart = APART * zoom
+    apart = APART * zoom * spread
     circles = []
     for group in galaxy["groups"]:
-        core = apart * math.sqrt(len(group["core"])) + STAR * zoom + 3
+        core = apart * math.sqrt(len(group["core"]) + len(group.get("missed", ()))) + STAR * zoom + 3
         # The outsiders are around it, with room for each
         ring = max(core + 5 * zoom, len(group["outsiders"]) * 1.8 * apart / (2 * math.pi))
         circles.append((ring + (STAR + 2) * zoom if group["outsiders"] else core, ring))
@@ -140,9 +144,14 @@ def _galaxy(galaxy: dict, zoom: float) -> dict:
         for k, id_release in enumerate(group["outsiders"]):
             turn = 2 * math.pi * k / len(group["outsiders"]) - math.pi / 2
             stars.append(_star(id_release, x - left, y - top, ring, turn, is_faint=True))
+    found = [
+        one for group, (x, y), (r, _) in zip(galaxy["groups"], places, circles, strict=True)
+        for one in _open_stars(group.get("missed", ()), stars, (x - left, y - top, r - OPEN * zoom), zoom)
+    ]
     names = {"name": "Around " + " & ".join(galaxy["artists"]) if galaxy["artists"] else None, "about": about(galaxy)}
     return names | galaxy | {
         "stars": stars,
+        "open": found,
         "circles": [(x - left, y - top, r) for (x, y), (r, _) in zip(places, circles, strict=True)],
         "width": round(max(x + r for (x, _), (r, _) in zip(places, circles, strict=True)) - left + AROUND, 1),
         "height": round(max(y + r for (_, y), (r, _) in zip(places, circles, strict=True)) - top + AROUND, 1),
@@ -154,6 +163,43 @@ def _star(id_release: int, x: float, y: float, away: float, turn: float, is_fain
         "id_release": id_release, "is_faint": is_faint,
         "x": round(x + away * math.cos(turn), 1), "y": round(y + away * math.sin(turn), 1),
     }
+
+
+def _open_stars(missed: list, stars: list, circle: tuple, zoom: float) -> list:
+    """Gives each missed album the free place nearest to the middle of the albums it belongs with.
+
+    Args:
+        missed (list): The missed albums of a group.
+        stars (list): Where the stars are.
+        circle (tuple): The middle of the group, and how far from it an open star can be.
+        zoom (float): How much larger everything is.
+
+    Returns:
+        list: The missed albums, each with its `x` and `y`.
+    """
+    if not missed:
+        return []
+    middle, reach = np.array(circle[:2]), circle[2]
+    where = {star["id_release"]: (star["x"], star["y"]) for star in stars}
+    taken = np.array(list(where.values()))
+    away = np.full(len(taken), (STAR + OPEN + ROOM) * zoom)
+    n = int((reach / (STEP * zoom)) ** 2) + 1
+    turn, far = np.arange(n) * GOLDEN, STEP * zoom * np.sqrt(np.arange(n))
+    spots = middle + np.stack([far * np.cos(turn), far * np.sin(turn)], axis=1)
+    found = []
+    for one in missed:
+        # Those that are in another group pull to the side where that is
+        near = [where[other["id_release"]] for other in one["next_to"] if other["id_release"] in where]
+        target = np.mean(near, axis=0) if near else middle
+        room = (np.linalg.norm(spots[:, None] - taken[None], axis=2) - away).min(axis=1)
+        far = np.linalg.norm(spots - target, axis=1)
+        # Without a free place it goes where there is the most room
+        best = int(np.where(room >= 0, far, np.inf).argmin()) if (room >= 0).any() else int(room.argmax())
+        x, y = spots[best]
+        taken = np.vstack([taken, spots[best]])
+        away = np.append(away, (2 * OPEN + ROOM) * zoom)
+        found.append(one | {"x": round(float(x), 1), "y": round(float(y), 1)})
+    return found
 
 
 def _spiral() -> np.ndarray:

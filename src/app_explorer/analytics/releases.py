@@ -104,7 +104,7 @@ class Release(DBStorage):
             return []
         sql = "SELECT id_release_other, people, styles, related FROM album_close WHERE id_release = :id ORDER BY place"
         return [
-            records[other] | {"reasons": _reasons(*why)}
+            records[other] | {"reasons": reasons(*why)}
             for other, *why in self.read_sql(sql, id=self.id_release).rows()
             if other in records
         ]
@@ -247,7 +247,7 @@ class Release(DBStorage):
         return lst_labels
 
 
-def _reasons(people: list, styles: list, related: list) -> list:
+def reasons(people: list, styles: list, related: list) -> list:
     """Why two albums are close, as the page says it.
 
     Args:

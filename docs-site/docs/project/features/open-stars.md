@@ -6,7 +6,7 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Planned | [#224](https://github.com/mark-me/groove-atlas/issues/224) | [Your collection as a universe](universe.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Close to it](close-to-it.md) |
+| [v0.11.0](../roadmap.md#v0110) | Done | [#224](https://github.com/mark-me/groove-atlas/issues/224) | [Your collection as a universe](universe.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Close to it](close-to-it.md) |
 
 ## Why
 
@@ -43,12 +43,12 @@ Albums by artists you have nothing of, prices, and learning from what you hide.
 ## Done when
 
 - [x] A missed album is as alike to yours as it would be when you had it, checked by a test
-- [ ] Nothing that you have, or that is hidden with **Not for me**, is an open star, checked by a test
-- [ ] Every open star says which albums of yours it belongs with, and why
-- [ ] It says for how many albums the details are not there yet
+- [x] Nothing that you have, or that is hidden with **Not for me**, is an open star, checked by a test
+- [x] Every open star says which albums of yours it belongs with, and why
+- [x] It says for how many albums the details are not there yet
 - [x] The time and memory it adds to a load are measured
-- [ ] It works on a screen of 360 pixels wide, with the keyboard and with a screen reader
-- [ ] The guides and the screenshots show it
+- [x] It works on a screen of 360 pixels wide, with the keyboard and with a screen reader
+- [x] The guides and the screenshots show it
 
 ## How it works {#how}
 
@@ -66,11 +66,4 @@ The app cannot be tried on what it does not have yet, so 280 albums of the colle
 
 The right galaxy is the one the album had when nothing was left out, so it helped to make it: with albums that really are new it can be a little less. That someone will like what is shown is not measured, as only the owner can say so. With 7,000 missed albums it took 1.7 seconds and 530 MB, that of the universe included.
 
-What the sketch found out about drawing it: an open star is at the free place nearest to the middle of the albums it belongs with, found by going around in circles 3 units apart. A place is free at 9.6 units from a star and 14 from another open one. For that the stars have to be 1.75 times as far apart as in the overview, which an open galaxy does anyway.
-
-### Building it {#build}
-
-Two pull requests:
-
-1. **Find a place for them** ([#225](https://github.com/mark-me/groove-atlas/issues/225)), done: [Where the albums you miss belong](../../developer/discogs-etl.md#open-stars).
-2. **Show them** ([#226](https://github.com/mark-me/groove-atlas/issues/226)), after **Not for me** and the open galaxy. What is hidden is left out when the page is made, and then the first twelve are taken.
+What the sketch found out about drawing it: an open star is at the free place nearest to the middle of the albums it belongs with, found by going around in circles 3 units apart. A place is free at 9.6 units from a star and 14 from another open one. In the app everything in an open galaxy is larger, the stars too, so that alone makes no room: there the stars are 1.35 times as far apart, and an open one is a bit smaller.

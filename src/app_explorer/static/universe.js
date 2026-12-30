@@ -6,6 +6,7 @@ import { oneStop } from './one_stop.js';
 const get = id => document.getElementById(id);
 const REACH = 18;
 const REACH_LINE = 10;
+const MISSED = 'groove-atlas-missed';
 // These are of the page, and stay when there is another picture
 let bundles;
 let names;
@@ -71,6 +72,47 @@ function closest(event) {
         }
     }
     return found;
+}
+
+// From the open star that is chosen to the albums in the picture that it belongs with
+function drawBelongs() {
+    universe.querySelector('.universe-belongs')?.remove();
+    if (!universe.querySelector('.is-missed.is-open')) return;
+    if (!places) measure();
+    const from = places.find(place => place.star.matches('.is-missed.is-open'));
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'universe-belongs');
+    svg.setAttribute('aria-hidden', 'true');
+    places.filter(place => place.star.classList.contains('is-near')).forEach(to => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        const part = from.r / Math.hypot(to.x - from.x, to.y - from.y);
+        // From its edge, as it is open
+        const [x1, y1] = [from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part];
+        Object.entries({ x1, y1, x2: to.x, y2: to.y }).forEach(([name, value]) => line.setAttribute(name, value));
+        svg.append(line);
+    });
+    // Below the stars
+    universe.prepend(svg);
+}
+
+// Takes the open stars away, or asks for the picture that has them. The choice stays in this browser
+function switchMissed() {
+    const isOn = localStorage.getItem(MISSED) !== 'off';
+    localStorage.setItem(MISSED, isOn ? 'off' : 'on');
+    const hasCard = universe.querySelector('.is-missed.is-open');
+    go(hasCard ? get('universe-close').getAttribute('href') : location.pathname + location.search, () => get('universe-missed').focus({ preventScroll: true }));
+}
+
+function setUpMissed() {
+    const button = get('universe-missed');
+    if (!button) return;
+    // Who comes to an album that they miss wants to see it
+    if (universe.querySelector('.is-missed.is-open')) localStorage.setItem(MISSED, 'on');
+    const isOn = localStorage.getItem(MISSED) !== 'off';
+    button.hidden = false;
+    button.setAttribute('aria-pressed', isOn);
+    button.addEventListener('click', switchMissed);
+    if (!isOn) universe.querySelectorAll('.is-missed').forEach(star => star.remove());
 }
 
 // The lines and the albums of the bundle that is pointed at, or else of the one that was chosen
@@ -263,12 +305,14 @@ function setUp() {
     universe = document.querySelector('.universe');
     tip = get('universe-tip');
     card = get('universe-card');
+    setUpMissed();
     stars = [...universe.querySelectorAll('[data-star]')];
     byId = new Map(stars.map(star => [star.dataset.star, star]));
     places = lines = pointed = tied = cameFrom = null;
     // A star has the name that its album has in the list
     stars.forEach(star => {
-        star.setAttribute('aria-label', names.get(star.dataset.star));
+        // An open one has it already, as another takes its place when it is hidden
+        if (names.has(star.dataset.star)) star.setAttribute('aria-label', names.get(star.dataset.star));
         star.removeAttribute('aria-hidden');
     });
     universe.querySelectorAll('.universe-galaxy svg').forEach(svg => svg.removeAttribute('aria-hidden'));
@@ -288,13 +332,16 @@ function setUp() {
         measure();
         get('universe-album').classList.toggle('is-left', places.find(place => place.star === open).x > universe.clientWidth / 2);
     }
+    drawBelongs();
     // Not for the height: that changes when the address bar of a phone slides away
     let width = universe.clientWidth;
     new ResizeObserver(([{ target }]) => {
-        if (target !== universe || universe.clientWidth === width) return;
+        // One that made place for another picture has no width any more
+        if (target !== universe || !target.isConnected || universe.clientWidth === width) return;
         width = universe.clientWidth;
         places = null;
         point(null);
+        drawBelongs();
     }).observe(universe);
     return true;
 }
@@ -330,7 +377,7 @@ document.addEventListener('click', event => {
         get('universe-list').open = true;
         document.querySelector(address).focus({ preventScroll: true });
     }
-    if (event.defaultPrevented || !link.closest('#universe') || link.closest('[data-star]') || !/^\/(\?|$)/.test(address)) return;
+    if (event.defaultPrevented || !link.closest('#universe, #universe-missed-list') || link.closest('[data-star]') || !/^\/(\?|$)/.test(address)) return;
     event.preventDefault();
     pause();
     if (link.id === 'universe-years') go(address, () => get('universe-until').focus({ preventScroll: true }));
