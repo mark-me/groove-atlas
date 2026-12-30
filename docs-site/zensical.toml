@@ -86,6 +86,7 @@ nav = [
         { "Connections" = "project/features/connections.md" },
         { "The Network Around One Artist" = "project/features/network-page.md" },
         { "Scenes" = "project/features/scenes.md" },
+        { "Connections Along Albums" = "project/features/along-albums.md" },
         { "The People Behind Your Records" = "project/features/people.md" },
         { "A New Page for a Person" = "project/features/person-page.md" },
         { "Musicians as Tracks on a Tape" = "project/features/musicians-as-tracks.md" },
