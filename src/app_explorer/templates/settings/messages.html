@@ -6,8 +6,8 @@
   {{ form.save(errors, saved, "messages") }}
   {% if config.has_ntfy %}
   <div class="settings-save">
-    <button type="button" class="btn btn-outline-light btn-sm" hx-post="{{ url_for('settings.try_message') }}" hx-target="#message-tried" hx-swap="innerHTML" hx-params="none">Send a test message</button>
-    <button type="submit" name="unset" value="1" class="btn btn-outline-light btn-sm">Remove the address</button>
+    <button type="button" class="pill" hx-post="{{ url_for('settings.try_message') }}" hx-target="#message-tried" hx-swap="innerHTML" hx-params="none">Send a test message</button>
+    <button type="submit" name="unset" value="1" class="pill">Remove the address</button>
     <span id="message-tried" role="status"></span>
   </div>
   {% endif %}

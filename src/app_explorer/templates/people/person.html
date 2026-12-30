@@ -43,7 +43,7 @@
   </div>
   <div class="opener-on">
     <div class="opener-buttons">
-      {% if has_connections %}<a class="pill is-on" href="{{ url_for('connections', artist=person.id_artist) }}">Connections</a>{% endif %}
+      {% if has_connections %}<a class="pill is-main" href="{{ url_for('connections', artist=person.id_artist) }}">Connections</a>{% endif %}
       <a class="pill" href="https://www.discogs.com/artist/{{ person.id_artist }}" target="_blank" rel="noopener">At Discogs</a>
     </div>
   </div>

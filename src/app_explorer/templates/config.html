@@ -7,7 +7,7 @@
       <p>The app has access to your account. <a href="{{ url_for('settings.give_access') }}" target="_blank">Give access again</a> for another account.</p>
     {% elif config.keys_ok %}
       <p>Give the app access to your account at Discogs. After that it can load your collection. It only reads it.</p>
-      <p><a href="{{ url_for('settings.give_access') }}" target="_blank" class="btn btn-primary btn-sm">Allow Discogs access</a></p>
+      <p><a href="{{ url_for('settings.give_access') }}" target="_blank" class="pill is-main">Allow Discogs access</a></p>
     {% else %}
       <p>The app has no key to identify itself to Discogs. Make one at Discogs, and fill it in here.</p>
     {% endif %}
@@ -21,7 +21,7 @@
     {% if config.credentials_ok %}
       <div id="load-start" class="mb-3">
         <p>Fetch what is new in your collection at Discogs.{% if load_unfinished %} <span class="d-none" id="load-unfinished">The last load did not finish. It goes on where it stopped.</span>{% endif %}</p>
-        <button type="button" class="btn btn-primary btn-sm" data-start-load disabled>{{ "Continue" if load_unfinished else "Load now" }}</button>
+        <button type="button" class="pill is-main" data-start-load disabled>{{ "Continue" if load_unfinished else "Load now" }}</button>
         <span class="ms-2 text-warning" id="start-problem" role="alert"></span>
       </div>
       {% include 'load_card.html' %}

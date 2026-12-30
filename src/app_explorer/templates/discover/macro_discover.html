@@ -26,7 +26,7 @@
       {% endfor %}
     </ul>
     <div class="opener-buttons">
-      <a class="pill is-on" {{ to_missed(album) }}>Open it</a>
+      <a class="pill is-main" {{ to_missed(album) }}>Open it</a>
       {% if album.is_another %}<a class="pill" id="another" href="{{ another }}" hx-get="{{ another }}" hx-target="#today" hx-select="#today" hx-swap="outerHTML" hx-sync="this:drop">Another one</a>{% endif %}
       {{ not_for_me(album) }}
     </div>

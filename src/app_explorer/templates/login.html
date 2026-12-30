@@ -8,6 +8,6 @@
   <label for="password" class="form-label">Password</label>
   <input type="password" id="password" name="password" class="form-control{% if wrong %} is-invalid{% endif %}" autocomplete="current-password" required autofocus{% if wrong %} aria-describedby="wrong"{% endif %}>
   {% if wrong %}<div id="wrong" class="invalid-feedback" role="alert">That is not the password.</div>{% endif %}
-  <button type="submit" class="btn btn-primary w-100 mt-3">Log in</button>
+  <button type="submit" class="pill is-main w-100 mt-3">Log in</button>
 </form>
 {% endblock %}

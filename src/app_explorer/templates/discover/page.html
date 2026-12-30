@@ -17,7 +17,7 @@
     <div class="alert alert-warning">What you chose <b>Not for me</b> for is shown again, as the file <code>hidden.yml</code> cannot be used. {{ hidden_wrong }} The app leaves the file as it is, and hides nothing new until it is right.</div>
   {% endif %}
   {% if not choices.has_numbers %}
-    <div class="alert alert-secondary">Some of your artists were loaded before the app kept how many people have a release, so the best known are not all first. Each load refreshes a part of them.</div>
+    <div class="alert">Some of your artists were loaded before the app kept how many people have a release, so the best known are not all first. Each load refreshes a part of them.</div>
   {% endif %}
   <div id="found">
     {% if worth or found.best %}{{ choose(choices, qty_per_artist) }}{% endif %}
@@ -50,7 +50,7 @@
             <button type="button" class="pill" id="stack-again">From the beginning</button>
           </div>
           <div class="ones-buttons">
-            <button type="button" class="pill is-on" id="stack-next" hidden>Next</button>
+            <button type="button" class="pill is-main" id="stack-next" hidden>Next</button>
             {% set album = found.best[first - 1] %}
             <a class="pill" id="one-open" {{ to_missed(album) }}>Open it</a>
             <button type="button" class="pill not-for-me" id="one-hide" data-hide="{{ url_for('album', type_album=album.type, id_album=album.id) }}" data-title="{{ album.title }}">Not for me</button>

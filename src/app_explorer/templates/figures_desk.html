@@ -7,9 +7,9 @@
   <h2 class="h4">Where does it come from?</h2>
   <div class="d-flex flex-wrap gap-2 mb-3">
     {{ choose_period('desk') }}
-    <div class="btn-group btn-group-sm" role="group" aria-label="Divide by">
+    <div class="pills" role="group" aria-label="Divide by">
       {% for choice in desk.choices %}
-        <a href="{{ url_for('figures_value', since=changed.chosen, by=choice) }}#desk" class="btn btn-outline-light{% if choice == desk.by %} active" aria-current="true{% endif %}">{{ choice|capitalize }}</a>
+        <a href="{{ url_for('figures_value', since=changed.chosen, by=choice) }}#desk" class="pill{% if choice == desk.by %} is-on" aria-current="true{% endif %}">{{ choice|capitalize }}</a>
       {% endfor %}
     </div>
   </div>

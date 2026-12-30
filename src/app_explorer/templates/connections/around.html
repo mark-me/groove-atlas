@@ -58,7 +58,7 @@
         <p>No ties of these kinds.</p>
       {% endif %}
       <div class="net-buttons">
-        {% if page %}<a class="pill is-on" href="{{ url_for(page, id_artist=centre.id_artist) }}">Open the page</a>{% endif %}
+        {% if page %}<a class="pill is-main" href="{{ url_for(page, id_artist=centre.id_artist) }}">Open the page</a>{% endif %}
         {{ net.find_way(centre, target_candidates or request.args.get('to_q')) }}
       </div>
     </div>

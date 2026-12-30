@@ -56,6 +56,20 @@ The service worker keeps only the offline page, not the pages themselves: those 
 
 `app_explorer/navigation.py` says which parts the menu has, which tabs each part has, and which pages belong to a tab. `layout.html` makes the menu and the tabs from it, and marks where the page is. A new page of the collection gets its place there, and then also leads to the settings as long as there is no collection; `tests/test_navigation.py` fails for one without.
 
+## 🎨 The look {#look}
+
+`static/css/style.css` comes after Bootstrap and gives it the [look of the app](../project/features/look.md). A new page takes what is there, and sets no colours of its own:
+
+| Class | For |
+| ----- | --- |
+| `pill` | A button, or a link that looks like one |
+| `pill is-main` | The main button, one in a form or at the top of a page |
+| `pill is-on` | The choice that is on, in a row of them (`pills`) |
+| `card`, `alert` | A panel, a message |
+| `badge is-yours` | What says that something is yours |
+
+`tests/test_look.py` fails for a template with a button of Bootstrap, and for colours that are too close to each other.
+
 ## 🔐 Logging in {#login}
 
 `app_explorer/login.py` closes every address when there is a password. Open are only the login page and what it and the installed app need: `static`, the manifest, the service worker and the offline page. A page leads to `/login`; what a script asks for gets a 401, after which the script loads its page again.

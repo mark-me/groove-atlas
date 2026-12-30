@@ -8,7 +8,7 @@
 {% macro buttons(address, word, id) %}
   {% set another = url_for(kind, genre=choice.genre, style=choice.style, another=id) %}
   <div class="opener-buttons">
-    <a class="pill is-on" href="{{ address }}">Open this {{ word }}</a>
+    <a class="pill is-main" href="{{ address }}">Open this {{ word }}</a>
     <a class="pill" id="another" href="{{ another }}" hx-get="{{ another }}" hx-target="#today" hx-select="#today" hx-swap="outerHTML" hx-sync="this:drop">Another one</a>
   </div>
 {% endmacro %}

@@ -6,7 +6,7 @@ icon: lucide/palette
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Planned | [#260](https://github.com/mark-me/groove-atlas/issues/260) | [What the pictures share](index.md#pictures) · [The menu](menu.md) · [Settings in tabs](settings-tabs.md) |
+| [v0.12.0](../roadmap.md#v0120) | In progress | [#260](https://github.com/mark-me/groove-atlas/issues/260) | [What the pictures share](index.md#pictures) · [The menu](menu.md) · [Settings in tabs](settings-tabs.md) |
 
 ## Why
 
@@ -42,7 +42,7 @@ A light theme, a choice of looks, and boomerangs or coloured panels on the other
 
 ## How it is built {#how}
 
-The look goes in `static/css/style.css`, as values of Bootstrap where it has them, so most templates stay as they are. `style.css` is loaded before Bootstrap now, and has to come after it.
+The look goes in `static/css/style.css`, as values of Bootstrap where it has them, so most templates stay as they are. It is loaded after Bootstrap.
 
 | What | Value |
 | ---- | ----- |
@@ -57,8 +57,8 @@ The service worker keeps the offline page, so its number goes up when that page 
 
 ## Done when
 
-- [ ] No page has a blue button or the grey ground of Bootstrap, checked by a test on the templates
-- [ ] Text and lines have the contrast above, measured on the pages of the demo collection
-- [ ] The pages work on a screen of 360 pixels wide, and with the keyboard one sees where one is
+- [x] No page has a blue button or the grey ground of Bootstrap, checked by a test on the templates
+- [x] Text and lines have the contrast above, measured on the pages of the demo collection
+- [x] The pages work on a screen of 360 pixels wide, and with the keyboard one sees where one is
 - [ ] The offline page shows without the app and without a connection
 - [ ] The guides and the screenshots show the new look

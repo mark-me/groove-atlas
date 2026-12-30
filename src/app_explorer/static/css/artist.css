@@ -98,7 +98,7 @@
 /* Who is around the artist: a row per orbit, under an arc of it */
 .orbits {
     padding: 1.5rem 0 .5rem;
-    border-radius: 1rem;
+    border-radius: var(--panel-corners);
     overflow: hidden;
     background:
         radial-gradient(circle at 12% 70%, #FFFFFFB0 0 1px, transparent 2px) 0 0 / 210px 170px,

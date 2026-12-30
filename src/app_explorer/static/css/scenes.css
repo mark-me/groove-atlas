@@ -15,7 +15,7 @@
 .scenes li {
     position: relative;
     padding: 1.125rem;
-    border-radius: .75rem;
+    border-radius: var(--panel-corners);
     background: var(--groove-dusk);
 }
 
@@ -37,7 +37,7 @@
 .scenes h2 a::after {
     position: absolute;
     inset: 0;
-    border-radius: .75rem;
+    border-radius: var(--panel-corners);
     content: "";
 }
 

@@ -1,7 +1,7 @@
 /* The musicians as tracks on a tape. analytics/tape.py says where each record is */
 .tape {
     position: relative;
-    border-radius: 1rem;
+    border-radius: var(--panel-corners);
     overflow-x: auto;
     background: linear-gradient(var(--groove-dusk), var(--groove-night));
 }

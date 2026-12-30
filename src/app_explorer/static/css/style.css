@@ -6,11 +6,63 @@
     --groove-night: #06191C;
     --groove-dusk: #0F3D44;
     --groove-blue: #274B63;
+    --groove-ground: #0A2226;
+    --groove-panel: #0F3036;
+    --groove-line: #2B4F55;
+    --groove-cream: #EFE6D0;
+    --groove-cream-edge: #A99C7C;
+    /* Two wide and two small, as an old television has */
+    --panel-corners: 2.25rem .75rem;
+}
+
+@font-face {
+    font-family: Righteous;
+    font-display: swap;
+    src: url(../fonts/righteous-latin-ext.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: Righteous;
+    font-display: swap;
+    src: url(../fonts/righteous-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The colours of Bootstrap, for all that it draws */
+[data-bs-theme="dark"] {
+    --bs-body-bg: var(--groove-ground);
+    --bs-body-color: #E6EDEE;
+    --bs-body-color-rgb: 230, 237, 238;
+    --bs-emphasis-color: #FFFFFF;
+    --bs-secondary-color: #B4C3C6;
+    --bs-border-color: var(--groove-line);
+    --bs-link-color-rgb: 108, 198, 209;
+    --bs-link-hover-color-rgb: 255, 209, 102;
 }
 
 /* What is as wide as the window does not make the page move sideways when there is a scrollbar */
 body {
     overflow-x: clip;
+}
+
+/* Bold is left out where the letter has none, and is there in the one that takes its place for Japanese */
+:is(h1, h2, h3, .h3, .h4, .h5):not(.h6, .small) {
+    font-family: Righteous, system-ui, sans-serif;
+    font-synthesis: none;
+    letter-spacing: .01em;
+}
+
+/* The heading of a part of the page */
+main section:not(.universe-card) > h2:not(.h6)::before {
+    display: inline-block;
+    width: .85em;
+    height: .85em;
+    margin-right: .4em;
+    background: var(--groove-coral);
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+    vertical-align: -.05em;
+    content: "";
 }
 
 /* A button of the pages of the collection, or a choice, which is yellow when it is on */
@@ -21,7 +73,7 @@ body {
     align-items: center;
     min-height: 2.75rem;
     padding: .375rem 1rem;
-    border: 1px solid #6C7A80;
+    border: 2px solid var(--groove-teal);
     border-radius: 1.375rem;
     background: none;
     color: #F1F5F6;
@@ -34,10 +86,138 @@ body {
     border-color: var(--groove-yellow);
 }
 
+.pill:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
 .pill.is-on {
     border-color: var(--groove-yellow);
     background: var(--groove-yellow);
     color: var(--groove-night);
+}
+
+/* What the page is for: a key that goes down when you press it */
+.pill.is-main {
+    justify-content: center;
+    padding-inline: 1.25rem;
+    border-color: transparent;
+    background: var(--groove-cream) border-box;
+    box-shadow: 0 3px 0 var(--groove-cream-edge);
+    color: var(--groove-night);
+    font-weight: 600;
+    transition: translate .08s, box-shadow .08s;
+}
+
+.pill.is-main:hover {
+    background-color: #FBF5E6;
+}
+
+.pill.is-main:active {
+    box-shadow: none;
+    translate: 0 3px;
+}
+
+.pill:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+/* The panels, fields and messages that Bootstrap makes */
+.card {
+    --bs-card-bg: var(--groove-panel);
+    --bs-card-cap-bg: transparent;
+    --bs-card-border-width: 0;
+    border-radius: var(--panel-corners);
+}
+
+.card-header {
+    padding: 1.25rem 1.25rem 0;
+}
+
+.form-control,
+.form-select {
+    border-color: #5F8A91;
+    background-color: var(--groove-night);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--groove-yellow);
+    background-color: var(--groove-night);
+    box-shadow: 0 0 0 .2rem #FFD16640;
+}
+
+.form-control::placeholder {
+    color: #9FB1B5;
+}
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.alert {
+    border: 0;
+    border-radius: 1.25rem .375rem;
+    background: var(--groove-panel);
+    color: #F1F5F6;
+}
+
+.alert-warning {
+    background: var(--groove-yellow);
+    color: var(--groove-night);
+}
+
+.badge.is-yours {
+    background: var(--groove-yellow);
+    color: var(--groove-night);
+}
+
+/* An atom at the foot of the window. Most answers are there before it would show */
+.waiting {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1030;
+    padding: .375rem;
+    border-radius: 50%;
+    background: var(--groove-night);
+    opacity: 0;
+    pointer-events: none;
+}
+
+body:has(.htmx-request) .waiting {
+    opacity: 1;
+    transition: opacity .2s .5s;
+}
+
+body:has(.htmx-request) .waiting g {
+    transform-origin: 32px 32px;
+    animation: waiting 3s linear infinite;
+}
+
+@keyframes waiting {
+    to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pill.is-main {
+        transition: none;
+    }
+
+    .pill.is-main:active {
+        translate: none;
+    }
+
+    body:has(.htmx-request) .waiting g {
+        animation: none;
+    }
 }
 
 .on-wantlist {
@@ -137,7 +317,7 @@ body {
 }
 
 .part-tabs a[aria-current] {
-    border-bottom-color: var(--groove-yellow);
+    border-bottom-color: var(--groove-coral);
     color: var(--bs-emphasis-color);
 }
 
