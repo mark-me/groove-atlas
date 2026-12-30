@@ -1,0 +1,432 @@
+"""Makes the scenes that the pages of The Graphs Explained play: docs/graphs/play/scenes.js.
+
+A scene is a list of steps. A step says one sentence, and gives the places, sizes and colours that
+change; the rest stays as it was. `play.js` draws them and moves from one step to the next. Groups
+and places come from the methods the pages explain, with igraph, on small made-up collections.
+
+    uv run python docs-site/graph_scenes.py
+"""
+
+import json
+import math
+import random
+from itertools import combinations
+from pathlib import Path
+
+import igraph as ig
+import numpy as np
+
+OUT = Path(__file__).resolve().parent / "docs" / "graphs" / "play" / "scenes.js"
+WIDTH = 640
+
+
+class Scene:
+    """A picture that changes in steps."""
+
+    def __init__(self, title: str, height: int):
+        """Starts a scene.
+
+        Args:
+            title (str): What it shows, for the heading above it.
+            height (int): Its height, where the width is always 640.
+        """
+        self.title, self.height, self.steps = title, height, []
+
+    def step(self, say: str, points: dict | None = None, lines: dict | None = None, ms: int = 900) -> None:
+        """Adds a step.
+
+        Args:
+            say (str): The sentence below the picture.
+            points (dict | None): What changes per point: `x`, `y`, `w` and `h` (its size), `s` (1 for
+                a round one), `c` (its colour), `o` (how visible), `t` (its text), `a` (where that
+                is), `d` (how many ms it waits) and `p` (the places it goes along).
+            lines (dict | None): What changes per line, by its two points: `w`, `c`, `o` and `d`.
+            ms (int): How long the change takes.
+        """
+        found = {"say": say, "n": points or {}, "l": {f"{a}|{b}": v for (a, b), v in (lines or {}).items()}}
+        self.steps.append(found | ({"ms": ms} if ms != 900 else {}))
+
+    def as_dict(self) -> dict:
+        """The scene as `play.js` reads it."""
+        return {"title": self.title, "h": self.height, "steps": self.steps}
+
+
+def person(x: float, y: float, text: str, **more) -> dict:
+    """A round point with its name below it."""
+    return {"x": x, "y": y, "w": 26, "h": 26, "s": 1, "c": "who", "t": text, "a": "below", "o": 1} | more
+
+
+def album(x: float, y: float, text: str = "", **more) -> dict:
+    """A square point with its name below it."""
+    return {"x": x, "y": y, "w": 30, "h": 30, "c": "album", "t": text, "a": "below", "o": 1} | more
+
+
+def words(x: float, y: float, text: str, **more) -> dict:
+    """Only a text."""
+    return {"x": x, "y": y, "w": 0, "h": 0, "c": "none", "t": text, "a": "middle", "o": 1} | more
+
+
+def show(ids, **what) -> dict:
+    """The same change for several points or lines."""
+    return {i: dict(what) for i in ids}
+
+
+def counts() -> Scene:
+    """Which credits make a tie."""
+    scene = Scene("Who counts on Night Ferry", 330)
+    who = ["Vera, violin", "Theo, saxophone", "Milo, drums", "Ann, design", "Bert, mastering", "Cole, wrote a song"]
+    at = [(320 + 215 * math.cos(math.radians(a)), 150 + 118 * math.sin(math.radians(a))) for a in (-150, -90, -30, 30, 90, 150)]
+    everyone = {f"p{i}": person(x, y, name) for i, ((x, y), name) in enumerate(zip(at, who))}
+    lines = list(combinations(everyone, 2))
+    scene.step("Discogs names six people on this record.", everyone)
+    scene.step("Tie everyone to everyone, and there are fifteen lines. One record is a ball already.", {}, show(lines, w=2, o=0.8, c="line"))
+    out = ("p3", "p4", "p5")
+    scene.step("Who designed the sleeve, cut the lacquer or wrote a song did not shape how it was played. They do not count.", show(out, o=0.2), show([k for k in lines if set(k) & set(out)], o=0))
+    kept = [k for k in lines if not set(k) & set(out)]
+    scene.step("Three lines are left, and each of them says: these two played together.", show(("p0", "p1", "p2"), c="on"), show(kept, w=5, c="on"))
+    return scene
+
+
+def points() -> Scene:
+    """Artists or albums as points."""
+    scene = Scene("One artist in two corners", 320)
+    left, right = [(70, 80), (60, 190), (150, 250), (165, 60)], [(570, 80), (580, 190), (490, 250), (475, 60)]
+    first = {f"a{i}": person(x, y, "", c="g1") for i, (x, y) in enumerate(left)} | {f"b{i}": person(x, y, "", c="g2") for i, (x, y) in enumerate(right)}
+    corners = [(f"{s}{i}", f"{s}{j}") for s in "ab" for i, j in ((0, 1), (1, 2), (2, 3), (0, 3))]
+    scene.step("Two corners of a collection, with artists as points: bop on the left, electric jazz on the right.", first, show(corners, w=2, o=0.8, c="line"))
+    pull = [("v", k) for k in first]
+    near = {k: {"x": 320 + (v["x"] - 320) * 0.5, "y": 155 + (v["y"] - 155) * 0.75} for k, v in first.items()}
+    scene.step("Vera played in both, thirty years apart. As one point she is tied to everyone, and pulls the two corners into one.", near | {"v": person(320, 155, "Vera", c="on", w=34, h=34)}, show(pull, w=2, o=0.8, c="on"))
+    apart = {f"a{i}": album(x, y, "", c="g1") for i, (x, y) in enumerate(left)} | {f"b{i}": album(x, y, "", c="g2") for i, (x, y) in enumerate(right)}
+    scene.step("Now with albums as points. An album has one line-up and one year, so each stays in its own corner.", apart | {"v": {"o": 0}}, show(pull, o=0))
+    thread = [("a0", "a3"), ("a3", "b3"), ("b3", "b0"), ("b0", "b1")]
+    years = {k: {"t": year, "c": "on"} for k, year in (("a0", "1956"), ("a3", "1961"), ("b3", "1972"), ("b0", "1979"), ("b1", "1985"))}
+    scene.step("Vera is not a point any more but a thread, running past her albums. She can be in both corners, and they stay apart.", years, show(thread, w=5, o=1, c="on"))
+    return scene
+
+
+def number() -> Scene:
+    """From weights to one number, with the numbers of `alike_by_people` for the small collection."""
+    scene = Scene("How alike by who is on them", 300)
+    names, weight = {"Vera": 0.69, "Theo": 1.10, "Milo": 0.69, "Rex": 1.10}, 150
+    start = {"n1": words(20, 40, "Night Ferry", a="right"), "n2": words(20, 160, "Harbour Lights", a="right"), "out": words(320, 262, "", big=1)}
+
+    def row(key: str, who: list, y: int, is_even: bool = False, at: dict | None = None) -> dict:
+        found, x = {}, 20
+        for name in who:
+            wide = 88 if is_even else names[name] * weight
+            left = at[name] if at else x
+            found[f"{key}{name}"] = {"x": left + wide / 2, "y": y, "w": wide, "h": 40, "c": "who", "o": 1, "t": name if is_even else f"{name} {names[name]:.2f}", "a": "middle"}
+            x += wide + 8
+        return found
+
+    scene.step("Two albums, and who is on them. Everyone counts the same: two of three are shared.", start | row("a", ["Vera", "Theo", "Milo"], 80, True) | row("b", ["Theo", "Milo"], 200, True))
+    top = row("a", ["Theo", "Milo", "Vera"], 80)
+    scene.step("But who is on few of your albums says more. Theo is on two of the six, Vera and Milo on three, so that block is wider.", top | row("b", ["Theo", "Milo"], 200))
+    scene.step("Theo and Milo are on both.", show(("aTheo", "aMilo", "bTheo", "bMilo"), c="on"), {("aTheo", "bTheo"): {"w": 4, "o": 1, "c": "on"}, ("aMilo", "bMilo"): {"w": 4, "o": 1, "c": "on"}})
+    scene.step("Set what is shared against all that is there. Only Vera is not shared, so these two are much alike.", {"out": {"t": "0.88"}})
+    other = row("c", ["Rex", "Vera"], 200)
+    other["cVera"]["x"] = top["aVera"]["x"]
+    other = {k: v | {"c": "on" if k == "cVera" else "who"} for k, v in other.items()}
+    scene.step("Now with Low Sun. It shares only Vera, who is on many albums, and both have others who are not shared. That is little.", {"n2": {"t": "Low Sun"}, "out": {"t": "0.25"}, "aTheo": {"c": "who"}, "aMilo": {"c": "who"}, "aVera": {"c": "on"}} | show(("bTheo", "bMilo"), o=0) | other, {("aTheo", "bTheo"): {"o": 0}, ("aMilo", "bMilo"): {"o": 0}, ("aVera", "cVera"): {"w": 4, "o": 1, "c": "on"}})
+    return scene
+
+
+def family() -> Scene:
+    """Styles that are family."""
+    scene = Scene("Two styles become family", 300)
+    style = lambda x, text, c="g1": {"x": x, "y": 215, "w": 128, "h": 40, "c": c, "t": text, "a": "middle", "o": 1}
+    scene.step("Night Ferry is Hard Bop and Slow Tide is Modal. By the letter they share nothing.", {"nf": album(120, 70, "Night Ferry"), "st": album(520, 70, "Slow Tide"), "hb": style(120, "Hard Bop"), "mo": style(520, "Modal"), "out": words(320, 70, "0")}, {("nf", "hb"): {"w": 3, "o": 1, "c": "line"}, ("st", "mo"): {"w": 3, "o": 1, "c": "line"}})
+    scene.step("Harbour Lights is both. So on your own records these two styles meet.", {"hl": album(320, 120, "Harbour Lights", c="on"), "out": {"o": 0}}, {("hl", "hb"): {"w": 3, "o": 1, "c": "on"}, ("hl", "mo"): {"w": 3, "o": 1, "c": "on"}})
+    scene.step("The more often that happens, the closer they are family. Here that is 0.25.", {"kin": words(320, 240, "0.25 family")}, {("hb", "mo"): {"w": 6, "o": 1, "c": "on"}})
+    scene.step("A related style counts for a part. So the first two albums are a little alike after all, without a book that says these styles are neighbours.", {"hl": {"o": 0.25}, "out": words(320, 45, "0.19 alike")}, {("nf", "st"): {"w": 4, "o": 1, "c": "on"}, ("hl", "hb"): {"o": 0.2}, ("hl", "mo"): {"o": 0.2}})
+    return scene
+
+
+def made_up(qty: int, corners: int, seed: int) -> np.ndarray:
+    """How alike the albums of a made-up collection are, with corners that run into each other."""
+    rng = np.random.default_rng(seed)
+    spots = np.array([(math.cos(a), math.sin(a)) for a in np.arange(corners) * 2 * math.pi / corners])
+    at = spots[np.arange(qty) % corners] + rng.normal(0, SPREAD, (qty, 2))
+    alike = np.exp(-2.2 * ((at[:, None] - at[None]) ** 2).sum(-1)) * rng.uniform(0.55, 1, (qty, qty))
+    alike = np.maximum(alike, alike.T)
+    np.fill_diagonal(alike, 0)
+    return alike
+
+
+def strongest(alike: np.ndarray, most: int) -> np.ndarray:
+    """Only the strongest lines of each album."""
+    kept = np.zeros_like(alike)
+    for i, row in enumerate(alike):
+        best = np.argsort(-row)[:most]
+        kept[i, best] = row[best]
+    return np.maximum(kept, kept.T)
+
+
+def leiden(tied: np.ndarray, resolution: float = 1.0) -> list:
+    """The groups, the largest first."""
+    one, other = np.nonzero(np.triu(tied))
+    graph = ig.Graph(n=len(tied), edges=list(zip(one.tolist(), other.tolist())))
+    ig.set_random_number_generator(random.Random(1))
+    parts = graph.community_leiden("modularity", weights=tied[one, other].tolist(), resolution=resolution, n_iterations=10)
+    return sorted((sorted(p) for p in parts), key=lambda p: (-len(p), p))
+
+
+def order_of_moves(tied: np.ndarray, found: list) -> dict:
+    """In which order the albums end up in their group when they move one by one to where they add the most."""
+    n, part, last, clock = len(tied), list(range(len(tied))), {}, 0
+    degree, total = tied.sum(1), tied.sum()
+    for _ in range(20):
+        has_moved = False
+        for i in range(n):
+            gain = {p: sum(tied[i, j] for j in range(n) if part[j] == p and j != i) - degree[i] * sum(degree[j] for j in range(n) if part[j] == p and j != i) / total for p in set(part)}
+            best = max(gain, key=lambda p: (gain[p], -p))
+            if best != part[i] and gain[best] > gain[part[i]] + 1e-9:
+                part[i], has_moved, clock = best, True, clock + 1
+                last[i] = clock
+        if not has_moved:
+            break
+    ranks = {i: k for k, i in enumerate(sorted(range(n), key=lambda i: (last.get(i, 0), i)))}
+    return ranks
+
+
+def together(found: list, centres: list, step: float = 15) -> dict:
+    """A place for each album in its group, as the seeds of a sunflower."""
+    places = {}
+    for group, (x, y) in zip(found, centres):
+        for k, i in enumerate(group):
+            r, a = step * math.sqrt(k + 0.3), math.radians(137.508 * k)
+            places[i] = (round(x + r * math.cos(a), 1), round(y + r * math.sin(a), 1))
+    return places
+
+
+CENTRES = {2: [(180, 180), (460, 180)], 3: [(130, 180), (320, 180), (510, 180)], 4: [(170, 95), (470, 95), (170, 265), (470, 265)], 5: [(110, 95), (320, 95), (530, 95), (210, 265), (430, 265)], 6: [(110, 95), (320, 95), (530, 95), (110, 265), (320, 265), (530, 265)]}
+QTY, KEPT, SPREAD = 48, 5, 0.36
+
+
+def collection() -> tuple:
+    """The made-up collection of the pictures about galaxies, with its lines and where the albums start."""
+    alike = made_up(QTY, 4, 2)
+    rng = np.random.default_rng(3)
+    ring = rng.permutation(QTY)
+    start = {int(i): (round(320 + 1.45 * r * math.cos(a), 1), round(180 + r * math.sin(a), 1)) for k, i in enumerate(ring) for r, a in [(24 * math.sqrt(k + 0.3), math.radians(137.508 * k))]}
+    return alike, strongest(alike, KEPT), start
+
+
+def groups() -> Scene:
+    """Strongest lines, groups, and how fine to look."""
+    scene = Scene("Groups come out of the lines", 360)
+    alike, tied, start = collection()
+    dot = lambda i, x, y: {"x": x, "y": y, "w": 15, "h": 15, "s": 1, "c": "album", "o": 1}
+    every = [(i, j) for i, j in combinations(range(QTY), 2) if alike[i, j] > 0.06]
+    kept = {(i, j) for i, j in combinations(range(QTY), 2) if tied[i, j] > 0}
+    name = lambda k: (f"n{k[0]}", f"n{k[1]}")
+    scene.step(f"{QTY} albums. Each is a little like many others: {len(every)} lines, and nothing to see.", {f"n{i}": dot(i, *start[i]) for i in range(QTY)}, {name(k): {"w": round(0.4 + 2 * float(alike[k]), 1), "o": 0.35, "c": "line"} for k in every})
+    scene.step(f"Each album keeps only its {KEPT} strongest lines (the app keeps fifteen of each kind). {len(kept)} are left.", {}, {name(k): {"o": 0} for k in every if k not in kept} | {name(k): {"o": 0.8} for k in kept})
+    four = leiden(tied)
+    assert len(four) == 4, len(four)
+    rank = order_of_moves(tied, four)
+    colour = {i: f"g{k + 1}" for k, group in enumerate(four) for i in group}
+    scene.step("Every album starts alone, and moves to the group where it adds the most ties. That goes on until no move makes it better.", {f"n{i}": {"c": colour[i], "d": rank[i] * 60} for i in range(QTY)}, ms=500)
+    inside = {k for k in kept if colour[k[0]] == colour[k[1]]}
+    places = together(four, CENTRES[4])
+    scene.step(f"Drawn by group you see it: {len(inside)} lines are inside a group, and only {len(kept) - len(inside)} run between two. Nobody told it that there are {len(four)}.", {f"n{i}": {"x": x, "y": y} for i, (x, y) in places.items()}, {name(k): {"o": 0.35} for k in kept - inside}, ms=1600)
+    for resolution, say in ((0.2, "Look less closely, and there are {n}: groups that have the most to do with each other become one. The lines did not change."), (2.0, "Look more closely, and there are {n}. None of these is the true number. It is how fine you want to look.")):
+        parts = leiden(tied, resolution)
+        assert len(parts) in CENTRES and len(parts) != 4, (resolution, len(parts))
+        # A group keeps the colour of the one that most of it was in
+        new, taken = {}, set()
+        for group in parts:
+            wish = sorted({colour[i] for i in group}, key=lambda c: -sum(colour[i] == c for i in group))
+            new[group[0]] = next(c for c in [*wish, *(f"g{k}" for k in range(1, 7))] if c not in taken)
+            taken.add(new[group[0]])
+        spots = together(parts, CENTRES[len(parts)])
+        scene.step(say.format(n=len(parts)), {f"n{i}": {"x": spots[i][0], "y": spots[i][1], "c": new[g[0]]} for g in parts for i in g}, ms=1600)
+    return scene
+
+
+def still() -> Scene:
+    """A new album, with and without dividing again."""
+    scene = Scene("A new album comes in", 360)
+    alike, tied, _ = collection()
+    before = leiden(tied)
+    # The album that upsets the division the most, of many tried
+    rng, best = np.random.default_rng(8), None
+    for _ in range(400):
+        i, j = rng.choice(QTY, 2, replace=False)
+        row = np.maximum(alike[i], alike[j]) * rng.uniform(0.5, 1, QTY)
+        more = np.pad(alike, (0, 1))
+        more[QTY, :QTY] = more[:QTY, QTY] = row
+        after = leiden(strongest(more, KEPT))
+        if len(after) not in (4, 5):
+            continue
+        # Per new group the old one it has the most of; who is not from there has moved
+        was = {a: k for k, group in enumerate(before) for a in group}
+        moved = sum(len([a for a in g if a < QTY]) - max(sum(was[a] == k for a in g if a < QTY) for k in range(len(before))) for g in after)
+        if best is None or moved > best[0]:
+            best = moved, row, after, was
+    moved, row, after, was = best
+    lines = strongest(np.pad(alike, (0, 1)) + np.pad(np.zeros((QTY, QTY)), (0, 1)), KEPT)
+    near = [int(a) for a in np.argsort(-row)[:KEPT]]
+    places = together(before, CENTRES[4])
+    kept = [(i, j) for i, j in combinations(range(QTY), 2) if lines[i, j] > 0]
+    old = {f"n{i}": {"x": x, "y": y, "w": 15, "h": 15, "s": 1, "c": f"g{was[i] + 1}", "o": 1} for i, (x, y) in places.items()}
+    new = {"x": 320, "y": 180, "w": 22, "h": 22, "s": 1, "c": "on", "o": 1, "t": "new", "a": "below"}
+    scene.step("Your collection is divided, and you know your way in it. Then you buy a record.", old | {"new": new}, {(f"n{i}", f"n{j}"): {"w": 1, "o": 0.3, "c": "line"} for i, j in kept})
+    scene.step("Which albums is it the most like?", {}, {("new", f"n{a}"): {"w": 4, "o": 1, "c": "on"} for a in near})
+    pull = {k: sum(row[a] for a in near if was[a] == k) / math.sqrt(len(before[k])) for k in range(4)}
+    home = max(pull, key=pull.get)
+    x, y = CENTRES[4][home]
+    edge = 15 * math.sqrt(len(before[home])) + 12
+    scene.step("Most of its pull comes from one group. It gets a place at its edge, and nothing else moves.", {"new": {"x": x, "y": round(y + (edge if y < 180 else -edge), 1), "t": ""}})
+    # The new groups, each at the old one it has the most of
+    spots, free = {}, [k for k in range(4)]
+    centres = {}
+    for number, group in enumerate(after):
+        k = max(free or range(4), key=lambda k: sum(was.get(a) == k for a in group))
+        if free:
+            free.remove(k)
+            centres[number] = CENTRES[4][k], k + 1
+        else:
+            centres[number] = (320, 180), 5
+    for number, group in enumerate(after):
+        spots |= {a: (p, centres[number][1]) for a, p in together([group], [centres[number][0]]).items()}
+    change = {("new" if a == QTY else f"n{a}"): {"x": p[0], "y": p[1]} | ({} if a == QTY else {"c": f"g{c}"}) for a, (p, c) in spots.items()}
+    scene.step(f"Divide everything again, and this one album sends {moved} others to another group. You would have to find them again. So the app waits until one in twenty is new.", change, ms=1800)
+    return scene
+
+
+def bridge() -> Scene:
+    """The album that ties two galaxies. The weights are those of the small collection, by people."""
+    scene = Scene("Low Sun is the bridge", 300)
+    at = {"nf": (90, 70, "Night Ferry", "g1"), "hl": (90, 215, "Harbour Lights", "g1"), "st": (235, 140, "Slow Tide", "g1"), "ls": (395, 140, "Low Sun", "g2"), "no": (520, 70, "Noon", "g2"), "i": (550, 215, "Interference", "g2")}
+    alike = {("nf", "hl"): 0.88, ("nf", "st"): 0.67, ("hl", "st"): 0.38, ("i", "no"): 0.37, ("no", "ls"): 0.6, ("nf", "ls"): 0.25, ("st", "ls"): 0.38}
+    scene.step("The six albums, tied by who plays on them. The thicker the line, the more alike.", {k: album(x, y, t, c=c) for k, (x, y, t, c) in at.items()}, {k: {"w": round(1 + 8 * v, 1), "o": 0.9, "c": "line"} for k, v in alike.items()})
+    over = [("nf", "ls"), ("st", "ls")]
+    scene.step("Two lines run from one side to the other. Both come from Vera, and both end at Low Sun.", {"ls": {"c": "on", "w": 38, "h": 38}}, show(over, c="on", o=1))
+    scene.step("Take that one album away, and the two sides have nothing to do with each other.", {"ls": {"o": 0}, "no": {"x": 535}, "i": {"x": 560}, "nf": {"x": 75}, "hl": {"x": 85}, "st": {"x": 200}}, show([*over, ("no", "ls")], o=0))
+    scene.step("So this is the record that can get someone from one corner to the other.", {"ls": {"o": 1}, **{k: {"x": at[k][0]} for k in ("no", "i", "nf", "hl", "st")}}, show(over, o=1) | {("no", "ls"): {"o": 0.9}})
+    return scene
+
+
+def way() -> Scene:
+    """The shortest way, looking further one step at a time."""
+    scene = Scene("From Theo to Ida", 330)
+    at = {"theo": person(50, 160, "Theo"), "nf": album(160, 90, "Night Ferry"), "hl": album(160, 235, "Harbour Lights"), "vera": person(270, 70, "Vera"), "milo": person(270, 220, "Milo"), "ls": album(375, 70, "Low Sun"), "st": album(375, 220, "Slow Tide"), "rex": person(465, 130, "Rex"), "no": album(545, 60, "Noon"), "ida": person(600, 170, "Ida"), "in": album(545, 265, "Interference"), "jon": person(430, 265, "Jon")}
+    on = {"nf": ("vera", "theo", "milo"), "hl": ("theo", "milo"), "st": ("vera", "milo"), "in": ("ida", "jon"), "no": ("ida", "rex"), "ls": ("rex", "vera")}
+    lines = [(a, p) for a, who in on.items() for p in who]
+    scene.step("People are round, albums are square. A line means: is on it. How do you get from Theo to Ida?", {k: v | {"c": "on"} if k in ("theo", "ida") else v for k, v in at.items()}, show(lines, w=2, o=0.6, c="line"))
+    reached, here, back = {"theo"}, ["theo"], {}
+    texts = ["Look at all albums Theo is on, and at everyone on those. Vera and Milo are one step away.", "Then at everyone who is on an album with them. Rex is two steps away.", "And once more. There is Ida, in three steps."]
+    for say in texts:
+        albums = [a for a, who in on.items() if a not in reached and set(who) & set(here)]
+        people = sorted({p for a in albums for p in on[a]} - reached)
+        for a in albums:
+            back[a] = next(p for p in on[a] if p in here)
+        for p in people:
+            back[p] = next(a for a in albums if p in on[a])
+        scene.step(say, {k: {"c": "g1"} for k in albums} | {k: {"c": "g1" if k != "ida" else "on", "d": 500} for k in people}, {(a, p): {"c": "g1", "w": 4, "o": 1, "d": 0 if p in here else 400} for a in albums for p in on[a] if p in here or p in people})
+        reached |= {*albums, *people}
+        here = people
+    path = ["ida"]
+    while path[-1] != "theo":
+        path.append(back[path[-1]])
+    steps = {tuple(k) for k in zip(path, path[1:])} | {tuple(k) for k in zip(path[1:], path)}
+    scene.step("Back along the lines, and there is the way: over Night Ferry, Low Sun and Noon.", {k: {"c": "on"} if k in path else {"c": "album" if at[k]["c"] == "album" else "who", "o": 0.35} for k in at}, {k: {"c": "on", "w": 6, "o": 1} if k in steps else {"c": "line", "w": 2, "o": 0.2} for k in lines})
+    return scene
+
+
+def earned() -> Scene:
+    """How a line of a scene is earned."""
+    scene = Scene("A scene, album by album", 370)
+    who = {"b": (80, 90, "Bass"), "d": (300, 90, "Drums"), "p": (300, 250, "Piano"), "g": (80, 250, "Guitar")}
+    albums = [("1967", "first artist", "bdpg"), ("1968", "second artist", "bdp"), ("1969", "third artist", "dpg"), ("1970", "first artist", "bpg")]
+    texts = ["1967: four players are on one album. Once can be chance, so the lines are only faint.", "1968: three of them meet again, for another artist. Those three lines are earned.", "1969: the guitar is back, for a third artist, and earns a line to drums and to piano.", "1970: bass and guitar are together for the second time, but for the first artist again. That can be just a band, so it stays faint."]
+    seen = {}
+    for number, ((year, by, on), say) in enumerate(zip(albums, texts)):
+        for pair in combinations("bdpg", 2):
+            if set(pair) <= set(on):
+                seen.setdefault(pair, []).append(by)
+        lines = {k: {"w": 6, "o": 1, "c": "on"} if len(v) > 1 and len(set(v)) > 1 else {"w": 2, "o": 0.45, "c": "line"} for k, v in seen.items()}
+        people = {k: person(x, y, t) for k, (x, y, t) in who.items()} if number == 0 else {}
+        people |= {k: people.get(k, {}) | {"w": 36, "h": 36} if k in on else people.get(k, {}) | {"w": 26, "h": 26} for k in who}
+        scene.step(say, people | {f"y{number}": album(395, 45 + 78 * number, f"{year}, {by}", a="right", c="g1")}, lines)
+    assert {k for k, v in seen.items() if len(set(v)) > 1} == {("b", "d"), ("b", "p"), ("d", "p"), ("d", "g"), ("p", "g")}
+    scene.step("The lines that were earned hold all four together. That is a scene.", {k: {"c": "on", "w": 36, "h": 36} for k in who})
+    return scene
+
+
+def career() -> Scene:
+    """From galaxies to tracks, and why the albums by one artist stay together."""
+    scene = Scene("The career of a drummer", 350)
+    years = {0: 1984, 1: 1988, 2: 1992, 3: 1996, 4: 2001, 5: 2004, 6: 2008, 7: 1999, 8: 2011, 9: 2015}
+    other = [7, 8, 9]
+    first = [0, 1, 2, 3, 6]
+    corners = together([first, [4, 5, *other]], [(170, 160), (470, 160)], 26)
+    scene.step("Ten albums with the same drummer, in the two galaxies they belong to.", {f"n{i}": album(x, y, "", c="g1" if i in first else "g2", w=24, h=24) for i, (x, y) in corners.items()} | {"t1": words(170, 285, "one galaxy"), "t2": words(470, 285, "another galaxy")})
+    along = lambda i: round(40 + (years[i] - 1984) * 17.5, 1)
+    scene.step("Lay them out by year, with a track for each galaxy. It looks as if there were two jobs from 2001 on.", {f"n{i}": {"x": along(i), "y": 110 if i in first else 235} for i in years} | {"t1": {"x": 28, "y": 70, "t": "one galaxy", "a": "right"}, "t2": {"x": 28, "y": 195, "t": "another galaxy", "a": "right"}, **{f"s{y}": words(40 + (y - 1984) * 17.5, 320, str(y)) for y in (1990, 2000, 2010)}}, ms=1500)
+    scene.step("But two of those below are by the same band as the ones above. Discogs only gave them another style.", {f"n{i}": {"c": "on"} for i in (4, 5)})
+    scene.step("For the drummer that is one job. So the albums by one artist stay on one track, and the track is named after whom they played with.", {f"n{i}": {"y": 110, "c": "g1"} for i in (4, 5)} | {"t1": {"t": "with the band"}, "t2": {"t": "with someone else"}})
+    return scene
+
+
+def sunflower() -> Scene:
+    """How the stars of a group get their places."""
+    scene = Scene("A group fills up", 360)
+    place = lambda k: (round(320 + 19 * math.sqrt(k + 0.3) * math.cos(math.radians(137.508 * k)), 1), round(180 + 19 * math.sqrt(k + 0.3) * math.sin(math.radians(137.508 * k)), 1))
+    star = lambda k, **m: {"x": place(k)[0], "y": place(k)[1], "w": 18, "h": 18, "s": 1, "c": "album", "o": 1} | m
+    hidden = {f"n{k}": {"x": 320, "y": 180, "w": 18, "h": 18, "s": 1, "c": "album", "o": 0} for k in range(1, 70)}
+    scene.step("The album that is the most like all the others gets the middle.", {"n0": star(0, c="on")} | hidden)
+    scene.step("The next one goes beside it. Each turns 137.5 degrees further than the one before, as the seeds of a sunflower do.", {f"n{k}": star(k, d=(k - 1) * 450) for k in range(1, 6)}, ms=500)
+    scene.step("Go on like that and the circle fills evenly, however many there are. At the edge is what only just belongs to it.", {f"n{k}": star(k, d=(k - 6) * 45, c="album" if k < 55 else "g1") for k in range(6, 70)}, ms=500)
+    a, b = min(combinations(range(8, 50), 2), key=lambda p: (math.dist(place(p[0]), place(p[1])) - abs(p[0] - p[1]) * 0.05))
+    scene.step("Two that are next to each other need not be alike. They are only about as typical.", {f"n{k}": {"o": 1 if k in (a, b) else 0.35, "c": "on" if k in (a, b) else "album"} for k in range(70)})
+    return scene
+
+
+def springs() -> Scene:
+    """A map by springs: the places after each round of pulling, by stress majorization."""
+    scene = Scene("Springs pull the map into shape", 370)
+    names = ["Swing", "Bop", "Hard Bop", "Modal", "Soul-Jazz", "Funk", "Soul", "Blues", "Blues Rock", "Rock & Roll"]
+    kin = {(0, 1): 0.4, (1, 2): 0.6, (2, 3): 0.5, (2, 4): 0.45, (4, 5): 0.4, (5, 6): 0.6, (6, 7): 0.35, (7, 8): 0.5, (8, 9): 0.45, (6, 9): 0.3, (1, 3): 0.35, (0, 7): 0.2}
+    graph = ig.Graph(n=len(names), edges=list(kin))
+    far = np.array(graph.distances(weights=[1 / math.sqrt(v) for v in kin.values()]))
+    # A start where no two names are on each other
+    spots = np.random.default_rng(5282).uniform(-1, 1, (len(names), 2)) * far.max() / 4
+    weight = np.divide(1, far**2, out=np.zeros_like(far), where=far > 0)
+    lap = np.linalg.pinv(np.diag(weight.sum(1)) - weight)
+    rounds = [spots]
+    for _ in range(60):
+        gap = np.sqrt(((spots[:, None] - spots[None]) ** 2).sum(-1))
+        ratio = np.divide(weight * far, gap, out=np.zeros_like(gap), where=gap > 0)
+        spots = lap @ ((np.diag(ratio.sum(1)) - ratio) @ spots)
+        rounds.append(spots)
+    # Turned so that it is wide, and all rounds on one scale
+    turn = np.linalg.svd(spots - spots.mean(0))[2].T
+    rounds = [(r - spots.mean(0)) @ turn for r in rounds]
+    low, high = rounds[-1].min(0), rounds[-1].max(0)
+    fit = lambda r: [(round(float(np.clip(70 + (x - low[0]) / (high[0] - low[0]) * 500, 45, 595)), 1), round(float(np.clip(45 + (y - low[1]) / (high[1] - low[1]) * 255, 25, 325)), 1)) for x, y in r]
+    path = [fit(rounds[k]) for k in (0, 1, 2, 3, 5, 8, 13, 22, 60)]
+    scene.step("Ten styles, thrown down anywhere. A line is a spring: short between close family, long between distant cousins.", {f"n{i}": {"x": path[0][i][0], "y": path[0][i][1], "w": 18, "h": 18, "s": 1, "c": "album", "t": t, "a": "below", "o": 1} for i, t in enumerate(names)}, {(f"n{a}", f"n{b}"): {"w": round(1 + 7 * v, 1), "o": 0.7, "c": "line"} for (a, b), v in kin.items()})
+    scene.step("Let go. Everything pulls and pushes at once, until it comes to rest.", {f"n{i}": {"x": path[-1][i][0], "y": path[-1][i][1], "p": [p[i] for p in path[1:]]} for i in range(len(names))}, ms=4500)
+    scene.step("What is family is together, and Soul-Jazz is in between, as it belongs to both sides.", {"n4": {"c": "on", "w": 26, "h": 26}}, {("n2", "n4"): {"c": "on"}, ("n4", "n5"): {"c": "on"}})
+    scene.step("Mirror it, and every distance is the same. So left and right mean nothing on this map, and near and far do.", {f"n{i}": {"x": round(640 - path[-1][i][0], 1)} for i in range(len(names))}, ms=1600)
+    return scene
+
+
+SCENES = {f.__name__: f for f in (counts, points, number, family, groups, still, bridge, way, earned, career, sunflower, springs)}
+
+
+def main() -> None:
+    """Writes the scenes."""
+    found = {name: make().as_dict() for name, make in SCENES.items()}
+    text = json.dumps(found, separators=(",", ":"), ensure_ascii=False)
+    OUT.write_text(f"// Made by docs-site/graph_scenes.py: change it there\nwindow.GRAPH_SCENES = {text};\n", encoding="utf-8")
+    print(f"{len(found)} scenes, {OUT.stat().st_size // 1024} KB")
+    for name, scene in found.items():
+        print(f"  {name}: {len(scene['steps'])} steps")
+
+
+if __name__ == "__main__":
+    main()

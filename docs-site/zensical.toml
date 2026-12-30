@@ -13,7 +13,9 @@ repo_url = "https://github.com/mark-me/groove-atlas"
 repo_name = "mark-me/groove-atlas"
 edit_uri = "edit/main/docs-site/docs/"
 
-extra_css = ["stylesheets/extra.css", "stylesheets/home.css"]
+extra_css = ["stylesheets/extra.css", "stylesheets/home.css", "graphs/play/play.css"]
+# The pictures that play in The Graphs Explained. graph_scenes.py makes what they show
+extra_javascript = ["graphs/play/play.js"]
 
 nav = [
   { "Introduction" = "index.md" },
