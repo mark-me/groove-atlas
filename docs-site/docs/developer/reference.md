@@ -92,6 +92,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.album.Album
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.discover.Discover
     options:
       heading_level: 3

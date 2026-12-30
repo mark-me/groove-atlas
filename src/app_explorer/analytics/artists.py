@@ -4,7 +4,7 @@ import datetime as dt
 
 import polars as pl
 
-from app_explorer.missing import SQL_OWNED
+from app_explorer.missing import SQL_OWNED, add_addresses, with_details
 from db_operations import DBStorage
 
 from .profile import artist_ids, to_html
@@ -169,8 +169,7 @@ class Artists(DBStorage):
             .unique(["type", "id_master"], keep="first", maintain_order=True)
             .to_dicts()
         )
-        for row in rows:
-            row["url_discogs"] = f"https://www.discogs.com/{row['type']}/{row['id_master']}"
+        add_addresses(rows, with_details(self), name_id="id_master")
         rows.sort(
             key=lambda row: (
                 # A database from before the numbers were kept has no such column

@@ -278,6 +278,11 @@
 }
 
 /* Dashed, as what you do not have is in every picture */
+.opener-picture.is-missed img {
+    padding: 4px;
+    border: 3px dashed #6CC6D1;
+}
+
 .record-missing img {
     padding: 2px;
     border: 2px dashed #8FA6B2;
@@ -298,6 +303,11 @@
     .opener.is-large,
     .opener.is-large:has(.is-record) {
         grid-template-columns: 27.5rem minmax(0, 1fr);
+    }
+
+    /* No record comes out of the cover of one that you miss */
+    .opener.is-large:has(.is-missed) {
+        grid-template-columns: 22rem minmax(0, 1fr);
     }
 
     .opener.is-large .opener-picture {

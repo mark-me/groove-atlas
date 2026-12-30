@@ -220,6 +220,53 @@ class People(DBStorage):
             person["others"] = sorted((records[id_] for id_ in others[person["id_artist"]]), key=_by_year)
         return sorted(people, key=lambda person: -len(person["others"]))
 
+    def you_know(self, by: list, credits: list) -> list:
+        """Who made an album that is missing, of those who are on the records of the collection.
+
+        Args:
+            by (list): The ids of the artists it is by.
+            credits (list): Who Discogs names with its tracks, each with an `id_artist` and a `role`.
+
+        Returns:
+            list: Each person once with their picture: first who it is `by`, then those on the most
+                records of others. `roles` is what they do on it, `qty_records` on how many records
+                they are, and `others` has those records by year. For who only plays on it, records by
+                the artists of the album are not in `others`: they would be the same for every member
+                of a group.
+        """
+        roles = {id_: [] for id_ in by}
+        for credit in credits:
+            counts = on_the_record(credit["role"])
+            if counts and credit["id_artist"] not in (None, 0, VARIOUS):
+                known = roles.setdefault(credit["id_artist"], [])
+                known += [role for role in counts if role not in known]
+        ids = ", ".join(str(int(id_)) for id_ in roles) or "NULL"
+        people, records = {}, {}
+        for credit in self._credits(f"AND c.id_artist IN ({ids})"):
+            people[credit["id_artist"]] = self._who(credit)
+            records.setdefault(credit["id_artist"], set()).add(credit["id_release"])
+        # Who a record is by does not need to have a credit on it
+        sql = f"""
+            SELECT DISTINCT ra.id_artist, a.name_artist, ra.id_release FROM release_artists ra
+            INNER JOIN artist a ON a.id_artist = ra.id_artist
+            WHERE ra.id_artist IN ({ids}) AND ra.id_release IN (SELECT id_release FROM collection_items)
+        """
+        for id_artist, name, id_release in self.read_sql(sql).iter_rows():
+            people[id_artist] = {"id_artist": id_artist, "name_artist": plain_name(name), "has_artist_page": True}
+            records.setdefault(id_artist, set()).add(id_release)
+        shown = self._records({id_ for some in records.values() for id_ in some})
+        found = []
+        for id_artist, person in people.items():
+            others = [shown[id_] for id_ in records[id_artist]]
+            if id_artist not in by:
+                others = [record for record in others if not any(one["id_artist"] in by for one in record["artists"])]
+            found.append(
+                person
+                | {"roles": roles[id_artist], "qty_records": len(records[id_artist]), "others": sorted(others, key=_by_year)}
+            )
+        self._add_pictures(found)
+        return sorted(found, key=lambda p: (p["id_artist"] not in by, -len(p["others"]), p["name_artist"].casefold(), p["id_artist"]))
+
     def _add_pictures(self, people: list) -> None:
         """Adds `url_image` and `url_image_small` to people, None for who has no picture.
 

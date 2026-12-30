@@ -17,6 +17,11 @@
 {# A moment as a day, such as 4 January 2026 #}
 {% macro day(at) %}{{ at.day }} {{ at.strftime('%B %Y') }}{% endmacro %}
 
+{# Where a release that is missing opens: its page, or Discogs as long as the app has no details of it #}
+{% macro to_missed(item) -%}
+  {% if item.album %}href="{{ url_for('album', **item.album) }}"{% else %}href="{{ item.url_discogs }}" target="_blank" rel="noopener"{% endif %}
+{%- endmacro %}
+
 {# A release from the list of an artist at Discogs, which may be in the collection #}
 {% macro card_release(item, show_artist) %}
   <div class="col-6 col-md-4 col-xl-3 mb-3">
@@ -26,7 +31,7 @@
         {% if item.id_release_owned is not none %}
           <a href="{{ url_for('collection_item', id_release=item.id_release_owned) }}" class="stretched-link">{{ item.title }}</a>
         {% else %}
-          <a href="{{ item.url_discogs }}" target="_blank" rel="noopener" class="stretched-link">{{ item.title }}</a>
+          <a {{ to_missed(item) }} class="stretched-link">{{ item.title }}</a>
         {% endif %}
         {% if show_artist and item.artists %}
           {# Above the link of the whole card #}

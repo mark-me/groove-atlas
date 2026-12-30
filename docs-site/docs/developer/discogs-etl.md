@@ -107,7 +107,7 @@ After the records, `ETLCollection.refresh_releases` fetches the list of releases
 
 `ETLAlbums` then fetches the details of 500 albums (`ALBUMS_PER_LOAD`): of each artist the ten best known that are missing (`ALBUMS_PER_ARTIST`), what most people have first. What is missing follows from `sql_missing` in `app_explorer/missing.py`, as on the page **Discover**.
 
-- **Its genres, styles, tracks, who is on them and its videos** go into the tables that start with `album_`. Something that came out in one version only is no album at Discogs, so there the details are those of the release. The two have numbers of their own, which is why each table has the `type` too.
+- **Its genres, styles, tracks, who is on them and its videos** go into the tables that start with `album_`, and the address of its cover into `album`. Something that came out in one version only is no album at Discogs, so there the details are those of the release. The two have numbers of their own, which is why each table has the `type` too.
 - **Once for each album.** Its row in `album` comes last, so a stop in between only means asking again. `is_known` is false for one that Discogs does not have.
 - **Any other error**, or an answer that is not JSON, gives no row, so the next load tries again.
 - **After a stop** those in `load_done` count for the 500, as with the pictures.

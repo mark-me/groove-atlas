@@ -45,6 +45,7 @@ SCREENS = {
     "work": ("/artist/1", "#work"),
     "discover": ("/discover", "#radar + *"),
     "radar": ("/discover", "#radar"),
+    "album": ("/album/release/10000", None),
     "record": ("/collection_item/1001", None),
     "connections": ("/connections", None),
     "everyone": ("/connections?show=all", None),
@@ -186,6 +187,36 @@ def release(id_: int) -> dict:
     }
 
 
+def album(id_: int) -> dict:
+    """What Discogs answers for something that is missing, with who plays on its tracks."""
+    by, number = divmod(id_, 10000)
+    title, year, has = MISSING[by][number]
+    like = next(record for record in RECORDS.values() if record[1] == by)
+    guests = [who for who in PEOPLE if who != 46 and who % 5 == number % 5][:4]
+    cover = f"{PICTURES}/cover/{id_}.svg"
+    tracks = [
+        (f"{side}{place}", f"{word} {title.split()[-1]}", f"{2 + (place * 5 + number) % 4}:{10 + place * 7}")
+        for side, words in {"A": ("Towards the", "Around the", "Without the"), "B": ("Another", "Song of the", "Goodbye to the")}.items()
+        for place, word in enumerate(words, start=1)
+    ]
+    players = [*GROUPS.get(by, ("", []))[1], *guests]
+    return {
+        "id": id_, "title": title, "year": year, "genres": like[3], "styles": like[4],
+        "images": [{"type": "primary", "uri": cover, "resource_url": cover, "uri150": cover, "width": 600, "height": 600}],
+        "tracklist": [
+            {"position": position, "type_": "track", "title": name, "duration": duration, "extraartists": [
+                reference(who, role=ROLES[(who + place) % len(ROLES)]) for place, who in enumerate(players) if who != 46
+            ]}
+            for position, name, duration in tracks
+        ],
+        "videos": [
+            {"uri": "https://videos.example", "title": f"{NAMES[by]} - {name}", "duration": 200, "description": "", "embed": True}
+            for name in (tracks[0][1], tracks[4][1])
+        ],
+        "community": {"have": has, "want": has // 9},
+    }
+
+
 def releases(id_artist: int) -> list:
     """The list of what an artist released: what is in the collection, and what is not."""
 
@@ -219,6 +250,8 @@ def respond(url: str) -> dict:
             return {"pagination": {"pages": 1, "items": len(RECORDS)}, "releases": [_item(id_) for id_ in RECORDS]}
         case ["releases", id_] if int(id_) in RECORDS:
             return release(int(id_))
+        case ["releases", id_] if int(id_) % 10000 < len(MISSING.get(int(id_) // 10000, [])):
+            return album(int(id_))
         case ["marketplace", "stats", _]:
             return {"lowest_price": {"currency": "EUR", "value": 18.0}, "num_for_sale": 7, "blocked_from_sale": False}
         case ["artists", id_] if int(id_) in NAMES:

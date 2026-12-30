@@ -38,7 +38,7 @@ def record(id_: int, year: int | None = 1990, id_master: int | None = None) -> d
 def release(id_: int, has: int | None = None, owned: int | None = None, kind: str = "master", year: int = 1990) -> dict:
     return {
         "type": kind, "id_master": id_, "title": f"Release {id_}", "year": year, "qty_has": has,
-        "id_release_owned": owned, "url_thumb": "", "url_discogs": f"https://www.discogs.com/{kind}/{id_}",
+        "id_release_owned": owned, "url_thumb": "", "url_discogs": f"https://www.discogs.com/{kind}/{id_}", "album": None,
     }
 
 
@@ -67,9 +67,9 @@ def test_every_release_is_there_once(load, client):
     # Two in the list of Discogs are the record that is there: any version counts
     assert shown(page) == [
         ("/collection_item/14", "Fourth"),
-        ("https://www.discogs.com/master/201", "Little known"),
+        ("/album/master/201", "Little known"),
         ("https://www.discogs.com/release/203", "One version"),
-        ("https://www.discogs.com/master/202", "Well known"),
+        ("/album/master/202", "Well known"),
     ]
     assert numbers(page) == ["All 4", "You have 1", "You miss 3"]
     assert "5,000 have it" in section(page)
@@ -175,7 +175,7 @@ def test_the_buttons_choose_and_keep_their_numbers(load, client):
     have, miss = (client.get(f"/artist/5?work={show}").text for show in ("have", "miss"))
 
     assert [address for address, _ in shown(have)] == ["/collection_item/14"]
-    assert len(shown(miss)) == 3 and all(address.startswith("https") for address, _ in shown(miss))
+    assert len(shown(miss)) == 3 and all(address.startswith(("https", "/album/")) for address, _ in shown(miss))
     assert numbers(have) == numbers(miss) == ["All 4", "You have 1", "You miss 3"]
     assert re.findall(r'id="work-(\w+)"[^>]*aria-current="true"', have + miss) == ["have", "miss"]
     # Something else is all of it
@@ -218,7 +218,9 @@ def test_having_and_missing_are_in_words_too(load, client):
 
     for item in part.split("<li ")[1:]:
         assert (", in your collection<" in item) == ("is-have" in item.partition(">")[0])
-        assert (", not in your collection, opens at Discogs<" in item) != ("is-have" in item.partition(">")[0])
+        assert (", not in your collection" in item) != ("is-have" in item.partition(">")[0])
+        # Without details it has no page here
+        assert (", opens at Discogs<" in item) == ('<a href="/' not in item)
 
 
 @pytest.mark.parametrize("part", ["records", "miss", "works", "missing", "others"])

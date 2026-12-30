@@ -54,7 +54,7 @@ The covers of all the artist released under their own name, decade by decade. So
 
 ![The covers of an artist per decade: in a yellow frame what is in the collection, dimmed in a dashed one what is not, the best known the largest](../images/screens/work.webp){ .screenshot loading=lazy }
 
-- **A yellow frame** is a record you have, and opens it. **A dashed one**, with the cover dimmed, is a release you miss, and opens at Discogs.
+- **A yellow frame** is a record you have, and opens it. **A dashed one**, with the cover dimmed, is a release you miss, and opens [its page](discover.md#album) or else Discogs.
 - **A larger cover** means that more people at Discogs have it. There are three sizes, each for a third of the work of this artist. The number is below the title.
 - **All**, **You have** and **You miss** choose what is shown. The choice is in the address, so you can share it and go back to it.
 - **A long list** starts with all you have and the 24 best known you miss. **Show more** adds the next ones.
@@ -85,7 +85,7 @@ A solar system with the artist in the middle. Choose someone to open their page,
 
 The releases of others that the artist plays or sings on as a guest, and the compilations with a track of theirs. Those that most people on Discogs have come first.
 
-One that you have is marked **In your collection**, whichever version you own, and opens its page here. The others open on Discogs. Which track the artist is on is not in the list of Discogs.
+One that you have is marked **In your collection**, whichever version you own, and opens its page here. The others open [their page](discover.md#album) or else Discogs. Which track the artist is on is not in the list of Discogs.
 
 What the artist only produced or remixed is left out, and so are unofficial releases.
 
@@ -106,6 +106,6 @@ It opens with the cover, the artists, the year, the format and the label, since 
 - **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other records they are on. Those by the same artist are left out.
 - **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** opens the video of a track on the site where it is hosted; videos that belong to no track are below it.
 - **Sounds like it, from your collection**: records by others that share its styles.
-- **You miss by** the artist: the best known albums that you do not have, at Discogs.
+- **You miss by** the artist: the best known albums that you do not have. They open [their page](discover.md#album) or else Discogs.
 
 What Discogs does not know of a record is left out.

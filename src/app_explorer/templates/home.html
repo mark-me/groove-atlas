@@ -95,7 +95,7 @@
     {% endif %}
     {% if cards.missing %}
       {% set missing = cards.missing %}
-      {% call card('Worth finding', missing.title, missing.url_discogs, 'By %s, of whom you have %s.'|format(missing.artist.name_artist|plain_name, records(missing.qty_records)), 'Everything you miss', url_for('discover'), elsewhere=true) %}
+      {% call card('Worth finding', missing.title, url_for('album', **missing.album) if missing.album else missing.url_discogs, 'By %s, of whom you have %s.'|format(missing.artist.name_artist|plain_name, records(missing.qty_records)), 'Everything you miss', url_for('discover'), elsewhere=not missing.album) %}
         <img class="is-missed" src="{{ missing.url_thumb or '/static/icons/vinyl-record.svg' }}" width="264" height="264" alt="" />
       {% endcall %}
     {% endif %}

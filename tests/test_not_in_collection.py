@@ -6,7 +6,7 @@ import re
 def missing(page: str) -> list:
     """The releases that are missed among everything the artist made."""
     part = page.partition('<section id="work"')[2].partition("</section>")[0]
-    return re.findall(r'<a href="https://www\.discogs\.com/(\w+/\d+)"', part)
+    return re.findall(r'<a href="(?:https://www\.discogs\.com|/album)/(\w+/\d+)"', part)
 
 
 def test_an_artist_shows_what_is_not_in_the_collection_the_best_known_first(load, app_dir, client):

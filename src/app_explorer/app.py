@@ -24,6 +24,7 @@ from app_explorer.analytics import (
     QTY_RECORDS,
     TIES,
     WIDE,
+    Album,
     Artists,
     Desk,
     Discover,
@@ -391,6 +392,36 @@ def discover():
         has_numbers=db_discover.has_numbers(),
         qty_per_artist=QTY_PER_ARTIST,
         title="Discover",
+    )
+
+
+@app.route("/album/<any(master, release):type_album>/<int:id_album>")
+def album(type_album: str, id_album: int):
+    """Page of an album that is missing.
+
+    One that is in the collection by now leads to the record, and one without details to Discogs.
+
+    Args:
+        type_album (str): `master`, or `release` for what came out in one version only.
+        id_album (int): Its id at Discogs, among those of that type.
+    """
+    missed = Album(type_album, id_album, file_db=file_db)
+    id_release = missed.owned()
+    if id_release is not None:
+        return redirect(url_for("collection_item", id_release=id_release))
+    url_discogs = missed.url_discogs()
+    if url_discogs is None:
+        abort(404)
+    found = missed.data()
+    if found is None:
+        return redirect(url_discogs)
+    return render_template(
+        "album.html",
+        item=found,
+        url_discogs=url_discogs,
+        people=People(file_db=file_db).you_know([by["id_artist"] for by in found["artists"]], found["credits"]),
+        turntable=sides(found["tracks"], found["videos"]),
+        title=found["title"],
     )
 
 

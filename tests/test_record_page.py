@@ -192,7 +192,7 @@ def test_you_miss_the_best_known_by_the_first_artist(load, client):
     missing = part(client.get("/collection_item/14").text, "missing")
 
     assert "You miss by Solo" in missing
-    assert re.findall(r'rel="noopener">([^<]+)<', missing)[0] == "Well known"
+    assert re.findall(r'<div><a [^>]*>([^<]+)<', missing)[0] == "Well known"
     assert len(re.findall("<li>", missing)) <= 3
 
 

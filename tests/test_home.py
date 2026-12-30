@@ -45,7 +45,7 @@ def test_there_is_a_card_for_each_part_of_the_app(load, client, execute):
 
     assert list(found) == ["Out of your collection", "Worth finding", "On many of your records", "In figures"]
     assert found["Out of your collection"][1] == "/collection_items"
-    assert found["Worth finding"][0].startswith("https://www.discogs.com/") and found["Worth finding"][1] == "/discover"
+    assert found["Worth finding"][0].startswith(("https://www.discogs.com/", "/album/")) and found["Worth finding"][1] == "/discover"
     assert found["On many of your records"][1] == "/connections"
     assert found["In figures"] == ["/figures?music=1990#chosen", "/figures"]
     assert "4 of your 4 records." in page
