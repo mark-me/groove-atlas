@@ -3,6 +3,7 @@
 import html
 import re
 
+import fake_discogs
 import pytest
 
 EVERYTHING = (11, 12, 13, 14, 15, 16)
@@ -80,6 +81,20 @@ def test_someone_outside_the_collection_ties_two_bands(load, query):
     outside = query("SELECT id_artist, id_community FROM artist_vertex WHERE in_collection = 0")
     assert outside == [(3, 1)]
     assert {pair[:2] for pair in ties(query)} == {(1, 3), (2, 3)}
+
+
+@pytest.mark.parametrize(("id_artist", "ties_them"), [(50, True), (355, False), (118760, False)])
+def test_a_musician_without_a_name_ties_nobody(load, query, monkeypatch, id_artist, ties_them):
+    asked = []
+    monkeypatch.setattr(fake_discogs, "ARTISTS", {50: ("Max", [], [], [], 0)} | fake_discogs.ARTISTS)
+    # The same drummer on six records, by two artists in turn
+    monkeypatch.setattr(fake_discogs, "RELEASES", {
+        2000 + i: (f"Record {i}", [(5, 7)[i % 2]], ["Rock"], ["Punk"], [(id_artist, "Drums")]) for i in range(6)
+    })
+    load(*range(2000, 2006), before=asked.append)
+
+    assert (query(f"SELECT id_artist FROM artist_vertex WHERE id_artist = {id_artist}") == [(id_artist,)]) == ties_them
+    assert any(f"/artists/{id_artist}" in url for url in asked) == ties_them
 
 
 def test_a_community_is_named_after_artists_of_the_collection_first(load, query):

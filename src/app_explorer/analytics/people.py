@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from app_explorer.names import VARIOUS, name_without_page, plain_name
+from app_explorer.names import NOBODY, name_without_page, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
@@ -71,7 +71,7 @@ class People(DBStorage):
 
         Returns:
             dict | None: The person, with `qty_records`, by how many artists those are
-                (`qty_artists`), without "Various", and their picture. None without anyone.
+                (`qty_artists`), without "Various" and the like, and their picture. None without anyone.
         """
         found = self._on_several()[:qty]
         if not found:
@@ -81,7 +81,7 @@ class People(DBStorage):
         sql = f"""
             SELECT COUNT(DISTINCT ra.id_artist) FROM release_artists ra
             INNER JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ra.id_artist <> {VARIOUS} AND ra.id_release IN ({", ".join(map(str, ids))})
+            WHERE ra.id_artist NOT IN {NOBODY} AND ra.id_release IN ({", ".join(map(str, ids))})
         """
         self._add_pictures([person])
         return person | {"qty_records": len(ids), "qty_artists": self.read_sql(sql).item()}
@@ -208,7 +208,7 @@ class People(DBStorage):
         people = self.of_record(id_release)
         if not people:
             return []
-        sql = f"SELECT id_artist FROM release_artists WHERE id_release = :id AND id_artist <> {VARIOUS}"
+        sql = f"SELECT id_artist FROM release_artists WHERE id_release = :id AND id_artist NOT IN {NOBODY}"
         by = ", ".join(str(id_) for id_ in self.read_sql(sql, id=id_release)["id_artist"]) or "NULL"
         others = {person["id_artist"]: [] for person in people}
         for credit in self._credits(f"""AND c.id_artist IN ({", ".join(map(str, others))})
@@ -376,7 +376,7 @@ class People(DBStorage):
                 ) AS is_own
             FROM {SQL_CREDITS} c
             LEFT JOIN artist a ON a.id_artist = c.id_artist
-            WHERE c.id_artist NOT IN (0, {VARIOUS})
+            WHERE c.id_artist NOT IN {NOBODY}
                 AND c.id_release IN (SELECT id_release FROM collection_items)
                 {condition}
             ORDER BY c.id_artist, c.id_release, c.role
@@ -426,7 +426,7 @@ def _roles_on(credits: list) -> dict:
     roles = {}
     for credit in credits:
         counts = on_the_record(credit["role"])
-        if counts and credit["id_artist"] not in (None, 0, VARIOUS):
+        if counts and credit["id_artist"] not in (None, *NOBODY):
             known = roles.setdefault(credit["id_artist"], [])
             known += [role for role in counts if role not in known]
     return roles
