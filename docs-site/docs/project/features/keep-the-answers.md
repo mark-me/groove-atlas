@@ -34,15 +34,3 @@ It fills load by load. The answers about your records are in it after one load, 
 ## Not included
 
 Reading the answers back: that comes with the first feature that needs it. Earlier versions of an answer, a page to look through them, and making the whole database again without Discogs.
-
-## Open questions
-
-- How large does the file get with a collection of a thousand records? The log of a load says so. It decides whether some kinds of answers are left out.
-
-## Done when
-
-- [x] Every answer of a load is in the file, checked by a test
-- [x] A load that is stopped and goes on keeps what it had, and one without the file works
-- [x] A test shows that no secret is in it
-- [ ] The size and the time it adds to a load are measured, and are in the developer guide
-- [x] The guide says what the file is, and that it can be removed
