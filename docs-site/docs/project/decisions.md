@@ -84,7 +84,7 @@ A decision that a test checks names the test. The others are checked when a chan
 
 **Decided:** Groove Atlas has the GPL-3.0 license, while the other projects of its owner have the MIT license.
 
-**Why:** [igraph](https://python.igraph.org) works out the network and the communities of **Connections**, and has the GPL. The Docker image holds the app together with igraph, so the whole is given to others under the terms of the GPL. "MIT" would promise more than that.
+**Why:** [igraph](https://python.igraph.org) works out the galaxies of the first page, and the scenes and the way between two artists in **Connections**, and has the GPL. The Docker image holds the app together with igraph, so the whole is given to others under the terms of the GPL. "MIT" would promise more than that.
 
 **Rules out:** the MIT license, as long as the app uses igraph; packages with a license that does not go together with the GPL-3.0.
 

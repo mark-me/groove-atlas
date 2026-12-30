@@ -1,9 +1,7 @@
 """Derives the network of artists behind the Connections page."""
 
-import random
 from collections import defaultdict
 
-import igraph as ig
 import polars as pl
 
 from db_operations import DBStorage
@@ -13,14 +11,10 @@ from app_explorer.roles import on_the_record, plays
 
 # From this many records, someone without a record of their own in the collection is in the network
 MUSICIAN_RECORDS = 5
-# How much a kind of tie weighs when the artists are divided into communities
-WEIGHTS = {"name": 3, "member": 3, "together": 2, "credit": 1}
-# How far apart artists with a tie are drawn, more or less, in pixels
-DISTANCE = 60
 
 
 class DeriveArtistNetwork(DBStorage):
-    """Derives the network of artists, and the communities in it.
+    """Derives the network of artists.
 
     The points are the artists of the collection, and those outside it who tie them together: a
     person in two of the bands, a group two of the artists were in, or a musician on many of the
@@ -36,7 +30,7 @@ class DeriveArtistNetwork(DBStorage):
         super().__init__(file_db)
 
     def process(self) -> None:
-        """Makes the tables artist_vertex, artist_edge and artist_community."""
+        """Makes the tables artist_vertex and artist_edge."""
         names = self._names()
         collection = self._collection()
         relations = self._relations()
@@ -58,11 +52,7 @@ class DeriveArtistNetwork(DBStorage):
             for (person, artist, id_release), roles in credits.items()
             if person in points and artist in points
         ]
-        graph = self._graph(points, edges)
-        communities, centrality = self._communities(graph)
-        places = self._places(graph, communities)
-        edges = sorted(set(edges), key=str)
-        self._store(names, collection, points, edges, communities, centrality, places)
+        self._store(names, collection, points, sorted(set(edges), key=str))
 
     def _names(self) -> dict[int, str]:
         """The name of everyone Discogs mentions, without the number that tells namesakes apart."""
@@ -185,124 +175,21 @@ class DeriveArtistNetwork(DBStorage):
         }
         return found - {VARIOUS}
 
-    def _graph(self, points: set, edges: list) -> ig.Graph:
-        """The artists with a tie, as a graph with one weighted line per pair.
-
-        Args:
-            points (set): The artists.
-            edges (list): What ties them.
-
-        Returns:
-            ig.Graph: The graph, with id_artist on the points and weight on the lines.
-        """
-        weights = defaultdict(int)
-        for one, other, kind in {edge[:3] for edge in edges}:
-            weights[one, other] += WEIGHTS[kind]
-        pairs = sorted(weights)
-        ids = sorted({i for pair in pairs for i in pair} & points)
-        index = {id_artist: i for i, id_artist in enumerate(ids)}
-        graph = ig.Graph(n=len(ids), edges=[(index[a], index[b]) for a, b in pairs])
-        graph.vs["id_artist"] = ids
-        graph.es["weight"] = [weights[pair] for pair in pairs]
-        return graph
-
-    def _communities(self, graph: ig.Graph) -> tuple[dict[int, int], dict[int, float]]:
-        """Divides the artists into communities: groups with more ties inside than to others.
-
-        Args:
-            graph (ig.Graph): The artists with a tie.
-
-        Returns:
-            tuple: Per artist its community, the largest being 1, and how central it is in there.
-        """
-        groups = []
-        for component in graph.decompose():
-            clusters = component.community_fastgreedy(weights="weight").as_clustering()
-            groups += clusters.subgraphs()
-        groups.sort(key=lambda group: (-group.vcount(), min(group.vs["id_artist"])))
-        communities, centrality = {}, {}
-        for number, group in enumerate(groups, start=1):
-            communities |= dict.fromkeys(group.vs["id_artist"], number)
-            strength = group.strength(weights="weight")
-            centrality |= dict(zip(group.vs["id_artist"], map(float, strength)))
-        return communities, centrality
-
-    def _places(self, graph: ig.Graph, communities: dict) -> dict[int, tuple[float, float]]:
-        """Where to draw each artist when the whole network is shown.
-
-        Done here and not in the browser, which it would hold up for half a minute.
-
-        Args:
-            graph (ig.Graph): The artists with a tie.
-            communities (dict): The community per artist, which are drawn together.
-
-        Returns:
-            dict: The x and y per artist.
-        """
-        if not graph.vcount():
-            return {}
-        ids = graph.vs["id_artist"]
-        # Ties within a community pull harder, so that it stands out as a group
-        pull = [
-            weight * (3 if communities[ids[edge.source]] == communities[ids[edge.target]] else 0.3)
-            for edge, weight in zip(graph.es, graph.es["weight"])
-        ]
-        # The same places for the same collection
-        ig.set_random_number_generator(random.Random(1))
-        try:
-            layout = graph.layout_fruchterman_reingold(weights=pull, niter=1000, grid=False)
-        finally:
-            ig.set_random_number_generator(random)
-        return {i: (x * DISTANCE, y * DISTANCE) for i, (x, y) in zip(ids, layout.coords)}
-
-    def _store(
-        self,
-        names: dict,
-        collection: dict,
-        points: set,
-        edges: list,
-        communities: dict,
-        centrality: dict,
-        places: dict,
-    ) -> None:
-        """Stores the network. A community is named after its most central artists.
+    def _store(self, names: dict, collection: dict, points: set, edges: list) -> None:
+        """Stores the network.
 
         Args:
             names (dict): The name per artist.
             collection (dict): The number of records per artist of the collection.
             points (set): The artists in the network.
             edges (list): What ties them.
-            communities (dict): The community per artist.
-            centrality (dict): How central each artist is in its community.
-            places (dict): Where to draw each artist.
         """
-        members = defaultdict(list)
-        for id_artist, id_community in communities.items():
-            members[id_community].append(id_artist)
-        labels = {
-            id_community: ", ".join(
-                names[i]
-                for i in sorted(
-                    ids, key=lambda i: (i not in collection, -centrality[i], names[i])
-                )[:3]
-            )
-            for id_community, ids in members.items()
-        }
         tables = {
             "artist_vertex": (
                 "id_artist BIGINT, name_artist VARCHAR, in_collection INT, "
-                "qty_collection_items INT, id_community INT, centrality DOUBLE, "
-                "x DOUBLE, y DOUBLE",
+                "qty_collection_items INT",
                 [
-                    (
-                        i,
-                        names[i],
-                        int(i in collection),
-                        collection.get(i, 0),
-                        communities.get(i),
-                        centrality.get(i),
-                        *places.get(i, (None, None)),
-                    )
+                    (i, names[i], int(i in collection), collection.get(i, 0))
                     for i in sorted(points)
                 ],
             ),
@@ -310,10 +197,6 @@ class DeriveArtistNetwork(DBStorage):
                 "id_artist_from BIGINT, id_artist_to BIGINT, relation_type VARCHAR, "
                 "id_release BIGINT, detail VARCHAR",
                 edges,
-            ),
-            "artist_community": (
-                "id_community INT, name_community VARCHAR, qty_artists INT",
-                [(i, labels[i], len(members[i])) for i in sorted(members)],
             ),
         }
         for name_table, (columns, rows) in tables.items():

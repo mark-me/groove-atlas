@@ -40,11 +40,10 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-          # The generated documentation site and the library in vendor are not ours to fix.
+          # The generated documentation site is not ours to fix.
           config: |
             paths-ignore:
               - docs-site/site
-              - src/app_explorer/static/vendor
 
       - name: Analyze
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

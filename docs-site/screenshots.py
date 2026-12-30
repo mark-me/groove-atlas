@@ -53,7 +53,6 @@ SCREENS = {
     "close": ("/collection_item/1001", "#close"),
     "connections": ("/connections", None),
     "way": ("/connections?artist=13&to=12", "#network .net-sky"),
-    "everyone": ("/connections?show=all", None),
     "people": ("/people", None),
     "person": ("/person/42", None),
     "scenes": ("/scenes", None),
@@ -454,7 +453,7 @@ def shoot(base: str, names: list) -> None:
             # Another part of the page that is open would not be loaded again
             page.goto("about:blank")
             answer = page.goto(base + address, wait_until="networkidle" if name != "load" else "load")
-            page.wait_for_timeout(2500 if name in ("load", "everyone") else 300)
+            page.wait_for_timeout(2500 if name == "load" else 300)
             if not answer.ok or errors:
                 raise SystemExit(f"{name}: {address} answers {answer.status}. {' '.join(errors)}")
             if name in CHOSEN:

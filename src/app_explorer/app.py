@@ -104,8 +104,8 @@ app.jinja_env.globals.update(
 
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
-    "home_search", "artists_search", "artists_more", "collection_items_search", "collection_items_more", "connections_network",
-    "discover_more", "universe_artists",
+    "home_search", "artists_search", "artists_more", "collection_items_search", "collection_items_more", "discover_more",
+    "universe_artists",
 }
 
 # On the page of a record: how many that are like it, and that you miss by its artist
@@ -516,10 +516,9 @@ def change_hidden(type_album: str, id_album: int, action: str):
 def connections():
     """Connections page.
 
-    This route renders the network around one artist, the way from one artist to another, or with
-    `show=all` the whole of it, with a `community` to light up. The query has the artist to put in
-    the middle (`artist`, or `q` for a name), the kinds of tie that count (`ties`), and the artist
-    to find the way to (`to`, or `to_q` for a name).
+    This route renders the network around one artist, or the way from one artist to another. The
+    query has the artist to put in the middle (`artist`, or `q` for a name), the kinds of tie that
+    count (`ties`), and the artist to find the way to (`to`, or `to_q` for a name).
     """
     network = Network(file_db=file_db)
     given = request.args.get("ties")
@@ -540,13 +539,8 @@ def connections():
         # In every address on the page, once someone has chosen
         "kept": ",".join(ties) if len(ties) < len(TIES) else None,
     }
-    if request.args.get("show") == "all" or not network.links:
-        return render_template(
-            "connections/everyone.html",
-            community=network.community(request.args.get("community", type=int)),
-            title="Connections",
-            **shown,
-        )
+    if not network.links:
+        return render_template("connections/none.html", title="Connections")
     centre = asked or network.most_tied()
     if target:
         way = network.way(centre["id_artist"], target["id_artist"], set(ties))
@@ -561,17 +555,10 @@ def connections():
         pictures={
             name: network.picture(centre["id_artist"], around, set(ties), size) for name, size in (("wide", WIDE), ("phone", PHONE))
         },
-        community=network.community(centre["id_community"]),
         page="artist" if centre["in_collection"] else "person" if is_person else None,
         title=f"Connections of {centre['name_artist']}",
         **shown,
     )
-
-
-@app.route("/connections/network.json")
-def connections_network():
-    """The network of artists, for the script that draws it."""
-    return jsonify(Network(file_db=file_db).for_drawing())
 
 
 @app.route("/figures")

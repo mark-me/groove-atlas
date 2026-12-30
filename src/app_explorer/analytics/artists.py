@@ -209,7 +209,7 @@ class Artists(DBStorage):
         Returns:
             bool: False too when the database is from before there was a network.
         """
-        if not self.table_exists("artist_community"):
+        if not self.table_exists("artist_edge"):
             return False
         sql = """
             SELECT 1 FROM artist_edge

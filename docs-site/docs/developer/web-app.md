@@ -6,7 +6,7 @@ icon: lucide/app-window
 
 The Flask app is in `src/app_explorer/app.py`, with the routes of the collection. Three parts have a module of their own, each a blueprint: `settings_page.py` for the [settings](#settings), the access to Discogs and the load, `login.py` for the [login](#login), and `help.py` for the [help](#help). A route reads the address and gives the answer; what the page shows is worked out in [`analytics/`](#queries).
 
-Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX and Font Awesome come from a CDN, each in a [fixed version](checks.md#cdn). [Cytoscape.js](https://js.cytoscape.org), which draws the network, is in `static/vendor/`.
+Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX and Font Awesome come from a CDN, each in a [fixed version](checks.md#cdn).
 
 ## 🛣️ Routes
 
@@ -25,8 +25,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/album/<type>/<id_album>/hide`, `/bring_back` | A POST that hides an album, or brings it back. Answers with JSON: `problem` says what went wrong |
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, `wantlist=only` or `without` goes by the wantlist, and `shown=` is how many covers there are. It opens with the album of today, with the one in `worth=` (such as `master-202`), or with `another=` one at random that is not this one |
 | `/discover_more` | The last step of the covers of `/discover`, with the same query, for HTMX to add to them |
-| `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id. `show=all` has everyone, with `community=` for the one to light up |
-| `/connections/network.json` | The whole network, for the script that draws it |
+| `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id. |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
@@ -163,7 +162,7 @@ The name of a station and the line-up are in the typeface of the logo, Righteous
 
 The server draws the network around one artist. `Network.picture` chooses who is on the ring and who comes next, and `analytics/ring.py` gives each a place, so that no name is on another. It does so for two sizes, a wide screen and a phone; both are in the page, and `static/css/connections.css` shows one of them. Choosing someone lets htmx put the page around them in its place, and a view transition moves everyone who is in both.
 
-`static/connections.js` draws everyone, with Cytoscape. It fetches the whole network once; the load has worked out the places. The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their lines are in `static/css/connections.css`. A pair is drawn as one line, that of its closest tie that is switched on.
+The kinds of tie, closest first, are in `TIES` in `analytics/network.py`; their lines are in `static/css/connections.css`. A pair is drawn as one line, that of its closest tie that is switched on.
 
 ### The way from one artist to another {#way}
 
