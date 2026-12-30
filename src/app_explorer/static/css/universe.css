@@ -105,6 +105,78 @@
     box-shadow: 0 0 0 1.5px #FFFFFF;
 }
 
+/* How it grew: what you had by then, what came in that year, and what came later */
+.universe.is-growing .is-new circle {
+    fill: var(--groove-coral);
+    opacity: 1;
+}
+
+.universe.is-growing .universe-loose.is-new {
+    background: var(--groove-coral);
+    opacity: 1;
+}
+
+.universe.is-growing a.is-later:not(.is-chosen) circle,
+.universe.is-growing .universe-loose.is-later:not(.is-chosen) {
+    opacity: .15;
+}
+
+.universe-growth {
+    /* In reach while you look at the picture, which can be higher than the window */
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--groove-night);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: .25rem 1rem;
+    align-items: center;
+    max-width: 44rem;
+    margin: .75rem auto 0;
+}
+
+.universe-growth input {
+    grid-column: 2;
+    min-height: 2.75rem;
+}
+
+.universe-growth input::-webkit-slider-thumb { background: var(--groove-yellow); }
+.universe-growth input::-moz-range-thumb { background: var(--groove-yellow); }
+
+/* Two lines, so nothing below it moves from year to year */
+.universe-growth p {
+    grid-column: 1 / -1;
+    min-height: 3rem;
+    margin: 0;
+    text-align: center;
+}
+
+.universe-steps {
+    max-width: 71rem;
+    margin: .5rem auto 0;
+}
+
+.universe-steps ol,
+.universe-steps ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.universe-steps ul {
+    columns: 18rem;
+    color: #C6D3D8;
+    font-size: .875rem;
+}
+
+.universe-steps ol > li {
+    padding: .75rem 0;
+}
+
+.universe-steps p {
+    margin: 0;
+}
+
 .universe-name {
     display: block;
     margin: 0;

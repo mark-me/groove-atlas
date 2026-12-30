@@ -37,6 +37,20 @@ Choosing a star shows a card with the album and [what is close to it](collection
 
 The galaxy, the album and the artist that is lit up are in the address, so your browser's back button returns to them and you can bookmark them.
 
+### 🌱 Through the years {#growth}
+
+![The universe in 2021: the albums there were by then are bright, those of that year coral and later ones dim, with a slider for the year below it](../images/screens/growth.webp){ .screenshot loading=lazy }
+
+**Through the years**, above the universe, shows how your collection grew. The slider has a step for each year, and **Play** goes through them by itself. Bright stars are the albums you had by then, coral ones came in that year, and dim ones came later. Below each galaxy is how many albums it had, and how many of those were new.
+
+- **An album came** on the day you added its first record at Discogs.
+- **At the start** is everything up to the last day on which you entered many records at once, as those dates do not say when you got them. A large purchase much later is not part of it.
+- **What changed the most** is above the picture: the galaxy that got a larger part of what came later than it had at the start, and the one that got a smaller part. Below the slider it says when a galaxy got clearly more of a year than of the other years.
+- **The numbers of each year** has it all as a list, with a link to the records of a year in [Figures](figures.md#years). That counts records: a second pressing of an album is one more there, and not here.
+- **What you sold** is not in it, as Discogs does not list it any more. And the galaxies are those of now.
+
+The button is there when thirty albums or more came after the start, over at least a year. **As it is now** or Escape goes back. If your device asks for less motion there is no **Play**.
+
 How the app finds what belongs together is explained on the website, in [From Alike to Galaxies](https://mark-me.github.io/groove-atlas/graphs/galaxies/).
 
 ## 🧭 Where to today? {#today}

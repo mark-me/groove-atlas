@@ -42,6 +42,7 @@
 <section id="about-universe" class="mb-4">
   <p class="small text-body-secondary mt-3 mb-2" id="universe-about">
     {%- if look.galaxy %}Each group has its styles and its main artists below it. In its middle are the albums most like the others, and a faint star around it is an outsider. Choose a star to see what it is close to.{% if look.galaxy.name %} All of them are <a href="#galaxy-{{ look.galaxy.id_galaxy }}">in the list</a>.{% endif %}
+    {%- elif look.step %}Bright stars are the albums you had by then, and coral ones came in that year. The galaxies are those of now. What you sold is not in it, as Discogs does not list it any more.
     {%- else %}A star is an album. Albums are together when they share musicians, or have styles that often go together in your collection. A faint star is an outsider: it has little in common with the others. Choose a galaxy to see the groups in it, or a star to see what the album is close to.
       {%- if universe.bundles and not look.artist %}<span class="universe-has-lines"> A bundle of lines is one album that ties two galaxies nearly by itself: each line goes to an album it shares a player with.</span>{% endif %}
     {%- endif %}</p>

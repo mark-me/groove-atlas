@@ -21,6 +21,8 @@ let pointed = null;
 let tied = null;
 let cameFrom = null;
 let byFinger = false;
+// Goes through the years by itself
+let playing = null;
 // What to do once the next picture is there
 let next = null;
 
@@ -204,6 +206,56 @@ function choose(event) {
     byFinger = false;
 }
 
+// Shows another year of how it grew, with the texts of the list
+function showYear(number) {
+    const step = document.querySelector(`.universe-steps [data-number="${number}"]`);
+    const [name, about] = step.querySelector('p').children;
+    get('universe-step').replaceChildren(name.cloneNode(true), ' ', about.cloneNode(true));
+    const until = get('universe-until');
+    until.value = number;
+    until.setAttribute('aria-valuetext', `${name.textContent} ${about.textContent}`);
+    stars.forEach(star => {
+        const came = Number(star.dataset.step);
+        star.classList.toggle('is-new', came === number);
+        star.classList.toggle('is-later', came > number);
+    });
+    step.querySelectorAll('[data-of]').forEach(text => {
+        // The only galaxy of a small collection has no name in the picture
+        const galaxy = universe.querySelector(`[data-galaxy="${text.dataset.of}"] span`);
+        if (galaxy) galaxy.textContent = text.textContent;
+    });
+    history.replaceState(history.state, '', `/?until=${number}`);
+}
+
+function pause() {
+    clearInterval(playing);
+    playing = null;
+    if (get('universe-play')) get('universe-play').textContent = 'Play';
+}
+
+function play() {
+    const until = get('universe-until');
+    const [first, last] = [Number(until.min), Number(until.max)];
+    if (Number(until.value) === last) showYear(first);
+    get('universe-play').textContent = 'Pause';
+    playing = setInterval(() => {
+        showYear(Number(until.value) + 1);
+        if (Number(until.value) === last) pause();
+    }, 1200);
+}
+
+function setUpGrowth() {
+    pause();
+    if (!get('universe-until')) return;
+    get('universe-until').addEventListener('input', event => {
+        pause();
+        showYear(Number(event.target.value));
+    });
+    const button = get('universe-play');
+    button.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    button.addEventListener('click', () => (playing === null ? play() : pause()));
+}
+
 // After opening the page, and each time there is another picture. Says whether there was one
 function setUp() {
     if (!get('universe') || get('universe').dataset.ready) return false;
@@ -230,6 +282,7 @@ function setUp() {
     universe.addEventListener('focusout', () => { if (!byFinger) point(null); });
     universe.addEventListener('click', choose);
     card.querySelector('.btn-close').addEventListener('click', () => tie(null));
+    setUpGrowth();
     const open = universe.querySelector('.is-open');
     if (open) {
         measure();
@@ -279,12 +332,21 @@ document.addEventListener('click', event => {
     }
     if (event.defaultPrevented || !link.closest('#universe') || link.closest('[data-star]') || !/^\/(\?|$)/.test(address)) return;
     event.preventDefault();
-    if (link.id === 'universe-all') backTo(get('universe-where').dataset.galaxy);
+    pause();
+    if (link.id === 'universe-years') go(address, () => get('universe-until').focus({ preventScroll: true }));
+    else if (link.id === 'universe-now') go(address, () => get('universe-years').focus({ preventScroll: true }));
+    else if (link.closest('.universe-steps')) {
+        showYear(Number(link.closest('[data-number]').dataset.number));
+        get('universe-until').focus({ preventScroll: true });
+        toTop();
+    } else if (link.id === 'universe-all') backTo(get('universe-where').dataset.galaxy);
     else if (link.id === 'universe-close') go(address, () => document.querySelector(`[data-star="${link.dataset.album}"]`)?.focus({ preventScroll: true }));
     else if (link.id === 'universe-unlit') go(address, () => get('universe-artist').focus({ preventScroll: true }));
     else go(address, showCard);
 });
 document.addEventListener('submit', event => {
+    // Enter in the slider asks for what is there already
+    if (event.target.matches('.universe-growth')) event.preventDefault();
     const form = event.target.closest('.universe-tools form');
     if (!form) return;
     event.preventDefault();
@@ -299,9 +361,9 @@ document.addEventListener('input', event => {
     if ((isName && !isTyped) || (!event.target.value && get('universe-unlit'))) event.target.form.requestSubmit();
 });
 document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !universe || event.target.matches?.('input')) return;
+    if (event.key !== 'Escape' || !universe || event.target.matches?.('input:not([type="range"])')) return;
     if (tied !== null) tie(null);
-    else (get('universe-close') ?? get('universe-all'))?.click();
+    else (get('universe-close') ?? get('universe-all') ?? get('universe-now'))?.click();
 });
 document.addEventListener('htmx:afterSettle', () => {
     // Not for the names to choose from, which come the same way
