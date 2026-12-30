@@ -42,7 +42,7 @@ There is not one graph but several, as each question needs other points.
 | What belongs with this album? | Albums | Being alike, by people and style | [**Close to it**](../user/collection.md#record), on the page of a record | Released |
 | What corners does my collection have? | Albums | The same, only the strongest | [**The universe**](../user/home.md#universe), on the first page | Released |
 | Who kept finding each other? | People | Several albums together within a few years | [**Scenes**](../user/connections.md#scenes) | Released |
-| Which styles are family? | Styles | Often together on an album, or with one artist | [A map of styles](../project/features/style-map.md) | [v0.11.0](../project/roadmap.md#v0110) |
+| Which styles are family? | Styles | Often together on an album, or with one artist | [**Styles**](../user/connections.md#styles) | On the main branch, goes in [v0.11.0](../project/roadmap.md#v0110) |
 | Where would an album I miss belong? | Albums | As for the universe | [What you miss](../project/features/open-stars.md) | [v0.11.0](../project/roadmap.md#v0110) |
 
 The other pages explain them all, also those that are not built yet. This table says which are.

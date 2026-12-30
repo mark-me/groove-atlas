@@ -4,7 +4,7 @@ icon: lucide/waypoints
 
 # Connections
 
-**Who belongs with whom?** **Connections** has three tabs: **Network** has the ties between your artists, **People** those who play on several of your records, and **Scenes** the groups who kept finding each other.
+**Who belongs with whom?** **Connections** has four tabs: **Network** has the ties between your artists, **People** those who play on several of your records, **Scenes** the groups who kept finding each other, and **Styles** how your styles belong together.
 
 ## 🕸️ Network {#connections}
 
@@ -92,3 +92,19 @@ What makes a scene:
 - **Someone is in one scene at most.** A record can be in more than one.
 
 A small collection often has no scene, and then there is no tab. The app only knows who Discogs names on a record, so a scene can also be missing because its sleeves are not written out there. A load finds the scenes, so after an update they come with the next one. When a scene goes, its old address says so.
+
+## 🗺️ Styles {#styles}
+
+A record has two or three styles at Discogs, and nothing says that Hard Bop is next to Soul-Jazz. The map does: the closer two styles are, the more they share albums and artists in your collection.
+
+![The map of styles: a dot and a name for each style, lines between the closest, and one chosen with its family lit up](../images/screens/styles.webp){ .screenshot loading=lazy }
+
+- **A larger dot** is on more of your albums. On the map is a style that is on three or more of them, and the text above it says how many are not.
+- **A line** goes from each style to the three it is the closest to. One without family is at the bottom.
+- **Left, right, above and below** mean nothing: only how close two styles are does.
+
+Choose a style to light up its family. Below the map are then, for each of those, the albums that have both, and the artists with albums of either one. **Its artists** and **Its records** open the station of the style on [the tuner](collection.md#tuner).
+
+**All of them as a list**, below the map, has every style with its family. On a phone the map moves sideways.
+
+After a load a style is where it was, and a new one comes next to its family, so you can learn your way around. With fewer than four styles on the map there is no tab. After an update, the map comes with the next load.

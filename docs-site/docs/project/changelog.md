@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- **Connections** has a tab with [a map of your styles](../user/connections.md#styles): the closer two are, the more they share albums and artists. Choose one to see what ties it to its family. The next load draws the map.
+
 ## 📦 v0.10.0 {#v0100}
 
 <span class="md-tag">Release</span>

@@ -47,7 +47,12 @@ PARTS = (
     Part(
         "Connections",
         "circle-nodes",
-        (Tab("Network", "connections"), Tab("People", "people", ("person",)), Tab("Scenes", "scenes", ("scene",))),
+        (
+            Tab("Network", "connections"),
+            Tab("People", "people", ("person",)),
+            Tab("Scenes", "scenes", ("scene",)),
+            Tab("Styles", "styles"),
+        ),
     ),
     Part(
         "Figures",
@@ -75,6 +80,7 @@ GUIDE = {
     "person": "connections/#person",
     "scenes": "connections/#scenes",
     "scene": "connections/#scenes",
+    "styles": "connections/#styles",
     "figures": "figures/#years",
     "figures_value": "figures/#value",
     "figures_rare": "figures/#rare",
