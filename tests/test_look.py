@@ -65,3 +65,12 @@ def test_the_offline_page_needs_nothing_else():
 
     assert not re.findall(r"<script|<link|<img|url\(|@import", page)
     assert re.findall(r'(?:src|href)="([^"]*)"', page) == [""]
+
+
+def test_the_steps_of_a_load_are_those_of_its_script():
+    script = (APP / "static" / "progress_etl.js").read_text()
+    steps = re.findall(r"'(\w+)'", re.search(r"const STEPS = \[(.+)\]", script)[1])
+
+    # In the same order, as a step is done when it comes before the one that runs
+    assert steps
+    assert re.findall(r'data-step="(\w+)"', (APP / "templates" / "load_card.html").read_text()) == steps

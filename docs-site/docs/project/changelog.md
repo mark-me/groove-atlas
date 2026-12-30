@@ -16,6 +16,7 @@ What changed for who uses the app, the newest first.
 
 - The app has a look of its own on every page: a dark petrol ground, panels with the corners of an old television, headings in the letter of the tuner, and one cream button for what you mostly want to do. An atom turns while you wait. The page to log in, one that is not there and the one without a connection have boomerangs and stars around them ([#260](https://github.com/mark-me/groove-atlas/issues/260)).
 - [The settings](../user/settings.md) are in three tabs: **Loading**, **Discogs** and **Password**. The address of the app is next to the access to Discogs, which needs it. A dot on a tab says that something on it needs your attention ([#263](https://github.com/mark-me/groove-atlas/issues/263)).
+- The steps of [a load](../user/connect-discogs.md#load) are a numbered track, with a check for what is done, and the one that runs stands out. They looked like a legend ([#285](https://github.com/mark-me/groove-atlas/issues/285)).
 - The screenshots in the user guide are of a real collection, with the covers and the pictures of artists blurred ([#277](https://github.com/mark-me/groove-atlas/issues/277)).
 
 ### 🩹 Fixed

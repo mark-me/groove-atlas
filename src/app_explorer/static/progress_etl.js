@@ -178,7 +178,10 @@ function show({ title, share, percentage, time, now = '', step, connected = fals
     const at = step === 'done' ? STEPS.length : STEPS.indexOf(step);
     for (const item of card.querySelectorAll('[data-step]')) {
         const place = STEPS.indexOf(item.dataset.step);
-        item.className = place < at ? 'done' : place === at && !ended ? 'busy' : '';
+        const isBusy = place === at && !ended;
+        item.className = place < at ? 'done' : isBusy ? 'busy' : '';
+        if (isBusy) item.setAttribute('aria-current', 'step');
+        else item.removeAttribute('aria-current');
     }
     drawLoad(share, connected);
 }
