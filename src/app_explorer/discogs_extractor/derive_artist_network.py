@@ -8,7 +8,7 @@ import polars as pl
 
 from db_operations import DBStorage
 
-from app_explorer.names import VARIOUS, plain_name
+from app_explorer.names import NOBODY, plain_name
 from app_explorer.roles import on_the_record, plays
 
 # From this many records, someone without a record of their own in the collection is in the network
@@ -88,7 +88,7 @@ class DeriveArtistNetwork(DBStorage):
             FROM release_artists ra
             INNER JOIN collection_items ci ON ci.id_release = ra.id_release
             INNER JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ra.id_artist <> {VARIOUS}
+            WHERE ra.id_artist NOT IN {NOBODY}
             GROUP BY ra.id_artist
         """
         return dict(self.read_sql(sql).rows())
@@ -118,7 +118,7 @@ class DeriveArtistNetwork(DBStorage):
             INNER JOIN collection_items ci ON ci.id_release = a.id_release
             WHERE a.id_artist IN (SELECT id_artist FROM artist)
                 AND b.id_artist IN (SELECT id_artist FROM artist)
-                AND a.id_artist <> {VARIOUS} AND b.id_artist <> {VARIOUS}
+                AND a.id_artist NOT IN {NOBODY} AND b.id_artist NOT IN {NOBODY}
         """
         return [((one, other), id_release) for one, other, id_release in self.read_sql(sql).rows()]
 
@@ -140,7 +140,7 @@ class DeriveArtistNetwork(DBStorage):
             ) c
             INNER JOIN collection_items ci ON ci.id_release = c.id_release
             INNER JOIN release_artists ra ON ra.id_release = c.id_release
-            WHERE c.id_artist NOT IN (0, {VARIOUS}) AND ra.id_artist <> {VARIOUS}
+            WHERE c.id_artist NOT IN {NOBODY} AND ra.id_artist NOT IN {NOBODY}
                 AND NOT EXISTS (
                     SELECT 1 FROM release_artists own
                     WHERE own.id_release = c.id_release AND own.id_artist = c.id_artist
@@ -183,7 +183,7 @@ class DeriveArtistNetwork(DBStorage):
             for i, on in records.items()
             if len(on) >= MUSICIAN_RECORDS and len(played_with[i]) > 1
         }
-        return found - {VARIOUS}
+        return found - set(NOBODY)
 
     def _graph(self, points: set, edges: list) -> ig.Graph:
         """The artists with a tie, as a graph with one weighted line per pair.
