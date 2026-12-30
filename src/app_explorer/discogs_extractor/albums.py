@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from db_operations import DBStorage
 
+from app_explorer.missing import SQL_ALBUM
 from app_explorer.names import NOBODY, plain_name
 from app_explorer.roles import on_the_record, plays
 
@@ -107,13 +108,11 @@ class Albums(DBStorage):
             tuple[dict, dict]: Per id of an album the release that was added first, in the order they
                 were added, and per release the number of its album.
         """
-        sql = """
-            SELECT ci.id_release,
-                COALESCE(NULLIF(MAX(ci.id_master), 0), NULLIF(MAX(r.id_master), 0), -ci.id_release) AS id_album
-            FROM collection_items ci
-            LEFT JOIN release r ON r.id_release = ci.id_release
-            GROUP BY ci.id_release
-            ORDER BY MIN(ci.date_added) NULLS LAST, ci.id_release
+        sql = f"""
+            SELECT pressing.id_release, pressing.id_album FROM {SQL_ALBUM} pressing
+            INNER JOIN collection_items ci ON ci.id_release = pressing.id_release
+            GROUP BY ALL
+            ORDER BY MIN(ci.date_added) NULLS LAST, pressing.id_release
         """
         pressings = self.read_sql(sql).rows()
         first = {}
