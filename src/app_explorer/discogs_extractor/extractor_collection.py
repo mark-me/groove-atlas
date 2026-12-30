@@ -6,7 +6,7 @@ import polars as pl
 from discogs_client import Client, models
 from requests.exceptions import RequestException
 
-from app_explorer.names import VARIOUS
+from app_explorer.names import NOBODY
 from log_config import logging
 from utils.manage_db import TABLE_DONE
 
@@ -225,7 +225,7 @@ class ETLCollection(DiscogsETL):
                     SELECT ra.id_artist FROM release_artists ra
                     INNER JOIN collection_items ci ON ci.id_release = ra.id_release
                 )
-                AND id_artist <> {VARIOUS}
+                AND id_artist NOT IN {NOBODY}
                 AND NOT EXISTS (
                     SELECT 1 FROM {TABLE_DONE}
                     WHERE part IN ('artist ' || id_artist, 'refresh ' || id_artist)
