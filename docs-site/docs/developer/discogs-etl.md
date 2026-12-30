@@ -110,6 +110,21 @@ When Discogs does not answer, `patience.py` asks again: for a quarter of an hour
 
 `ETLRelease` extends `ETLMaster`, which holds the parts that records and master releases share. Loading master releases themselves is not finished: `ETLMaster.master` is empty, and nothing starts it.
 
+### Keeping the answers {#answers}
+
+For as long as a load talks to Discogs, `keep_answers` in `answers.py` puts a fetcher around that of the client. It writes each answer to `answers.db` in the data folder: a SQLite file with one table, `answers`, that has the `address`, when it was answered (`dt_answered`) and the `content`, compressed with zlib. Nothing reads it yet.
+
+- **What is kept** is each answer to a GET with status 200 that is JSON, in the place of the one before it at that address. What is under `/oauth/` is left out. The login goes in a header, so it is not in an address.
+- **A stop loses nothing**: each answer is committed at once, in the write-ahead log of SQLite. That does not wait for the disk, so a power cut can cost the last few.
+- **A damaged file** is replaced by a new one. After any other error, such as a full disk, the load keeps no more answers and goes on.
+- **It takes about 1.5 ms per answer**, measured with made-up answers of a hundred releases, while Discogs gives one answer a second. The log says at the end of a load how many answers it has kept, how long that took and how large the file is.
+
+To read one:
+
+```bash
+uv run python -c "import sqlite3, sys, zlib; print(zlib.decompress(sqlite3.connect(sys.argv[1]).execute('SELECT content FROM answers WHERE address = ?', sys.argv[2:]).fetchone()[0]).decode())" /data/answers.db https://api.discogs.com/releases/249504
+```
+
 ## 🧮 Deriving {#deriving}
 
 In this order:

@@ -1,5 +1,7 @@
 """The login at Discogs, and the start of a load."""
 
+from pathlib import Path
+
 from discogs_client import Client
 from discogs_client.exceptions import DiscogsAPIError
 from requests.exceptions import RequestException
@@ -8,6 +10,7 @@ from db_operations import DBStorage
 from log_config import logging
 from utils import SecretsYAML
 
+from .answers import keep_answers
 from .derive import DiscogsDerive
 from .extractor_collection import ETLCollection
 from .patience import TIMEOUTS_PAGE, be_patient
@@ -177,12 +180,13 @@ class Discogs:
             dict: How many records and artists the collection has.
         """
         be_patient(self.client_discogs, on_wait=progress.wait)
-        ETLCollection(
-            discogs_client=self.client_discogs,
-            file_db=self.file_db,
-            progress=progress,
-            currency=self.currency,
-        ).process()
+        with keep_answers(self.client_discogs, Path(self.file_db).parent):
+            ETLCollection(
+                discogs_client=self.client_discogs,
+                file_db=self.file_db,
+                progress=progress,
+                currency=self.currency,
+            ).process()
         DiscogsDerive(file_db=self.file_db).start(progress)
         return (
             DBStorage(self.file_db)

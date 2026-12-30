@@ -8,6 +8,10 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- A load [keeps the answers of Discogs](features/keep-the-answers.md) in `answers.db`, next to the database, so a later version can use more of them without asking again. Nothing on the pages uses it yet. You can [remove it](../user/installation.md#storage).
+
 ### 🔄 Changed
 
 - What [the search on the first page](../user/home.md#search) finds, and the records of a year in **Figures**, look as on **Artists** and **Records**: artists with a round picture, and more next to each other, so three on a phone.
