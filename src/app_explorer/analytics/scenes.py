@@ -135,7 +135,8 @@ class Scenes(People):
         """
         record_of = dict(self.read_sql(sql).rows())
         found = {}
-        for credit in self._credits(f"AND c.id_release IN ({', '.join(map(str, record_of))}) AND c.id_artist IN ({people})"):
+        of_these = f"AND c.id_release IN ({', '.join(map(str, record_of)) or 'NULL'}) AND c.id_artist IN ({people})"
+        for credit in self._credits(of_these, per_pressing=True):
             roles = found.setdefault((credit["id_artist"], record_of[credit["id_release"]]), [])
             roles += [role for role in credit["roles"] if role not in roles]
         # Who a record is by does not need to have a credit on it

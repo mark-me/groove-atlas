@@ -43,7 +43,7 @@
   <h2>You know them from</h2>
   <ul class="players">
     {% for person in people %}
-    {{ record_macro.player(person, [person.roles|join(', '), 'on ' ~ card_macro.records(person.qty_records) ~ ' of yours']|select|join(' · ')) }}
+    {{ record_macro.player(person, [person.roles|join(', '), 'on ' ~ card_macro.albums(person.qty_records) ~ ' of yours']|select|join(' · ')) }}
     {% endfor %}
   </ul>
   {# Without the script everyone is shown #}

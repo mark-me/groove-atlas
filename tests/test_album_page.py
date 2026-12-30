@@ -70,8 +70,8 @@ def test_the_artist_and_who_plays_on_it_are_there_with_your_records(load, credit
     # 3 plays guitar on it already, and is on all three records, without being an artist of yours. The
     # one by Solo is only counted
     assert known(page) == {
-        "/artist/5": ("on 1 record of yours", [14]),
-        "/person/3": ("Guitar, Vocals · on 3 records of yours", [11, 12]),
+        "/artist/5": ("on 1 album of yours", [14]),
+        "/person/3": ("Guitar, Vocals · on 3 albums of yours", [11, 12]),
     }
     for address in known(page):
         assert client.get(address).status_code == 200
@@ -93,15 +93,15 @@ def test_records_by_the_artist_of_the_album_are_counted_but_not_shown_with_who_p
 
     found = known(client.get("/album/master/202").text)
 
-    assert found["/person/3"] == ("Guitar · on 2 records of yours", [])
-    assert found["/artist/5"] == ("on 2 records of yours", [11, 14])
+    assert found["/person/3"] == ("Guitar · on 2 albums of yours", [])
+    assert found["/artist/5"] == ("on 2 albums of yours", [11, 14])
 
 
 def test_an_artist_who_plays_on_their_own_album_is_there_once(load, credit, client):
     load(14)
     credit(5, "Piano")
 
-    assert known(client.get("/album/master/202").text)["/artist/5"] == ("Piano · on 1 record of yours", [14])
+    assert known(client.get("/album/master/202").text)["/artist/5"] == ("Piano · on 1 album of yours", [14])
 
 
 def test_a_part_without_anything_is_left_out(load, execute, client):

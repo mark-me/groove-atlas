@@ -382,8 +382,12 @@ def collection_item(id_release: int):
     release = record.data()
     if release is None:
         abort(404)
-    records = Tuner(file_db=file_db).records()
-    close = record.close(records)
+    tuner = Tuner(file_db=file_db)
+    records = tuner.records()
+    pressings = tuner.by_pressing(records)
+    # A station can have it by another pressing of the album
+    this = pressings.get(id_release, {"id_release": id_release, "genres": (), "styles": ()})
+    close = record.close(pressings)
     first = next((artist for artist in release["artists"] if artist["name_artist"]), None)
     return render_template(
         "collection_items/collection_item.html",
@@ -391,14 +395,14 @@ def collection_item(id_release: int):
         station=station_of(
             request.args.get("genre"),
             request.args.get("style"),
-            [row["name_genre"] for row in release["genres"]],
-            [row["name_style"] for row in release["styles"]],
+            this["genres"],
+            this["styles"],
         ),
         people=People(file_db=file_db).with_others(id_release=id_release),
         in_scenes=Scenes(file_db=file_db).of_record(id_release),
         turntable=sides(release["tracks"], release["videos"]),
         close=close,
-        alike=sounds_like(records, id_release, QTY_ALIKE, without=tuple(one["id_release"] for one in close)),
+        alike=sounds_like(records, this["id_release"], QTY_ALIKE, without=tuple(one["id_release"] for one in close)),
         first=first,
         missing=Artists(file_db=file_db).not_in_collection(first["id_artist"])["missing"][:QTY_MISSING] if first else [],
         title=release["title"],

@@ -15,6 +15,7 @@
         {{- card_macro.by_artists(record.artists) }}
         {%- if record.year %}{% if record.artists %}, {% endif %}{{ record.year }}{% endif -%}
       </span>
+      {{ card_macro.several(record) }}
     </li>
     {% endfor %}
   </ul>
@@ -31,14 +32,14 @@
 <header class="opener is-face is-person">
   <div class="opener-picture"><img src="{{ person.url_image or '/static/images/default_artist.png' }}" class="img-fluid" width="400" height="300" alt="" /></div>
   <div class="opener-who">
-    <p class="opener-why">On {{ (person.records or person.own_records)|length }} of your records{% if person.records %} by others{% endif %}</p>
+    <p class="opener-why">On {{ (person.records or person.own_records)|length }} of your albums{% if person.records %} by others{% endif %}</p>
     <h1>{{ person.name_artist }}</h1>
     <p>
       {%- if is_mostly %}Mostly {% endif %}
       {%- for role in about.roles %}{{ role if role == role|upper or (loop.first and not is_mostly) else role|lower }}{{ between(loop) }}{% endfor %}.
       {%- if about.first %} {% if about.first == about.last %}In {{ about.first }}{% else %}Between {{ about.first }} and {{ about.last }}{% endif %}.{% endif -%}
     </p>
-    {% if about.groups %}<p>Also in {% for group in about.groups %}<a href="{{ url_for('artist', id_artist=group.id_artist) }}"><b>{{ group.name_artist }}</b></a>{{ between(loop) }}{% endfor %}, of whom you have {{ card_macro.records(about.qty_groups) }}.</p>{% endif %}
+    {% if about.groups %}<p>Also in {% for group in about.groups %}<a href="{{ url_for('artist', id_artist=group.id_artist) }}"><b>{{ group.name_artist }}</b></a>{{ between(loop) }}{% endfor %}, of whom you have {{ card_macro.albums(about.qty_groups) }}.</p>{% endif %}
     {{ scene_macro.belongs_to(in_scenes) }}
   </div>
   <div class="opener-on">
@@ -53,7 +54,7 @@
 
 {% if person.records %}
 <section id="by-others" class="record-part">
-  <h2>On your records by others</h2>
+  <h2>On your albums by others</h2>
   {{ covers(person.records) }}
 </section>
 {% endif %}
@@ -70,7 +71,7 @@
   <h2 class="is-teal">Often together with</h2>
   <ul class="covers is-faces person-together">
     {% for other in about.together %}
-    <li><a href="{{ people_macro.to_person(other) }}"><img src="{{ other.url_image_small or '/static/images/default_artist.png' }}" width="110" height="110" loading="lazy" alt="" />{{ other.name_artist }}</a>{{ card_macro.records(other.qty_records) }} together</li>
+    <li><a href="{{ people_macro.to_person(other) }}"><img src="{{ other.url_image_small or '/static/images/default_artist.png' }}" width="110" height="110" loading="lazy" alt="" />{{ other.name_artist }}</a>{{ card_macro.albums(other.qty_records) }} together</li>
     {% endfor %}
   </ul>
 </section>

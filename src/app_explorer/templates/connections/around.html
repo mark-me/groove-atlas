@@ -52,7 +52,7 @@
         {{ net.face(centre, 76, is_centre=true) }}
         <div>
           <h1 id="network-who" tabindex="-1">{{ centre.name_artist }}</h1>
-          <p>{% if centre.in_collection %}{{ '{:,}'.format(centre.qty_collection_items) }} {{ 'record' if centre.qty_collection_items == 1 else 'records' }}{% else %}no records of their own{% endif %}, tied to {{ '{:,}'.format(around|length) }}</p>
+          <p>{% if centre.in_collection %}{{ '{:,}'.format(centre.qty_collection_items) }} {{ 'album' if centre.qty_collection_items == 1 else 'albums' }}{% else %}no albums of their own{% endif %}, tied to {{ '{:,}'.format(around|length) }}</p>
         </div>
       </header>
       {% set first = 6 %}

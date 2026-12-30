@@ -30,7 +30,7 @@ Your collection as a radio. Choose a genre, and the dial has its eight styles wi
 - **An artist can be on several stations**, as a record at Discogs can have several genres and styles. So the numbers together can be more than your collection.
 - **The station is in the address.** You can bookmark it, and the back button leads to the one you were on.
 
-**The line-up** has the artists of the station as on the poster of a festival: the more records you have by them there, the larger the name. Below it are the faces of all of them, with that number. **Show more** adds the next 24.
+**The line-up** has the artists of the station as on the poster of a festival: the more albums you have by them there, the larger the name. Below it are the faces of all of them, with that number. **Show more** adds the next 24.
 
 ### Search {#search}
 
@@ -38,7 +38,7 @@ The field at the top finds the artists with a text in their name, while you type
 
 ## 🪪 An artist's page {#artists-page}
 
-At the top is who it is: the picture, how many records you have and how many releases you miss, the genres and styles of your records by them, and the text from Discogs. A genre or a style leads to its station on [the tuner](#tuner), and coming from a station, a link at the top goes back to it. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](connections.md#connections), and **In the scene of** leads to [the scene](connections.md#scenes) they are in, if any.
+At the top is who it is: the picture, how many albums you have and how many releases you miss, the genres and styles of your records by them, and the text from Discogs. A genre or a style leads to its station on [the tuner](#tuner), and coming from a station, a link at the top goes back to it. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](connections.md#connections), and **In the scene of** leads to [the scene](connections.md#scenes) they are in, if any.
 
 ![The top of an artist's page: the picture, the figures, the genres and styles, and the text about them](../images/screens/artist.webp){ .screenshot loading=lazy }
 
@@ -46,7 +46,7 @@ Below it is [everything they made](#work). Then follow, when there is something 
 
 - [**Through the galaxies**](connections.md#career): in which corners of your collection they played, with whom, and when.
 - [**Around** the artist](#around): who belongs to them.
-- **On your records by others**: records you own by someone else that the artist is on, and what they did there. See [People](connections.md#people).
+- **On your albums by others**: what you own by someone else that the artist is on, and what they did there. See [People](connections.md#people).
 - [**Also appears on**](#also-appears-on): releases of others that the artist is on.
 
 ### Everything they made {#work}
@@ -80,7 +80,7 @@ A solar system with the artist in the middle. Choose someone to open their page,
 | **Similar artists** | Artists in your collection that share genres and styles |
 
 - **A yellow circle** is someone with a page in the app. **A dashed one** opens at Discogs, as none of your records are by or with them.
-- **Eight on an orbit** at most: those with the most of your records, and the similar artists that are the most alike. When there are more, **All by name** below the picture has everyone.
+- **Eight on an orbit** at most: those with the most of your albums, and the similar artists that are the most alike. When there are more, **All by name** below the picture has everyone.
 - **Someone who fits on two orbits** is on the closest one.
 - **On a small screen** each orbit is a row below the artist.
 
@@ -94,13 +94,23 @@ What the artist only produced or remixed is left out, and so are unofficial rele
 
 ## 💿 Records {#collection-items}
 
-The other tab works as **Artists** does, with a record of today, the same [tuner](#tuner) and the covers of the station, by title. The number of a genre or a style is then that of your records.
+The other tab works as **Artists** does, with a record of today, the same [tuner](#tuner) and the covers of the station, by title. The number of a genre or a style is then that of your albums.
+
+### An album you have more than once {#pressings}
+
+**On LP and on CD?** Then it is one cover, with the edge of a second one behind it and **2 pressings** below the name. Two copies of the same pressing are one cover too, with **2 copies**.
+
+- **The cover** is that of the pressing you added first, and opens its page.
+- **What one pressing has counts for the album**: its genre and styles on the tuner, its title in the search, and who is on it.
+- **Once** is how an album is there in **Artists**, **Records**, the searches, **Connections**, and in **Years** by the year of the music. The numbers there say **albums**.
+- **Each by itself** is how your records are there where it is about the thing on your shelf: **Value**, **Rare and wanted**, when you added them, and **Your pressings** in **Years**. The numbers there say **records**.
+- **The same album** is what Discogs has under one master release. A single and the album it is from are two.
 
 ![The page Records: one record of today, its cover with the record coming out of it, and the tuner on Folk Rock](../images/screens/records.webp){ .screenshot loading=lazy }
 
 **Another one** puts the record back in its sleeve, and takes out the next.
 
-The ways to go on from the record of today are someone on it who is also on others of yours, your other records with music from the same year, and what you miss by the artist.
+The ways to go on from the record of today are someone on it who is also on others of yours, your other albums with music from the same year, and what you miss by the artist.
 
 ### A record's page {#record}
 
@@ -109,7 +119,7 @@ It opens with the cover, the artists, the year, the format and the label, since 
 ![The page of a record: the cover with the record coming out of it, and below it the people who play on it with the covers of your other records they are on](../images/screens/record.webp){ .screenshot loading=lazy }
 
 - **In the scene of**, at the top, leads to [the scene](connections.md#scenes) the record is in, if any: people who kept playing together. A record can be in more than one.
-- **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other records they are on. Those by the same artist are left out.
+- **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other albums they are on. Those by the same artist are left out.
 - **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** opens the video of a track on the site where it is hosted; videos that belong to no track are below it.
 - **Close to it**: up to four albums of yours by other artists that are the closest to this one, with why: who is on both, and the styles they share. Who is on few of your albums says more than who is on many, and so does a rare style. When they share no style, it names two that often go together in your collection. Choose one to walk on from album to album.
 

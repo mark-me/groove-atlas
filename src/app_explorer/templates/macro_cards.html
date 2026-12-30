@@ -1,6 +1,15 @@
 {# How many records, with the word that goes with it #}
 {% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
 
+{# The same for albums, which are there once however many pressings there are #}
+{% macro albums(qty) %}{{ '{:,}'.format(qty) }} {{ 'album' if qty == 1 else 'albums' }}{% endmacro %}
+
+{# Below the cover of an album that you have more than once. Its cover then has the edge of another behind it #}
+{% macro several(item) -%}
+  {% if item.qty_pressings|default(1) > 1 %}<span class="several">{{ item.qty_pressings }} pressings</span>
+  {%- elif item.qty_copies|default(1) > 1 %}<span class="several">{{ item.qty_copies }} copies</span>{% endif %}
+{%- endmacro %}
+
 {# How many people at Discogs have it #}
 {% macro have_it(qty) %}{{ '{:,}'.format(qty) }} {{ 'person has' if qty == 1 else 'people have' }} it{% endmacro %}
 
@@ -93,6 +102,7 @@
             {{ item.title }}
           </a>
           <span>{{ [both_years(item.year, item.year_pressing), item.formats|default([])|map(attribute='name_format')|unique|join(', ')]|select|join(' · ') }}</span>
+          {{ several(item) }}
         </li>
       {% endfor %}
     </ul>

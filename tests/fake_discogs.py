@@ -33,6 +33,8 @@ RELEASES = {
     18: ("Test Tones", [NO_ARTIST], ["Non-Music"], None, []),
 }
 UNKNOWN_RELEASE = 99
+# The master of a release that is a pressing of the same album as another one, and when a release was added
+MASTERS, ADDED = {}, {}
 
 
 def _by_solo(id_: int, title: str, kind: str = "master", role: str = "Main", has: int | None = None, artist: str = "Solo") -> dict:
@@ -112,7 +114,7 @@ def _release(id_release: int) -> dict:
     if styles:
         data["styles"] = styles
     if id_release != 11:
-        data |= {"master_id": 100 + id_release, "country": "Netherlands"}
+        data |= {"master_id": MASTERS.get(id_release, 100 + id_release), "country": "Netherlands"}
         data["videos"] = [{"uri": "https://example.org/v", "title": "Video", "duration": 100, "description": "", "embed": True}]
     return data
 
@@ -138,7 +140,7 @@ def _collection_item(id_release: int) -> dict:
     return {
         "id": id_release,
         "instance_id": 1000 + id_release,
-        "date_added": "2020-01-01T00:00:00-08:00",
+        "date_added": ADDED.get(id_release, "2020-01-01T00:00:00-08:00"),
         "rating": 0,
         "folder_id": 1,
         "basic_information": {
