@@ -50,7 +50,7 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 
 `artist_images` also has the images of people on the records who have no row in `artist`. `picture_asked` holds [who was asked for](discogs-etl.md#pictures), so someone without a picture is not asked for in every load.
 
-`album` has [what is missing and was asked for](discogs-etl.md#albums), with its details in `album_genres`, `album_styles`, `album_tracks`, `album_track_artists` and `album_videos`. Their `type` and `id_album` together are the `type` and `id_master` of `artist_masters`. No page reads them yet.
+`album` has [what is missing and was asked for](discogs-etl.md#albums), with its details in `album_genres`, `album_styles`, `album_tracks`, `album_track_artists` and `album_videos`. Their `type` and `id_album` together are the `type` and `id_master` of `artist_masters`. **Discover** reads `album_genres`; no page reads the others yet.
 
 ## 🧮 Derived tables
 

@@ -82,8 +82,9 @@ def test_an_artist_has_three_in_the_list_until_you_ask_for_more(load, add, title
     assert titles(decade=1990) == ["Well known", "Little known", "One version"]
 
 
-def test_the_list_can_be_narrowed_to_a_decade_and_a_genre(load, add, client, titles):
+def test_the_list_can_be_narrowed_to_a_decade_and_a_genre(load, add, details, client, titles):
     load(12, 14)  # Other Band makes rock, Solo electronic music
+    details({201: [], 202: []})
     add((2, 900, "Old rock", 1979, 90), (2, 901, "Rock", 1980, 80), (5, 902, "Old beeps", 1970, 70))
     add((5, 903, "No year", 0, 60))
 
@@ -93,6 +94,79 @@ def test_the_list_can_be_narrowed_to_a_decade_and_a_genre(load, add, client, tit
     assert titles(decade=1970, genre="Electronic") == ["Old beeps"]
     assert "No year" in titles(all=1)
     assert "0s</option>" in client.get("/discover").text and ">0s<" not in client.get("/discover").text
+
+
+@pytest.fixture
+def details(app_dir):
+    """Gives albums their own genres, as a load does: {id: genres}."""
+
+    def run(albums: dict, kind: str = "master") -> None:
+        db = DBStorage(str(app_dir / "collection.db"))
+        for id_, genres in albums.items():
+            db.execute_sql(f"DELETE FROM album_genres WHERE type = '{kind}' AND id_album = {id_}")
+            for genre in genres:
+                db.execute_sql(f"INSERT INTO album_genres VALUES ('{kind}', {id_}, '{genre}')")
+
+    return run
+
+
+def by_artist(page: str) -> str | None:
+    """Of how many the page says that the genre is that of the artist."""
+    found = re.search(r'<p id="genre-by-artist"[^>]*>Of ([\w,]+) of these', page)
+    return found and found[1]
+
+
+def test_an_album_is_only_under_its_own_genres(load, add, details, client, titles):
+    load(14)  # Solo makes electronic music
+    add((5, 900, "A jazz record", 1990, 9000), (5, 901, "Both", 1990, 8000), (5, 902, "Not known", 1990, 7000))
+    details({201: ["Electronic"], 202: ["Electronic"], 203: ["Electronic"], 900: ["Jazz"], 901: ["Jazz", "Electronic"]})
+    details({203: ["Electronic"]}, kind="release")
+
+    assert titles(genre="Jazz") == ["A jazz record", "Both"]
+    assert titles(genre="Electronic", all=1) == ["Both", "Not known", "Well known", "Little known", "One version"]
+    # The best known three of the genre, and the radar has the same
+    assert titles(genre="Electronic") == ["Both", "Not known", "Well known"]
+    radar = client.get("/discover?genre=Jazz").text.partition('id="radar"')[2].partition("</section>")[0]
+    assert re.findall(r'aria-label="([^"]+) by Solo', radar) == ["A jazz record", "Both"]
+
+
+def test_the_page_says_for_how_many_the_genre_is_not_known(load, add, details, client):
+    load(14)
+    details({201: [], 202: []})
+    add((5, 900, "Not known", 1990, 7000))
+
+    def said(query: str) -> str | None:
+        return by_artist(client.get(f"/discover?{query}").text)
+
+    assert said("genre=Electronic&all=1") == "all"
+    details({201: ["Electronic"], 202: ["Electronic"]})
+    assert said("genre=Electronic&all=1") == "2"
+    details({900: ["Electronic"]})
+    details({203: ["Electronic"]}, kind="release")
+    assert said("genre=Electronic&all=1") is None
+    # Without a genre it makes no difference
+    details({900: []})
+    assert said("all=1") is None
+
+
+def test_a_genre_that_only_an_album_you_miss_has_can_be_chosen(load, add, details, client, titles):
+    load(14)
+    add((5, 900, "For children", 1990, 9000))
+    # And one that you do not miss any more
+    details({201: ["Electronic"], 202: ["Electronic"], 900: ["Children"], 114: ["Blues"]})
+
+    page = client.get("/discover").text
+
+    assert re.findall(r"<option[^>]*>([^<]+)</option>", page.partition('name="genre"')[2]) == ["Any genre", "Children", "Electronic"]
+    assert titles(genre="Children") == ["For children"]
+
+
+def test_a_database_from_before_the_details_goes_by_the_artist(load, app_dir, client, titles):
+    load(14)
+    DBStorage(str(app_dir / "collection.db")).execute_sql("DROP TABLE album_genres")
+
+    assert titles(genre="Electronic", all=1) == ["Well known", "Little known", "One version"]
+    assert by_artist(client.get("/discover?genre=Electronic").text) == "all"
 
 
 def test_a_long_list_has_pages_that_keep_the_choice(load, add, client, titles):

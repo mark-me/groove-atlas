@@ -11,7 +11,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 The app knows more of the albums that are not in your collection, lets you hear them and choose from them, and keeps what Discogs told it.
 
 - The answers of Discogs are kept, so a new feature does not have to ask for everything again · [Design](features/keep-the-answers.md) · [#147](https://github.com/mark-me/groove-atlas/issues/147)
-- Details of the best known albums you miss, and their own genre in Discover · [Design](features/album-details.md) · [#148](https://github.com/mark-me/groove-atlas/issues/148)
+- ✅ Details of the best known albums you miss, and their own genre in Discover · [Design](features/album-details.md) · [#148](https://github.com/mark-me/groove-atlas/issues/148)
 - A page for an album you miss, with its tracks and videos, and who on it you know · [Design](features/album-you-miss.md) · [#151](https://github.com/mark-me/groove-atlas/issues/151)
 - Hide a release that is not for you · [Design](features/not-for-me.md) · [#152](https://github.com/mark-me/groove-atlas/issues/152)
 - Your wantlist of Discogs in Discover · [Design](features/wantlist.md) · [#153](https://github.com/mark-me/groove-atlas/issues/153)

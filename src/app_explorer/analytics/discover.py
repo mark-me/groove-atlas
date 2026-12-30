@@ -33,7 +33,7 @@ class Discover(DBStorage):
         ).is_empty()
 
     def genres(self) -> list:
-        """The genres of the records in the collection.
+        """The genres to choose from: of the records in the collection, and of the albums that are missing.
 
         Returns:
             list: Their names, by name.
@@ -42,9 +42,18 @@ class Discover(DBStorage):
             SELECT DISTINCT rg.name_genre FROM release_genres rg
             INNER JOIN collection_items ci ON ci.id_release = rg.id_release
             WHERE rg.name_genre IS NOT NULL
-            ORDER BY rg.name_genre
         """
-        return self.read_sql(sql)["name_genre"].to_list()
+        genres = set(self.read_sql(sql)["name_genre"])
+        of_albums = set(self.read_sql(f"WITH {self._sql_genres()} SELECT DISTINCT name_genre FROM of_album")["name_genre"])
+        # What is missing takes a while to find, and there are few genres that no record of yours has
+        if of_albums - genres:
+            sql = f"""
+                {sql_missing(self)}, {self._sql_genres()}
+                SELECT DISTINCT g.name_genre FROM of_album g
+                INNER JOIN missing m ON m.type = g.type AND m.id = g.id
+            """
+            genres |= set(self.read_sql(sql)["name_genre"])
+        return sorted(genres)
 
     def decades(self) -> list:
         """The decades in which something came out that is missing.
@@ -71,30 +80,38 @@ class Discover(DBStorage):
         Args:
             decade (int | None): The first year of the decade it came out in. None for any year,
                 also an unknown one.
-            genre (str | None): A genre of the records in the collection by its artist.
+            genre (str | None): A genre of the album. When that is not known, one of the records in the
+                collection by its artist counts.
             limit_artist (bool): Whether to give only the best known few of each artist.
             page (int): Which page, from 1. One past the end gives the last one.
 
         Returns:
             dict: The `releases`, each once with all its `artists` in the collection, the `page`
-                and how many `pages` and releases (`qty`) there are. With the first page also the
-                `best`, more of them for the radar.
+                and how many `pages` and releases (`qty`) there are. `qty_by_artist` is of how many
+                the genre is that of the artist. With the first page also the `best`, more of them for
+                the radar.
         """
         chosen = f"""
-            {sql_missing(self)},
+            {sql_missing(self)}, {self._sql_genres()},
             ranked AS (
                 SELECT *, ROW_NUMBER() OVER (
                     PARTITION BY id_artist
                     ORDER BY qty_has DESC, type, year NULLS LAST, title, id
                 ) AS place
-                FROM missing
+                FROM missing m
                 WHERE (:decade IS NULL OR year // 10 * 10 = :decade)
-                    AND (:genre IS NULL OR id_artist IN (
-                        SELECT ra.id_artist FROM release_artists ra
-                        INNER JOIN collection_items ci ON ci.id_release = ra.id_release
-                        INNER JOIN release_genres rg ON rg.id_release = ra.id_release
-                        WHERE rg.name_genre = :genre
-                    ))
+                    AND (
+                        :genre IS NULL
+                        OR EXISTS (
+                            SELECT 1 FROM of_album g WHERE g.type = m.type AND g.id = m.id AND g.name_genre = :genre
+                        )
+                        OR id_artist IN (
+                            SELECT ra.id_artist FROM release_artists ra
+                            INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+                            INNER JOIN release_genres rg ON rg.id_release = ra.id_release
+                            WHERE rg.name_genre = :genre
+                        ) AND NOT EXISTS (SELECT 1 FROM of_album g WHERE g.type = m.type AND g.id = m.id)
+                    )
             ),
             chosen AS (
                 SELECT DISTINCT type, id FROM ranked
@@ -102,7 +119,13 @@ class Discover(DBStorage):
             )
         """
         choice = {"decade": decade, "genre": genre, "limit_artist": limit_artist}
-        qty = self.read_sql(f"{chosen} SELECT COUNT(*) FROM chosen", **choice).item()
+        sql = f"""
+            {chosen}
+            SELECT COUNT(*), COUNT(*) FILTER (NOT EXISTS (
+                SELECT 1 FROM of_album g WHERE g.type = c.type AND g.id = c.id
+            )) FROM chosen c
+        """
+        qty, qty_by_artist = self.read_sql(sql, **choice).row(0)
         page, pages = divide(qty, QTY_PER_PAGE, page)
         # From `missing`, for the artists of a release that are not of the genre, or have better known
         # releases of their own
@@ -127,6 +150,13 @@ class Discover(DBStorage):
             "releases": releases[:QTY_PER_PAGE],
             "best": releases if page == 1 else [],
             "qty": qty,
+            "qty_by_artist": qty_by_artist,
             "page": page,
             "pages": pages,
         }
+
+    def _sql_genres(self) -> str:
+        """A part of a query, with `of_album`: the genres of the albums that a load has the details of."""
+        # A database from before the app kept them does not have the table
+        table = "album_genres" if self.table_exists("album_genres") else "(SELECT '' AS type, 0 AS id_album, '' AS name_genre WHERE false)"
+        return f"of_album AS (SELECT type, id_album AS id, name_genre FROM {table})"

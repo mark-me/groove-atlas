@@ -6,7 +6,7 @@ icon: lucide/disc-album
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | In progress | [#148](https://github.com/mark-me/groove-atlas/issues/148) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [Keep the answers of Discogs](keep-the-answers.md) |
+| [v0.9.0](../roadmap.md#v090) | Done | [#148](https://github.com/mark-me/groove-atlas/issues/148) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [Keep the answers of Discogs](keep-the-answers.md) |
 
 ## Why
 
@@ -35,5 +35,5 @@ Showing the tracks and videos: that is for [the page of an album you miss](album
 
 - [x] A load fetches the details, best known first, and goes on after a stop, checked by a test
 - [x] The time it adds to a load is measured, and the number per load follows from it
-- [ ] Discover and the radar use the genre of the album, and say for how many it is not known
+- [x] Discover and the radar use the genre of the album, and say for how many it is not known
 - [x] The code that was started for this, in `ETLMaster`, is finished or gone

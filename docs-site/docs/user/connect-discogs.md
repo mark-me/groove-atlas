@@ -39,7 +39,7 @@ The artists of your records get their picture along with the rest. For the [peop
 
 ### Albums you miss {#albums}
 
-Each load also asks for the genres, tracks and videos of 500 albums you do not have, which takes about nine minutes. Of each artist these are the ten best known, and what most people have goes first. Each album is asked for once. No page shows them yet.
+Each load also asks for the genres, tracks and videos of 500 albums you do not have, which takes about nine minutes. Of each artist these are the ten best known, and what most people have goes first. Each album is asked for once. With the genres, [Discover](discover.md) puts an album under its own genre. No page shows the tracks and videos yet.
 
 ### Make it your own
 
