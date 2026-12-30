@@ -39,7 +39,7 @@ There is not one graph but several, as each question needs other points.
 | -------- | ------ | ------------ | ----- | -- |
 | Who has played with whom? | Artists | A member, another name, or a record together | [Connections](../user/connections.md#connections) | Released |
 | Which artists hang together? | Artists | The same | Communities, in [**Everyone at once**](../user/connections.md#everyone) | Released, goes in [v0.10.0](../project/roadmap.md#v0100) |
-| How do I get from one artist to another? | Artists and albums | Being on that album, or belonging together | [Connections along albums](../project/features/along-albums.md) | [v0.10.0](../project/roadmap.md#v0100) |
+| How do I get from one artist to another? | Artists and albums | Being on that album, or belonging together | [**Find the way to…**](../user/connections.md#connections) | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
 | What belongs with this album? | Albums | Being alike, by people and style | [**Close to it**](../user/collection.md#record), on the page of a record | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
 | What corners does my collection have? | Albums | The same, only the strongest | [**The universe**](../user/home.md#universe), on the first page | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
 | Who kept finding each other? | People | Several albums together within a few years | [**Scenes**](../user/connections.md#scenes) | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |

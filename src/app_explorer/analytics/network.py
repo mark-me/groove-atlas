@@ -3,12 +3,11 @@
 from collections import Counter
 from dataclasses import dataclass, field
 
-import igraph as ig
-
 from db_operations import DBStorage
 
 from .artists import SQL_PICTURE
 from .ring import Size, behind, on_ring
+from .way import find_way
 
 # The kinds of tie, the closest first: a line is drawn as its closest one
 TIES = {
@@ -17,6 +16,8 @@ TIES = {
     "together": "Together on a record",
     "credit": "On the record",
 }
+# These are there without a record that shows them
+WITHOUT_RECORD = ("name", "member")
 # Of who comes next, behind the ring
 QTY_NEXT = 12
 
@@ -70,7 +71,7 @@ class Network(DBStorage):
             artist["picture"] = artist["url_image_150"] or artist["url_image"] or None
         self.communities = self.read_table("artist_community").sort("id_community").to_dicts()
         sql = """
-            SELECT e.*, r.title
+            SELECT e.*, r.title, r.url_cover, COALESCE(NULLIF(r.id_master, 0), -e.id_release) AS id_album
             FROM artist_edge e
             LEFT JOIN release r ON r.id_release = e.id_release
             ORDER BY r.year, r.title, e.detail
@@ -82,7 +83,7 @@ class Network(DBStorage):
             if row["relation_type"] not in link.ties:
                 link.ties.append(row["relation_type"])
             if row["id_release"]:
-                record = {key: row[key] for key in ("id_release", "title", "detail")}
+                record = {key: row[key] for key in ("id_release", "id_album", "title", "url_cover", "detail")}
                 link.records.append(record | {"tie": row["relation_type"]})
         for link in links.values():
             link.ties.sort(key=list(TIES).index)
@@ -224,7 +225,7 @@ class Network(DBStorage):
         return next((c for c in self.communities if c["id_community"] == id_community), None)
 
     def way(self, id_from: int, id_to: int, ties: set) -> list:
-        """The shortest way from one artist to another.
+        """The shortest way from one artist to another, along ties and albums.
 
         Args:
             id_from (int): The artist to start from.
@@ -232,20 +233,29 @@ class Network(DBStorage):
             ties (set): The kinds of tie to go along.
 
         Returns:
-            list: Each artist on the way with the link that leads to it, None for the first; empty
-                when there is no way.
+            list: Each `artist` on the way with what leads to it: the `ties` without a record, or
+                the `album` both are on and the `parts` they had in it. Empty when there is no way.
         """
-        ids = list(self.artists)
-        index = {id_artist: i for i, id_artist in enumerate(ids)}
-        links = self._along(ties)
-        graph = ig.Graph(n=len(ids), edges=[(index[x.one], index[x.other]) for x in links])
-        if index[id_to] not in graph.subcomponent(index[id_from]):
+        edges, albums = [], {}
+        for link in self._along(ties):
+            pair = (link.one, link.other)
+            edges += [(*pair, tie, None, None) for tie in link.ties if tie in WITHOUT_RECORD]
+            for record in link.records:
+                edges.append((*pair, record["tie"], record["id_album"], record["detail"]))
+                albums.setdefault(record["id_album"], record)
+        names = {id_artist: artist["name_artist"] for id_artist, artist in self.artists.items()}
+        steps = find_way(edges, names, id_from, id_to)
+        if steps is None:
             return []
-        steps = graph.get_shortest_paths(index[id_from], to=index[id_to], output="epath")[0]
-        way = [(self.artists[id_from], None)]
-        for step in steps:
-            way.append((self.artists[links[step].end(way[-1][0]["id_artist"])], links[step]))
-        return way
+        return [{"artist": self.artists[id_from], "ties": [], "album": None, "parts": []}] + [
+            {
+                "artist": self.artists[step.id_artist],
+                "ties": step.ties,
+                "album": albums.get(step.id_album),
+                "parts": step.parts,
+            }
+            for step in steps
+        ]
 
     def _along(self, ties: set) -> list:
         """The links with these kinds of tie, showing only those."""

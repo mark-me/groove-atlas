@@ -87,6 +87,12 @@
     gap: .5rem;
 }
 
+/* A long name goes on below, not off a phone */
+.net-buttons .pill {
+    max-width: 100%;
+    white-space: normal;
+}
+
 .net-kind[aria-checked="true"] {
     border-color: #A9B8BD;
 }
@@ -417,6 +423,16 @@
     text-align: center;
 }
 
+.net-between.is-album a {
+    color: inherit;
+}
+
+.net-between.is-album img {
+    display: block;
+    margin: 0 auto .375rem;
+    border-radius: 4px;
+}
+
 @media (min-width: 768px) {
     .net-picture.is-wide { display: block; }
     .net-picture.is-phone { display: none; }
@@ -437,6 +453,11 @@
     .net-between {
         max-width: 13rem;
         padding-top: 1.75rem;
+    }
+
+    .net-between.is-album {
+        max-width: 9.5rem;
+        padding-top: 0;
     }
 }
 

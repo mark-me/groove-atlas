@@ -49,5 +49,5 @@ It is tempting to give styles a point too, with a line to each album that has th
 ## 🚪 From here {#from-here}
 
 - **In the app**: [Connections](../user/connections.md#connections) has the kinds of tie, to switch on and off, and [People](../user/connections.md#people) says who counts.
-- **In the code**: [The network of artists](../developer/discogs-etl.md#network) in the developer guide, and `roles.py`, which reads the credits. Albums as steps are in [Connections along albums](../project/features/along-albums.md#code).
+- **In the code**: [The network of artists](../developer/discogs-etl.md#network) in the developer guide, and `roles.py`, which reads the credits. Albums as steps are in [the way from one artist to another](../developer/web-app.md#way).
 - **Next**: [How alike two albums are](alike.md)
