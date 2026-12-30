@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from discogs_client import Client, models
 
-from app_explorer.names import VARIOUS
+from app_explorer.names import NOBODY
 from app_explorer.roles import on_the_record
 from log_config import logging
 from utils.manage_db import TABLE_DONE
@@ -69,7 +69,7 @@ class ETLPictures(DiscogsETL):
                 UNION
                 SELECT id_artist, name_artist, role, id_release FROM release_track_artists
             )
-            WHERE id_artist NOT IN (0, {VARIOUS})
+            WHERE id_artist NOT IN {NOBODY}
                 AND id_release IN (SELECT id_release FROM collection_items)
                 AND id_artist NOT IN (SELECT id_artist FROM artist)
                 AND id_artist NOT IN (SELECT id_artist FROM picture_asked)

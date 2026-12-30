@@ -85,7 +85,7 @@ flowchart TB
 - **Collection:** `collection_items` is made anew in each load. A row with the value of the collection is added each time. After the last record, `keep_copies` adds the list to `collection_copies`. A load that goes on after a stop replaces what it had kept there, so each load is in it once.
 - **Wantlist:** `wantlist` is replaced as a whole, once all its pages are in. When Discogs does not give one of them, the list of the load before stays.
 - **Release:** when Discogs cannot give it, or gives something that is not JSON, the error is logged and the load goes on. Its market data is added in each load, with the price in the [chosen currency](../user/settings.md#currency); the rest is skipped when the record is in the database already. Its artists are always looked at, so one that Discogs could not give before gets another chance.
-- **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. When Discogs fails to give its releases, the artist gets no row, so the next load tries again. Discogs answers "not found" for the artists "Various" and "No Artist", so they get no row, and a page shows "Various" or "Unknown artist" without a link. If it ever gives "Various", its releases are left out: there is no end to them.
+- **Artist:** skipped when in the database already. Otherwise its profile, releases, images, aliases, groups, members and links are stored. When Discogs fails to give its releases, the artist gets no row, so the next load tries again. Discogs answers "not found" for the artists "Various", "Unknown Artist" and "No Artist", so they get no row, and a page shows "Various" or "Unknown artist" without a link. If it ever gives one of them, its releases are left out: there is no end to them.
 
 ### Refreshing the releases {#refresh}
 
@@ -154,7 +154,7 @@ The points are the artists with a record in the collection, and those outside it
 - who is a member, group or other name of at least two artists in the collection;
 - who plays on five records or more, of more than one artist (`MUSICIAN_RECORDS`).
 
-"Various" is never a point, as it would tie artists that have nothing in common.
+"Various", "Unknown Artist" and "No Artist" are never a point, as they would tie artists that have nothing in common. Which ids are nobody is in `NOBODY` in `names.py`.
 
 | `relation_type` | Two artists are tied when |
 | --------------- | ------------------------- |

@@ -14,12 +14,6 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 | ----- | ---- | ------ | ---- |
 | How alike two artists are is divided by the wrong number, so it gets lower the more genres and styles they have | Low | **Similar artists** can leave out artists that share nearly every style, when both have many | [#201](https://github.com/mark-me/groove-atlas/issues/201) |
 
-## 🕸️ Connections {#connections}
-
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| "Unknown Artist", as Discogs calls a musician without a name, counts as one person | Low | In **Connections** it can tie artists that have nothing in common, and it can be in the list of **People** | [#204](https://github.com/mark-me/groove-atlas/issues/204) |
-
 ## 🧰 Development {#development}
 
 | Issue | Risk | Impact | More |
