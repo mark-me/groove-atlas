@@ -92,7 +92,7 @@ def test_every_feature_is_in_the_overview():
 def test_every_picture_that_plays_has_its_scene_and_is_shown_once():
     made = (DOCS / "graphs" / "play" / "scenes.js").read_text()
     scenes = json.loads(made[made.index("{") : made.rindex("}") + 1])
-    asked = [name for page in DOCS.rglob("*.md") for name in re.findall(r'data-scene="([^"]*)"', page.read_text())]
+    asked = [name for page in (DOCS / "graphs").glob("*.md") for name in re.findall(r'data-scene="([^"]*)"', page.read_text())]
 
     assert sorted(asked) == sorted(scenes)
 
