@@ -7,6 +7,12 @@
 {# The years that music is from #}
 {% macro years(first, last) %}{% if first == last %}from {{ first }}{% else %}{{ first }} to {{ last }}{% endif %}{% endmacro %}
 
+{# The year of the music on a record, and that of its pressing when it is another one. The first is
+   that of the pressing when it is not known #}
+{% macro both_years(music, pressing) -%}
+  {{ music or pressing or '' }}{% if music and pressing and music != pressing %} · {{ pressing }} pressing{% endif %}
+{%- endmacro %}
+
 {# The artists that a record is by, with a link to those with a page #}
 {% macro by_artists(artists) -%}
   {% for artist in artists %}{% if artist.name_artist %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist|plain_name }}</a>{% else %}{{ name_without_page(artist.id_artist) }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
@@ -86,7 +92,7 @@
             <img src="{{ item.url_cover or item.url_thumbnail or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />
             {{ item.title }}
           </a>
-          <span>{{ [item.year_released or none, item.formats|default([])|map(attribute='name_format')|unique|join(', ')]|select|join(' · ') }}</span>
+          <span>{{ [both_years(item.year, item.year_pressing), item.formats|default([])|map(attribute='name_format')|unique|join(', ')]|select|join(' · ') }}</span>
         </li>
       {% endfor %}
     </ul>

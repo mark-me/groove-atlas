@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 {# Your records that many want and few have. analytics/wanted.py says how long the queues are #}
-{% from 'macro_cards.html' import day, records -%}
+{% from 'macro_cards.html' import both_years, day, records -%}
 {% macro ratio(number) %}{{ '{:,.0f}'.format(number) if number >= 10 else ('%.1f'|format(number))|replace('.0', '') }}{% endmacro %}
 {% macro sale(record) %}{% if not record.for_sale %}none for sale{% else %}{{ '{:,}'.format(record.for_sale) }} for sale{% if record.price is not none %} from {{ record.price|money(record.currency|symbol(currency)) }}{% endif %}{% endif %}{% endmacro %}
 
@@ -22,7 +22,7 @@
             <a href="{{ url_for('collection_item', id_release=record.id_release) }}" class="queue">
               <img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="64" height="64" loading="lazy" alt="" />
               <span class="queue-about">
-                <b>{{ record.title }}</b>
+                <span><b>{{ record.title }}</b>{% if record.year %} <span class="queue-numbers">{{ both_years(record.year, record.year_pressing) }}</span>{% endif %}</span>
                 <span class="queue-people" aria-hidden="true"><i class="queue-has"></i><i class="queue-wants" style="--figures: {{ record.figures }}"></i></span>
                 <span class="queue-numbers">{{ '{:,}'.format(record.want) }} want it, {{ '{:,}'.format(record.have) }} {{ 'has' if record.have == 1 else 'have' }} it · {{ sale(record) }}</span>
               </span>
@@ -36,9 +36,9 @@
       <summary>As a table</summary>
       <div class="table-responsive">
         <table class="table table-sm w-auto mt-2">
-          <thead><tr><th>Record</th><th class="text-end">Want it for each who has it</th><th class="text-end">Want it</th><th class="text-end">Have it</th><th class="text-end">For sale</th><th class="text-end">Lowest price</th></tr></thead>
+          <thead><tr><th>Record</th><th>Year</th><th class="text-end">Want it for each who has it</th><th class="text-end">Want it</th><th class="text-end">Have it</th><th class="text-end">For sale</th><th class="text-end">Lowest price</th></tr></thead>
           {% for record in wanted.records %}
-            <tr><td><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a></td><td class="text-end">{{ '{:,.2f}'.format(record.ratio) }}</td><td class="text-end">{{ '{:,}'.format(record.want) }}</td><td class="text-end">{{ '{:,}'.format(record.have) }}</td><td class="text-end">{{ '{:,}'.format(record.for_sale) if record.for_sale else 'None' }}</td><td class="text-end">{% if record.for_sale and record.price is not none %}{{ record.price|money(record.currency|symbol(currency)) }}{% endif %}</td></tr>
+            <tr><td><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a></td><td>{{ both_years(record.year, record.year_pressing) }}</td><td class="text-end">{{ '{:,.2f}'.format(record.ratio) }}</td><td class="text-end">{{ '{:,}'.format(record.want) }}</td><td class="text-end">{{ '{:,}'.format(record.have) }}</td><td class="text-end">{{ '{:,}'.format(record.for_sale) if record.for_sale else 'None' }}</td><td class="text-end">{% if record.for_sale and record.price is not none %}{{ record.price|money(record.currency|symbol(currency)) }}{% endif %}</td></tr>
           {% endfor %}
         </table>
       </div>

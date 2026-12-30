@@ -17,10 +17,12 @@ What changed for who uses the app, the newest first.
 - The app has a look of its own on every page: a dark petrol ground, panels with the corners of an old television, headings in the letter of the tuner, and one cream button for what you mostly want to do. An atom turns while you wait. The page to log in, one that is not there and the one without a connection have boomerangs and stars around them ([#260](https://github.com/mark-me/groove-atlas/issues/260)).
 - [The settings](../user/settings.md) are in three tabs: **Loading**, **Discogs** and **Password**. The address of the app is next to the access to Discogs, which needs it. A dot on a tab says that something on it needs your attention ([#263](https://github.com/mark-me/groove-atlas/issues/263)).
 - The steps of [a load](../user/connect-discogs.md#load) are a numbered track, with a check for what is done, and the one that runs stands out. They looked like a legend ([#285](https://github.com/mark-me/groove-atlas/issues/285)).
+- A record from another year than its music has both in one way, such as **1971 · 2020 pressing**: on its page, below the covers in **Figures**, with the prices and in **Rare and wanted** ([#266](https://github.com/mark-me/groove-atlas/issues/266)).
 - The screenshots in the user guide are of a real collection, with the covers and the pictures of artists blurred ([#277](https://github.com/mark-me/groove-atlas/issues/277)).
 
 ### 🩹 Fixed
 
+- The covers of a year in [Figures](../user/figures.md#years) say the year they were chosen by. They said that of the pressing, so 1971 could have 2020 below a cover ([#258](https://github.com/mark-me/groove-atlas/issues/258)).
 - The percentage of [a load](../user/connect-discogs.md#load) is about the whole load. It stood still at 99% after the last record, while the lists, the pictures and the albums you miss could take most of an hour. The time left counts them too ([#256](https://github.com/mark-me/groove-atlas/issues/256)).
 - Every page says at its foot that the data comes from Discogs, and that the app is not affiliated with it, as the terms of the Discogs API ask ([#279](https://github.com/mark-me/groove-atlas/issues/279)).
 

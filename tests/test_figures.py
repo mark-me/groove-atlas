@@ -113,3 +113,36 @@ def test_the_rays_go_round_with_the_clock(app_dir):
         assert all(abs(x**2 + y**2 - NAMES**2) < 100 for x, y in names)
         assert all(abs(a[0] - b[0]) > 40 or abs(a[1] - b[1]) > 18 for i, a in enumerate(names) for b in names[:i])
     assert rays([]) == []
+
+
+@pytest.mark.parametrize(("query", "years"), [
+    # The reissue has both, and what was pressed in the year of its music one
+    ("music=1971", ["1971", "1971 · 2020 pressing"]),
+    # Of these the year of the music is not known, so it is that of the pressing
+    ("music=1974", ["1974", "1974"]),
+    ("music=0", []),
+    ("added=2020", ["1971", "1971 · 2020 pressing", "1974"]),
+])
+def test_a_cover_has_the_year_it_was_chosen_by(collection, client, query, years):
+    page = client.get(f"/figures?{query}").text.partition('id="chosen"')[2]
+
+    assert sorted(re.findall(r"<span>(\d{4}(?: · \d{4} pressing)?)", page)) == years
+
+
+@pytest.mark.parametrize(("music", "pressing", "text"), [
+    (1971, 2020, "1971 · 2020 pressing"), (1971, 1971, "1971"), (1971, None, "1971"), (1971, 0, "1971"),
+    (None, 2020, "2020"), (0, 0, ""),
+])
+def test_the_two_years_are_written_in_one_way(client, music, pressing, text):
+    macro = client.application.jinja_env.get_template("macro_cards.html").module.both_years
+
+    assert str(macro(music, pressing)) == text
+
+
+@pytest.mark.parametrize("address", ["/collection_item/11", "/figures/rare"])
+def test_a_reissue_has_both_years(collection, app_dir, client, address):
+    db = DBStorage(str(app_dir / "collection.db"))
+    db.execute_sql("UPDATE release SET year = 2020 WHERE id_release = 11")
+    db.execute_sql("UPDATE release_stats SET qty_want = 100, qty_has = 10")
+
+    assert "1971 · 2020 pressing" in client.get(address).text

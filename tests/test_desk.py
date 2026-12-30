@@ -105,6 +105,9 @@ def test_a_slider_shows_its_records_with_what_changed_at_discogs(history, genres
     history((ONE, {1: 11, 2: 12, 3: 14}, {11: 20, 12: 10, 14: 5}), (TWO, {1: 11, 2: 12, 3: 14}, {11: 21, 12: 4, 14: 9}))
     genres(r11=["Rock", "Jazz"], r12=["Rock"], r14=["Folk"])
     db = DBStorage(str(app_dir / "collection.db"))
+    db.execute_sql("DELETE FROM artist_masters")
+    db.execute_sql("UPDATE collection_items SET id_master = 900, year_released = 2020 WHERE id_release = 11")
+    db.execute_sql("INSERT INTO artist_masters (id_artist, id_master, type, role, year) VALUES (1, 900, 'master', 'Main', 1971)")
     db.execute_sql(f"UPDATE release_stats SET qty_want = 100, qty_for_sale = 9 WHERE dt_loaded < '{TWO}'")
     db.execute_sql(f"UPDATE release_stats SET qty_want = 130, qty_for_sale = 4 WHERE dt_loaded >= '{TWO}'")
 
@@ -115,6 +118,7 @@ def test_a_slider_shows_its_records_with_what_changed_at_discogs(history, genres
     assert '130 <span class="text-body-secondary">(+30)</span>' in records
     assert '4 <span class="text-body-secondary">(−5)</span>' in records
     assert "too few records" in records
+    assert records.count("1971 · 2020 pressing") == 1
     # One that does not exist shows nothing
     assert 'id="desk-records"' not in section(client, "?group=Polka")
 

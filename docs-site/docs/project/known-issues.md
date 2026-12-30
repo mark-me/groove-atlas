@@ -8,12 +8,6 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 
 **Risk** is how likely the problem is to bite, and how bad it is when it does.
 
-## 📊 Figures {#figures}
-
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The covers of a year that was chosen show the year of the pressing, while they were chosen by the year of the music | Low | Whoever chooses 1971 can see 2020 below a cover. The counts are right | [#258](https://github.com/mark-me/groove-atlas/issues/258) |
-
 ## 🧰 Development {#development}
 
 | Issue | Risk | Impact | More |
