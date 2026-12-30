@@ -4,6 +4,7 @@ from .derive_alike import DeriveAlike
 from .derive_artist_network import DeriveArtistNetwork
 from .derive_artists import DeriveArtist
 from .derive_scenes import DeriveScenes
+from .derive_open_stars import DeriveOpenStars
 from .derive_style_map import DeriveStyleMap
 from .derive_universe import DeriveUniverse
 from .progress import Progress
@@ -14,7 +15,7 @@ class DiscogsDerive:
 
     This class initializes and runs the derivation processes: what the pages show of each artist,
     who is alike, the network of artists, which albums are close to each other, the map of styles,
-    the galaxies the albums are in, and the scenes of people who kept playing together.
+    the galaxies the albums are in, where the albums you miss belong, and the scenes of people who kept playing together.
     """
     def __init__(self, file_db: str) -> None:
         """Initializes DiscogsDerive with database information.
@@ -29,6 +30,7 @@ class DiscogsDerive:
         self.alike = DeriveAlike(file_db=file_db)
         self.style_map = DeriveStyleMap(file_db=file_db)
         self.universe = DeriveUniverse(file_db=file_db)
+        self.open_stars = DeriveOpenStars(file_db=file_db)
         self.scenes = DeriveScenes(file_db=file_db)
 
     def start(self, progress: Progress) -> None:
@@ -50,5 +52,7 @@ class DiscogsDerive:
         self.style_map.process()
         progress.now("which galaxies the albums are in")
         self.universe.process()
+        progress.now("where the albums you miss belong")
+        self.open_stars.process()
         progress.now("who kept playing together")
         self.scenes.process()

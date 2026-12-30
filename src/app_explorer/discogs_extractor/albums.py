@@ -56,10 +56,15 @@ class Albums(DBStorage):
                 found.setdefault(self.album_of[id_release], set()).add(id_artist)
         return found
 
-    def leaders(self) -> dict[int, set]:
-        """The artists of each album, where a group named after a member counts as that member."""
+    def leaders(self, artists: dict | None = None) -> dict[int, set]:
+        """The artists of each album, where a group named after a member counts as that member.
+
+        Args:
+            artists (dict | None): The artists per album, when it is not about those of the collection.
+        """
         members = self._members()
-        return {album: {leader(artist, self.names, members) for artist in by} for album, by in self.artists.items()}
+        artists = self.artists if artists is None else artists
+        return {album: {leader(artist, self.names, members) for artist in by} for album, by in artists.items()}
 
     def years(self) -> dict[int, int]:
         """The earliest year that is known of each album."""

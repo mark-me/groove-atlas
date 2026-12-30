@@ -147,6 +147,7 @@ In this order:
 | `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
 | `DeriveStyleMap` | `style_place` and `style_line`: [the map of styles](#styles) |
 | `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page |
+| `DeriveOpenStars` | `open_star` and `open_star_next`: [where the albums you miss belong](#open-stars) in those galaxies |
 | `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
 
 ### The network of artists {#network}
@@ -209,6 +210,24 @@ flowchart LR
 | Memory | 380 MB | 700 MB |
 
 The 4,000 were drawn from the 1,412, with repeats. The memory is that of the whole process.
+
+### Where the albums you miss belong {#open-stars}
+
+`open_stars.py` works it out, and `DeriveOpenStars` reads and stores. It runs after the galaxies and moves nothing of them. No page shows it yet: that is [#226](https://github.com/mark-me/groove-atlas/issues/226).
+
+1. **Which albums**: what is missed by an artist of the collection ([D4](../project/decisions.md#d4)) and has [its details](#albums). Who is on it follows from its tracks, as Discogs has no other credits for an album.
+2. **How alike** each is to every album of the collection, as it would be if it were there. What is rare is that of the collection, so a missed album changes nothing for the others.
+3. **The galaxy** is the one it has the strongest ties with, and then the group in it, as for a new album.
+4. **Which are kept**: per galaxy the 36 (`KEPT`) that fit best with four albums by other artists, one per artist. The page is to show twelve. What is hidden with **Not for me** is kept too, so it can be brought back without a load.
+
+`open_star_next` has those four albums, with the people and the styles they share.
+
+| Measured with 6,791 missed albums, next to 1,412 of the collection | |
+| --- | --- |
+| Time | 3 seconds |
+| Memory | 340 MB, as much as the galaxies |
+
+The missed albums are real, and so many that all of ten per artist are there. Their styles and people were made up from other albums by the same artist. They are compared 500 at a time (`AT_ONCE`), or the memory would grow with their number: 10 GB when all that is missed is compared at once.
 
 ### The map of styles {#styles}
 
