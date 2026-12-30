@@ -6,7 +6,7 @@ icon: lucide/users-round
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../roadmap.md#v0100) | In progress | [#206](https://github.com/mark-me/groove-atlas/issues/206) | [Connections](connections.md) · [The people behind your records](people.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) · [Close to it](close-to-it.md) · [D5](../decisions.md#d5) |
+| [v0.10.0](../roadmap.md#v0100) | Done | [#206](https://github.com/mark-me/groove-atlas/issues/206) | [Connections](connections.md) · [The people behind your records](people.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) · [Close to it](close-to-it.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -20,7 +20,7 @@ In the trial it found, without knowing them, the players behind Aretha Franklin,
 
 Opening one shows its people as tracks on a tape, as on **People**: a block for each record, at its year. The tape has the twelve who are on the most of its albums, and everyone is below it. So you see who was there from the start, and who came later. Below it are its records, with who of the scene is on each.
 
-The page of a person and of a record say which scene they belong to, with a link.
+The page of a person and of a record say which scene they belong to, with a link. A record can be in more than one, the largest first.
 
 ## Rules
 
@@ -51,7 +51,7 @@ Naming a scene yourself, scenes on records you do not have, and a scene around a
 - [x] A band on its own records is no scene, and its members on those of others can be, checked by a test
 - [x] People who are together on records years apart are not tied, checked by a test
 - [x] The same collection gives the same scenes, checked by a test
-- [ ] Every person and record on the page of a scene leads to its page, and those lead back
+- [x] Every person and record on the page of a scene leads to its page, and those lead back
 - [x] Without a scene there is no tab, and an old address of one says that it is gone
 - [x] It works on a screen of 360 pixels wide, with the keyboard and with a screen reader
 - [x] The user guide and its screenshots show it
@@ -76,4 +76,4 @@ How a load finds them, and what it stores, is in the developer guide: [The scene
 Two pull requests, after **Close to it**:
 
 1. **The tab and the page of a scene** ([#211](https://github.com/mark-me/groove-atlas/issues/211)): built.
-2. **The scene on the pages of a person and a record** ([#212](https://github.com/mark-me/groove-atlas/issues/212)), with a link.
+2. **The scene on the pages of a person and a record** ([#212](https://github.com/mark-me/groove-atlas/issues/212)), with a link: built.

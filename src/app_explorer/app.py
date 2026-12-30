@@ -332,6 +332,7 @@ def artist(id_artist):
         releases_loaded=artists.releases_loaded(id_artist=id_artist),
         on_records=person["records"] if person else [],
         has_connections=artists.has_connections(id_artist=id_artist),
+        in_scenes=Scenes(file_db=file_db).of_person(id_artist),
         title=plain_name(dict_artist["name_artist"]),
     )
 
@@ -386,6 +387,7 @@ def collection_item(id_release: int):
             [row["name_style"] for row in release["styles"]],
         ),
         people=People(file_db=file_db).with_others(id_release=id_release),
+        in_scenes=Scenes(file_db=file_db).of_record(id_release),
         turntable=sides(release["tracks"], release["videos"]),
         close=close,
         alike=sounds_like(records, id_release, QTY_ALIKE, without=tuple(one["id_release"] for one in close)),
@@ -672,6 +674,7 @@ def person(id_artist: int):
         person=found,
         about=people.about(found),
         has_connections=Artists(file_db=file_db).has_connections(id_artist=id_artist),
+        in_scenes=Scenes(file_db=file_db).of_person(id_artist),
         title=found["name_artist"],
     )
 

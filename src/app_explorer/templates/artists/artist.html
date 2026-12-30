@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% import 'macro_cards.html' as card_macro -%}
+{% import 'scenes/macro_scenes.html' as scene_macro -%}
 {% import 'people/macro_people.html' as people_macro with context -%}
 
 {% macro label(item) -%}
@@ -60,6 +61,7 @@
         <li><a href="{{ url_for('artist', id_artist=artist.id_artist, work='have', _anchor='work') }}"><span class="artist-dot artist-have"></span>{{ card_macro.records(work.qty_have) }} you have</a></li>
         {% if work.qty_miss %}<li><a href="{{ url_for('artist', id_artist=artist.id_artist, work='miss', _anchor='work') }}"><span class="artist-dot"></span>{{ '{:,}'.format(work.qty_miss) }} you miss</a></li>{% endif %}
       </ul>
+      {{ scene_macro.belongs_to(in_scenes) }}
     </div>
     <div class="opener-on">
       {% if artist.labels %}

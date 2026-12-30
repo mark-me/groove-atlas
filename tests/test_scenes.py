@@ -124,6 +124,46 @@ def test_someone_else_of_the_scene_leads_to_it(studio, client):
     assert (answer.status_code, answer.headers["Location"]) == (302, "/scene/201")
 
 
+def test_who_and_what_is_in_a_scene_leads_to_it(studio, client):
+    pages = {kind: re.findall(r"\d+", " ".join(map(str, some))) for kind, some in {
+        "person": range(201, 206), "collection_item": range(3000, 3004), "artist": range(100, 104),
+    }.items()}
+    leading = {
+        (kind, int(id_)) for kind, some in pages.items() for id_ in some if ids(client.get(f"/{kind}/{id_}").text, "scene") == [201]
+    }
+
+    # Not the one outside it, their record, or who the records are by
+    assert leading == {("person", id_) for id_ in range(201, 205)} | {("collection_item", id_) for id_ in range(3000, 3003)}
+    assert "Player 201, Player 202 and Player 203</b></a>, <span class=\"text-nowrap\">1990<" in client.get("/person/204").text
+
+
+def test_an_artist_with_a_page_and_another_pressing_lead_to_the_scene(studio, client):
+    studio(
+        "UPDATE release_credits SET id_artist = 100 WHERE id_artist = 204",
+        "UPDATE collection_items SET id_master = 77 WHERE id_release IN (3002, 3003)",
+        "UPDATE release SET id_master = 77 WHERE id_release IN (3002, 3003)",
+    )
+
+    assert client.get("/person/100").headers["Location"] == "/artist/100"
+    for page in ("/artist/100", "/collection_item/3003"):
+        [id_scene] = ids(client.get(page).text, "scene")
+        assert client.get(f"/scene/{id_scene}").status_code == 200
+
+
+def test_a_record_can_be_in_two_scenes(studio, client, app_dir):
+    # The largest first
+    for sql in (
+        "INSERT INTO scene SELECT 205, 9, 1980, 1984",
+        "INSERT INTO scene_person SELECT 205, 205, 0, 9",
+        "INSERT INTO scene_album SELECT 205, id_release, 0, year, people FROM scene_album WHERE id_release = 3000",
+    ):
+        DBStorage(str(app_dir / "collection.db")).execute_sql(sql)
+    page = client.get("/collection_item/3000").text
+
+    assert ids(page, "scene") == [205, 201]
+    assert "Player 205</b></a>, <span class=\"text-nowrap\">1980–1984<" in page
+
+
 def test_a_scene_that_went_says_so(studio, client):
     assert "Scenes</a>" in client.get("/people").text
     studio("DELETE FROM release_credits WHERE id_release = 3002")
@@ -140,6 +180,7 @@ def test_a_database_from_before_the_scenes_has_none(studio, client, app_dir):
 
     assert "Scenes</a>" not in client.get("/connections").text
     assert client.get("/scenes").status_code == 200 and client.get("/scene/201").status_code == 404
+    assert client.get("/person/201").status_code == client.get("/collection_item/3000").status_code == 200
 
 
 def test_the_instrument_can_come_from_another_pressing(studio, client):

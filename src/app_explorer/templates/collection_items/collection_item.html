@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% import 'macro_cards.html' as card_macro -%}
+{% import 'scenes/macro_scenes.html' as scene_macro -%}
 {% import 'collection_items/macro_record.html' as record_macro -%}
 
 {% block content %}
@@ -19,6 +20,7 @@
     {% for format in item.formats %}{% set _ = facts.append(('%s × '|format(format.qty_format) if format.qty_format not in (none, '', '0', '1') else '') ~ format.name_format) %}{% endfor %}
     {% for label in item.labels %}{% set _ = facts.append(label.name_label|plain_name ~ (' ' ~ label.catno if label.catno and label.catno|lower != 'none' else '')) %}{% endfor %}
     {% if facts %}<p>{{ facts|unique|join(' · ') }}</p>{% endif %}
+    {{ scene_macro.belongs_to(in_scenes) }}
   </div>
   <div class="opener-on">
     {% if item.genres or item.styles %}
