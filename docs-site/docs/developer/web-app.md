@@ -86,6 +86,16 @@ cd docs-site
 uv run python build_help.py --strict
 ```
 
+### Pictures that play {#pictures}
+
+The pages of [The Graphs Explained](../graphs/index.md) have pictures that change in steps. `docs-site/graph_scenes.py` makes what they show, on made-up collections and with igraph where a method decides, so a picture shows what the method does and not what someone drew. Its result, `docs/graphs/play/scenes.js`, is committed. `play.js` in that folder draws it, and nothing comes from outside. To change a picture, change the script and run it:
+
+```bash
+uv run python docs-site/graph_scenes.py
+```
+
+A page shows one with `<div class="graph-play" data-scene="groups"></div>`. The text around it has to do without: who has scripts off sees no picture.
+
 ### Screenshots in the user guide {#screenshots}
 
 `docs-site/screenshots.py` makes them, from the app with a made-up collection: it answers as Discogs would, loads that, and opens each screen in a browser without a window. Run it by hand when a screen changes, and before each release:
