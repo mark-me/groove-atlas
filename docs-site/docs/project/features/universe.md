@@ -6,7 +6,7 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../roadmap.md#v0100) | In progress | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.10.0](../roadmap.md#v0100) | Done | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 It was tried on a real collection of 1,412 albums, with a sketch of the page: see [What was tried](#tried). It takes the place of the starry sky on the first page, and of its list of artists by genre: two pictures of the same collection ask for a choice nobody needs, and **Artists** can filter by genre.
 
@@ -24,7 +24,7 @@ The sky puts every artist in one genre: the one that most of their records have.
 - **Choosing a galaxy** flies into it. It falls apart in up to five groups, each with its styles, its two main artists and its number of albums. The most typical albums are in the middle of a group.
 - **Outsiders** are faint stars in a ring around the group they are closest to. An album that fits nowhere floats between the galaxies.
 - **Lighting up an artist**, by typing a name, colours all their albums and dims the rest, with the number in each galaxy. That shows at once who is in one corner and who is all over the place.
-- **Choosing a star** in an open galaxy shows a card with the album, and what is [close to it](close-to-it.md). Choosing one of those goes there, so you can walk on from album to album.
+- **Choosing a star** shows a card with the album, and what is [close to it](close-to-it.md). Choosing one of those goes there, so you can walk on from album to album. From the overview it opens the galaxy of that album first.
 - **A few bundles of thin lines** run between the galaxies. Each is one album that ties two of them nearly by itself: it leaves that album as one line, and fans out to every album it shares a player with. Choosing a bundle lights up its albums and dims the rest, with a card that names each of them and through whom.
 
 ## Rules
@@ -41,7 +41,7 @@ The sky puts every artist in one genre: the one that most of their records have.
 - **Choosing a bundle opens nothing.** A line belongs to two galaxies, so it is not clear which one it would be. The albums on its card lead to their place. Escape, the cross, or choosing an empty place ends it.
 - **Galaxies that are tied** are next to each other where that fits, so the lines are short and hardly cross.
 - **On a phone** there are no lines, as they would run over several screens. What ties the galaxies is in the list, there and on a wide screen, and choosing it shows the same card.
-- **The open galaxy and the artist** are in the address, so going back returns to them.
+- **The open galaxy, the album and the artist** are in the address, so going back returns to them.
 - **As a list** below it has every album by galaxy and group, the outsiders and the loose ones included.
 - **On a phone** the galaxies are below each other, and the groups of an open one too where they do not fit side by side.
 - **A small collection**: with fewer than two galaxies, all albums are in one, without a name. Up to about forty albums a third of them can be loose.
@@ -93,10 +93,10 @@ Each with what the trial suggests.
 - [x] The album of a bundle has at least half of the ties between its two galaxies, and a line to each of them, checked by a test
 - [x] Choosing a bundle lights up its albums and no others, and opens nothing
 - [x] It works without records, with one, with forty and with four thousand
-- [ ] No name is over a star or another name, on a wide screen and on one of 360 pixels
-- [ ] Everything can be reached with the keyboard, and nothing moves for who asked their device for less motion
+- [x] No name is over a star or another name, on a wide screen and on one of 360 pixels
+- [x] Everything can be reached with the keyboard, and nothing moves for who asked their device for less motion
 - [x] The first page opens about as fast as with the starry sky. Measured with 1,412 albums: 0.13 s in the browser, and it was 0.11 s; the first time after a load 1.0 s, and it was 0.9 s
-- [ ] The user guide and its screenshots show it
+- [x] The user guide and its screenshots show it
 
 ## How it works {#how}
 
@@ -107,8 +107,8 @@ How a load divides the albums, and what it stores, is in the developer guide: [T
 In this order, each a pull request that works by itself:
 
 1. **Derive it** ([#208](https://github.com/mark-me/groove-atlas/issues/208)): built. The tables `album_place`, `galaxy` and `galaxy_line` are there after a load, and the picture reads them.
-2. **The picture**, with the lines ([#209](https://github.com/mark-me/groove-atlas/issues/209)): built, see [Web App](../../developer/web-app.md). Until a galaxy can be opened, choosing its name leads to its part of the list, and choosing a star opens the page of the record.
-3. **An open galaxy**, with the card and an artist lit up. The guide and the screenshots.
+2. **The picture**, with the lines ([#209](https://github.com/mark-me/groove-atlas/issues/209)): built, see [Web App](../../developer/web-app.md).
+3. **An open galaxy**, with the card and an artist lit up ([#210](https://github.com/mark-me/groove-atlas/issues/210)): built. The server draws it as a universe of its groups, so the places that the sketch gave an open galaxy are not used.
 
 What the sketch found out about drawing it:
 

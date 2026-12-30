@@ -5,6 +5,7 @@ import random
 
 from .figures import Figures, rays
 from .keep import keep
+from .look import look
 from .people import People
 from .today import Today
 from .tuner import Tuner
@@ -15,20 +16,24 @@ from .worth_finding import worth_finding
 MOST = 12
 
 
-def first_page(file_db: str, day: dt.date) -> dict:
+def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int | None = None, artist: str = "") -> dict:
     """What the first page shows on a day.
 
     Args:
         file_db (str): The database.
         day (dt.date): The day.
+        galaxy (int | None): The galaxy to open.
+        album (int | None): The release of the album to show a card of.
+        artist (str): The name of the artist to light up.
 
     Returns:
-        dict: The `universe`, as `picture` gives it, whether it still `needs_load`, and the `cards`.
+        dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, and the `cards`.
     """
     # Working it out takes a few times as long as the page. The picture is the same every day
     found = keep("universe", file_db, lambda: picture(file_db))
     return {
         "universe": found,
+        "look": look(file_db, found, galaxy, album, artist) if found else None,
         "needs_load": found is None and not Universe(file_db=file_db).is_there(),
         "cards": keep("home", file_db, lambda: cards(file_db, day), day),
     }
@@ -41,9 +46,9 @@ def picture(file_db: str) -> dict | None:
         file_db (str): The database.
 
     Returns:
-        dict | None: As `universe` gives it, with the `loose` releases, the `bundles`, and in `albums`
-            the title, the artists and the year of each release as one text. A galaxy and a group have
-            a text `about` them. None without albums, and in a database that no load has divided.
+        dict | None: As `universe` gives it, with the `loose` releases, the `bundles`, the `records` by
+            release, and in `albums` the title, the artists and the year of each as one text. A group
+            has a text `about` it too. None without albums, and in a database that no load has divided.
     """
     db = Universe(file_db=file_db)
     if not db.is_there():
@@ -53,12 +58,12 @@ def picture(file_db: str) -> dict | None:
     if found is None:
         return None
     for galaxy in found["galaxies"]:
-        for part in (galaxy, *galaxy["groups"]):
-            part["about"] = about(part)
+        for group in galaxy["groups"]:
+            group["about"] = about(group)
     names = {galaxy["id_galaxy"]: galaxy["name"] for galaxy in found["galaxies"]}
     bundles = [bundle | {"names": [names[one] for one in bundle["galaxies"]]} for bundle in bundles]
     records = Tuner(file_db).records()
-    return found | {"loose": loose, "bundles": bundles, "albums": {id_: _text(record) for id_, record in records.items()}}
+    return found | {"loose": loose, "bundles": bundles, "records": records, "albums": {id_: _text(record) for id_, record in records.items()}}
 
 
 def _text(record: dict) -> str:

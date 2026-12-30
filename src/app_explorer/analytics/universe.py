@@ -90,16 +90,19 @@ class Universe(DBStorage):
         return sorted(found.values(), key=lambda b: (-len(b["to"]), b["qty_ties"], b["id_release"], b["galaxies"]))
 
 
-def universe(galaxies: list, loose: list, bundles: list) -> dict | None:
+def universe(galaxies: list, loose: list, bundles: list, many: int = MANY, most: int = ZOOM) -> dict | None:
     """Works out where everything is. The same collection gives the same picture.
 
     Args:
-        galaxies (list): The galaxies, as `Universe.galaxies` gives them.
+        galaxies (list): The galaxies, as `Universe.galaxies` gives them. One can have a `name` and
+            a text `about` it of its own.
         loose (list): The releases in none of them.
         bundles (list): What ties them, as `Universe.bundles` gives them.
+        many (int): With fewer albums than this everything is larger.
+        most (int): So many times at most.
 
     Returns:
-        dict | None: The `galaxies`, each with its `name` too, and its `width`, `height` and `stars`:
+        dict | None: The `galaxies`, each with its `name` and `about` too, and its `width`, `height` and `stars`:
             a dictionary with the `id_release`, `x`, `y` and whether it is an outsider (`is_faint`).
             The radius of a star is `r`. In `screens` is the picture for each of SCREENS: its `width`
             and `height`, the `places` of the galaxies by their left top with the `box` they have in
@@ -109,7 +112,7 @@ def universe(galaxies: list, loose: list, bundles: list) -> dict | None:
     if not galaxies:
         return None
     qty = sum(galaxy["qty"] for galaxy in galaxies) + len(loose)
-    zoom = min(max(math.sqrt(MANY / qty), 1), ZOOM)
+    zoom = min(max(math.sqrt(many / qty), 1), most)
     drawn = [_galaxy(galaxy, zoom) for galaxy in galaxies]
     return {
         "galaxies": drawn,
@@ -137,8 +140,8 @@ def _galaxy(galaxy: dict, zoom: float) -> dict:
         for k, id_release in enumerate(group["outsiders"]):
             turn = 2 * math.pi * k / len(group["outsiders"]) - math.pi / 2
             stars.append(_star(id_release, x - left, y - top, ring, turn, is_faint=True))
-    return galaxy | {
-        "name": "Around " + " & ".join(galaxy["artists"]) if galaxy["artists"] else None,
+    names = {"name": "Around " + " & ".join(galaxy["artists"]) if galaxy["artists"] else None, "about": about(galaxy)}
+    return names | galaxy | {
         "stars": stars,
         "circles": [(x - left, y - top, r) for (x, y), (r, _) in zip(places, circles, strict=True)],
         "width": round(max(x + r for (x, _), (r, _) in zip(places, circles, strict=True)) - left + AROUND, 1),
@@ -231,7 +234,7 @@ def _name_height(galaxy: dict, pixels: float) -> float:
     if not galaxy["name"]:
         return 0
     in_line = max(pixels, NAME) / CHARACTER - 2
-    lines = sum(math.ceil(len(text) / in_line) for text in (galaxy["name"], about(galaxy)))
+    lines = sum(math.ceil(len(text) / in_line) for text in (galaxy["name"], galaxy["about"]))
     return lines * LINE + 10
 
 
@@ -248,10 +251,10 @@ def _ends(galaxies: list, bundle: dict) -> tuple:
 
 
 def _best_order(halves: list, ties: list, width: float, stretch: float) -> list:
-    """Of many orders to put the galaxies in, one that is hardly higher than the best, with short lines."""
+    """Of many orders to put the galaxies in, one that is hardly higher than the best, with short lines. Without ties, the best."""
     order = sorted(range(len(halves)), key=lambda i: (-halves[i][0] * halves[i][1], i))
     dice, tries = random.Random(1), []
-    for n in range(ORDERS if ties else 1):
+    for n in range(ORDERS):
         if n:
             dice.shuffle(order)
         middles = dict(zip(order, _pack([halves[i] for i in order], stretch, width), strict=True))
@@ -262,7 +265,7 @@ def _best_order(halves: list, ties: list, width: float, stretch: float) -> list:
         )
         tries.append((height, cost, [middles[i] for i in range(len(halves))]))
     lowest = min(height for height, *_ in tries)
-    return min((t for t in tries if t[0] <= lowest * AS_GOOD), key=lambda t: t[1])[2]
+    return min((t for t in tries if t[0] <= lowest * AS_GOOD), key=lambda t: (t[1], t[0]))[2]
 
 
 def _do_cross(one: tuple, other: tuple) -> bool:

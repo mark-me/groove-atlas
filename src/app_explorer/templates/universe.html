@@ -1,0 +1,99 @@
+{# The universe, or one galaxy of it. universe.js puts another one in its place, without the rest of the page.
+
+   The names of over a thousand albums are on the page once, in the list below. universe.js gives each star its
+   name from there; without it the stars are only for a mouse, and the list is there for everyone #}
+{% set picture = look.picture %}
+{% set kept_artist = '&artist=' ~ look.artist|urlencode if look.artist else '' %}
+{% set overview = '/' ~ ('?artist=' ~ look.artist|urlencode if look.artist else '') %}
+{% set here = '/?galaxy=%d'|format(look.galaxy.id_galaxy) ~ kept_artist if look.galaxy else overview %}
+
+{# Where something is in the picture, in percent: --x, --y and --w for a wide screen, with an m or n for the others #}
+{% macro at(places) -%}
+  {%- for screen, letter in (('wide', ''), ('middle', 'm'), ('narrow', 'n')) -%}
+    {%- set all, place = picture.screens[screen], places[screen] -%}
+    --{{ letter }}x: {{ (place.x / all.width * 100)|round(2) }}%; --{{ letter }}y: {{ (place.y / all.height * 100)|round(2) }}%; --{{ letter }}w: {{ (place.box / all.width * 100)|round(2) }}%{% if place.part %}; --{{ letter }}p: {{ place.part }}%{% endif %}{% if not loop.last %}; {% endif %}
+  {%- endfor -%}
+{%- endmacro %}
+
+{% macro classes(id_release, is_faint) -%}
+  {{- ['is-faint' if is_faint, 'is-lit' if look.lit and id_release in look.lit.albums, 'is-open' if look.card and look.card.id_release == id_release]|select|join(' ') -}}
+{%- endmacro %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/universe.css') }}" />
+<script type="module" src="{{ url_for('static', filename='universe.js') }}"></script>
+<div id="universe" hx-target="#universe" hx-select="#universe" hx-select-oob="#universe-about" hx-swap="outerHTML transition:true show:none" hx-push-url="true" hx-sync="this:replace" hx-history="false">
+<div class="universe-tools">
+  {% if look.galaxy %}
+  <a class="pill" id="universe-all" href="{{ overview }}">← All galaxies</a>
+  <p id="universe-where" data-galaxy="{{ look.galaxy.id_galaxy }}" tabindex="-1"><b>{{ look.galaxy.name or 'Your albums' }}</b> <span>{{ look.galaxy.about }}{% if look.galaxy.year_from %}, half of them from {{ look.galaxy.year_from }}{% if look.galaxy.year_to != look.galaxy.year_from %}–{{ look.galaxy.year_to }}{% endif %}{% endif %}</span></p>
+  {% endif %}
+  <form action="/">
+    {% if look.galaxy %}<input type="hidden" name="galaxy" value="{{ look.galaxy.id_galaxy }}">{% endif %}
+    <input class="form-control" type="search" id="universe-artist" name="artist" list="universe-artists" placeholder="Light up an artist" aria-label="Light up an artist" autocomplete="off" value="{{ look.artist }}"
+           hx-get="{{ url_for('universe_artists') }}" hx-trigger="input changed delay:200ms" hx-target="#universe-artists" hx-select="unset" hx-select-oob="unset" hx-swap="innerHTML" hx-push-url="false" hx-sync="this:replace">
+    <datalist id="universe-artists"></datalist>
+  </form>
+  <p id="universe-lit" role="status">
+    {%- if look.lit %}<b>{{ look.lit.name }}</b>: {{ '{:,}'.format(look.lit.albums|length) }} {{ 'album' if look.lit.albums|length == 1 else 'albums' }}{% if universe.galaxies|length > 1 %} in {{ look.lit.galaxies }} {{ 'galaxy' if look.lit.galaxies == 1 else 'galaxies' }}{% endif %}
+    {%- elif look.artist %}Nobody on your albums is called “{{ look.artist }}”{% endif %}
+    {%- if look.artist %}. <a id="universe-unlit" href="{{ '/?galaxy=%d'|format(look.galaxy.id_galaxy) if look.galaxy else '/' }}">Show everything again</a>{% endif -%}
+  </p>
+</div>
+<div class="universe{% if look.lit %} has-lit{% endif %}{% if look.galaxy %} is-opened{% endif %}" role="group" aria-label="{{ (look.galaxy.name or 'Your albums') ~ ', in groups' if look.galaxy else 'Your albums, in galaxies' }}" style="{% for screen, all in picture.screens.items() %}--{{ screen }}: {{ all.width }} / {{ all.height }}; {% endfor %}{% if look.galaxy %}view-transition-name: galaxy-{{ look.galaxy.id_galaxy }}{% endif %}">
+  {% for galaxy in picture.galaxies %}
+    {% set nth = loop.index0 %}
+    {% set places = {} %}
+    {% for screen, all in picture.screens.items() %}{% set _ = places.update({screen: dict(all.places[nth], part=(galaxy.width / all.places[nth].box * 100)|round(2))}) %}{% endfor %}
+    <div class="universe-galaxy" role="group" aria-label="{{ galaxy.name or 'Your albums' }}" style="{{ at(places) }}">
+      <svg viewBox="0 0 {{ galaxy.width }} {{ galaxy.height }}" aria-hidden="true"{% if not look.galaxy %} style="view-transition-name: galaxy-{{ galaxy.id_galaxy }}"{% endif %}>
+        <ellipse class="universe-haze" cx="{{ galaxy.width / 2 }}" cy="{{ galaxy.height / 2 }}" rx="{{ galaxy.width * 0.6 }}" ry="{{ galaxy.height * 0.6 }}" />
+        {% for star in galaxy.stars -%}
+          {#- The macro takes a while for a thousand stars -#}
+          {%- set class = classes(star.id_release, star.is_faint) if look.lit or look.card else 'is-faint' if star.is_faint -%}
+          <a href="/?album={{ star.id_release }}{{ kept_artist }}" data-star="{{ star.id_release }}"{% if class %} class="{{ class }}"{% endif %} tabindex="-1"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ picture.r }}" /></a>
+        {%- endfor %}
+      </svg>
+      {% if galaxy.name %}
+        {% set about %}<b>{{ galaxy.name }}</b> <span>{% if look.lit %}{% if look.counts[nth] %}<i>{{ look.counts[nth] }}</i>{% else %}0{% endif %} of {{ '{:,}'.format(galaxy.qty) }}{% else %}{{ galaxy.about }}{% endif %}</span>{% endset %}
+        {% if look.galaxy %}<p class="universe-name">{{ about }}</p>
+        {% else %}<a class="universe-name" href="/?galaxy={{ galaxy.id_galaxy }}{{ kept_artist }}" data-galaxy="{{ galaxy.id_galaxy }}">{{ about }}</a>{% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% for id_release in universe.loose if not look.galaxy %}
+    {% set nth = loop.index0 %}
+    {% set places = {} %}
+    {% for screen, all in picture.screens.items() %}{% set _ = places.update({screen: dict(all.loose[nth], box=2 * picture.r)}) %}{% endfor %}
+    <a class="universe-loose {{ classes(id_release, true) }}" href="/?album={{ id_release }}{{ kept_artist }}" data-star="{{ id_release }}" tabindex="-1" aria-hidden="true" style="{{ at(places) }}"></a>
+  {% endfor %}
+  {% for screen in ('wide', 'middle') if not look.galaxy and not look.lit %}
+    <svg class="universe-lines is-{{ screen }}" viewBox="0 0 {{ picture.screens[screen].width }} {{ picture.screens[screen].height }}" aria-hidden="true">
+      {% for lines in picture.screens[screen].lines %}<g data-bundle="{{ loop.index0 }}">{% for path in lines %}<path d="{{ path }}" />{% endfor %}</g>{% endfor %}
+    </svg>
+  {% endfor %}
+  <svg class="universe-defs" aria-hidden="true"><radialGradient id="haze"><stop offset="0" stop-color="#3FA9B5" stop-opacity=".45" /><stop offset="1" stop-color="#3FA9B5" stop-opacity="0" /></radialGradient></svg>
+  <div class="universe-tip" id="universe-tip" aria-hidden="true" hidden></div>
+  <section class="universe-card" id="universe-card" tabindex="-1" aria-label="What ties two galaxies" hidden>
+    <button type="button" class="btn-close" aria-label="Close"></button>
+    <div></div>
+  </section>
+  {% if look.card %}
+  {% set card = look.card %}
+  <section class="universe-card universe-album" id="universe-album" tabindex="-1" aria-label="{{ universe.albums[card.id_release] }}">
+    <a class="btn-close" id="universe-close" data-album="{{ card.id_release }}" href="{{ here }}" aria-label="Close"></a>
+    <img src="{{ card.url_cover or '/static/icons/vinyl-record.svg' }}" width="88" height="88" alt="" />
+    <h2><a href="/collection_item/{{ card.id_release }}">{{ card.title }}</a></h2>
+    <p>{{ card.artists|map(attribute='name')|join(', ') }}{% if card.year %}, {{ card.year }}{% endif %}</p>
+    <p class="text-body-secondary">{{ card.styles|sort|join(', ') or 'No style known' }}</p>
+    {% if card.why %}<p class="universe-why">{{ card.why }}</p>{% endif %}
+    {% if card.close %}
+    <h3>Close to it</h3>
+    <ul>
+      {% for one in card.close %}<li><a href="/?album={{ one.id_release }}{{ kept_artist }}">{{ universe.albums[one.id_release] }}</a><span class="text-body-secondary">{{ one.reasons|join(' · ') }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+    <p class="mb-0 mt-2"><a class="pill" href="/collection_item/{{ card.id_release }}">Open the record</a></p>
+  </section>
+  {% endif %}
+</div>
+</div>

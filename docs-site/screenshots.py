@@ -38,6 +38,7 @@ PICTURES = "https://pictures.example"
 # name: (address, the part of the page, or None for what fits in the window)
 SCREENS = {
     "universe": ("/", None),
+    "galaxy": ("/?album=1005", "#universe"),
     "artists": ("/artists?genre=Rock", None),
     "records": ("/collection_items?genre=Rock&style=Folk+Rock", None),
     "artist": ("/artist/1", None),

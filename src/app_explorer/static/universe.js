@@ -1,29 +1,28 @@
 // The universe: says which album a star is, and lights up what ties two galaxies. Stars and lines are
-// small, so it takes the one closest to the pointer, and a star before a line
+// small, so it takes the one closest to the pointer, and a star before a line. Opening a galaxy, the card
+// of an album and lighting up an artist come from the server, which puts another picture in place of this one
 import { oneStop } from './one_stop.js';
 
-const universe = document.querySelector('.universe');
-const tip = document.getElementById('universe-tip');
-const card = document.getElementById('universe-card');
-const list = document.getElementById('universe-list');
-const stars = [...universe.querySelectorAll('[data-star]')];
-const byId = new Map(stars.map(star => [star.dataset.star, star]));
-const bundles = [...list.querySelectorAll('[data-ties]')];
-// A star has the name that its album has in the list
-const names = new Map([...list.querySelectorAll('.universe-list a')].map(album => [album.getAttribute('href'), album.textContent]));
-stars.forEach(star => {
-    star.setAttribute('aria-label', names.get(star.getAttribute('href')));
-    star.removeAttribute('aria-hidden');
-});
-universe.querySelectorAll('.universe-galaxy svg').forEach(svg => svg.removeAttribute('aria-hidden'));
+const get = id => document.getElementById(id);
 const REACH = 18;
 const REACH_LINE = 10;
+// These are of the page, and stay when there is another picture
+let bundles;
+let names;
+// And these are of the picture
+let universe;
+let tip;
+let card;
+let stars;
+let byId;
 let places = null;
 let lines = null;
 let pointed = null;
 let tied = null;
 let cameFrom = null;
 let byFinger = false;
+// What to do once the next picture is there
+let next = null;
 
 // Where the stars and the lines are, from the left top of the picture. Of the two sets of lines one is there
 function measure() {
@@ -54,7 +53,10 @@ function closest(event) {
     const [x, y] = [event.clientX - corner.x, event.clientY - corner.y];
     let found = null;
     let least = REACH;
+    // Between all galaxies only those that are lit up count
+    const onlyLit = universe.matches('.has-lit:not(.is-opened)');
     for (const place of places) {
+        if (onlyLit && !place.star.classList.contains('is-lit')) continue;
         const away = Math.hypot(x - place.x, y - place.y) - place.r;
         if (away < least) [found, least] = [place.star, away];
     }
@@ -114,7 +116,11 @@ function tie(bundle, from = null) {
         return;
     }
     cameFrom = from;
+    get('universe-album')?.remove();
+    stars.forEach(star => star.classList.remove('is-open'));
     card.lastElementChild.replaceChildren(...bundles[bundle].cloneNode(true).childNodes);
+    // Here an album leads to its place in the picture
+    card.querySelectorAll('a').forEach(album => { album.href = `/?album=${album.getAttribute('href').split('/').at(-1)}`; });
     card.scrollTop = 0;
     // On the side where the most of it is not
     if (!places) measure();
@@ -123,53 +129,190 @@ function tie(bundle, from = null) {
     card.focus({ preventScroll: true });
 }
 
-oneStop(stars, star => { if (!byFinger) point(star); });
-universe.addEventListener('pointerdown', event => { byFinger = event.pointerType === 'touch'; });
-universe.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch') return;
-    point(event.target.closest('.universe-card, .universe-name') ? null : closest(event), '', event);
-});
-universe.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') point(null); });
-universe.addEventListener('focusout', () => { if (!byFinger) point(null); });
-universe.addEventListener('click', event => {
+// The galaxy that a place is in, to open it without pointing at its name
+function galaxyAt(event) {
+    return [...universe.querySelectorAll('[data-galaxy]')].find(name => {
+        const box = name.parentNode.querySelector('svg').getBoundingClientRect();
+        return event.clientX > box.left && event.clientX < box.right && event.clientY > box.top && event.clientY < box.bottom;
+    });
+}
+
+// Asks for another picture, with `then` for when it is there
+function go(address, then) {
+    next = then;
+    // Another choice before the answer is there ends this one
+    htmx.ajax('GET', address, { source: '#universe', target: '#universe' }).catch(() => {});
+}
+
+function openStar(star) {
+    go(star.getAttribute('href'), () => showCard());
+}
+
+// The card of the album is what to read next, or without one where you are
+function showCard() {
+    const place = get('universe-album') ?? get('universe-where');
+    place?.focus({ preventScroll: true });
+    if (!aboveCard()) toTop();
+}
+
+// On a phone the card is over the lower part of the window, so its star goes above that
+function aboveCard() {
+    const star = universe.querySelector('.is-open');
+    if (!star || getComputedStyle(get('universe-album')).position !== 'fixed') return false;
+    scrollBy(0, (star.firstElementChild ?? star).getBoundingClientRect().top - 150);
+    return true;
+}
+
+function toTop() {
+    if (get('universe').getBoundingClientRect().top < 70) get('universe').scrollIntoView();
+}
+
+function backTo(galaxy) {
+    go(get('universe-all').getAttribute('href'), () => {
+        document.querySelector(`[data-galaxy="${galaxy}"]`)?.focus({ preventScroll: true });
+        toTop();
+    });
+}
+
+function choose(event) {
     // Enter on a star comes without a place: that is the link itself
-    if (!event.detail || event.target.closest('.universe-card, .universe-name')) return;
-    const what = closest(event);
-    if (what === null || typeof what === 'number') {
+    const link = event.target.closest('a');
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target.closest('.universe-card, .universe-name')) return;
+    if (!event.detail) {
+        if (!link) return;
         event.preventDefault();
+        openStar(link);
+        return;
+    }
+    event.preventDefault();
+    const what = closest(event);
+    if (typeof what === 'number') {
         point(null);
         tie(what);
+    } else if (what === null) {
+        const galaxy = tied === null && galaxyAt(event);
+        point(null);
+        tie(null);
+        if (galaxy) galaxy.click();
     } else if (byFinger && what !== pointed) {
         // A finger cannot point first: one tap says what it is, the next opens it
-        event.preventDefault();
         point(what, ' · tap again to open');
-    } else if (event.target.closest('a') !== what) {
-        event.preventDefault();
-        location.href = what.getAttribute('href');
+    } else {
+        openStar(what);
     }
     byFinger = false;
-});
-card.querySelector('.btn-close').addEventListener('click', () => tie(null));
-document.addEventListener('keydown', event => { if (event.key === 'Escape') tie(null); });
-bundles.forEach((about, bundle) => {
-    const button = about.parentNode.querySelector('button');
-    button.hidden = false;
-    button.addEventListener('click', () => {
-        tie(null);
-        tie(bundle, button);
-        universe.scrollIntoView({ block: 'nearest' });
+}
+
+// After opening the page, and each time there is another picture. Says whether there was one
+function setUp() {
+    if (!get('universe') || get('universe').dataset.ready) return false;
+    get('universe').dataset.ready = 'true';
+    universe = document.querySelector('.universe');
+    tip = get('universe-tip');
+    card = get('universe-card');
+    stars = [...universe.querySelectorAll('[data-star]')];
+    byId = new Map(stars.map(star => [star.dataset.star, star]));
+    places = lines = pointed = tied = cameFrom = null;
+    // A star has the name that its album has in the list
+    stars.forEach(star => {
+        star.setAttribute('aria-label', names.get(star.dataset.star));
+        star.removeAttribute('aria-hidden');
     });
+    universe.querySelectorAll('.universe-galaxy svg').forEach(svg => svg.removeAttribute('aria-hidden'));
+    oneStop(stars, star => { if (!byFinger) point(star); });
+    universe.addEventListener('pointerdown', event => { byFinger = event.pointerType === 'touch'; });
+    universe.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch') return;
+        point(event.target.closest('.universe-card, .universe-name') ? null : closest(event), '', event);
+    });
+    universe.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') point(null); });
+    universe.addEventListener('focusout', () => { if (!byFinger) point(null); });
+    universe.addEventListener('click', choose);
+    card.querySelector('.btn-close').addEventListener('click', () => tie(null));
+    const open = universe.querySelector('.is-open');
+    if (open) {
+        measure();
+        get('universe-album').classList.toggle('is-left', places.find(place => place.star === open).x > universe.clientWidth / 2);
+    }
+    // Not for the height: that changes when the address bar of a phone slides away
+    let width = universe.clientWidth;
+    new ResizeObserver(([{ target }]) => {
+        if (target !== universe || universe.clientWidth === width) return;
+        width = universe.clientWidth;
+        places = null;
+        point(null);
+    }).observe(universe);
+    return true;
+}
+
+// Once for the page, or for one that the browser brings back
+function setUpList() {
+    const all = get('universe-list');
+    if (!all || all.dataset.ready) return;
+    all.dataset.ready = 'true';
+    bundles = [...all.querySelectorAll('[data-ties]')];
+    names = new Map([...all.querySelectorAll('.universe-list a')].map(album => [album.getAttribute('href').split('/').at(-1), album.textContent]));
+    bundles.forEach((about, bundle) => {
+        const button = about.parentNode.querySelector('button');
+        const show = () => {
+            tie(null);
+            tie(bundle, button);
+            toTop();
+        };
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            // Its albums are in two galaxies
+            if (get('universe-all') || get('universe-unlit')) go('/', show);
+            else show();
+        });
+    });
+}
+
+document.addEventListener('click', event => {
+    const link = event.target.closest?.('a');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const address = link.getAttribute('href');
+    if (address?.startsWith('#galaxy-')) {
+        get('universe-list').open = true;
+        document.querySelector(address).focus({ preventScroll: true });
+    }
+    if (event.defaultPrevented || !link.closest('#universe') || link.closest('[data-star]') || !/^\/(\?|$)/.test(address)) return;
+    event.preventDefault();
+    if (link.id === 'universe-all') backTo(get('universe-where').dataset.galaxy);
+    else if (link.id === 'universe-close') go(address, () => document.querySelector(`[data-star="${link.dataset.album}"]`)?.focus({ preventScroll: true }));
+    else if (link.id === 'universe-unlit') go(address, () => get('universe-artist').focus({ preventScroll: true }));
+    else go(address, showCard);
 });
-// The name of a galaxy leads to its part of the list
-universe.querySelectorAll('.universe-name').forEach(name => name.addEventListener('click', () => {
-    list.open = true;
-    document.querySelector(name.getAttribute('href')).focus({ preventScroll: true });
-}));
-// Not for the height: that changes when the address bar of a phone slides away
-let width = universe.clientWidth;
-new ResizeObserver(() => {
-    if (universe.clientWidth === width) return;
-    width = universe.clientWidth;
-    places = null;
-    point(null);
-}).observe(universe);
+document.addEventListener('submit', event => {
+    const form = event.target.closest('.universe-tools form');
+    if (!form) return;
+    event.preventDefault();
+    const asked = [...new FormData(form)].filter(([, value]) => value.trim());
+    go(asked.length ? `/?${new URLSearchParams(asked)}` : '/');
+});
+document.addEventListener('input', event => {
+    if (event.target.id !== 'universe-artist') return;
+    // A name that was chosen from the list, or a field that was emptied, needs no Enter
+    const isName = [...get('universe-artists').options].some(name => name.value === event.target.value);
+    const isTyped = event.inputType && event.inputType !== 'insertReplacementText';
+    if ((isName && !isTyped) || (!event.target.value && get('universe-unlit'))) event.target.form.requestSubmit();
+});
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !universe || event.target.matches?.('input')) return;
+    if (tied !== null) tie(null);
+    else (get('universe-close') ?? get('universe-all'))?.click();
+});
+document.addEventListener('htmx:afterSettle', () => {
+    // Not for the names to choose from, which come the same way
+    if (!setUp()) return;
+    next?.();
+    next = null;
+});
+document.addEventListener('htmx:historyRestore', () => {
+    setUpList();
+    setUp();
+});
+setUpList();
+setUp();
+if (universe) aboveCard();
