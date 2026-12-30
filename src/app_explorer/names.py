@@ -4,6 +4,10 @@ import re
 
 # Discogs' own artist for a compilation, with releases beyond counting and without a page
 VARIOUS = 194
+# Ids that stand for nobody in particular: a name without an artist at Discogs (0), "Various", "Unknown
+# Artist" and "No Artist". The same one on two records says nothing about those records, and fetching all
+# that is by one would never end. In a query: `NOT IN {NOBODY}`
+NOBODY = (0, VARIOUS, 355, 118760)
 
 
 def plain_name(name: str | None) -> str:

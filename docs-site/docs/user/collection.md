@@ -107,7 +107,11 @@ It opens with the cover, the artists, the year, the format and the label, since 
 
 - **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other records they are on. Those by the same artist are left out.
 - **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** opens the video of a track on the site where it is hosted; videos that belong to no track are below it.
-- **Sounds like it, from your collection**: records by others that share its styles.
+- **Close to it**: up to four albums of yours by other artists that are the closest to this one, with why: who is on both, and the styles they share. Who is on few of your albums says more than who is on many, and so does a rare style. When they share no style, it names two that often go together in your collection. Choose one to walk on from album to album.
+
+    ![Four albums that are close to the one of the page, each with the people and the styles they share](../images/screens/close.webp){ .screenshot loading=lazy }
+
+- **Sounds like it, from your collection**: other records that share its styles.
 - **You miss by** the artist: the best known albums that you do not have. They open [their page](discover.md#album) or else Discogs.
 
 What Discogs does not know of a record is left out.

@@ -90,6 +90,25 @@ class Release(DBStorage):
         """
         return self.read_sql(sql, id=self.id_release).to_dicts()[0]
 
+    def close(self, records: dict) -> list:
+        """The albums of the collection that are closest to this one, with why.
+
+        Args:
+            records (dict): The records of the collection, as `Tuner.records` gives them.
+
+        Returns:
+            list: Those of the records that are close, at most four and the closest first, each with
+                its `reasons`. Empty in a database from before a load found them.
+        """
+        if not self.table_exists("album_close"):
+            return []
+        sql = "SELECT id_release_other, people, styles, related FROM album_close WHERE id_release = :id ORDER BY place"
+        return [
+            records[other] | {"reasons": _reasons(*why)}
+            for other, *why in self.read_sql(sql, id=self.id_release).rows()
+            if other in records
+        ]
+
     def artists(self) -> list:
         """Retrieves artists associated with the release.
 
@@ -226,3 +245,25 @@ class Release(DBStorage):
             WHERE id_release={self.id_release}"""
         lst_labels = self.read_sql(sql=sql).to_dicts()
         return lst_labels
+
+
+def _reasons(people: list, styles: list, related: list) -> list:
+    """Why two albums are close, as the page says it.
+
+    Args:
+        people (list): The names of who is on both.
+        styles (list): The styles of both.
+        related (list): One style of each that are family, empty when they share one.
+    """
+    reasons = []
+    if people:
+        reasons.append(f"Both with {_and(people)}")
+    if styles:
+        reasons.append(f"Both {_and(styles)}")
+    if related:
+        reasons.append(f"{related[0]} is close to {related[1]}")
+    return reasons
+
+
+def _and(names: list) -> str:
+    return " and ".join(part for part in (", ".join(names[:-1]), names[-1]) if part)

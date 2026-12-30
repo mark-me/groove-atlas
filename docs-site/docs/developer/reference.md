@@ -196,6 +196,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.discogs_extractor.derive_alike.DeriveAlike
+    options:
+      heading_level: 3
+
 ## Database and files
 
 ::: db_operations.db.DBStorage

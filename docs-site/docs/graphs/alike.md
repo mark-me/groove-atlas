@@ -58,6 +58,6 @@ They are kept apart until the end, so the app can always say **why** two albums 
 
 ## 🚪 From here {#from-here}
 
-- **In the app**: What it will look like is in the design of [Close to it](../project/features/close-to-it.md).
-- **In the code**: `alike.py`, with the outcome of the trial, is in [the same design](../project/features/close-to-it.md#code).
+- **In the app**: [**Close to it**](../user/collection.md#record), on the page of a record.
+- **In the code**: [Albums that are close](../developer/discogs-etl.md#alike), with the outcome of the trial.
 - **Next**: [From alike to galaxies](galaxies.md)

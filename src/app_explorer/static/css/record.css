@@ -262,8 +262,23 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.record-alike li {
+/* Fewer than those, as each has its reasons below it */
+.record-close {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.record-alike li,
+.record-close li {
     max-width: none;
+}
+
+.record-close span {
+    display: block;
+}
+
+.record-close span + span {
+    margin-top: .25rem;
+    color: #F1F5F6;
 }
 
 .record-missing {
@@ -285,6 +300,7 @@
 }
 
 @media (min-width: 768px) {
+    .record-close { gap: 1.25rem; grid-template-columns: repeat(4, minmax(0, 13rem)); }
     .record-alike { gap: 1.25rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .record-missing { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

@@ -350,9 +350,12 @@ def collection_item(id_release: int):
     Args:
         id_release (int): The ID of the release.
     """
-    release = Release(id_release=id_release, file_db=file_db).data()
+    record = Release(id_release=id_release, file_db=file_db)
+    release = record.data()
     if release is None:
         abort(404)
+    records = Tuner(file_db=file_db).records()
+    close = record.close(records)
     first = next((artist for artist in release["artists"] if artist["name_artist"]), None)
     return render_template(
         "collection_items/collection_item.html",
@@ -365,7 +368,8 @@ def collection_item(id_release: int):
         ),
         people=People(file_db=file_db).with_others(id_release=id_release),
         turntable=sides(release["tracks"], release["videos"]),
-        alike=sounds_like(Tuner(file_db=file_db).records(), id_release, QTY_ALIKE),
+        close=close,
+        alike=sounds_like(records, id_release, QTY_ALIKE, without=tuple(one["id_release"] for one in close)),
         first=first,
         missing=Artists(file_db=file_db).not_in_collection(first["id_artist"])["missing"][:QTY_MISSING] if first else [],
         title=release["title"],
