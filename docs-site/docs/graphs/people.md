@@ -4,7 +4,7 @@ icon: lucide/users
 
 # People and Time
 
-**Low Sun** is the bridge because Vera is on it. So the next questions are about her, and people like her: how do you get from one to the other, who did they keep playing with, and where did it take them? Galaxies are about albums; these three are about people, and each uses the lines in another way.
+**The Low End Theory** is the bridge because Ron Carter is on it. So the next questions are about him, and people like him: how do you get from one to the other, who did they keep playing with, and where did it take them? Galaxies are about albums; these three are about people, and each uses the lines in another way.
 
 ## 🧭 The way between two artists {#way}
 
@@ -13,6 +13,8 @@ The shortest way over a graph is the one with the fewest steps. With [albums as 
 <div class="graph-play" data-scene="way"></div>
 
 There are often several ways that are as short. Then the way over the album with the fewest people wins. Two members of a trio surely know each other; two names in an orchestra of eighty perhaps do not.
+
+From Miles Davis to the Beastie Boys in three steps: that is the kind of thing nobody has in mind when buying the records.
 
 A short way is not always a meaningful one. It says that there is a line, not that the music is alike.
 
@@ -26,7 +28,7 @@ The same people can be behind records by five artists, and no sleeve says so. A 
 
 <div class="graph-play" data-scene="earned"></div>
 
-In this example four players are together in changing line-ups, on four albums by three artists from 1967 to 1970. Bass and guitar are together too, but only on the two albums by one artist. That gives no line, yet the others hold them in one scene.
+Here that finds five people who were on each other's records from 1965 to 1967. Miles Davis is not among them, as he is on one of the six only. With more of his albums from those years on your shelf he would be. A Tribe Called Quest is together twice as well, but on its own records: that is a band.
 
 The same search for [more ties inside than out](galaxies.md#groups) then finds the groups. What remains after that has to have enough people, albums and artists, and must not be mostly one artist: that would be a band with guests.
 
@@ -48,7 +50,7 @@ Each album on it can say why it is where it is: who is on many others there, and
 
 ## 🔎 What we know now {#so-far}
 
-The bridge has a name. A way shows that Theo and Rex are two albums apart, with Vera in between. A scene would say whether that was a habit or happened once, and a career whether she moved, or was in both corners all along.
+The bridge has a name. A way shows that Miles Davis and Q-Tip are two albums apart, with Ron Carter in between. The scene says that the jazz was a habit of his, and the hip-hop was not: on these records it happened once.
 
 It is time to draw it. That is less innocent than it seems.
 

@@ -4,7 +4,7 @@ icon: lucide/map
 
 # Places on a Map
 
-Where do you draw **Low Sun**? Halfway between the jazz and the rock, or among the rock with a line to the other side? Both are true, and they tell another story.
+Where do you draw **The Low End Theory**? Halfway between the jazz and the hip-hop, or among the hip-hop with a line to the other side? Both are true, and they tell another story.
 
 A graph has no places. It says who is tied to whom, not where anyone is. Every picture of a graph adds that, and a reader takes it for meaning. So of each picture you should know: does the distance say something?
 
@@ -39,7 +39,7 @@ Then the names are moved apart until none is over another. That costs a little t
 
 ## 🔎 What we know now {#so-far}
 
-The app draws Low Sun in its own galaxy, with the lines to the other one shown apart. Its place says where it belongs, and the line says what makes it special.
+The app draws The Low End Theory in its own galaxy, with the lines to the other one shown apart. Its place says where it belongs, and the line says what makes it special.
 
 The picture is done, and it looks convincing. That is the moment to be careful.
 
