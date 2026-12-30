@@ -38,7 +38,7 @@ def record(id_: int, year: int | None = 1990, id_master: int | None = None) -> d
 def release(id_: int, has: int | None = None, owned: int | None = None, kind: str = "master", year: int = 1990) -> dict:
     return {
         "type": kind, "id_master": id_, "title": f"Release {id_}", "year": year, "qty_has": has,
-        "id_release_owned": owned, "url_thumb": "", "url_discogs": f"https://www.discogs.com/{kind}/{id_}", "album": None,
+        "id_release_owned": owned, "url_thumb": "", "url_discogs": f"https://www.discogs.com/{kind}/{id_}", "album": None, "is_wanted": False,
     }
 
 

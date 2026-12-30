@@ -1,7 +1,7 @@
 """The queries behind the page with what is missing from the collection, over all its artists."""
 
 from app_explorer.hidden import load_hidden
-from app_explorer.missing import SQL_OWNED, add_addresses, sql_missing, with_details
+from app_explorer.missing import SQL_OWNED, add_addresses, add_wanted, sql_missing, sql_wanted, with_details
 from db_operations import DBStorage
 
 from .paging import divide
@@ -75,6 +75,7 @@ class Discover(DBStorage):
         genre: str | None = None,
         limit_artist: bool = True,
         page: int = 1,
+        is_wanted: bool | None = None,
     ) -> dict:
         """A page of what is missing, those that most people at Discogs have first.
 
@@ -85,6 +86,7 @@ class Discover(DBStorage):
                 collection by its artist counts.
             limit_artist (bool): Whether to give only the best known few of each artist.
             page (int): Which page, from 1. One past the end gives the last one.
+            is_wanted (bool | None): Only what is on the wantlist, or only what is not. None for both.
 
         Returns:
             dict: The `releases`, each once with all its `artists` in the collection, the `page`
@@ -93,7 +95,7 @@ class Discover(DBStorage):
                 the radar.
         """
         chosen = f"""
-            {sql_missing(self)}, {self._sql_genres()},
+            {sql_missing(self)}, {self._sql_genres()}, {sql_wanted(self)},
             ranked AS (
                 SELECT *, ROW_NUMBER() OVER (
                     PARTITION BY id_artist
@@ -101,6 +103,7 @@ class Discover(DBStorage):
                 ) AS place
                 FROM missing m
                 WHERE (:decade IS NULL OR year // 10 * 10 = :decade)
+                    AND (:is_wanted IS NULL OR ((type, id) IN (SELECT (type, id) FROM wanted)) = :is_wanted)
                     AND (
                         :genre IS NULL
                         OR EXISTS (
@@ -119,7 +122,7 @@ class Discover(DBStorage):
                 WHERE NOT :limit_artist OR place <= {QTY_PER_ARTIST}
             )
         """
-        choice = {"decade": decade, "genre": genre, "limit_artist": limit_artist}
+        choice = {"decade": decade, "genre": genre, "limit_artist": limit_artist, "is_wanted": is_wanted}
         sql = f"""
             {chosen}
             SELECT COUNT(*), COUNT(*) FILTER (NOT EXISTS (
@@ -147,6 +150,7 @@ class Discover(DBStorage):
         for release in releases:
             release["id_release_owned"] = None
         add_addresses(releases, with_details(self))
+        add_wanted(releases, self)
         return {
             "releases": releases[:QTY_PER_PAGE],
             "best": releases if page == 1 else [],
@@ -155,6 +159,29 @@ class Discover(DBStorage):
             "page": page,
             "pages": pages,
         }
+
+    def wantlist(self) -> dict | None:
+        """How the wantlist and the list of what is missing fit.
+
+        Returns:
+            dict | None: How many albums are on it (`qty`), and how many of those are in none of the
+                lists of the artists and not in the collection (`qty_elsewhere`). None without a
+                wantlist.
+        """
+        if not self.table_exists("wantlist"):
+            return None
+        sql = f"""
+            {sql_missing(self, with_hidden=True)},
+            here AS (SELECT (type, id) AS album FROM missing UNION SELECT (type, id) FROM owned_once),
+            wants AS (
+                SELECT COALESCE(NULLIF(id_master, 0), -id_release) AS one,
+                    BOOL_OR(('master', id_master) IN (FROM here) OR ('release', id_release) IN (FROM here)) AS is_here
+                FROM wantlist GROUP BY 1
+            )
+            SELECT COUNT(*) AS qty, COUNT(*) FILTER (is_here IS NOT TRUE) AS qty_elsewhere FROM wants
+        """
+        found = self.read_sql(sql).to_dicts()[0]
+        return found if found["qty"] else None
 
     def hidden(self) -> list:
         """What the owner has hidden and does not have by now, the last one first.

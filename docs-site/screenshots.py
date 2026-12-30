@@ -130,6 +130,8 @@ MISSING = {
     9: [("Marble Arcade", 1976, 8900), ("Tokens", 1980, 1480)],
     11: [("Shadows Move", 1989, 2670)],
 }
+# Of those, by artist and place, and one by someone who is not in the collection
+WANTED = (10001, 10002, 30000, 60000, 90001, 990000)
 PROFILE = (
     "Folk rock band, formed in 1971 in a lighthouse keeper's cottage by [a=Ida Marlowe] and [a32].\n\n"
     "Their first records were quiet and acoustic. From [i]The Long Field[/i] on, the songs grew longer and the "
@@ -241,7 +243,10 @@ def respond(url: str) -> dict:
         case ["oauth", "identity"]:
             return {"id": 1, "username": "demo", "resource_url": user}
         case ["users", "demo"]:
-            return {"id": 1, "username": "demo", "name": "Demo", "num_collection": len(RECORDS), "collection_folders_url": f"{user}/collection/folders"}
+            return {"id": 1, "username": "demo", "name": "Demo", "num_collection": len(RECORDS), "collection_folders_url": f"{user}/collection/folders", "wantlist_url": f"{user}/wants"}
+        case ["users", "demo", "wants"]:
+            wants = [{"id": id_, "rating": 0, "basic_information": {"id": id_, "title": "", "master_id": 0}} for id_ in WANTED]
+            return {"pagination": {"pages": 1, "items": len(wants)}, "wants": wants}
         case ["users", "demo", "collection", "value"]:
             return {"maximum": "€900.00", "median": "€600.00", "minimum": "€300.00"}
         case ["users", "demo", "collection", "folders"]:

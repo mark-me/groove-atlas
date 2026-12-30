@@ -45,7 +45,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.9.0](../roadmap.md#v090) | [Details of the albums you miss](album-details.md) | Done | [#148](https://github.com/mark-me/groove-atlas/issues/148) |
 | [v0.9.0](../roadmap.md#v090) | [A page for an album you miss](album-you-miss.md) | Done | [#151](https://github.com/mark-me/groove-atlas/issues/151) |
 | [v0.9.0](../roadmap.md#v090) | [Not for me](not-for-me.md) | Done | [#152](https://github.com/mark-me/groove-atlas/issues/152) |
-| [v0.9.0](../roadmap.md#v090) | [Your wantlist in Discover](wantlist.md) | Planned | [#153](https://github.com/mark-me/groove-atlas/issues/153) |
+| [v0.9.0](../roadmap.md#v090) | [Your wantlist in Discover](wantlist.md) | Done | [#153](https://github.com/mark-me/groove-atlas/issues/153) |
 | [v0.9.0](../roadmap.md#v090) | [A new page for Discover](discover-page.md) | Planned | [#181](https://github.com/mark-me/groove-atlas/issues/181) |
 | [v0.10.0](../roadmap.md#v0100) | [Close to it](close-to-it.md) | Planned | [#205](https://github.com/mark-me/groove-atlas/issues/205) |
 | [v0.10.0](../roadmap.md#v0100) | [Your collection as a universe](universe.md) | Planned | [#202](https://github.com/mark-me/groove-atlas/issues/202) |

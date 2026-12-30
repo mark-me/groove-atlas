@@ -5,7 +5,7 @@ import datetime as dt
 import polars as pl
 
 from app_explorer.hidden import hidden_keys
-from app_explorer.missing import SQL_OWNED, add_addresses, with_details
+from app_explorer.missing import SQL_OWNED, add_addresses, add_wanted, with_details
 from db_operations import DBStorage
 
 from .profile import artist_ids, to_html
@@ -175,6 +175,7 @@ class Artists(DBStorage):
             .to_dicts()
         )
         add_addresses(rows, with_details(self), name_id="id_master")
+        add_wanted(rows, self, name_id="id_master")
         hidden = hidden_keys(self.file_db)
         for row in rows:
             row["is_hidden"] = row["id_release_owned"] is None and (row["type"], row["id_master"]) in hidden
