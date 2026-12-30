@@ -3,10 +3,11 @@
 import math
 from collections import Counter, defaultdict
 
+from app_explorer.missing import SQL_PRESSINGS
 from app_explorer.names import NOBODY, name_without_page, plain_name
 from db_operations import DBStorage
 
-from .artists import SQL_PICTURE, SQL_YEAR
+from .artists import SQL_ALBUMS, SQL_PICTURE
 
 # On the dial, besides the station with all of the genre
 STATIONS = 8
@@ -24,45 +25,57 @@ class Tuner(DBStorage):
     """Reads the collection as the tuner needs it: all of it at once, as a station can be any part."""
 
     def records(self) -> dict:
-        """The records in the collection, each once.
+        """The albums in the collection, each once.
 
         Returns:
-            dict: By id, in the order of the title: the `title`, `url_cover`, the `year` of the
-                music, `genres` and `styles` as sets, and `artists`. Those have an `id_artist`, a
-                `name`, and `has_page`, which "Various" has not.
+            dict: By the id of the pressing that was added first, in the order of the title: the
+                `title` and the `titles` of all pressings, `url_cover`, the `year` of the music,
+                `qty_pressings` and `qty_copies`, `genres` and `styles` as sets, and `artists`, those
+                of all pressings. Those have an `id_artist`, a `name`, and `has_page`, which
+                "Various" has not.
         """
         sql = f"""
-            SELECT ci.id_release, MAX(ci.title) AS title, MAX(y.year) AS year,
-                COALESCE(MAX(NULLIF(ci.url_cover, '')), MAX(ci.url_thumbnail)) AS url_cover
-            FROM collection_items ci
-            INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
-            GROUP BY ci.id_release
+            SELECT id_release, title, titles, year, COALESCE(url_cover, url_thumb) AS url_cover, qty_pressings, qty_copies
+            FROM {SQL_ALBUMS}
         """
         rows = self.read_sql(sql).to_dicts()
         rows.sort(key=lambda row: (by_name(row["title"]), row["id_release"]))
         records = {
             row["id_release"]: row | {"genres": set(), "styles": set(), "artists": []} for row in rows
         }
+        first = self.first_of()
         for table, column, key in (
             ("release_genres", "name_genre", "genres"), ("release_styles", "name_style", "styles")
         ):
             for id_release, name in self.read_sql(f"SELECT id_release, {column} FROM {table}").iter_rows():
-                if id_release in records and name:
-                    records[id_release][key].add(name)
-        sql = """
-            SELECT DISTINCT ra.id_release, ra.id_artist, a.name_artist FROM release_artists ra
+                if id_release in first and name:
+                    records[first[id_release]][key].add(name)
+        sql = f"""
+            SELECT DISTINCT pressing.id_first, ra.id_artist, a.name_artist FROM release_artists ra
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = ra.id_release
             LEFT JOIN artist a ON a.id_artist = ra.id_artist
-            ORDER BY ra.id_release, a.name_artist, ra.id_artist
+            ORDER BY pressing.id_first, a.name_artist, ra.id_artist
         """
         for id_release, id_artist, name in self.read_sql(sql).iter_rows():
-            if id_release in records:
-                has_page = bool(name) and id_artist not in NOBODY
-                records[id_release]["artists"].append({
-                    "id_artist": id_artist,
-                    "name": plain_name(name) if has_page else name_without_page(id_artist),
-                    "has_page": has_page,
-                })
+            has_page = bool(name) and id_artist not in NOBODY
+            records[id_release]["artists"].append({
+                "id_artist": id_artist,
+                "name": plain_name(name) if has_page else name_without_page(id_artist),
+                "has_page": has_page,
+            })
         return records
+
+    def first_of(self) -> dict:
+        """For each record in the collection the pressing of its album that was added first."""
+        return dict(self.read_sql(f"SELECT id_release, id_first FROM {SQL_PRESSINGS}").iter_rows())
+
+    def by_pressing(self, records: dict) -> dict:
+        """The albums by the id of each of their pressings.
+
+        Args:
+            records (dict): The albums, as `records` gives them.
+        """
+        return {id_release: records[id_first] for id_release, id_first in self.first_of().items()}
 
     def add_pictures(self, artists: list) -> None:
         """Adds `url_image` to artists, None for who has no picture.

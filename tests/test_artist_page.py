@@ -96,7 +96,7 @@ def test_what_matters_most_is_there_without_opening_anything(load, client):
     work = in_view.partition('<section id="work"')[2].partition("</section>")[0]
     assert re.findall(r'href="/collection_item/(\d+)"', work) == ["15", "11"]
     figures = re.sub(r"<[^>]+>", "", in_view.partition('class="artist-figures"')[2].partition("</ul>")[0])
-    assert "2 records you have" in figures
+    assert "2 albums you have" in figures
 
 
 def test_the_figures_choose_what_is_shown(load, client):
@@ -105,7 +105,7 @@ def test_the_figures_choose_what_is_shown(load, client):
     figures = client.get("/artist/5").text.partition('class="artist-figures"')[2].partition("</ul>")[0]
 
     assert re.findall(r'href="([^"]+)"', figures) == ["/artist/5?work=have#work", "/artist/5?work=miss#work"]
-    assert "1 record you have" in figures and "3 you miss" in figures
+    assert "1 album you have" in figures and "3 you miss" in figures
 
 
 def test_a_part_without_anything_has_no_heading(load, client):
@@ -124,7 +124,7 @@ def test_the_parts_are_below_each_other(load, client):
     page = client.get("/artist/3").text
 
     assert re.findall(r"<h[23][^>]*>([^<]+)</h[23]>", page) == [
-        "Everything they made", "1990s", "Around Ann O&#39;Neil", "Member of groups", "Similar artists", "On your records by others",
+        "Everything they made", "1990s", "Around Ann O&#39;Neil", "Member of groups", "Similar artists", "On your albums by others",
     ]
 
 

@@ -1,7 +1,7 @@
 """The queries behind the page with what is missing from the collection, over all its artists."""
 
 from app_explorer.hidden import load_hidden
-from app_explorer.missing import SQL_OWNED, add_addresses, add_wanted, sql_missing, sql_wanted, with_details
+from app_explorer.missing import SQL_ALBUM, SQL_OWNED, add_addresses, add_wanted, sql_missing, sql_wanted, with_details
 from db_operations import DBStorage
 
 from .keep import keep
@@ -171,9 +171,9 @@ class Discover(DBStorage):
                 its large cover as `url_cover`. Without details `people` is empty: who is on it is not
                 known then.
         """
-        sql = """
-            SELECT ra.id_artist, COUNT(DISTINCT ra.id_release) FROM release_artists ra
-            INNER JOIN collection_items ci ON ci.id_release = ra.id_release GROUP BY ra.id_artist
+        sql = f"""
+            SELECT ra.id_artist, COUNT(DISTINCT album.id_album) FROM release_artists ra
+            INNER JOIN {SQL_ALBUM} album ON album.id_release = ra.id_release GROUP BY ra.id_artist
         """
         qty_records = dict(self.read_sql(sql).iter_rows())
         with_page = [release for release in releases if release["album"]]

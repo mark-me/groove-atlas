@@ -73,7 +73,8 @@ def picture(file_db: str) -> dict | None:
             group["about"] = about(group)
     names = {galaxy["id_galaxy"]: galaxy["name"] for galaxy in found["galaxies"]}
     bundles = [bundle | {"names": [names[one] for one in bundle["galaxies"]]} for bundle in bundles]
-    records = Tuner(file_db).records()
+    tuner = Tuner(file_db)
+    records = tuner.by_pressing(tuner.records())
     return found | {"loose": loose, "missed": missed, "qty_to_come": db_open.qty_to_come() if missed else 0, "growth": growth(file_db, found["galaxies"]), "bundles": bundles, "records": records, "albums": {id_: _text(record) for id_, record in records.items()}}
 
 

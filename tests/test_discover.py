@@ -421,8 +421,8 @@ def test_a_reason_is_only_there_when_it_is_true(load, wants, client, worth, app_
     wanted = worth(this=("master", 201))
     assert wanted["people"] == [] and wanted["reasons"] == ["wanted", "records", "known"]
     page = client.get("/discover?worth=master-202").text.partition('id="today"')[2].partition("</section>")[0]
-    assert "Ann O&#39;Neil is on it</b> Guitar, and on 1 record you have by others" in page
-    assert "You have 1 record by Solo" in page and "On your wantlist" not in page
+    assert "Ann O&#39;Neil is on it</b> Guitar, and on 1 album you have by others" in page
+    assert "You have 1 album by Solo" in page and "On your wantlist" not in page
     # At most three
     assert reasons(known | {"is_wanted": True}) == ["wanted", "person", "records"]
     # Without details nothing is known of who is on it, and without a number not how many have it

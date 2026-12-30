@@ -6,7 +6,7 @@ icon: lucide/layers
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Planned | [#271](https://github.com/mark-me/groove-atlas/issues/271) | [Any version of an album counts](../decisions.md#d4) · [Your collection as a universe](universe.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.12.0](../roadmap.md#v0120) | In progress | [#271](https://github.com/mark-me/groove-atlas/issues/271) | [Any version of an album counts](../decisions.md#d4) · [Your collection as a universe](universe.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
@@ -36,7 +36,7 @@ Choosing which pressing gives the cover, putting two albums together that Discog
 
 ## Done when
 
-- [ ] An album with two pressings is once in each place above, checked by a test for each
+- [x] An album with two pressings is once in each place above, checked by a test for each
 - [ ] From the page of one pressing one gets to the others, also with the keyboard and without scripts
-- [ ] The value and the number of records stay the same, checked by a test
-- [ ] The guide says when an album is there once and when each pressing is
+- [x] The value and the number of records stay the same, checked by a test
+- [x] The guide says when an album is there once and when each pressing is

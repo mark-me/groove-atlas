@@ -1,3 +1,4 @@
+{% from 'macro_cards.html' import several -%}
 {# Someone who is an artist in the collection has one page: that of the artist #}
 {% macro to_person(person) -%}
   {{ url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist) }}
@@ -35,6 +36,7 @@
           {%- if artist.name_artist %}<i><a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist|plain_name }}</a></i>
           {%- else %}<i>{{ name_without_page(artist.id_artist) }}</i>{% endif %}{% if not loop.last %}, {% endif %}
         {%- endfor %}
+        {{ several(record) }}
       </td>
       <td>{{ record.roles|join(', ') }}</td>
     </tr>
@@ -64,5 +66,5 @@
       </div>
     {% endfor %}
   </div>
-  <p id="tape-about" class="mt-2 mb-4" style="min-height: 3rem;" aria-live="polite">Each block is one of your records. Choose one to see who is on it together.</p>
+  <p id="tape-about" class="mt-2 mb-4" style="min-height: 3rem;" aria-live="polite">Each block is one of your albums. Choose one to see who is on it together.</p>
 {% endmacro %}

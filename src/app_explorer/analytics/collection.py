@@ -28,36 +28,6 @@ class Collection(DBStorage):
             FROM collection.main.collection_items ci
         """
 
-    def search(self, text_search: str) -> list:
-        """Searches for collection items by title.
-
-        This method searches the user's collection for items with titles matching the given search text.
-        The results are ordered alphabetically by title and include nested information such as artists,
-        formats, genres, and styles.
-
-        Args:
-            text_search (str): The text to search for in the titles.
-
-        Returns:
-            list: A list of dictionaries, each representing a matching collection item.
-        """
-        sql = """
-            SELECT
-                ci.id_release,
-                ci.title,
-                ci.url_thumbnail,
-                ci.url_cover,
-                ci.year_released,
-                ci.id_master
-            FROM collection.main.collection_items ci
-            WHERE contains(LOWER(ci.title), LOWER(:text_search))
-            ORDER BY
-                REGEXP_REPLACE(UPPER(ci.title), '([.''"])', '')
-        """
-        lst_items = self.read_sql(sql=sql, text_search=text_search).to_dicts()
-        lst_items = self._add_nested_information(lst_items=lst_items)
-        return lst_items
-
     def artist(self, id_artist: str) -> list:
         """Retrieves collection items by artist ID.
 

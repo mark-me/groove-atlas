@@ -3,7 +3,7 @@
 from app_explorer.names import plain_name
 
 from .artists import Artists
-from .collection import Collection
+from .tuner import Tuner
 
 # More than this of each is a long page, while another letter makes it short
 QTY_FOUND = 12
@@ -29,6 +29,17 @@ def best_first(found: list, name: str, text: str) -> list:
     return sorted(found, key=place)
 
 
+def titled(records: dict, text: str) -> list:
+    """The albums with a text in the title of any of their pressings, the best match first.
+
+    Args:
+        records (dict): The albums, as `Tuner.records` gives them.
+        text (str): The text.
+    """
+    found = [record for record in records.values() if any(text.lower() in title.lower() for title in record["titles"])]
+    return best_first(found, "title", text)
+
+
 def search(file_db: str, text: str) -> dict | None:
     """Finds the artists and records in the collection with a text in their name.
 
@@ -48,12 +59,11 @@ def search(file_db: str, text: str) -> dict | None:
         artist for artist in Artists(file_db=file_db).search(text)
         if text.lower() in plain_name(artist["name_artist"]).lower()
     ]
-    # A record that is there twice is one record to open
-    records = {item["id_release"]: item for item in Collection(file_db=file_db).search(text)}
+    records = titled(Tuner(file_db=file_db).records(), text)
     return {
         "text": text,
         "artists": best_first(artists, "name_artist", text)[:QTY_FOUND],
         "qty_artists": len(artists),
-        "records": best_first(list(records.values()), "title", text)[:QTY_FOUND],
+        "records": records[:QTY_FOUND],
         "qty_records": len(records),
     }

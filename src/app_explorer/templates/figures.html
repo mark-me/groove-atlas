@@ -1,11 +1,14 @@
 {% extends 'layout.html' %}
 {% import 'macro_cards.html' as card_macro -%}
-{% from 'macro_cards.html' import records -%}
+{% from 'macro_cards.html' import albums, records -%}
+{# By the music an album is there once, by the pressing or the day it came each copy #}
+{% macro count(kind, qty) %}{{ albums(qty) if kind == 'music' else records(qty) }}{% endmacro %}
+{% set things = 'albums' if by == 'music' else 'records' -%}
 
 {# The records of the year that was chosen, below the picture it was chosen in #}
 {% macro chosen_records() %}
   <section id="chosen" class="figures-chosen">
-    <h3 class="h5">{{ chosen.title }} · {{ records(chosen['items']|length) }}</h3>
+    <h3 class="h5">{{ chosen.title }} · {{ count(chosen.by, chosen['items']|length) }}</h3>
     {% if chosen['items'] %}{{ card_macro.list_covers(chosen['items']) }}{% endif %}
   </section>
 {% endmacro %}
@@ -20,7 +23,7 @@
   <details class="mt-2">
     <summary>As a table</summary>
     <table class="table table-sm w-auto mt-2">
-      <thead><tr><th>Year</th><th class="text-end">Records</th></tr></thead>
+      <thead><tr><th>Year</th><th class="text-end">{{ 'Albums' if kind == 'music' else 'Records' }}</th></tr></thead>
       {% for year in years if year.qty %}
         <tr><td><a href="{{ to_year(kind, year.year) }}">{{ year.year }}</a></td><td class="text-end">{{ '{:,}'.format(year.qty) }}</td></tr>
       {% endfor %}
@@ -41,14 +44,14 @@
   </div>
   {% if rays %}
     {% set most = rays|selectattr('is_most')|first %}
-    <p>A ray for each year from {{ rays[0].year }} to {{ rays[-1].year }}: the longer, the more records. Most are from <a href="{{ to_year(by, most.year) }}">{{ most.year }}</a>: {{ records(most.qty) }}. Choose a year to see its records.</p>
+    <p>A ray for each year from {{ rays[0].year }} to {{ rays[-1].year }}: the longer, the more {{ things }}. Most are from <a href="{{ to_year(by, most.year) }}">{{ most.year }}</a>: {{ count(by, most.qty) }}. Choose a year to see its {{ things }}.</p>
     <div class="figures-sky">
-      <svg class="figures-record" viewBox="-320 -320 640 640" role="group" aria-label="Records per year of the {{ by }}">
+      <svg class="figures-record" viewBox="-320 -320 640 640" role="group" aria-label="{{ things|capitalize }} per year of the {{ by }}">
         <circle class="record-disc" r="262" />
         {% for groove in (110, 130, 150, 170, 190, 210, 230, 250) %}<circle class="record-groove" r="{{ groove }}" />{% endfor %}
         {% for ray in rays %}
           {% if ray.path %}
-            <a href="{{ to_year(by, ray.year) }}" class="figures-year{% if ray.is_most %} is-most{% endif %}{% if is_chosen(by, ray.year) == 'yes' %} is-chosen{% endif %}" data-year="{{ ray.year }}" data-qty="{{ records(ray.qty) }}" aria-label="{{ ray.year }}: {{ records(ray.qty) }}"><path d="{{ ray.path }}" /></a>
+            <a href="{{ to_year(by, ray.year) }}" class="figures-year{% if ray.is_most %} is-most{% endif %}{% if is_chosen(by, ray.year) == 'yes' %} is-chosen{% endif %}" data-year="{{ ray.year }}" data-qty="{{ count(by, ray.qty) }}" aria-label="{{ ray.year }}: {{ count(by, ray.qty) }}"><path d="{{ ray.path }}" /></a>
           {% endif %}
           {% if ray.name_x is not none %}<text class="record-name" x="{{ ray.name_x }}" y="{{ ray.name_y }}">{{ ray.year }}</text>{% endif %}
         {% endfor %}
@@ -56,15 +59,15 @@
         <circle class="record-label" r="84" />
         <circle class="record-hole" r="7" />
         <text class="record-year" id="ray-year" y="-28">{{ most.year }}</text>
-        <text class="record-qty" id="ray-qty" y="40">{{ records(most.qty) }}</text>
+        <text class="record-qty" id="ray-qty" y="40">{{ count(by, most.qty) }}</text>
       </svg>
     </div>
     {{ table(rays, by) }}
   {% else %}
-    <p>{% if by == 'pressing' %}Discogs does not know when any of your records was pressed.{% else %}None of your records has a year.{% endif %}</p>
+    <p>{% if by == 'pressing' %}Discogs does not know when any of your records was pressed.{% else %}None of your albums has a year.{% endif %}</p>
   {% endif %}
-  {% if counted.of_pressing %}<p class="small text-body-secondary mt-2 mb-0">Of {{ records(counted.of_pressing) }} only the year of the pressing is known, so {{ 'it counts' if counted.of_pressing == 1 else 'they count' }} for that.</p>{% endif %}
-  {% if counted.without_year %}<p class="small text-body-secondary mt-2 mb-0"><a href="{{ to_year(by, 0) }}">{{ records(counted.without_year) }}</a> without a year{% if by == 'pressing' %} of the pressing{% endif %} {{ 'is' if counted.without_year == 1 else 'are' }} not in the picture.</p>{% endif %}
+  {% if counted.of_pressing %}<p class="small text-body-secondary mt-2 mb-0">Of {{ count(by, counted.of_pressing) }} only the year of the pressing is known, so {{ 'it counts' if counted.of_pressing == 1 else 'they count' }} for that.</p>{% endif %}
+  {% if counted.without_year %}<p class="small text-body-secondary mt-2 mb-0"><a href="{{ to_year(by, 0) }}">{{ count(by, counted.without_year) }}</a> without a year{% if by == 'pressing' %} of the pressing{% endif %} {{ 'is' if counted.without_year == 1 else 'are' }} not in the picture.</p>{% endif %}
   {% if chosen and chosen.by == by %}{{ chosen_records() }}{% endif %}
 </section>
 

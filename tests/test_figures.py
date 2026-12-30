@@ -40,11 +40,11 @@ def shown(page: str) -> list:
 def test_the_years_of_the_music(collection, figures):
     music = figures.music()
 
-    # The reissue counts for the album, the one that is there twice for two, and no year goes missing
+    # The reissue counts for the album, the one that is there twice is one album, and no year goes missing
     assert music["years"] == [
-        {"year": 1971, "qty": 2}, {"year": 1972, "qty": 0}, {"year": 1973, "qty": 0}, {"year": 1974, "qty": 2},
+        {"year": 1971, "qty": 2}, {"year": 1972, "qty": 0}, {"year": 1973, "qty": 0}, {"year": 1974, "qty": 1},
     ]
-    assert (music["of_pressing"], music["without_year"]) == (3, 1)
+    assert (music["of_pressing"], music["without_year"]) == (2, 1)
 
 
 def test_the_years_of_adding(collection, figures):
@@ -54,17 +54,17 @@ def test_the_years_of_adding(collection, figures):
 def test_the_page_says_the_numbers(collection, client):
     page = client.get("/figures").text
 
-    assert 'aria-label="1971: 2 records"' in page and 'aria-label="2023: 1 record"' in page
+    assert 'aria-label="1971: 2 albums"' in page and 'aria-label="2023: 1 record"' in page
     assert 'aria-label="1972' not in page
-    assert "Of 3 records only the year of the pressing is known" in page
-    assert re.search(r'href="/figures\?music=0#chosen">1 record</a> without a year is not in the picture', page)
+    assert "Of 2 albums only the year of the pressing is known" in page
+    assert re.search(r'href="/figures\?music=0#chosen">1 album</a> without a year is not in the picture', page)
     assert 'id="chosen"' not in page
 
 
 @pytest.mark.parametrize(
     ("query", "records"),
     [
-        ("music=1971", [11, 12]), ("music=1974", [14, 14]), ("music=0", [17]), ("music=1972", []),
+        ("music=1971", [11, 12]), ("music=1974", [14]), ("music=0", [17]), ("music=1972", []),
         ("added=2020", [11, 12, 14, 17]), ("added=2023", [14]), ("music=1971&added=2023", [11, 12]),
     ],
 )
@@ -72,7 +72,8 @@ def test_a_year_shows_its_records(collection, client, query, records):
     page = client.get(f"/figures?{query}").text
 
     assert sorted(shown(page)) == records
-    assert f"{len(records)} record{'' if len(records) == 1 else 's'}</h3>" in page
+    things = "album" if "music" in query else "record"
+    assert f"{len(records)} {things}{'' if len(records) == 1 else 's'}</h3>" in page
 
 
 def test_what_is_no_year_shows_no_records(collection, client):
@@ -87,8 +88,8 @@ def test_a_collection_without_any_year(collection, app_dir, client):
     db.execute_sql("UPDATE collection_items SET year_released = 0, date_added = NULL")
     page = client.get("/figures").text
 
-    assert "None of your records has a year" in page and 'id="added"' not in page and 'id="reissues"' not in page
-    assert "5 records</a> without a year are not in the picture" in page
+    assert "None of your albums has a year" in page and 'id="added"' not in page and 'id="reissues"' not in page
+    assert "4 albums</a> without a year are not in the picture" in page
     assert "Discogs does not know when any of your records was pressed" in client.get("/figures?years=pressings").text
 
 
@@ -120,7 +121,7 @@ def test_the_rays_go_round_with_the_clock(app_dir):
     # The reissue has both, and what was pressed in the year of its music one
     ("music=1971", ["1971", "1971 · 2020 pressing"]),
     # Of these the year of the music is not known, so it is that of the pressing
-    ("music=1974", ["1974", "1974"]),
+    ("music=1974", ["1974"]),
     ("music=0", []),
     ("added=2020", ["1971", "1971 · 2020 pressing", "1974"]),
 ])
@@ -160,7 +161,7 @@ def test_the_years_of_the_pressings(collection, figures):
 def test_the_switch_changes_the_picture_and_its_records(collection, client):
     music, pressings = client.get("/figures").text, client.get("/figures?years=pressings").text
 
-    assert re.search(r'is-on" aria-current="true">The music<', music) and 'aria-label="2020: 1 record"' not in music
+    assert re.search(r'is-on" aria-current="true">The music<', music) and 'aria-label="2020' not in music.partition('id="added"')[0]
     assert re.search(r'is-on" aria-current="true">Your pressings<', pressings) and 'aria-label="2020: 1 record"' in pressings
     assert "only the year of the pressing is known" not in pressings
     assert re.search(r'href="/figures\?pressing=0#chosen">1 record</a> without a year of the pressing is not', pressings)
@@ -186,7 +187,7 @@ def test_the_parts_of_a_decade_add_up(collection, figures, app_dir):
     def decades() -> dict:
         found = figures.decades()
         assert all(one["then"] + one["later"] + one["unknown"] == one["qty"] for one in found)
-        assert sum(one["qty"] for one in found) == sum(year["qty"] for year in figures.music()["years"])
+        assert sum(one["qty"] for one in found) == 4  # Every copy with a year
         return {one["name"]: (one["then"], one["later"], one["unknown"]) for one in found}
 
     # Of the others only the year of the pressing is known, which says nothing about when the music is from

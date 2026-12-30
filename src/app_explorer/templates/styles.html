@@ -10,6 +10,7 @@
   <li>
     <a href="{{ url_for('collection_item', id_release=record.id_release) }}"><img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ record.title }}</a>
     <span>{{ card_macro.by_artists(record.artists) }}{% if record.year %}{% if record.artists %}, {% endif %}{{ record.year }}{% endif %}</span>
+    {{ card_macro.several(record) }}
   </li>
 {% endmacro %}
 

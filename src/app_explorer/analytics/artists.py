@@ -5,7 +5,7 @@ import datetime as dt
 import polars as pl
 
 from app_explorer.hidden import hidden_keys
-from app_explorer.missing import SQL_OWNED, add_addresses, add_wanted, with_details
+from app_explorer.missing import SQL_OWNED, SQL_PRESSINGS, add_addresses, add_wanted, with_details
 from db_operations import DBStorage
 
 from .profile import artist_ids, to_html
@@ -39,6 +39,30 @@ SQL_YEAR = """(
     GROUP BY ci.id_release
 )"""
 
+# The albums of the collection, each once however many pressings and copies of it there are. The
+# release, the title and the cover are those of the pressing that was added first. `year_pressing` is
+# NULL when there are several.
+SQL_ALBUMS = f"""(
+    SELECT pressing.id_first AS id_release, pressing.id_album,
+        MAX(ci.title) FILTER (ci.id_release = pressing.id_first) AS title,
+        LIST(DISTINCT ci.title) AS titles,
+        COALESCE(
+            MAX(NULLIF(ci.url_cover, '')) FILTER (ci.id_release = pressing.id_first), MAX(NULLIF(ci.url_cover, ''))
+        ) AS url_cover,
+        COALESCE(
+            MAX(NULLIF(ci.url_thumbnail, '')) FILTER (ci.id_release = pressing.id_first), MAX(NULLIF(ci.url_thumbnail, ''))
+        ) AS url_thumb,
+        COALESCE(MIN(y.year) FILTER (y.is_of_music), MIN(y.year)) AS year,
+        BOOL_OR(y.is_of_music) AS is_of_music,
+        CASE WHEN COUNT(DISTINCT ci.id_release) = 1 THEN MAX(y.year_pressing) END AS year_pressing,
+        COUNT(DISTINCT ci.id_release) AS qty_pressings,
+        COUNT(DISTINCT ci.id_instance) AS qty_copies
+    FROM collection_items ci
+    INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = ci.id_release
+    INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
+    GROUP BY pressing.id_first, pressing.id_album
+)"""
+
 
 class Artists(DBStorage):
     """Provides methods for accessing and analyzing artist data.
@@ -62,16 +86,14 @@ class Artists(DBStorage):
                 img.url_image,
                 img.url_image_150,
                 img.width_image,
-                COUNT(DISTINCT rf.id_release) AS qty_collection_items
+                COUNT(DISTINCT pressing.id_album) AS qty_collection_items
             FROM collection.main.artist a
             LEFT JOIN {SQL_PICTURE} img
             ON img.id_artist = a.id_artist
             LEFT JOIN collection.main.release_artists ra
             ON ra.id_artist = a.id_artist
-            INNER JOIN collection.main.collection_items ci
-            ON ci.id_release = ra.id_release
-            LEFT JOIN collection.main.release_formats rf
-            ON rf.id_release = ci.id_release
+            INNER JOIN {SQL_PRESSINGS} pressing
+            ON pressing.id_release = ra.id_release
             GROUP BY
                 a.id_artist,
                 a.name_artist,
@@ -100,24 +122,25 @@ class Artists(DBStorage):
         return {"missing": missing, "in_collection": len(rows) - len(missing), "all": rows, "qty_hidden": len(found) - len(rows)}
 
     def records(self, id_artist: int) -> list:
-        """The records in the collection by the artist, each once.
+        """The albums in the collection by the artist, each once.
 
         Args:
             id_artist (int): The ID of the artist.
 
         Returns:
-            list: Each with an `id_release`, `id_master`, `title`, `url_cover` and the `year` of the
-                music. What is not known is None.
+            list: Each with an `id_release`, `id_master`, `title`, `url_cover`, the `year` of the
+                music, `qty_pressings` and `qty_copies`. What is not known is None.
         """
         sql = f"""
-            SELECT ci.id_release, MAX(ci.title) AS title,
-                MAX(COALESCE(NULLIF(ci.url_cover, ''), NULLIF(ci.url_thumbnail, ''))) AS url_cover,
-                MAX(COALESCE(NULLIF(ci.id_master, 0), r.id_master)) AS id_master, MAX(y.year) AS year
-            FROM collection_items ci
-            INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
-            LEFT JOIN release r ON r.id_release = ci.id_release
-            WHERE ci.id_release IN (SELECT id_release FROM release_artists WHERE id_artist = :id_artist)
-            GROUP BY ci.id_release ORDER BY ci.id_release
+            SELECT album.id_release, album.title, COALESCE(album.url_cover, album.url_thumb) AS url_cover,
+                CASE WHEN album.id_album > 0 THEN album.id_album END AS id_master, album.year,
+                album.qty_pressings, album.qty_copies
+            FROM {SQL_ALBUMS} album
+            WHERE album.id_album IN (
+                SELECT pressing.id_album FROM {SQL_PRESSINGS} pressing
+                INNER JOIN release_artists ra ON ra.id_release = pressing.id_release WHERE ra.id_artist = :id_artist
+            )
+            ORDER BY album.id_release
         """
         return self.read_sql(sql, id_artist=id_artist).to_dicts()
 
@@ -298,16 +321,14 @@ class Artists(DBStorage):
                 img.url_image,
                 img.url_image_150,
                 img.width_image,
-                COUNT(DISTINCT rf.id_release) AS qty_collection_items
+                COUNT(DISTINCT pressing.id_album) AS qty_collection_items
             FROM collection.main.artist a
             LEFT JOIN {SQL_PICTURE} img
             ON img.id_artist = a.id_artist
             LEFT JOIN collection.main.release_artists ra
             ON ra.id_artist = a.id_artist
-            INNER JOIN collection.main.collection_items ci
-            ON ci.id_release = ra.id_release
-            LEFT JOIN collection.main.release_formats rf
-            ON rf.id_release = ci.id_release
+            INNER JOIN {SQL_PRESSINGS} pressing
+            ON pressing.id_release = ra.id_release
             WHERE contains(LOWER(a.name_artist), LOWER(:text_search))
             GROUP BY
                 a.id_artist,

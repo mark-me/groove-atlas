@@ -1,7 +1,7 @@
 """What **Artists** and **Records** list: what is on a station, or what a search finds."""
 
 from .paging import QTY_PER_STEP, in_steps
-from .search import best_first
+from .search import best_first, titled
 from .tuner import Tuner, artists_of, by_name, tune
 
 
@@ -55,9 +55,10 @@ def _on_station(kind: str, station: dict) -> list:
 
 def _search(kind: str, records: dict, text: str) -> list:
     """The artists or records with a text in their name."""
-    key = "name" if kind == "artists" else "title"
-    wanted = sorted(artists_of(records), key=lambda a: by_name(a["name"])) if kind == "artists" else list(records.values())
-    return best_first([item for item in wanted if text.lower() in item[key].lower()], key, text)
+    if kind == "artists":
+        wanted = sorted(artists_of(records), key=lambda a: by_name(a["name"]))
+        return best_first([artist for artist in wanted if text.lower() in artist["name"].lower()], "name", text)
+    return titled(records, text)
 
 
 def _part(file_db: str, kind: str, wanted: list, qty: int) -> dict:

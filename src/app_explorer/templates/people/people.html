@@ -16,11 +16,11 @@
   </div>
   <div class="card-body" id="results">
     {% if found.people %}
-      <p>{{ '{:,}'.format(found.qty) }} {{ 'person who is' if found.qty == 1 else 'people who are' }} on {{ qty_records }} or more of your records by others, not counting those of their own groups.</p>
+      <p>{{ '{:,}'.format(found.qty) }} {{ 'person who is' if found.qty == 1 else 'people who are' }} on {{ qty_records }} or more of your albums by others, not counting those of their own groups.</p>
       {% if found.tape %}
         {% set tape = found.tape %}
         {{ people_macro.on_tape(tape) }}
-        {% if tape.without_year %}<p class="small text-body-secondary">{{ tape.without_year }} of their records {{ 'has' if tape.without_year == 1 else 'have' }} no year, and {{ 'is' if tape.without_year == 1 else 'are' }} only in the numbers below.</p>{% endif %}
+        {% if tape.without_year %}<p class="small text-body-secondary">{{ tape.without_year }} of their albums {{ 'has' if tape.without_year == 1 else 'have' }} no year, and {{ 'is' if tape.without_year == 1 else 'are' }} only in the numbers below.</p>{% endif %}
       {% endif %}
       {# On a phone the table moves sideways, not the page #}
       <div class="table-responsive">
@@ -38,9 +38,9 @@
       </div>
       {{ paging_macro.to_other_pages(found, 'people', {'q': text_search or none}) }}
     {% elif text_search %}
-      <p class="mb-0">Nobody on {{ qty_records }} or more of your records by others has “{{ text_search }}” in their name.</p>
+      <p class="mb-0">Nobody on {{ qty_records }} or more of your albums by others has “{{ text_search }}” in their name.</p>
     {% else %}
-      <p class="mb-0">Nobody is on {{ qty_records }} or more of your records by others.</p>
+      <p class="mb-0">Nobody is on {{ qty_records }} or more of your albums by others.</p>
     {% endif %}
   </div>
 </div>
