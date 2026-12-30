@@ -4,7 +4,7 @@ icon: lucide/users
 
 # People and Time
 
-Galaxies are about albums. These three are about people, and each uses the lines in another way.
+**Low Sun** is the bridge because Vera is on it. So the next questions are about her, and people like her: how do you get from one to the other, who did they keep playing with, and where did it take them? Galaxies are about albums; these three are about people, and each uses the lines in another way.
 
 ## 🧭 The way between two artists {#way}
 
@@ -45,6 +45,12 @@ It needs no new graph, only the division of the albums and their years. It does 
 - **A track has the name of those they played with**, not that of the galaxy.
 
 Each album on it can say why it is where it is: who is on many others there, and which styles it shares with how many.
+
+## 🔎 What we know now {#so-far}
+
+The bridge has a name. A way shows that Theo and Rex are two albums apart, with Vera in between. A scene would say whether that was a habit or happened once, and a career whether she moved, or was in both corners all along.
+
+It is time to draw it. That is less innocent than it seems.
 
 ## 🚪 From here {#from-here}
 

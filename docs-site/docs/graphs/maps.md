@@ -4,6 +4,8 @@ icon: lucide/map
 
 # Places on a Map
 
+Where do you draw **Low Sun**? Halfway between the jazz and the rock, or among the rock with a line to the other side? Both are true, and they tell another story.
+
 A graph has no places. It says who is tied to whom, not where anyone is. Every picture of a graph adds that, and a reader takes it for meaning. So of each picture you should know: does the distance say something?
 
 | Picture | What a place says | What it does not say |
@@ -34,6 +36,12 @@ It never fits exactly. Three styles that are all as related to each other fit in
 You can turn or mirror such a map, and it is as true as before. That is why left and right mean nothing. It is also why the app keeps the places after a load: drawn anew, everything could be somewhere else without anything having changed.
 
 Then the names are moved apart until none is over another. That costs a little truth, and gains a map you can read.
+
+## 🔎 What we know now {#so-far}
+
+The app draws Low Sun in its own galaxy, with the lines to the other one shown apart. Its place says where it belongs, and the line says what makes it special.
+
+The picture is done, and it looks convincing. That is the moment to be careful.
 
 ## 🚪 From here {#from-here}
 

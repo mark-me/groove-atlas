@@ -152,7 +152,7 @@ In this order:
 
 ### The network of artists {#network}
 
-Why it is made this way, without the code, is in [The Graphs Explained](../graphs/index.md).
+Why it is made this way, without the code, is in [From Sleeve to Insight](../graphs/index.md).
 
 The points are the artists with a record in the collection, and those outside it who tie them together:
 

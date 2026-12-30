@@ -4,7 +4,9 @@ icon: lucide/blend
 
 # How Alike Two Albums Are
 
-For every two albums the app works out two numbers between 0 and 1: how alike they are by **who is on them**, and how alike by **style**. 0 is nothing in common, 1 is the same. The numbers below are of [the small collection](index.md#example).
+There is a line between **Low Sun** and the jazz, made of one person. There is also one between **Low Sun** and **Noon**, made of one person as well. Are they worth the same? Anyone who knows the records would say no. This page is about how the app can know that too.
+
+For every two albums it works out two numbers between 0 and 1: how alike they are by **who is on them**, and how alike by **style**. 0 is nothing in common, 1 is the same. The numbers below are of [the small collection](index.md#example).
 
 ## 💎 Rare says more {#rare}
 
@@ -59,6 +61,16 @@ Each says something the other does not.
 - **Style** reaches where no one is named. Of many albums Discogs knows only the band.
 
 They are kept apart until the end, so the app can always say **why** two albums belong together: "both with Vera", or "both Lo-Fi". A number without a reason would not help you choose a record.
+
+## 🔎 What we know now {#so-far}
+
+| Low Sun and | Shared | By people | By style |
+| ----------- | ------ | --------- | -------- |
+| Noon | Rex, Lo-Fi | 0.60 | 0.77 |
+| Slow Tide | Vera | 0.38 | 0 |
+| Night Ferry | Vera | 0.25 | 0 |
+
+So Low Sun belongs with the rock, and is not quite like the rest of it. It has lines to the jazz that its neighbours do not have. To see whether that is special, you have to look at all lines at once.
 
 ## 🚪 From here {#from-here}
 

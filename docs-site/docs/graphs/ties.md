@@ -4,7 +4,9 @@ icon: lucide/link
 
 # Who and What Counts
 
-A graph is as good as its lines. Tie everything to everything, and every picture becomes one grey ball. So the first step is to leave things out.
+Turn over the sleeve of **Low Sun** and you find more names than you would think: who played, who wrote the songs, who took the photograph, who cut the lacquer. Discogs has nearly all of them.
+
+It is tempting to use everything. But a graph is as good as its lines. Tie everything to everything, and every picture becomes one grey ball in which no record stands out. So the story starts with leaving things out.
 
 ## 🎷 Playing makes a tie {#playing}
 
@@ -48,10 +50,16 @@ Theo and Rex never met. They are two albums apart, and the picture says which.
 
 ## 🏷️ Why a style is not a point {#styles}
 
-It is tempting to give styles a point too, with a line to each album that has them. It was tried, and does not work: a style such as Alternative Rock is on hundreds of albums, so every album is two steps from every other. Styles are of use in another way: as a reason why two albums are alike. That is the next page.
+It is tempting to give styles a point too, with a line to each album that has them. It was tried, and does not work: a style such as Alternative Rock is on hundreds of albums, so every album is two steps from every other. Styles are of use in another way: as [a reason why two albums are alike](alike.md).
+
+## 🔎 What we know now {#so-far}
+
+Of all the names on Low Sun two are left: Rex and Vera. They played on it. We also know what we want to compare: albums, as those have one line-up and one place in time.
+
+What we have is a list of names per record. Next, it has to become a graph.
 
 ## 🚪 From here {#from-here}
 
 - **In the app**: [Connections](../user/connections.md#connections) has the kinds of tie, to switch on and off, and [People](../user/connections.md#people) says who counts.
 - **In the code**: [The network of artists](../developer/discogs-etl.md#network) in the developer guide, and `roles.py`, which reads the credits. Albums as steps are in [the way from one artist to another](../developer/web-app.md#way).
-- **Next**: [How alike two albums are](alike.md)
+- **Next**: [Building a graph](build.md)

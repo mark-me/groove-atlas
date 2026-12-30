@@ -4,6 +4,8 @@ icon: lucide/orbit
 
 # From Alike to Galaxies
 
+So far the story was about two records at a time. Now take a step back and look at all lines together.
+
 Nobody tells the app that there is a jazz corner. It finds groups by looking at the lines only. This page says how, and why the outcome is a choice as well as a finding.
 
 ## ✂️ Only the strongest lines {#strongest}
@@ -70,7 +72,7 @@ So a new album takes a place in what is there, with those it is the most like. O
 
 ## 🌉 What ties two galaxies {#bridges}
 
-Between two galaxies there are few lines, and sometimes nearly all go through one album. In the small collection that is **Low Sun**: Vera plays on it, and she is on both **Night Ferry** and **Slow Tide**. Take that one album away, and by who plays on them the two halves have nothing to do with each other.
+This is where the record from the shelf comes back. Between two galaxies there are few lines, and sometimes nearly all go through one album. In the small collection that is **Low Sun**: Vera plays on it, and she is on both **Night Ferry** and **Slow Tide**. Take that one album away, and by who plays on them the two halves have nothing to do with each other.
 
 <div class="graph-play" data-scene="bridge"></div>
 
@@ -79,6 +81,12 @@ Such a **bridge** is often the most interesting record of the two corners: the o
 ## ⭕ An album you miss {#missed}
 
 To find where an album you do not have would belong, the same is asked as for a new one: which of yours is it the most like? Say you miss an album with Theo and Rex, and its style is Modal. Theo pulls it to one side and Rex to the other, and the style decides: it goes to the jazz corner, next to **Slow Tide** and **Harbour Lights**.
+
+## 🔎 What we know now {#so-far}
+
+This is the insight: **Low Sun is the only way from your rock to your jazz, by who plays on them.** It is not a fact that was looked up. It is what is left when you read the sleeves, choose what counts, draw the lines, weigh them, and see where they are few.
+
+The record is found. But a record does not walk from one corner to the other. Someone did.
 
 ## 🚪 From here {#from-here}
 
