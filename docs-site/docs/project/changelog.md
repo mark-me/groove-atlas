@@ -6,7 +6,17 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.11.0 {#v0110}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-30
+
+Further into the universe: a map of your styles, the galaxies that someone moved through, how your collection grew, and what you miss next to the albums it belongs with.
+
+### ⚠️ Update notes
+
+[Start a load](../user/connect-discogs.md#load) after updating. It draws the map of your styles and finds the place of the albums you miss. Until then neither is there; the rest works at once.
 
 ### ✨ Added
 

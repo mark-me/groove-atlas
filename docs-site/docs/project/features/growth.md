@@ -6,15 +6,15 @@ icon: lucide/sprout
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../roadmap.md#v0110) | Done | [#223](https://github.com/mark-me/groove-atlas/issues/223) | [Your collection as a universe](universe.md) · [Through the years](through-the-years.md) |
+| [v0.11.0](../changelog.md#v0110) | Released | [#223](https://github.com/mark-me/groove-atlas/issues/223) | [User guide](../../user/home.md#growth) · [Your collection as a universe](universe.md) · [Through the years](through-the-years.md) |
 
 ## Why
 
-**Figures** says how many records came in each year, not which. So it does not show that someone who began with rock has been buying mostly jazz since.
+**Figures** says how many records came in each year, not which. So it did not show that someone who began with rock has been buying mostly jazz since.
 
 ## What you see
 
-The universe gets a button **Through the years**. It puts a slider below the picture, with a step for each year. The stars you had by then are lit, those that came in that year are coral, and the rest is dim. **Play** goes through the years by itself. Each galaxy has its number of albums, and how many are new.
+The universe has a button **Through the years**. It puts a slider below the picture, with a step for each year. The stars you had by then are lit, those that came in that year are coral, and the rest is dim. **Play** goes through the years by itself. Each galaxy has its number of albums, and how many are new.
 
 Above it is what changed the most since the start, such as "“Around Miles Davis & Chet Baker” was 8% of your albums at the start, and 19% of those that came later". A year in which one galaxy got clearly more than in other years says so.
 
@@ -34,19 +34,6 @@ Above it is what changed the most since the start, such as "“Around Miles Davi
 ## Not included
 
 Months, the price of what was bought, and what the collection was like before a record was sold.
-
-## Open questions
-
-None.
-
-## Done when
-
-- [x] Days on which a collection was entered count as its start, and a large purchase later on does not, checked by a test
-- [x] With too little after the start there is nothing to choose, checked by a test
-- [x] The numbers agree with those of the universe and of **Figures**
-- [x] Who asked for less motion can step through the years without anything moving
-- [x] It works on a screen of 360 pixels wide, with the keyboard and with a screen reader
-- [x] The guides and the screenshots show it
 
 ## How it works {#how}
 
