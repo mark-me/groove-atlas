@@ -20,6 +20,7 @@ from app_explorer.analytics import (
     Around,
     PHONE,
     QTY_PER_ARTIST,
+    QTY_PHONE,
     QTY_PER_STEP,
     QTY_RECORDS,
     TIES,
@@ -43,6 +44,7 @@ from app_explorer.analytics import (
     choose_work,
     first_of_station,
     first_page,
+    keep,
     last_step,
     line_up,
     money,
@@ -57,7 +59,9 @@ from app_explorer.analytics import (
     station_of,
     wave,
     way,
+    what_is_missing,
     works,
+    worth_finding,
 )
 from app_explorer.currency import other_than_account, symbol
 from app_explorer.help import blueprint as help_pages
@@ -97,6 +101,7 @@ app.jinja_env.globals.update(
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
     "home_search", "artists_search", "artists_more", "collection_items_search", "collection_items_more", "connections_network",
+    "discover_more",
 }
 
 # On the page of a record: how many that are like it, and that you miss by its artist
@@ -368,49 +373,86 @@ def collection_item(id_release: int):
     )
 
 
+def asked_of_discover() -> dict:
+    """What the address asks for on **Discover**.
+
+    The query can have a `decade`, a `genre`, `all=1` for more than a few of each artist,
+    `wantlist=only` or `without`, and how many covers to show (`shown`).
+
+    Returns:
+        dict: The choice as it is in an address (`chosen`), what is missing for it (`found`), as
+            `Discover.missing` gives it, and what there is to choose from (`choices`).
+    """
+    db_discover = Discover(file_db=file_db)
+    choices = keep("choices", file_db, lambda: {
+        "genres": db_discover.genres(),
+        "decades": db_discover.decades(),
+        "wantlist": db_discover.wantlist(),
+        "has_numbers": db_discover.has_numbers(),
+    })
+    chosen = {
+        "genre": request.args.get("genre") or None,
+        "decade": request.args.get("decade", type=int),
+        "wantlist": None,
+        "all": 1 if request.args.get("all") == "1" else None,
+    }
+    if choices["wantlist"] and request.args.get("wantlist") in ("only", "without"):
+        chosen["wantlist"] = request.args["wantlist"]
+    choice = {
+        "decade": chosen["decade"],
+        "genre": chosen["genre"],
+        "limit_artist": False if chosen["all"] else None,
+        "is_wanted": {"only": True, "without": False}.get(chosen["wantlist"]),
+        "shown": request.args.get("shown", type=int),
+    }
+    # Without what is not asked for, so the page of today and this one share an answer
+    found = what_is_missing(file_db, **{name: value for name, value in choice.items() if value is not None})
+    return {"chosen": chosen, "choices": choices, "found": found}
+
+
 @app.route("/discover")
 def discover():
     """Discover page.
 
-    This route renders what the artists in the collection made that is not in it, the best known
-    first. The query can have a `decade`, a `genre`, `all=1` for more than a few of each artist,
-    `wantlist=only` or `without`, and the `page`.
+    This route renders an album worth finding, and what the artists in the collection made that is
+    not in it, the best known first. For what the query can have, see `asked_of_discover`. The album
+    does not follow it: that is the one of today, the one in `worth` (such as `master-202`) as long as
+    it is missing, or with `another` one at random that is not this one.
     """
-    db_discover = Discover(file_db=file_db)
-    chosen = {
-        "decade": request.args.get("decade", type=int),
-        "genre": request.args.get("genre") or None,
-        "all": 1 if request.args.get("all") == "1" else None,
-    }
-    wantlist = db_discover.wantlist()
-    if wantlist and request.args.get("wantlist") in ("only", "without"):
-        chosen["wantlist"] = request.args["wantlist"]
-    found = db_discover.missing(
-        decade=chosen["decade"],
-        genre=chosen["genre"],
-        limit_artist=not chosen["all"],
-        page=request.args.get("page", 1, type=int),
-        is_wanted={"only": True, "without": False}.get(chosen.get("wantlist")),
-    )
+    def album_in(name: str) -> tuple | None:
+        type_album, _, id_album = request.args.get(name, "").partition("-")
+        return (type_album, int(id_album)) if id_album.isdecimal() else None
+
+    asked = asked_of_discover()
+    best = asked["found"]["best"]
+    radars = keep("radars", file_db, lambda: {"wide": radar(best), "phone": radar(best[:QTY_PHONE])}, *asked["chosen"].items())
     hidden, hidden_wrong = [], None
     try:
-        hidden = db_discover.hidden()
+        hidden = Discover(file_db=file_db).hidden()
     except HiddenError as e:
         hidden_wrong = str(e)
     return render_template(
-        "discover.html",
-        found=found,
+        "discover/page.html",
+        **asked,
+        worth=worth_finding(file_db, today(), this=album_in("worth"), not_this=album_in("another")),
+        radars=radars,
         hidden=hidden,
         hidden_wrong=hidden_wrong,
-        wantlist=wantlist,
-        radar=radar(found["best"]),
-        chosen=chosen,
-        decades=db_discover.decades(),
-        genres=db_discover.genres(),
-        has_numbers=db_discover.has_numbers(),
         qty_per_artist=QTY_PER_ARTIST,
+        qty_phone=QTY_PHONE,
         title="Discover",
     )
+
+
+@app.route("/discover_more")
+def discover_more():
+    """The last step of the covers of **Discover**, for the page to add to what it shows."""
+    asked = asked_of_discover()
+    listed = asked["found"]["shown"]
+    answer = make_response(render_template("discover/more.html", **asked, added=last_step(listed)))
+    # So the way back from an album leads to as long a list
+    answer.headers["HX-Replace-Url"] = url_for("discover", **asked["chosen"], shown=len(listed))
+    return answer
 
 
 @app.route("/album/<any(master, release):type_album>/<int:id_album>")

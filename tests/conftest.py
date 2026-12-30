@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 
+import fake_discogs
 import kombu
 import pytest
 import yaml
@@ -106,3 +107,9 @@ def settings_page(web):
 def client(web):
     web.app.config["PROPAGATE_EXCEPTIONS"] = True
     return web.app.test_client()
+
+
+@pytest.fixture
+def wants(monkeypatch):
+    """Puts versions on the wantlist: (release, master), with 0 for one without a master."""
+    return lambda *rows: monkeypatch.setattr(fake_discogs, "WANTS", [fake_discogs._want(*row) for row in rows])

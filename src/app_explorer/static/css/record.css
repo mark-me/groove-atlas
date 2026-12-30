@@ -277,12 +277,6 @@
     align-items: center;
 }
 
-/* Dashed, as what you do not have is in every picture */
-.opener-picture.is-missed img {
-    padding: 4px;
-    border: 3px dashed #6CC6D1;
-}
-
 .record-missing img {
     padding: 2px;
     border: 2px dashed #8FA6B2;

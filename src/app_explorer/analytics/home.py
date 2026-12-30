@@ -2,22 +2,17 @@
 
 import datetime as dt
 import random
-from pathlib import Path
 
-from .discover import Discover
 from .figures import Figures, rays
+from .keep import keep
 from .people import People
 from .sky import Sky, sky
 from .today import Today
 from .tuner import Tuner
+from .worth_finding import worth_finding
 
-# One of so many is worth finding today, and one of so many is on many of your records
-BEST, MOST = 50, 12
-
-# The last answer. Working it out takes a few times as long as the page, and it only changes with
-# the database and the day
-_kept = {}
-
+# One of so many is on many of your records
+MOST = 12
 
 def first_page(file_db: str, day: dt.date) -> dict:
     """What the first page shows on a day.
@@ -29,19 +24,12 @@ def first_page(file_db: str, day: dt.date) -> dict:
     Returns:
         dict: The `sky`, as `sky` gives it, and the `cards`.
     """
-    asked = file_db, day, _state(file_db)
-    kept = _kept.get("page")
-    if kept is None or kept[0] != asked:
+    def make() -> dict:
         db_sky = Sky(file_db=file_db)
-        kept = asked, {"sky": sky(db_sky.artists(), db_sky.ties()), "cards": cards(file_db, day)}
-        _kept["page"] = kept
-    return kept[1]
+        return {"sky": sky(db_sky.artists(), db_sky.ties()), "cards": cards(file_db, day)}
 
-
-def _state(file_db: str) -> tuple:
-    """What tells whether the database is another one than before. A load puts a new file in its place."""
-    files = (Path(file_db), Path(f"{file_db}.wal"))
-    return tuple((s.st_ino, s.st_mtime_ns, s.st_size) for s in (f.stat() for f in files if f.exists()))
+    # Working it out takes a few times as long as the page
+    return keep("home", file_db, make, day)
 
 
 def cards(file_db: str, day: dt.date) -> dict:
@@ -58,7 +46,7 @@ def cards(file_db: str, day: dt.date) -> dict:
     records = Tuner(file_db).records()
     return {
         "record": Today(file_db).record(records, day),
-        "missing": _missing(file_db, day, records),
+        "missing": worth_finding(file_db, day),
         "person": People(file_db=file_db).often(MOST, lambda people: _of_the_day("person", day, people)),
         "year": _year(file_db),
     }
@@ -66,17 +54,6 @@ def cards(file_db: str, day: dt.date) -> dict:
 
 def _of_the_day(kind: str, day: dt.date, some: list):
     return random.Random(f"{kind} {day}").choice(some)
-
-
-def _missing(file_db: str, day: dt.date, records: dict) -> dict | None:
-    """One of the best known releases that are missing, with the artist and how many records by them there are."""
-    best = Discover(file_db=file_db).missing()["best"][:BEST]
-    if not best:
-        return None
-    release = _of_the_day("missing", day, best)
-    artist = release["artists"][0]
-    qty = sum(any(by["id_artist"] == artist["id_artist"] for by in record["artists"]) for record in records.values())
-    return release | {"artist": artist, "qty_records": qty}
 
 
 def _year(file_db: str) -> dict | None:

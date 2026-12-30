@@ -44,7 +44,7 @@ def load_hidden(file_db: str) -> list:
         HiddenError: If the file cannot be opened, or something in it is wrong.
     """
     global _last
-    file = _file(file_db)
+    file = hidden_file(file_db)
     try:
         about = file.stat()
         # Before reading: a change in between is then seen the next time
@@ -103,14 +103,15 @@ def bring_back(file_db: str, type_album: str, id_album: int) -> None:
         albums[:] = [album for album in albums if (album["type"], album["id"]) != (type_album, id_album)]
 
 
-def _file(file_db: str) -> Path:
+def hidden_file(file_db: str) -> Path:
+    """Where the choices are: next to the database."""
     return Path(file_db).parent / "hidden.yml"
 
 
 @contextmanager
 def _changing(file_db: str) -> Iterator[list]:
     """Gives what is in the file to change, and writes it. One change at a time, also of two processes."""
-    file = _file(file_db)
+    file = hidden_file(file_db)
     folder = os.open(file.parent, os.O_RDONLY)
     try:
         fcntl.flock(folder, fcntl.LOCK_EX)

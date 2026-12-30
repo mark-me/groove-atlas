@@ -117,7 +117,6 @@ def test_the_page_is_worked_out_once_until_the_collection_or_the_day_changes(loa
     work_out = home.cards
     monkeypatch.setattr(home, "cards", lambda *args: asked.append(args[1]) or work_out(*args))
     monkeypatch.setattr(web, "today", lambda: DAY)
-    home._kept.clear()
 
     for _ in range(3):
         client.get("/")

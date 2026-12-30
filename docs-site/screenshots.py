@@ -43,8 +43,10 @@ SCREENS = {
     "artist": ("/artist/1", None),
     "around": ("/artist/1#around", "#around"),
     "work": ("/artist/1", "#work"),
-    "discover": ("/discover", "#radar + *"),
+    # Not the one of today, which would be another each time
+    "discover": ("/discover?worth=release-10000", "#today"),
     "radar": ("/discover", "#radar"),
+    "stack": ("/discover", "#radar"),
     "album": ("/album/release/10000", None),
     "record": ("/collection_item/1001", None),
     "connections": ("/connections", None),
@@ -62,7 +64,7 @@ SCREENS = {
 }
 
 # What to choose on a screen first
-CHOSEN = {"people": ".tape-block[data-record='1001']"}
+CHOSEN = {"people": ".tape-block[data-record='1001']", "stack": "#look-through"}
 
 # id: name, members. A person's groups follow from these
 GROUPS = {

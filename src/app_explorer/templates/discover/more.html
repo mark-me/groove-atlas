@@ -1,0 +1,4 @@
+{# The next covers, which HTMX adds to the list, and the new line below it #}
+{% from 'discover/macro_discover.html' import below, covers with context -%}
+{{ covers(added) }}
+{{ below(found, in_place=true) }}

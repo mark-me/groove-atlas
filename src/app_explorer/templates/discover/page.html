@@ -1,0 +1,90 @@
+{% extends 'layout.html' %}
+{% from 'macro_cards.html' import to_missed %}
+{% from 'discover/macro_discover.html' import about, below, choose, circles, covers, one, screen, worth_finding with context -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tuner.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/radar.css') }}" />
+<script type="module" src="{{ url_for('static', filename='tuner.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='discover.js') }}"></script>
+<h1 class="visually-hidden">What you miss</h1>
+{# Going back asks the server again, as something can be hidden since #}
+<div id="missed" data-missed hx-history="false">
+  {% if worth %}{{ worth_finding(worth) }}{% endif %}
+  {% if hidden_wrong %}
+    <div class="alert alert-warning">What you chose <b>Not for me</b> for is shown again, as the file <code>hidden.yml</code> cannot be used. {{ hidden_wrong }} The app leaves the file as it is, and hides nothing new until it is right.</div>
+  {% endif %}
+  {% if not choices.has_numbers %}
+    <div class="alert alert-secondary">Some of your artists were loaded before the app kept how many people have a release, so the best known are not all first. Each load refreshes a part of them.</div>
+  {% endif %}
+  <div id="found">
+    {% if worth or found.best %}{{ choose(choices, qty_per_artist) }}{% endif %}
+    {% if found.best %}
+      <div class="found-line">
+        <h2>{{ '{:,}'.format(found.qty) }} {{ 'release' if found.qty == 1 else 'releases' }} you miss</h2>
+        {# Shown by discover.js, as nothing happens without it #}
+        <button type="button" class="pill" id="look-through" hidden>Look through them</button>
+      </div>
+      {% if chosen.genre and found.qty_by_artist %}
+        <p id="genre-by-artist" class="small text-body-secondary">Of {{ 'all' if found.qty_by_artist == found.qty else '{:,}'.format(found.qty_by_artist) }} of these the genre is not known, so that of your records by the artist counts.</p>
+      {% endif %}
+      {% if choices.wantlist and choices.wantlist.qty_elsewhere and chosen.wantlist != 'without' %}
+        <p id="wanted-elsewhere" class="small text-body-secondary">Your wantlist has {{ '{:,}'.format(choices.wantlist.qty_elsewhere) }} more, which {{ 'is' if choices.wantlist.qty_elsewhere == 1 else 'are' }} not among what your artists released.</p>
+      {% endif %}
+      <section id="radar" class="radar{% if not radars.wide %} is-empty{% endif %}" aria-label="The best known">
+        {% if radars.wide %}
+        <div class="radar-screen" role="group" aria-label="The best known, those that most people have closest to the middle">
+          {{ screen(radars.wide, 'wide') }}
+          {% if radars.phone %}{{ screen(radars.phone, 'phone') }}{% endif %}
+          <i class="radar-sweep" style="inset: {{ 50 - radars.wide.outer }}%"></i>
+          {{ circles(radars) }}
+        </div>
+        {% endif %}
+        <div class="radar-text">
+          {% set first = radars.wide.releases[0].place if radars.wide else 1 %}
+          <ul class="ones">{% for album in found.best %}{{ one(album, album.place == first) }}{% endfor %}</ul>
+          <div id="stack-end" tabindex="-1" hidden>
+            <p>{% if found.qty > found.best|length %}You have seen the best known {{ found.best|length }}. The covers below have the rest.{% else %}You have seen them all.{% endif %}</p>
+            <button type="button" class="pill" id="stack-again">From the beginning</button>
+          </div>
+          <div class="ones-buttons">
+            <button type="button" class="pill is-on" id="stack-next" hidden>Next</button>
+            {% set album = found.best[first - 1] %}
+            <a class="pill" id="one-open" {{ to_missed(album) }}>Open it</a>
+            <button type="button" class="pill not-for-me" id="one-hide" data-hide="{{ url_for('album', type_album=album.type, id_album=album.id) }}" data-title="{{ album.title }}">Not for me</button>
+          </div>
+          <p id="stack-left" role="status"></p>
+          {% if radars.wide %}
+          <div class="radar-about">
+            <p>Each circle is a release you miss, in the sector of its decade. The closer to the middle, the more people have it.{% if radars.wide.releases|selectattr('is_wanted')|first %} <span class="radar-legend" aria-hidden="true"></span> A square is on your wantlist.{% endif %}</p>
+            <h3>The closest to the middle</h3>
+            <ol>
+              {% for release in radars.wide.releases if release.number %}<li>{{ release.title }} <span class="text-body-secondary">{{ release.artists|map(attribute='name_artist')|map('plain_name')|join(', ') }}</span></li>{% endfor %}
+            </ol>
+            {{ about(radars.wide, found.best|length, found.qty, 'wide') }}
+            {% if radars.phone %}{{ about(radars.phone, [found.best|length, qty_phone]|min, found.qty, 'phone') }}{% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </section>
+      <ul class="covers browse-list is-missed" id="covers">{{ covers(found.shown) }}</ul>
+      {{ below(found) }}
+    {% else %}
+      <p class="mt-4">Nothing by your artists fits this.</p>
+    {% endif %}
+  </div>
+  {% if hidden %}
+    <details id="hidden" class="mt-4">
+      <summary>You chose Not for me for {{ '{:,}'.format(hidden|length) }}</summary>
+      <ul class="hidden-albums">
+        {% for item in hidden %}
+          <li><span><a {{ to_missed(item) }}>{{ item.title }}</a> <span class="text-body-secondary">by {{ item.by }}</span></span>
+            <button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=item.type, id_album=item.id) }}">Bring back<span class="visually-hidden">: {{ item.title }}</span></button></li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</div>
+{% endblock %}

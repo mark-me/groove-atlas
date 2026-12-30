@@ -6,7 +6,7 @@ icon: lucide/telescope
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Planned | [#181](https://github.com/mark-me/groove-atlas/issues/181) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Your wantlist in Discover](wantlist.md) · [A collection to wander through](collection-pages.md) |
+| [v0.9.0](../roadmap.md#v090) | Done | [#181](https://github.com/mark-me/groove-atlas/issues/181) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Your wantlist in Discover](wantlist.md) · [A collection to wander through](collection-pages.md) |
 
 ## Why
 
@@ -26,12 +26,12 @@ With the wantlist, the details of albums and **Not for me**, the page gets more 
 - **The same releases** in all parts, with the rules of [the best known you do not have](best-known.md): at most three per artist unless you ask for more.
 - **One choice for the whole page**: the genre, the decade, the wantlist and more than three per artist hold for the radar, the stack and the covers. They are in the address, so going back returns to them. **Worth finding today** does not follow them.
 - **A genre or decade without anything** has no button. When the two together have nothing, the page says so.
-- **Of today** means the same album all day, and another one the next. It comes from the best known two hundred, first from those with the most reasons. After **Another one** it is a random one of them.
+- **Of today** means the same album all day, and another one the next. It comes from the best known two hundred, first from those with the most reasons: at least thirty take turns, so it is not the same few each week. After **Another one** it is a random one of them.
 - **At most three reasons** are shown, in this order: on your wantlist, someone on it that you know, records you have by the artist, how many people have it. One without an answer is left out.
 - **Who is on it** is only known for albums with [details](album-details.md). For the others the page says nothing about it, and never that you know nobody.
-- **The radar** keeps its [rules](discover-radar.md). On a phone it shows the best known fifty, so a circle can be chosen with a finger, and says of how many.
+- **The radar** keeps its [rules](discover-radar.md). On a phone it shows the best known fifty, so a circle can be chosen with a finger, and says of how many. The one nearest to the finger counts.
 - **The first circle** is chosen when the page opens, so the place next to the radar is never empty.
-- **The stack** has the same albums in the same order as the covers, so also what has no year and is not on the radar. It says how many there are still to go. After the last one it says that you have seen them all.
+- **The stack** has the best known two hundred of the covers, in the same order, so also what has no year and is not on the radar. It says how many there are still to go. After the last one it says that you have seen them all, or that the covers have the rest.
 - **Next hides nothing.** The next time the stack starts at the beginning again.
 - **Not for me** follows [its own rules](not-for-me.md), with **Undo**, and the next album takes its place at once.
 - **Open it** leads to [the page of the album](album-you-miss.md), or to Discogs when it has no details.
@@ -48,11 +48,11 @@ None. It comes after the other features of v0.9.0, as it shows what they bring.
 
 ## Done when
 
-- [ ] The radar, the stack and the covers hold the same releases for every choice, checked by a test
-- [ ] A reason is only shown when it is true, also for an album without details, checked by a test
-- [ ] Hiding an album takes it out of every part, and Undo brings it back to its place, checked by a test
-- [ ] Going back from an album returns to the same choices
-- [ ] The stack can be used with only the keyboard, and with a screen reader
-- [ ] It works on a screen of 360 pixels wide, and every circle there can be chosen with a finger
-- [ ] With a thousand artists the page opens as fast as it does now, measured
-- [ ] The user guide and its screenshots show the new page
+- [x] The radar, the stack and the covers hold the same releases for every choice, checked by a test
+- [x] A reason is only shown when it is true, also for an album without details, checked by a test
+- [x] Hiding an album takes it out of every part, and Undo brings it back to its place, checked by a test
+- [x] Going back from an album returns to the same choices
+- [x] The stack can be used with only the keyboard, and with a screen reader
+- [x] It works on a screen of 360 pixels wide, and every circle there can be chosen with a finger
+- [x] With a thousand artists the page opens as fast as it does now, measured
+- [x] The user guide and its screenshots show the new page

@@ -22,7 +22,8 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/collection_item/<id_release>` | One record. `genre` and `style` are the station it was chosen on, for the way back |
 | `/album/<type>/<id_album>` | One album that is missing. `type` is `master`, or `release` for what came out in one version only. Leads to the record when that is in the collection by now, and to Discogs when there are no details of it |
 | `/album/<type>/<id_album>/hide`, `/bring_back` | A POST that hides an album, or brings it back. Answers with JSON: `problem` says what went wrong |
-| `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, `wantlist=only` or `without` goes by the wantlist, and `page=` the next ones |
+| `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, `wantlist=only` or `without` goes by the wantlist, and `shown=` is how many covers there are. It opens with the album of today, with the one in `worth=` (such as `master-202`), or with `another=` one at random that is not this one |
+| `/discover_more` | The last step of the covers of `/discover`, with the same query, for HTMX to add to them |
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id. `show=all` has everyone, with `community=` for the one to light up |
 | `/connections/network.json` | The whole network, for the script that draws it |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
@@ -104,7 +105,7 @@ The routes get their data from the classes in `analytics/`: `Artists`, `Around`,
 
 What counts as having a release is in one place, `SQL_OWNED` in `app_explorer/missing.py`, for the lists on an artist's page and for `sql_missing`. That is what is missing over all artists, for `Discover` and for the load, which fetches [the details](discogs-etl.md#albums) of a part of it. `add_addresses` in the same file says of each release whether it has a page, and the macro `to_missed` makes the link: to that page, or else to Discogs.
 
-What the owner has hidden is in `hidden.yml`, next to the database, as a load replaces that. `app_explorer/hidden.py` reads and writes it, and keeps what it read until the file changes. `sql_missing` and the lists of an artist leave it out, so the load does not ask for its details either. `static/hidden.js` sends the choice, and then puts the part of the page with `data-missed` in anew.
+What the owner has hidden is in `hidden.yml`, next to the database, as a load replaces that. `app_explorer/hidden.py` reads and writes it, and keeps what it read until the file changes. `sql_missing` and the lists of an artist leave it out, so the load does not ask for its details either. `static/hidden.js` sends the choice, and then puts the part of the page with `data-missed` in anew. The album that **Discover** opens with has a `data-worth`, which it asks for again, so hiding another one leaves it there.
 
 `People` reads the credits when a page asks for them, with the rules of `app_explorer/roles.py`, so a change of those needs no load there.
 
@@ -118,7 +119,7 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `sky` in `analytics/sky.py` places the stars of the first page in their galaxies, and the galaxies in two skies: for a wide screen and for a phone. `static/css/sky.css` chooses one. Nothing in it is random, so the same collection gives the same sky.
 
-`first_page` in `analytics/home.py` gives the sky and the cards below it. The day decides which release and which person a card has. It keeps the last answer in memory, as working it out takes a few times as long as the page, and makes a new one when the file of the database or the day is another.
+`first_page` in `analytics/home.py` gives the sky and the cards below it. The day decides which release and which person a card has. `keep` in `analytics/keep.py` keeps the answer in memory, as working it out takes a few times as long as the page, until the database, `hidden.yml` or the day is another. **Discover** keeps what it found for the last choices in the same way.
 
 The colours of the pictures have a name in `static/css/style.css`, such as `--groove-yellow`; what each means is in [What the pictures share](../project/features/index.md#pictures).
 
@@ -132,7 +133,13 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `Wanted.records` in `analytics/wanted.py` compares how many want and have each record, by the last load alone. `queues` works out how many figures each queue has, and CSS repeats one figure so many times, in `figures_wanted.html`.
 
-`radar` in `analytics/radar.py` places the first two hundred of the list of **Discover**, from the same query as its first page. How far a release is from the middle goes by its place in the list, and within its sector it gets the place with the most room. `readBelow` in `static/one_stop.js` writes what you point at below a picture, for the radar and for **Figures**.
+`Discover.missing` gives the parts of **Discover** in one go: the covers, and the first two hundred (`best`) for the radar and the stack, with why each would suit the owner. `People.on_albums` finds who is on them, for all albums at once. `worth_finding` in `analytics/worth_finding.py` chooses the one of today out of the `best` without any choice. `reasons` says which reasons are true, in their order: another reason needs a line there, and one in `worth_finding` of `templates/discover/macro_discover.html`.
+
+`radar` in `analytics/radar.py` places those releases. How far one is from the middle goes by its place in the list, and within its sector it gets the place with the most room. A phone has a radar of its own with the first fifty: the circles are the same links, at another place.
+
+The album next to the radar and the one on top of the stack are the same HTML, one item per release, of which `static/discover.js` shows one. The buttons below it get the address of that one. Without the script the first is there, and a circle opens its album.
+
+`readBelow` in `static/one_stop.js` writes what you point at below a picture of **Figures**.
 
 `Tuner.records` in `analytics/tuner.py` reads the whole collection for **Artists** and **Records**, with the genres, styles and artists of each record. `tune` then works out in Python what is on, how large every genre and style is, and where the stations are on the dial, in percent. For 1,500 records a page takes less than a tenth of a second.
 

@@ -1,6 +1,8 @@
-"""Tests for the list of what is missing over all artists."""
+"""Tests for the page with what is missing over all artists."""
 
+import datetime as dt
 import re
+import sys
 
 import pytest
 
@@ -21,14 +23,25 @@ def add(app_dir):
     return run
 
 
+def covers(page: str) -> list:
+    """The titles of the covers, in order."""
+    listed = page.partition('id="covers">')[2].partition("</ul>")[0]
+    return re.findall(r'<li><a href="(?:https://www\.discogs\.com|/album)/[^>]+><img [^>]+>([^<]+)</a>', listed)
+
+
+def stack(page: str) -> list:
+    """The titles in the stack, in order."""
+    return re.findall(r'<h3><a href="(?:https://www\.discogs\.com|/album)/[^>]+>([^<]+)</a></h3>', page)
+
+
 @pytest.fixture
 def titles(client):
-    """The titles on the page, in order."""
+    """The titles of the covers, in order."""
 
     def run(**query) -> list:
         page = client.get("/discover", query_string=query)
         assert page.status_code == 200
-        return re.findall(r'<a href="(?:https://www\.discogs\.com|/album)/[^"]+"[^>]*>([^<]+)</a>', page.text)
+        return covers(page.text)
 
     return run
 
@@ -46,13 +59,13 @@ def test_the_list_has_what_the_lists_of_the_artists_have_each_release_once(load,
 
     found = Discover(file_db).missing(limit_artist=False)
 
-    listed = [(row["type"], row["id"]) for row in found["releases"]]
+    listed = [(row["type"], row["id"]) for row in found["shown"]]
     assert len(listed) == len(set(listed)) == found["qty"]
     assert set(listed) == of_artists != set()
     assert titles()[:2] == ["Well known", "Little known"]
     # In the same order too
     of_solo = [row["id_master"] for row in Artists(file_db).not_in_collection(5)["missing"]]
-    assert [row["id"] for row in found["releases"] if row["artists"][0]["id_artist"] == 5] == of_solo
+    assert [row["id"] for row in found["shown"] if row["artists"][0]["id_artist"] == 5] == of_solo
 
 
 def test_what_you_have_and_what_an_artist_only_appears_on_is_not_there(load, add, titles):
@@ -68,7 +81,7 @@ def test_a_release_by_two_of_your_artists_has_both_names(load, add, client, titl
     add((2, 900, "Together", 1990, 9000), (5, 900, "Together", 1990, 9000))
 
     assert titles().count("Together") == 1
-    card = client.get("/discover").text.partition("Together</a>")[2].partition("card-footer")[0]
+    card = client.get("/discover").text.partition('id="covers">')[2].partition("Together</a>")[2].partition("</li>")[0]
     assert re.findall(r'href="/artist/(\d+)"[^>]*>([^<]+)<', card) == [("2", "Other Band"), ("5", "Solo")]
 
 
@@ -93,7 +106,12 @@ def test_the_list_can_be_narrowed_to_a_decade_and_a_genre(load, add, details, cl
     assert "Old beeps" not in titles(genre="Rock")
     assert titles(decade=1970, genre="Electronic") == ["Old beeps"]
     assert "No year" in titles(all=1)
-    assert "0s</option>" in client.get("/discover").text and ">0s<" not in client.get("/discover").text
+    assert buttons(client.get("/discover").text, "Decade") == ["Any year", "1990s", "1980s", "1970s"]
+
+
+def buttons(page: str, name: str) -> list:
+    """What there is to choose from."""
+    return re.findall(r"<a [^>]+>([^<]+)</a>", page.partition(f'aria-label="{name}">')[2].partition("</div>")[0])
 
 
 @pytest.fixture
@@ -157,7 +175,7 @@ def test_a_genre_that_only_an_album_you_miss_has_can_be_chosen(load, add, detail
 
     page = client.get("/discover").text
 
-    assert re.findall(r"<option[^>]*>([^<]+)</option>", page.partition('name="genre"')[2]) == ["Any genre", "Children", "Electronic"]
+    assert buttons(page, "Genre") == ["Every genre", "Children", "Electronic"]
     assert titles(genre="Children") == ["For children"]
 
 
@@ -169,19 +187,51 @@ def test_a_database_from_before_the_details_goes_by_the_artist(load, app_dir, cl
     assert by_artist(client.get("/discover?genre=Electronic").text) == "all"
 
 
-def test_a_long_list_has_pages_that_keep_the_choice(load, add, client, titles):
+def test_a_genre_without_anything_you_miss_has_no_button(load, details, client):
+    load(12, 14)  # Other Band makes rock
+    DBStorage(client.application.view_functions["discover"].__globals__["file_db"]).execute_sql("DELETE FROM artist_masters WHERE id_artist = 2")
+    details({201: ["Electronic"], 202: ["Jazz"]})
+    assert buttons(client.get("/discover").text, "Genre") == ["Every genre", "Electronic", "Jazz"]
+
+    details({202: ["Electronic"]})
+
+    assert buttons(client.get("/discover").text, "Genre") == ["Every genre", "Electronic"]
+
+
+def test_two_choices_that_have_nothing_together_say_so(load, details, client, titles):
+    load(14)
+    details({201: ["Electronic"]})
+    assert titles(genre="Jazz") and titles(decade=1990)
+    DBStorage(client.application.view_functions["discover"].__globals__["file_db"]).execute_sql(
+        "UPDATE artist_masters SET year = 1985 WHERE id_master = 202"
+    )
+
+    page = client.get("/discover?genre=Jazz&decade=1990").text
+
+    assert "Nothing by your artists fits this" in page and 'id="radar"' not in page
+    # The way out, and the album of today, which does not follow the choice
+    assert "Jazz" in buttons(page, "Genre") and 'id="today"' in page
+
+
+def test_a_long_list_grows_in_steps_that_keep_the_choice(load, add, client, titles):
     load(14)
     add(*((5, 1000 + i, f"Number {i}", 1980, 1000 - i) for i in range(60)))
+    names = [f"Number {i}" for i in range(60)]
 
     first = client.get("/discover?decade=1980&all=1").text
-    assert "Page 1 of 2" in first
-    assert 'href="/discover?page=2&amp;decade=1980&amp;all=1"' in first
-    assert titles(decade=1980, all=1) + titles(decade=1980, all=1, page=2) == [f"Number {i}" for i in range(60)]
-    for page in (0, -1, 99, "x"):
-        assert titles(decade=1980, all=1, page=page)
+    assert covers(first) == names[:24] and "Showing 24 of 60" in first
+    assert 'href="/discover?shown=48&amp;decade=1980&amp;all=1"' in first
+    more = client.get("/discover_more?shown=48&decade=1980&all=1")
+    assert covers('id="covers">' + more.text) == names[24:48]
+    assert more.headers["HX-Replace-Url"] == "/discover?decade=1980&all=1&shown=48"
+    assert titles(decade=1980, all=1, shown=48) == names[:48]
+    last = client.get("/discover?decade=1980&all=1&shown=1000").text
+    assert covers(last) == names and 'id="covers-more"' not in last
+    for shown in (0, -1, "x"):
+        assert titles(decade=1980, all=1, shown=shown) == names[:24]
 
 
-@pytest.mark.parametrize("query", [{"decade": "x' OR 1=1"}, {"genre": "' OR 1=1 --"}, {"genre": ":x"}, {"decade": 1200}, {"decade": 10**30}, {"page": 10**30}])
+@pytest.mark.parametrize("query", [{"decade": "x' OR 1=1"}, {"genre": "' OR 1=1 --"}, {"genre": ":x"}, {"decade": 1200}, {"decade": 10**30}, {"shown": 10**30}, {"worth": "master-x"}, {"worth": "' OR 1=1-1"}, {"another": "master-²"}, {"another": "-"}])
 def test_a_choice_that_does_not_exist_is_no_error(load, client, query):
     load(14)
 
@@ -221,32 +271,51 @@ def circles(client, **query) -> list:
     return re.findall(r'class="radar-release[^>]*aria-label="(.+?) by ', page)
 
 
-@pytest.mark.parametrize("query", [{}, {"all": 1}, {"decade": 1970}, {"genre": "Rock"}, {"decade": 1970, "genre": "Electronic"}])
-def test_the_radar_follows_the_choices_of_the_list(load, add, client, titles, query):
+@pytest.mark.parametrize("query", [{}, {"all": 1}, {"decade": 1970}, {"genre": "Rock"}, {"decade": 1970, "genre": "Electronic"}, {"wantlist": "without"}])
+def test_the_radar_the_stack_and_the_covers_have_the_same(load, add, wants, client, titles, query):
+    wants((201, 201))
     load(12, 14)
     add((2, 900, "Old rock", 1979, 90), (2, 901, "Rock", 1980, 80), (5, 902, "Old beeps", 1970, 70), (5, 903, "Beeps", 1971, 60))
 
-    assert circles(client, **query) == titles(**query) != []
     page = client.get("/discover", query_string=query).text
-    named = re.findall(r"<li><b>([^<]+)</b>", page)
-    assert named == titles(**query)[:5]
+
+    assert circles(client, **query) == stack(page) == titles(**query) != []
+    assert re.findall(r"<li>([^<]+) <span class=\"text-body-secondary\">", page) == titles(**query)[:5]
 
 
-def test_a_release_without_a_year_is_only_in_the_list(load, add, client, titles):
+def test_a_release_without_a_year_is_not_in_the_radar(load, add, client, titles):
     load(14)
     add((5, 900, "No year", 0, 9000))
 
-    assert titles()[0] == "No year" and "No year" not in circles(client)
-    assert "of which 1 without a year is only in the list" in client.get("/discover").text
+    page = client.get("/discover").text
+    assert titles()[0] == stack(page)[0] == "No year" and "No year" not in circles(client)
+    assert "of which 1 without a year is only below" in page
+    # What is next to the radar is on it
+    shown = page.partition('<ul class="ones">')[2].partition("</ul>")[0]
+    assert [stack(one)[0] for one in shown.split("<li ")[1:] if " hidden>" not in one.partition("<img")[0]] == ["Well known"]
 
 
-def test_the_radar_has_the_best_known_two_hundred_and_only_the_first_page(load, add, client):
+def test_without_any_year_there_is_a_stack_and_no_radar(load, client):
+    load(14)
+    DBStorage(client.application.view_functions["discover"].__globals__["file_db"]).execute_sql("UPDATE artist_masters SET year = 0")
+
+    page = client.get("/discover").text
+
+    assert stack(page) == covers(page) != [] and "radar-screen" not in page and 'id="look-through"' in page
+
+
+def test_the_radar_has_the_best_known_two_hundred_and_fifty_on_a_phone(load, add, client):
     load(14)
     add(*((5, 1000 + i, f"Number {i}", 1980 + i % 20, 100000 - i) for i in range(230)))
+    names = [f"Number {i}" for i in range(200)]
 
-    assert circles(client, all=1)[:200] == [f"Number {i}" for i in range(200)] == circles(client, all=1)
-    assert "The best known 200 of 233" in client.get("/discover?all=1").text
-    assert circles(client, all=1, page=2) == []
+    page = client.get("/discover?all=1").text
+
+    assert circles(client, all=1) == stack(page) == names
+    assert "The best known 200 of 233" in page and "The best known 50 of 233" in page
+    assert re.findall(r'class="radar-release[^>]*--phone-x[^>]*aria-label="(.+?) by ', page) == names[:50]
+    assert "You have seen the best known 200. The covers below have the rest." in page
+    assert "You have seen them all." in client.get("/discover").text
 
 
 @pytest.mark.parametrize("years", [[1984], [1980 + i % 10 for i in range(200)], [1950 + i * 7 % 75 for i in range(200)], [1890 + i % 140 for i in range(200)]])
@@ -276,3 +345,112 @@ def test_nothing_with_a_year_has_no_radar(app_dir):
     from app_explorer.analytics import radar
 
     assert radar([]) is None and radar([{"year": None, "qty_has": 5}]) is None
+
+
+# The album that the page opens with
+
+
+DAY = dt.date(2026, 12, 30)
+
+
+@pytest.fixture
+def worth(web):
+    """The album of a day."""
+    from app_explorer.analytics import worth_finding
+
+    return lambda day=DAY, **which: worth_finding(web.file_db, day, **which)
+
+
+def test_the_album_of_today_stays_and_there_is_another_the_next_day(load, add, worth):
+    load(14)
+    add(*((5, 1000 + i, f"Number {i}", 1980, 1000 - i) for i in range(60)))
+    add(*((2, 2000 + i, f"By others {i}", 1980, 1000 - i) for i in range(3)))
+
+    of_days = [worth(DAY + dt.timedelta(day))["id"] for day in range(20)]
+
+    assert of_days == [worth(DAY + dt.timedelta(day))["id"] for day in range(20)] and len(set(of_days)) > 1
+
+
+def test_the_first_page_has_the_same_album(load, client, web, worth, monkeypatch):
+    load(14)
+    for days in range(4):
+        day = DAY + dt.timedelta(days)
+        monkeypatch.setattr(web, "today", lambda day=day: day)
+        title = worth(day)["title"]
+        assert f"<h2>{title}</h2>" in client.get("/discover").text
+        assert title in client.get("/").text.partition("Worth finding")[2].partition("</h3>")[0]
+
+
+def test_what_has_the_most_reasons_takes_its_turn_first(load, wants, worth, monkeypatch):
+    # The function has the name of its module
+    module = sys.modules["app_explorer.analytics.worth_finding"]
+    monkeypatch.setattr(module, "TURNS", 1)
+    wants((201, 201))
+    load(14)
+
+    assert {worth(DAY + dt.timedelta(day))["id"] for day in range(10)} == {201}
+    # With more to take turns, the others do too
+    monkeypatch.setattr(module, "TURNS", 30)
+    assert {worth(DAY + dt.timedelta(day))["id"] for day in range(30)} == {201, 202, 203}
+
+
+def test_another_one_is_never_the_same(load, worth, client):
+    load(14)
+
+    assert {worth(not_this=("master", 202))["id"] for _ in range(40)} == {201, 203}
+    assert worth(this=("master", 202))["id"] == 202
+    # One that is hidden or bought since makes room
+    assert worth(this=("master", 999))["id"] in (201, 202, 203)
+    page = client.get("/discover?another=master-202&genre=Electronic").text
+    assert 'data-worth="master-202"' not in page and "genre=Electronic" in re.search(r'id="another" href="([^"]+)"', page)[1]
+
+
+def test_a_reason_is_only_there_when_it_is_true(load, wants, client, worth, app_dir, credit):
+    from app_explorer.analytics import reasons
+
+    wants((201, 201))
+    load(12, 14)
+    # Ann plays on 202, and on record 12, which is by others
+    credit(77, "Drums", "Nobody you have")
+    DBStorage(str(app_dir / "collection.db")).execute_sql("DELETE FROM album_track_artists WHERE id_album = 201")
+    credit(3, "Photography By", "Ann O''Neil", id_album=201)
+
+    known = worth(this=("master", 202))
+    assert [(person["name_artist"], person["roles"], person["qty_others"]) for person in known["people"]] == [("Ann O'Neil", ["Guitar"], 1)]
+    assert known["reasons"] == ["person", "records", "known"]
+    wanted = worth(this=("master", 201))
+    assert wanted["people"] == [] and wanted["reasons"] == ["wanted", "records", "known"]
+    page = client.get("/discover?worth=master-202").text.partition('id="today"')[2].partition("</section>")[0]
+    assert "Ann O&#39;Neil is on it</b> Guitar, and on 1 record you have by others" in page
+    assert "You have 1 record by Solo" in page and "On your wantlist" not in page
+    # At most three
+    assert reasons(known | {"is_wanted": True}) == ["wanted", "person", "records"]
+    # Without details nothing is known of who is on it, and without a number not how many have it
+    db = DBStorage(str(app_dir / "collection.db"))
+    db.execute_sql("DELETE FROM album WHERE id_album = 202")
+    db.execute_sql("UPDATE artist_masters SET qty_has = NULL WHERE id_master = 202")
+    bare = worth(this=("master", 202))
+    assert bare["reasons"] == ["records"]
+    page = client.get("/discover?worth=master-202").text
+    assert "None" not in page and "0 people" not in page and "is on it" not in page.partition('id="today"')[2].partition("</section>")[0]
+
+
+@pytest.fixture
+def credit(app_dir):
+    """Names someone with an album that is missing."""
+
+    def run(id_artist: int, role: str, name: str, id_album: int = 202) -> None:
+        DBStorage(str(app_dir / "collection.db")).execute_sql(
+            "INSERT INTO album_track_artists (type, id_album, id_artist, name_artist, role) "
+            f"VALUES ('master', {id_album}, {id_artist}, '{name}', '{role}')"
+        )
+
+    return run
+
+
+def test_without_anything_you_miss_the_page_has_no_album(load, client):
+    load(17)
+
+    page = client.get("/discover")
+
+    assert page.status_code == 200 and 'id="today"' not in page.text and 'class="choices"' not in page.text

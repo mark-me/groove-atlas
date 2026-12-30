@@ -41,12 +41,14 @@ def test_what_is_hidden_is_gone_from_every_place(load, client, choose, web, monk
     monkeypatch.setattr(web, "QTY_MISSING", 10)
     places = {
         "list": lambda: part(client.get("/discover?all=1").text, "missed").partition("<details")[0],
-        "radar": lambda: part(client.get("/discover?all=1").text, "radar").partition("</section>")[0],
+        "covers": lambda: part(client.get("/discover?all=1").text, "covers").partition("</ul>")[0],
+        "radar": lambda: part(client.get("/discover?all=1").text, "radar").partition('<div class="radar-text">')[0],
+        "stack": lambda: part(client.get("/discover?all=1").text, "radar").partition("</section>")[0],
         "artist": lambda: part(client.get("/artist/5").text, "work"),
         "record": lambda: part(client.get("/collection_item/14").text, "missing"),
         "first page": lambda: client.get("/").text,
     }
-    for name in ("list", "radar", "artist", "record"):
+    for name in ("list", "covers", "radar", "stack", "artist", "record"):
         assert "Well known" in places[name](), name
 
     for id_album in (202, 201):
@@ -56,6 +58,25 @@ def test_what_is_hidden_is_gone_from_every_place(load, client, choose, web, monk
         assert "Well known" not in place() and "Little known" not in place(), name
         assert "One version" in place(), name
     assert offered(client.get("/discover").text) == offered(client.get("/artist/5").text) == {203}
+
+
+def test_the_album_of_today_makes_room_and_comes_back(load, client, choose):
+    load(14)
+
+    def today() -> tuple:
+        first_page = part(client.get("/").text, "today").partition("Worth finding")[2]
+        return part(client.get("/discover").text, "today").partition("data-worth=\"")[2].partition('"')[0], first_page.partition("</h3>")[0]
+
+    before = today()
+    kind, id_album = before[0].split("-")
+
+    choose(int(id_album), kind=kind)
+
+    assert today()[0] != before[0] and today()[1] != before[1]
+    # What it was can still be asked for, as Undo does
+    assert f'data-worth="{before[0]}"' not in client.get(f"/discover?worth={before[0]}").text
+    choose(int(id_album), "bring_back", kind=kind)
+    assert today() == before and f'data-worth="{before[0]}"' in client.get(f"/discover?worth={before[0]}").text
 
 
 def test_a_guest_role_on_it_is_hidden_too(load, client, choose):
