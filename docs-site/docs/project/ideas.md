@@ -20,7 +20,7 @@ Most of these use what a load already stores, and no page shows. Where one needs
 
 ## Listening
 
-- **From record to record**: start with a record and get the next one, tied to it by someone who plays on both. It uses the ties of [Connections](features/connections.md), and says each time what the tie is. [The universe](features/universe.md) has a way to find the next one, by people and by style.
+- **From record to record**: start with a record and get the next one by itself, while you listen. [Close to it](features/close-to-it.md) finds which one, and why.
 - **Play what is there**: the videos of a record or an artist one after the other, where a video now opens elsewhere by itself.
 
 ## Together with other apps
