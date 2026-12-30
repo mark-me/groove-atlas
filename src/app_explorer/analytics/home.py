@@ -1,4 +1,4 @@
-"""What the first page shows: the sky, and a card for each part of the app with something of today."""
+"""What the first page shows: the universe, and a card for each part of the app with something of today."""
 
 import datetime as dt
 import random
@@ -6,13 +6,14 @@ import random
 from .figures import Figures, rays
 from .keep import keep
 from .people import People
-from .sky import Sky, sky
 from .today import Today
 from .tuner import Tuner
+from .universe import Universe, about, universe
 from .worth_finding import worth_finding
 
 # One of so many is on many of your records
 MOST = 12
+
 
 def first_page(file_db: str, day: dt.date) -> dict:
     """What the first page shows on a day.
@@ -22,14 +23,48 @@ def first_page(file_db: str, day: dt.date) -> dict:
         day (dt.date): The day.
 
     Returns:
-        dict: The `sky`, as `sky` gives it, and the `cards`.
+        dict: The `universe`, as `picture` gives it, whether it still `needs_load`, and the `cards`.
     """
-    def make() -> dict:
-        db_sky = Sky(file_db=file_db)
-        return {"sky": sky(db_sky.artists(), db_sky.ties()), "cards": cards(file_db, day)}
+    # Working it out takes a few times as long as the page. The picture is the same every day
+    found = keep("universe", file_db, lambda: picture(file_db))
+    return {
+        "universe": found,
+        "needs_load": found is None and not Universe(file_db=file_db).is_there(),
+        "cards": keep("home", file_db, lambda: cards(file_db, day), day),
+    }
 
-    # Working it out takes a few times as long as the page
-    return keep("home", file_db, make, day)
+
+def picture(file_db: str) -> dict | None:
+    """The albums as stars, with what to say about them.
+
+    Args:
+        file_db (str): The database.
+
+    Returns:
+        dict | None: As `universe` gives it, with the `loose` releases, the `bundles`, and in `albums`
+            the title, the artists and the year of each release as one text. A galaxy and a group have
+            a text `about` them. None without albums, and in a database that no load has divided.
+    """
+    db = Universe(file_db=file_db)
+    if not db.is_there():
+        return None
+    loose, bundles = db.loose(), db.bundles()
+    found = universe(db.galaxies(), loose, bundles)
+    if found is None:
+        return None
+    for galaxy in found["galaxies"]:
+        for part in (galaxy, *galaxy["groups"]):
+            part["about"] = about(part)
+    names = {galaxy["id_galaxy"]: galaxy["name"] for galaxy in found["galaxies"]}
+    bundles = [bundle | {"names": [names[one] for one in bundle["galaxies"]]} for bundle in bundles]
+    records = Tuner(file_db).records()
+    return found | {"loose": loose, "bundles": bundles, "albums": {id_: _text(record) for id_, record in records.items()}}
+
+
+def _text(record: dict) -> str:
+    """What an album is called: by whom, its title, and the year of the music."""
+    by = ", ".join(artist["name"] for artist in record["artists"])
+    return " – ".join(part for part in (by, record["title"]) if part) + (f" ({record['year']})" if record["year"] else "")
 
 
 def cards(file_db: str, day: dt.date) -> dict:

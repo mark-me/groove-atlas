@@ -2,7 +2,15 @@
 {% from 'macro_cards.html' import records -%}
 {% from 'people/macro_people.html' import to_person -%}
 
-{% macro way(tie) %}{{ url_for('connections', artist=tie.one.id_artist, to=tie.other.id_artist) }}{% endmacro %}
+{% macro album(id_release) %}<a href="/collection_item/{{ id_release }}">{{ universe.albums[id_release] }}</a>{% endmacro %}
+
+{# Where something is in the picture, in percent: --x, --y and --w for a wide screen, with an m or n for the others #}
+{% macro at(places) -%}
+  {%- for screen, letter in (('wide', ''), ('middle', 'm'), ('narrow', 'n')) -%}
+    {%- set all, place = universe.screens[screen], places[screen] -%}
+    --{{ letter }}x: {{ (place.x / all.width * 100)|round(2) }}%; --{{ letter }}y: {{ (place.y / all.height * 100)|round(2) }}%; --{{ letter }}w: {{ (place.box / all.width * 100)|round(2) }}%{% if place.part %}; --{{ letter }}p: {{ place.part }}%{% endif %}{% if not loop.last %}; {% endif %}
+  {%- endfor -%}
+{%- endmacro %}
 
 {# The picture of a card is what is between the tags of the call. The link of the title is over all of it #}
 {% macro card(head, title, address, text, more, more_address, elsewhere=false) %}
@@ -22,60 +30,91 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
 <h1 class="visually-hidden">Groove Atlas: the music around your collection</h1>
 <div class="first">
-  {% if not sky %}<img src="/static/images/banner.svg" class="img-fluid rounded w-100 mb-4" alt="" width="1200" height="300" />{% endif %}
+  {% if not universe %}<img src="/static/images/banner.svg" class="img-fluid rounded w-100 mb-4" alt="" width="1200" height="300" />{% endif %}
   {# Filters while you type, and with Enter #}
   <form action="{{ url_for('home') }}" role="search">
     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
     <input class="form-control" type="search" name="q" placeholder="Search your artists and records" aria-label="Search your artists and records" autocomplete="off" value="{{ found.text if found }}"
            hx-get="{{ url_for('home_search') }}" hx-trigger="input changed delay:500ms" hx-target="#found" hx-sync="this:replace">
   </form>
-  {# Empty without a space or a line, as style.css then shows the sky #}
+  {# Empty without a space or a line, as style.css then shows the universe #}
   <div id="found">{% if found %}{% include 'home_found.html' %}{% endif %}</div>
-  {% if sky %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/sky.css') }}" />
-  <script type="module" src="{{ url_for('static', filename='sky.js') }}"></script>
-  <div id="sky">
-  <div class="sky" role="group" aria-label="Your artists, by genre" style="--wide: {{ sky.wide.width }} / {{ sky.wide.height }}; --narrow: {{ sky.narrow.width }} / {{ sky.narrow.height }}">
-    {% for screen in ('wide', 'narrow') %}
-      <svg class="sky-lines is-{{ screen }}" viewBox="0 0 {{ sky[screen].width }} {{ sky[screen].height }}" aria-hidden="true">
-        {% for line in sky[screen].lines %}<line x1="{{ line.x1 }}" y1="{{ line.y1 }}" x2="{{ line.x2 }}" y2="{{ line.y2 }}" data-stars="{{ line.ids }}" data-way="{{ way(sky.ties[loop.index0]) }}" data-about="{{ sky.ties[loop.index0].about }}" />{% endfor %}
+  {% if universe %}
+  {# The names of over a thousand albums are here once, in the list. universe.js gives each star its name
+     from there; without it the stars are only for a mouse, and the list is there for everyone #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/universe.css') }}" />
+  <script type="module" src="{{ url_for('static', filename='universe.js') }}"></script>
+  <div id="universe">
+  <div class="universe" role="group" aria-label="Your albums, in galaxies" style="{% for screen, all in universe.screens.items() %}--{{ screen }}: {{ all.width }} / {{ all.height }}{% if not loop.last %}; {% endif %}{% endfor %}">
+    {% for galaxy in universe.galaxies %}
+      {% set nth = loop.index0 %}
+      {% set places = {} %}
+      {% for screen, all in universe.screens.items() %}{% set _ = places.update({screen: dict(all.places[nth], part=(galaxy.width / all.places[nth].box * 100)|round(2))}) %}{% endfor %}
+      <div class="universe-galaxy" role="group" aria-label="{{ galaxy.name or 'Your albums' }}" style="{{ at(places) }}">
+        <svg viewBox="0 0 {{ galaxy.width }} {{ galaxy.height }}" aria-hidden="true">
+          <ellipse class="universe-haze" cx="{{ galaxy.width / 2 }}" cy="{{ galaxy.height / 2 }}" rx="{{ galaxy.width * 0.6 }}" ry="{{ galaxy.height * 0.6 }}" />
+          {% for star in galaxy.stars -%}
+            <a href="/collection_item/{{ star.id_release }}" data-star="{{ star.id_release }}"{% if star.is_faint %} class="is-faint"{% endif %} tabindex="-1"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ universe.r }}" /></a>
+          {%- endfor %}
+        </svg>
+        {% if galaxy.name %}<a class="universe-name" href="#galaxy-{{ galaxy.id_galaxy }}"><b>{{ galaxy.name }}</b> <span>{{ galaxy.about }}</span></a>{% endif %}
+      </div>
+    {% endfor %}
+    {% for id_release in universe.loose %}
+      {% set nth = loop.index0 %}
+      {% set places = {} %}
+      {% for screen, all in universe.screens.items() %}{% set _ = places.update({screen: dict(all.loose[nth], box=2 * universe.r)}) %}{% endfor %}
+      <a class="universe-loose is-faint" href="/collection_item/{{ id_release }}" data-star="{{ id_release }}" tabindex="-1" aria-hidden="true" style="{{ at(places) }}"></a>
+    {% endfor %}
+    {% for screen in ('wide', 'middle') %}
+      <svg class="universe-lines is-{{ screen }}" viewBox="0 0 {{ universe.screens[screen].width }} {{ universe.screens[screen].height }}" aria-hidden="true">
+        {% for lines in universe.screens[screen].lines %}<g data-bundle="{{ loop.index0 }}">{% for path in lines %}<path d="{{ path }}" />{% endfor %}</g>{% endfor %}
       </svg>
     {% endfor %}
-    {% for galaxy in sky.galaxies %}
-      {% set wide, narrow = sky.wide.places[loop.index0], sky.narrow.places[loop.index0] %}
-      <svg class="sky-galaxy" viewBox="0 0 {{ galaxy.width }} {{ galaxy.height }}" role="group" aria-label="{{ galaxy.name }}" style="--x: {{ (wide.x / sky.wide.width * 100)|round(2) }}%; --y: {{ (wide.y / sky.wide.height * 100)|round(2) }}%; --w: {{ (galaxy.width / sky.wide.width * 100)|round(2) }}%; --nx: {{ (narrow.x / sky.narrow.width * 100)|round(2) }}%; --ny: {{ (narrow.y / sky.narrow.height * 100)|round(2) }}%; --nw: {{ (galaxy.width / sky.narrow.width * 100)|round(2) }}%">
-        <circle class="sky-haze" cx="{{ galaxy.width / 2 }}" cy="{{ galaxy.radius }}" r="{{ galaxy.radius }}" />
-        {% for star in galaxy.stars -%}
-          <a href="/artist/{{ star.id_artist }}" aria-label="{{ star.name }}: {{ records(star.qty) }}"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ star.r }}" /></a>
-        {%- endfor %}
-        <text x="{{ galaxy.width / 2 }}" y="{{ galaxy.height - 26 }}">{{ galaxy.name }} · {{ '{:,}'.format(galaxy.stars|length) }}</text>
-      </svg>
-    {% endfor %}
-    <svg class="sky-defs" aria-hidden="true"><radialGradient id="haze"><stop offset="0" stop-color="#3FA9B5" stop-opacity=".45" /><stop offset="1" stop-color="#3FA9B5" stop-opacity="0" /></radialGradient></svg>
-    <div class="sky-name" id="sky-name" aria-hidden="true" hidden></div>
+    <svg class="universe-defs" aria-hidden="true"><radialGradient id="haze"><stop offset="0" stop-color="#3FA9B5" stop-opacity=".45" /><stop offset="1" stop-color="#3FA9B5" stop-opacity="0" /></radialGradient></svg>
+    <div class="universe-tip" id="universe-tip" aria-hidden="true" hidden></div>
+    <section class="universe-card" id="universe-card" tabindex="-1" aria-label="What ties two galaxies" hidden>
+      <button type="button" class="btn-close" aria-label="Close"></button>
+      <div></div>
+    </section>
   </div>
   </div>
+  {% elif needs_load %}
+  <p class="text-center mb-0" id="needs-load">Your albums are not in galaxies yet. The next load puts them there: start one at <a href="{{ url_for('settings.page') }}">Settings</a>.</p>
   {% endif %}
 </div>
 
-{% if sky %}
-<section id="about-sky" class="mb-4">
-  <p class="small text-body-secondary mt-3 mb-2">A star is an artist, larger with more of your records. Each is in the genre that most of those have. Choose a star to open the artist.
-    {%- if sky.ties %} A line ties two artists of different genres who made music together. These are only the strongest: <a href="{{ url_for('connections', show='all') }}">Connections</a> has them all.{% endif %}</p>
-  <details>
+{% if universe %}
+<section id="about-universe" class="mb-4">
+  <p class="small text-body-secondary mt-3 mb-2">A star is an album. Albums are together when they share musicians, or have styles that often go together in your collection. A faint star is an outsider: it has little in common with the others. Choose a star to open the album.
+    {%- if universe.bundles %}<span class="universe-has-lines"> A bundle of lines is one album that ties two galaxies nearly by itself: each line goes to an album it shares a player with.</span>{% endif %}</p>
+  <details id="universe-list">
     <summary>As a list</summary>
-    {% if sky.ties %}
-      <h2 class="h6 mt-3">Who ties the genres</h2>
-      <ul class="sky-ties">
-        {% for tie in sky.ties %}<li><a href="{{ way(tie) }}">{{ tie.about }}</a></li>{% endfor %}
+    {% if universe.bundles %}
+      <h2 class="h6 mt-3">What ties the galaxies</h2>
+      <ul class="universe-ties">
+        {% for bundle in universe.bundles %}
+        <li>
+          <div data-ties="{{ bundle.id_release }}" data-ends="{% for id_other, _ in bundle.to %}{{ id_other }}{% if not loop.last %} {% endif %}{% endfor %}">
+            <p>{{ album(bundle.id_release) }} ties “{{ bundle.names[0] }}” to “{{ bundle.names[1] }}”. {{ bundle.to|length }} of the {{ bundle.qty_ties }} ties between them go through this album:</p>
+            <ul>{% for id_other, people in bundle.to %}<li>{{ album(id_other) }}{% if people %} <span class="text-body-secondary">through {{ people|join(', ') }}</span>{% endif %}</li>{% endfor %}</ul>
+          </div>
+          <button type="button" class="pill" hidden>Show it in the picture</button>
+        </li>
+        {% endfor %}
       </ul>
     {% endif %}
-    {% for galaxy in sky.galaxies %}
-      <h2 class="h6 mt-3">{{ galaxy.name }}</h2>
-      <ul class="sky-list">
-        {% for star in galaxy.stars|sort(attribute='name') %}<li><a href="/artist/{{ star.id_artist }}">{{ star.name }}</a> <span class="text-body-secondary">{{ star.qty }}</span></li>{% endfor %}
-      </ul>
+    {% for galaxy in universe.galaxies %}
+      <h2 class="h6 mt-4" id="galaxy-{{ galaxy.id_galaxy }}" tabindex="-1">{{ galaxy.name or 'Your albums' }} <span class="text-body-secondary">{{ galaxy.about }}</span></h2>
+      {% for group in galaxy.groups %}
+        {% if galaxy.groups|length > 1 %}<h3 class="small text-body-secondary mt-2 mb-1">{{ group.about }}</h3>{% endif %}
+        <ul class="universe-list">{% for id_release in group.core + group.outsiders %}<li>{{ album(id_release) }}</li>{% endfor %}</ul>
+      {% endfor %}
     {% endfor %}
+    {% if universe.loose %}
+      <h2 class="h6 mt-4">In no galaxy</h2>
+      <ul class="universe-list">{% for id_release in universe.loose %}<li>{{ album(id_release) }}</li>{% endfor %}</ul>
+    {% endif %}
   </details>
 </section>
 {% endif %}

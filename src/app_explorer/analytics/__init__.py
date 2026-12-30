@@ -18,10 +18,10 @@ from .releases import Release
 from .radar import QTY_PHONE, radar
 from .ring import PHONE, WIDE
 from .search import search
-from .sky import Sky, sky
 from .today import Today
 from .tuner import Tuner, artists_of, line_up, sounds_like, station_of
 from .turntable import sides
+from .universe import Universe, universe
 from .value import Value, money, signed, wave, way
 from .wanted import Wanted, queues
 from .works import by_decade, choose_work, works

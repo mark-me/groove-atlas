@@ -134,4 +134,4 @@ def test_what_was_found_is_before_the_sky_and_the_cards(load, client):
     page = client.get("/?q=second").text
 
     # style.css hides both as long as something is in it
-    assert page.index('id="found-records"') < page.index('id="sky"') < page.index('id="today"')
+    assert page.index('id="found-records"') < page.index('id="universe"') < page.index('id="today"')

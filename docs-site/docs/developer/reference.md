@@ -36,11 +36,11 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
-::: app_explorer.analytics.sky.Sky
+::: app_explorer.analytics.universe.Universe
     options:
       heading_level: 3
 
-::: app_explorer.analytics.sky.sky
+::: app_explorer.analytics.universe.universe
     options:
       heading_level: 3
 

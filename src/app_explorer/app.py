@@ -171,7 +171,7 @@ def offline():
 def home():
     """Home page.
 
-    This route renders the collection as a starry sky, and below it a card for each part of the app
+    This route renders the collection as a universe, and below it a card for each part of the app
     with something of today. With a text to search for (`q`), what was found takes their place.
     """
     return render_template(
@@ -185,7 +185,7 @@ def home():
 def home_search():
     """What the search on the home page finds, for the page to show while you type.
 
-    Without a text (`q`) it is empty, which brings the sky back.
+    Without a text (`q`) it is empty, which brings the universe back.
     """
     found = search(file_db, request.args.get("q", ""))
     answer = make_response(render_template("home_found.html", found=found) if found else "")

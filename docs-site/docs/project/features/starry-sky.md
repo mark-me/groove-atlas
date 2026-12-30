@@ -6,7 +6,9 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.5.0](../changelog.md#v050) | Released | [#101](https://github.com/mark-me/groove-atlas/issues/101) | [User guide](../../user/home.md#sky) · [Artists](artists.md) · [Connections](connections.md) · [What the pictures share](index.md#pictures) |
+| [v0.5.0](../changelog.md#v050) | Released | [#101](https://github.com/mark-me/groove-atlas/issues/101) | [Artists](artists.md) · [Connections](connections.md) · [What the pictures share](index.md#pictures) |
+
+Since v0.10.0 [the universe](universe.md) takes its place on the first page.
 
 ## Why
 

@@ -8,7 +8,7 @@ icon: lucide/orbit
 | ------- | ------ | ----- | ------- |
 | [v0.10.0](../roadmap.md#v0100) | In progress | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
-It was tried on a real collection of 1,412 albums, with a sketch of the page: see [What was tried](#tried). It takes the place of the starry sky on the first page.
+It was tried on a real collection of 1,412 albums, with a sketch of the page: see [What was tried](#tried). It takes the place of the starry sky on the first page, and of its list of artists by genre: two pictures of the same collection ask for a choice nobody needs, and **Artists** can filter by genre.
 
 ## Why
 
@@ -82,21 +82,20 @@ The owner recognised those ten as corners of the collection. What is built gives
 
 Each with what the trial suggests.
 
-- **Does it replace the sky, or come next to it?** Replace: two pictures of the same collection ask for a choice nobody needs. The list of artists by genre then goes too; **Artists** can filter by genre.
 - **An album without a style**: use its genre? Try it first. It gives those albums a place, but a coarse one.
 - **Is it opened again after a week?** The sketch is there to find out.
 
 ## Done when
 
-- [ ] Every album of the collection is in the picture once, and in the list, checked by a test
+- [x] Every album of the collection is in the picture once, and in the list, checked by a test
 - [x] The same collection gives the same galaxies, and a load with one new record leaves all others where they were, checked by a test
 - [x] A small group is never pulled apart, checked by a test
 - [x] The album of a bundle has at least half of the ties between its two galaxies, and a line to each of them, checked by a test
-- [ ] Choosing a bundle lights up its albums and no others, and opens nothing
-- [ ] It works without records, with one, with forty and with four thousand
+- [x] Choosing a bundle lights up its albums and no others, and opens nothing
+- [x] It works without records, with one, with forty and with four thousand
 - [ ] No name is over a star or another name, on a wide screen and on one of 360 pixels
 - [ ] Everything can be reached with the keyboard, and nothing moves for who asked their device for less motion
-- [ ] The first page opens as fast as it does now, measured
+- [x] The first page opens about as fast as with the starry sky. Measured with 1,412 albums: 0.13 s in the browser, and it was 0.11 s; the first time after a load 1.0 s, and it was 0.9 s
 - [ ] The user guide and its screenshots show it
 
 ## How it works {#how}
@@ -107,19 +106,19 @@ How a load divides the albums, and what it stores, is in the developer guide: [T
 
 In this order, each a pull request that works by itself:
 
-1. **Derive it** ([#208](https://github.com/mark-me/groove-atlas/issues/208)): built. The tables `album_place`, `galaxy` and `galaxy_line` are there after a load, and nothing shows them yet.
-2. **The picture**, with the lines. `analytics/universe.py` works out the places, as `sky.py` does now, and takes its place in `first_page` in `home.py`, which already keeps the answer until the database changes. `sky.py`, `sky.js`, `sky.css` and `test_sky.py` go.
+1. **Derive it** ([#208](https://github.com/mark-me/groove-atlas/issues/208)): built. The tables `album_place`, `galaxy` and `galaxy_line` are there after a load, and the picture reads them.
+2. **The picture**, with the lines ([#209](https://github.com/mark-me/groove-atlas/issues/209)): built, see [Web App](../../developer/web-app.md). Until a galaxy can be opened, choosing its name leads to its part of the list, and choosing a star opens the page of the record.
 3. **An open galaxy**, with the card and an artist lit up. The guide and the screenshots.
 
 What the sketch found out about drawing it:
 
 - **A group** is a sunflower: star `k` at a distance of `6.44 × √(k + 0.3)` and an angle of `k × 137.5°`, with a radius of 4. Its own radius is `6.44 × √n + 9`. The outsiders are spread over a ring 5 outside that.
 - **Groups in a galaxy, and galaxies in the sky**, are packed the largest first: each goes to the first free place on a spiral from the middle, stretched to the shape of the screen.
-- **The order of the galaxies** is the best of 150 at random, always the same ones: of those at most 7% smaller than the largest that fits, the one with the shortest lines, where a crossing counts for 250 units. It took a second in the browser, so work it out once and keep it, not on every visit.
+- **The order of the galaxies** is the best of 150 at random in the sketch, and of 60 as it is built, always the same ones: of those at most 7% smaller than the largest that fits, the one with the shortest lines, where a crossing counts for 250 units. It took a second in the browser, so it is worked out once and kept, not on every visit.
 - **A bundle** is a set of curves (cubic Béziers) from one star, with the same two control points at 0.3 and 0.72 of the way to the middle of its ends. It tries nine bends, up to half its length to either side, and takes the one that crosses the fewest names, groups and other bundles.
 - **The lines of a bundle** are faint as a group, not one by one: where they overlap they would otherwise be brighter.
 - **An open galaxy needs places of its own**, with room for a name below each group: 32 units on a wide screen, 84 on a phone, and a width of at least 84 and 124. With the places of the overview the names were over the stars.
 - **Names are HTML over the picture**, not text in it, so they stay the same size while it zooms. Their place follows from the zoom.
 - **Pointing** takes the star nearest to it within 18 pixels, as a star is small.
 - **All data** of the sketch, with the reasons of **Close to it**, was 84 kB compressed. The reasons can also be fetched when a card opens.
-- **More than a thousand links** are too many to tab through. `one_stop.js` makes one stop of them, as in the sky; the galaxies are buttons.
+- **More than a thousand links** are too many to tab through. `one_stop.js` makes one stop of them, as in **Figures**; the galaxies are buttons.

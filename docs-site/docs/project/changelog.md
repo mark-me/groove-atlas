@@ -10,7 +10,12 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- The first page shows your collection as [a universe](../user/home.md#universe): every album is a star, in galaxies of albums that share musicians or styles, with the albums that tie two galaxies. The next load makes the galaxies; until then the page asks for one.
 - The page of a record shows [the albums closest to it](../user/collection.md#record) in your collection, by who is on them and by style, and says why. They are there after the next load.
+
+### 🗑️ Removed
+
+- The starry sky on the first page, with its list of artists by genre. The universe takes its place, and [Artists](../user/collection.md#artists) can filter by genre.
 
 ## 📦 v0.9.0 {#v090}
 
@@ -55,7 +60,7 @@ A collection to wander through: every page of an artist, a record or a person op
 - **Artists** and **Records** open with [one of today](../user/collection.md#today): a record or an artist out of your collection, with who is on it, what else is from that year or which group belongs to it, and what you miss.
 - [The tuner](../user/collection.md#tuner): your collection as a radio, with a genre to choose and its largest styles as stations. **Artists** also has the line-up of the station, as on the poster of a festival.
 - **Where to today?** on [the first page](../user/home.md#today): a record of yours, an album worth finding, someone on many of your records and the year most of your music is from, another each day.
-- [A line in the starry sky](../user/home.md#sky) says who it ties and on how many of your records, and opens the way between the two.
+- [A line in the starry sky](features/starry-sky.md) says who it ties and on how many of your records, and opens the way between the two.
 
 ### 🔄 Changed
 
@@ -81,7 +86,7 @@ Find your way: a menu with five parts instead of a row of pages, less on a page,
 
 ### ✨ Added
 
-- A [search on **Home**](../user/home.md#sky) that finds your artists and records while you type.
+- A [search on **Home**](../user/home.md#search) that finds your artists and records while you type.
 - A load can [start by itself](../user/settings.md#schedule) every month, next to every week.
 
 ### 🔄 Changed
