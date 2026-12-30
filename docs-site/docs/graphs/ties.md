@@ -17,7 +17,7 @@ For [scenes](people.md#scenes) it is stricter still: a producer alone does not c
 
 ## 👤 Who is nobody {#nobody}
 
-"Various", "No Artist" and "Unknown Artist" look like artists at Discogs, with a number like everyone else. As a point they would tie all compilations to each other. In the designs they are nobody. In the network as it is released only "Various" is; the other is [a known issue](../project/known-issues.md).
+"Various", "No Artist" and "Unknown Artist" look like artists at Discogs, with a number like everyone else. As a point they would tie all compilations to each other. So they are nobody: not in the network, and not in the list of people.
 
 An album with a very long line-up is a milder form of the same problem. A box with a hundred players ties each of them to ninety-nine others, though most never met. Where people are compared by who they were on an album with, albums above forty people do not count.
 

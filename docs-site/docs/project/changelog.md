@@ -14,6 +14,11 @@ What changed for who uses the app, the newest first.
 - **Connections** has a tab for [scenes](../user/connections.md#scenes): people who kept playing together for a few years, on your records by several artists. The next load finds them. The page of a person and of a record leads to the scene they are in.
 - The page of a record shows [the albums closest to it](../user/collection.md#record) in your collection, by who is on them and by style, and says why. They are there after the next load.
 
+### 🩹 Fixed
+
+- "Unknown Artist" and "No Artist", as Discogs calls musicians without a name, no longer count as one person. They are not in the list of **People** or on the page of a record any more. In **Connections** they no longer tie artists that have nothing in common, from the next load on.
+- **Similar artists** no longer leaves out artists that share nearly every style with an artist who has many. How alike two artists are was divided by the wrong number, which made it lower the more genres and styles they had. It is right after the next load.
+
 ### 🗑️ Removed
 
 - The starry sky on the first page, with its list of artists by genre. The universe takes its place, and [Artists](../user/collection.md#artists) can filter by genre.

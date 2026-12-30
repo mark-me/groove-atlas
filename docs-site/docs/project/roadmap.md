@@ -14,8 +14,8 @@ What the people and the styles of your records say about them together.
 - ✅ The first page shows your albums as a universe, in galaxies of what belongs together, instead of the artists by genre · [Design](features/universe.md) · [#202](https://github.com/mark-me/groove-atlas/issues/202)
 - ✅ **Connections** shows scenes: people who kept playing together on records by several artists · [Design](features/scenes.md) · [#206](https://github.com/mark-me/groove-atlas/issues/206)
 - The way from one artist to another shows the albums they met on, and **Everyone at once** makes room for the galaxies and the scenes · [Design](features/along-albums.md) · [#216](https://github.com/mark-me/groove-atlas/issues/216)
-- Artists with many styles get the similar artists they should have · [#201](https://github.com/mark-me/groove-atlas/issues/201)
-- "Unknown Artist" no longer counts as one musician · [#204](https://github.com/mark-me/groove-atlas/issues/204)
+- ✅ Artists with many styles get the similar artists they should have · [#201](https://github.com/mark-me/groove-atlas/issues/201)
+- ✅ "Unknown Artist" no longer counts as one musician · [#204](https://github.com/mark-me/groove-atlas/issues/204)
 
 ## v0.11.0 · Further into the universe {#v0110}
 
