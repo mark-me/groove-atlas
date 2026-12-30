@@ -17,24 +17,25 @@ This is the small collection, with the heavier lines drawn thicker:
 ```mermaid
 flowchart LR
     subgraph one [" "]
-        NF[Night Ferry] === HL[Harbour Lights]
-        HL === ST[Slow Tide]
-        NF === ST
+        MV[Maiden Voyage] === MS[Miles Smiles]
+        MS === SN[Speak No Evil]
+        MV === SN
     end
     subgraph two [" "]
-        I[Interference] === N[Noon]
-        N === LS[Low Sun]
-        I -.- LS
+        L[The Low End Theory] === MM[Midnight Marauders]
+        L --- IC[Ill Communication]
+        MM --- IC
     end
-    NF -.- LS
-    ST -.- LS
+    MV -.- L
+    MS -.- L
+    SN -.- L
 ```
 
 ## 🧲 More ties inside than out {#groups}
 
 A **group** is a set of points with more ties to each other than you would expect if the same lines had been drawn at random. The computer looks for the division that has the most of that. It starts with every album alone, and keeps moving albums, and then whole groups, to where they add the most, until nothing gets better.
 
-Here that gives the two groups of the drawing. Nobody said "jazz" or "rock". The names of the styles were not even looked at, only whether they were the same or family.
+Here that gives the two groups of the drawing. Nobody said "jazz" or "hip-hop". The names of the styles were not even looked at, only whether they were the same or family.
 
 This is how it goes for a made-up collection that is a little larger. The groups are what the method of the app finds in it.
 
@@ -72,7 +73,7 @@ So a new album takes a place in what is there, with those it is the most like. O
 
 ## 🌉 What ties two galaxies {#bridges}
 
-This is where the record from the shelf comes back. Between two galaxies there are few lines, and sometimes nearly all go through one album. In the small collection that is **Low Sun**: Vera plays on it, and she is on both **Night Ferry** and **Slow Tide**. Take that one album away, and by who plays on them the two halves have nothing to do with each other.
+This is where the record from the shelf comes back. Between two galaxies there are few lines, and sometimes nearly all go through one album. In the small collection that is **The Low End Theory**: Ron Carter plays bass on it, and he is on all three jazz records. Take that one album away, and by who is on them the two halves have nothing to do with each other.
 
 <div class="graph-play" data-scene="bridge"></div>
 
@@ -80,11 +81,11 @@ Such a **bridge** is often the most interesting record of the two corners: the o
 
 ## ⭕ An album you miss {#missed}
 
-To find where an album you do not have would belong, the same is asked as for a new one: which of yours is it the most like? Say you miss an album with Theo and Rex, and its style is Modal. Theo pulls it to one side and Rex to the other, and the style decides: it goes to the jazz corner, next to **Slow Tide** and **Harbour Lights**.
+To find where an album you do not have would belong, the same is asked as for a new one: which of yours is it the most like? Say you miss **Doo-Bop**, the last studio album of Miles Davis, made with the hip-hop producer Easy Mo Bee. Where would you put it? Its styles at Discogs, such as Fusion and Contemporary Jazz, are on none of the six, so they say nothing here. Miles Davis is on **Miles Smiles**, and that decides: it goes to the jazz corner. By ear you might have put it on the other side, and that is no less true. The app only knows [what it was given](trust.md#discogs).
 
 ## 🔎 What we know now {#so-far}
 
-This is the insight: **Low Sun is the only way from your rock to your jazz, by who plays on them.** It is not a fact that was looked up. It is what is left when you read the sleeves, choose what counts, draw the lines, weigh them, and see where they are few.
+This is the insight: **The Low End Theory is the only way from your hip-hop to your jazz, by who is on them.** It is not a fact that was looked up. It is what is left when you read the sleeves, choose what counts, draw the lines, weigh them, and see where they are few.
 
 The record is found. But a record does not walk from one corner to the other. Someone did.
 

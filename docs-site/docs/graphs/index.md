@@ -2,28 +2,34 @@
 icon: lucide/share-2
 ---
 
-# From Sleeve to Insight
+# The Lines Between Your Records
 
-You pull a record from the shelf: **Low Sun**. It sits with your rock records, and nobody would look for it anywhere else. Yet the app draws a line from it to the jazz at the other end of the shelf, and says: with this one you can get from here to there.
+Your shelf knows where a record stands. It does not know what it belongs with. These pages show how the app finds out, and when not to believe it.
 
-Nobody told it so. It is not on the sleeve, and not at Discogs. So where does it come from?
+You pull a record from the shelf: **The Low End Theory** by A Tribe Called Quest. It sits with your hip-hop, and nobody would look for it anywhere else. Yet the app draws a line from it to Miles Davis at the other end of the shelf, and says: with this one you can get from here to there.
 
-These pages follow that one record, from the names on its sleeve to the moment you know something you did not know before. You need no code or formulas to come along. The pictures play: **Play** goes through the steps, and **Next** and **Back** do so at your own pace.
+Nobody told it so. The sleeve names who is on it, but not where else you have them. So where does the line come from?
+
+The story follows that one record, from the names on its sleeve to the moment you know something you did not know before. You need no code or formulas to come along. The pictures play: **Play** goes through the steps, and **Next** and **Back** do so at your own pace.
 
 ## 🎼 Six records on the table {#example}
 
-A story about a thousand records is hard to follow, so there are six. They are made up, and what the pages say about them is what the method of the app makes of them.
+A story about a thousand records is hard to follow, so there are six. You may well know some of them, and can hear whether it is true what the pages say. The numbers are what the method of the app makes of these six.
 
 | Album | Who is on it | Styles |
 | ----- | ------------ | ------ |
-| **Night Ferry** | Vera, Theo, Milo | Hard Bop |
-| **Harbour Lights** | Theo, Milo | Hard Bop, Modal |
-| **Slow Tide** | Vera, Milo | Modal |
-| **Interference** | Ida, Jon | Indie Rock |
-| **Noon** | Ida, Rex | Indie Rock, Lo-Fi |
-| **Low Sun** | Rex, Vera | Lo-Fi |
+| **Maiden Voyage**, Herbie Hancock, 1965 | Herbie Hancock, Freddie Hubbard, Ron Carter, Tony Williams | Hard Bop, Modal |
+| **Speak No Evil**, Wayne Shorter, 1966 | Wayne Shorter, Freddie Hubbard, Herbie Hancock, Ron Carter | Hard Bop, Post Bop |
+| **Miles Smiles**, Miles Davis Quintet, 1967 | Miles Davis, Wayne Shorter, Herbie Hancock, Ron Carter, Tony Williams | Hard Bop, Post Bop, Modal |
+| **The Low End Theory**, A Tribe Called Quest, 1991 | Q-Tip, Phife Dawg, Ali Shaheed Muhammad, Ron Carter | Conscious, Jazzy Hip-Hop, Boom Bap |
+| **Midnight Marauders**, A Tribe Called Quest, 1993 | Q-Tip, Phife Dawg, Ali Shaheed Muhammad | Conscious, Jazzy Hip-Hop, Boom Bap |
+| **Ill Communication**, Beastie Boys, 1994 | Beastie Boys, Q-Tip | Conscious, Cut-up/DJ, Hardcore, Jazz-Funk |
 
-Read the lists slowly and you may see it: three jazz records, three rock records, and one name that is on both sides. With six records you can do that yourself. With a thousand nobody can, and that is what the rest is for.
+!!! note "Not everyone is in the table"
+
+    These are the main players. Guests, producers and some who are on one of the six only, such as George Coleman and Elvin Jones, are left out to keep the pictures readable, and the Beastie Boys are one name. The app itself takes everyone who counts. The styles are those that Discogs gave in December 2026; they differ per pressing.
+
+Read the lists slowly and you may see it: three jazz records, three hip-hop records, and one name that is on both sides. With six records you can do that yourself. With a thousand nobody can, and that is what the rest is for.
 
 ## 🕸️ The one idea you need {#graph}
 
@@ -45,7 +51,7 @@ flowchart LR
 1. [**Who and what counts**](ties.md): the sleeves are full of names. Which of them say something about the music?
 2. [**Building a graph**](build.md): the names become points and lines. The same six records make three graphs, and each knows something else.
 3. [**How alike two albums are**](alike.md): not every line is worth the same. What makes one heavy?
-4. [**From alike to galaxies**](galaxies.md): corners come out by themselves, and Low Sun turns out to be in between.
+4. [**From alike to galaxies**](galaxies.md): corners come out by themselves, and The Low End Theory turns out to be in between.
 5. [**People and time**](people.md): who took the music from one side to the other, and when?
 6. [**Places on a map**](maps.md): now it has to be drawn. What does a place in the picture mean?
 7. [**What a graph can and cannot say**](trust.md): before you believe it, how would you know if it were wrong?

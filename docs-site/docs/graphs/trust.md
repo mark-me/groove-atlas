@@ -4,12 +4,13 @@ icon: lucide/scale
 
 # What a Graph Can and Cannot Say
 
-The story of **Low Sun** sounds good. But a picture of a graph always looks convincing. There are always groups, and there is always a story to go with them. So before you believe it, these are the reasons to look twice.
+The story of **The Low End Theory** sounds good. But a picture of a graph always looks convincing. There are always groups, and there is always a story to go with them. So before you believe it, these are the reasons to look twice.
 
 ## 🕳️ It knows what Discogs knows {#discogs}
 
 - **Who is not named is not there.** Of a jazz record the whole line-up is often known, of a rock record only the band. So jazz has more lines, and looks more connected than it may be.
 - **Styles are given by people**, one release at a time. The same band can be Alternative Rock on one album and Indie Rock on the next.
+- **It does not hear the music.** The Low End Theory is built on samples too, among them one of the jazz guitarist Grant Green. Who is sampled did not play on the record, so the graph has no line for it. The tie between hip-hop and jazz is far wider than the one bass player that it found.
 - **No line does not mean no tie.** It means that nobody wrote it down, or that you do not have the record.
 
 ## 🏠 It is about your records {#yours}
@@ -50,16 +51,16 @@ Another way is to hide something that is known. For [the albums you miss](../pro
 
 ## 💡 Back to the shelf {#insight}
 
-Is it true, then, that Low Sun leads from your rock to your jazz? The whole chain is there to check:
+Is it true, then, that The Low End Theory leads from your hip-hop to your jazz? The whole chain is there to check:
 
-1. **Vera is on it.** That is a fact, on the sleeve.
-2. **She is on two of your jazz records too.** Also a fact.
+1. **Ron Carter is on it.** That is a fact, on the sleeve.
+2. **He is on three of your jazz records too.** Also a fact.
 3. **Nobody else is on both sides.** That is true for *your* records, as far as Discogs knows who played.
 4. **So it is the bridge.** That is what the app makes of it.
 
-One name carries the whole insight. Had nobody written Vera down at Discogs, the app would have said nothing, and Low Sun would be a rock record like the others. And one more record with her on it would make it less special.
+One name carries the whole insight, and he plays on one track. Had nobody written him down at Discogs, the app would have said nothing, and The Low End Theory would be a hip-hop record like the others. And one more hip-hop record with him on it would make it less special.
 
-What the app cannot say is whether you will hear it. It only knows where to look. The last step is yours: put on Night Ferry, then Low Sun, and listen for her.
+What the app cannot say is whether you will hear it. It only knows where to look. The last step is yours: put on Maiden Voyage, then *Verses from the Abstract* on The Low End Theory, and listen to the bass.
 
 ## 🚪 From here {#from-here}
 
