@@ -264,3 +264,81 @@ def test_an_unknown_artist_is_not_found(load, client, address):
     load(*EVERYTHING)
 
     assert client.get(f"/connections?{address}").status_code == 404
+
+
+@pytest.fixture
+def larger(load, app_dir):
+    """The network with ten more artists: 60 to 69 in the collection, of which each has one tie less than the one before."""
+    from db_operations import DBStorage
+
+    load(*EVERYTHING)
+    db = DBStorage(str(app_dir / "collection.db"))
+    vertices = [(60 + i, f"Star {i}", 1) for i in range(10)] + [(80 + i, f"Guest {i}", 0) for i in range(11)]
+    for id_, name, is_mine in vertices:
+        db.execute_sql(f"INSERT INTO artist_vertex BY NAME SELECT {id_} AS id_artist, '{name}' AS name_artist, {is_mine} AS in_collection, {is_mine} AS qty_collection_items")
+    for i in range(10):
+        for guest in range(11 - i):
+            db.execute_sql(f"INSERT INTO artist_edge BY NAME SELECT {60 + i} AS id_artist_from, {80 + guest} AS id_artist_to, 'credit' AS relation_type, 14 AS id_release, 'x' AS detail")
+
+
+def starts(page: str) -> list:
+    """The ways in at the start: the name, and the address without the kinds of tie."""
+    row = re.search(r'<nav class="net-starts".*?</nav>', page, re.S)
+    found = re.findall(r'<a class="pill(?: is-more)?" href="([^"]+)" hx-get="\1">([^<]+)</a>', row[0]) if row else []
+    return [(name, html.unescape(address)) for address, name in found]
+
+
+WHY = "</b>: the best connected artist in your collection</p>"
+
+
+def test_the_start_says_why_it_is_who_it_is_and_offers_others(larger, client):
+    page = client.get("/connections").text
+
+    assert f"<b>Star 0{WHY}" in page and "Star 0</h1>" in page and "tied to 11</p>" in page
+    assert starts(page) == [(f"Star {i}", f"/connections?artist={60 + i}") for i in range(1, 6)] + [("Another one", "/connections?another=60")]
+    for name, address in starts(page):
+        answer = client.get(address, follow_redirects=True)
+        assert answer.status_code == 200 and in_picture(answer.text), name
+
+
+@pytest.mark.parametrize("address", ["/connections?artist=60", "/connections?q=Star+0", "/connections?artist=60&to=61"])
+def test_who_was_chosen_needs_no_reason(larger, client, address):
+    page = client.get(address).text
+
+    assert WHY not in page and starts(page) == [] and "net-back" not in page
+
+
+def test_a_name_that_nobody_has_leaves_the_start_as_it_is(larger, client):
+    page = client.get("/connections?q=nobody").text
+
+    assert "No artist in the network is called" in page and WHY in page and len(starts(page)) == 6
+
+
+def test_the_kinds_of_tie_do_not_change_the_start_and_stay_on(larger, client):
+    page = client.get("/connections?ties=member,name").text
+
+    assert WHY in page and "Star 0</h1>" in page
+    assert len(starts(page)) == 6 and all("ties=name,member" in address for _, address in starts(page))
+    assert "ties=name,member" in client.get("/connections?another=60&ties=name,member").location.replace("%2C", ",")
+    # Another kind is a change of the start too, not a choice of who is in the middle
+    assert all("artist=" not in address for address in re.findall(r'id="tie-\w+"[^>]*href="([^"]+)"', page))
+
+
+def test_another_one_has_three_ties_and_is_never_the_one_in_the_middle(larger, client):
+    found = {client.get("/connections?another=60").location for _ in range(120)}
+
+    # Star 8 has three ties and Star 9 two. Ann and her bands have what the load gave them
+    assert "/connections?artist=61" in found
+    assert not found & {"/connections?artist=60", "/connections?artist=69", *(f"/connections?artist={id_}" for id_ in range(80, 91))}
+    for address in found:
+        assert int(re.search(r"tied to (\d+)</p>", client.get(address).text)[1]) >= 3
+
+
+def test_in_a_small_network_there_is_no_way_in_that_leads_nowhere(load, client):
+    load(11, 12)
+
+    page = client.get("/connections").text
+
+    assert WHY in page and "Another one" not in page
+    assert client.get("/connections?another=1").location == "/connections"
+    assert all(in_picture(client.get(address).text) for _, address in starts(page))

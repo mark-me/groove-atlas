@@ -82,6 +82,10 @@ main section:not(.universe-card) > h2:not(.h6)::before {
     cursor: pointer;
 }
 
+.pill[hidden] {
+    display: none;
+}
+
 .pill:hover {
     border-color: var(--groove-yellow);
 }

@@ -32,8 +32,18 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/connections.css') }}" />
 <script type="module" src="{{ url_for('static', filename='network.js') }}"></script>
-<div id="network" hx-target="#network" hx-select="#network" hx-swap="outerHTML transition:true show:none" hx-push-url="true" hx-sync="this:replace">
-  {{ net.bar({'artist': centre.id_artist}) }}
+<div id="network" hx-target="#network" hx-select="#network" hx-swap="outerHTML transition:true show:none" hx-push-url="true" hx-sync="this:replace"{% if not is_start %} data-artist="{{ centre.id_artist }}" data-name="{{ centre.name_artist }}"{% endif %}>
+  {{ net.bar({} if is_start else {'artist': centre.id_artist}) }}
+  {% if is_start %}
+  {# Above the picture, as the panel with the name is below it on a narrow screen #}
+  {% if centre.in_collection %}<p class="net-why"><b>{{ centre.name_artist }}</b>: the best connected artist in your collection</p>{% endif %}
+  {# network.js fills in who was in the middle last, and shows it #}
+  <nav class="net-starts" aria-label="Other artists to start from">
+    {% if starts %}<span>Also well connected:</span>{% for artist in starts %}<a class="pill{% if loop.index > 3 %} is-more{% endif %}" {{ net.walk(artist) }}>{{ artist.name_artist }}</a>{% endfor %}{% endif %}
+    {% if has_another %}{% set address = url_for('connections', another=centre.id_artist, ties=kept) %}<a class="pill" href="{{ address }}" hx-get="{{ address }}">Another one</a>{% endif %}
+    <a class="pill" id="net-back" data-not="{{ centre.id_artist }}" href="{{ url_for('connections', ties=kept) }}" hidden></a>
+  </nav>
+  {% endif %}
   {{ net.choices(target_candidates, request.args.get('to_q'), centre) }}
   <section class="net-sky" aria-label="Network">
     {% if around %}{{ picture('wide') }}{{ picture('phone') }}{% endif %}
@@ -68,5 +78,5 @@
     Choose someone to put them in the middle. A dashed ring: not in your collection, but it ties your artists together.
   </p>
 </div>
-{{ net.names() }}
+{{ net.names(is_start) }}
 {% endblock %}

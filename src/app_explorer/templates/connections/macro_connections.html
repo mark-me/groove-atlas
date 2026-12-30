@@ -79,8 +79,9 @@
   </details>
 {% endmacro %}
 
-{% macro names() %}
+{# With their ids at the start, where network.js looks up who was in the middle last #}
+{% macro names(with_ids=false) %}
   <datalist id="connections-artists">
-    {% for artist in network.artists.values() if artist.is_tied %}<option value="{{ artist.name_artist }}">{% endfor %}
+    {% for artist in network.artists.values() if artist.is_tied %}<option value="{{ artist.name_artist }}"{% if with_ids %} data-artist="{{ artist.id_artist }}"{% endif %}>{% endfor %}
   </datalist>
 {% endmacro %}

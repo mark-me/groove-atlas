@@ -23,6 +23,7 @@ from app_explorer.analytics import (
     QTY_PHONE,
     QTY_PER_STEP,
     QTY_RECORDS,
+    QTY_STARTS,
     TIES,
     WIDE,
     Album,
@@ -525,9 +526,15 @@ def connections():
 
     This route renders the network around one artist, or the way from one artist to another. The
     query has the artist to put in the middle (`artist`, or `q` for a name), the kinds of tie that
-    count (`ties`), and the artist to find the way to (`to`, or `to_q` for a name).
+    count (`ties`), and the artist to find the way to (`to`, or `to_q` for a name). Without an
+    artist it opens with the best connected one, and with `another`, the id of the one that is
+    shown, it leads to one at random.
     """
     network = Network(file_db=file_db)
+    if "another" in request.args:
+        other = network.another(request.args.get("another", type=int))
+        # To an address of their own, so going back leads to the same one
+        return redirect(url_for("connections", artist=other["id_artist"] if other else None, ties=request.args.get("ties")))
     given = request.args.get("ties")
     ties = [tie for tie in TIES if given is None or tie in given.split(",")]
 
@@ -548,7 +555,8 @@ def connections():
     }
     if not network.links:
         return render_template("connections/none.html", title="Connections")
-    centre = asked or network.most_tied()
+    starts = [] if asked else network.best_connected()
+    centre = asked or starts[0]
     if target:
         way = network.way(centre["id_artist"], target["id_artist"], set(ties))
         title = f"From {centre['name_artist']} to {target['name_artist']}"
@@ -562,6 +570,10 @@ def connections():
         pictures={
             name: network.picture(centre["id_artist"], around, set(ties), size) for name, size in (("wide", WIDE), ("phone", PHONE))
         },
+        # Only when the app chose who is in the middle: why, and where else to begin
+        is_start=not asked,
+        starts=starts[1 : QTY_STARTS + 1],
+        has_another=not asked and network.another(centre["id_artist"]) is not None,
         page="artist" if centre["in_collection"] else "person" if is_person else None,
         title=f"Connections of {centre['name_artist']}",
         **shown,

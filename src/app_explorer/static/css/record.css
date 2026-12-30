@@ -137,8 +137,7 @@
 }
 
 .turntable-side[hidden],
-.turntable-turn[hidden],
-.pill[hidden] {
+.turntable-turn[hidden] {
     display: none;
 }
 
