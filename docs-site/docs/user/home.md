@@ -37,6 +37,21 @@ Choosing a star shows a card with the album and [what is close to it](collection
 
 The galaxy, the album and the artist that is lit up are in the address, so your browser's back button returns to them and you can bookmark them.
 
+### ✨ What you miss {#open-stars}
+
+![An open galaxy with open circles between the stars; one is chosen, with lines to the albums it belongs with, and a card that says why](../images/screens/open-stars.webp){ .screenshot loading=lazy }
+
+The open circles in a galaxy are albums you miss that belong there, each near the albums of yours it is the most like. The name of a galaxy says how many it has.
+
+Choose one, and lines go to the albums it belongs with. The card says why for each, such as someone who plays on both or a style they share. **Open the album** leads to [its page](discover.md#album), and [**Not for me**](discover.md#not-for-me) hides it: the next one takes its place.
+
+- **Which ones**: at most twelve in a galaxy, those that fit best with your albums by *others*, and one of an artist. They are by artists you have something of, as in [Discover](discover.md).
+- **What you miss**, above the picture, takes them away and brings them back. The browser remembers it.
+- **Not there yet**: a load gets the details of some of the albums you miss, and without those the app cannot place them. Below the picture it says how many are still to come.
+- **As a list** has them all, with what they belong with.
+
+An album you buy becomes a star of its own with the next load. After an update from a version without open stars, they come with the next load too.
+
 ### 🌱 Through the years {#growth}
 
 ![The universe in 2021: the albums there were by then are bright, those of that year coral and later ones dim, with a slider for the year below it](../images/screens/growth.webp){ .screenshot loading=lazy }

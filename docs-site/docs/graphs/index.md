@@ -43,9 +43,9 @@ There is not one graph but several, as each question needs other points.
 | What corners does my collection have? | Albums | The same, only the strongest | [**The universe**](../user/home.md#universe), on the first page | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
 | Who kept finding each other? | People | Several albums together within a few years | [**Scenes**](../user/connections.md#scenes) | On the main branch, goes in [v0.10.0](../project/roadmap.md#v0100) |
 | Which styles are family? | Styles | Often together on an album, or with one artist | [**Styles**](../user/connections.md#styles) | On the main branch, goes in [v0.11.0](../project/roadmap.md#v0110) |
-| Where would an album I miss belong? | Albums | As for the universe | [What you miss](../project/features/open-stars.md) | [v0.11.0](../project/roadmap.md#v0110) |
+| Where would an album I miss belong? | Albums | As for the universe | [**What you miss**](../user/home.md#open-stars), in an open galaxy | On the main branch, goes in [v0.11.0](../project/roadmap.md#v0110) |
 
-The other pages explain them all, also those that are not built yet. This table says which are.
+The other pages explain them all. This table says where they are.
 
 **Similar artists**, on the page of an artist, is no graph: it compares the lists of genres and styles of two artists.
 

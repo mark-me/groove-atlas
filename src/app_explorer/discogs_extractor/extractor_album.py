@@ -6,7 +6,7 @@ import polars as pl
 from discogs_client import Client, models
 from discogs_client.exceptions import HTTPError
 
-from app_explorer.missing import sql_missing
+from app_explorer.missing import sql_to_fetch
 from log_config import logging
 from utils.manage_db import TABLE_DONE
 
@@ -18,8 +18,6 @@ logger = logging.getLogger(__name__)
 # How many albums get their details in one load. Each takes a question to Discogs, and those are
 # limited to about one per second
 ALBUMS_PER_LOAD = 500
-# Of each artist, the best known of what is missing
-ALBUMS_PER_ARTIST = 10
 # What is stored of an album, next to its row in `album`
 TABLES_ALBUM = ("album_genres", "album_styles", "album_tracks", "album_track_artists", "album_videos")
 
@@ -65,17 +63,10 @@ class ETLAlbums(DiscogsETL):
         """
         return self.db.read_sql(
             f"""
-            {sql_missing(self.db)},
-            ranked AS (
-                SELECT *, ROW_NUMBER() OVER (PARTITION BY id_artist ORDER BY qty_has DESC, type, id) AS place
-                FROM missing
-            )
-            SELECT type, id, MAX(title) FROM ranked r
-            WHERE place <= {ALBUMS_PER_ARTIST}
-                AND NOT EXISTS (SELECT 1 FROM album a WHERE a.type = r.type AND a.id_album = r.id)
-                AND 'album ' || type || ' ' || id NOT IN (SELECT part FROM {TABLE_DONE})
-            GROUP BY type, id
-            ORDER BY MAX(qty_has) DESC, type, id
+            {sql_to_fetch(self.db)}
+            SELECT type, id, title FROM to_fetch
+            WHERE 'album ' || type || ' ' || id NOT IN (SELECT part FROM {TABLE_DONE})
+            ORDER BY qty_has DESC, type, id
             LIMIT {qty}
             """
         ).rows()

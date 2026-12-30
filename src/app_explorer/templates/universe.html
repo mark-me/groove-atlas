@@ -2,6 +2,7 @@
 
    The names of over a thousand albums are on the page once, in the list below. universe.js gives each star its
    name from there; without it the stars are only for a mouse, and the list is there for everyone #}
+{% from 'macro_cards.html' import not_for_me -%}
 {% set picture = look.picture %}
 {% set kept_artist = '&artist=' ~ look.artist|urlencode if look.artist else '' %}
 {% set overview = '/' ~ ('?artist=' ~ look.artist|urlencode if look.artist else '') %}
@@ -17,8 +18,11 @@
 {%- endmacro %}
 
 {% macro classes(id_release, is_faint) -%}
-  {{- ['is-faint' if is_faint, 'is-lit' if look.lit and id_release in look.lit.albums, 'is-open' if look.card and look.card.id_release == id_release]|select|join(' ') -}}
+  {{- ['is-faint' if is_faint, 'is-near' if id_release in near, 'is-lit' if look.lit and id_release in look.lit.albums, 'is-open' if look.card and look.card.id_release == id_release]|select|join(' ') -}}
 {%- endmacro %}
+
+{# The key of an open star that is chosen, and the albums of yours next to it #}
+{% set near = look.missed.next_to|map(attribute='id_release')|list if look.missed else [] %}
 
 {% macro grown(came, is_faint) -%}
   {{- ['is-faint' if is_faint, 'is-new' if came == step.number, 'is-later' if came > step.number]|select|join(' ') -}}
@@ -26,7 +30,8 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/universe.css') }}" />
 <script type="module" src="{{ url_for('static', filename='universe.js') }}"></script>
-<div id="universe" hx-target="#universe" hx-select="#universe" hx-select-oob="#universe-about" hx-swap="outerHTML transition:true show:none" hx-push-url="true" hx-sync="this:replace" hx-history="false">
+<script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
+<div id="universe" hx-target="#universe" hx-select="#universe" hx-select-oob="#universe-about" data-missed="#universe-about,#universe-missed-list" hx-swap="outerHTML transition:true show:none" hx-push-url="true" hx-sync="this:replace" hx-history="false">
 <div class="universe-tools">
   {% if look.galaxy %}
   <a class="pill" id="universe-all" href="{{ overview }}">← All galaxies</a>
@@ -37,6 +42,7 @@
   {% if growth.turned %}<p id="universe-turned">{{ growth.turned }}</p>{% endif %}
   {% else %}
   {% if growth and not look.galaxy and not look.artist %}<a class="pill" id="universe-years" href="/?until={{ growth.steps[0].number }}">Through the years</a>{% endif %}
+  {% if look.has_missed %}<button type="button" class="pill" id="universe-missed" aria-pressed="true" hidden>What you miss</button>{% endif %}
   <form action="/">
     {% if look.galaxy %}<input type="hidden" name="galaxy" value="{{ look.galaxy.id_galaxy }}">{% endif %}
     <input class="form-control" type="search" id="universe-artist" name="artist" list="universe-artists" placeholder="Light up an artist" aria-label="Light up an artist" autocomplete="off" value="{{ look.artist }}"
@@ -61,8 +67,12 @@
         {% for star in galaxy.stars -%}
           {#- The macro takes a while for a thousand stars -#}
           {%- set came = growth.came[star.id_release] if step -%}
-          {%- set class = grown(came, star.is_faint) if step else classes(star.id_release, star.is_faint) if look.lit or look.card else 'is-faint' if star.is_faint -%}
+          {%- set class = grown(came, star.is_faint) if step else classes(star.id_release, star.is_faint) if look.lit or look.card or near else 'is-faint' if star.is_faint -%}
           <a href="/?album={{ star.id_release }}{{ kept_artist }}" data-star="{{ star.id_release }}"{% if step %} data-step="{{ came }}"{% endif %}{% if class %} class="{{ class }}"{% endif %} tabindex="-1"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ picture.r }}" /></a>
+        {%- endfor %}
+        {% for star in galaxy.open -%}
+          {#- With its galaxy, which stays open when it is hidden -#}
+          <a href="/?{% if look.galaxy %}galaxy={{ look.galaxy.id_galaxy }}&amp;{% endif %}missed={{ star.key }}{{ kept_artist }}" data-star="{{ star.key }}" class="is-missed{% if look.missed and look.missed.key == star.key %} is-open{% endif %}" aria-label="You miss {{ star.by }} – {{ star.title }}{% if star.year %} ({{ star.year }}){% endif %}" tabindex="-1"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ picture.r_open }}" /></a>
         {%- endfor %}
       </svg>
       {% if galaxy.name %}
@@ -89,7 +99,22 @@
     <button type="button" class="btn-close" aria-label="Close"></button>
     <div></div>
   </section>
-  {% if look.card %}
+  {% if look.missed %}
+  {% set card = look.missed %}
+  {% set address = url_for('album', type_album=card.type, id_album=card.id) %}
+  <section class="universe-card universe-album" id="universe-album" tabindex="-1" aria-label="You miss {{ card.title }}">
+    <a class="btn-close" id="universe-close" data-album="{{ card.key }}" href="{{ here }}" aria-label="Close"></a>
+    <img class="is-missed" src="{{ card.url_cover or '/static/icons/vinyl-record.svg' }}" width="88" height="88" alt="" />
+    <h2><a href="{{ address }}">{{ card.title }}</a></h2>
+    <p>{{ card.by }}{% if card.year %}, {{ card.year }}{% endif %}</p>
+    <p class="universe-why">You do not have it.</p>
+    <h3>It belongs with</h3>
+    <ul>
+      {% for one in card.next_to %}<li><a href="/?album={{ one.id_release }}{{ kept_artist }}">{{ universe.albums[one.id_release] }}</a><span class="text-body-secondary">{{ one.reasons|join(' · ') }}</span></li>{% endfor %}
+    </ul>
+    <p class="mb-0 mt-2"><a class="pill" href="{{ address }}">Open the album</a> {{ not_for_me(card) }}</p>
+  </section>
+  {% elif look.card %}
   {% set card = look.card %}
   <section class="universe-card universe-album" id="universe-album" tabindex="-1" aria-label="{{ universe.albums[card.id_release] }}">
     <a class="btn-close" id="universe-close" data-album="{{ card.id_release }}" href="{{ here }}" aria-label="Close"></a>

@@ -143,9 +143,9 @@ def test_the_page_says_what_is_close_and_why(records, derive, client):
 
 @pytest.mark.parametrize(("names", "expected"), [(["A"], "A"), (["A", "B"], "A and B"), (["A", "B", "C"], "A, B and C")])
 def test_the_names_in_a_reason_read_as_a_sentence(app_dir, names, expected):
-    from app_explorer.analytics.releases import _reasons
+    from app_explorer.analytics.releases import reasons
 
-    assert _reasons(names, [], []) == [f"Both with {expected}"]
+    assert reasons(names, [], []) == [f"Both with {expected}"]
 
 
 def test_the_page_opens_before_a_load_has_found_them(load, client, app_dir):

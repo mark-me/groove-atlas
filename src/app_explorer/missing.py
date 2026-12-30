@@ -4,6 +4,9 @@ from app_explorer.hidden import hidden_keys
 from app_explorer.names import VARIOUS
 from db_operations import DBStorage
 
+# Of each artist, a load gets the details of so many of the best known that are missing
+ALBUMS_PER_ARTIST = 10
+
 # What is in the collection, for after WITH. A master stands for all versions of an album: having one
 # version is having the album.
 SQL_OWNED = """
@@ -56,6 +59,29 @@ def sql_missing(db: DBStorage, with_hidden: bool = False) -> str:
                 )
                 {not_hidden}
             GROUP BY am.type, am.id_master, am.id_artist, a.name_artist
+        )
+    """
+
+
+def sql_to_fetch(db: DBStorage) -> str:
+    """The start of a query, with `to_fetch`: the albums of which a next load gets the details.
+
+    Those are the best known of each artist that were not asked for yet.
+
+    Args:
+        db (DBStorage): The database that the query is for.
+    """
+    return f"""
+        {sql_missing(db)},
+        ranked AS (
+            SELECT *, ROW_NUMBER() OVER (PARTITION BY id_artist ORDER BY qty_has DESC, type, id) AS place
+            FROM missing
+        ),
+        to_fetch AS (
+            SELECT type, id, MAX(title) AS title, MAX(qty_has) AS qty_has FROM ranked r
+            WHERE place <= {ALBUMS_PER_ARTIST}
+                AND NOT EXISTS (SELECT 1 FROM album a WHERE a.type = r.type AND a.id_album = r.id)
+            GROUP BY type, id
         )
     """
 

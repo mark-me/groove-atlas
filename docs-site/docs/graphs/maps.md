@@ -11,7 +11,7 @@ A graph has no places. It says who is tied to whom, not where anyone is. Every p
 | [The network around one artist](../project/features/network-page.md) | On the ring: tied to who is in the middle. Behind it: one step further | Where on the ring someone is |
 | [The universe](../project/features/universe.md) | Which galaxy and which group. In the middle of a group: the most typical | How far two galaxies are apart |
 | [A map of styles](../project/features/style-map.md) | The closer, the more family | Left, right, above and below |
-| [What you miss](../project/features/open-stars.md) | Near the albums it is the most like | How good it is |
+| [What you miss](../user/home.md#open-stars) | Near the albums it is the most like | How good it is |
 
 ## 🌻 Stars in a galaxy {#sunflower}
 

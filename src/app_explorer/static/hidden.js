@@ -1,4 +1,5 @@
-// "Not for me": hides an album, and shows the part of the page with `data-missed` anew without it
+// "Not for me": hides an album, and shows the part of the page with `data-missed` anew without it, with
+// the other parts that this names
 const html = document.documentElement;
 const notice = document.createElement('div');
 notice.className = 'notice';
@@ -36,7 +37,7 @@ async function refresh(first) {
         document.addEventListener('htmx:afterSettle', done, { once: true });
         setTimeout(done, 5000);
     });
-    await htmx.ajax('GET', address.pathname + address.search, { target, select: target, swap: 'outerHTML' });
+    await htmx.ajax('GET', address.pathname + address.search, { target, select: target, selectOOB: region().dataset.missed || undefined, swap: 'outerHTML' });
     await settled;
     open.forEach(id => document.getElementById(id)?.setAttribute('open', ''));
 }
