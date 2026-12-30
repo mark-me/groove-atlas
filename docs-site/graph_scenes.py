@@ -1,4 +1,4 @@
-"""Makes the scenes that the pages of The Graphs Explained play: docs/graphs/play/scenes.js.
+"""Makes the scenes that the pages of From Sleeve to Insight play: docs/graphs/play/scenes.js.
 
 A scene is a list of steps. A step says one sentence, and gives the places, sizes and colours that
 change; the rest stays as it was. `play.js` draws them and moves from one step to the next. Groups
@@ -7,6 +7,7 @@ and places come from the methods the pages explain, with igraph, on small made-u
     uv run python docs-site/graph_scenes.py
 """
 
+import importlib.util
 import json
 import math
 import random
@@ -18,6 +19,30 @@ import numpy as np
 
 OUT = Path(__file__).resolve().parent / "docs" / "graphs" / "play" / "scenes.js"
 WIDTH = 640
+
+# The small collection of the pages: who is on each album, and its styles
+ON = {
+    "Night Ferry": ("Vera", "Theo", "Milo"), "Harbour Lights": ("Theo", "Milo"), "Slow Tide": ("Vera", "Milo"),
+    "Interference": ("Ida", "Jon"), "Noon": ("Ida", "Rex"), "Low Sun": ("Rex", "Vera"),
+}
+STYLES = {
+    "Night Ferry": ("Hard Bop",), "Harbour Lights": ("Hard Bop", "Modal"), "Slow Tide": ("Modal",),
+    "Interference": ("Indie Rock",), "Noon": ("Indie Rock", "Lo-Fi"), "Low Sun": ("Lo-Fi",),
+}
+# Where its albums are in a drawing of the graph
+DRAWN = {
+    "Night Ferry": (75, 75), "Harbour Lights": (75, 285), "Slow Tide": (220, 180),
+    "Low Sun": (390, 180), "Noon": (560, 75), "Interference": (560, 285),
+}
+
+
+def of_the_app(name: str):
+    """A module of the app that only does arithmetic, without starting the app."""
+    file = Path(__file__).resolve().parent.parent / "src" / "app_explorer" / "discogs_extractor" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class Scene:
@@ -102,6 +127,96 @@ def points() -> Scene:
     thread = [("a0", "a3"), ("a3", "b3"), ("b3", "b0"), ("b0", "b1")]
     years = {k: {"t": year, "c": "on"} for k, year in (("a0", "1956"), ("a3", "1961"), ("b3", "1972"), ("b0", "1979"), ("b1", "1985"))}
     scene.step("Vera is not a point any more but a thread, running past her albums. She can be in both corners, and they stay apart.", years, show(thread, w=5, o=1, c="on"))
+    return scene
+
+
+def on_the_table(what: dict, gap: int) -> tuple[dict, dict]:
+    """The six albums in a row, and below them who or what is on them, with a line for each time.
+
+    Args:
+        what (dict): Per album what is on it.
+        gap (int): How far apart what is below is.
+
+    Returns:
+        tuple[dict, dict]: The points and the lines.
+    """
+    # One higher than the next, so that the names have room and no line runs over a point
+    albums = {name: album(65 + 102 * i, 95 if i % 2 else 35, name) for i, name in enumerate(what)}
+    below = list(dict.fromkeys(one for found in what.values() for one in found))
+    left = 320 - gap * (len(below) - 1) / 2
+    others = {name: person(left + gap * i, 290 if i % 2 else 240, name) for i, name in enumerate(below)}
+    return albums | others, {(name, one): {"w": 2, "o": 0.8, "c": "line"} for name, found in what.items() for one in found}
+
+
+def pairs_of(what: dict) -> dict:
+    """Which two are together on an album, and on how many."""
+    found = {}
+    for group in what.values():
+        for pair in combinations(group, 2):
+            pair = pair if pair in found or pair[::-1] not in found else pair[::-1]
+            found[pair] = found.get(pair, 0) + 1
+    return found
+
+
+def to_albums() -> Scene:
+    """From who is on what to a graph of albums, with the numbers of the app."""
+    alike = of_the_app("alike")
+    names = list(ON)
+    by_people = alike.alike_by_people({i: set(ON[name]) for i, name in enumerate(names)}, len(names))
+    styles = {i: set(STYLES[name]) for i, name in enumerate(names)}
+    by_style = alike.alike_by_style(styles, *alike.style_kinship(styles, {}), len(names))
+    pairs = [(i, j) for i, j in combinations(range(len(names)), 2)]
+    lines = {(names[i], names[j]): float(by_people[i, j]) for i, j in pairs if by_people[i, j] > 0}
+    both = {(names[i], names[j]): float(by_people[i, j] + by_style[i, j]) / 2 for i, j in pairs if by_people[i, j] + by_style[i, j] > 0}
+    scene = Scene("From sleeves to a graph of albums", 340)
+    table, on = on_the_table(ON, 100)
+    everyone = [k for k in table if k not in ON]
+    scene.step("Six sleeves on the table. Nothing ties them yet.", {k: table[k] for k in ON})
+    scene.step(f"Write down who is on them, once per person, and draw a line for each time. That makes {len(on)} lines, and all of them come straight from a sleeve.", {k: table[k] for k in everyone}, on)
+    of_vera = [k for k in on if k[1] == "Vera"]
+    hers = [k for k in lines if all("Vera" in ON[name] for name in k)]
+    scene.step("Take Vera. She is on three albums, so those three have something in common: her.", {"Vera": {"c": "on"}} | show([k[0] for k in of_vera], c="on"), show(of_vera, w=5, o=1, c="on") | show([k for k in on if k not in of_vera], o=0.15))
+    scene.step("So she becomes three lines, one between each two of her albums.", {}, show(hers, w=5, o=1, c="on") | show(of_vera, o=0.3))
+    scene.step("Do that for everyone, and they can go: they are in the lines now. Jon is on one album only, so he ties nothing.", show(everyone, o=0) | show(ON, c="album"), show(on, o=0) | show(lines, w=3, o=0.8, c="line"))
+    scene.step("Give each album some room. The rarer the people two albums share, and the less else is on them, the heavier their line. This is a graph.", {k: {"x": x, "y": y} for k, (x, y) in DRAWN.items()}, {k: {"w": round(1 + 11 * v, 1)} for k, v in lines.items()}, ms=1600)
+    scene.step("Then the styles are added in the same way. Night Ferry and Harbour Lights are alike in both, and have the heaviest line.", {}, {k: {"w": round(1 + 11 * v, 1), "o": 0.8, "c": "line"} for k, v in both.items()})
+    out = [k for k in both if "Low Sun" in k and set(k) & {"Night Ferry", "Slow Tide"}]
+    scene.step("And there is Low Sun: at home on the right, with two thin lines to the left. Nobody drew those on purpose. They came off the sleeves.", {"Low Sun": {"c": "on"}}, show(out, c="on", o=1))
+    return scene
+
+
+def to_people() -> Scene:
+    """The same albums, as a graph of people."""
+    scene = Scene("The same sleeves, as a graph of people", 340)
+    table, on = on_the_table(ON, 100)
+    pairs = pairs_of(ON)
+    scene.step("The same six albums, with the same people on them.", table, on)
+    first = [k for k in on if k[0] == "Night Ferry"]
+    three = list(combinations(ON["Night Ferry"], 2))
+    key = {frozenset(k): k for k in pairs}
+    three = [key[frozenset(k)] for k in three]
+    scene.step("Now take an album. Three people are on Night Ferry, so it becomes three lines between them.", {"Night Ferry": {"c": "on"}} | show(ON["Night Ferry"], c="on"), show(first, w=5, o=1, c="on") | show([k for k in on if k not in first], o=0.15) | show(three, w=5, o=1, c="on"))
+    twice = [k for k, n in pairs.items() if n > 1]
+    assert len(twice) == 2, twice
+    room = {"Theo": (90, 75), "Milo": (90, 265), "Vera": (250, 170), "Rex": (380, 170), "Ida": (480, 75), "Jon": (570, 220)}
+    scene.step("Do that for every album, and the albums can go. Who is together on two of them gets a heavier line.", show(ON, o=0) | {k: {"x": x, "y": y, "c": "who"} for k, (x, y) in room.items()}, show(on, o=0) | {k: {"w": 3 if n == 1 else 9, "o": 0.8, "c": "line"} for k, n in pairs.items()}, ms=1600)
+    scene.step("Here it is Vera and Rex who tie the two sides. That line is one album: Low Sun. In this graph a record is a line, in the other one it is a point.", show(("Vera", "Rex"), c="on"), {key[frozenset(("Vera", "Rex"))]: {"c": "on", "o": 1, "w": 5}})
+    return scene
+
+
+def to_styles() -> Scene:
+    """And once more, as a graph of styles."""
+    scene = Scene("And once more, as a graph of styles", 340)
+    table, on = on_the_table(STYLES, 160)
+    styles = [k for k in table if k not in STYLES]
+    pairs = pairs_of(STYLES)
+    meet = [k for k in STYLES if len(STYLES[k]) > 1]
+    scene.step("The same albums, now with their styles below them.", table, on)
+    scene.step("Harbour Lights has two styles, and so has Noon. Only there do two styles meet, so only those become a line.", show(meet, c="on"), show([k for k in on if k[0] in meet], w=5, c="on", o=1) | show([k for k in on if k[0] not in meet], o=0.15) | show(pairs, w=6, c="on", o=1))
+    room = {"Hard Bop": (90, 170), "Modal": (230, 170), "Indie Rock": (410, 170), "Lo-Fi": (550, 170)}
+    scene.step("Without the albums, two small families are left.", show(STYLES, o=0) | {k: {"x": x, "y": y} for k, (x, y) in room.items()}, show(on, o=0) | show(pairs, c="line"), ms=1600)
+    scene.step("Nothing ties one to the other. By its style, Low Sun is a rock record and no more than that. What makes it special is who is on it.", show(("Lo-Fi",), c="on"))
+    assert len(styles) == 4 and len(pairs) == 2
     return scene
 
 
@@ -415,7 +530,7 @@ def springs() -> Scene:
     return scene
 
 
-SCENES = {f.__name__: f for f in (counts, points, number, family, groups, still, bridge, way, earned, career, sunflower, springs)}
+SCENES = {f.__name__: f for f in (counts, points, to_albums, to_people, to_styles, number, family, groups, still, bridge, way, earned, career, sunflower, springs)}
 
 
 def main() -> None:

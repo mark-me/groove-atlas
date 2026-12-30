@@ -4,7 +4,7 @@ icon: lucide/scale
 
 # What a Graph Can and Cannot Say
 
-A picture of a graph always looks convincing. There are always groups, and there is always a story to go with them. These are the reasons to keep looking twice.
+The story of **Low Sun** sounds good. But a picture of a graph always looks convincing. There are always groups, and there is always a story to go with them. So before you believe it, these are the reasons to look twice.
 
 ## 🕳️ It knows what Discogs knows {#discogs}
 
@@ -48,8 +48,21 @@ Another way is to hide something that is known. For [the albums you miss](../pro
 - **An exception is worth more than the rule.** That jazz is with jazz you knew. The one album that is on the other side is what you came for.
 - **When it looks odd, ask why.** The card gives the reason. Often it is a gap at Discogs, which you can fill there, and sometimes it is a record worth playing again.
 
+## 💡 Back to the shelf {#insight}
+
+Is it true, then, that Low Sun leads from your rock to your jazz? The whole chain is there to check:
+
+1. **Vera is on it.** That is a fact, on the sleeve.
+2. **She is on two of your jazz records too.** Also a fact.
+3. **Nobody else is on both sides.** That is true for *your* records, as far as Discogs knows who played.
+4. **So it is the bridge.** That is what the app makes of it.
+
+One name carries the whole insight. Had nobody written Vera down at Discogs, the app would have said nothing, and Low Sun would be a rock record like the others. And one more record with her on it would make it less special.
+
+What the app cannot say is whether you will hear it. It only knows where to look. The last step is yours: put on Night Ferry, then Low Sun, and listen for her.
+
 ## 🚪 From here {#from-here}
 
 - **In the app**: something odd on a page? See [When Something Goes Wrong](../user/troubleshooting.md).
 - **In the code**: what was tried, with the numbers, is in the designs of [the universe](../project/features/universe.md#tried), [careers](../project/features/career.md#how) and [what you miss](../project/features/open-stars.md#how). What is known to be wrong is in [Known Issues](../project/known-issues.md).
-- **Back to** [the overview](index.md)
+- **Back to** [the start of the story](index.md)
