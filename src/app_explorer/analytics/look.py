@@ -1,10 +1,10 @@
 """Looking around in the universe: a galaxy that is opened, the card of an album, and an artist that is lit up."""
 
+from app_explorer.missing import SQL_ALBUM
 from app_explorer.names import NOBODY, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
-from .artists import SQL_ALBUM
 from .keep import keep
 from .releases import Release
 from .search import best_first

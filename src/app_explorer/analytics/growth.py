@@ -5,7 +5,7 @@ from datetime import date
 
 from db_operations import DBStorage
 
-from .artists import SQL_ALBUM
+from app_explorer.missing import SQL_ALBUM
 
 # So many records on one day are entered, not bought
 ENTERED = 20

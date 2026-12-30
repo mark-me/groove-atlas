@@ -118,6 +118,14 @@ def test_a_scene_has_its_people_and_its_records(studio, client):
     assert client.get("/person/204").status_code == client.get("/collection_item/3000").status_code == 200
 
 
+def test_a_scene_does_not_play_with_an_artist_without_a_name(app_dir):
+    from app_explorer.analytics.scenes import _artists
+
+    by = [(355, "Unknown Artist"), (194, "Various"), (100, "Ann (2)")]
+
+    assert _artists([{"artists": [{"id_artist": id_, "name_artist": name}]} for id_, name in by]) == ["Ann"]
+
+
 def test_someone_else_of_the_scene_leads_to_it(studio, client):
     answer = client.get("/scene/204")
 

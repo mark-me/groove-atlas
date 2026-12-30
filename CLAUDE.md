@@ -22,7 +22,7 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `hidden`, `missing`, `names`, `roles`, and `albums.py` and `alike.py` of `discogs_extractor` |
 | `app_explorer/tasks.py`, `celery_config.py`, `message.py`, `schedule.py` | The load as a task of the worker, when it starts by itself, and the message about how it ended | `discogs_extractor`, `utils` |
 | `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest | `db_operations`, `missing`, `names`, `roles`, `utils` |
-| `app_explorer/missing.py` | Which albums count as missing ([D4](docs-site/docs/project/decisions.md#d4)), for the pages and the load | `db_operations`, `hidden`, `names` |
+| `app_explorer/missing.py` | Which releases are the same album, and which albums count as missing ([D4](docs-site/docs/project/decisions.md#d4)), for the pages and the load | `db_operations`, `hidden`, `names` |
 | `app_explorer/hidden.py` | The albums that the owner has hidden, in `hidden.yml` | `utils` |
 | `app_explorer/names.py` | What the ids and names of artists at Discogs mean, such as "Various" | nothing |
 | `app_explorer/roles.py` | Which credits put someone on a record ([D5](docs-site/docs/project/decisions.md#d5)) | nothing |
