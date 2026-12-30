@@ -67,7 +67,7 @@ def names_like(file_db: str, text: str) -> list:
     return [one["name"] for one in best_first(found, "name", text)[:QTY_NAMES]]
 
 
-def look(file_db: str, whole: dict, id_galaxy: int | None, id_release: int | None, name: str) -> dict:
+def look(file_db: str, whole: dict, id_galaxy: int | None, id_release: int | None, name: str, until: int | None = None) -> dict:
     """What there is to see of the universe.
 
     Args:
@@ -77,12 +77,15 @@ def look(file_db: str, whole: dict, id_galaxy: int | None, id_release: int | Non
             bookmark, counts as None.
         id_release (int | None): The album to show a card of. Its galaxy opens too.
         name (str): The name of the artist to light up. Empty for nobody.
+        until (int | None): The step of its growth to show, or the one closest to it. Only of the whole,
+            with nothing opened or lit up.
 
     Returns:
         dict: The `picture` to draw, as `universe` gives it, of all or of the galaxy that is open
             (`galaxy`, or None). The `card` of the album or None. `artist` is the name as it was asked, and
             `lit` who that is, or None: the `name`, the `albums` and in how many `galaxies` those are.
-            `counts` has how many of those are in each part of the picture.
+            `counts` has how many of those are in each part of the picture. `step` is that of the growth,
+            or None.
     """
     where = {
         id_: (galaxy, group, id_ in group["outsiders"])
@@ -102,12 +105,14 @@ def look(file_db: str, whole: dict, id_galaxy: int | None, id_release: int | Non
     if lit:
         lit = lit | {"galaxies": len({where[id_][0]["id_galaxy"] for id_ in lit["albums"] if id_ in where})}
     picture = _opened(galaxy) if galaxy else whole
+    steps = whole["growth"]["steps"] if whole["growth"] and until is not None and not (galaxy or id_release or name) else []
     return {
         "picture": picture,
         "galaxy": galaxy,
         "card": _card(file_db, whole["records"], id_release, where.get(id_release)) if id_release else None,
         "artist": name,
         "lit": lit,
+        "step": min(steps, key=lambda step: abs(step["number"] - until), default=None),
         "counts": [sum(star["id_release"] in lit["albums"] for star in part["stars"]) if lit else 0 for part in picture["galaxies"]],
     }
 

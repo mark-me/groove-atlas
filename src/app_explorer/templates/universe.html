@@ -5,6 +5,7 @@
 {% set picture = look.picture %}
 {% set kept_artist = '&artist=' ~ look.artist|urlencode if look.artist else '' %}
 {% set overview = '/' ~ ('?artist=' ~ look.artist|urlencode if look.artist else '') %}
+{% set step, growth = look.step, universe.growth %}
 {% set here = '/?galaxy=%d'|format(look.galaxy.id_galaxy) ~ kept_artist if look.galaxy else overview %}
 
 {# Where something is in the picture, in percent: --x, --y and --w for a wide screen, with an m or n for the others #}
@@ -19,6 +20,10 @@
   {{- ['is-faint' if is_faint, 'is-lit' if look.lit and id_release in look.lit.albums, 'is-open' if look.card and look.card.id_release == id_release]|select|join(' ') -}}
 {%- endmacro %}
 
+{% macro grown(came, is_faint) -%}
+  {{- ['is-faint' if is_faint, 'is-new' if came == step.number, 'is-later' if came > step.number]|select|join(' ') -}}
+{%- endmacro %}
+
 <link rel="stylesheet" href="{{ url_for('static', filename='css/universe.css') }}" />
 <script type="module" src="{{ url_for('static', filename='universe.js') }}"></script>
 <div id="universe" hx-target="#universe" hx-select="#universe" hx-select-oob="#universe-about" hx-swap="outerHTML transition:true show:none" hx-push-url="true" hx-sync="this:replace" hx-history="false">
@@ -27,6 +32,11 @@
   <a class="pill" id="universe-all" href="{{ overview }}">← All galaxies</a>
   <p id="universe-where" data-galaxy="{{ look.galaxy.id_galaxy }}" tabindex="-1"><b>{{ look.galaxy.name or 'Your albums' }}</b> <span>{{ look.galaxy.about }}{% if look.galaxy.year_from %}, half of them from {{ look.galaxy.year_from }}{% if look.galaxy.year_to != look.galaxy.year_from %}–{{ look.galaxy.year_to }}{% endif %}{% endif %}</span></p>
   {% endif %}
+  {% if step %}
+  <a class="pill" id="universe-now" href="/">← As it is now</a>
+  {% if growth.turned %}<p id="universe-turned">{{ growth.turned }}</p>{% endif %}
+  {% else %}
+  {% if growth and not look.galaxy and not look.artist %}<a class="pill" id="universe-years" href="/?until={{ growth.steps[0].number }}">Through the years</a>{% endif %}
   <form action="/">
     {% if look.galaxy %}<input type="hidden" name="galaxy" value="{{ look.galaxy.id_galaxy }}">{% endif %}
     <input class="form-control" type="search" id="universe-artist" name="artist" list="universe-artists" placeholder="Light up an artist" aria-label="Light up an artist" autocomplete="off" value="{{ look.artist }}"
@@ -38,8 +48,9 @@
     {%- elif look.artist %}Nobody on your albums is called “{{ look.artist }}”{% endif %}
     {%- if look.artist %}. <a id="universe-unlit" href="{{ '/?galaxy=%d'|format(look.galaxy.id_galaxy) if look.galaxy else '/' }}">Show everything again</a>{% endif -%}
   </p>
+  {% endif %}
 </div>
-<div class="universe{% if look.lit %} has-lit{% endif %}{% if look.galaxy %} is-opened{% endif %}" role="group" aria-label="{{ (look.galaxy.name or 'Your albums') ~ ', in groups' if look.galaxy else 'Your albums, in galaxies' }}" style="{% for screen, all in picture.screens.items() %}--{{ screen }}: {{ all.width }} / {{ all.height }}; {% endfor %}{% if look.galaxy %}view-transition-name: galaxy-{{ look.galaxy.id_galaxy }}{% endif %}">
+<div class="universe{% if look.lit %} has-lit{% endif %}{% if look.galaxy %} is-opened{% endif %}{% if step %} is-growing{% endif %}" role="group" aria-label="{{ (look.galaxy.name or 'Your albums') ~ ', in groups' if look.galaxy else 'Your albums, in galaxies' }}" style="{% for screen, all in picture.screens.items() %}--{{ screen }}: {{ all.width }} / {{ all.height }}; {% endfor %}{% if look.galaxy %}view-transition-name: galaxy-{{ look.galaxy.id_galaxy }}{% endif %}">
   {% for galaxy in picture.galaxies %}
     {% set nth = loop.index0 %}
     {% set places = {} %}
@@ -49,12 +60,13 @@
         <ellipse class="universe-haze" cx="{{ galaxy.width / 2 }}" cy="{{ galaxy.height / 2 }}" rx="{{ galaxy.width * 0.6 }}" ry="{{ galaxy.height * 0.6 }}" />
         {% for star in galaxy.stars -%}
           {#- The macro takes a while for a thousand stars -#}
-          {%- set class = classes(star.id_release, star.is_faint) if look.lit or look.card else 'is-faint' if star.is_faint -%}
-          <a href="/?album={{ star.id_release }}{{ kept_artist }}" data-star="{{ star.id_release }}"{% if class %} class="{{ class }}"{% endif %} tabindex="-1"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ picture.r }}" /></a>
+          {%- set came = growth.came[star.id_release] if step -%}
+          {%- set class = grown(came, star.is_faint) if step else classes(star.id_release, star.is_faint) if look.lit or look.card else 'is-faint' if star.is_faint -%}
+          <a href="/?album={{ star.id_release }}{{ kept_artist }}" data-star="{{ star.id_release }}"{% if step %} data-step="{{ came }}"{% endif %}{% if class %} class="{{ class }}"{% endif %} tabindex="-1"><circle cx="{{ star.x }}" cy="{{ star.y }}" r="{{ picture.r }}" /></a>
         {%- endfor %}
       </svg>
       {% if galaxy.name %}
-        {% set about %}<b>{{ galaxy.name }}</b> <span>{% if look.lit %}{% if look.counts[nth] %}<i>{{ look.counts[nth] }}</i>{% else %}0{% endif %} of {{ '{:,}'.format(galaxy.qty) }}{% else %}{{ galaxy.about }}{% endif %}</span>{% endset %}
+        {% set about %}<b>{{ galaxy.name }}</b> <span>{% if look.lit %}{% if look.counts[nth] %}<i>{{ look.counts[nth] }}</i>{% else %}0{% endif %} of {{ '{:,}'.format(galaxy.qty) }}{% elif step %}{{ step.galaxies[galaxy.id_galaxy] }}{% else %}{{ galaxy.about }}{% endif %}</span>{% endset %}
         {% if look.galaxy %}<p class="universe-name">{{ about }}</p>
         {% else %}<a class="universe-name" href="/?galaxy={{ galaxy.id_galaxy }}{{ kept_artist }}" data-galaxy="{{ galaxy.id_galaxy }}">{{ about }}</a>{% endif %}
       {% endif %}
@@ -64,9 +76,9 @@
     {% set nth = loop.index0 %}
     {% set places = {} %}
     {% for screen, all in picture.screens.items() %}{% set _ = places.update({screen: dict(all.loose[nth], box=2 * picture.r)}) %}{% endfor %}
-    <a class="universe-loose {{ classes(id_release, true) }}" href="/?album={{ id_release }}{{ kept_artist }}" data-star="{{ id_release }}" tabindex="-1" aria-hidden="true" style="{{ at(places) }}"></a>
+    <a class="universe-loose {{ grown(growth.came[id_release], true) if step else classes(id_release, true) }}" href="/?album={{ id_release }}{{ kept_artist }}" data-star="{{ id_release }}"{% if step %} data-step="{{ growth.came[id_release] }}"{% endif %} tabindex="-1" aria-hidden="true" style="{{ at(places) }}"></a>
   {% endfor %}
-  {% for screen in ('wide', 'middle') if not look.galaxy and not look.lit %}
+  {% for screen in ('wide', 'middle') if not look.galaxy and not look.lit and not step %}
     <svg class="universe-lines is-{{ screen }}" viewBox="0 0 {{ picture.screens[screen].width }} {{ picture.screens[screen].height }}" aria-hidden="true">
       {% for lines in picture.screens[screen].lines %}<g data-bundle="{{ loop.index0 }}">{% for path in lines %}<path d="{{ path }}" />{% endfor %}</g>{% endfor %}
     </svg>
@@ -96,4 +108,25 @@
   </section>
   {% endif %}
 </div>
+{% if step %}
+{# universe.js goes to another step without the server, with the texts of the list #}
+<form class="universe-growth" action="/">
+  <button type="button" class="pill" id="universe-play" hidden>Play</button>
+  <input type="range" class="form-range" id="universe-until" name="until" min="{{ growth.steps[0].number }}" max="{{ growth.steps[-1].number }}" value="{{ step.number }}" aria-label="Year" aria-valuetext="{{ step.name }}: {{ step.about }}">
+  <noscript><button class="pill">Show</button></noscript>
+  <p id="universe-step"><b>{{ step.name }}:</b> <span>{{ step.about }}</span></p>
+</form>
+<details class="universe-steps">
+  <summary>The numbers of each year</summary>
+  <ol>
+    {% for one in growth.steps %}
+    <li data-number="{{ one.number }}">
+      <p><b>{{ one.name }}:</b> <span>{{ one.about }}</span></p>
+      <ul>{% for galaxy in universe.galaxies %}<li>{{ galaxy.name or 'Your albums' }}: <span data-of="{{ galaxy.id_galaxy }}">{{ one.galaxies[galaxy.id_galaxy] }}</span></li>{% endfor %}</ul>
+      <p><a href="/?until={{ one.number }}">Show it in the picture</a>{% if one.year %} · <a href="{{ url_for('figures', added=one.year) }}">The records added in {{ one.year }}</a>{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</details>
+{% endif %}
 </div>

@@ -39,6 +39,7 @@ PICTURES = "https://pictures.example"
 SCREENS = {
     "universe": ("/", None),
     "galaxy": ("/?album=1005", "#universe"),
+    "growth": ("/?until=2021", "#universe"),
     "artists": ("/artists?genre=Rock", None),
     "records": ("/collection_items?genre=Rock&style=Folk+Rock", None),
     "artist": ("/artist/1", None),
@@ -387,7 +388,11 @@ def start_app(folder: Path) -> str:
     import app_explorer  # noqa: F401
     from app_explorer.tasks import discogs_etl
 
+    from app_explorer.analytics import growth
     from app_explorer.discogs_extractor import Discogs
+
+    # This collection is smaller than those of which the first page shows how they grew
+    growth.ALBUMS = 10
 
     # With access to Discogs, or the settings page has no load on it
     Discogs.has_keys = Discogs.check_user_tokens = lambda self: True

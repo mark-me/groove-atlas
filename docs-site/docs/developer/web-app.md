@@ -12,7 +12,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest. `galaxy=` opens a galaxy, `album=` shows the card of one and `artist=` lights up a name |
+| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `until=` shows how the collection grew, by that year |
 | `/universe_artists` | HTMX: the names to choose from while you type who to light up |
 | `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
 | `/artists` | One artist of today, the tuner, and the artists of the station. `genre=` and `style=` choose the station, `q=` searches in its place, `shown=` is how many to show, and `another=<id_artist>` opens with one at random that is not this one |
@@ -122,6 +122,8 @@ The text about an artist is in the database as Discogs has it, with codes such a
 `universe` in `analytics/universe.py` places the stars of the first page in their galaxies, and the galaxies in three pictures: for a wide screen, a tablet and a phone, where they are below each other. `static/css/universe.css` chooses one, and leaves the room for the names that `universe.py` counts on, so those two belong together. Of sixty orders of the galaxies it takes one that is hardly higher than the best, with the shortest lines. The dice always fall the same, so the same collection gives the same picture. `tests/test_universe_picture.py` checks that nothing is on top of another, up to four thousand albums.
 
 `look` in `analytics/look.py` is what there is to see of it: the galaxy that is open, the card of an album and the artist that is lit up, from `galaxy`, `album` and `artist` in the address. An open galaxy is the same picture, by the same `universe`, with its groups as the galaxies. `static/universe.js` asks for the page at the new address and HTMX takes `#universe` out of it, as on **Connections**; the browser moves the galaxy from its old place to its new one with a view transition. The page works without the script too, as all of these are links and a form.
+
+`growth` in `analytics/growth.py` is how the universe grew, kept with it. `entered_until` finds the last day on which the collection was being entered, from the day of every copy; everything up to it is the start. `periods` divides the albums over the years after it, `grew_most` finds the galaxy that stands out in a year, against all years after the start, and `turned` compares the start with what came later. Each step has a number: its year, and for the start the year before the first. That is `until` in the address, and `data-step` on a star. The server draws any step; `universe.js` goes from one to another without it, with the texts from the list of the years.
 
 The name of an album is in that page once, in the list. `static/universe.js` gives each star its name from there, and takes the star or the line that is nearest to the pointer. Without JavaScript the stars are for a mouse only, and hidden from a screen reader; the list has it all.
 

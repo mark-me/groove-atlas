@@ -181,8 +181,8 @@ def home():
 
     This route renders the collection as a universe, and below it a card for each part of the app
     with something of today. With a text to search for (`q`), what was found takes their place.
-    The query can also have the `galaxy` to open, the `album` to show a card of, and the name of an
-    `artist` to light up.
+    The query can also have the `galaxy` to open, the `album` to show a card of, the name of an
+    `artist` to light up, or the year `until` which to show how the collection grew.
     """
     return render_template(
         "home.html",
@@ -192,6 +192,7 @@ def home():
             galaxy=request.args.get("galaxy", type=int),
             album=request.args.get("album", type=int),
             artist=request.args.get("artist", ""),
+            until=request.args.get("until", type=int),
         ),
         found=search(file_db, request.args.get("q", "")),
     )

@@ -4,6 +4,7 @@ import datetime as dt
 import random
 
 from .figures import Figures, rays
+from .growth import growth
 from .keep import keep
 from .look import look
 from .people import People
@@ -16,7 +17,7 @@ from .worth_finding import worth_finding
 MOST = 12
 
 
-def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int | None = None, artist: str = "") -> dict:
+def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int | None = None, artist: str = "", until: int | None = None) -> dict:
     """What the first page shows on a day.
 
     Args:
@@ -25,6 +26,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         galaxy (int | None): The galaxy to open.
         album (int | None): The release of the album to show a card of.
         artist (str): The name of the artist to light up.
+        until (int | None): The step of `growth` to show.
 
     Returns:
         dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, and the `cards`.
@@ -33,7 +35,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
     found = keep("universe", file_db, lambda: picture(file_db))
     return {
         "universe": found,
-        "look": look(file_db, found, galaxy, album, artist) if found else None,
+        "look": look(file_db, found, galaxy, album, artist, until) if found else None,
         "needs_load": found is None and not Universe(file_db=file_db).is_there(),
         "cards": keep("home", file_db, lambda: cards(file_db, day), day),
     }
@@ -47,7 +49,7 @@ def picture(file_db: str) -> dict | None:
 
     Returns:
         dict | None: As `universe` gives it, with the `loose` releases, the `bundles`, the `records` by
-            release, and in `albums` the title, the artists and the year of each as one text. A group
+            release, how it grew (`growth`), and in `albums` the title, the artists and the year of each as one text. A group
             has a text `about` it too. None without albums, and in a database that no load has divided.
     """
     db = Universe(file_db=file_db)
@@ -63,7 +65,7 @@ def picture(file_db: str) -> dict | None:
     names = {galaxy["id_galaxy"]: galaxy["name"] for galaxy in found["galaxies"]}
     bundles = [bundle | {"names": [names[one] for one in bundle["galaxies"]]} for bundle in bundles]
     records = Tuner(file_db).records()
-    return found | {"loose": loose, "bundles": bundles, "records": records, "albums": {id_: _text(record) for id_, record in records.items()}}
+    return found | {"loose": loose, "growth": growth(file_db, found["galaxies"]), "bundles": bundles, "records": records, "albums": {id_: _text(record) for id_, record in records.items()}}
 
 
 def _text(record: dict) -> str:

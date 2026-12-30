@@ -53,7 +53,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.10.0](../roadmap.md#v0100) | [Connections along albums](along-albums.md) | Done | [#216](https://github.com/mark-me/groove-atlas/issues/216) |
 | [v0.11.0](../roadmap.md#v0110) | [A map of styles](style-map.md) | Done | [#221](https://github.com/mark-me/groove-atlas/issues/221) |
 | [v0.11.0](../roadmap.md#v0110) | [The career of an artist or a person](career.md) | Done | [#222](https://github.com/mark-me/groove-atlas/issues/222) |
-| [v0.11.0](../roadmap.md#v0110) | [How the collection grew](growth.md) | Planned | [#223](https://github.com/mark-me/groove-atlas/issues/223) |
+| [v0.11.0](../roadmap.md#v0110) | [How the collection grew](growth.md) | Done | [#223](https://github.com/mark-me/groove-atlas/issues/223) |
 | [v0.11.0](../roadmap.md#v0110) | [What you miss, in your own universe](open-stars.md) | Planned | [#224](https://github.com/mark-me/groove-atlas/issues/224) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
