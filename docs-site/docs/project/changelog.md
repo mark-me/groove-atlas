@@ -22,7 +22,7 @@ What changed for who uses the app, the newest first.
 - [The settings](../user/settings.md) are in three tabs: **Loading**, **Discogs** and **Password**. The address of the app is next to the access to Discogs, which needs it. A dot on a tab says that something on it needs your attention ([#263](https://github.com/mark-me/groove-atlas/issues/263)).
 - The steps of [a load](../user/connect-discogs.md#load) are a numbered track, with a check for what is done, and the one that runs stands out. They looked like a legend ([#285](https://github.com/mark-me/groove-atlas/issues/285)).
 - A record from another year than its music has both in one way, such as **1971 · 2020 pressing**: on its page, below the covers in **Years**, with the prices and in **Rare and wanted** ([#266](https://github.com/mark-me/groove-atlas/issues/266)).
-- **The Graphs Explained** is now [From Sleeve to Insight](../graphs/index.md): one record is followed from the names on its sleeve to what it says about a collection. A new page, [Building a Graph](../graphs/build.md), shows how the same six records become three graphs ([#292](https://github.com/mark-me/groove-atlas/issues/292)).
+- **The Graphs Explained** is now [The Lines Between Your Records](../graphs/index.md): one record is followed from the names on its sleeve to what it says about a collection. A new page, [Building a Graph](../graphs/build.md), shows how the same six records become three graphs ([#292](https://github.com/mark-me/groove-atlas/issues/292)).
 - The screenshots in the user guide are of a real collection, with the covers and the pictures of artists blurred ([#277](https://github.com/mark-me/groove-atlas/issues/277)).
 
 ### 🩹 Fixed

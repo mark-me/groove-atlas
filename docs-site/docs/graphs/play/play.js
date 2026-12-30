@@ -1,4 +1,4 @@
-// Plays the scenes of From Sleeve to Insight: a picture that changes in steps, with a sentence at each.
+// Plays the scenes of The Lines Between Your Records: a picture that changes in steps, with a sentence at each.
 // A page asks for one with <div class="graph-play" data-scene="…">. graph_scenes.py makes them.
 (function () {
   const HERE = document.currentScript.src;
