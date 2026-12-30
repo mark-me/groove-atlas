@@ -1,0 +1,76 @@
+/* The pictures that play on the pages of The Graphs Explained. play.js draws them */
+.graph-play {
+  --line: #6b7f85;
+  --album: #7d9197;
+  --who: #2f8c97;
+  --on: #d9480f;
+  --g1: #2a78d6;
+  --g2: #1baf7a;
+  --g3: #eda100;
+  --g4: #008300;
+  --g5: #4a3aa7;
+  --g6: #e87ba4;
+  container-type: inline-size;
+  margin: 1.5em 0;
+  padding: .75rem .9rem .7rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .4rem;
+}
+
+[data-md-color-scheme="slate"] .graph-play {
+  --line: #9fb1b7;
+  --album: #a9b8bd;
+  --who: #6cc6d1;
+  --on: #ff7b5a;
+  --g1: #3987e5;
+  --g2: #199e70;
+  --g3: #c98500;
+  --g4: #008300;
+  --g5: #9085e9;
+  --g6: #d55181;
+}
+
+.md-typeset .graph-play p { margin: 0; }
+.md-typeset .graph-play .graph-play-title { font-weight: 700; }
+.graph-play-room { display: grid; margin-bottom: .5rem; }
+.graph-play-room > p { grid-area: 1 / 1; }
+.graph-play-room > [aria-hidden] { visibility: hidden; }
+
+.graph-play svg { display: block; width: 100%; height: auto; }
+.graph-play text { fill: var(--md-typeset-color, currentColor); font: 500 17px var(--md-text-font), sans-serif; text-anchor: middle; paint-order: stroke; stroke: var(--md-default-bg-color); stroke-width: 4px; stroke-linejoin: round; }
+.graph-play text.at-right { text-anchor: start; }
+.graph-play .is-big text { font-size: 34px; font-weight: 700; }
+/* A text in a block has the colour of the page, on a block that is pale for it. Lines end behind it */
+.graph-play text.at-middle { stroke-width: 0; }
+
+.graph-play rect { fill: var(--is); }
+.graph-play g:has(> .at-middle) rect { fill: color-mix(in srgb, var(--is) 28%, var(--md-default-bg-color)); }
+.graph-play .is-album rect { --is: var(--album); }
+.graph-play .is-who rect { --is: var(--who); }
+.graph-play .is-on rect { --is: var(--on); }
+.graph-play .is-g1 rect { --is: var(--g1); }
+.graph-play .is-g2 rect { --is: var(--g2); }
+.graph-play .is-g3 rect { --is: var(--g3); }
+.graph-play .is-g4 rect { --is: var(--g4); }
+.graph-play .is-g5 rect { --is: var(--g5); }
+.graph-play .is-g6 rect { --is: var(--g6); }
+
+.graph-play line { stroke: var(--line); stroke-linecap: round; }
+.graph-play line.is-on { stroke: var(--on); }
+.graph-play line.is-g1 { stroke: var(--g1); }
+
+.graph-play-bar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.graph-play-bar button { min-width: 3.4rem; padding: .3rem .6rem; border: 1px solid var(--md-default-fg-color--light); border-radius: 1rem; font-size: .7rem; cursor: pointer; }
+.graph-play-bar button:first-child { border-color: transparent; background: var(--md-primary-fg-color); color: #fff; }
+.graph-play-bar button:hover:not(:disabled) { border-color: var(--md-accent-fg-color); }
+.graph-play-bar button:focus-visible { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
+.graph-play-bar button:disabled { opacity: .4; cursor: default; }
+.graph-play-bar span { margin-left: auto; color: var(--md-default-fg-color--light); font-size: .7rem; }
+
+/* On a telephone the picture is half as large, and its texts should not be */
+@container (max-width: 480px) {
+  .graph-play text { font-size: 23px; }
+  .graph-play text.at-below { transform: translateY(4px); }
+}
+
+@media print { .graph-play-bar { display: none; } }

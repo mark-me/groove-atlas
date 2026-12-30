@@ -17,6 +17,8 @@ A graph has no places. It says who is tied to whom, not where anyone is. Every p
 
 In a group the album that is the most like all the others gets the middle, the next one the place beside it, and so on outwards, in the pattern of the seeds of a sunflower. That fills a circle evenly, whatever the number.
 
+<div class="graph-play" data-scene="sunflower"></div>
+
 So the middle and the edge mean something: the heart of a corner, and what only just belongs to it. Two stars that are next to each other do not have to be alike. The lines and the card say what is.
 
 Tied galaxies are laid beside each other where that fits, to keep the lines short. That they are not neighbours says nothing.
@@ -24,6 +26,8 @@ Tied galaxies are laid beside each other where that fits, to keep the lines shor
 ## 🧵 A map by springs {#springs}
 
 For the styles the distance does mean something. Imagine every two related styles joined by a spring: a short one for close family, a long one for a distant cousin. Let go, and it all pulls and pushes until it comes to rest. What is family ends up together, and in between are the styles that belong to both sides.
+
+<div class="graph-play" data-scene="springs"></div>
 
 It never fits exactly. Three styles that are all as related to each other fit in a flat drawing; many more do not. So the map is a good impression and the lines are the facts.
 

@@ -13,6 +13,8 @@ Discogs names everyone who worked on a record, from the singer to who cut the la
 - **A songwriter** is not on a record for having written it. Otherwise everyone who ever recorded a standard would be tied to everyone else who did.
 - **A mastering engineer** can be on hundreds of records that have nothing in common but the studio.
 
+<div class="graph-play" data-scene="counts"></div>
+
 For [scenes](people.md#scenes) it is stricter still: a producer alone does not count, as one producer can tie a whole label together.
 
 ## 👤 Who is nobody {#nobody}
@@ -32,6 +34,8 @@ This choice matters more than any other.
 **Artists as points** answers who played with whom. But an artist is not in one place: someone can start in bop and end in electric jazz. As one point, they are both at once, and pull both corners together.
 
 **Albums as points** solves that. An album has one line-up, one year, and a few styles. An artist is then not a point but a thread, running past all their albums. They can be in several corners, and that is no longer a problem but [something to show](people.md#careers).
+
+<div class="graph-play" data-scene="points"></div>
 
 **Both** are points when you look for a way. A step goes from an artist to an album they are on, and from there to someone else on it:
 
