@@ -4,6 +4,7 @@ import datetime as dt
 
 import polars as pl
 
+from app_explorer.missing import SQL_OWNED
 from db_operations import DBStorage
 
 from .profile import artist_ids, to_html
@@ -21,22 +22,6 @@ SQL_MEMBERS = """(
     SELECT id_artist AS id_group, id_member FROM artist_members
     UNION SELECT id_group, id_artist FROM artist_groups
 )"""
-
-# What is in the collection, for after WITH. A master stands for all versions of an album: having one
-# version is having the album.
-SQL_OWNED = """
-    owned AS (
-        SELECT 'release' AS type, id_release AS id, id_release FROM collection_items
-        UNION ALL
-        SELECT 'master', id_master, id_release FROM collection_items
-        UNION ALL
-        SELECT 'master', r.id_master, r.id_release FROM release r
-        INNER JOIN collection_items ci ON ci.id_release = r.id_release
-    ),
-    owned_once AS (
-        SELECT type, id, MIN(id_release) AS id_release_owned FROM owned GROUP BY type, id
-    )
-"""
 
 # The year of the music on each record of the collection: that of the first pressing, which the lists
 # of the artists have, or else of this one. NULL when neither is known.

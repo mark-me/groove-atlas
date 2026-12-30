@@ -8,8 +8,8 @@ from discogs_client.exceptions import MalformedResponseError
 
 from log_config import logging
 
+from .extractor import DiscogsETL
 from .extractor_artist import ETLArtist
-from .extractor_master import ETLMaster
 from .progress import Progress
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ TABLES_RELEASE = (
 )
 
 
-class ETLRelease(ETLMaster):
+class ETLRelease(DiscogsETL):
     """Extracts, transforms, and loads Discogs release data.
 
     This class handles the ETL process for Discogs releases, including
@@ -49,7 +49,7 @@ class ETLRelease(ETLMaster):
             progress (Progress): Where to report how far the load is.
             currency (str | None): The one to ask the price in, None for that of the account.
         """
-        super().__init__(release=release, file_db=file_db, progress=progress)
+        super().__init__(file_db, progress=progress)
         self.obj_discogs = release
         self.currency = currency
         self.artist_etl = ETLArtist(artists=release.artists, file_db=self.file_db, progress=progress)
@@ -187,6 +187,123 @@ class ETLRelease(ETLMaster):
             df_formats = df_formats[["id_release", "name", "qty", "dt_loaded"]]
             df_formats = df_formats.rename({"name": "name_format", "qty": "qty_format"})
             self.db.store_append(df=df_formats, name_table=target_table)
+
+    def extract_styles(self, target_table: str) -> None:
+        """Extracts and stores release styles.
+
+        This method retrieves the musical styles associated with the release
+        and stores them in the specified table.
+
+        Args:
+            target_table (str): The name of the table to store the data in.
+        """
+        if self.obj_discogs.styles is not None:
+            if lst_styles := [
+                {
+                    "id_release": self.obj_discogs.id,
+                    "name_style": style,
+                    "dt_loaded": dt.datetime.now(),
+                }
+                for style in self.obj_discogs.styles
+            ]:
+                df = pl.DataFrame(lst_styles)
+                self.db.store_append(df=df, name_table=target_table)
+
+    def extract_genres(self, target_table: str) -> None:
+        """Extracts and stores release genres.
+
+        This method retrieves the musical genres associated with the release
+        and stores them in the specified table.
+
+        Args:
+            target_table (str): The name of the table to store the data in.
+        """
+        lst_genres = []
+        lst_genres.extend(
+            {
+                "id_release": self.obj_discogs.id,
+                "name_genre": genre,
+                "dt_loaded": dt.datetime.now(),
+            }
+            for genre in self.obj_discogs.genres
+        )
+        if lst_genres:
+            df = pl.DataFrame(lst_genres)
+            self.db.store_append(df=df, name_table=target_table)
+
+    def extract_tracks(self, target_table: str) -> None:
+        """Extracts and stores release tracks.
+
+        This method retrieves the tracklist of the release,
+        including track position, title, and duration, and stores them
+        in the specified table.
+
+        Args:
+            target_table (str): The name of the table to store the data in.
+        """
+        lst_tracks = []
+        for track in self.obj_discogs.tracklist:
+            data = track.data
+            data.update(
+                {
+                    "id_release": self.obj_discogs.id,
+                    "dt_loaded": dt.datetime.now(),
+                }
+            )
+            lst_tracks.append(data)
+        if lst_tracks:
+            df = pl.DataFrame(lst_tracks)
+            df = df[["id_release", "position", "title", "duration", "dt_loaded"]]
+            self.db.store_append(df=df, name_table=target_table)
+
+    def extract_track_artists(self, target_table: str) -> None:
+        """Extracts and stores artists contributing to release tracks.
+
+        This method retrieves artists associated with each track of the release,
+        including their name, role, ID, and resource URL, and stores them in the specified table.
+
+        Args:
+            target_table (str): The name of the table to store the data in.
+        """
+        lst_artists = []
+        for track in self.obj_discogs.tracklist:
+            if "extraartists" in track.data:
+                artists = track.data["extraartists"]
+                artists = [dict(item, position=track.data["position"]) for item in artists]
+                artists = [dict(item, id_release=self.obj_discogs.id) for item in artists]
+                artists = [dict(item, dt_loaded=dt.datetime.now()) for item in artists]
+                lst_artists = lst_artists + artists
+        if len(lst_artists) > 0:
+            df = pl.DataFrame(lst_artists)
+            df = df[["id_release", "name", "role", "id", "resource_url", "position", "dt_loaded"]]
+            df = df.rename(
+                {
+                    "name": "name_artist",
+                    "id": "id_artist",
+                    "resource_url": "api_artist",
+                }
+            )
+            self.db.store_append(df=df, name_table=target_table)
+
+    def extract_videos(self, target_table: str) -> None:
+        """Extracts and stores release videos.
+
+        This method retrieves video data associated with the release,
+        including video URL, title, duration, and stores them in the specified table.
+
+        Args:
+            target_table (str): The name of the table to store the data in.
+        """
+        lst_videos = []
+        for video in self.obj_discogs.videos:
+            dict_video = video.data
+            dict_video.update({"id_release": self.obj_discogs.id, "dt_loaded": dt.datetime.now()})
+            lst_videos.append(dict_video)
+        if lst_videos:
+            df = pl.DataFrame(lst_videos)
+            df = df[["id_release", "uri", "title", "duration", "dt_loaded"]]
+            df = df.rename({"uri": "url_video"})
+            self.db.store_append(df=df, name_table=target_table)
 
     def extract_credits(self, target_table: str) -> None:
         """Extracts and stores release credits.

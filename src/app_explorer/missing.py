@@ -1,0 +1,54 @@
+"""Which releases count as in the collection, and what is missing of its artists."""
+
+from app_explorer.names import VARIOUS
+from db_operations import DBStorage
+
+# What is in the collection, for after WITH. A master stands for all versions of an album: having one
+# version is having the album.
+SQL_OWNED = """
+    owned AS (
+        SELECT 'release' AS type, id_release AS id, id_release FROM collection_items
+        UNION ALL
+        SELECT 'master', id_master, id_release FROM collection_items
+        UNION ALL
+        SELECT 'master', r.id_master, r.id_release FROM release r
+        INNER JOIN collection_items ci ON ci.id_release = r.id_release
+    ),
+    owned_once AS (
+        SELECT type, id, MIN(id_release) AS id_release_owned FROM owned GROUP BY type, id
+    )
+"""
+
+
+def sql_missing(db: DBStorage) -> str:
+    """The start of a query, with `missing`: a row per release and artist in the collection.
+
+    Args:
+        db (DBStorage): The database that the query is for.
+    """
+    # A database from before the app kept them does not have these columns
+    name_format, qty_has = (
+        f"MAX(am.{column})" if db.column_exists("artist_masters", column) else "NULL"
+        for column in ("name_format", "qty_has")
+    )
+    return f"""
+        WITH {SQL_OWNED},
+        missing AS (
+            SELECT am.type, am.id_master AS id, am.id_artist, a.name_artist,
+                MAX(am.title) AS title, MAX(NULLIF(am.year, 0)) AS year,
+                MAX(am.url_thumb) AS url_thumb,
+                {name_format} AS name_format, COALESCE({qty_has}, 0) AS qty_has
+            FROM artist_masters am
+            INNER JOIN artist a ON a.id_artist = am.id_artist
+            WHERE am.role = 'Main'
+                AND am.id_artist <> {VARIOUS}
+                AND am.id_artist IN (
+                    SELECT ra.id_artist FROM release_artists ra
+                    INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM owned_once o WHERE o.type = am.type AND o.id = am.id_master
+                )
+            GROUP BY am.type, am.id_master, am.id_artist, a.name_artist
+        )
+    """

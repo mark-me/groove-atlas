@@ -44,6 +44,15 @@ TABLES = {
     "width_image BIGINT, height_image BIGINT, dt_loaded TIMESTAMP",
     # Who is on the records and was asked for a picture, also if Discogs had none
     "picture_asked": "id_artist BIGINT, dt_asked TIMESTAMP",
+    # What is missing of an artist and was asked for: `type` and `id_album` are those of `artist_masters`.
+    # `is_known`: whether Discogs has it
+    "album": "type VARCHAR, id_album BIGINT, is_known BOOLEAN, dt_asked TIMESTAMP",
+    "album_genres": "type VARCHAR, id_album BIGINT, name_genre VARCHAR",
+    "album_styles": "type VARCHAR, id_album BIGINT, name_style VARCHAR",
+    "album_tracks": "type VARCHAR, id_album BIGINT, position VARCHAR, title VARCHAR, duration VARCHAR",
+    "album_track_artists": "type VARCHAR, id_album BIGINT, name_artist VARCHAR, role VARCHAR, "
+    "id_artist BIGINT, position VARCHAR",
+    "album_videos": "type VARCHAR, id_album BIGINT, url_video VARCHAR, title VARCHAR, duration BIGINT",
     "artist_aliases": "id_artist BIGINT, id_alias BIGINT, name_alias VARCHAR, api_alias VARCHAR, "
     "url_thumbnail VARCHAR, dt_loaded TIMESTAMP",
     "artist_groups": "id_artist BIGINT, id_group BIGINT, name_group VARCHAR, api_group VARCHAR, "

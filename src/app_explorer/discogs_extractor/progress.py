@@ -39,7 +39,7 @@ class Progress:
         """Begins a step.
 
         Args:
-            name (str): `value`, `records`, `releases`, `pictures` or `connections`.
+            name (str): `value`, `records`, `releases`, `pictures`, `albums` or `connections`.
         """
         self._end_record()
         # A record says nothing about how long a list of releases takes
@@ -58,7 +58,7 @@ class Progress:
         self._report(record=number, total=total, now=title, seconds_left=left)
 
     def artist(self, number: int, total: int, name: str) -> None:
-        """Begins the next artist whose releases, or the next person whose picture, is fetched.
+        """Begins the next artist whose releases are fetched, person whose picture is, or album.
 
         Args:
             number (int): Its place among them, from 1.

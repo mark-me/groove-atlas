@@ -1,9 +1,8 @@
 """The queries behind the page with what is missing from the collection, over all its artists."""
 
-from app_explorer.names import VARIOUS
+from app_explorer.missing import sql_missing
 from db_operations import DBStorage
 
-from .artists import SQL_OWNED
 from .paging import divide
 
 QTY_PER_ARTIST = 3
@@ -54,7 +53,7 @@ class Discover(DBStorage):
             list: The first year of each, the latest first.
         """
         sql = f"""
-            {self._sql_missing()}
+            {sql_missing(self)}
             SELECT DISTINCT year // 10 * 10 AS decade FROM missing
             WHERE year IS NOT NULL ORDER BY decade DESC
         """
@@ -82,7 +81,7 @@ class Discover(DBStorage):
                 `best`, more of them for the radar.
         """
         chosen = f"""
-            {self._sql_missing()},
+            {sql_missing(self)},
             ranked AS (
                 SELECT *, ROW_NUMBER() OVER (
                     PARTITION BY id_artist
@@ -131,32 +130,3 @@ class Discover(DBStorage):
             "page": page,
             "pages": pages,
         }
-
-    def _sql_missing(self) -> str:
-        """The start of a query, with `missing`: a row per release and artist in the collection."""
-        # A database from before the app kept them does not have these columns
-        name_format, qty_has = (
-            f"MAX(am.{column})" if self.column_exists("artist_masters", column) else "NULL"
-            for column in ("name_format", "qty_has")
-        )
-        return f"""
-            WITH {SQL_OWNED},
-            missing AS (
-                SELECT am.type, am.id_master AS id, am.id_artist, a.name_artist,
-                    MAX(am.title) AS title, MAX(NULLIF(am.year, 0)) AS year,
-                    MAX(am.url_thumb) AS url_thumb,
-                    {name_format} AS name_format, COALESCE({qty_has}, 0) AS qty_has
-                FROM artist_masters am
-                INNER JOIN artist a ON a.id_artist = am.id_artist
-                WHERE am.role = 'Main'
-                    AND am.id_artist <> {VARIOUS}
-                    AND am.id_artist IN (
-                        SELECT ra.id_artist FROM release_artists ra
-                        INNER JOIN collection_items ci ON ci.id_release = ra.id_release
-                    )
-                    AND NOT EXISTS (
-                        SELECT 1 FROM owned_once o WHERE o.type = am.type AND o.id = am.id_master
-                    )
-                GROUP BY am.type, am.id_master, am.id_artist, a.name_artist
-            )
-        """

@@ -96,6 +96,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.missing.sql_missing
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.radar.radar
     options:
       heading_level: 3
@@ -142,15 +146,19 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
-::: app_explorer.discogs_extractor.extractor_master.ETLMaster
-    options:
-      heading_level: 3
-
 ::: app_explorer.discogs_extractor.extractor_artist.ETLArtist
     options:
       heading_level: 3
 
 ::: app_explorer.discogs_extractor.extractor_picture.ETLPictures
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.extractor_album.ETLAlbums
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.answers.Answers
     options:
       heading_level: 3
 
