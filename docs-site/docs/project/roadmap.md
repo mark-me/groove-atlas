@@ -31,6 +31,15 @@ What the people and the styles of your records say about them together.
 - Artists with many styles get the similar artists they should have · [#201](https://github.com/mark-me/groove-atlas/issues/201)
 - "Unknown Artist" no longer counts as one musician · [#204](https://github.com/mark-me/groove-atlas/issues/204)
 
+## v0.11.0 · Further into the universe {#v0110}
+
+The galaxies, scenes and styles of v0.10.0 lead on: to what you miss, to someone's years, and to your own.
+
+- **Connections** has a map of your styles: the closer two are, the more they share albums and artists · [Design](features/style-map.md) · [#221](https://github.com/mark-me/groove-atlas/issues/221)
+- The page of an artist or a person shows through which galaxies they moved, and when · [Design](features/career.md) · [#222](https://github.com/mark-me/groove-atlas/issues/222)
+- The universe goes back through the years, and says what changed since you began · [Design](features/growth.md) · [#223](https://github.com/mark-me/groove-atlas/issues/223)
+- Albums you miss are open stars in your universe, next to those of yours they belong with, and it says why · [Design](features/open-stars.md) · [#224](https://github.com/mark-me/groove-atlas/issues/224)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
