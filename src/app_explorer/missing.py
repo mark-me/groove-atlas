@@ -1,7 +1,7 @@
 """Which releases count as in the collection, and what is missing of its artists."""
 
 from app_explorer.hidden import hidden_keys
-from app_explorer.names import VARIOUS
+from app_explorer.names import NOBODY
 from db_operations import DBStorage
 
 # What is in the collection, for after WITH. A master stands for all versions of an album: having one
@@ -19,6 +19,15 @@ SQL_OWNED = """
         SELECT type, id, MIN(id_release) AS id_release_owned FROM owned GROUP BY type, id
     )
 """
+
+# Which releases of the collection are the same album: the master, or minus the release without one
+SQL_ALBUM = """(
+    SELECT ci.id_release,
+        COALESCE(NULLIF(MAX(ci.id_master), 0), NULLIF(MAX(r.id_master), 0), -ci.id_release) AS id_album
+    FROM collection_items ci
+    LEFT JOIN release r ON r.id_release = ci.id_release
+    GROUP BY ci.id_release
+)"""
 
 
 def sql_missing(db: DBStorage, with_hidden: bool = False) -> str:
@@ -46,7 +55,7 @@ def sql_missing(db: DBStorage, with_hidden: bool = False) -> str:
             FROM artist_masters am
             INNER JOIN artist a ON a.id_artist = am.id_artist
             WHERE am.role = 'Main'
-                AND am.id_artist <> {VARIOUS}
+                AND am.id_artist NOT IN {NOBODY}
                 AND am.id_artist IN (
                     SELECT ra.id_artist FROM release_artists ra
                     INNER JOIN collection_items ci ON ci.id_release = ra.id_release

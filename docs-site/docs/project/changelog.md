@@ -10,16 +10,36 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
-- The first page shows your collection as [a universe](../user/home.md#universe): every album is a star, in galaxies of albums that share musicians or styles, with the albums that tie two galaxies. A galaxy opens in groups, an album has a card with what is close to it, and you can light up an artist to see where their albums are. The next load makes the galaxies; until then the page asks for one.
-- The universe goes [through the years](../user/home.md#growth): which albums you had by then, which came in that year, and what changed since you began.
-- **Connections** has a tab for [scenes](../user/connections.md#scenes): people who kept playing together for a few years, on your records by several artists. The next load finds them. The page of a person and of a record leads to the scene they are in.
-- The page of an artist and of a person shows [through which galaxies](../user/connections.md#career) they moved: a track for each, named after whom they played with there, with why each album is in it.
 - **Connections** has a tab with [a map of your styles](../user/connections.md#styles): the closer two are, the more they share albums and artists. Choose one to see what ties it to its family. The next load draws the map.
+- The page of an artist and of a person shows [through which galaxies](../user/connections.md#career) they moved: a track for each, named after whom they played with there, with why each album is in it.
+- The universe goes [through the years](../user/home.md#growth): which albums you had by then, which came in that year, and what changed since you began.
+
+## 📦 v0.10.0 {#v0100}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-30
+
+What the people and the styles of your records say about them together: your collection is a universe of galaxies, **Connections** shows who kept finding each other, and a record leads to the albums closest to it.
+
+### ⚠️ Update notes
+
+[Start a load](../user/connect-discogs.md#load) after updating. It makes the galaxies, the scenes and the albums closest to a record. Until then the first page asks for one, and the other two are not there.
+
+### ✨ Added
+
+- The first page shows your collection as [a universe](../user/home.md#universe): every album is a star, in galaxies of albums that share musicians or styles, with the albums that tie two galaxies. A galaxy opens in groups, an album has a card with what is close to it, and you can light up an artist to see where their albums are. The next load makes the galaxies; until then the page asks for one.
+- **Connections** has a tab for [scenes](../user/connections.md#scenes): people who kept playing together for a few years, on your records by several artists. The next load finds them. The page of a person and of a record leads to the scene they are in.
 - The page of a record shows [the albums closest to it](../user/collection.md#record) in your collection, by who is on them and by style, and says why. They are there after the next load.
 
 ### 🔄 Changed
 
 - **Find the way to…** goes [along your albums](../user/connections.md#connections): it shows the cover of the album two people are both on, with what each did, and is often shorter, as two guests on one album are now one step apart.
+
+### 🩹 Fixed
+
+- "Unknown Artist" and "No Artist", as Discogs calls musicians without a name, no longer count as one person. They are not in the list of **People** or on the page of a record any more. In **Connections** they no longer tie artists that have nothing in common, from the next load on.
+- **Similar artists** no longer leaves out artists that share nearly every style with an artist who has many. How alike two artists are was divided by the wrong number, which made it lower the more genres and styles they had. It is right after the next load.
 
 ### 🗑️ Removed
 
