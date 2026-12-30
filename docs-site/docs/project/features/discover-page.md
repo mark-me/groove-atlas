@@ -6,13 +6,13 @@ icon: lucide/telescope
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Done | [#181](https://github.com/mark-me/groove-atlas/issues/181) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Your wantlist in Discover](wantlist.md) · [A collection to wander through](collection-pages.md) |
+| [v0.9.0](../changelog.md#v090) | Released | [#181](https://github.com/mark-me/groove-atlas/issues/181) | [User guide](../../user/discover.md) · [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Your wantlist in Discover](wantlist.md) · [A collection to wander through](collection-pages.md) |
 
 ## Why
 
-The radar gives an overview, but around it **Discover** is a form with a button and a list of boxes. It says how many people have an album, and not why it would suit you. Going through a few dozen albums to see what you like means opening Discogs for each.
+The radar gave an overview, but around it **Discover** was a form with a button and a list of boxes. It said how many people have an album, and not why it would suit you. Going through a few dozen albums to see what you like meant opening Discogs for each.
 
-With the wantlist, the details of albums and **Not for me**, the page gets more to show and more to choose. They get their place in one go.
+With the wantlist, the details of albums and **Not for me**, the page got more to show and more to choose. They got their place in one go.
 
 ## What you see
 
@@ -41,18 +41,3 @@ With the wantlist, the details of albums and **Not for me**, the page gets more 
 ## Not included
 
 Rows of albums by reason. Of those, "one away from complete" first needs a way to tell singles from albums, as [the ideas](../ideas.md) say. Learning from what you hide, and remembering what you saw in the stack.
-
-## Open questions
-
-None. It comes after the other features of v0.9.0, as it shows what they bring.
-
-## Done when
-
-- [x] The radar, the stack and the covers hold the same releases for every choice, checked by a test
-- [x] A reason is only shown when it is true, also for an album without details, checked by a test
-- [x] Hiding an album takes it out of every part, and Undo brings it back to its place, checked by a test
-- [x] Going back from an album returns to the same choices
-- [x] The stack can be used with only the keyboard, and with a screen reader
-- [x] It works on a screen of 360 pixels wide, and every circle there can be chosen with a finger
-- [x] With a thousand artists the page opens as fast as it does now, measured
-- [x] The user guide and its screenshots show the new page

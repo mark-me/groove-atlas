@@ -6,7 +6,17 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.9.0 {#v090}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-30
+
+More about what you miss: **Discover** opens with an album worth finding and says why it would suit you, an album you miss has a page of its own, and you choose what stays in view.
+
+### ⚠️ Update notes
+
+You do not have to do anything. The marks of your wantlist, and the pages of the albums you miss, come with the next load.
 
 ### ✨ Added
 

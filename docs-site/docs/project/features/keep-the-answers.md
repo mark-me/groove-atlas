@@ -6,11 +6,11 @@ icon: lucide/archive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | In progress | [#147](https://github.com/mark-me/groove-atlas/issues/147) | [Loading a collection](loading.md) · [Details of the albums you miss](album-details.md) · [D6](../decisions.md#d6) |
+| [v0.9.0](../changelog.md#v090) | Released | [#147](https://github.com/mark-me/groove-atlas/issues/147) | [User guide](../../user/installation.md#storage) · [Loading a collection](loading.md) · [Details of the albums you miss](album-details.md) · [D6](../decisions.md#d6) |
 
 ## Why
 
-A load keeps only the fields that the app uses. A feature that needs another field has to ask Discogs for everything again, which takes hours. With the answers kept, the app can take that field from what it has.
+A load kept only the fields that the app uses. A feature that needed another field had to ask Discogs for everything again, which takes hours. With the answers kept, the app can take that field from what it has.
 
 ## What you see
 

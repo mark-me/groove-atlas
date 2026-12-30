@@ -6,11 +6,11 @@ icon: lucide/eye-off
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Done | [#152](https://github.com/mark-me/groove-atlas/issues/152) | [The best known you do not have](best-known.md) · [Not in your collection](not-in-your-collection.md) · [D2](../decisions.md#d2) · [D6](../decisions.md#d6) |
+| [v0.9.0](../changelog.md#v090) | Released | [#152](https://github.com/mark-me/groove-atlas/issues/152) | [User guide](../../user/discover.md#not-for-me) · [The best known you do not have](best-known.md) · [Not in your collection](not-in-your-collection.md) · [D2](../decisions.md#d2) · [D6](../decisions.md#d6) |
 
 ## Why
 
-The best known releases you miss are at the top of **Discover** at every visit, also those you know and do not want. They take the place of what you might like.
+The best known releases you miss were at the top of **Discover** at every visit, also those you know and do not want. They took the place of what you might like.
 
 ## What you see
 
@@ -31,11 +31,3 @@ The best known releases you miss are at the top of **Discover** at every visit, 
 ## Not included
 
 Hiding an artist or a genre, and learning from what you hide.
-
-## Done when
-
-- [x] A release can be hidden and brought back, and is gone from every place of the rules, checked by a test
-- [x] It is still hidden after a load
-- [x] The numbers on the page of an artist agree with the lists
-- [x] It can be used on a phone and with the keyboard
-- [x] The guide says where the choices are kept

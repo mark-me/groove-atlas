@@ -6,11 +6,11 @@ icon: lucide/bookmark
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.9.0](../roadmap.md#v090) | Done | [#153](https://github.com/mark-me/groove-atlas/issues/153) | [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
+| [v0.9.0](../changelog.md#v090) | Released | [#153](https://github.com/mark-me/groove-atlas/issues/153) | [User guide](../../user/discover.md#wantlist) · [The best known you do not have](best-known.md) · [Discover as a radar](discover-radar.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
 
 ## Why
 
-What you are looking for is on your wantlist at Discogs. The app does not know that, so **Discover** shows it as if you had never thought of it.
+What you are looking for is on your wantlist at Discogs. The app did not know that, so **Discover** showed it as if you had never thought of it.
 
 ## What you see
 
@@ -30,10 +30,3 @@ A mark on each release you miss that is on your wantlist. In **Discover** you ch
 ## Not included
 
 A page for the whole wantlist, prices, and a message when one is for sale.
-
-## Done when
-
-- [x] A load reads the wantlist, and goes on without it, checked by a test
-- [x] The mark is on every version of an album, in the list, the radar and the page of an artist
-- [x] The choice works together with the others
-- [x] It can be read without seeing the colours
