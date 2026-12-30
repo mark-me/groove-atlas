@@ -11,6 +11,7 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - [Connections](../user/connections.md#connections) says why it opens with the artist it does, and offers others to start from: the next best connected ones, one at random, and who you were with the last time ([#264](https://github.com/mark-me/groove-atlas/issues/264)).
+- A video plays on the page of a record, or of an album you miss, on [a television](../user/collection.md#television) that takes the place of the turntable. It opened in a new tab ([#289](https://github.com/mark-me/groove-atlas/issues/289)).
 
 ### 🔄 Changed
 
