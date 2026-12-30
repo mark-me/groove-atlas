@@ -26,6 +26,7 @@ What changed for who uses the app, the newest first.
 ### 🗑️ Removed
 
 - The starry sky on the first page, with its list of artists by genre. The universe takes its place, and [Artists](../user/collection.md#artists) can filter by genre.
+- **Everyone at once** on **Connections**, with its communities of artists. The universe and the scenes say more about what belongs together, and an old address opens the network around one artist. A load is sooner done without it.
 
 ## 📦 v0.9.0 {#v090}
 
@@ -75,7 +76,7 @@ A collection to wander through: every page of an artist, a record or a person op
 ### 🔄 Changed
 
 - [The page of a record](../user/collection.md#record) shows everything at once: who plays on it and on which of your other records you hear them, its tracks on a turntable with the videos next to them, records that sound like it, and what you miss by the artist.
-- **Network** opens with [one artist in the middle](../user/connections.md#connections) of who they are tied to, with pictures and names, and choosing someone puts them in the middle. Next to it is who and by what. The network of everyone, with its communities, is behind [**Everyone at once**](../user/connections.md#everyone). **Two steps** is gone: who comes next is always there, faded.
+- **Network** opens with [one artist in the middle](../user/connections.md#connections) of who they are tied to, with pictures and names, and choosing someone puts them in the middle. Next to it is who and by what. The network of everyone, with its communities, is behind **Everyone at once**. **Two steps** is gone: who comes next is always there, faded.
 - The first page has the starry sky over the full width, with the search field in it. The list of links below it is gone: the menu has them.
 - [The page of an artist](../user/collection.md#work) shows everything they made as covers, decade by decade: what you have in a yellow frame, what you miss dimmed in a dashed one, and the best known the largest. It takes the place of **Your records**, **The work at a glance** and **Not in your collection**, and the tabs are gone.
 - [The page of a person](../user/connections.md#person) shows your records they are on as covers with what they did on each, says what they mostly do, between which years and in which groups, and names who they are often together with. The year is now that of the music and not of the pressing, also in **On your records by others** on the page of an artist.

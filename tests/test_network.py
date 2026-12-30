@@ -78,8 +78,8 @@ def test_a_load_ties_the_artists(load, query):
 def test_someone_outside_the_collection_ties_two_bands(load, query):
     load(11, 12)
 
-    outside = query("SELECT id_artist, id_community FROM artist_vertex WHERE in_collection = 0")
-    assert outside == [(3, 1)]
+    outside = query("SELECT id_artist FROM artist_vertex WHERE in_collection = 0")
+    assert outside == [(3,)]
     assert {pair[:2] for pair in ties(query)} == {(1, 3), (2, 3)}
 
 
@@ -97,31 +97,8 @@ def test_a_musician_without_a_name_ties_nobody(load, query, monkeypatch, id_arti
     assert any(f"/artists/{id_artist}" in url for url in asked) == ties_them
 
 
-def test_a_community_is_named_after_artists_of_the_collection_first(load, query):
-    load(11, 12)
-
-    (name,) = query("SELECT name_community FROM artist_community")[0]
-    assert name.split(", ")[2] == "Ann O'Neil"
-
-
-def test_every_tied_artist_is_in_one_community_of_the_right_size(load, query):
-    load(*EVERYTHING)
-
-    counted = query("SELECT id_community, COUNT(*) FROM artist_vertex WHERE id_community IS NOT NULL GROUP BY ALL")
-    assert sorted(counted) == sorted(query("SELECT id_community, qty_artists FROM artist_community"))
-    assert sum(size for _, size in counted) == 6
-
-
-def test_every_tied_artist_has_a_place_of_its_own(load, query):
-    load(*EVERYTHING)
-
-    places = query("SELECT x, y FROM artist_vertex")
-    assert len(set(places)) == 6
-    assert all(x is not None and y is not None for x, y in places)
-
-
 def test_the_network_is_the_same_after_a_second_load(load, query):
-    tables = ("artist_vertex", "artist_edge", "artist_community")
+    tables = ("artist_vertex", "artist_edge")
     load(*EVERYTHING)
     first = [query(f"SELECT * FROM {table} ORDER BY ALL") for table in tables]
 
@@ -138,7 +115,6 @@ def test_a_collection_without_ties_says_so(load, client, collection):
 
     assert page.status_code == 200
     assert "no connections between your artists" in page.text
-    assert client.get("/connections/network.json").json["links"] == []
 
 
 def test_a_database_from_before_the_network_says_so(load, client, query):
@@ -146,7 +122,7 @@ def test_a_database_from_before_the_network_says_so(load, client, query):
 
     load(11, 12)
     file_db = query("SELECT file FROM duckdb_databases() d, pragma_database_list l WHERE l.name = d.database_name")[0][0]
-    for table in ("artist_vertex", "artist_edge", "artist_community"):
+    for table in ("artist_vertex", "artist_edge"):
         DBStorage(file_db).drop_table(table)
 
     assert "load it again" in client.get("/connections").text
@@ -193,10 +169,10 @@ def test_the_ring_has_the_closest_and_the_page_says_of_how_many(load, client, ap
     load(*EVERYTHING)
     db = DBStorage(str(app_dir / "collection.db"))
     for id_ in range(100, 115):
-        db.execute_sql(f"INSERT INTO artist_vertex BY NAME SELECT {id_} AS id_artist, 'Player {id_}' AS name_artist, 0 AS in_collection, 0 AS qty_collection_items, 1 AS id_community")
+        db.execute_sql(f"INSERT INTO artist_vertex BY NAME SELECT {id_} AS id_artist, 'Player {id_}' AS name_artist, 0 AS in_collection, 0 AS qty_collection_items")
         db.execute_sql(f"INSERT INTO artist_edge BY NAME SELECT 3 AS id_artist_from, {id_} AS id_artist_to, 'credit' AS relation_type, 14 AS id_release, 'x' AS detail")
         db.execute_sql(f"INSERT INTO artist_edge BY NAME SELECT {id_} AS id_artist_from, {id_ + 100} AS id_artist_to, 'member' AS relation_type")
-        db.execute_sql(f"INSERT INTO artist_vertex BY NAME SELECT {id_ + 100} AS id_artist, 'Next {id_}' AS name_artist, 0 AS in_collection, 0 AS qty_collection_items, 1 AS id_community")
+        db.execute_sql(f"INSERT INTO artist_vertex BY NAME SELECT {id_ + 100} AS id_artist, 'Next {id_}' AS name_artist, 0 AS in_collection, 0 AS qty_collection_items")
 
     page = client.get("/connections?artist=3").text
 
@@ -238,20 +214,16 @@ def test_who_is_in_the_middle_leads_to_the_page_they_have(load, client):
     assert re.search(r'href="/person/3">Open the page', client.get("/connections?artist=3").text)
 
 
+def test_the_address_of_everyone_opens_the_ring(load, client):
+    load(*EVERYTHING)
+
+    assert client.get("/connections?show=all&community=1").text == client.get("/connections").text
+
+
 def test_an_address_with_two_steps_opens_the_same_page(load, client):
     load(*EVERYTHING)
 
     assert client.get("/connections?artist=1&steps=2").text == client.get("/connections?artist=1").text
-
-
-def test_everyone_can_be_seen_with_the_community_of_the_middle(load, client):
-    load(*EVERYTHING)
-
-    ((address, _),) = re.findall(r'community <a href="([^"]+)">([^<]+)', client.get("/connections?artist=1").text)
-    page = client.get(html.unescape(address)).text
-    assert 'data-url="/connections/network.json"' in page and 'data-community="' in page
-    assert 'data-community="' not in client.get("/connections?show=all&community=999").text
-    assert 'data-ties="member"' in client.get("/connections?show=all&ties=member").text
 
 
 @pytest.mark.parametrize("name", ["WIDE", "PHONE"])
@@ -292,14 +264,3 @@ def test_an_unknown_artist_is_not_found(load, client, address):
     load(*EVERYTHING)
 
     assert client.get(f"/connections?{address}").status_code == 404
-
-
-def test_the_drawing_gets_the_whole_network(load, client):
-    load(*EVERYTHING)
-
-    data = client.get("/connections/network.json").json
-
-    assert {a["id"] for a in data["artists"]} == {1, 2, 3, 4, 5, 7}
-    link = next(x for x in data["links"] if (x["one"], x["other"]) == (3, 5))
-    assert link["ties"] == ["credit"]
-    assert link["records"][0]["title"] == "Fourth"

@@ -143,7 +143,7 @@ In this order:
 | Class | Makes |
 | ----- | ----- |
 | `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The two tables for similarity |
-| `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
+| `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex` and `artist_edge` |
 | `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
 | `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page |
 | `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
@@ -168,7 +168,7 @@ The points are the artists with a record in the collection, and those outside it
 
 `app_explorer/roles.py` decides which credits count, here and for [People](../user/connections.md#people): playing, singing, arranging, conducting and producing do; writing, recording, mastering and design do not.
 
-[igraph](https://python.igraph.org) then divides the artists into communities, with more ties inside than to others, using the fast greedy method. A community is named after its three most central artists, those in the collection first. igraph also works out where each artist is drawn, as doing that in the browser would hold up the page. With 1,100 artists the network takes about six seconds. The same collection gives the same network.
+The same collection gives the same network.
 
 ### Albums that are close {#alike}
 
@@ -214,7 +214,7 @@ The 4,000 were drawn from the 1,412, with repeats. The memory is that of the who
 `scenes.py` finds them, without a database, and `DeriveScenes` reads and stores. The idea is in [People and time](../graphs/people.md#scenes), the rules in [the design](../project/features/scenes.md).
 
 1. **Ties** (`pairs`): two people who play or sing on two or more albums together, by two or more artists, within eight years. The weight is the number of those albums. An album without a year, by nobody in particular, or with more than forty players does not count.
-2. **Dividing**: the Leiden method of igraph, always with the same dice, so the same collection gives the same scenes.
+2. **Dividing**: the Leiden method of [igraph](https://python.igraph.org), always with the same dice, so the same collection gives the same scenes.
 3. **What stays**: at least four people, on three or more albums with three or more of them on each, by three or more artists, of whom none has more than 60% of the albums.
 
 A group counts as who it is named after (`leader`), so a band that changes its name with each record is still one artist. A scene has the id of who is on the most of its albums, so its address changes when someone else gets ahead; the old one then leads on, as that person is still in it.

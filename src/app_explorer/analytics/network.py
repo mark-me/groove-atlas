@@ -54,9 +54,9 @@ class Network(DBStorage):
             schema (str, optional): The database schema to use. Defaults to "main".
         """
         super().__init__(file_db, schema)
-        self.artists, self.communities, self.links = {}, [], []
+        self.artists, self.links = {}, []
         # A database from before there was a network has none of its tables
-        if self.table_exists("artist_community"):
+        if self.table_exists("artist_edge"):
             self._read()
 
     def _read(self) -> None:
@@ -69,7 +69,6 @@ class Network(DBStorage):
         self.artists = {row["id_artist"]: row for row in self.read_sql(sql).to_dicts()}
         for artist in self.artists.values():
             artist["picture"] = artist["url_image_150"] or artist["url_image"] or None
-        self.communities = self.read_table("artist_community").sort("id_community").to_dicts()
         sql = """
             SELECT e.*, r.title, r.url_cover, COALESCE(NULLIF(r.id_master, 0), -e.id_release) AS id_album
             FROM artist_edge e
@@ -88,34 +87,9 @@ class Network(DBStorage):
         for link in links.values():
             link.ties.sort(key=list(TIES).index)
         self.links = [links[pair] for pair in sorted(links)]
-
-    def for_drawing(self) -> dict:
-        """The network as the script that draws it needs it.
-
-        Returns:
-            dict: The artists, communities and links.
-        """
-        return {
-            "artists": [
-                {
-                    "id": a["id_artist"],
-                    "name": a["name_artist"],
-                    "records": a["qty_collection_items"],
-                    "owned": bool(a["in_collection"]),
-                    "community": a["id_community"],
-                    "x": a["x"],
-                    "y": a["y"],
-                }
-                for a in self.artists.values()
-            ],
-            "communities": [
-                {"id": c["id_community"], "name": c["name_community"]} for c in self.communities
-            ],
-            "links": [
-                {"one": x.one, "other": x.other, "ties": x.ties, "records": x.records}
-                for x in self.links
-            ],
-        }
+        tied = {id_artist for pair in links for id_artist in pair}
+        for id_artist, artist in self.artists.items():
+            artist["is_tied"] = id_artist in tied
 
     def find(self, text: str) -> list:
         """The artists with a name like this.
@@ -219,10 +193,6 @@ class Network(DBStorage):
 
     def _at(self, id_artist: int, place: tuple) -> dict:
         return self.artists[id_artist] | {"x": place[0], "y": place[1]}
-
-    def community(self, id_community: int | None) -> dict | None:
-        """A community of the network, or None for who is in none."""
-        return next((c for c in self.communities if c["id_community"] == id_community), None)
 
     def way(self, id_from: int, id_to: int, ties: set) -> list:
         """The shortest way from one artist to another, along ties and albums.

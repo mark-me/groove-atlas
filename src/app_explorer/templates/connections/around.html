@@ -45,7 +45,6 @@
           <p>{% if centre.in_collection %}{{ '{:,}'.format(centre.qty_collection_items) }} {{ 'record' if centre.qty_collection_items == 1 else 'records' }}{% else %}no records of their own{% endif %}, tied to {{ '{:,}'.format(around|length) }}</p>
         </div>
       </header>
-      {% if community %}<p class="net-community">One of the community <a href="{{ url_for('connections', show='all', community=community.id_community, ties=kept) }}">{{ community.name_community }}</a></p>{% endif %}
       {% set first = 6 %}
       {% if around %}
         <ul class="net-list">{% for artist, link in around[:first] %}{{ one_tied(artist, link) }}{% endfor %}</ul>
@@ -67,7 +66,6 @@
   <p class="net-about">
     {%- for kind, found in pictures.items() if around|length > found.size.most %}<span class="is-{{ kind }}">The picture has the {{ found.size.most }} closest of {{ '{:,}'.format(around|length) }}. </span>{% endfor -%}
     Choose someone to put them in the middle. A dashed ring: not in your collection, but it ties your artists together.
-    <a href="{{ url_for('connections', show='all', ties=kept) }}">Everyone at once</a>
   </p>
 </div>
 {{ net.names() }}

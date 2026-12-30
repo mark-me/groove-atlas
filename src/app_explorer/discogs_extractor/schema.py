@@ -65,7 +65,9 @@ TABLES = {
 }
 
 # What earlier versions made and no page reads
-UNUSED = ("artist_relations", "role", "group_membership", "artist_vertices", "thumbnails")
+UNUSED = (
+    "artist_relations", "role", "group_membership", "artist_vertices", "thumbnails", "artist_community",
+)
 
 
 def create_tables(db: DBStorage) -> None:

@@ -41,17 +41,9 @@ How the app decides who belongs with whom, and what the pictures can and cannot 
 
 **Connections** on the page of an artist or a person opens the network around them.
 
-### Everyone at once {#everyone}
-
-**Everyone at once**, below the picture, shows the whole network. The colours are communities: artists with more ties to each other than to the rest. Each is named after its most connected artists. Choose one below the network to light it up. The name of a community next to an artist leads there too.
-
-![The network of everyone in three colours, one for each community](../images/screens/everyone.webp){ .screenshot loading=lazy }
-
-A circle is an artist with records in your collection, larger for more records, and a diamond is someone without. Tap an artist to light up its ties, and tap it again to put it in the middle. Tap a line to read what ties the two. **Fit** shows everything again after zooming in, and **Full screen** gives it more room.
-
 ## 🎷 People {#people}
 
-The same drummer or producer can be on ten of your records without you knowing it. The other tab lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
+The same drummer or producer can be on ten of your records without you knowing it. The second tab lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
 
 ![The page People: a track per musician with a block for each record, and one record chosen that four of them are on](../images/screens/people.webp){ .screenshot loading=lazy }
 

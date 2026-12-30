@@ -6,7 +6,7 @@ icon: lucide/disc-3
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../roadmap.md#v0100) | In progress | [#216](https://github.com/mark-me/groove-atlas/issues/216) | [Connections](connections.md) · [The network around one artist](network-page.md) · [Scenes](scenes.md) · [Your collection as a universe](universe.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.10.0](../roadmap.md#v0100) | Done | [#216](https://github.com/mark-me/groove-atlas/issues/216) | [Connections](connections.md) · [The network around one artist](network-page.md) · [Scenes](scenes.md) · [Your collection as a universe](universe.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -43,10 +43,10 @@ None.
 
 - [x] Two people on the same album are one step apart in the way, with the album between them, checked by a test
 - [x] The way is never longer than before, and there is one wherever there was one before
-- [ ] An address of **Everyone at once** or of a community opens the network around one artist, checked by a test
-- [ ] A load no longer divides or draws the whole network, and it is measured how much sooner that step is done
+- [x] An address of **Everyone at once** or of a community opens the network around one artist, checked by a test
+- [x] A load no longer divides or draws the whole network, and it is measured how much sooner that step is done
 - [x] The way works on a screen of 360 pixels wide, with the keyboard and with a screen reader
-- [ ] The guides and the screenshots show it
+- [x] The guides and the screenshots show it
 
 ## How it works {#how}
 
@@ -59,28 +59,11 @@ How the way is found is in the developer guide: [The way from one artist to anot
 | Shorter than now | 65 pairs, and none is longer |
 | Steps along an album | 67% |
 | Time for one way | 0.02 seconds |
-| Placing everyone, which a load no longer does | 34 seconds |
-
-### What goes {#what-goes}
-
-| Where | What |
-| ----- | ---- |
-| `app.py` | The route `/connections/network.json` and its name in `COLLECTION_PAGES`, `jsonify`, the `community` of the ring, and `show=all`. Without ties the page is a new `connections/none.html`, with the text that is in `everyone.html` now |
-| `templates/connections/` | `everyone.html`. In `around.html` the line on the community and the link **Everyone at once**. In `macro_connections.html` the exception for `show`, and `artist.id_community` becomes `artist.is_tied` |
-| `static/` | `connections.js`, `vendor/cytoscape.min.js`, and in `css/connections.css` all from `.connections-box` to `.connections-full`, `.net-title` and `.net-community` |
-| `analytics/network.py` | `for_drawing`, `community` and `communities`. `_read` sets `is_tied` for each artist that has a tie, and looks for the table `artist_edge` instead of `artist_community` |
-| `analytics/artists.py` | `has_connections` looks for `artist_edge` too |
-| `derive_artist_network.py` | `_graph`, `_communities`, `_places`, `WEIGHTS`, `DISTANCE`, igraph and `random`. `artist_vertex` keeps `id_artist`, `name_artist`, `in_collection` and `qty_collection_items` |
-| `schema.py` | `artist_community` is added to `UNUSED`, so the next load drops it |
-| `tests/test_network.py` | The tests on communities, places, everyone and the drawing. One comes in: `show=all&community=1` gives the same page as `/connections` |
-| `docs-site/screenshots.py` | The screen `everyone`, also where it waits longer for it, and `everyone.webp` |
-| The guides | **Everyone at once** in the [user guide](../../user/connections.md#everyone), to which v0.8.0 in the [changelog](../changelog.md#v080) links; Cytoscape, the route and `connections.js` in [the web app](../../developer/web-app.md); the communities in [the load](../../developer/discogs-etl.md#network) and [the database](../../developer/database.md); and the reason for the GPL in [D8](../decisions.md#d8), where igraph now works out other things |
-
-A database from before this still works: the columns that are left over are not read.
+| The step of a load that makes the network | 4 seconds, where it was 20 |
 
 ### Building it {#build}
 
 Two pull requests:
 
 1. **The way along albums** ([#217](https://github.com/mark-me/groove-atlas/issues/217)): built. It needs nothing else of this release.
-2. **Everyone at once goes** ([#218](https://github.com/mark-me/groove-atlas/issues/218)), after the universe on the first page and the tab of the scenes, so nothing is taken away before there is something in its place. The first page links to `show=all` in the text below the sky, which goes with the sky.
+2. **Everyone at once goes** ([#218](https://github.com/mark-me/groove-atlas/issues/218)): built, after the universe on the first page and the tab of the scenes, so nothing is taken away before there is something in its place. A database from before it still works: the columns that are left over are not read, and the next load drops the table of the communities.

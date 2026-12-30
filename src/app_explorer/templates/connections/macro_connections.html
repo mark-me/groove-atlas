@@ -40,7 +40,7 @@
         {% set is_on = tie in ties %}
         {% set left = ties|reject('equalto', tie)|list if is_on else ties + [tie] %}
         {% set address = url_for('connections', ties=left|join(',') if left|length < tie_names|length else none, **here) %}
-        <a id="tie-{{ tie }}" class="pill net-kind" role="switch" aria-checked="{{ 'true' if is_on else 'false' }}" href="{{ address }}"{% if 'show' not in here %} hx-get="{{ address }}"{% endif %}>{{ line(tie) }}{{ name }}</a>
+        <a id="tie-{{ tie }}" class="pill net-kind" role="switch" aria-checked="{{ 'true' if is_on else 'false' }}" href="{{ address }}" hx-get="{{ address }}">{{ line(tie) }}{{ name }}</a>
       {% endfor %}
     </div>
     <form action="{{ url_for('connections') }}" role="search" class="net-search">
@@ -81,6 +81,6 @@
 
 {% macro names() %}
   <datalist id="connections-artists">
-    {% for artist in network.artists.values() if artist.id_community %}<option value="{{ artist.name_artist }}">{% endfor %}
+    {% for artist in network.artists.values() if artist.is_tied %}<option value="{{ artist.name_artist }}">{% endfor %}
   </datalist>
 {% endmacro %}

@@ -41,3 +41,5 @@ icon: lucide/circle-dot
 ## Not included
 
 Other ties than these four, moving artists around by hand, and a new picture for **Everyone**. **People** keeps its page and its tape.
+
+Since v0.10.0 **Everyone** and its communities are gone, and the way [goes along albums](along-albums.md).
