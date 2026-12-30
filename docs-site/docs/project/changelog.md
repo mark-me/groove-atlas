@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### 🐛 Fixed
+
+- **Similar artists** no longer leaves out artists that share nearly every style with an artist who has many. How alike two artists are was divided by the wrong number, which made it lower the more genres and styles they had. It is right after the next load.
+
 ## 📦 v0.9.0 {#v090}
 
 <span class="md-tag">Release</span>
