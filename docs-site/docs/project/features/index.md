@@ -42,7 +42,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.8.0](../changelog.md#v080) | [A new page for a person](person-page.md) | Released | [#184](https://github.com/mark-me/groove-atlas/issues/184) |
 | [v0.8.0](../changelog.md#v080) | [The network around one artist](network-page.md) | Released | [#185](https://github.com/mark-me/groove-atlas/issues/185) |
 | [v0.9.0](../roadmap.md#v090) | [Keep the answers of Discogs](keep-the-answers.md) | In progress | [#147](https://github.com/mark-me/groove-atlas/issues/147) |
-| [v0.9.0](../roadmap.md#v090) | [Details of the albums you miss](album-details.md) | In progress | [#148](https://github.com/mark-me/groove-atlas/issues/148) |
+| [v0.9.0](../roadmap.md#v090) | [Details of the albums you miss](album-details.md) | Done | [#148](https://github.com/mark-me/groove-atlas/issues/148) |
 | [v0.9.0](../roadmap.md#v090) | [A page for an album you miss](album-you-miss.md) | Planned | [#151](https://github.com/mark-me/groove-atlas/issues/151) |
 | [v0.9.0](../roadmap.md#v090) | [Not for me](not-for-me.md) | Planned | [#152](https://github.com/mark-me/groove-atlas/issues/152) |
 | [v0.9.0](../roadmap.md#v090) | [Your wantlist in Discover](wantlist.md) | Planned | [#153](https://github.com/mark-me/groove-atlas/issues/153) |

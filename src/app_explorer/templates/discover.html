@@ -11,7 +11,7 @@
         <option value="">Any year</option>
         {% for decade in decades %}<option value="{{ decade }}"{% if decade == chosen.decade %} selected{% endif %}>{{ decade }}s</option>{% endfor %}
       </select>
-      <select class="form-select form-select-sm w-auto" name="genre" aria-label="Genre of the artist">
+      <select class="form-select form-select-sm w-auto" name="genre" aria-label="Genre">
         <option value="">Any genre</option>
         {% for genre in genres %}<option{% if genre == chosen.genre %} selected{% endif %}>{{ genre }}</option>{% endfor %}
       </select>
@@ -29,6 +29,9 @@
     {% if found.releases %}
       <p>{{ '{:,}'.format(found.qty) }} {{ 'release' if found.qty == 1 else 'releases' }} by your artists, singles included
         {%- if not chosen.all %}, at most {{ qty_per_artist }} per artist{% endif %}. Choose one to open it on Discogs.</p>
+      {% if chosen.genre and found.qty_by_artist %}
+        <p id="genre-by-artist" class="small text-body-secondary">Of {{ 'all' if found.qty_by_artist == found.qty else '{:,}'.format(found.qty_by_artist) }} of these the genre is not known, so that of your records by the artist counts.</p>
+      {% endif %}
       {% if radar %}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/radar.css') }}" />
         <script type="module" src="{{ url_for('static', filename='discover.js') }}"></script>

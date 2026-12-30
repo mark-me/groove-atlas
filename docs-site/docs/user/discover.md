@@ -26,5 +26,5 @@ Above the list is a radar with the best known two hundred.
 At the top you can narrow the list. Choose **Show** after a change.
 
 - **Decade:** a release of which Discogs does not know the year is only there with **Any year**.
-- **Genre:** that of the records you have by the artist, as Discogs does not give the genre of each release in its list. An artist you have both jazz and rock by is under both, with everything they made.
+- **Genre:** that of the album itself, once [a load](connect-discogs.md#albums) has asked Discogs for it. Of the other releases it is that of the records you have by the artist: one you have both jazz and rock by is then under both. When you choose a genre, the page says for how many releases that is.
 - **More than 3 per artist:** the list has the best known three of each artist, so that one of them does not fill it. This shows all.
