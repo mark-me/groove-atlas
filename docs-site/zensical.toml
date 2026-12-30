@@ -7,7 +7,8 @@ docs_dir = "docs"
 site_dir = "site"
 use_directory_urls = true
 
-copyright = "Mark Zwart"
+# With the words that the terms of the Discogs API ask for
+copyright = "Mark Zwart. <a href=\"https://www.discogs.com/\">Data provided by Discogs.</a> This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC."
 
 repo_url = "https://github.com/mark-me/groove-atlas"
 repo_name = "mark-me/groove-atlas"

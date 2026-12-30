@@ -16,6 +16,7 @@ What changed for who uses the app, the newest first.
 ### 🩹 Fixed
 
 - The percentage of [a load](../user/connect-discogs.md#load) is about the whole load. It stood still at 99% after the last record, while the lists, the pictures and the albums you miss could take most of an hour. The time left counts them too ([#256](https://github.com/mark-me/groove-atlas/issues/256)).
+- Every page says at its foot that the data comes from Discogs, and that the app is not affiliated with it, as the terms of the Discogs API ask ([#279](https://github.com/mark-me/groove-atlas/issues/279)).
 
 ## 📦 v0.11.0 {#v0110}
 

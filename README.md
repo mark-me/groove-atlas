@@ -28,3 +28,7 @@ The documentation is at [mark-me.github.io/groove-atlas](https://mark-me.github.
 * [Architecture](https://mark-me.github.io/groove-atlas/developer/)
 
 Its source is in [docs-site/](docs-site/).
+
+## Discogs
+
+[Data provided by Discogs.](https://www.discogs.com/) This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC.
