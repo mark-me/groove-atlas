@@ -161,7 +161,16 @@ a.opener-label:hover {
         background: radial-gradient(circle, var(--groove-night) 2%, var(--groove-coral) 2.5% 17%, transparent 17.5%),
             repeating-radial-gradient(circle, #101518 0 4px, #1C2429 5px 6px);
         content: "";
+        transition: translate .3s ease-in-out, rotate .3s ease-in-out;
     }
+
+    /* Back in its sleeve, see sleeve.js: as far as it came out */
+    .opener-picture.is-record.is-in::before {
+        translate: -4.5rem 0;
+        rotate: -90deg;
+    }
+
+    .opener-picture.is-record.is-still::before { transition: none; }
 
     .opener-who {
         align-self: end;
@@ -208,4 +217,8 @@ a.opener-label:hover {
     .opener.is-face {
         grid-template-columns: 26.25rem minmax(0, 1fr);
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .opener-picture.is-record::before { transition: none; }
 }

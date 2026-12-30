@@ -14,6 +14,10 @@ NAMES = 290
 # Free at the top, between the last year and the first
 GAP = 14
 MAX_YEARS_NAMED = 9
+# The years that records can be chosen by. That of the pressing is of the record itself, as each copy counts
+SQL_BY = {
+    "music": "y.year", "pressing": "NULLIF(ci.year_released, 0)", "added": "TRY_CAST(LEFT(ci.date_added, 4) AS INTEGER)",
+}
 
 
 class Figures(Collection):
@@ -42,6 +46,39 @@ class Figures(Collection):
             "without_year": without_year,
         }
 
+    def pressings(self) -> dict:
+        """How many records were pressed in each year.
+
+        Returns:
+            dict: The `years`, each with a `qty`, also those in between without any, and how many
+                are `without_year`, as no other year can take its place.
+        """
+        sql = "SELECT NULLIF(year_released, 0) AS year, COUNT(*) FROM collection_items GROUP BY 1"
+        found = dict(self.read_sql(sql).rows())
+        without_year = found.pop(None, 0)
+        return {"years": _filled(found), "without_year": without_year}
+
+    def decades(self) -> list:
+        """For each decade of the music, how many records are from the time itself.
+
+        Returns:
+            list: The decades that have records, the earliest first, each with a `name`, a `qty`, how
+                many were pressed in the year their music came out (`then`), how many `later`, and of
+                how many one of the two years is not known (`unknown`). Those three add up to `qty`.
+        """
+        # A pressing from before its music is a mistake at Discogs
+        sql = f"""
+            SELECT y.year // 10 * 10 AS decade, COUNT(*) AS qty,
+                COUNT(*) FILTER (y.is_of_music AND y.year_pressing <= y.year) AS "then",
+                COUNT(*) FILTER (y.is_of_music AND y.year_pressing > y.year) AS later
+            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
+            WHERE y.year IS NOT NULL GROUP BY 1 ORDER BY 1
+        """
+        return [
+            {"name": f"{decade:.0f}s", "qty": qty, "then": then, "later": later, "unknown": qty - then - later}
+            for decade, qty, then, later in self.read_sql(sql).rows()
+        ]
+
     def added(self) -> list:
         """How many records were added in each year.
 
@@ -54,43 +91,44 @@ class Figures(Collection):
         """
         return _filled(dict(self.read_sql(sql).rows()))
 
-    def chosen(self, music: int | None, added: int | None) -> dict | None:
-        """The year that was chosen, with its records. That of the music goes first.
+    def chosen(self, music: int | None = None, pressing: int | None = None, added: int | None = None) -> dict | None:
+        """The year that was chosen, with its records. The first that is there counts.
 
         Args:
             music (int | None): The year of the music, 0 for the records without one.
+            pressing (int | None): The year of the pressing, 0 for the records without one.
             added (int | None): The year in which records were added.
 
         Returns:
-            dict | None: The `music` or else the `added` that counts, a `title` and the `items`.
-                None when no year was chosen.
+            dict | None: By which year it was chosen (`by`: `music`, `pressing` or `added`), the
+                `year`, a `title` and the `items`. None when no year was chosen.
         """
         if music is not None:
-            added, title = None, f"Music from {music}" if music else "Without a year"
+            by, year, title = "music", music, f"Music from {music}" if music else "Without a year"
+        elif pressing is not None:
+            by, year, title = "pressing", pressing, f"Pressed in {pressing}" if pressing else "Without a year of the pressing"
         elif added is not None:
-            title = f"Added in {added}"
+            by, year, title = "added", added, f"Added in {added}"
         else:
             return None
-        return {"music": music, "added": added, "title": title, "items": self.records(music, added)}
+        return {"by": by, "year": year, "title": title, "items": self.records(by, year)}
 
-    def records(self, music: int | None = None, added: int | None = None) -> list:
+    def records(self, by: str, year: int) -> list:
         """The records of one year.
 
         Args:
-            music (int | None): The year of the music, 0 for those without one.
-            added (int | None): Or else the year in which they were added.
+            by (str): Which year that is, one of `SQL_BY`.
+            year (int): The year, 0 for the records of which it is not known.
 
         Returns:
             list: The records, by title, each with the `year` of its music and its `year_pressing`.
         """
-        chosen = "TRY_CAST(LEFT(ci.date_added, 4) AS INTEGER)" if music is None else "COALESCE(y.year, 0)"
         sql = f"""
             SELECT ci.id_release, ci.title, ci.url_thumbnail, ci.url_cover, y.year, y.year_pressing
             FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
-            WHERE {chosen} = :year ORDER BY UPPER(ci.title), ci.id_release
+            WHERE COALESCE({SQL_BY[by]}, 0) = :year ORDER BY UPPER(ci.title), ci.id_release
         """
-        items = self.read_sql(sql, year=added if music is None else music)
-        return self._add_nested_information(lst_items=items.to_dicts())
+        return self._add_nested_information(lst_items=self.read_sql(sql, year=year).to_dicts())
 
 
 def _filled(found: dict) -> list:

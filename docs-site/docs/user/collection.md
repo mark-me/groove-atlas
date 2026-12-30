@@ -98,6 +98,8 @@ The other tab works as **Artists** does, with a record of today, the same [tuner
 
 ![The page Records: one record of today, its cover with the record coming out of it, and the tuner on Folk Rock](../images/screens/records.webp){ .screenshot loading=lazy }
 
+**Another one** puts the record back in its sleeve, and takes out the next.
+
 The ways to go on from the record of today are someone on it who is also on others of yours, your other records with music from the same year, and what you miss by the artist.
 
 ### A record's page {#record}

@@ -108,7 +108,7 @@ def test_an_address_of_figures_with_a_choice_of_the_value_leads_there(load, clie
 def test_a_tab_of_figures_only_works_out_what_it_shows(load, client, web, monkeypatch):
     load(12)
     needs = {"/figures": {"Figures"}, "/figures/value": {"Value", "Prices", "Desk"}, "/figures/rare": {"Wanted", "Value"}}
-    parts = {"/figures": {"music", "added"}, "/figures/value": {"value", "changed"}, "/figures/rare": {"wanted"}}
+    parts = {"/figures": {"music", "reissues", "added"}, "/figures/value": {"value", "changed"}, "/figures/rare": {"wanted"}}
 
     for address, names in needs.items():
         with monkeypatch.context() as patch:

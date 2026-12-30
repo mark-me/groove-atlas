@@ -14,11 +14,18 @@ Choose a year in one of the two pictures to see its records below it.
 
 - **When your music is from** is a record with a ray for each year, from the earliest at the top round with the clock. The longer the ray, the more of your records have music from that year. The year with the most is marked, with its number. Point at a ray to read its year and number in the middle.
 - **When you added them** has a bar for each year in which you put records in your collection on Discogs.
-- **The year is that of the music**: a reissue from 2020 of an album from 1971 counts as 1971. Where the app does not know that year, it takes the year of the pressing, and says for how many records.
+- **The music or Your pressings** chooses which year the record is about. A reissue from 2020 of an album from 1971 is in 1971 with the first, and in 2020 with the second. The records below it follow.
+- **The year of the music**: a reissue from 2020 of an album from 1971 counts as 1971. Where the app does not know that year, it takes the year of the pressing, and says for how many records.
 - **1971 · 2020 pressing** below a cover is music from 1971 on a record from 2020. With one year, both are the same, or Discogs knows only one.
+- **The year of the pressing** is only there when Discogs knows it.
 - **A record without a year** is not in the first picture. The line below it says how many there are, and opens them.
 - **A record you have twice** counts twice.
 - **As a table** below each picture has the same numbers.
+
+![A bar for each decade, in three parts: how many records are from the time itself, how many were pressed later, and of how many that is not known](../images/screens/reissues.webp){ .screenshot loading=lazy }
+
+- **From the time itself, or later?** has a bar for each decade of music: how many of your records were pressed in the year that music came out, how many later, and of how many Discogs does not know both years. The parts add up to the decade.
+- **From the time itself** does not say that yours is the first pressing: a year can have more than one, and Discogs does not say which came first.
 
 ## 💶 Value {#value}
 

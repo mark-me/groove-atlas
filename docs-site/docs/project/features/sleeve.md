@@ -6,7 +6,7 @@ icon: lucide/disc-3
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Planned | [#269](https://github.com/mark-me/groove-atlas/issues/269) | [The look of the app](look.md) · [A collection to wander through](collection-pages.md) |
+| [v0.12.0](../roadmap.md#v0120) | Done | [#269](https://github.com/mark-me/groove-atlas/issues/269) | [The look of the app](look.md) · [A collection to wander through](collection-pages.md) |
 
 ## Why
 
@@ -31,6 +31,6 @@ Choose **Another one**, and the record goes back into its sleeve. The cover chan
 
 ## Done when
 
-- [ ] The next record is shown also when the app answers slowly, or not in time for the movement
-- [ ] With less motion asked for, and without scripts, the button works as it does now
-- [ ] Pressing the button several times in a row never leaves the record in its sleeve
+- [x] The next record is shown also when the app answers slowly, or not in time for the movement
+- [x] With less motion asked for, and without scripts, the button works as it does now
+- [x] Pressing the button several times in a row never leaves the record in its sleeve
