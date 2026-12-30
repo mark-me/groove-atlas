@@ -60,7 +60,6 @@ nav = [
     { "Functional Design" = [
       { "Overview" = "project/features/index.md" },
       { "Home and the App as a Whole" = [
-        { "A Drawn Cover" = "project/features/drawn-covers.md" },
         { "Settings in Tabs" = "project/features/settings-tabs.md" },
         { "The Look of the App" = "project/features/look.md" },
         { "Your Collection as a Starry Sky" = "project/features/starry-sky.md" },
@@ -76,6 +75,7 @@ nav = [
         { "The User Guide in the App" = "project/features/help.md" },
       ] },
       { "Collection" = [
+        { "Another Record from Its Sleeve" = "project/features/sleeve.md" },
         { "A Collection to Wander Through" = "project/features/collection-pages.md" },
         { "Artists" = "project/features/artists.md" },
         { "A New Page for an Artist" = "project/features/artist-page.md" },

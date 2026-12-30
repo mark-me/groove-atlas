@@ -21,7 +21,7 @@ Most of these use what a load already stores, and no page shows. Where one needs
 ## The look of the app
 
 - **A picture when there is nothing to show**: a satellite without a signal when a search finds nothing, an empty radar in **Discover**, and loose stars where there are no scenes. In the style of [the look of the app](features/look.md), with what to do next.
-- **The record goes back into its sleeve** when you choose **Another one**, and the next one comes out. It takes just over half a second, and does nothing for who asked their device for less motion.
+- **A drawn cover** for an album without one at Discogs: rings, boomerangs, a starburst or waves, with colours by the genre and the rest by the number of the album, so it is the same each time. Of all versions in the lists of the artists of one collection 1.8 percent has no cover, and of its own 1,483 records none, so it would be seen little.
 
 ## Listening
 

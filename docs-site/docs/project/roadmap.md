@@ -14,7 +14,7 @@ The app gets the look of its pictures everywhere, and says more clearly what it 
 - The settings are in three tabs: loading, Discogs and the password · [Design](features/settings-tabs.md) · [#263](https://github.com/mark-me/groove-atlas/issues/263)
 - **Connections** says why it opens on an artist, and offers others to start from · [Design](features/connections-start.md) · [#264](https://github.com/mark-me/groove-atlas/issues/264)
 - A record has two years, that of its music and that of its pressing: the app always says which, and **Figures** shows both · [Design](features/two-years.md) · [#265](https://github.com/mark-me/groove-atlas/issues/265)
-- An album without a cover at Discogs gets a drawn one, in the style of the app · [Design](features/drawn-covers.md) · [#268](https://github.com/mark-me/groove-atlas/issues/268)
+- **Another one** in **Records** puts the record back in its sleeve, and takes out the next · [Design](features/sleeve.md) · [#269](https://github.com/mark-me/groove-atlas/issues/269)
 
 Fixes for [known issues](known-issues.md):
 

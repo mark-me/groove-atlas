@@ -59,7 +59,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.12.0](../roadmap.md#v0120) | [Settings in tabs](settings-tabs.md) | Planned | [#263](https://github.com/mark-me/groove-atlas/issues/263) |
 | [v0.12.0](../roadmap.md#v0120) | [Where Connections begins](connections-start.md) | Planned | [#264](https://github.com/mark-me/groove-atlas/issues/264) |
 | [v0.12.0](../roadmap.md#v0120) | [The year of the music and of the pressing](two-years.md) | Planned | [#265](https://github.com/mark-me/groove-atlas/issues/265) |
-| [v0.12.0](../roadmap.md#v0120) | [A drawn cover](drawn-covers.md) | Planned | [#268](https://github.com/mark-me/groove-atlas/issues/268) |
+| [v0.12.0](../roadmap.md#v0120) | [Another record from its sleeve](sleeve.md) | Planned | [#269](https://github.com/mark-me/groove-atlas/issues/269) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
