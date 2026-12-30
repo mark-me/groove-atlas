@@ -234,19 +234,14 @@ class People(DBStorage):
                 the artists of the album are not in `others`: they would be the same for every member
                 of a group.
         """
-        roles = {id_: [] for id_ in by}
-        for credit in credits:
-            counts = on_the_record(credit["role"])
-            if counts and credit["id_artist"] not in (None, 0, VARIOUS):
-                known = roles.setdefault(credit["id_artist"], [])
-                known += [role for role in counts if role not in known]
+        roles = {id_: [] for id_ in by} | _roles_on(credits)
         people, records = self._known(roles)
         shown = self._records({id_ for some in records.values() for id_ in some})
+        made_by = {id_: {one["id_artist"] for one in record["artists"]} for id_, record in shown.items()}
         found = []
         for id_artist, person in people.items():
-            others = [shown[id_] for id_ in records[id_artist]]
-            if id_artist not in by:
-                others = [record for record in others if not any(one["id_artist"] in by for one in record["artists"])]
+            theirs = records[id_artist]
+            others = [shown[id_] for id_ in (theirs if id_artist in by else _by_others(theirs, made_by, by))]
             found.append(
                 person
                 | {"roles": roles[id_artist], "qty_records": len(records[id_artist]), "others": sorted(others, key=_by_year)}
@@ -267,26 +262,21 @@ class People(DBStorage):
         """
         if not albums:
             return {}
-        on_album = {}
+        credits = {}
         sql = "SELECT type, id_album, id_artist, role FROM album_track_artists ORDER BY rowid"
-        roles = {}
-        for type_album, id_album, id_artist, role in self.read_sql(sql).iter_rows():
-            key = type_album, id_album
-            if key not in albums or id_artist in (None, 0, VARIOUS) or id_artist in albums[key]:
-                continue
-            if role not in roles:  # The same few thousand, on many albums
-                roles[role] = on_the_record(role)
-            if roles[role]:
-                known = on_album.setdefault(key, {}).setdefault(id_artist, [])
-                known += [part for part in roles[role] if part not in known]
-        people, records = self._known({id_ for some in on_album.values() for id_ in some})
-        by = {}
+        for credit in self.read_sql(sql).iter_rows(named=True):
+            key = credit["type"], credit["id_album"]
+            if key in albums and credit["id_artist"] not in albums[key]:
+                credits.setdefault(key, []).append(credit)
+        roles = {key: _roles_on(some) for key, some in credits.items()}
+        people, records = self._known({id_ for some in roles.values() for id_ in some})
+        made_by = {}
         for id_artist, id_release in self.read_sql("SELECT id_artist, id_release FROM release_artists").iter_rows():
-            by.setdefault(id_release, set()).add(id_artist)
+            made_by.setdefault(id_release, set()).add(id_artist)
         found = {}
-        for key, some in on_album.items():
+        for key, some in roles.items():
             known = [
-                people[id_] | {"roles": does, "qty_others": sum(by.get(r, set()).isdisjoint(albums[key]) for r in records[id_])}
+                people[id_] | {"roles": does, "qty_others": len(_by_others(records[id_], made_by, albums[key]))}
                 for id_, does in some.items() if id_ in people
             ]
             known = [person for person in known if person["qty_others"]]
@@ -391,15 +381,13 @@ class People(DBStorage):
                 {condition}
             ORDER BY c.id_artist, c.id_release, c.role
         """
-        found, roles = {}, {}
+        found = {}
         for row in self.read_sql(sql, **parameters).iter_rows(named=True):
-            role = row.pop("role")
-            if role not in roles:  # The same few thousand, on many records
-                roles[role] = on_the_record(role)
-            if not roles[role]:
+            counts = on_the_record(row.pop("role"))
+            if not counts:
                 continue
             credit = found.setdefault((row["id_artist"], row["id_release"]), row | {"roles": []})
-            credit["roles"] += [part for part in roles[role] if part not in credit["roles"]]
+            credit["roles"] += [part for part in counts if part not in credit["roles"]]
         for credit in found.values():
             credit["name_artist"] = plain_name(credit["name_artist"])
         return list(found.values())
@@ -431,6 +419,30 @@ class People(DBStorage):
             if row["id_release"] in records:
                 records[row["id_release"]]["artists"].append(row)
         return records
+
+
+def _roles_on(credits: list) -> dict:
+    """Who is on an album that is missing, by the credits that count: per id the roles, each once."""
+    roles = {}
+    for credit in credits:
+        counts = on_the_record(credit["role"])
+        if counts and credit["id_artist"] not in (None, 0, VARIOUS):
+            known = roles.setdefault(credit["id_artist"], [])
+            known += [role for role in counts if role not in known]
+    return roles
+
+
+def _by_others(records: set, made_by: dict, by: list) -> list:
+    """The records that are not by an artist of the album.
+
+    Those would be the same for every member of a group.
+
+    Args:
+        records (set): The ids of the records someone is on.
+        made_by (dict): Per record the ids of the artists it is by.
+        by (list): The ids of the artists of the album.
+    """
+    return [id_ for id_ in records if made_by.get(id_, set()).isdisjoint(by)]
 
 
 def _by_year(record: dict) -> tuple:

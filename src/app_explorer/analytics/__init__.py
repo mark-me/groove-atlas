@@ -7,10 +7,9 @@ from .balloons import balloons
 from .browse import browse, first_of_station
 from .collection import Collection
 from .desk import Desk
-from .discover import QTY_PER_ARTIST, Discover
+from .discover import QTY_PER_ARTIST, Discover, look_for, radars
 from .figures import Figures, rays
 from .home import first_page
-from .keep import keep
 from .network import TIES, Network
 from .paging import QTY_PER_STEP, last_step
 from .people import QTY_RECORDS, People
@@ -26,4 +25,4 @@ from .turntable import sides
 from .value import Value, money, signed, wave, way
 from .wanted import Wanted, queues
 from .works import by_decade, choose_work, works
-from .worth_finding import what_is_missing, reasons, worth_finding
+from .worth_finding import reasons, worth_finding

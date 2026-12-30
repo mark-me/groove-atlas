@@ -1,7 +1,5 @@
 {# The parts of Discover. `chosen` is the choice as it is in the address #}
-{% from 'macro_cards.html' import by_artists, not_for_me, on_wantlist, records as count_records, to_missed %}
-
-{% macro have_it(qty) %}{{ '{:,}'.format(qty) }} {{ 'person has' if qty == 1 else 'people have' }} it{% endmacro %}
+{% from 'macro_cards.html' import by_artists, have_it, not_for_me, on_wantlist, records as count_records, to_missed %}
 
 {% macro names(artists) %}{{ artists|map(attribute='name_artist')|map('plain_name')|join(' and ') }}{% endmacro %}
 

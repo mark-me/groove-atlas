@@ -26,7 +26,7 @@
       {% for style in item.styles %}{{ label('style', style) }}{% endfor %}
     </p>
     {% endif %}
-    <p class="opener-since">Not in your collection.{% if item.qty_has %} {{ '{:,}'.format(item.qty_has) }} {{ 'person has' if item.qty_has == 1 else 'people have' }} it.{% endif %}{% if listed.is_wanted %} {{ card_macro.on_wantlist() }}{% endif %}</p>
+    <p class="opener-since">Not in your collection.{% if item.qty_has %} {{ card_macro.have_it(item.qty_has) }}.{% endif %}{% if listed.is_wanted %} {{ card_macro.on_wantlist() }}{% endif %}</p>
     <div class="opener-buttons">
       {% if item.videos %}<a class="pill is-on" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a>{% endif %}
       <a class="pill" href="{{ listed.url_discogs }}" target="_blank" rel="noopener">At Discogs</a>

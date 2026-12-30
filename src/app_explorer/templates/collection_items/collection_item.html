@@ -29,7 +29,7 @@
     {% endif %}
     <p class="opener-since">
       {%- if item.copies %}In your collection{% if item.added %} since {{ item.added.strftime('%B %Y') }}{% endif %}{% if item.copies > 1 %}, {{ item.copies }} copies{% endif %}.{% endif %}
-      {%- if item.qty_has %} {{ '{:,}'.format(item.qty_has) }} {{ 'person has' if item.qty_has == 1 else 'people have' }} it{% if item.qty_want %}, {{ '{:,}'.format(item.qty_want) }} {{ 'wants' if item.qty_want == 1 else 'want' }} it{% endif %}.{% endif -%}
+      {%- if item.qty_has %} {{ card_macro.have_it(item.qty_has) }}{% if item.qty_want %}, {{ '{:,}'.format(item.qty_want) }} {{ 'wants' if item.qty_want == 1 else 'want' }} it{% endif %}.{% endif -%}
     </p>
     <div class="opener-buttons">
       {% if item.videos %}<a class="pill is-on" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a>{% endif %}
@@ -71,7 +71,7 @@
     {% for one in missing %}
     <li>
       <img src="{{ one.url_thumb or '/static/icons/vinyl-record.svg' }}" width="56" height="56" loading="lazy" alt="" />
-      <div><a {{ card_macro.to_missed(one) }}>{{ one.title }}</a><span>{{ [one.year or none, '{:,} {} it'.format(one.qty_has, 'person has' if one.qty_has == 1 else 'people have') if one.qty_has else none]|select|join(', ') }}</span></div>
+      <div><a {{ card_macro.to_missed(one) }}>{{ one.title }}</a><span>{{ [one.year or none, card_macro.have_it(one.qty_has) if one.qty_has else none]|select|join(', ') }}</span></div>
     </li>
     {% endfor %}
   </ul>

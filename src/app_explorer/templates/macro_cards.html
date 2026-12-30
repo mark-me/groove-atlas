@@ -1,6 +1,9 @@
 {# How many records, with the word that goes with it #}
 {% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
 
+{# How many people at Discogs have it #}
+{% macro have_it(qty) %}{{ '{:,}'.format(qty) }} {{ 'person has' if qty == 1 else 'people have' }} it{% endmacro %}
+
 {# The years that music is from #}
 {% macro years(first, last) %}{% if first == last %}from {{ first }}{% else %}{{ first }} to {{ last }}{% endif %}{% endmacro %}
 
@@ -51,7 +54,7 @@
       </div>
       <div class="card-footer small text-secondary">
         {{- [item.year or none, item.name_format]|select|join(' · ') or 'Year unknown' -}}
-        {% if item.qty_has %}<br />{{ '{:,}'.format(item.qty_has) }} {{ 'person has' if item.qty_has == 1 else 'people have' }} it{% endif %}
+        {% if item.qty_has %}<br />{{ have_it(item.qty_has) }}{% endif %}
         {% if item.is_wanted %}<br />{{ on_wantlist() }}{% endif %}
       </div>
     </div>

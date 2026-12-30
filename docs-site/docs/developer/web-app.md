@@ -133,7 +133,7 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `Wanted.records` in `analytics/wanted.py` compares how many want and have each record, by the last load alone. `queues` works out how many figures each queue has, and CSS repeats one figure so many times, in `figures_wanted.html`.
 
-`Discover.missing` gives the parts of **Discover** in one go: the covers, and the first two hundred (`best`) for the radar and the stack, with why each would suit the owner. `People.on_albums` finds who is on them, for all albums at once. `worth_finding` in `analytics/worth_finding.py` chooses the one of today out of the `best` without any choice. `reasons` says which reasons are true, in their order: another reason needs a line there, and one in `worth_finding` of `templates/discover/macro_discover.html`.
+`look_for` in `analytics/discover.py` takes what the buttons of **Discover** ask for. `Discover.missing` gives the parts of the page in one go: the covers, and the first two hundred (`best`) for the radar and the stack, with why each would suit the owner. `People.on_albums` finds who is on them, for all albums at once. `worth_finding` in `analytics/worth_finding.py` chooses the one of today out of the `best` without any choice. `reasons` says which reasons are true, in their order: another reason needs a line there, and one in `worth_finding` of `templates/discover/macro_discover.html`.
 
 `radar` in `analytics/radar.py` places those releases. How far one is from the middle goes by its place in the list, and within its sector it gets the place with the most room. A phone has a radar of its own with the first fifty: the circles are the same links, at another place.
 

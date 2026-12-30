@@ -44,12 +44,12 @@ from app_explorer.analytics import (
     choose_work,
     first_of_station,
     first_page,
-    keep,
     last_step,
     line_up,
+    look_for,
     money,
     queues,
-    radar,
+    radars,
     rays,
     search,
     sides,
@@ -59,7 +59,6 @@ from app_explorer.analytics import (
     station_of,
     wave,
     way,
-    what_is_missing,
     works,
     worth_finding,
 )
@@ -374,40 +373,19 @@ def collection_item(id_release: int):
 
 
 def asked_of_discover() -> dict:
-    """What the address asks for on **Discover**.
+    """What the address asks for on **Discover**: see `look_for`.
 
     The query can have a `decade`, a `genre`, `all=1` for more than a few of each artist,
     `wantlist=only` or `without`, and how many covers to show (`shown`).
-
-    Returns:
-        dict: The choice as it is in an address (`chosen`), what is missing for it (`found`), as
-            `Discover.missing` gives it, and what there is to choose from (`choices`).
     """
-    db_discover = Discover(file_db=file_db)
-    choices = keep("choices", file_db, lambda: {
-        "genres": db_discover.genres(),
-        "decades": db_discover.decades(),
-        "wantlist": db_discover.wantlist(),
-        "has_numbers": db_discover.has_numbers(),
-    })
-    chosen = {
-        "genre": request.args.get("genre") or None,
-        "decade": request.args.get("decade", type=int),
-        "wantlist": None,
-        "all": 1 if request.args.get("all") == "1" else None,
-    }
-    if choices["wantlist"] and request.args.get("wantlist") in ("only", "without"):
-        chosen["wantlist"] = request.args["wantlist"]
-    choice = {
-        "decade": chosen["decade"],
-        "genre": chosen["genre"],
-        "limit_artist": False if chosen["all"] else None,
-        "is_wanted": {"only": True, "without": False}.get(chosen["wantlist"]),
-        "shown": request.args.get("shown", type=int),
-    }
-    # Without what is not asked for, so the page of today and this one share an answer
-    found = what_is_missing(file_db, **{name: value for name, value in choice.items() if value is not None})
-    return {"chosen": chosen, "choices": choices, "found": found}
+    return look_for(
+        file_db,
+        genre=request.args.get("genre"),
+        decade=request.args.get("decade", type=int),
+        wantlist=request.args.get("wantlist"),
+        has_all=request.args.get("all") == "1",
+        qty=request.args.get("shown", QTY_PER_STEP, type=int),
+    )
 
 
 @app.route("/discover")
@@ -424,8 +402,6 @@ def discover():
         return (type_album, int(id_album)) if id_album.isdecimal() else None
 
     asked = asked_of_discover()
-    best = asked["found"]["best"]
-    radars = keep("radars", file_db, lambda: {"wide": radar(best), "phone": radar(best[:QTY_PHONE])}, *asked["chosen"].items())
     hidden, hidden_wrong = [], None
     try:
         hidden = Discover(file_db=file_db).hidden()
@@ -435,7 +411,7 @@ def discover():
         "discover/page.html",
         **asked,
         worth=worth_finding(file_db, today(), this=album_in("worth"), not_this=album_in("another")),
-        radars=radars,
+        radars=radars(file_db, asked),
         hidden=hidden,
         hidden_wrong=hidden_wrong,
         qty_per_artist=QTY_PER_ARTIST,
