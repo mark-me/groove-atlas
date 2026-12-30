@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% import 'macro_cards.html' as card_macro -%}
+{% import 'scenes/macro_scenes.html' as scene_macro -%}
 {% import 'people/macro_people.html' as people_macro with context -%}
 
 {# "a", "a and b", or "a, b and c" #}
@@ -38,6 +39,7 @@
       {%- if about.first %} {% if about.first == about.last %}In {{ about.first }}{% else %}Between {{ about.first }} and {{ about.last }}{% endif %}.{% endif -%}
     </p>
     {% if about.groups %}<p>Also in {% for group in about.groups %}<a href="{{ url_for('artist', id_artist=group.id_artist) }}"><b>{{ group.name_artist }}</b></a>{{ between(loop) }}{% endfor %}, of whom you have {{ card_macro.records(about.qty_groups) }}.</p>{% endif %}
+    {{ scene_macro.belongs_to(in_scenes) }}
   </div>
   <div class="opener-on">
     <div class="opener-buttons">

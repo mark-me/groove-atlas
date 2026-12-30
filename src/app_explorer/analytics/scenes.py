@@ -37,9 +37,9 @@ class Scenes(People):
         records = self._records({row["id_release"] for rows in albums.values() for row in rows})
         for scene in found:
             of_scene = [records[row["id_release"]] for row in albums[scene["id_scene"]] if row["id_release"] in records]
-            theirs = [known[row["id_artist"]] for row in people[scene["id_scene"]] if row["id_artist"] in known]
-            scene["names"] = [person["name_artist"] for person in theirs[:QTY_NAMES]]
-            scene["qty_people"] = len(theirs)
+            theirs = people[scene["id_scene"]]
+            scene["names"] = _names(theirs, known)
+            scene["qty_people"] = sum(row["id_artist"] in known for row in theirs)
             scene["artists"] = _artists(of_scene)
             scene["covers"] = of_scene[:QTY_COVERS]
         return found
@@ -50,6 +50,33 @@ class Scenes(People):
             return None
         rows = self.read_sql("SELECT id_scene FROM scene_person WHERE id_artist = :id", id=id_artist).rows()
         return rows[0][0] if rows else None
+
+    def of_person(self, id_artist: int) -> list:
+        """The scene that someone is in, as `_links` gives it: one or none."""
+        id_scene = self.id_of(id_artist)
+        return [] if id_scene is None else self._links([id_scene])
+
+    def of_record(self, id_release: int) -> list:
+        """The scenes that a record is in, also when another pressing is the one on their page, as `_links` gives them."""
+        if not self.table_exists("scene_album"):
+            return []
+        sql = f"""
+            SELECT DISTINCT s.id_scene FROM scene_album s
+            INNER JOIN {SQL_ALBUM} one ON one.id_release = s.id_release
+            INNER JOIN {SQL_ALBUM} other ON other.id_album = one.id_album
+            WHERE other.id_release = :id
+        """
+        return self._links([id_scene for (id_scene,) in self.read_sql(sql, id=id_release).rows()])
+
+    def _links(self, ids: list) -> list:
+        """What a link to each of these scenes says: `id_scene`, the `names`, `year_from` and `year_to`, the largest first."""
+        if not ids:
+            return []
+        some = ", ".join(map(str, ids))
+        found = self.read_sql(f"SELECT * FROM scene WHERE id_scene IN ({some}) ORDER BY qty_albums DESC, id_scene").to_dicts()
+        people = {id_scene: self._rows("scene_person", id_scene)[id_scene] for id_scene in ids}
+        known, _ = self._known({row["id_artist"] for rows in people.values() for row in rows})
+        return [scene | {"names": _names(people[scene["id_scene"]], known)} for scene in found]
 
     def scene(self, id_scene: int) -> dict | None:
         """A scene with its people and records.
@@ -121,6 +148,11 @@ class Scenes(People):
         for row in self.read_sql(f"SELECT * FROM {name_table} {only} ORDER BY id_scene, place").to_dicts():
             found.setdefault(row["id_scene"], []).append(row)
         return found
+
+
+def _names(people: list, known: dict) -> list:
+    """What a scene is called: the first of its people."""
+    return [known[row["id_artist"]]["name_artist"] for row in people if row["id_artist"] in known][:QTY_NAMES]
 
 
 def _artists(records: list) -> list:

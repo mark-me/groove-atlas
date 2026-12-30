@@ -38,7 +38,7 @@ The field at the top finds the artists with a text in their name, while you type
 
 ## 🪪 An artist's page {#artists-page}
 
-At the top is who it is: the picture, how many records you have and how many releases you miss, the genres and styles of your records by them, and the text from Discogs. A genre or a style leads to its station on [the tuner](#tuner), and coming from a station, a link at the top goes back to it. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](connections.md#connections).
+At the top is who it is: the picture, how many records you have and how many releases you miss, the genres and styles of your records by them, and the text from Discogs. A genre or a style leads to its station on [the tuner](#tuner), and coming from a station, a link at the top goes back to it. A long text and more than eight genres and styles open with **More** and a number such as **+5**. **Connections** shows the artist in the [network](connections.md#connections), and **In the scene of** leads to [the scene](connections.md#scenes) they are in, if any.
 
 ![The top of an artist's page: the picture, the figures, the genres and styles, and the text about them](../images/screens/artist.webp){ .screenshot loading=lazy }
 
@@ -105,6 +105,7 @@ It opens with the cover, the artists, the year, the format and the label, since 
 
 ![The page of a record: the cover with the record coming out of it, and below it the people who play on it with the covers of your other records they are on](../images/screens/record.webp){ .screenshot loading=lazy }
 
+- **In the scene of**, at the top, leads to [the scene](connections.md#scenes) the record is in, if any: people who kept playing together. A record can be in more than one.
 - **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other records they are on. Those by the same artist are left out.
 - **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** opens the video of a track on the site where it is hosted; videos that belong to no track are below it.
 - **Close to it**: up to four albums of yours by other artists that are the closest to this one, with why: who is on both, and the styles they share. Who is on few of your albums says more than who is on many, and so does a rare style. When they share no style, it names two that often go together in your collection. Choose one to walk on from album to album.

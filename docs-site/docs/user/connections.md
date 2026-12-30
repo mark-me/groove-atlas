@@ -70,6 +70,7 @@ The top says on how many of your records by others someone is, what they mostly 
 
 - **On your records by others** has the covers of those records, by the year of the music, with what they did on each.
 - **With their own groups** has the records of a group they are in, or under another name of theirs.
+- **In the scene of** leads to [the scene](#scenes) someone is in, if any.
 - **Often together with** names up to six people who are on two or more of these records with them, those on the most first. Choose one to walk on from there.
 
 Of a long list you see the first covers, and **Show more** adds the next ones.
@@ -85,6 +86,8 @@ A scene is called after the three people who are on the most of its albums. Choo
 - **Who was there when**: its people as tracks on a tape, as on [**People**](#people). So you see who was there from the start, and who came later.
 - **Everyone in it**, with what they mostly do and on how many of these albums they are. A name leads to their page.
 - **Its records**, with who of the scene is on each.
+
+The pages of its people and of its records lead back to it.
 
 What makes a scene:
 
