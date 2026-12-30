@@ -10,13 +10,19 @@
   </section>
 {% endmacro %}
 
-{% macro table(years, what, name) %}
+{# The page with a year chosen. The first picture stays about what it was about #}
+{% macro to_year(kind, year) -%}
+  {{ url_for('figures', years='pressings' if by == 'pressing' and kind == 'added' else none, **{kind: year}) }}#chosen
+{%- endmacro %}
+{% macro is_chosen(kind, year) %}{% if chosen and chosen.by == kind and chosen.year == year %}yes{% endif %}{% endmacro %}
+
+{% macro table(years, kind) %}
   <details class="mt-2">
     <summary>As a table</summary>
     <table class="table table-sm w-auto mt-2">
       <thead><tr><th>Year</th><th class="text-end">Records</th></tr></thead>
       {% for year in years if year.qty %}
-        <tr><td><a href="{{ url_for('figures', **{name: year.year}) }}#chosen">{{ year.year }}</a></td><td class="text-end">{{ '{:,}'.format(year.qty) }}</td></tr>
+        <tr><td><a href="{{ to_year(kind, year.year) }}">{{ year.year }}</a></td><td class="text-end">{{ '{:,}'.format(year.qty) }}</td></tr>
       {% endfor %}
     </table>
   </details>
@@ -28,17 +34,21 @@
 <h1 class="h3">Your collection through the years</h1>
 
 <section id="music" class="mt-3">
-  <h2 class="h4">When your music is from</h2>
+  <h2 class="h4">{{ 'When your records were pressed' if by == 'pressing' else 'When your music is from' }}</h2>
+  <div class="pills mb-3" role="group" aria-label="Which year">
+    <a href="{{ url_for('figures') }}#music" class="pill{% if by == 'music' %} is-on" aria-current="true{% endif %}">The music</a>
+    <a href="{{ url_for('figures', years='pressings') }}#music" class="pill{% if by == 'pressing' %} is-on" aria-current="true{% endif %}">Your pressings</a>
+  </div>
   {% if rays %}
     {% set most = rays|selectattr('is_most')|first %}
-    <p>A ray for each year from {{ rays[0].year }} to {{ rays[-1].year }}: the longer, the more records. Most are from <a href="{{ url_for('figures', music=most.year) }}#chosen">{{ most.year }}</a>: {{ records(most.qty) }}. Choose a year to see its records.</p>
+    <p>A ray for each year from {{ rays[0].year }} to {{ rays[-1].year }}: the longer, the more records. Most are from <a href="{{ to_year(by, most.year) }}">{{ most.year }}</a>: {{ records(most.qty) }}. Choose a year to see its records.</p>
     <div class="figures-sky">
-      <svg class="figures-record" viewBox="-320 -320 640 640" role="group" aria-label="Records per year of the music">
+      <svg class="figures-record" viewBox="-320 -320 640 640" role="group" aria-label="Records per year of the {{ by }}">
         <circle class="record-disc" r="262" />
         {% for groove in (110, 130, 150, 170, 190, 210, 230, 250) %}<circle class="record-groove" r="{{ groove }}" />{% endfor %}
         {% for ray in rays %}
           {% if ray.path %}
-            <a href="{{ url_for('figures', music=ray.year) }}#chosen" class="figures-year{% if ray.is_most %} is-most{% endif %}{% if chosen and chosen.music == ray.year %} is-chosen{% endif %}" data-year="{{ ray.year }}" data-qty="{{ records(ray.qty) }}" aria-label="{{ ray.year }}: {{ records(ray.qty) }}"><path d="{{ ray.path }}" /></a>
+            <a href="{{ to_year(by, ray.year) }}" class="figures-year{% if ray.is_most %} is-most{% endif %}{% if is_chosen(by, ray.year) == 'yes' %} is-chosen{% endif %}" data-year="{{ ray.year }}" data-qty="{{ records(ray.qty) }}" aria-label="{{ ray.year }}: {{ records(ray.qty) }}"><path d="{{ ray.path }}" /></a>
           {% endif %}
           {% if ray.name_x is not none %}<text class="record-name" x="{{ ray.name_x }}" y="{{ ray.name_y }}">{{ ray.year }}</text>{% endif %}
         {% endfor %}
@@ -49,14 +59,39 @@
         <text class="record-qty" id="ray-qty" y="40">{{ records(most.qty) }}</text>
       </svg>
     </div>
-    {{ table(rays, 'music', 'music') }}
+    {{ table(rays, by) }}
   {% else %}
-    <p>None of your records has a year.</p>
+    <p>{% if by == 'pressing' %}Discogs does not know when any of your records was pressed.{% else %}None of your records has a year.{% endif %}</p>
   {% endif %}
-  {% if music.of_pressing %}<p class="small text-body-secondary mt-2 mb-0">Of {{ records(music.of_pressing) }} only the year of the pressing is known, so {{ 'it counts' if music.of_pressing == 1 else 'they count' }} for that.</p>{% endif %}
-  {% if music.without_year %}<p class="small text-body-secondary mt-2 mb-0"><a href="{{ url_for('figures', music=0) }}#chosen">{{ records(music.without_year) }}</a> without a year {{ 'is' if music.without_year == 1 else 'are' }} not in the picture.</p>{% endif %}
-  {% if chosen and chosen.music is not none %}{{ chosen_records() }}{% endif %}
+  {% if counted.of_pressing %}<p class="small text-body-secondary mt-2 mb-0">Of {{ records(counted.of_pressing) }} only the year of the pressing is known, so {{ 'it counts' if counted.of_pressing == 1 else 'they count' }} for that.</p>{% endif %}
+  {% if counted.without_year %}<p class="small text-body-secondary mt-2 mb-0"><a href="{{ to_year(by, 0) }}">{{ records(counted.without_year) }}</a> without a year{% if by == 'pressing' %} of the pressing{% endif %} {{ 'is' if counted.without_year == 1 else 'are' }} not in the picture.</p>{% endif %}
+  {% if chosen and chosen.by == by %}{{ chosen_records() }}{% endif %}
 </section>
+
+{% if decades %}
+{% set then, later, unknown = decades|sum(attribute='then'), decades|sum(attribute='later'), decades|sum(attribute='unknown') %}
+<section id="reissues" class="mt-5">
+  <h2 class="h4">From the time itself, or later?</h2>
+  <p>{{ records(then) }} {{ 'was' if then == 1 else 'were' }} pressed in the year {{ 'its' if then == 1 else 'their' }} music came out, and {{ '{:,}'.format(later) }} later.{% if unknown %} Of {{ '{:,}'.format(unknown) }} Discogs does not know both years.{% endif %}</p>
+  <div class="figures-sky">
+    {% set high = decades|map(attribute='qty')|max %}
+    <ul class="reissues">
+      {% for decade in decades %}
+      <li>
+        <b>{{ decade.name }}</b>
+        <span class="reissues-bar" aria-hidden="true">
+          {%- for part in ('then', 'later', 'unknown') if decade[part] %}<i class="is-{{ part }}" style="width: {{ (decade[part] / high * 100)|round(2) }}%"></i>{% endfor -%}
+        </span>
+        <span class="reissues-parts">
+          {%- for part, name in (('then', 'from the time itself'), ('later', 'later'), ('unknown', 'not known')) if decade[part] %}<span class="is-{{ part }}">{{ '{:,}'.format(decade[part]) }} {{ name }}</span>{% if not loop.last %} {% endif %}{% endfor -%}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <p class="small text-body-secondary mt-2 mb-0">The decade is that of the music. A record from the time itself need not be the first pressing, as Discogs does not say which one that is.</p>
+</section>
+{% endif %}
 
 {% if added %}
 <section id="added" class="mt-5">
@@ -68,7 +103,7 @@
       {% for year in added %}
         <li>
           {% if year.qty %}
-            <a href="{{ url_for('figures', added=year.year) }}#chosen" class="{% if chosen and chosen.added == year.year %}is-chosen{% endif %}" aria-label="{{ year.year }}: {{ records(year.qty) }}">
+            <a href="{{ to_year('added', year.year) }}" class="{% if is_chosen('added', year.year) == 'yes' %}is-chosen{% endif %}" aria-label="{{ year.year }}: {{ records(year.qty) }}">
               <span>{{ year.qty }}</span><i style="height: {{ (year.qty / high * 180)|round(1) }}px"></i>
             </a>
           {% endif %}
@@ -77,8 +112,8 @@
       {% endfor %}
     </ol>
   </div>
-  {{ table(added, 'added', 'added') }}
-  {% if chosen and chosen.added is not none %}{{ chosen_records() }}{% endif %}
+  {{ table(added, 'added') }}
+  {% if chosen and chosen.by == 'added' %}{{ chosen_records() }}{% endif %}
 </section>
 {% endif %}
 {% endblock %}

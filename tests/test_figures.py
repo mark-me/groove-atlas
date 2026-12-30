@@ -87,8 +87,9 @@ def test_a_collection_without_any_year(collection, app_dir, client):
     db.execute_sql("UPDATE collection_items SET year_released = 0, date_added = NULL")
     page = client.get("/figures").text
 
-    assert "None of your records has a year" in page and 'id="added"' not in page
+    assert "None of your records has a year" in page and 'id="added"' not in page and 'id="reissues"' not in page
     assert "5 records</a> without a year are not in the picture" in page
+    assert "Discogs does not know when any of your records was pressed" in client.get("/figures?years=pressings").text
 
 
 def test_the_rays_go_round_with_the_clock(app_dir):
@@ -146,3 +147,58 @@ def test_a_reissue_has_both_years(collection, app_dir, client, address):
     db.execute_sql("UPDATE release_stats SET qty_want = 100, qty_has = 10")
 
     assert "1971 · 2020 pressing" in client.get(address).text
+
+
+def test_the_years_of_the_pressings(collection, figures):
+    pressings = figures.pressings()
+
+    # The reissue is in its own year, and the one that is there twice counts for two
+    assert {year["year"]: year["qty"] for year in pressings["years"] if year["qty"]} == {1971: 1, 1974: 2, 2020: 1}
+    assert pressings["without_year"] == 1
+
+
+def test_the_switch_changes_the_picture_and_its_records(collection, client):
+    music, pressings = client.get("/figures").text, client.get("/figures?years=pressings").text
+
+    assert re.search(r'is-on" aria-current="true">The music<', music) and 'aria-label="2020: 1 record"' not in music
+    assert re.search(r'is-on" aria-current="true">Your pressings<', pressings) and 'aria-label="2020: 1 record"' in pressings
+    assert "only the year of the pressing is known" not in pressings
+    assert re.search(r'href="/figures\?pressing=0#chosen">1 record</a> without a year of the pressing is not', pressings)
+
+    chosen = client.get("/figures?pressing=2020").text
+    assert 'is-on" aria-current="true">Your pressings<' in chosen and "Pressed in 2020 · 1 record" in chosen
+    assert shown(chosen) == [11] and "1971 · 2020 pressing" in chosen
+    assert shown(client.get("/figures?pressing=0").text) == [17]
+
+
+def test_choosing_when_a_record_was_added_keeps_the_switch(collection, client):
+    page = client.get("/figures?years=pressings").text
+    address = re.search(r'href="(/figures\?[^"]*added=2023)#chosen"', page)[1].replace("&amp;", "&")
+    chosen = client.get(address).text
+
+    assert 'is-on" aria-current="true">Your pressings<' in chosen and shown(chosen) == [14]
+    assert "years=" not in re.search(r'href="(/figures\?[^"]*added=2023)#chosen"', client.get("/figures").text)[1]
+
+
+def test_the_parts_of_a_decade_add_up(collection, figures, app_dir):
+    db = DBStorage(str(app_dir / "collection.db"))
+
+    def decades() -> dict:
+        found = figures.decades()
+        assert all(one["then"] + one["later"] + one["unknown"] == one["qty"] for one in found)
+        assert sum(one["qty"] for one in found) == sum(year["qty"] for year in figures.music()["years"])
+        return {one["name"]: (one["then"], one["later"], one["unknown"]) for one in found}
+
+    # Of the others only the year of the pressing is known, which says nothing about when the music is from
+    assert decades() == {"1970s": (0, 1, 3)}
+    # From before the music is a mistake at Discogs
+    for year, expected in ((1971, (1, 0, 3)), (1969, (1, 0, 3)), (0, (0, 0, 4))):
+        db.execute_sql(f"UPDATE collection_items SET year_released = {year} WHERE id_release = 11")
+        assert decades() == {"1970s": expected}
+
+
+def test_the_page_says_how_many_are_from_the_time_itself(collection, client):
+    part = client.get("/figures").text.partition('id="reissues"')[2].partition("</section>")[0]
+
+    assert "0 records were pressed in the year their music came out, and 1 later. Of 3 Discogs does not know both years." in part
+    assert "1 later</span>" in part and "3 not known</span>" in part and "from the time itself</span>" not in part

@@ -58,7 +58,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.12.0](../roadmap.md#v0120) | [The look of the app](look.md) | Done | [#260](https://github.com/mark-me/groove-atlas/issues/260) |
 | [v0.12.0](../roadmap.md#v0120) | [Settings in tabs](settings-tabs.md) | Done | [#263](https://github.com/mark-me/groove-atlas/issues/263) |
 | [v0.12.0](../roadmap.md#v0120) | [Where Connections begins](connections-start.md) | Done | [#264](https://github.com/mark-me/groove-atlas/issues/264) |
-| [v0.12.0](../roadmap.md#v0120) | [The year of the music and of the pressing](two-years.md) | Planned | [#265](https://github.com/mark-me/groove-atlas/issues/265) |
+| [v0.12.0](../roadmap.md#v0120) | [The year of the music and of the pressing](two-years.md) | Done | [#265](https://github.com/mark-me/groove-atlas/issues/265) |
 | [v0.12.0](../roadmap.md#v0120) | [Another record from its sleeve](sleeve.md) | Planned | [#269](https://github.com/mark-me/groove-atlas/issues/269) |
 | [v0.12.0](../roadmap.md#v0120) | [One place for your collection](collection-menu.md) | Planned | [#270](https://github.com/mark-me/groove-atlas/issues/270) |
 | [v0.12.0](../roadmap.md#v0120) | [One cover for an album](one-cover.md) | Planned | [#271](https://github.com/mark-me/groove-atlas/issues/271) |

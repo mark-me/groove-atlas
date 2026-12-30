@@ -128,9 +128,74 @@
     opacity: .8;
 }
 
-/* Below the menu, which stays in view */
+/* Per decade of the music: pressed then, later, or not known. The numbers have the colour of their part */
+.reissues {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: .75rem 1rem;
+    margin: 0;
+    padding: 1.25rem 1rem;
+    list-style: none;
+}
+
+.reissues li {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    row-gap: .125rem;
+}
+
+.reissues-bar {
+    display: flex;
+    gap: 2px;
+}
+
+.reissues-bar i {
+    height: 1.125rem;
+    min-width: 3px;
+    border-radius: 3px;
+}
+
+.reissues-bar .is-then,
+.reissues-parts .is-then::before {
+    background: var(--groove-yellow);
+}
+
+.reissues-bar .is-later,
+.reissues-parts .is-later::before {
+    background: var(--groove-teal);
+}
+
+.reissues-bar .is-unknown,
+.reissues-parts .is-unknown::before {
+    border: 1px solid #FFFFFFA0;
+}
+
+.reissues-parts {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2;
+    gap: 0 1rem;
+    font-size: .8125rem;
+}
+
+.reissues-parts span::before {
+    content: "";
+    display: inline-block;
+    width: .625rem;
+    height: .625rem;
+    margin-right: .375rem;
+    border-radius: 2px;
+}
+
 .figures-chosen {
     margin-top: 1.5rem;
+}
+
+/* Below the menu, which stays in view */
+#music,
+.figures-chosen {
     scroll-margin-top: 5rem;
 }
 

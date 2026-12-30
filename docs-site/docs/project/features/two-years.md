@@ -6,7 +6,7 @@ icon: lucide/calendar-range
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Planned | [#265](https://github.com/mark-me/groove-atlas/issues/265) | [Through the years](through-the-years.md) · [Any version of an album counts](../decisions.md#d4) |
+| [v0.12.0](../roadmap.md#v0120) | Done | [#265](https://github.com/mark-me/groove-atlas/issues/265) | [Through the years](through-the-years.md) · [Any version of an album counts](../decisions.md#d4) |
 
 ## Why
 
@@ -16,7 +16,7 @@ A record from 2020 can hold music from 1971. Both years matter, for other questi
 
 - **Everywhere one way to write it**: `1971`, and `1971 · 2020 pressing` where the pressing is from another year and that matters.
 - **In Figures a switch**: **The music** or **Your pressings**. The record with its rays, the list and the covers follow it.
-- **From the time itself, or later**: for each decade of music, how many of your records were pressed in the year it came out, how many later, and of how many Discogs does not know it.
+- **From the time itself, or later**: for each decade of music, how many of your records were pressed in the year it came out, how many later, and of how many Discogs does not know both years.
 
 ## Rules
 
@@ -45,7 +45,7 @@ Whether a pressing is the first one, the year of a recording that came out much 
 
 ## Done when
 
-- [ ] The two years are never mixed up on a page, checked by a test with a reissue
-- [ ] The parts of a decade add up to its records, checked by a test
-- [ ] The switch works without scripts, with the keyboard and on a screen of 360 pixels wide
-- [ ] The guide says which year is meant where
+- [x] The two years are never mixed up on a page, checked by a test with a reissue
+- [x] The parts of a decade add up to its records, checked by a test
+- [x] The switch works without scripts, with the keyboard and on a screen of 360 pixels wide
+- [x] The guide says which year is meant where
