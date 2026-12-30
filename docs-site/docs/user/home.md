@@ -8,19 +8,26 @@ icon: lucide/house
 
 ## 🔎 Search {#search}
 
-The field at the top finds the artists and records with a text in their name, while you type. It shows the first twelve of each, the best match first, in place of the rest of the page. Empty the field and the sky is back.
+The field at the top finds the artists and records with a text in their name, while you type. It shows the first twelve of each, the best match first, in place of the rest of the page. Empty the field and the universe is back.
 
-## 🌌 The starry sky {#sky}
+## 🌌 The universe {#universe}
 
-Your collection as a night sky. Every artist you have a record of is a star, and the genres are galaxies, with how many artists they hold.
+Your collection as a universe. Every album you have is a star, and albums that belong together are a galaxy: they share musicians, or have styles that often go together in your collection.
 
-![The first page: a starry sky with the search field in it and the artists as stars, in a galaxy for each genre, and below it the cards of today](../images/screens/sky.webp){ .screenshot loading=lazy }
+![The first page: the search field, and below it the albums as stars in four galaxies, each with its name and styles, with thin lines between them, and then the cards of today](../images/screens/universe.webp){ .screenshot loading=lazy }
 
-- **A larger star** is an artist with more of your records.
-- **Point at a star** to read who it is, and choose it to open [their page](collection.md#artists-page). See [how to read a picture](exploring.md#reading).
-- **An artist is in one galaxy**: the genre that most of your records by them have. The eight genres with the most artists have their own, and the others share one.
-- **A dotted line** ties two artists of different genres who made music together. Point at it to read who they are and on how many of your records, and choose it for the way between them in [Connections](connections.md#connections). Those are only the strongest few: **Connections** has them all.
-- **As a list** below the sky has who ties the genres, and every artist by genre.
+- **A galaxy** is named after the two artists with the most albums in it. Below that are the styles that are more common there than in the rest of your collection, and how many albums it has. Choose the name to go to its albums in the list.
+- **Within a galaxy** the stars are in groups. The most typical albums are in the middle of a group.
+- **Point at a star** to read which album it is, and choose it to open [its page](collection.md#record). See [how to read a picture](exploring.md#reading).
+- **A faint star** is an outsider: it has little in common with the others. In a ring around a group it is with those it is closest to. Between the galaxies it fits nowhere.
+- **A bundle of thin lines** is one album that ties two galaxies nearly by itself. Each line goes to an album it shares a player with. Choose a bundle to light up its albums, with a card that names them and says through whom. Escape, the cross or an empty place ends it.
+- **As a list** below the picture has what ties the galaxies, and every album by galaxy and group. On a phone there are no lines, and **Show it in the picture** in the list lights up the same albums.
+
+You have an album in more than one pressing? It is one star, and it opens the one you added first.
+
+A load makes the galaxies. With only a few albums they are all in one, without a name. A later load gives new albums a place and leaves the others where they are, until more than one in twenty is new: then everything is divided again. After an update from a version without galaxies, the first page asks for a load.
+
+How the app finds what belongs together is explained on the website, in [From Alike to Galaxies](https://mark-me.github.io/groove-atlas/graphs/galaxies/).
 
 ## 🧭 Where to today? {#today}
 

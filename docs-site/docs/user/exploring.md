@@ -8,7 +8,7 @@ The menu has a part for each question, and this guide a page for each part. A pa
 
 | Menu | Question | What is there |
 | ---- | -------- | ------------- |
-| [**Home**](home.md) | Where do I start? | [Search](home.md#search), [the starry sky](home.md#sky){#sky} and [something of today](home.md#today) |
+| [**Home**](home.md) | Where do I start? | [Search](home.md#search), [the universe](home.md#universe){#sky} and [something of today](home.md#today) |
 | [**Collection**](collection.md) | What do I have? | [Artists](collection.md#artists){#artists} and [Records](collection.md#collection-items){#collection-items}, each with one of today and [the tuner](collection.md#tuner) |
 | | [An artist's page](collection.md#artists-page){#artists-page} | [Everything they made](collection.md#work){#works}: what you have and [what you miss](collection.md#work){#not-in-your-collection}, [Around the artist](collection.md#around){#around} and [Also appears on](collection.md#also-appears-on){#also-appears-on} |
 | [**Discover**](discover.md){#discover} | What do I miss? | An album [worth finding](discover.md#today), [the radar](discover.md#radar), and [a stack](discover.md#stack) to look through |
@@ -18,7 +18,7 @@ The menu has a part for each question, and this guide a page for each part. A pa
 
 ## 👆 How to read a picture {#reading}
 
-The sky, the radar and the pictures of **Figures** work in the same way.
+The universe, the radar and the pictures of **Figures** work in the same way.
 
 - **With a mouse**, point at a part to read what it is, and choose it to open it.
 - **On a touch screen**, tap once to read it. Where it opens something, tap again.

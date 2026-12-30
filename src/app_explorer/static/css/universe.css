@@ -1,0 +1,289 @@
+/* The collection as a universe. analytics/universe.py says where everything is, for each of three
+   widths of the window, and leaves room for the names in the size they have here */
+.universe {
+    position: relative;
+    /* No higher than the window, but not so small that the names do not fit */
+    max-width: max(71rem, min(90rem, calc((100vh - 9rem) * var(--wide))));
+    margin: 0 auto;
+    aspect-ratio: var(--wide);
+}
+
+.universe-galaxy,
+.universe-loose {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+    pointer-events: none;
+}
+
+.universe-galaxy svg {
+    display: block;
+    width: var(--p);
+    margin: 0 auto;
+    overflow: visible;
+}
+
+.universe-galaxy a,
+.universe-loose {
+    pointer-events: auto;
+}
+
+.universe-haze {
+    fill: url(#haze);
+}
+
+.universe circle {
+    fill: var(--groove-yellow);
+    transition: opacity .2s;
+}
+
+.universe-loose {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--groove-yellow);
+    translate: -50% -50%;
+    transition: opacity .2s;
+}
+
+.universe-galaxy .is-faint circle,
+.universe-loose {
+    opacity: .5;
+}
+
+.universe a:focus {
+    outline: none;
+}
+
+.universe .is-chosen circle,
+.universe .is-end circle {
+    fill: var(--groove-coral);
+    opacity: 1;
+}
+
+.universe .is-chosen circle,
+.universe .is-middle circle {
+    stroke: #FFFFFF;
+    stroke-width: 1.5;
+}
+
+.universe-loose.is-chosen {
+    background: var(--groove-coral);
+    opacity: 1;
+    box-shadow: 0 0 0 1.5px #FFFFFF;
+}
+
+.universe.is-tied a:not(.is-end, .is-chosen) circle,
+.universe.is-tied .universe-loose:not(.is-chosen) {
+    opacity: .2;
+}
+
+.universe-name {
+    display: block;
+    padding: 2px 4px;
+    border-radius: .375rem;
+    color: #FFFFFF;
+    font-size: .875rem;
+    line-height: 18px;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.universe-name:hover b,
+.universe-name:focus-visible b {
+    text-decoration: underline;
+}
+
+.universe-name:focus-visible {
+    box-shadow: 0 0 0 2px var(--groove-coral);
+}
+
+.universe-name b {
+    display: block;
+    font-weight: 600;
+}
+
+.universe-name span {
+    color: #C6D3D8;
+    font-size: .8125rem;
+}
+
+.universe-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.universe-lines path {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+}
+
+/* As a group, or they would be brighter where they are over each other */
+.universe-lines g {
+    opacity: .32;
+    transition: opacity .2s;
+}
+
+.universe.is-tied .universe-lines g {
+    opacity: .08;
+}
+
+.universe-lines g.is-chosen,
+.universe.is-tied .universe-lines g.is-chosen {
+    opacity: 1;
+}
+
+.universe-lines .is-chosen path {
+    stroke: var(--groove-coral);
+    stroke-width: 2;
+}
+
+.universe-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.universe-tip {
+    position: absolute;
+    z-index: 2;
+    max-width: 18rem;
+    padding: .125rem .5rem;
+    border-radius: .375rem;
+    background: #06191CE6;
+    color: #FFFFFF;
+    font-size: .875rem;
+    pointer-events: none;
+}
+
+.universe-card {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    width: 22rem;
+    max-height: 75%;
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid #8FA6B2;
+    border-radius: .75rem;
+    background: var(--groove-dusk);
+    font-size: .875rem;
+}
+
+.universe-card.is-left {
+    right: auto;
+    left: 0;
+}
+
+.universe-card .btn-close {
+    float: right;
+    margin: 0 0 .5rem .5rem;
+}
+
+.universe-card ul,
+.universe-ties,
+.universe-ties ul,
+.universe-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.universe-card li {
+    padding: .25rem 0;
+}
+
+.universe-card li span {
+    display: block;
+}
+
+.universe-ties > li {
+    max-width: 50rem;
+    padding: .75rem 0;
+}
+
+.universe-ties p {
+    margin-bottom: .25rem;
+}
+
+.universe-ties ul {
+    padding-left: 1rem;
+}
+
+.universe-ties .pill {
+    margin-top: .5rem;
+}
+
+.universe-list {
+    columns: 18rem;
+}
+
+.universe-list li {
+    padding: .0625rem 0;
+    break-inside: avoid;
+}
+
+.universe-lines.is-middle {
+    display: none;
+}
+
+@media (max-width: 1199.98px) {
+    .universe {
+        max-width: 56rem;
+        aspect-ratio: var(--middle);
+    }
+
+    .universe-galaxy,
+    .universe-loose {
+        top: var(--my);
+        left: var(--mx);
+        width: var(--mw);
+    }
+
+    .universe-galaxy svg { width: var(--mp); }
+    .universe-lines.is-wide { display: none; }
+    .universe-lines.is-middle { display: block; }
+}
+
+@media (max-width: 767.98px) {
+    .universe {
+        max-width: 28rem;
+        aspect-ratio: var(--narrow);
+    }
+
+    .universe-galaxy,
+    .universe-loose {
+        top: var(--ny);
+        left: var(--nx);
+        width: var(--nw);
+    }
+
+    .universe-galaxy svg { width: var(--np); }
+
+    .universe-lines.is-middle,
+    .universe-has-lines {
+        display: none;
+    }
+
+    .universe-card {
+        position: fixed;
+        inset: auto .5rem .5rem !important;
+        width: auto;
+        max-height: 60vh;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .universe circle,
+    .universe-loose,
+    .universe-lines g {
+        transition: none;
+    }
+}

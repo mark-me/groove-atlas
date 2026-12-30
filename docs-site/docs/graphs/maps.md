@@ -33,6 +33,6 @@ Then the names are moved apart until none is over another. That costs a little t
 
 ## 🚪 From here {#from-here}
 
-- **In the app**: [The starry sky](../user/home.md#sky) and [the network around one artist](../user/connections.md#connections).
+- **In the app**: [The universe](../user/home.md#universe) and [the network around one artist](../user/connections.md#connections).
 - **In the code**: [Web App](../developer/web-app.md) has how the network is drawn, [the universe](../project/features/universe.md#build) how the stars get their places, and [a map of styles](../project/features/style-map.md#code) the springs.
 - **Next**: [What a graph can and cannot say](trust.md)

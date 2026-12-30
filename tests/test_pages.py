@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 from fake_discogs import UNKNOWN_RELEASE
 
+from db_operations import DBStorage
 from utils.backup_cleaner import BackupCleaner
 
 
@@ -135,9 +136,10 @@ def test_the_files_for_installing_the_app_are_there(client):
     assert client.get("/offline.html").status_code == 200
 
 
-def test_the_pictures_of_the_brand_are_there(load, client):
-    # Only a compilation: without an artist for the sky, the first page has the banner
+def test_the_pictures_of_the_brand_are_there(load, app_dir, client):
+    # In a database that no load has divided into galaxies, the first page has the banner
     load(17)
+    DBStorage(str(app_dir / "collection.db")).execute_sql("DROP TABLE album_place")
 
     pictures = set(re.findall(r'(?:src|href)="(/static/(?:icons|images)/[^"]+)"', client.get("/").text))
 

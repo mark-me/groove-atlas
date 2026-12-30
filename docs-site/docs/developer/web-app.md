@@ -12,7 +12,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page with the search, the starry sky and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest |
+| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest |
 | `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
 | `/artists` | One artist of today, the tuner, and the artists of the station. `genre=` and `style=` choose the station, `q=` searches in its place, `shown=` is how many to show, and `another=<id_artist>` opens with one at random that is not this one |
 | `/artists_search`, `/artists_more` | HTMX: what `q=` finds; the last 24 of `shown=`, to add to the list |
@@ -117,13 +117,15 @@ The text about an artist is in the database as Discogs has it, with codes such a
 
 `tape` in `analytics/tape.py` gives each record its place in time for the tape of **People**. `SQL_YEAR` in `analytics/artists.py` is the year of the music on a record: that of its master in the lists of the artists, or else of the pressing; `is_of_music` says which.
 
-`sky` in `analytics/sky.py` places the stars of the first page in their galaxies, and the galaxies in two skies: for a wide screen and for a phone. `static/css/sky.css` chooses one. Nothing in it is random, so the same collection gives the same sky.
+`universe` in `analytics/universe.py` places the stars of the first page in their galaxies, and the galaxies in three pictures: for a wide screen, a tablet and a phone, where they are below each other. `static/css/universe.css` chooses one, and leaves the room for the names that `universe.py` counts on, so those two belong together. Of sixty orders of the galaxies it takes one that is hardly higher than the best, with the shortest lines. The dice always fall the same, so the same collection gives the same picture. `tests/test_universe_picture.py` checks that nothing is on top of another, up to four thousand albums.
 
-`first_page` in `analytics/home.py` gives the sky and the cards below it. The day decides which release and which person a card has. `keep` in `analytics/keep.py` keeps the answer in memory, as working it out takes a few times as long as the page, until the database, `hidden.yml` or the day is another. **Discover** keeps what it found for the last choices in the same way.
+The name of an album is in that page once, in the list. `static/universe.js` gives each star its name from there, and takes the star or the line that is nearest to the pointer. Without JavaScript the stars are for a mouse only, and hidden from a screen reader; the list has it all.
+
+`first_page` in `analytics/home.py` gives the universe and the cards below it. The day decides which release and which person a card has, and not where the stars are, so those are kept apart. `keep` in `analytics/keep.py` keeps the answer in memory, as working it out takes a few times as long as the page, until the database, `hidden.yml` or the day is another. **Discover** keeps what it found for the last choices in the same way.
 
 The colours of the pictures have a name in `static/css/style.css`, such as `--groove-yellow`; what each means is in [What the pictures share](../project/features/index.md#pictures).
 
-`rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures** and the sky use it.
+`rays` in `analytics/figures.py` works out the record of **Figures**, around 0, 0 in an SVG; the bars below it are HTML. `static/one_stop.js` makes the parts of a picture one stop for the keyboard, with the arrows to go from one to the next. **Figures** and the universe use it.
 
 `Value.loads` in `analytics/value.py` reads the amounts that Discogs gives as text, such as `€1,234.50`, and keeps the loads in the currency of the last one. `wave` works out where they are: across in percent, so the page can be wide or narrow, and up in pixels. The bars are HTML, the line and the band behind them an SVG that stretches.
 

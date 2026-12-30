@@ -145,7 +145,7 @@ In this order:
 | `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The two tables for similarity |
 | `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex`, `artist_edge` and `artist_community` |
 | `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
-| `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page that is being built |
+| `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page |
 
 ### The network of artists {#network}
 
