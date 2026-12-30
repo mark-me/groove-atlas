@@ -47,15 +47,16 @@ How the app decides who belongs with whom, and what the pictures can and cannot 
 
 ## 🎷 People {#people}
 
-The same drummer or producer can be on ten of your records without you knowing it. The second tab lists who is on two or more of your records by others, those on the most first, with what they mostly do. The search field filters while you type.
+The same drummer or producer can be on ten of your records without you knowing it. The second tab lists who is on two or more of your albums by others, those on the most first, with what they mostly do. The search field filters while you type.
 
 ![The page People: a track per musician with a block for each record, and one record chosen that two of them are on](../images/screens/people.webp){ .screenshot loading=lazy }
 
-Above the list, the first twelve are tracks on a tape. Each block is one of your records, at the year of its music. A record is at the same place on every track, so blocks above each other are people who are on it together. Choose a block to mark them, and to read below the tape which record it is and what each did there.
+Above the list, the first twelve are tracks on a tape. Each block is one of your albums, at the year of its music. A record is at the same place on every track, so blocks above each other are people who are on it together. Choose a block to mark them, and to read below the tape which record it is and what each did there.
 
 Choose a name to see [the page of that person](#person). For an artist in your collection, their records by others are a part of the artist's page.
 
 - **Who counts** is who plays, sings, arranges, conducts or produces, on a whole record or on one track. Writing, recording, mastering and design do not count, as in [Connections](#connections).
+- **Two pressings of one album** are [one album](collection.md#pressings).
 - **Records of their own group** do not count for the list, nor those under another name of theirs. They are apart on [the person's page](#person).
 - **The page of a record** names all its people, also those who are on no other record of yours.
 - **Their pictures** come in [over several loads](connect-discogs.md#pictures). Who has none yet gets a standard one.
@@ -63,15 +64,15 @@ Choose a name to see [the page of that person](#person). For an artist in your c
 
 ### The page of a person {#person}
 
-The top says on how many of your records by others someone is, what they mostly do and between which years, and which groups of your collection they are in.
+The top says on how many of your albums by others someone is, what they mostly do and between which years, and which groups of your collection they are in.
 
 ![The page of a person: what they mostly do and between which years, and a track for each galaxy they played in](../images/screens/person.webp){ .screenshot loading=lazy }
 
 - **Through the galaxies** has a track for each [galaxy](home.md#universe) someone played in, with a block for each album of yours, at its year. So you see who stayed in one corner, who left it, and who went back and forth. See [below](#career).
-- **On your records by others** has the covers of those records, by the year of the music, with what they did on each.
+- **On your albums by others** has the covers of those albums, by the year of the music, with what they did on each.
 - **With their own groups** has the records of a group they are in, or under another name of theirs.
 - **In the scene of** leads to [the scene](#scenes) someone is in, if any.
-- **Often together with** names up to six people who are on two or more of these records with them, those on the most first. Choose one to walk on from there.
+- **Often together with** names up to six people who are on two or more of these albums with them, those on the most first. Choose one to walk on from there.
 
 Of a long list you see the first covers, and **Show more** adds the next ones.
 

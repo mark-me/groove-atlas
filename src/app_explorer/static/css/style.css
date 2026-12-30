@@ -418,6 +418,18 @@ body:has(.htmx-request) .waiting g {
     object-fit: cover;
 }
 
+/* An album that you have more than once: the edge of another cover behind this one */
+.several {
+    display: block;
+    color: var(--groove-yellow);
+}
+
+p .several { display: inline; }
+
+.covers li:has(.several) img {
+    box-shadow: .25rem -.25rem 0 -1px var(--groove-ground), .25rem -.25rem 0 0 var(--groove-teal);
+}
+
 .covers.is-faces li {
     text-align: center;
 }

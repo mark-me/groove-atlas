@@ -7,9 +7,28 @@ from db_operations import DBStorage
 # Of each artist, a load gets the details of so many of the best known that are missing
 ALBUMS_PER_ARTIST = 10
 
+# Which releases of the collection are the same album: the master, or minus the release without one
+SQL_ALBUM = """(
+    SELECT ci.id_release,
+        COALESCE(NULLIF(MAX(ci.id_master), 0), NULLIF(MAX(r.id_master), 0), -ci.id_release) AS id_album
+    FROM collection_items ci
+    LEFT JOIN release r ON r.id_release = ci.id_release
+    GROUP BY ci.id_release
+)"""
+
+# The same, with the pressing of the album that was added first (`id_first`): the one that the pages show
+SQL_PRESSINGS = f"""(
+    SELECT one.id_release, one.id_album,
+        FIRST_VALUE(one.id_release) OVER (
+            PARTITION BY one.id_album ORDER BY MIN(ci.date_added) NULLS LAST, one.id_release
+        ) AS id_first
+    FROM {SQL_ALBUM} one INNER JOIN collection_items ci ON ci.id_release = one.id_release
+    GROUP BY one.id_release, one.id_album
+)"""
+
 # What is in the collection, for after WITH. A master stands for all versions of an album: having one
-# version is having the album.
-SQL_OWNED = """
+# version is having the album. What it leads to is the pressing that was added first.
+SQL_OWNED = f"""
     owned AS (
         SELECT 'release' AS type, id_release AS id, id_release FROM collection_items
         UNION ALL
@@ -19,18 +38,11 @@ SQL_OWNED = """
         INNER JOIN collection_items ci ON ci.id_release = r.id_release
     ),
     owned_once AS (
-        SELECT type, id, MIN(id_release) AS id_release_owned FROM owned GROUP BY type, id
+        SELECT owned.type, owned.id, MIN(pressing.id_first) AS id_release_owned
+        FROM owned INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = owned.id_release
+        GROUP BY owned.type, owned.id
     )
 """
-
-# Which releases of the collection are the same album: the master, or minus the release without one
-SQL_ALBUM = """(
-    SELECT ci.id_release,
-        COALESCE(NULLIF(MAX(ci.id_master), 0), NULLIF(MAX(r.id_master), 0), -ci.id_release) AS id_album
-    FROM collection_items ci
-    LEFT JOIN release r ON r.id_release = ci.id_release
-    GROUP BY ci.id_release
-)"""
 
 
 def sql_missing(db: DBStorage, with_hidden: bool = False) -> str:

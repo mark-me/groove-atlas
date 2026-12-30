@@ -73,7 +73,7 @@ def test_the_year_is_that_of_the_music(load, credit, years, client):  # noqa: F8
     page = client.get("/people").text
 
     assert re.findall(r'data-by="[^"]*?(\d+)"', page.partition('data-name="Max"')[2].partition("tape-track")[0]) == ["1971", "1980"]
-    assert "1 of their records has no year" in page
+    assert "1 of their albums has no year" in page
 
 
 def test_the_first_twelve_have_a_track_also_of_a_search(load, credit, tracks):  # noqa: F811

@@ -5,7 +5,7 @@ import { oneStop, readBelow } from './one_stop.js';
 const tab = { value: 'value', changed: 'value', purchases: 'value', desk: 'value', wanted: 'rare' }[location.hash.slice(1)];
 if (tab && !document.querySelector(location.hash)) location.replace(`/figures/${tab}${location.hash}`);
 
-// The label of the record says which year you point at, and how many records it has
+// The label of the record says which year you point at, and how many there are
 oneStop([...document.querySelectorAll('.figures-year')], ray => {
     document.getElementById('ray-year').textContent = ray.dataset.year;
     document.getElementById('ray-qty').textContent = ray.dataset.qty;

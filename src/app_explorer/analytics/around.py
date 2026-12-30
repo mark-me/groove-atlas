@@ -2,6 +2,7 @@
 
 import math
 
+from app_explorer.missing import SQL_PRESSINGS
 from app_explorer.names import plain_name
 
 from .artists import SQL_MEMBERS
@@ -109,8 +110,8 @@ class Around(People):
             return
         ids = ", ".join(str(int(artist["id_artist"])) for artist in artists)
         sql = f"""
-            SELECT ra.id_artist, COUNT(DISTINCT ra.id_release) FROM release_artists ra
-            INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+            SELECT ra.id_artist, COUNT(DISTINCT pressing.id_album) FROM release_artists ra
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = ra.id_release
             INNER JOIN artist a ON a.id_artist = ra.id_artist
             WHERE ra.id_artist IN ({ids}) GROUP BY 1
         """

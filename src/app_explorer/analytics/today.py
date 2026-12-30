@@ -119,7 +119,7 @@ class Today(Around):
         """
         listed = ", ".join(map(str, ids))
         here = {}
-        for credit in self._credits(f"AND c.id_release IN ({listed})"):
+        for credit in self._credits(f"AND pressing.id_first IN ({listed})"):
             if credit["id_artist"] not in by:
                 person = here.setdefault(credit["id_artist"], self._who(credit) | {"roles": []})
                 person["roles"] += [role for role in credit["roles"] if role not in person["roles"]]

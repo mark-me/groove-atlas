@@ -1,5 +1,5 @@
 {# The parts of Discover. `chosen` is the choice as it is in the address #}
-{% from 'macro_cards.html' import by_artists, have_it, not_for_me, on_wantlist, records as count_records, to_missed %}
+{% from 'macro_cards.html' import albums as count_albums, by_artists, have_it, not_for_me, on_wantlist, to_missed %}
 
 {% macro names(artists) %}{{ artists|map(attribute='name_artist')|map('plain_name')|join(' and ') }}{% endmacro %}
 
@@ -19,8 +19,8 @@
       {% for reason in album.reasons %}
       <li>
         {% if reason == 'wanted' %}<a class="is-yellow" href="{{ url_for('discover', wantlist='only') }}"><b>On your wantlist</b> See what else is on it</a>
-        {% elif reason == 'person' %}{% set person = album.people[0] %}<a class="is-yellow" href="{{ url_for('person', id_artist=person.id_artist) }}"><b>{{ person.name_artist }} is on it</b> {{ person.roles[:2]|join(' and ') }}, and on {{ count_records(person.qty_others) }} you have by others</a>
-        {% elif reason == 'records' %}<a class="is-teal" href="{{ url_for('artist', id_artist=album.artist.id_artist) }}"><b>You have {{ count_records(album.qty_records) }} by {{ album.artist.name_artist|plain_name }}</b> See them, and what else you miss</a>
+        {% elif reason == 'person' %}{% set person = album.people[0] %}<a class="is-yellow" href="{{ url_for('person', id_artist=person.id_artist) }}"><b>{{ person.name_artist }} is on it</b> {{ person.roles[:2]|join(' and ') }}, and on {{ count_albums(person.qty_others) }} you have by others</a>
+        {% elif reason == 'records' %}<a class="is-teal" href="{{ url_for('artist', id_artist=album.artist.id_artist) }}"><b>You have {{ count_albums(album.qty_records) }} by {{ album.artist.name_artist|plain_name }}</b> See them, and what else you miss</a>
         {% else %}<div class="is-coral"><b>{{ have_it(album.qty_has) }}</b> Number {{ album.place }} of the best known you miss</div>{% endif %}
       </li>
       {% endfor %}
@@ -107,7 +107,7 @@
     <p>{{ by_artists(album.artists) }}{% if album.year %}, {{ album.year }}{% endif %}</p>
     {% if album.is_wanted %}<p>{{ on_wantlist() }}</p>{% endif %}
     {% if album.qty_has %}<p>{{ have_it(album.qty_has) }}</p>{% endif %}
-    <p>You have {{ count_records(album.qty_records) }} by {{ album.artist.name_artist|plain_name if album.artists|length > 1 else 'them' }}</p>
+    <p>You have {{ count_albums(album.qty_records) }} by {{ album.artist.name_artist|plain_name if album.artists|length > 1 else 'them' }}</p>
     {% if album.people %}<p>You know {% for person in album.people[:3] %}<a href="{{ url_for('person', id_artist=person.id_artist) }}">{{ person.name_artist }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if album.people|length > 3 %} and {{ album.people|length - 3 }} more{% endif %} on it</p>{% endif %}
   </div>
 </li>

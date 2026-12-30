@@ -3,7 +3,9 @@
 import math
 from collections import Counter
 
-from .artists import SQL_YEAR
+from app_explorer.missing import SQL_PRESSINGS
+
+from .artists import SQL_ALBUMS, SQL_YEAR
 from .collection import Collection
 from .years import year_step
 
@@ -14,17 +16,17 @@ NAMES = 290
 # Free at the top, between the last year and the first
 GAP = 14
 MAX_YEARS_NAMED = 9
-# The years that records can be chosen by. That of the pressing is of the record itself, as each copy counts
+# The years that records can be chosen by, besides that of the music
 SQL_BY = {
-    "music": "y.year", "pressing": "NULLIF(ci.year_released, 0)", "added": "TRY_CAST(LEFT(ci.date_added, 4) AS INTEGER)",
+    "pressing": "NULLIF(ci.year_released, 0)", "added": "TRY_CAST(LEFT(ci.date_added, 4) AS INTEGER)",
 }
 
 
 class Figures(Collection):
-    """Counts the records of the collection per year. One that is there twice counts twice."""
+    """Counts the collection per year: albums by the year of the music, and otherwise every copy."""
 
     def music(self) -> dict:
-        """How many records have music from each year.
+        """How many albums have music from each year.
 
         Returns:
             dict: The `years`, each with a `qty`, also those in between without any; how many have
@@ -32,8 +34,7 @@ class Figures(Collection):
                 how many are `without_year`.
         """
         sql = f"""
-            SELECT y.year, y.is_of_music, COUNT(*) FROM collection_items ci
-            INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release GROUP BY ALL
+            SELECT year, is_of_music, COUNT(*) FROM {SQL_ALBUMS} GROUP BY ALL
         """
         rows = self.read_sql(sql).rows()
         found = Counter()
@@ -117,18 +118,35 @@ class Figures(Collection):
         """The records of one year.
 
         Args:
-            by (str): Which year that is, one of `SQL_BY`.
+            by (str): Which year that is: `music`, for albums, or one of `SQL_BY`.
             year (int): The year, 0 for the records of which it is not known.
 
         Returns:
-            list: The records, by title, each with the `year` of its music and its `year_pressing`.
+            list: The records, by title, each with the `year` of its music and its `year_pressing`. An
+                album has its `qty_pressings` and `qty_copies` too, and the formats of all pressings.
         """
+        if by == "music":
+            sql = f"SELECT *, url_thumb AS url_thumbnail FROM {SQL_ALBUMS} WHERE COALESCE(year, 0) = :year ORDER BY UPPER(title), id_release"
+            items = self._add_nested_information(lst_items=self.read_sql(sql, year=year).to_dicts())
+            formats = self._formats_of_albums()
+            return [item | {"formats": formats.get(item["id_release"], [])} for item in items]
         sql = f"""
             SELECT ci.id_release, ci.title, ci.url_thumbnail, ci.url_cover, y.year, y.year_pressing
             FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
             WHERE COALESCE({SQL_BY[by]}, 0) = :year ORDER BY UPPER(ci.title), ci.id_release
         """
         return self._add_nested_information(lst_items=self.read_sql(sql, year=year).to_dicts())
+
+    def _formats_of_albums(self) -> dict:
+        """The formats of all pressings of each album, by the pressing that was added first."""
+        sql = f"""
+            SELECT DISTINCT pressing.id_first, rf.name_format FROM release_formats rf
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = rf.id_release ORDER BY ALL
+        """
+        found = {}
+        for id_first, name_format in self.read_sql(sql).rows():
+            found.setdefault(id_first, []).append({"name_format": name_format})
+        return found
 
 
 def _filled(found: dict) -> list:

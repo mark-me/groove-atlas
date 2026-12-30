@@ -2,11 +2,12 @@
 
 from collections import Counter
 
+from app_explorer.missing import SQL_PRESSINGS
 from app_explorer.names import NOBODY, name_without_page, plain_name
 from app_explorer.roles import on_the_record
 from db_operations import DBStorage
 
-from .artists import SQL_MEMBERS, SQL_PICTURE, SQL_YEAR
+from .artists import SQL_ALBUMS, SQL_MEMBERS, SQL_PICTURE
 from .paging import divide
 from .tape import TRACKS, tape
 
@@ -26,7 +27,10 @@ QTY_TOGETHER = 6
 
 
 class People(DBStorage):
-    """Who is on the records of the collection, by the credits that also make a tie in the network."""
+    """Who is on the records of the collection, by the credits that also make a tie in the network.
+
+    A record is an album here: who is on one pressing of it is on the album, and two pressings are one.
+    """
 
     def all(self, text_search: str = "", page: int = 1) -> dict:
         """A page of who is on several records of others, those on the most first.
@@ -81,7 +85,8 @@ class People(DBStorage):
         sql = f"""
             SELECT COUNT(DISTINCT ra.id_artist) FROM release_artists ra
             INNER JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ra.id_artist NOT IN {NOBODY} AND ra.id_release IN ({", ".join(map(str, ids))})
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = ra.id_release
+            WHERE ra.id_artist NOT IN {NOBODY} AND pressing.id_first IN ({", ".join(map(str, ids))})
         """
         self._add_pictures([person])
         return person | {"qty_records": len(ids), "qty_artists": self.read_sql(sql).item()}
@@ -158,10 +163,11 @@ class People(DBStorage):
     def _groups_with_records(self, id_artist: int) -> list:
         """The groups someone is or was in that the collection has records of, by name."""
         sql = f"""
-            SELECT DISTINCT a.id_artist, a.name_artist, ra.id_release FROM {SQL_MEMBERS} g
+            SELECT DISTINCT a.id_artist, a.name_artist, pressing.id_first FROM {SQL_MEMBERS} g
             INNER JOIN artist a ON a.id_artist = g.id_group
             INNER JOIN release_artists ra ON ra.id_artist = a.id_artist
-            WHERE g.id_member = :id AND ra.id_release IN (SELECT id_release FROM collection_items)
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = ra.id_release
+            WHERE g.id_member = :id
         """
         groups = {}
         for id_group, name, id_release in self.read_sql(sql, id=id_artist).iter_rows():
@@ -171,7 +177,7 @@ class People(DBStorage):
 
     def _together(self, id_artist: int, ids: list) -> list:
         """Who else is on several of these records, those on the most first."""
-        credits = self._credits(f"AND c.id_artist <> :id AND c.id_release IN ({', '.join(map(str, ids))})", id=id_artist)
+        credits = self._credits(f"AND c.id_artist <> :id AND pressing.id_first IN ({', '.join(map(str, ids))})", id=id_artist)
         qty = Counter(credit["id_artist"] for credit in credits)
         people = {credit["id_artist"]: self._who(credit) for credit in credits}
         found = [person | {"qty_records": qty[id_]} for id_, person in people.items() if qty[id_] >= QTY_RECORDS]
@@ -181,7 +187,7 @@ class People(DBStorage):
         return found
 
     def of_record(self, id_release: int) -> list:
-        """Who is on a record, the artists it is by included.
+        """Who is on this pressing of a record, the artists it is by included.
 
         Args:
             id_release (int): The id of the record.
@@ -189,7 +195,7 @@ class People(DBStorage):
         Returns:
             list: Each person once, by name, with their `roles` and picture.
         """
-        credits = self._credits("AND c.id_release = :id", id=id_release)
+        credits = self._credits("AND c.id_release = :id", per_pressing=True, id=id_release)
         people = [self._who(credit) | {"roles": credit["roles"]} for credit in credits]
         self._add_pictures(people)
         return sorted(people, key=lambda p: (p["name_artist"].casefold(), p["id_artist"]))
@@ -212,8 +218,11 @@ class People(DBStorage):
         by = ", ".join(str(id_) for id_ in self.read_sql(sql, id=id_release)["id_artist"]) or "NULL"
         others = {person["id_artist"]: [] for person in people}
         for credit in self._credits(f"""AND c.id_artist IN ({", ".join(map(str, others))})
-            AND c.id_release NOT IN (SELECT id_release FROM release_artists WHERE id_artist IN ({by}))
-            AND c.id_release <> :id""", id=id_release):
+            AND pressing.id_album NOT IN (
+                SELECT p.id_album FROM pressing p INNER JOIN release_artists ra ON ra.id_release = p.id_release
+                WHERE ra.id_artist IN ({by})
+            )
+            AND pressing.id_album IS DISTINCT FROM (SELECT id_album FROM pressing WHERE id_release = :id)""", id=id_release):
             others[credit["id_artist"]].append(credit["id_release"])
         records = self._records({id_ for ids in others.values() for id_ in ids})
         for person in people:
@@ -271,7 +280,11 @@ class People(DBStorage):
         roles = {key: _roles_on(some) for key, some in credits.items()}
         people, records = self._known({id_ for some in roles.values() for id_ in some})
         made_by = {}
-        for id_artist, id_release in self.read_sql("SELECT id_artist, id_release FROM release_artists").iter_rows():
+        sql = f"""
+            SELECT ra.id_artist, pressing.id_first FROM release_artists ra
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = ra.id_release
+        """
+        for id_artist, id_release in self.read_sql(sql).iter_rows():
             made_by.setdefault(id_release, set()).add(id_artist)
         found = {}
         for key, some in roles.items():
@@ -300,9 +313,10 @@ class People(DBStorage):
             records.setdefault(credit["id_artist"], set()).add(credit["id_release"])
         # Who a record is by does not need to have a credit on it
         sql = f"""
-            SELECT DISTINCT ra.id_artist, a.name_artist, ra.id_release FROM release_artists ra
+            SELECT DISTINCT ra.id_artist, a.name_artist, pressing.id_first FROM release_artists ra
             INNER JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ra.id_artist IN ({ids}) AND ra.id_release IN (SELECT id_release FROM collection_items)
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = ra.id_release
+            WHERE ra.id_artist IN ({ids})
         """
         for id_artist, name, id_release in self.read_sql(sql).iter_rows():
             people[id_artist] = {"id_artist": id_artist, "name_artist": plain_name(name), "has_artist_page": True}
@@ -342,11 +356,14 @@ class People(DBStorage):
     def _who(credit: dict) -> dict:
         return {key: credit[key] for key in ("id_artist", "name_artist", "has_artist_page")}
 
-    def _credits(self, condition: str = "", **parameters) -> list:
+    def _credits(self, condition: str = "", per_pressing: bool = False, **parameters) -> list:
         """Who is on which record of the collection, once per person and record.
 
         Args:
-            condition (str): What to narrow the credits `c` to, with a `:name` for each value.
+            condition (str): What to narrow the credits `c` to, with a `:name` for each value. Which
+                record each is on is in `pressing`: see `SQL_PRESSINGS`.
+            per_pressing (bool): Whether each pressing is a record by itself. Otherwise those of an
+                album are together, under the one that was added first.
             **parameters: The values.
 
         Returns:
@@ -354,7 +371,8 @@ class People(DBStorage):
                 `is_own` is for a record under their own or another name, or of a group they are in.
         """
         sql = f"""
-            WITH belongs AS (
+            WITH pressing AS MATERIALIZED {SQL_PRESSINGS},
+            belongs AS (
                 SELECT id_artist AS one, id_alias AS other FROM artist_aliases
                 UNION SELECT id_group, id_member FROM {SQL_MEMBERS}
             ),
@@ -362,24 +380,26 @@ class People(DBStorage):
                 SELECT one AS id_artist, other AS id_owner FROM belongs
                 UNION SELECT other, one FROM belongs
             )
-            SELECT c.id_artist, c.id_release, c.role,
+            SELECT c.id_artist, {"c.id_release" if per_pressing else "pressing.id_first"} AS id_release, c.role,
                 COALESCE(a.name_artist, c.name_artist) AS name_artist,
                 a.id_artist IS NOT NULL AND c.id_artist IN (
                     SELECT ra.id_artist FROM release_artists ra
-                    INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+                    INNER JOIN pressing p ON p.id_release = ra.id_release
                 ) AS has_artist_page,
-                (c.id_artist, c.id_release) IN (
-                    SELECT (id_artist, id_release) FROM release_artists
+                (c.id_artist, pressing.id_album) IN (
+                    SELECT (ra.id_artist, p.id_album) FROM release_artists ra
+                    INNER JOIN pressing p ON p.id_release = ra.id_release
                     UNION
-                    SELECT (own.id_artist, ra.id_release) FROM release_artists ra
+                    SELECT (own.id_artist, p.id_album) FROM release_artists ra
+                    INNER JOIN pressing p ON p.id_release = ra.id_release
                     INNER JOIN own ON own.id_owner = ra.id_artist
                 ) AS is_own
             FROM {SQL_CREDITS} c
+            INNER JOIN pressing ON pressing.id_release = c.id_release
             LEFT JOIN artist a ON a.id_artist = c.id_artist
             WHERE c.id_artist NOT IN {NOBODY}
-                AND c.id_release IN (SELECT id_release FROM collection_items)
                 {condition}
-            ORDER BY c.id_artist, c.id_release, c.role
+            ORDER BY c.id_artist, 2, c.role
         """
         found = {}
         for row in self.read_sql(sql, **parameters).iter_rows(named=True):
@@ -393,27 +413,26 @@ class People(DBStorage):
         return list(found.values())
 
     def _records(self, ids: set) -> dict:
-        """What the pages show of records in the collection.
+        """What the pages show of albums in the collection.
 
         Args:
-            ids (set): The records.
+            ids (set): The albums, each by its pressing that was added first.
 
         Returns:
-            dict: Per id the `title`, the `year` of the music, `url_thumb`, `url_cover` and the
-                `artists` by name, whose `name_artist` is None for who has no page.
+            dict: Per id the `title`, the `year` of the music, `url_thumb`, `url_cover`,
+                `qty_pressings`, `qty_copies` and the `artists` by name, whose `name_artist` is None for who has no page.
         """
         listed = ", ".join(map(str, ids)) or "NULL"
         sql = f"""
-            SELECT ci.id_release, MAX(ci.title) AS title, MAX(y.year) AS year,
-                MAX(ci.url_thumbnail) AS url_thumb, MAX(ci.url_cover) AS url_cover
-            FROM collection_items ci INNER JOIN {SQL_YEAR} y ON y.id_release = ci.id_release
-            WHERE ci.id_release IN ({listed}) GROUP BY ci.id_release
+            SELECT id_release, title, year, url_thumb, url_cover, qty_pressings, qty_copies
+            FROM {SQL_ALBUMS} WHERE id_release IN ({listed})
         """
         records = {row["id_release"]: row | {"artists": []} for row in self.read_sql(sql).to_dicts()}
         sql = f"""
-            SELECT DISTINCT ra.id_release, ra.id_artist, a.name_artist FROM release_artists ra
+            SELECT DISTINCT pressing.id_first AS id_release, ra.id_artist, a.name_artist FROM release_artists ra
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = ra.id_release
             LEFT JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ra.id_release IN ({listed}) ORDER BY a.name_artist
+            WHERE pressing.id_first IN ({listed}) ORDER BY a.name_artist
         """
         for row in self.read_sql(sql).to_dicts():
             if row["id_release"] in records:

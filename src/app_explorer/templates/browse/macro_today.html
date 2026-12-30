@@ -1,5 +1,5 @@
 {# What Artists and Records open with: one of today, large, with ways to go on from there #}
-{% from 'macro_cards.html' import by_names, records as count_records, years %}
+{% from 'macro_cards.html' import albums as count_albums, by_names, several, years %}
 
 {% macro way(address, head, text, colour) %}
   <li><a href="{{ address }}" class="is-{{ colour }}"><b>{{ head }}</b> {{ text }}</a></li>
@@ -28,7 +28,8 @@
     <p>
       {{- by_names(record.artists) }}
       {%- if record.year %}{% if record.artists %}, {% endif %}{{ record.year }}{% endif %}
-      {%- if record.styles %} · {{ (record.styles|sort)[:2]|join(', ') }}{% endif -%}
+      {%- if record.styles %} · {{ (record.styles|sort)[:2]|join(', ') }}{% endif %}
+      {%- if record.qty_pressings > 1 or record.qty_copies > 1 %} · {{ several(record) }}{% endif -%}
     </p>
     {% if record.added %}<p class="opener-since">In your collection since {{ record.added.strftime('%B %Y') }}</p>{% endif %}
   </div>
@@ -50,7 +51,7 @@
     <p class="opener-why">Out of your collection{% if request.args.get('another') is none %} today{% endif %}</p>
     <h2>{{ artist.name }}</h2>
     <p>
-      {{- count_records(artist.qty) }}
+      {{- count_albums(artist.qty) }}
       {%- if artist.first_year %}, {{ years(artist.first_year, artist.last_year) }}{% endif %}
       {%- if artist.styles %} · {{ artist.styles|join(', ') }}{% endif -%}
     </p>
@@ -58,8 +59,8 @@
   </div>
   <div class="opener-on">
     <ul>
-      {% if artist.person %}{{ way(url_for('person', id_artist=artist.person.id_artist), '%s is on their %s'|format(artist.person.name_artist, 'record' if artist.qty == 1 else 'records'), 'and on %s by others'|format(count_records(artist.person.qty_others)), 'yellow') }}{% endif %}
-      {% if artist.group %}{{ way(url_for('artist', id_artist=artist.group.id_artist), ('Also in ' if artist.group.is_member else 'Shares a member with ') ~ artist.group.name, 'you have %s by them'|format(count_records(artist.group.qty)), 'teal') }}{% endif %}
+      {% if artist.person %}{{ way(url_for('person', id_artist=artist.person.id_artist), '%s is on their %s'|format(artist.person.name_artist, 'album' if artist.qty == 1 else 'albums'), 'and on %s by others'|format(count_albums(artist.person.qty_others)), 'yellow') }}{% endif %}
+      {% if artist.group %}{{ way(url_for('artist', id_artist=artist.group.id_artist), ('Also in ' if artist.group.is_member else 'Shares a member with ') ~ artist.group.name, 'you have %s by them'|format(count_albums(artist.group.qty)), 'teal') }}{% endif %}
       {% if artist.missing %}{{ missing_way(artist.missing, 'them') }}{% endif %}
     </ul>
     {{ buttons(url_for('artist', id_artist=artist.id_artist), 'artist', artist.id_artist) }}

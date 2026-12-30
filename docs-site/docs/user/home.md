@@ -61,7 +61,7 @@ An album you buy becomes a star of its own with the next load. After an update f
 - **An album came** on the day you added its first record at Discogs.
 - **At the start** is everything up to the last day on which you entered many records at once, as those dates do not say when you got them. A large purchase much later is not part of it.
 - **What changed the most** is above the picture: the galaxy that got a larger part of what came later than it had at the start, and the one that got a smaller part. Below the slider it says when a galaxy got clearly more of a year than of the other years.
-- **The numbers of each year** has it all as a list, with a link to the records of a year in [Years](figures.md#years). That counts records: a second pressing of an album is one more there, and not here.
+- **The numbers of each year** has it all as a list, with a link to the records of a year in [Years](figures.md#years). That is about when you added them, and counts records: a second pressing of an album is one more there, and not here.
 - **What you sold** is not in it, as Discogs does not list it any more. And the galaxies are those of now.
 
 The button is there when thirty albums or more came after the start, over at least a year. **As it is now** or Escape goes back. If your device asks for less motion there is no **Play**.
@@ -76,7 +76,7 @@ Four cards with something of your collection, another each day:
 | ---- | ----- |
 | **Out of your collection** | The [record of today](collection.md#today) |
 | **Worth finding** | The album that [Discover](discover.md#today) opens with, which leads to [its page](discover.md#album) or else Discogs |
-| **On many of your records** | One of the twelve [people](connections.md#people) who play on the most of your records by others |
+| **On many of your albums** | One of the twelve [people](connections.md#people) who play on the most of your albums by others |
 | **When your music is from** | The [year](figures.md#years) that most of your music is from |
 
 Choose a card to open it. The link at the foot of a card leads to more of the same. A card that has nothing to show is not there.

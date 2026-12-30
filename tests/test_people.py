@@ -86,7 +86,7 @@ def covers(page: str, part: str) -> list:
 
 def together(page: str) -> list:
     part = page.partition('<section id="together"')[2].partition("</section>")[0]
-    return re.findall(r'<a href="([^"]+)"><img [^>]*>([^<]+)</a>(\d+) records together', part)
+    return re.findall(r'<a href="([^"]+)"><img [^>]*>([^<]+)</a>(\d+) albums? together', part)
 
 
 def opener(page: str) -> str:
@@ -100,7 +100,7 @@ def test_a_page_has_the_records_and_what_someone_did_on_each(load, credit, clien
 
     page = client.get("/person/3").text
 
-    assert "On 2 of your records by others" in page
+    assert "On 2 of your albums by others" in page
     assert [(id_, roles) for id_, roles, *_ in covers(page, "by-others")] == [(14, "Bass, Producer"), (17, "Bass")]
     assert "Various" in covers(page, "by-others")[1][3] and 'href="/artist/5"' in page
     assert [(id_, roles) for id_, roles, *_ in covers(page, "own")] == [(12, "Bass")]
@@ -124,7 +124,7 @@ def test_the_top_says_what_someone_mostly_does_and_when(load, credit, change, cl
 
     page = client.get("/person/50").text
 
-    assert opener(page) == "On 4 of your records by others Max Mostly drums, MC and lead vocals. Between 1961 and 1984."
+    assert opener(page) == "On 4 of your albums by others Max Mostly drums, MC and lead vocals. Between 1961 and 1984."
     # By year, and the one without a year last
     assert [id_ for id_, *_ in covers(page, "by-others")] == [12, 17, 11, 14]
     assert "0" not in covers(page, "by-others")[-1][3] and not covers(page, "by-others")[-1][3].endswith(", ")
@@ -136,7 +136,7 @@ def test_the_groups_someone_is_also_in_are_those_with_a_record(load, change, cli
 
     page = client.get("/person/3").text
 
-    assert "Also in Other Band, of whom you have 1 record." in opener(page)
+    assert "Also in Other Band, of whom you have 1 album." in opener(page)
     assert "Not Here" not in page
 
 
@@ -165,7 +165,7 @@ def test_a_page_with_little_has_no_empty_parts(load, credit, change, client):
 
     page = client.get("/person/50").text
 
-    assert opener(page) == "On 1 of your records by others Max Drums and vocals."
+    assert opener(page) == "On 1 of your albums by others Max Drums and vocals."
     assert re.findall(r'<section id="([^"]+)"', page) == ["by-others"]
     assert "/static/images/default_artist.png" in page and "/connections?artist=50" not in page
 
@@ -175,7 +175,7 @@ def test_who_is_only_with_their_own_group_has_one_part(load, client):
 
     page = client.get("/person/3").text
 
-    assert opener(page).startswith("On 1 of your records Ann O&#39;Neil Bass.")
+    assert opener(page).startswith("On 1 of your albums Ann O&#39;Neil Bass.")
     assert re.findall(r'<section id="([^"]+)"', page) == ["own"]
 
 
@@ -185,7 +185,7 @@ def test_an_artist_of_the_collection_has_one_page(load, client, people):
     assert people() == [("/artist/3", "Ann O&#39;Neil", "2", "Bass")]
     assert client.get("/person/3").location == "/artist/3"
     assert on_records(client.get("/artist/3").text) == ["14", "17"]
-    assert "On your records by others" not in client.get("/artist/5").text
+    assert "On your albums by others" not in client.get("/artist/5").text
 
 
 def test_a_record_leads_to_its_people(load, client):
@@ -230,4 +230,4 @@ def test_a_record_that_left_the_collection_does_not_count(load, app_dir, people,
 
     assert people() == []
     assert "Nobody is on" in client.get("/people").text
-    assert "On 1 of your records" in client.get("/person/3").text
+    assert "On 1 of your albums" in client.get("/person/3").text
