@@ -15,7 +15,7 @@ The app gets the look of its pictures everywhere, and says more clearly what it 
 - ✅ **Connections** says why it opens on an artist, and offers others to start from · [Design](features/connections-start.md) · [#264](https://github.com/mark-me/groove-atlas/issues/264)
 - ✅ The steps of a load read as steps: numbered, with a check for what is done · [Design](features/loading-page.md) · [#285](https://github.com/mark-me/groove-atlas/issues/285)
 - ✅ A record has two years, that of its music and that of its pressing: the app always says which, and **Figures** shows both · [Design](features/two-years.md) · [#265](https://github.com/mark-me/groove-atlas/issues/265)
-- **Another one** in **Records** puts the record back in its sleeve, and takes out the next · [Design](features/sleeve.md) · [#269](https://github.com/mark-me/groove-atlas/issues/269)
+- ✅ **Another one** in **Records** puts the record back in its sleeve, and takes out the next · [Design](features/sleeve.md) · [#269](https://github.com/mark-me/groove-atlas/issues/269)
 - **Figures** goes into **Collection**: one part of the menu for all that is about what you have · [Design](features/collection-menu.md) · [#270](https://github.com/mark-me/groove-atlas/issues/270)
 - An album that you have more than once has one cover, which says how many pressings you have · [Design](features/one-cover.md) · [#271](https://github.com/mark-me/groove-atlas/issues/271)
 - **People** says what its picture shows, and its search finds everyone, also who is not in the list, with why · [Design](features/people-explained.md) · [#274](https://github.com/mark-me/groove-atlas/issues/274)
