@@ -23,7 +23,7 @@ The buttons above the picture switch each kind on and off, and have the line it 
 
 ### What the rings mean {#rings}
 
-- **A yellow ring** is an artist you have a record of. **A dashed one** is someone without, who ties your artists together: a member of two of your bands, or a musician on many of your records.
+- **A yellow ring** is an artist you have a record of. **A dashed one** is someone without, who ties your artists together: a member of two of your bands, a member of one who plays on a record of another artist of yours, or a musician on many of your records.
 - **The ring** has the twelve closest, on a phone six. The list next to it has everyone, with what ties them: open **On the record** or another tie to see on which records.
 - **The faded ones** come next: they are tied to someone in the ring. Point at one to see who it is.
 

@@ -158,6 +158,7 @@ Why it is made this way, without the code, is in [The Lines Between Your Records
 The points are the artists with a record in the collection, and those outside it who tie them together:
 
 - who is a member, group or other name of at least two artists in the collection;
+- who is a member or a group of one artist in the collection, and plays on a record of another;
 - who plays on five records or more, of more than one artist (`MUSICIAN_RECORDS`).
 
 "Various", "Unknown Artist" and "No Artist" are never a point, as they would tie artists that have nothing in common. Which ids are nobody is in `NOBODY` in `names.py`.

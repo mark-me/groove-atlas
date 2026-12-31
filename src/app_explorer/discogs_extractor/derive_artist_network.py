@@ -15,8 +15,8 @@ class DeriveArtistNetwork(DBStorage):
     """Derives the network of artists.
 
     The points are the artists of the collection, and those outside it who tie them together: a
-    person in two of the bands, a group two of the artists were in, or a musician on many of the
-    records. The ties are other names, memberships, records made together, and credits.
+    person in two of the bands, a group two of the artists were in, a member of one of the bands
+    who plays on a record of another artist, or a musician on many of the records. The ties are other names, memberships, records made together, and credits.
     """
 
     def __init__(self, file_db: str) -> None:
@@ -153,14 +153,16 @@ class DeriveArtistNetwork(DBStorage):
             credits (dict): Who is on whose record.
 
         Returns:
-            set[int]: Who belongs to two artists of the collection, or plays on enough records, of
-                more than one artist.
+            set[int]: Who belongs to two artists of the collection, is a member of one and plays on a
+                record of another, or plays on enough records, of more than one artist.
         """
-        related, records, played_with = defaultdict(set), defaultdict(set), defaultdict(set)
-        for one, other in relations:
+        related, records, played_with, members = defaultdict(set), defaultdict(set), defaultdict(set), set()
+        for (one, other), kinds in relations.items():
             for outsider, artist in ((one, other), (other, one)):
                 if outsider not in collection and artist in collection:
                     related[outsider].add(artist)
+                    if "member" in kinds:
+                        members.add(outsider)
         for (person, artist, id_release), roles in credits.items():
             if person not in collection and artist in collection and plays(", ".join(roles)):
                 records[person].add(id_release)
@@ -171,6 +173,8 @@ class DeriveArtistNetwork(DBStorage):
             for i, on in records.items()
             if len(on) >= MUSICIAN_RECORDS and len(played_with[i]) > 1
         }
+        # What they play with their own band is not among the credits, so this is with someone else
+        found |= members & played_with.keys()
         return found - set(NOBODY)
 
     def _store(self, names: dict, collection: dict, points: set, edges: list) -> None:

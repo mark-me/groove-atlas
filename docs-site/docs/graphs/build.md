@@ -51,7 +51,7 @@ So none of the three is the true one. Each forgets something, to show something 
 
 Some ties are not worked out at all, as Discogs simply says them: who is a member of which group, and which two names are the same person. In [the network of artists](../user/connections.md#connections) these are lines as they are. Records made together, and playing on someone else's record, are added to them.
 
-That network also has people without a record of their own in your collection, when they tie others together: who was in two of your bands, or plays on at least five of your records by more than one artist. Everyone else stays out, or it would be [a grey ball](ties.md) again.
+That network also has people without a record of their own in your collection, when they tie others together: who was in two of your bands, who was in one and plays on a record of another artist, or who plays on at least five of your records by more than one artist. Everyone else stays out, or it would be [a grey ball](ties.md) again.
 
 A line in it has no weight, but it does have a kind and, where there is one, a record. That is why you can switch the kinds on and off, and see on which record two people met.
 

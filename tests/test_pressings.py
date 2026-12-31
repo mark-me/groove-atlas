@@ -23,7 +23,9 @@ def collection(load, monkeypatch, app_dir):
     }
     people = {ON_BOTH: "Max", ON_CD: "Cleo", ON_LP: "Lena"}
     monkeypatch.setattr(fake_discogs, "RELEASES", found)
-    monkeypatch.setattr(fake_discogs, "ARTISTS", fake_discogs.ARTISTS | {i: (name, [], [], [], 0) for i, name in people.items()})
+    # Other Band has no members here. Ann is on every record, and would tie the two artists
+    people = {i: (name, [], [], [], 0) for i, name in people.items()} | {2: ("Other Band", [], [], [], 1)}
+    monkeypatch.setattr(fake_discogs, "ARTISTS", fake_discogs.ARTISTS | people)
     monkeypatch.setattr(fake_discogs, "MASTERS", {LP: 900, CD: 900})
     monkeypatch.setattr(fake_discogs, "ADDED", {CD: "2019-01-01T00:00:00-08:00"})
     load(*found)
