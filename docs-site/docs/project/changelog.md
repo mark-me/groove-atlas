@@ -6,6 +6,18 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 📦 v0.14.1 {#v0141}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-31
+
+For who turned Wikidata on.
+
+### 🩹 Fixed
+
+- [**Places**](../user/connections.md#places) and the page of a [label](../user/collection.md#label) open again. With the places of a load they gave an error in the Docker image, since v0.13.0. No new load is needed for it ([#336](https://github.com/mark-me/groove-atlas/issues/336)).
+
 ## 📦 v0.14.0 {#v0140}
 
 <span class="md-tag">Release</span>

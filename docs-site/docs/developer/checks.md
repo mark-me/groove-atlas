@@ -10,7 +10,7 @@ GitHub runs these on every pull request. They are in `.github/workflows/`.
 | -------- | ------ |
 | `tests.yml` | The tests, and the code with ruff |
 | `docs.yml` | That this site and the help in the app build without a warning, and that its pages, pictures and settings are complete |
-| `image-scan.yml` | That the Docker image builds, starts and has its help, on amd64 and arm64, and has no serious vulnerability |
+| `image-scan.yml` | That the Docker image builds, starts, has its help and opens its pages with a small collection, on amd64 and arm64, and has no serious vulnerability |
 | `security.yml` | The Python packages, the libraries that the pages load from a CDN, the workflows, and the whole history for secrets |
 | `codeql.yml` | The Python code, the JavaScript and the workflows, for unsafe code |
 
