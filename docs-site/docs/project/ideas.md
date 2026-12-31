@@ -15,7 +15,13 @@ Most of these use what a load already stores, and no page shows. Where one needs
 ## What to play
 
 - **An evening on a word**: your songs with "blues", "night" or "street" in the title, as a list to play. Of the titles in one collection 409 have "blues" and 129 "night". It can use what [Songs](features/same-song.md) has.
-- **Guess the record**: a game with your own records, for when there are guests. A cover that slowly gets sharp, or: who is on both of these?
+
+## What your collection says
+
+Both are meant for v0.21.0, and need no new load.
+
+- **One record, one chance**: the artists you have exactly one record of, 476 in one collection, and which of them deserve a second. By what people think of their other albums, and who on them you know already.
+- **White spots**: styles you hardly have, while you have a lot of what is close to them. Of the 186 styles in one collection 84 have one or two records. It can use [the map of styles](features/style-map.md).
 
 ## Together with other apps
 
