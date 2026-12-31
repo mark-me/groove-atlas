@@ -14,8 +14,6 @@
   </li>
 {% endmacro %}
 
-{% macro albums(qty) %}{{ '{:,}'.format(qty) }} {{ 'album' if qty == 1 else 'albums' }}{% endmacro %}
-
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
 <script type="module" src="{{ url_for('static', filename='styles.js') }}"></script>
@@ -32,7 +30,7 @@
         {% for line in map.lines %}<line x1="{{ line.from.x }}" y1="{{ line.from.y }}" x2="{{ line.to.x }}" y2="{{ line.to.y }}"{% if chosen and chosen.name in line.ends %} class="is-lit"{% endif %} />{% endfor %}
       </g>
       {% for style in map.styles %}
-      <a id="style-{{ loop.index }}" {{ choose(style.name) }} aria-label="{{ style.name }}, {{ albums(style.qty) }}" class="{{ 'is-chosen' if style == chosen else 'is-lit' if chosen and style.name in chosen.family }}{{ ' is-small' if style.is_small }}"{% if style == chosen %} aria-current="true"{% endif %}>
+      <a id="style-{{ loop.index }}" {{ choose(style.name) }} aria-label="{{ style.name }}, {{ card_macro.albums(style.qty) }}" class="{{ 'is-chosen' if style == chosen else 'is-lit' if chosen and style.name in chosen.family }}{{ ' is-small' if style.is_small }}"{% if style == chosen %} aria-current="true"{% endif %}>
         <rect x="{{ style.x - 51 }}" y="{{ style.y - 9 }}" width="102" height="26" rx="6" />
         <circle cx="{{ style.x }}" cy="{{ style.y }}" r="{{ style.r }}" />
         <text x="{{ style.x }}" y="{{ style.y + 17 }}">{{ style.name }}</text>
@@ -44,7 +42,7 @@
   {% if chosen %}
   <section class="styles-chosen" aria-labelledby="chosen">
     <h2 id="chosen" tabindex="-1">{{ chosen.name }}</h2>
-    <p>On {{ albums(chosen.qty) }} of yours{% if not ties %}. It has no family in your collection{% endif %}.</p>
+    <p>On {{ card_macro.albums(chosen.qty) }} of yours{% if not ties %}. It has no family in your collection{% endif %}.</p>
     <p class="styles-buttons">
       <a class="pill is-main" href="{{ url_for('artists', style=chosen.name) }}">Its artists</a>
       <a class="pill" href="{{ url_for('collection_items', style=chosen.name) }}">Its records</a>
@@ -52,14 +50,14 @@
     {% for other in ties %}
     <section class="styles-tie">
       <h3><a {{ choose(other.name) }}>{{ other.name }}</a></h3>
-      <p>{% if other.records %}{{ albums(other.records|length) }} with both{% else %}No album has both{% endif %}
+      <p>{% if other.records %}{{ card_macro.albums(other.records|length) }} with both{% else %}No album has both{% endif %}
         {%- if other.artists %}. Albums of either one by {% for artist in other.artists[:shown] %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
         {%- if other.artists|length > shown %} and {{ other.artists|length - shown }} more{% endif %}{% endif %}</p>
       {% if other.records %}
       <ul class="covers">{% for record in other.records[:shown] %}{{ cover(record) }}{% endfor %}</ul>
       {% if other.records|length > shown %}
       <details>
-        <summary>And {{ albums(other.records|length - shown) }} more</summary>
+        <summary>And {{ card_macro.albums(other.records|length - shown) }} more</summary>
         <ul class="covers">{% for record in other.records[shown:] %}{{ cover(record) }}{% endfor %}</ul>
       </details>
       {% endif %}
@@ -73,7 +71,7 @@
     <summary>All of them as a list</summary>
     <ul>
       {% for style in map.styles|sort(attribute='name') %}
-      <li><a {{ choose(style.name) }}>{{ style.name }}</a> <span>{{ albums(style.qty) }}{% if style.family %}, close to {{ style.family|join(', ') }}{% endif %}</span></li>
+      <li><a {{ choose(style.name) }}>{{ style.name }}</a> <span>{{ card_macro.albums(style.qty) }}{% if style.family %}, close to {{ style.family|join(', ') }}{% endif %}</span></li>
       {% endfor %}
     </ul>
   </details>
