@@ -27,6 +27,7 @@ A page **In the shop**, made for a phone held in one hand, with two parts:
 - **Any version counts as having it** ([D4](../decisions.md#d4)). The answer names the pressings you have, with their year, country and format, so you can decide for yourself about another one.
 - **The answer is in words**, not in a colour alone.
 - **Why it would suit you** is what the page of [an album you miss](album-you-miss.md) says: on your wantlist, how many albums you have by the artist, who on it you know. At most two reasons, as there is no time to read.
+- **The same title by the same artist** can be at Discogs more than once, as a single or a special edition. Who has one of them gets **You have one by this name**, not **You do not have it**, and it is below the others. This was so for 25 of the 4,400 best known albums that one collection misses, "Cure For Pain" among them.
 - **Nothing found** says what that means: it is not in your collection, and not by an artist of yours. The app knows no others, so it does not say more than that.
 - **What you chose [Not for me](not-for-me.md) for** is found here, and says so. You asked for it by name.
 - **As of the last load**: the page says of which day that is. What you bought since then is not in it.
@@ -36,7 +37,7 @@ A page **In the shop**, made for a phone held in one hand, with two parts:
 - **The list is of the app**, in a file `shopping.yml` next to the database, as with **Not for me**. A load and an update leave it alone. Nothing changes at Discogs ([D2](../decisions.md#d2)).
 - **What is on your wantlist** is in the same list, with its mark: in a shop it does not matter where you wrote it down. It is taken off at Discogs, and the app says so.
 - **Only mine** leaves the wantlist out, as a long one can crowd out the few albums you chose yourself.
-- **In the order of the bins**: by the name of the artist, without "The", with a letter above each group. "Various" is at the end.
+- **In the order of the bins**: a person by the last word of their name, so Tom Waits is under W, and a group by its name without "The", with a letter above each. An artist without members at Discogs, and not marked as a group, is a person. That goes wrong now and then, as Discogs does not say what a last name is. "Various" is at the end.
 - **Found it** takes an album off the list, with **Undo**. After the next load an album that you have is off the list by itself.
 - **Prices are not there.** What a shop asks depends on the pressing and its state, and the app knows neither.
 
@@ -57,6 +58,7 @@ A page **In the shop**, made for a phone held in one hand, with two parts:
 
 - [ ] The search finds what you have and what you miss, with the answer in words, by the rules above, checked by a test
 - [ ] Another pressing of an album you have says that you have it, and which, checked by a test
+- [ ] Another release with the title of an album you have does not say that you do not have it, checked by a test
 - [ ] An album goes on the list and off it, and is off it once it is in the collection, checked by a test
 - [ ] The list survives a load, checked by a test
 - [ ] The wantlist is in the list, and cannot be changed there, checked by a test

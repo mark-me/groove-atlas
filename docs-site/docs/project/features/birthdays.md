@@ -25,17 +25,14 @@ An album that turns fifty is a good reason to play it. The app knows from which 
 - **An album without a known year of the music** has no birthday. The year of its pressing does not take its place here, as it would celebrate the wrong thing.
 - **An album is there once**, whatever pressings you have.
 - **The same card all day**, as with the others of today. It is never the album that another part of **Home** shows that day.
+- **It takes turns with When your music is from**, one of the four cards of **Where to today?**: one day the one, the next day the other. That card is about years too, so **Home** changes the least.
 - **A year without birthdays**: the card and the list are not there.
 
 ## Not included
 
 - **The birthday of an artist**, as a load does not have it.
 - **A message** on the day itself.
-
-## Open questions
-
-- **A fifth card on Home, or in turns?** **Where to today?** has four cards now. The advice is to let it take turns with **When your music is from**, which is about years too and changes the least.
-- **Is an evening of birthdays worth it?** [An evening](an-evening.md) could take its seven records from them. The advice is to wait and see whether the card is used.
+- **[An evening](an-evening.md) of birthdays.** It can follow when the card turns out to be used.
 
 ## Done when
 

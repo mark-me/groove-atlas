@@ -18,7 +18,7 @@ A page for a year, to scroll through from top to bottom, with one thing at a tim
 
 1. **What came in**: how many albums, as a wall of their covers, by month.
 2. **New faces**: the artists you had nothing by before, and the styles that are new on your shelf.
-3. **Where it went**: the galaxy that grew the most, compared with the year before.
+3. **Where it went**: the galaxy that got a larger part of the year than of the year before.
 4. **The record that tied the most**: the one that brought together the most artists you had already, and who did that.
 5. **The oldest and the newest music** that came in.
 6. **Next year**: which of your albums then turn 25, 50, 75 or 100.
