@@ -27,6 +27,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/album/<type>/<id_album>/hide`, `/bring_back` | A POST that hides an album, or brings it back. Answers with JSON: `problem` says what went wrong |
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, `wantlist=only` or `without` goes by the wantlist, and `shown=` is how many covers there are. It opens with the album of today, with the one in `worth=` (such as `master-202`), or with `another=` one at random that is not this one |
 | `/discover_more` | The last step of the covers of `/discover`, with the same query, for HTMX to add to them |
+| `/evening` | An evening of records, `from=<id_artist>` and `to=<id_artist>`, or the one of today. `from_q=` and `to_q=` are names, and lead to the address with the ids |
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties, with other ways in. `another=<id_artist>` leads to a well connected one at random that is not this one. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
@@ -194,6 +195,8 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 `nearly_complete` in `analytics/nearly.py` gives the artists of whom only a few studio albums are missing. It reads `album_kind`, so it needs [Wikidata](discogs-etl.md#kinds). Without the switch, or before the load that asks, it only says that. The page has all of them, those after the first ten (`QTY_NEARLY`) in a `details`.
 
 `radar` in `analytics/radar.py` places those releases. How far one is from the middle goes by its place in the list, and within its sector it gets the place with the most room. A phone has a radar of its own with the first fifty: the circles are the same links, at another place.
+
+`Evening.between` in `analytics/evening.py` finds [an evening of records](../project/features/an-evening.md#how). `_Shelf` has the albums and what ties them, out of `album_close`, and is kept until the database changes. `_Shelf.way` goes on from the best 1,500 beginnings at each step, and drops one from where the end is too far. The constants at the top say how many records are tried, and what a step costs.
 
 The album next to the radar and the one on top of the stack are the same HTML, one item per release, of which `static/discover.js` shows one. The buttons below it get the address of that one. Without the script the first is there, and a circle opens its album.
 
