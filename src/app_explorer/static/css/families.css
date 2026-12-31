@@ -1,0 +1,169 @@
+/* A band family as a map, and next to it who is chosen. family_map.py keeps them off each other, in the size
+   they have here: a cover of 84 wide, and names of 16 pixels */
+.family-desk {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+}
+
+/* On a small screen the map moves sideways, so that the names can be read */
+.family-sky {
+    border-radius: var(--panel-corners);
+    background: var(--groove-night);
+    overflow-x: auto;
+}
+
+.family-sky svg {
+    display: block;
+    width: var(--natural);
+    margin: 0 auto;
+}
+
+.family-sky line {
+    stroke: #4D6A71;
+    stroke-width: 2;
+}
+
+.family-sky line.is-lit {
+    stroke: var(--groove-coral);
+    stroke-width: 3;
+}
+
+.family-sky text {
+    fill: #F1F5F6;
+    font-size: 15px;
+    text-anchor: middle;
+    /* An edge, as a line can run behind a name */
+    paint-order: stroke;
+    stroke: var(--groove-night);
+    stroke-width: 4px;
+}
+
+.family-back {
+    fill: var(--groove-night);
+}
+
+.family-edge {
+    fill: none;
+    stroke: var(--groove-yellow);
+    stroke-width: 3;
+}
+
+.family-sky .ties .family-edge {
+    stroke: var(--groove-coral);
+}
+
+.family-name {
+    fill: var(--groove-coral);
+}
+
+.family-sky .is-person text {
+    fill: var(--groove-night);
+    stroke: none;
+}
+
+/* Still there, and not what it is about */
+.family-sky a:not(.is-lit, :hover, :focus-visible) > :not(.family-back) {
+    opacity: .4;
+}
+
+.family-sky a {
+    text-decoration: none;
+}
+
+.family-sky a:hover text {
+    text-decoration: underline;
+}
+
+.family-sky a:focus {
+    outline: none;
+}
+
+.family-sky a:focus-visible .family-edge,
+.family-sky a:focus-visible .family-name,
+.family-sky [aria-current] .family-edge,
+.family-sky [aria-current] .family-name {
+    stroke: #FFFFFF;
+    stroke-width: 4;
+}
+
+.family-card {
+    padding: 1.125rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-dusk);
+}
+
+.family-card h2 {
+    margin: 0 0 .75rem;
+    color: var(--groove-coral);
+    font-size: 1.5rem;
+}
+
+.family-card h2:focus {
+    outline: none;
+}
+
+.family-card h3 {
+    margin: 1rem 0 .5rem;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.family-card h3 a,
+.family-card li a,
+.family-list a {
+    color: var(--groove-yellow);
+}
+
+.family-card ul,
+.family-list ul {
+    margin: 0 0 .75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.family-card p {
+    margin: 0 0 .5rem;
+}
+
+.family-covers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.family-covers a {
+    display: block;
+}
+
+.family-covers img {
+    display: block;
+    border: 2px solid var(--groove-yellow);
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.family-list {
+    margin-top: 1.5rem;
+}
+
+.family-list > ul {
+    margin-top: 1rem;
+}
+
+.family-list ul ul {
+    margin: 0 0 1rem 1rem;
+}
+
+@media (min-width: 992px) {
+    .family-desk {
+        grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+
+    /* A large family is drawn a little smaller, before it has to move */
+    .family-sky svg {
+        width: 100%;
+        min-width: calc(var(--natural) * .75);
+        max-width: var(--natural);
+    }
+}

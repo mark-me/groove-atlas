@@ -149,6 +149,7 @@ In this order:
 | `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page |
 | `DeriveOpenStars` | `open_star` and `open_star_next`: [where the albums you miss belong](#open-stars) in those galaxies |
 | `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
+| `DeriveFamilies` | `family`, `family_artist`, `family_person` and `family_tie`: [the families](#families), artists tied by members who went between them |
 
 ### The network of artists {#network}
 
@@ -256,6 +257,16 @@ The missed albums are real, and so many that all of ten per artist are there. Th
 A group counts as who it is named after (`leader`), so a band that changes its name with each record is still one artist. A scene has the id of who is on the most of its albums, so its address changes when someone else gets ahead; the old one then leads on, as that person is still in it.
 
 With 1,412 albums it takes 3 seconds, nearly all of it for reading the credits.
+
+### The families {#families}
+
+`families.py` finds them and `family_map.py` draws them, both without a database, and `DeriveFamilies` reads and stores. The rules are in [the design](../project/features/band-families.md).
+
+1. **Ties** (`Albums.members_playing`): per person the artists they are a member of and play with on an album, by `plays`, and themselves for who has albums of their own. A group counts as its `leader`. Who has two or more artists ties them.
+2. **Dividing**: what hangs together is a family. One with more than twelve artists goes through the same Leiden method as the scenes, with the number of people who tie two artists as the weight.
+3. **The map**: sixteen ways to draw it, each also turned on its side, with everyone moved apart until nobody is over another. The one with the fewest lines that cross or run behind someone stays. The size of a cover and of a letter are those of `static/css/families.css`.
+
+A family has the id of the artist with the most albums, and that of another artist in it leads there. With 1,412 albums it takes a second or two.
 
 ## 🌍 Asking Wikidata {#places}
 

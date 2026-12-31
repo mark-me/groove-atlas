@@ -1,0 +1,6 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <h1 class="h3">This family is not there any more</h1>
+  <p>This artist is in no family of your collection now. That can happen when records leave it, or when a load gets to know more about them.</p>
+  {% if are_there %}<a href="{{ url_for('families') }}" class="pill">All families</a>{% else %}<a href="{{ url_for('people') }}" class="pill">People</a>{% endif %}
+{% endblock %}

@@ -67,6 +67,25 @@ class Albums(DBStorage):
         artists = self.artists if artists is None else artists
         return {album: {leader(artist, self.names, members) for artist in by} for album, by in artists.items()}
 
+    def members_playing(self) -> dict[int, dict]:
+        """Who plays on the albums of an artist they belong to.
+
+        Returns:
+            dict[int, dict]: Per person the artists they are a member of, or are themselves, each with
+                the albums they play on. A group named after a member is that member, as in `leaders`.
+        """
+        members, players, leaders = self._members(), self.players(), self.leaders()
+        found = defaultdict(lambda: defaultdict(set))
+        for album, by in self.artists.items():
+            for artist in by:
+                head = leader(artist, self.names, members)
+                for person in members.get(artist, set()) & players.get(album, set()):
+                    found[person][head].add(album)
+            for head in leaders[album] - members.keys():
+                # Also without a credit, an album is by who it is named after
+                found[head][head].add(album)
+        return {person: dict(albums) for person, albums in found.items()}
+
     def years(self) -> dict[int, int]:
         """The earliest year that is known of each album."""
         sql = """

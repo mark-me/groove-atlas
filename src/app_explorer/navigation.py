@@ -53,7 +53,7 @@ PARTS = (
         (
             Tab("Network", "connections"),
             Tab("People", "people", ("person",)),
-            Tab("Scenes", "scenes", ("scene",)),
+            Tab("Scenes", "scenes", ("scene", "families", "family")),
             Tab("Styles", "styles"),
             Tab("Places", "places"),
         ),
@@ -80,6 +80,8 @@ GUIDE = {
     "person": "connections/#person",
     "scenes": "connections/#scenes",
     "scene": "connections/#scenes",
+    "families": "connections/#families",
+    "family": "connections/#families",
     "styles": "connections/#styles",
     "places": "connections/#places",
     "figures": "figures/#years",
@@ -130,6 +132,7 @@ HELP = {
     "made": ("Behind the sound and the look", "connections/#made"),
     "career": ("Through the galaxies", "connections/#career"),
     "scene": ("What makes a scene", "connections/#scene"),
+    "family": ("What makes a family", "connections/#family"),
     "styles": ("The map of styles", "connections/#styles"),
     "places": ("Where your music comes from", "connections/#places"),
 }
