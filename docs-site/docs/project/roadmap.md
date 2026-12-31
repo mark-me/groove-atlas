@@ -8,7 +8,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 ## v0.13.0 · Theme to be chosen {#v0130}
 
-- A **?** at a part of a page opens what the user guide says about it, on the page itself · [Design](features/help-on-the-page.md) · [#295](https://github.com/mark-me/groove-atlas/issues/295)
+- ✅ A **?** at a part of a page opens what the user guide says about it, on the page itself · [Design](features/help-on-the-page.md) · [#295](https://github.com/mark-me/groove-atlas/issues/295)
 
 ## Not planned yet {#not-planned}
 

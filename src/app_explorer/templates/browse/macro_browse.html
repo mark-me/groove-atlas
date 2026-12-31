@@ -1,5 +1,6 @@
 {# The tuner and the list of Artists and of Records. `kind` is the endpoint of the page #}
 {% from 'macro_cards.html' import albums as count_albums, by_names, several, years %}
+{% from 'macro_help.html' import what -%}
 
 {% macro count_artists(qty) %}{{ '{:,}'.format(qty) }} {{ 'artist' if qty == 1 else 'artists' }}{% endmacro %}
 
@@ -29,7 +30,7 @@
   {% endif %}
   <div class="tuner-about">
     <div>
-      <h2>{{ station.name }}</h2>
+      <h2>{{ station.name }} {{ what('tuner') }}</h2>
       <p>
         {%- if kind == 'artists' %}{{ count_artists(station.artists|length) }} with {{ count_albums(station.records|length) }}
         {%- else %}{{ count_albums(station.records|length) }}{% if station.artists %} by {{ count_artists(station.artists|length) }}{% endif %}{% endif %}

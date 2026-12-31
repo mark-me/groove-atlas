@@ -19,6 +19,8 @@ Your collection as a universe. Every album you have is a star, and albums that b
 - **A galaxy** is named after the two artists with the most albums in it. Below that are the styles that are more common there than in the rest of your collection, and how many albums it has. [Choose one](#galaxy) to see what is in it.
 - **Point at a star** to read which album it is, and choose it for [its card](#galaxy). See [how to read a picture](exploring.md#reading).
 - **A faint star** is an outsider: it has little in common with the others. In a ring around a group it is with those it is closest to. Between the galaxies it fits nowhere.
+### 🔦 Find your way in it {#universe-ways}
+
 - **A bundle of thin lines** is one album that ties two galaxies nearly by itself. Each line goes to an album it shares a player with. Choose a bundle to light up its albums, with a card that names them and says through whom. Escape, the cross or an empty place ends it.
 - **Light up an artist**: type a name, and the albums they are on turn coral, with how many there are in each galaxy. It finds everyone who plays, sings, arranges, conducts or produces, not only who a record is by. **Show everything again** ends it.
 - **As a list** below the picture has what ties the galaxies, and every album by galaxy and group. On a phone there are no lines, and **Show it in the picture** in the list lights up the same albums.
@@ -45,6 +47,8 @@ The open circles in a galaxy are albums you miss that belong there, each near th
 
 Choose one, and lines go to the albums it belongs with. The card says why for each, such as someone who plays on both or a style they share. **Open the album** leads to [its page](discover.md#album), and [**Not for me**](discover.md#not-for-me) hides it: the next one takes its place.
 
+#### Which ones you see {#open-stars-which}
+
 - **Which ones**: at most twelve in a galaxy, those that fit best with your albums by *others*, and one of an artist. They are by artists you have something of, as in [Discover](discover.md).
 - **What you miss**, above the picture, takes them away and brings them back. The browser remembers it.
 - **Not there yet**: a load gets the details of some of the albums you miss, and without those the app cannot place them. Below the picture it says how many are still to come.
@@ -57,6 +61,8 @@ An album you buy becomes a star of its own with the next load. After an update f
 ![The universe in 2021: the albums there were by then are bright, those of that year coral and later ones dim, with a slider for the year below it](../images/screens/growth.webp){ .screenshot loading=lazy }
 
 **Through the years**, above the universe, shows how your collection grew. The slider has a step for each year, and **Play** goes through them by itself. Bright stars are the albums you had by then, coral ones came in that year, and dim ones came later. Below each galaxy is how many albums it had, and how many of those were new.
+
+#### How it counts {#growth-counts}
 
 - **An album came** on the day you added its first record at Discogs.
 - **At the start** is everything up to the last day on which you entered many records at once, as those dates do not say when you got them. A large purchase much later is not part of it.

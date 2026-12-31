@@ -72,7 +72,7 @@ from app_explorer.help import blueprint as help_pages
 from app_explorer.hidden import HiddenError, bring_back, hide
 from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
-from app_explorer.navigation import PAGES, PARTS, guide, place
+from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
 from app_explorer.settings import load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
 from log_config import logging
@@ -92,7 +92,7 @@ add_login(app, file_db)
 app.register_blueprint(help_pages)
 app.register_blueprint(settings_page)
 app.jinja_env.globals.update(
-    name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide,
+    name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
     has_scenes=lambda: Path(file_db).exists() and Scenes(file_db=file_db).are_there(),
     has_styles=lambda: Path(file_db).exists() and Styles(file_db=file_db).are_there(),
 )

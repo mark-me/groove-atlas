@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
 {% import 'macro_cards.html' as card_macro -%}
 {% from 'macro_cards.html' import albums, records -%}
 {# By the music an album is there once, by the pressing or the day it came each copy #}
@@ -37,7 +38,7 @@
 <h1 class="h3">Your collection through the years</h1>
 
 <section id="music" class="mt-3">
-  <h2 class="h4">{{ 'When your records were pressed' if by == 'pressing' else 'When your music is from' }}</h2>
+  <h2 class="h4">{{ 'When your records were pressed' if by == 'pressing' else 'When your music is from' }} {{ what('pressed' if by == 'pressing' else 'music') }}</h2>
   <div class="pills mb-3" role="group" aria-label="Which year">
     <a href="{{ url_for('figures') }}#music" class="pill{% if by == 'music' %} is-on" aria-current="true{% endif %}">The music</a>
     <a href="{{ url_for('figures', years='pressings') }}#music" class="pill{% if by == 'pressing' %} is-on" aria-current="true{% endif %}">Your pressings</a>
@@ -74,7 +75,7 @@
 {% if decades %}
 {% set then, later, unknown = decades|sum(attribute='then'), decades|sum(attribute='later'), decades|sum(attribute='unknown') %}
 <section id="reissues" class="mt-5">
-  <h2 class="h4">From the time itself, or later?</h2>
+  <h2 class="h4">From the time itself, or later? {{ what('reissues') }}</h2>
   <p>{{ records(then) }} {{ 'was' if then == 1 else 'were' }} pressed in the year {{ 'its' if then == 1 else 'their' }} music came out, and {{ '{:,}'.format(later) }} later.{% if unknown %} Of {{ '{:,}'.format(unknown) }} Discogs does not know both years.{% endif %}</p>
   <div class="figures-sky">
     {% set high = decades|map(attribute='qty')|max %}
@@ -98,7 +99,7 @@
 
 {% if added %}
 <section id="added" class="mt-5">
-  <h2 class="h4">When you added them</h2>
+  <h2 class="h4">When you added them {{ what('added') }}</h2>
   <p>A bar for each year in which you put records in your collection at Discogs. Choose one to see them.</p>
   <div class="figures-sky figures-scroll">
     <ol class="figures-bars">

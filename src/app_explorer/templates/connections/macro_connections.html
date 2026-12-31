@@ -1,3 +1,4 @@
+{% from 'macro_help.html' import what -%}
 {# An address on this page, with the kinds of tie that are on #}
 {% macro to(artist, target=none) -%}
   {{ url_for('connections', artist=artist.id_artist, to=target.id_artist if target else none, ties=kept) }}
@@ -77,6 +78,7 @@
       <button class="pill">Find</button>
     </form>
   </details>
+  {{ what('way') }}
 {% endmacro %}
 
 {# With their ids at the start, where network.js looks up who was in the middle last #}

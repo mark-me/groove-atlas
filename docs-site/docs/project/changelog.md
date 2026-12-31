@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- A **?** at a part of a page opens [what the guide says about it](../user/exploring.md), on the page itself. So you read what the rings of the network mean while you look at them ([#295](https://github.com/mark-me/groove-atlas/issues/295)).
+
 ## 📦 v0.12.0 {#v0120}
 
 <span class="md-tag">Release</span>

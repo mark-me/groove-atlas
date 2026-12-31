@@ -94,6 +94,12 @@ The help is the user guide, from `docs-site/docs/user/`. The image carries it in
 
 **Help** in the menu opens the guide at the screen you are on: `GUIDE` in `app_explorer/navigation.py` has the page and the heading for each. A new screen needs a line there; `tests/test_guide.py` checks that each has one, and that the heading exists.
 
+A **?** at a part of a page shows the text about that part on the page itself. `HELP` in the same module has them all, with the heading or the point of a list they are about, and `what` in `macro_help.html` puts one on a page. `static/help.js` fetches the page of the guide, takes out that text without its pictures, and shows it in the panel of `layout.html`. When that fails, the **?** opens the guide, as the link it is.
+
+- **Of a heading** the panel shows the text up to the next heading, whatever its level. So a long part has a heading further on, and what comes before it reads well by itself.
+- **A point of a list** gets its address on its first words: `**Close to it**{ #close }`.
+- **At most 150 words**, and each part is on a page: `tests/test_help_panel.py` checks both. `tests/test_docs.py` checks that the addresses are in the built help.
+
 Run from source, the app has no such folder, and sends the reader to this site. To see the help in the app, build it:
 
 ```bash

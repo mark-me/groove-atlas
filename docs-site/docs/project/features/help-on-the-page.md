@@ -6,7 +6,7 @@ icon: lucide/message-circle-question-mark
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Planned | [#295](https://github.com/mark-me/groove-atlas/issues/295) | [The user guide in the app](help.md) · [A guide that follows the app](guide-that-follows.md) |
+| [v0.13.0](../roadmap.md#v0130) | Done | [#295](https://github.com/mark-me/groove-atlas/issues/295) | [The user guide in the app](help.md) · [A guide that follows the app](guide-that-follows.md) |
 
 ## Why
 
@@ -57,9 +57,9 @@ Below the text, **Read on in the guide** opens the guide at that place, in the t
 
 ## Done when
 
-- [ ] Every part in the table has a **?** that opens its own text of the guide
-- [ ] A test fails when a part leads to a heading or a point that is not in the guide, or to more than 150 words
-- [ ] The panel works with the keyboard, says what it is to a screen reader, and gives the focus back
-- [ ] It works on a screen of 360 pixels wide
-- [ ] It works without internet, and without scripts the **?** opens the guide at the right place
-- [ ] The user guide says that the **?** is there
+- [x] Every part in the table has a **?** that opens its own text of the guide
+- [x] A test fails when a part leads to a heading or a point that is not in the guide, or to more than 150 words
+- [x] The panel works with the keyboard, says what it is to a screen reader, and gives the focus back
+- [x] It works on a screen of 360 pixels wide
+- [x] It works without internet, and without scripts the **?** opens the guide at the right place
+- [x] The user guide says that the **?** is there
