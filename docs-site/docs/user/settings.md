@@ -38,11 +38,11 @@ With [a message](#message) you hear when it has worked, and when it has not.
 
 ### 🌍 What Wikidata knows of your artists {#places}
 
-With **Ask Wikidata about my artists**, the next load gets the places for [the map](connections.md#places), and which albums are studio albums, for [Nearly complete](discover.md#nearly). It is off until you turn it on, as it is the only thing about your collection that the app asks of anyone but Discogs.
+With **Ask Wikidata about my artists**, the next load gets the places for [the map](connections.md#places), and which albums are studio albums, for [Nearly complete](discover.md#nearly). With it you can also see [what you miss of a label](collection.md#label-missing). It is off until you turn it on, as it is the only thing about your collection that the app asks of anyone but Discogs.
 
-- **What Wikidata gets to know**: the numbers that your artists have at Discogs, and the name and version of this app. It asks for the albums only of artists of whom you have three or more. Not your name, your account or which records you have. As with every website, it also sees the internet address the question comes from.
+- **What Wikidata gets to know**: the numbers that your artists have at Discogs, those of the labels of which you ask what you miss, and the name and version of this app. It asks for the albums only of artists of whom you have three or more. Not your name, your account or which records you have. As with every website, it also sees the internet address the question comes from.
 - **When Wikidata does not answer**, the load is done all the same, and the next one asks again.
-- **When you turn it off**, both are gone from the pages at once. The next load removes them from your collection.
+- **When you turn it off**, all of it is gone from the pages at once. The next load removes it from your collection.
 
 ### 💬 Get a message when it is done {#message}
 

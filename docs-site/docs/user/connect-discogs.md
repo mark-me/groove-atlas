@@ -43,7 +43,7 @@ Each load reads your wantlist, for the marks in [Discover](discover.md#wantlist)
 
 ### Albums you miss {#albums}
 
-Each load also asks for the genres, tracks and videos of 500 albums you do not have, which takes about nine minutes. Of each artist these are the ten best known, and what most people have goes first. Each album is asked for once. With the genres, [Discover](discover.md) puts an album under its own genre, and the rest is on [its page](discover.md#album).
+Each load also asks for the genres, tracks and videos of 500 albums you do not have, which takes about nine minutes. Of each artist these are the ten best known, and what most people have goes first. When you ask [what you miss of a label](collection.md#label-missing), the best known fifty of that label go before them. Each album is asked for once. With the genres, [Discover](discover.md) puts an album under its own genre, and the rest is on [its page](discover.md#album).
 
 ### Make it your own
 

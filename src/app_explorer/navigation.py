@@ -108,6 +108,7 @@ HELP = {
     "alike": ("Sounds like it", "collection/#alike"),
     "makers": ("Who made its sound and its look", "collection/#label-makers"),
     "label-origins": ("Where its artists come from", "collection/#label-origins"),
+    "label-missing": ("What you miss of a label", "collection/#label-missing"),
     "near": ("Labels near it", "collection/#label-near"),
     "music": ("When your music is from", "figures/#music-from"),
     "pressed": ("The music or your pressings", "figures/#pressed"),

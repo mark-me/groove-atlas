@@ -17,7 +17,7 @@
   <div class="opener-picture is-missed"><img class="img-fluid" src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="400" height="400" alt="" /></div>
   <div class="opener-who">
     <h1>{{ item.title }}</h1>
-    <p class="record-by">{{ card_macro.by_artists(item.artists) }}</p>
+    <p class="record-by">{{ card_macro.by_names(item.by) }}</p>
     {% if item.year or item.name_format %}<p>{{ [item.year, item.name_format]|select|join(' · ') }}</p>{% endif %}
   </div>
   <div class="opener-on">

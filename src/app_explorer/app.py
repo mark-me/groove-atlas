@@ -24,6 +24,7 @@ from app_explorer.analytics import (
     QTY_PHONE,
     QTY_PER_STEP,
     QTY_RECORDS,
+    QTY_ROW,
     QTY_STARTS,
     TIES,
     WIDE,
@@ -49,6 +50,7 @@ from app_explorer.analytics import (
     first_of_station,
     first_page,
     galaxies_of,
+    label_missing,
     last_step,
     line_up,
     look_for,
@@ -74,6 +76,7 @@ from app_explorer.analytics import (
 from app_explorer.currency import other_than_account, symbol
 from app_explorer.help import blueprint as help_pages
 from app_explorer.hidden import HiddenError, bring_back, hide
+from app_explorer.label_choice import LabelsError, turn_off, turn_on
 from app_explorer.login import add_login
 from app_explorer.names import is_label, name_without_page, number_at_label, plain_name
 from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
@@ -526,7 +529,7 @@ def change_hidden(type_album: str, id_album: int, action: str):
         else:
             listed = Album(type_album, id_album, file_db=file_db).listed()
             if listed is None:
-                return jsonify({"problem": "This album is not in the list of any of your artists any more."}), 404
+                return jsonify({"problem": "This album is not in a list of any of your artists or labels any more."}), 404
             hide(file_db, listed)
     except HiddenError:
         return jsonify({"problem": "The file hidden.yml cannot be used, so nothing has changed. Discover says why."}), 409
@@ -713,9 +716,12 @@ def scenes():
     return render_template("scenes/scenes.html", scenes=db.all(), has_looked=db.table_exists("scene"), title="Scenes")
 
 
-@app.route("/label/<int:id_label>")
+@app.route("/label/<int:id_label>", methods=["GET", "POST"])
 def label(id_label: int):
     """Page of a label, with its albums in the collection and who made them.
+
+    With POST the page is to show what is missing of the label, for `missing=show`, or to stop that. The
+    answer is the page, which says what went wrong when it did.
 
     Args:
         id_label (int): The id of the label at Discogs.
@@ -723,8 +729,25 @@ def label(id_label: int):
     found = Labels(file_db=file_db).label(id_label)
     if found is None:
         abort(404)
-    origins = Places(file_db=file_db).of_label(found) if has_places(load_settings()) else None
-    return render_template("collection_items/label.html", label=found, origins=origins, title=found["name"])
+    is_on, not_changed = has_places(load_settings()), False
+    if request.method == "POST":
+        try:
+            if request.form.get("missing") == "show":
+                turn_on(file_db, id_label, found["name"])
+            else:
+                turn_off(file_db, id_label)
+        except (LabelsError, OSError) as e:
+            logger.error(f"Cannot change labels.yml: {e}")
+            not_changed = True
+    return render_template(
+        "collection_items/label.html",
+        label=found,
+        origins=Places(file_db=file_db).of_label(found) if is_on else None,
+        missing=label_missing(file_db, id_label, is_on),
+        not_changed=not_changed,
+        qty_row=QTY_ROW,
+        title=found["name"],
+    )
 
 
 @app.route("/scene/<int:id_artist>")

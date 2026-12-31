@@ -14,9 +14,11 @@ from .answers import keep_answers
 from .derive import DiscogsDerive
 from .extractor_collection import ETLCollection
 from .extractor_kinds import ETLKinds
+from .extractor_label import ETLLabels
 from .extractor_places import ETLPlaces
 from .patience import TIMEOUTS_PAGE, be_patient
 from .progress import Progress
+from .schema import create_tables
 
 logger = logging.getLogger(__name__)
 
@@ -177,13 +179,19 @@ class Discogs:
 
         Args:
             progress (Progress): Where to report how far the load is.
-            with_wikidata (bool): Whether Wikidata may be asked where the artists come from, and which of
-                their albums are studio albums.
+            with_wikidata (bool): Whether Wikidata may be asked where the artists come from, which of
+                their albums are studio albums, and what the labels released that are turned on.
 
         Returns:
             dict: How many records and artists the collection has, and `wikidata_missing`: whether
                 Wikidata was asked and did not answer everything.
         """
+        labels, *questions = (
+            kind(file_db=self.file_db, progress=progress) for kind in (ETLLabels, ETLPlaces, ETLKinds)
+        )
+        # What the labels released is asked for first, so that this load gets the covers of it from Discogs
+        create_tables(DBStorage(self.file_db))
+        has_labels = labels.process() if with_wikidata else True
         be_patient(self.client_discogs, on_wait=progress.wait)
         with keep_answers(self.client_discogs, Path(self.file_db).parent):
             ETLCollection(
@@ -194,12 +202,11 @@ class Discogs:
             ).process()
         DiscogsDerive(file_db=self.file_db).start(progress)
         # Last, so that all of Discogs is there whatever Wikidata does
-        questions = [kind(file_db=self.file_db, progress=progress) for kind in (ETLPlaces, ETLKinds)]
         if with_wikidata:
             # When it does not answer the first, the second would only wait as long again
-            has_answers = all(question.process() for question in questions)
+            has_answers = all(question.process() for question in questions) and has_labels
         else:
-            for question in questions:
+            for question in (labels, *questions):
                 question.forget()
         counts = (
             DBStorage(self.file_db)

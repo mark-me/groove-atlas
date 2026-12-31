@@ -76,3 +76,35 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* What is missing of the label, as wide as the covers above it */
+.label-missed {
+    gap: 1.375rem .875rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.label-missed li { max-width: none; }
+
+.label-missed img {
+    padding: 3px;
+    border: 3px dashed var(--groove-teal);
+}
+
+#missing h3 {
+    margin: 1.5rem 0 1rem;
+    font-size: 1.125rem;
+}
+
+#missing summary { padding: .75rem 0; }
+
+#missing p:has(#label-choice) { margin: 1.5rem 0 0; }
+
+.label-problem { color: var(--groove-coral); }
+
+@media (min-width: 576px) {
+    .label-missed { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 992px) {
+    .label-missed { gap: 1.5rem 1.25rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}

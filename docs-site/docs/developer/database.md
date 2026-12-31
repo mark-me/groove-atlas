@@ -52,6 +52,8 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 
 `album_kind` has what kind of album a master of an artist is, by [the same switch](discogs-etl.md#kinds): `studio`, `compilation`, `live`, `soundtrack`, `remix`, `video`, `single`, `ep` or `other`. An artist without an album at Wikidata has a row with `dt_asked` only.
 
+`label_album` has the studio albums of [the labels that are turned on](discogs-etl.md#labels), a row for each artist of each. `qty_articles` is how many languages of Wikipedia have an article about it. A label without an album at Wikidata has a row with `dt_asked` only.
+
 `artist_images` also has the images of people on the records who have no row in `artist`. `picture_asked` holds [who was asked for](discogs-etl.md#pictures), so someone without a picture is not asked for in every load.
 
 `wantlist` has the versions on the wantlist of the account at the last load. `id_master` is empty for one without an album at Discogs. `sql_wanted` in `app_explorer/missing.py` makes it the albums that are wanted.
