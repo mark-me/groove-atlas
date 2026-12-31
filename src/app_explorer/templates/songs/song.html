@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 {% from 'macro_help.html' import what -%}
-{% from 'macro_cards.html' import albums, between -%}
+{% from 'macro_cards.html' import albums, between, by_names -%}
 
 {% macro versions(records) %}
 <ol class="song-versions">
@@ -10,7 +10,7 @@
     <img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="88" height="88" loading="lazy" alt="" />
     <div>
       <h3><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a></h3>
-      <p>{% for artist in record.artists %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{{ between(loop) }}{% endfor %}</p>
+      <p>{{ by_names(record.artists) }}</p>
       {% if record.position or record.duration %}<p class="text-body-secondary">{{ ['Track ' ~ record.position if record.position, record.duration]|select|join(' · ') }}</p>{% endif %}
     </div>
     {% if record.video %}<a class="pill" href="{{ record.video.url_video }}" target="_blank" rel="noopener" title="{{ record.video.title }}">Play the video<span class="visually-hidden"> of {{ record.title }}</span></a>{% endif %}
