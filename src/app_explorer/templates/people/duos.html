@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+{% from 'macro_cards.html' import albums -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
+{% import 'macro_paging.html' as paging_macro -%}
+{% import 'people/macro_people.html' as people_macro with context -%}
+
+{% macro face(person) %}{% if person.url_image_small %}<img src="{{ person.url_image_small }}" width="72" height="72" loading="lazy" alt="" />{% else %}<span class="duo-letter" aria-hidden="true">{{ person.name_artist[:1]|upper }}</span>{% endif %}{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/duos.css') }}" />
+{{ people_macro.switch('duos') }}
+<h1 class="h3">Duos {{ what('duos') }}</h1>
+{% if found.duos %}
+<p>{{ '{:,}'.format(found.qty) }} {{ 'duo' if found.qty == 1 else 'duos' }} played together for {{ qty_artists }} of your artists or more.</p>
+<ul class="duos">
+  {% for duo in found.duos %}
+  {% set one, other = duo.people %}
+  <li>
+    <div class="duo-faces">{{ face(one) }}{{ face(other) }}</div>
+    <h2>{{ people_macro.link_person(one) }} and {{ people_macro.link_person(other) }}</h2>
+    <p class="duo-play"><a href="{{ url_for('instrument', key=one.play.key) }}">{{ one.play.name }}</a> and <a href="{{ url_for('instrument', key=other.play.key) }}">{{ other.play.name }}</a></p>
+    <p>For <b>{{ duo.qty_artists }}</b> artists, on {{ albums(duo.qty_records) }}</p>
+    <div class="duo-covers">
+      {% for record in duo.records %}<a href="{{ url_for('collection_item', id_release=record.id_release) }}" title="{{ record.title }}"><img src="{{ record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="48" height="48" loading="lazy" alt="{{ record.title }}" /></a>{% endfor %}
+      {% if duo.qty_records > duo.records|length %}<span>and {{ duo.qty_records - duo.records|length }} more</span>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% if found.page %}
+{{ paging_macro.to_other_pages(found, 'duos', {}) }}
+{% elif found.qty > found.duos|length %}
+<p><a class="pill" href="{{ url_for('duos', page=1) }}">Show all {{ '{:,}'.format(found.qty) }} duos</a></p>
+{% endif %}
+{% else %}
+{% call nothing('satellite') %}
+<p>Nobody played together for {{ qty_artists }} of your artists or more.</p>
+<p>{{ way_out(url_for('people'), 'To everyone by name') }}</p>
+{% endcall %}
+{% endif %}
+{% endblock %}

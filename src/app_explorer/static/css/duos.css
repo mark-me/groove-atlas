@@ -1,0 +1,84 @@
+/* The duos: a card for each, with two faces that overlap */
+.duos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.duos li {
+    min-width: 0;
+    padding: 1.125rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-dusk);
+    overflow-wrap: anywhere;
+}
+
+.duo-faces {
+    display: flex;
+    margin-bottom: .75rem;
+}
+
+.duo-faces > * {
+    width: 4.5rem;
+    height: 4.5rem;
+    border: 3px solid var(--groove-dusk);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.duo-faces > * + * {
+    margin-left: -.75rem;
+}
+
+.duo-letter {
+    display: grid;
+    place-items: center;
+    background: var(--groove-night);
+    color: var(--groove-yellow);
+    font-family: Righteous, sans-serif;
+    font-size: 1.75rem;
+}
+
+.duos h2 {
+    margin: 0 0 .25rem;
+    font-size: 1.125rem;
+}
+
+.duos p {
+    margin: 0 0 .75rem;
+}
+
+.duos .duo-play {
+    font-size: .875rem;
+}
+
+.duo-play a {
+    color: var(--bs-secondary-color);
+}
+
+.duos b {
+    color: var(--groove-yellow);
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.duo-covers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    align-items: center;
+}
+
+.duo-covers img {
+    display: block;
+    border-radius: .1875rem;
+    object-fit: cover;
+}
+
+.duo-covers span {
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}

@@ -8,8 +8,8 @@
   <a href="{{ to_person(person) }}">{{ person.name_artist }}</a>
 {%- endmacro %}
 
-{# The halves of the tab #}
-{% macro switch(shown) %}<nav class="scenes-switch" aria-label="By name or by instrument">{% for endpoint, name in (('people', 'By name'), ('instruments', 'By instrument')) %}<a class="pill{{ ' is-on' if endpoint == shown }}" href="{{ url_for(endpoint) }}"{% if endpoint == shown %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>{% endmacro %}
+{# The parts of the tab. That of the duos is there when there are enough, which `has_duos` of the page tells #}
+{% macro switch(shown) %}<nav class="scenes-switch" aria-label="Ways to see the people">{% for endpoint, name in (('people', 'By name'), ('instruments', 'By instrument'), ('duos', 'Duos')) if endpoint != 'duos' or has_duos %}<a class="pill{{ ' is-on' if endpoint == shown }}" href="{{ url_for(endpoint) }}"{% if endpoint == shown %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>{% endmacro %}
 
 {# The name is next to it, so it says nothing to who does not see it #}
 {% macro picture_small(person) -%}

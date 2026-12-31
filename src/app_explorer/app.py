@@ -22,6 +22,7 @@ from app_explorer.analytics import (
     PHONE,
     QTY_GALAXY,
     QTY_JUST_IN,
+    QTY_ARTISTS,
     QTY_LISTED,
     QTY_NEARLY,
     QTY_NEW,
@@ -37,6 +38,7 @@ from app_explorer.analytics import (
     Album,
     Artists,
     Desk,
+    Duos,
     Discover,
     Evening,
     Families,
@@ -908,6 +910,7 @@ def people():
         found=People(file_db=file_db).all(text_search, page=request.args.get("page", 1, type=int)),
         text_search=text_search,
         qty_records=QTY_RECORDS,
+        has_duos=Duos(file_db=file_db).has_any(),
         title="People",
     )
 
@@ -941,7 +944,11 @@ def person(id_artist: int):
 def instruments():
     """The instruments on the records, on a stage and as a list."""
     return render_template(
-        "people/instruments.html", found=Instruments(file_db=file_db).on_stage(), qty_listed=QTY_LISTED, title="Who plays what",
+        "people/instruments.html",
+        found=Instruments(file_db=file_db).on_stage(),
+        qty_listed=QTY_LISTED,
+        has_duos=Duos(file_db=file_db).has_any(),
+        title="Who plays what",
     )
 
 
@@ -956,6 +963,15 @@ def instrument(key: str):
     if found is None:
         abort(404)
     return render_template("people/instrument.html", instrument=found, title=found["name"])
+
+
+@app.route("/duos")
+def duos():
+    """Who played together for several artists. With a `page` it has all duos, and otherwise the first."""
+    found = Duos(file_db=file_db)
+    return render_template(
+        "people/duos.html", found=found.all(request.args.get("page", type=int)), has_duos=found.has_any(), qty_artists=QTY_ARTISTS, title="Duos",
+    )
 
 
 @app.route("/scenes")

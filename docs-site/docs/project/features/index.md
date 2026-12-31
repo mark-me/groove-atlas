@@ -86,7 +86,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.17.0](../changelog.md#v0170) | [The same song by others](same-song.md) | Released | [#365](https://github.com/mark-me/groove-atlas/issues/365) |
 | [v0.17.0](../changelog.md#v0170) | [A trip through time](trip.md) | Released | [#366](https://github.com/mark-me/groove-atlas/issues/366) |
 | [v0.18.0](../roadmap.md#v0180) | [Who plays what](instruments.md) | Done | [#380](https://github.com/mark-me/groove-atlas/issues/380) |
-| [v0.18.0](../roadmap.md#v0180) | [Duos](duos.md) | Planned | [#381](https://github.com/mark-me/groove-atlas/issues/381) |
+| [v0.18.0](../roadmap.md#v0180) | [Duos](duos.md) | Done | [#381](https://github.com/mark-me/groove-atlas/issues/381) |
 | [v0.18.0](../roadmap.md#v0180) | [How long do you have?](how-long.md) | Planned | [#382](https://github.com/mark-me/groove-atlas/issues/382) |
 | [v0.19.0](../roadmap.md#v0190) | [Where a record was recorded](studios.md) | Planned | [#389](https://github.com/mark-me/groove-atlas/issues/389) |
 | [v0.19.0](../roadmap.md#v0190) | [What is special about your pressing](pressing.md) | Planned | [#390](https://github.com/mark-me/groove-atlas/issues/390) |
