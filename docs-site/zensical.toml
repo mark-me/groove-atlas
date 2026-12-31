@@ -123,7 +123,6 @@ nav = [
         { "Nearly Complete" = "project/features/nearly-complete.md" },
         { "An Evening of Records" = "project/features/an-evening.md" },
         { "In the Shop" = "project/features/in-the-shop.md" },
-        { "A List to Give From" = "project/features/gift-list.md" },
       ] },
       { "Connections" = [
         { "Who Turns Up on Records by Others" = "project/features/people-explained.md" },

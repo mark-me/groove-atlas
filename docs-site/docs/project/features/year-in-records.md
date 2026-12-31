@@ -16,18 +16,23 @@ At the end of a year you want to look back: what came in, and what did it bring?
 
 A page for a year, to scroll through from top to bottom, with one thing at a time:
 
-1. **What came in**: how many albums, as a wall of their covers, by month.
+1. **What came in**: how many albums, as a stack of their covers for each month.
 2. **New faces**: the artists you had nothing by before, and the styles that are new on your shelf.
-3. **Where it went**: the galaxy that grew the most, compared with the year before.
+3. **Where it went**: the galaxy that got a larger part of the year than of the year before.
 4. **The record that tied the most**: the one that brought together the most artists you had already, and who did that.
 5. **The oldest and the newest music** that came in.
 6. **Next year**: which of your albums then turn 25, 50, 75 or 100.
+
+![A page with below each other: the covers of a year in a stack for each month, the artists and styles that were new, the galaxy that grew the most, the record that brought artists together, the oldest and newest music, and the albums with a birthday next year](../../images/sketches/year-in-records.webp){ loading=lazy }
+
+The picture is a mock-up with a real collection, and its covers are blurred.
 
 At the top you go to another year. From 1 December until 31 January **Home** has a card that leads to it.
 
 ## Rules
 
 - **It is one long page**, which **Years** in **Figures** leads to. It can be read back, and works without JavaScript.
+- **The stacks have one scale** for the whole year, so the month with the most stands out. On a small screen they slide sideways, and each has its number.
 - **A record belongs to the year** in which you added it at Discogs. The page says so, as that need not be the year you bought it.
 - **An album counts once**, in the year of its first copy, as in [how the collection grew](growth.md). A second pressing is no news.
 - **The years when you entered your collection** have no page: the dates then say when you typed, not when you bought. The start is worked out as in [how the collection grew](growth.md).
