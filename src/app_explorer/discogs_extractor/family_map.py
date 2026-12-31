@@ -20,6 +20,11 @@ def cover_box(name: str) -> tuple[float, float]:
     return max(COVER + 8, LETTER * min(len(name), LONGEST)), COVER + NAME_HEIGHT
 
 
+def short(name: str) -> str:
+    """A name as the map writes it."""
+    return name if len(name) <= LONGEST else f"{name[:LONGEST - 1]}…"
+
+
 def person_box(name: str) -> tuple[float, float]:
     """How wide and high the name of a person is."""
     return LETTER * min(len(name), LONGEST) + 28, PERSON_HEIGHT

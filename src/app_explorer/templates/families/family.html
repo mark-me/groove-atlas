@@ -9,8 +9,6 @@
   {% set address = url_for('family', id_artist=family.id_family, who=point.id_artist) %}href="{{ address }}" hx-get="{{ address }}"
 {%- endmacro %}
 
-{% macro short(name) %}{{ name if name|length <= 24 else name[:23] ~ '…' }}{% endmacro %}
-
 {# "On 3 albums by Pixies", or of who it is themself #}
 {% macro on(tie) %}{% if tie.is_own %}{{ card_macro.albums(tie.records|length) }} of their own{% else %}On {{ card_macro.albums(tie.records|length) }} by {% if caller %}{{ caller() }}{% else %}{{ tie.artist.name_artist }}{% endif %}{% endif %}{% endmacro %}
 
@@ -47,12 +45,11 @@
           <circle class="family-back" cx="{{ point.x }}" cy="{{ point.y - 13 }}" r="42" />
           <image href="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" x="{{ point.x - 42 }}" y="{{ point.y - 55 }}" width="84" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#round-{{ point.id_artist }})" />
           <circle class="family-edge" cx="{{ point.x }}" cy="{{ point.y - 13 }}" r="42" />
-          <text x="{{ point.x }}" y="{{ point.y + 49 }}">{{ short(point.name_artist) }}</text>
+          <text x="{{ point.x }}" y="{{ point.y + 49 }}">{{ point.short }}</text>
           {% else %}
-          {% set wide = [point.name_artist|length, 24]|min * 8.6 + 28 %}
-          <rect class="family-back" x="{{ point.x - wide / 2 }}" y="{{ point.y - 17 }}" width="{{ wide }}" height="34" rx="17" />
-          <rect class="family-name" x="{{ point.x - wide / 2 }}" y="{{ point.y - 17 }}" width="{{ wide }}" height="34" rx="17" />
-          <text x="{{ point.x }}" y="{{ point.y + 5 }}">{{ short(point.name_artist) }}</text>
+          <rect class="family-back" x="{{ point.x - point.wide / 2 }}" y="{{ point.y - 17 }}" width="{{ point.wide }}" height="34" rx="17" />
+          <rect class="family-name" x="{{ point.x - point.wide / 2 }}" y="{{ point.y - 17 }}" width="{{ point.wide }}" height="34" rx="17" />
+          <text x="{{ point.x }}" y="{{ point.y + 5 }}">{{ point.short }}</text>
           {% endif %}
         </a>
         {% endfor %}

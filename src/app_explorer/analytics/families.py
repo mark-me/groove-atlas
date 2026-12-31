@@ -1,5 +1,7 @@
 """The band families: artists who belong together, as members went from one to another."""
 
+from app_explorer.discogs_extractor.family_map import person_box, short
+
 from .people import People
 
 # A family is called after so many of its artists
@@ -101,9 +103,13 @@ class Families(People):
 
     @staticmethod
     def _point(row: dict, known: dict) -> dict:
-        """Who is on the map, and where: `id_artist`, `name_artist`, `x` and `y`, whether they have a page, and which."""
-        who = known.get(row["id_artist"])
+        """Who is on the map, and where.
+
+        `x` and `y`, its name as it is there (`short`), how `wide` that is for a person, whether they have a page, and which.
+        """
+        who, name = known.get(row["id_artist"]), row["name_artist"] or ""
         return {
+            "short": short(name), "wide": person_box(name)[0],
             "id_artist": row["id_artist"], "name_artist": row["name_artist"], "x": row["x"], "y": row["y"],
             "has_page": who is not None, "has_artist_page": bool(who and who["has_artist_page"]),
         }

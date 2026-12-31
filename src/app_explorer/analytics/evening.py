@@ -8,6 +8,7 @@ from heapq import nsmallest
 from db_operations import DBStorage
 
 from app_explorer.discogs_extractor.albums import Albums
+from app_explorer.names import called
 
 from .keep import keep
 from .releases import reasons
@@ -50,13 +51,7 @@ class Evening(DBStorage):
         Returns:
             list: The ids of who is called exactly that; otherwise of those with every word in their name.
         """
-        text = text.strip().casefold()
-        if not text:
-            return []
-        names = {id_: name.casefold() for id_, name in self.artists().items()}
-        return [id_ for id_, name in names.items() if name == text] or [
-            id_ for id_, name in names.items() if all(word in name for word in text.split())
-        ]
+        return called(text, self.artists())
 
     def between(self, id_from: int, id_to: int) -> dict:
         """The evening from one artist to another.
