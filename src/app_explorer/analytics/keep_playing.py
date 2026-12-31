@@ -28,8 +28,8 @@ def goes_on_with(file_db: str, record: Release, records: dict) -> list:
 
 
 def videos_of(record: Release) -> list:
-    """The videos of a record as the television plays them, each with its `id`, `title` and `url`."""
+    """The videos of a record as the television plays them, each with its `id` at YouTube and `title`."""
     return [
-        {"id": video["id_youtube"], "title": video["title"] or "Video", "url": video["url_video"]}
+        {"id": video["id_youtube"], "title": video["title"] or "Video"}
         for video in to_play(sides(record.tracks(), record.videos()))
     ]
