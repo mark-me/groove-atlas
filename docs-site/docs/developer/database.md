@@ -90,6 +90,6 @@ How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
 
 ## 🔌 Connections
 
-`DBStorage` shares one connection pool per file within a process. When it sees that a load has put a new file in place, it closes the old one and opens the new one.
+`DBStorage` shares one connection pool per file within a process. When it sees that a load has put a new file in place, it closes the old one and opens the new one. While a page still reads the old one everyone gets that, as DuckDB has one database per path in a process: opened again, it would be the old one under the new name.
 
 It opens each file with the optimizer `join_filter_pushdown` of DuckDB off. With it, a query with several joins can end now and then in an internal error, as one thread reads a filter while another changes it.

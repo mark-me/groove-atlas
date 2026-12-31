@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from app_explorer.hidden import hidden_file
+from db_operations import opened_file
 
 # So many answers of one kind, such as that of each choice someone goes through
 MOST = 16
@@ -23,7 +24,8 @@ def keep(kind: str, file_db: str, make, *asked):
     Returns:
         What `make` gives.
     """
-    state = file_db, _state(file_db)
+    # Also which database is open: right after a load that can be the one before, for as long as a page reads it
+    state = file_db, opened_file(file_db), _state(file_db)
     before, answers = _kept.get(kind, (None, {}))
     if before != state:
         answers = {}

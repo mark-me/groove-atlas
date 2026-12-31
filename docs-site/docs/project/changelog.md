@@ -13,6 +13,10 @@ What changed for who uses the app, the newest first.
 - [**Who plays what**](../user/connections.md#instruments), under **By instrument** on **People**: your collection by instrument, on a stage and as a list. Each has a page with who plays it and on which of your albums, and the page of a record leads to it. No load is needed ([#380](https://github.com/mark-me/groove-atlas/issues/380)).
 - [**Duos**](../user/connections.md#duos), on **People**: who played together for three of your artists or more, each with what they play and the covers. No load is needed ([#381](https://github.com/mark-me/groove-atlas/issues/381)).
 
+### 🩹 Fixed
+
+- When a page was being read at the moment a load ended, the app could go on showing the collection from before it, until a restart ([#406](https://github.com/mark-me/groove-atlas/issues/406)).
+
 ## 📦 v0.17.0 {#v0170}
 
 <span class="md-tag">Release</span>
