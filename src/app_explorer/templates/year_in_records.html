@@ -73,7 +73,7 @@
 
   {% if found.styles %}
   <section id="new-styles">
-    <h2>Your first {% for style in found.styles %}<em>{{ style.name }}</em>{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}</h2>
+    <h2>Your first {% for style in found.styles %}<em>{{ style.name }}</em>{{ card_macro.between(loop) }}{% endfor %}</h2>
     <ul class="year-covers">{% for style in found.styles %}{{ with_cover(style.record, '<a href="%s">%s</a>'|safe|format(to_record(style.record), style.record.title), style.name) }}{% endfor %}</ul>
   </section>
   {% endif %}

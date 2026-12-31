@@ -4,6 +4,8 @@ Artist 5, Solo, has release 14, a version of master 114, and misses the masters 
 """
 
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import fake_discogs
 import pytest
@@ -151,6 +153,23 @@ def test_a_new_load_is_searched(load, client):
     assert ("You have it", "Second") not in said(client, "second")
     load(12, 14)
     assert ("You have it", "Second") in said(client, "second")
+
+
+def test_typing_on_makes_what_is_searched_only_once(load, client, app_dir, monkeypatch):
+    from app_explorer.analytics import Shop
+
+    load(14)
+    made, everything = [], Shop.everything
+
+    def slowly(self):
+        made.append(self)
+        time.sleep(.2)
+        return everything(self)
+
+    monkeypatch.setattr(Shop, "everything", slowly)
+    with ThreadPoolExecutor(4) as pool:
+        found = list(pool.map(lambda asked: Shop(str(app_dir / "collection.db")).find(asked)["qty_miss"], ["w", "we", "wel", "well"]))
+    assert len(made) == 1 and found[-1] == 1
 
 
 # To look for

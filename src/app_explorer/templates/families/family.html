@@ -71,7 +71,7 @@
       <h3>Played by</h3>
       <ul>
         {% for person in chosen.tied_by %}
-        <li><a {{ choose(person) }}>{{ person.name_artist }}</a>, also {% for tie in person.ties if tie.artist.id_artist != chosen.id_artist %}{% if tie.is_own %}on their own{% else %}with {{ tie.artist.name_artist }}{% endif %}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}</li>
+        <li><a {{ choose(person) }}>{{ person.name_artist }}</a>, also {% for tie in person.ties if tie.artist.id_artist != chosen.id_artist %}{% if tie.is_own %}on their own{% else %}with {{ tie.artist.name_artist }}{% endif %}{{ card_macro.between(loop) }}{% endfor %}</li>
         {% endfor %}
       </ul>
       {% endif %}

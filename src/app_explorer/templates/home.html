@@ -1,5 +1,5 @@
 {% extends 'layout.html' %}
-{% from 'macro_cards.html' import albums -%}
+{% from 'macro_cards.html' import albums, between -%}
 {% from 'macro_help.html' import what -%}
 {% from 'people/macro_people.html' import to_person -%}
 
@@ -21,7 +21,7 @@
 {% endmacro %}
 
 {# Names with a comma or "and" between them, each a link #}
-{% macro names(artists) %}{% for one in artists %}<a href="{{ url_for('artist', id_artist=one.id_artist) }}">{{ one.name }}</a>{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}{% endmacro %}
+{% macro names(artists) %}{% for one in artists %}<a href="{{ url_for('artist', id_artist=one.id_artist) }}">{{ one.name }}</a>{{ between(loop) }}{% endfor %}{% endmacro %}
 
 {# Albums that came in, each with the one sentence about what it brought #}
 {% macro came_in(records) %}
@@ -32,7 +32,7 @@
     {# The title is the same link, for who does not point #}
     <a href="{{ url_for('collection_item', id_release=record.id_release) }}" tabindex="-1" aria-hidden="true"><img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="360" height="360" loading="lazy" alt="" /></a>
     <div>
-      {% if brought.styles %}<p class="just-in-brought">Your first {% for style in brought.styles %}<a href="{{ url_for('collection_items', style=style) }}">{{ style }}</a>{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}</p>
+      {% if brought.styles %}<p class="just-in-brought">Your first {% for style in brought.styles %}<a href="{{ url_for('collection_items', style=style) }}">{{ style }}</a>{{ between(loop) }}{% endfor %}</p>
       {% elif brought.artists %}<p class="just-in-brought">Your first by {{ names(brought.artists) }}</p>
       {% elif brought.player %}<p class="just-in-brought"><a href="{{ url_for('person', id_artist=brought.player.id_artist) }}">{{ brought.player.name }}</a> is on it, and on {{ brought.qty }} of your albums by others</p>
       {% elif brought.close %}<p class="just-in-brought">Closest to <a href="{{ url_for('collection_item', id_release=brought.close.id_release) }}">{{ brought.close.title }}</a>{% if brought.since %}, which you have since {{ brought.since.year }}{% endif %}</p>

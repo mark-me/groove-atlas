@@ -1,11 +1,12 @@
 """In the shop: whether you have a record, and which albums you look for."""
 
 from collections import defaultdict
+from threading import Lock
 
 import polars as pl
 
 from app_explorer.hidden import hidden_keys
-from app_explorer.missing import SQL_ALBUM, SQL_OWNED, SQL_PRESSINGS, add_addresses, add_wanted, sql_missing, with_details
+from app_explorer.missing import SQL_OWNED, SQL_PRESSINGS, add_addresses, add_wanted, qty_albums_by_artist, sql_missing, with_details
 from app_explorer.names import NOBODY, plain_name
 from app_explorer.shopping import ShoppingError, load_shopping
 from db_operations import DBStorage
@@ -14,14 +15,17 @@ from .keep import keep
 from .people import People
 from .tuner import Tuner
 
-# Of what you have so many are shown when there is something you miss too. The others are behind a line to open
-QTY_HAVE = 3
+# Of what you have so many are shown when there is something you miss too. The others are behind a line to open, up to the most
+QTY_HAVE, QTY_HAVE_ALONE, QTY_HAVE_MOST = 3, 12, 100
 QTY_MISS = 12
 MOST_REASONS = 2
 # The last word of a name that is not the last name
 AFTER_A_NAME = {"jr", "sr", "ii", "iii", "iv"}
 # What is not below a letter: names that begin with something else first, and these two last
 NO_LETTER, VARIOUS, UNKNOWN = "#", "Various", "Artist not known"
+
+# Each letter that is typed asks again. The first after a load would all make what is searched, which takes much memory
+_making = Lock()
 
 
 def fold(texts: pl.Series) -> pl.Series:
@@ -111,11 +115,7 @@ class Shop(DBStorage):
                 "pressings": pressings[record["id_release"]], "titles": titles,
                 "by_folded": short[by[record["id_release"]]],
             })
-        sql = f"""
-            SELECT ra.id_artist, COUNT(DISTINCT album.id_album) FROM release_artists ra
-            INNER JOIN {SQL_ALBUM} album ON album.id_release = ra.id_release GROUP BY ra.id_artist
-        """
-        return {"have": have, "miss": self._missed(names_owned), "qty_albums": dict(self.read_sql(sql).iter_rows())}
+        return {"have": have, "miss": self._missed(names_owned), "qty_albums": qty_albums_by_artist(self)}
 
     def _missed(self, names_owned: set) -> pl.DataFrame:
         """What you miss, each album once, with whether you have one `is_by_name` by the same artist."""
@@ -147,7 +147,8 @@ class Shop(DBStorage):
 
         Returns:
             dict | None: The `text`, what you `have` and what you `miss`, the best match first, and how
-                many there are in all (`qty_have` and `qty_miss`). What you miss has whether it
+                many there are in all (`qty_have` and `qty_miss`). Of what you have, `have_more` is what
+                is not shown at once. What you miss has whether it
                 `is_hidden`, whether you have one `is_by_name`, and its `reasons`. None without a text.
         """
         text = text.strip()
@@ -155,7 +156,8 @@ class Shop(DBStorage):
         if not asked:
             return None
         words = asked.split()
-        all_of_it = keep("shop", self.file_db, self.everything)
+        with _making:
+            all_of_it = keep("shop", self.file_db, self.everything)
 
         def rank(titles: set, by: str) -> int:
             if all(word in by for word in words):
@@ -183,7 +185,11 @@ class Shop(DBStorage):
             descending=[False, False, True, False, False],
         ).head(QTY_MISS).to_dicts()
         self._add_answers(shown, all_of_it["qty_albums"])
-        return {"text": text, "have": have, "qty_have": len(have), "miss": shown, "qty_miss": len(found)}
+        at_once = QTY_HAVE if shown else QTY_HAVE_ALONE
+        return {
+            "text": text, "have": have[:at_once], "have_more": have[at_once:QTY_HAVE_MOST], "qty_have": len(have),
+            "miss": shown, "qty_miss": len(found),
+        }
 
     def _add_answers(self, albums: list, qty_albums: dict) -> None:
         """Adds to albums that are missing where they open, whether they are hidden, and why they would suit you."""

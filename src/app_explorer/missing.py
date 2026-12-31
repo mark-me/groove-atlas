@@ -104,6 +104,15 @@ def missing_of_label(db: DBStorage, id_label: int, qty: int) -> dict | None:
     return {"is_known": rows[0]["id"] is not None, "new": new, "have": have[: qty - len(new)]}
 
 
+def qty_albums_by_artist(db: DBStorage) -> dict:
+    """On how many albums of the collection each artist is, by id."""
+    sql = f"""
+        SELECT ra.id_artist, COUNT(DISTINCT album.id_album) FROM release_artists ra
+        INNER JOIN {SQL_ALBUM} album ON album.id_release = ra.id_release GROUP BY ra.id_artist
+    """
+    return dict(db.read_sql(sql).iter_rows())
+
+
 def sql_with_albums() -> str:
     """A part of a query, with `with_albums`: the artists of whom the collection has some albums, `ALBUMS_SOME` at least."""
     return f"""
