@@ -106,6 +106,14 @@ class Added(DBStorage):
         sql = "SELECT TRY_CAST(LEFT(date_added, 10) AS DATE) AS day FROM collection_items WHERE day IS NOT NULL"
         return [day for day, in self.read_sql(sql).rows()]
 
+    def first_days(self) -> dict:
+        """Per release the day that its first copy was added, without those of which it is not known."""
+        sql = """
+            SELECT id_release, MIN(TRY_CAST(LEFT(date_added, 10) AS DATE)) AS day
+            FROM collection_items GROUP BY id_release HAVING day IS NOT NULL
+        """
+        return dict(self.read_sql(sql).rows())
+
     def albums(self) -> dict:
         """Per star, by its release, the day that the first record of its album was added. None when it is not known."""
         sql = f"""

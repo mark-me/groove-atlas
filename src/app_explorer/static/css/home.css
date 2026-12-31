@@ -235,3 +235,91 @@
         grid-template-columns: 16rem minmax(0, 1fr);
     }
 }
+
+/* What came in: covers next to each other, each with what it brought */
+.just-in {
+    margin-top: 2rem;
+}
+
+.just-in h2 {
+    margin: 0 0 1rem;
+    font-size: 1.375rem;
+}
+
+.just-in ul {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.just-in li {
+    display: grid;
+    gap: .75rem 1rem;
+    align-content: start;
+    align-items: center;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+}
+
+.just-in img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: .375rem;
+    object-fit: cover;
+}
+
+.just-in p {
+    margin: 0;
+    color: var(--bs-secondary-color);
+    overflow-wrap: anywhere;
+}
+
+.just-in .just-in-brought {
+    margin-bottom: .25rem;
+    color: var(--groove-coral);
+}
+
+.just-in li p a {
+    color: inherit;
+}
+
+.just-in h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.just-in h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.just-in h3 a:hover {
+    text-decoration: underline;
+}
+
+.just-in summary {
+    list-style: none;
+}
+
+.just-in summary::-webkit-details-marker {
+    display: none;
+}
+
+.just-in details[open] summary {
+    margin-bottom: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .just-in ul {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .just-in li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

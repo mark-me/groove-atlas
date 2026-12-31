@@ -6,7 +6,7 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.16.0](../roadmap.md#v0160) | Planned | [#354](https://github.com/mark-me/groove-atlas/issues/354) | [Your year in records](year-in-records.md) · [How the collection grew](growth.md) · [A new first page](home-page.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.16.0](../roadmap.md#v0160) | Done | [#354](https://github.com/mark-me/groove-atlas/issues/354) | [Your year in records](year-in-records.md) · [How the collection grew](growth.md) · [A new first page](home-page.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -20,10 +20,10 @@ You bring home a record, add it at Discogs, and load. The app then knows how it 
 | --------------- | ------------- |
 | A style that no earlier album has | Your first Hypnagogic Pop |
 | An artist you had nothing by | Your first by … |
-| Someone who plays on earlier albums of yours by others | … is on it, and on 4 more of your albums |
+| Someone who plays on earlier albums of yours by others | … is on it, and on 4 of your albums by others |
 | None of these | Closest to …, which you have since 2021 |
 
-**More of what came in** opens the others, up to twelve.
+**More of what came in** opens the others, up to twelve in all.
 
 ![Three covers next to each other, each with a sentence in coral, such as Your first by Henry Mancini, and the title and artist](../../images/sketches/just-in.webp){ loading=lazy }
 
@@ -35,8 +35,9 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Three next to each other**, as large as each other; on a phone below each other. The newest one large was the other variant, but it looks too much like the record you may have forgotten, just below it.
 - **One sentence for each album**: the first in the table that is true. The page of the record has the rest.
 - **Earlier** is every album that was added before it. Of two that came in together, the first one added is the earlier one.
-- **Someone on it** has to play on it ([D5](../decisions.md#d5)). When there are more of them, it is the one on the most of your albums.
+- **Someone on it** has to play on it ([D5](../decisions.md#d5)). When there are more of them, it is the one on the most of your albums by others. Those by the same artist do not count, or it would mostly be a member of the band.
 - **"Various"** is never a first artist.
+- **Closest to** is an album that was there earlier. When a load found none that is close, there is no sentence: that was so for 5 of 118 albums.
 - **Another pressing** of an album you have is not new ([D4](../decisions.md#d4)), and is not here.
 - **A day with twenty records or more** is entering a collection, not buying, as in [how the collection grew](growth.md). Those are left out.
 - **The cover and the title** open the record, and a name opens that artist or person.
@@ -52,12 +53,12 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## Done when
 
-- [ ] **Home** shows the newest albums, each with the first sentence that is true, by the rules above, checked by a test
-- [ ] Another pressing, and a day with twenty records or more, are not in it, checked by a test
-- [ ] Without a new album in thirty days the part is not there, checked by a test
-- [ ] **More of what came in** works without JavaScript too
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] **Home** shows the newest albums, each with the first sentence that is true, by the rules above, checked by a test
+- [x] Another pressing, and a day with twenty records or more, are not in it, checked by a test
+- [x] Without a new album in thirty days the part is not there, checked by a test
+- [x] **More of what came in** works without JavaScript too
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 

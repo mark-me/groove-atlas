@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**Just in**](../user/home.md#just-in), on the first page, shows your three newest albums and what each of them brought: a first style or artist, someone you know from other albums, or what it is closest to. No load is needed ([#354](https://github.com/mark-me/groove-atlas/issues/354)).
+
 ## 📦 v0.15.0 {#v0150}
 
 <span class="md-tag">Release</span>
