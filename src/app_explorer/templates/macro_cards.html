@@ -1,3 +1,6 @@
+{# What is between things in a line: "a", "a and b", or "a, b and c" #}
+{% macro between(loop) %}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endmacro %}
+
 {# How many records, with the word that goes with it #}
 {% macro records(qty) %}{{ '{:,}'.format(qty) }} {{ 'record' if qty == 1 else 'records' }}{% endmacro %}
 

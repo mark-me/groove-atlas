@@ -1,5 +1,6 @@
+{% from 'macro_cards.html' import between -%}
 {# "Ann, Bob and Max" #}
-{% macro names(some) %}{% for name in some %}{{ name }}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}{% endmacro %}
+{% macro names(some) %}{% for name in some %}{{ name }}{{ between(loop) }}{% endfor %}{% endmacro %}
 
 {% macro years(scene) %}{{ scene.year_from }}{% if scene.year_from != scene.year_to %}–{{ scene.year_to }}{% endif %}{% endmacro %}
 

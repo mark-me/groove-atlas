@@ -4,9 +4,6 @@
 {% import 'scenes/macro_scenes.html' as scene_macro -%}
 {% import 'people/macro_people.html' as people_macro with context -%}
 
-{# "a", "a and b", or "a, b and c" #}
-{% macro between(loop) %}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endmacro %}
-
 {% macro covers(records) %}
   <ul class="covers person-covers">
     {% for record in records %}
@@ -43,10 +40,10 @@
     <h1>{{ person.name_artist }}</h1>
     <p>
       {%- if is_mostly %}Mostly {% endif %}
-      {%- for role in about.roles %}{{ role if role == role|upper or (loop.first and not is_mostly) else role|lower }}{{ between(loop) }}{% endfor %}.
+      {%- for role in about.roles %}{{ role if role == role|upper or (loop.first and not is_mostly) else role|lower }}{{ card_macro.between(loop) }}{% endfor %}.
       {%- if about.first %} {% if about.first == about.last %}In {{ about.first }}{% else %}Between {{ about.first }} and {{ about.last }}{% endif %}.{% endif -%}
     </p>
-    {% if about.groups %}<p>Also in {% for group in about.groups %}<a href="{{ url_for('artist', id_artist=group.id_artist) }}"><b>{{ group.name_artist }}</b></a>{{ between(loop) }}{% endfor %}, of whom you have {{ card_macro.albums(about.qty_groups) }}.</p>{% endif %}
+    {% if about.groups %}<p>Also in {% for group in about.groups %}<a href="{{ url_for('artist', id_artist=group.id_artist) }}"><b>{{ group.name_artist }}</b></a>{{ card_macro.between(loop) }}{% endfor %}, of whom you have {{ card_macro.albums(about.qty_groups) }}.</p>{% endif %}
     {{ scene_macro.belongs_to(in_scenes) }}
   </div>
   <div class="opener-on">

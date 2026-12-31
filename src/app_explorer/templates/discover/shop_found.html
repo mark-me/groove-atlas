@@ -14,15 +14,14 @@
 
 <p class="visually-hidden" role="status">{{ '{:,}'.format(found.qty_have) }} you have, {{ '{:,}'.format(found.qty_miss) }} you miss</p>
 {% if found.qty_have or found.qty_miss %}
-{# With nothing you miss there is room for all #}
-{% set shown = qty_have if found.miss else 12 %}
 <ul class="answers">
-  {% for record in found.have[:shown] %}{{ mine(record) }}{% endfor %}
+  {% for record in found.have %}{{ mine(record) }}{% endfor %}
 </ul>
-{% if found.qty_have > shown %}
-<details class="answers-more"><summary>And {{ '{:,}'.format(found.qty_have - shown) }} more that you have</summary>
-  <ul class="answers">{% for record in found.have[shown:100] %}{{ mine(record) }}{% endfor %}</ul>
-  {% if found.qty_have > 100 %}<p>These are the first 100. Type more to find the others.</p>{% endif %}
+{% if found.have_more %}
+<details class="answers-more"><summary>And {{ '{:,}'.format(found.qty_have - found.have|length) }} more that you have</summary>
+  <ul class="answers">{% for record in found.have_more %}{{ mine(record) }}{% endfor %}</ul>
+  {% set rest = found.qty_have - found.have|length - found.have_more|length %}
+  {% if rest %}<p>There are {{ '{:,}'.format(rest) }} others. Type more to find them.</p>{% endif %}
 </details>
 {% endif %}
 <ul class="answers">

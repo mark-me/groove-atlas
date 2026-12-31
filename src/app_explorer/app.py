@@ -21,7 +21,6 @@ from app_explorer.analytics import (
     Around,
     PHONE,
     QTY_GALAXY,
-    QTY_HAVE,
     QTY_JUST_IN,
     QTY_NEARLY,
     QTY_NEW,
@@ -89,6 +88,7 @@ from app_explorer.analytics import (
 )
 from app_explorer.about import blueprint as about_page, data_at
 from app_explorer.analytics import year_in_records as story_of
+from app_explorer.choices import ChoicesError
 from app_explorer.currency import other_than_account, symbol
 from app_explorer.help import blueprint as help_pages
 from app_explorer.hidden import HiddenError, bring_back, hide
@@ -98,7 +98,7 @@ from app_explorer.names import is_label, name_without_page, number_at_label, pla
 from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
 from app_explorer.settings import asks_wikidata, load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
-from app_explorer.shopping import ShoppingError, found_album, look_for_album, shopping_keys
+from app_explorer.shopping import found_album, look_for_album, shopping_keys
 from log_config import logging
 
 logger = logging.getLogger(__name__)
@@ -582,7 +582,6 @@ def in_the_shop():
         to_look_for=shop.to_look_for(only_mine),
         only_mine=only_mine,
         last_load=Value(file_db=file_db).last_load(),
-        qty_have=QTY_HAVE,
         title="In the shop",
     )
 
@@ -591,7 +590,7 @@ def in_the_shop():
 def in_the_shop_search():
     """HTMX: whether you have what you type (`q`). Empty without a text."""
     found = Shop(file_db=file_db).find(request.args.get("q", ""))
-    answer = make_response(render_template("discover/shop_found.html", found=found, qty_have=QTY_HAVE) if found else "")
+    answer = make_response(render_template("discover/shop_found.html", found=found) if found else "")
     # So the way back from an album leads to what was found, and so does choosing a button
     answer.headers["HX-Replace-Url"] = url_for("in_the_shop", q=found["text"] if found else None, mine=request.args.get("mine"))
     return answer
@@ -639,53 +638,39 @@ def album(type_album: str, id_album: int):
     )
 
 
-@app.route("/album/<any(master, release):type_album>/<int:id_album>/<any(hide, bring_back):action>", methods=["POST"])
-def change_hidden(type_album: str, id_album: int, action: str):
-    """Hides an album that is missing, or brings it back. Says as JSON what went wrong.
+# What a button of an album that is missing does: the file it changes, how, whether that puts the album in it, and
+# the page that says what is wrong with the file
+CHOICES = {
+    "hide": ("hidden.yml", hide, True, "Discover"),
+    "bring_back": ("hidden.yml", bring_back, False, "Discover"),
+    "look_for": ("shopping.yml", look_for_album, True, "In the shop"),
+    "found": ("shopping.yml", found_album, False, "In the shop"),
+}
+
+
+@app.route("/album/<any(master, release):type_album>/<int:id_album>/<any(hide, bring_back, look_for, found):action>", methods=["POST"])
+def change_choice(type_album: str, id_album: int, action: str):
+    """Hides an album that is missing or puts it on the shopping list, or undoes that. Says as JSON what went wrong.
 
     Args:
         type_album (str): `master`, or `release` for what came out in one version only.
         id_album (int): Its id at Discogs, among those of that type.
-        action (str): `hide` or `bring_back`.
+        action (str): One of `CHOICES`.
     """
+    file, change, adds, page = CHOICES[action]
     try:
-        if action == "bring_back":
-            bring_back(file_db, type_album, id_album)
-        else:
+        if adds:
             listed = Album(type_album, id_album, file_db=file_db).listed()
             if listed is None:
                 return jsonify({"problem": "This album is not in a list of any of your artists or labels any more."}), 404
-            hide(file_db, listed)
-    except HiddenError:
-        return jsonify({"problem": "The file hidden.yml cannot be used, so nothing has changed. Discover says why."}), 409
-    except OSError as e:
-        logger.error(f"Cannot write hidden.yml: {e}")
-        return jsonify({"problem": "The app cannot write hidden.yml, so nothing has changed. The log says why."}), 500
-    return jsonify({"success": True})
-
-
-@app.route("/album/<any(master, release):type_album>/<int:id_album>/<any(look_for, found):action>", methods=["POST"])
-def change_shopping(type_album: str, id_album: int, action: str):
-    """Puts an album that is missing on the shopping list, or takes it off. Says as JSON what went wrong.
-
-    Args:
-        type_album (str): `master`, or `release` for what came out in one version only.
-        id_album (int): Its id at Discogs, among those of that type.
-        action (str): `look_for` or `found`.
-    """
-    try:
-        if action == "found":
-            found_album(file_db, type_album, id_album)
+            change(file_db, listed)
         else:
-            listed = Album(type_album, id_album, file_db=file_db).listed()
-            if listed is None:
-                return jsonify({"problem": "This album is not in a list of any of your artists or labels any more."}), 404
-            look_for_album(file_db, listed)
-    except ShoppingError:
-        return jsonify({"problem": "The file shopping.yml cannot be used, so nothing has changed. In the shop says why."}), 409
+            change(file_db, type_album, id_album)
+    except ChoicesError:
+        return jsonify({"problem": f"The file {file} cannot be used, so nothing has changed. {page} says why."}), 409
     except OSError as e:
-        logger.error(f"Cannot write shopping.yml: {e}")
-        return jsonify({"problem": "The app cannot write shopping.yml, so nothing has changed. The log says why."}), 500
+        logger.error(f"Cannot write {file}: {e}")
+        return jsonify({"problem": f"The app cannot write {file}, so nothing has changed. The log says why."}), 500
     return jsonify({"success": True})
 
 
