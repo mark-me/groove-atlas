@@ -14,7 +14,11 @@ Some musicians come as a pair. "Philly" Joe Jones and Paul Chambers play on your
 
 ## What you see
 
-**Duos**, on **People**: the pairs who played together for the most of your artists. Each has their names, what they play, for how many artists and on how many albums, and the covers. A name leads to the page of that person.
+**Duos**, on **People**: the pairs who played together for the most of your artists. Each has a card with their names and faces, what they play, for how many artists and on how many albums, and the covers. A name leads to the page of that person.
+
+![Six cards with a duo each. The first is Philly Joe Jones and Paul Chambers, drums and bass, for six artists on nine albums](../../images/sketches/duos.webp){ loading=lazy }
+
+The picture is a mock-up with a real collection, and its covers and faces are blurred.
 
 ## Rules
 
@@ -25,18 +29,16 @@ Some musicians come as a pair. "Philly" Joe Jones and Paul Chambers play on your
 - **Not on an album with more than 25 players**, such as with an orchestra, nor on one by various artists: who is on those did not have to meet.
 - **An album counts once** ([D4](../decisions.md#d4)).
 - **The most artists first**, then the most albums.
-- **Too few**: with fewer than five duos the choice is not there.
+- **Twelve cards** at first, each with up to five covers. A button shows the others.
+- **Without a picture** the card has the first letter of the name.
+- **Too few**: with fewer than five duos the choice is not there. That can well be so for who has little jazz: in the tried collection all 28 are from jazz, where musicians went from one record to the next.
 
 ## Not included
 
+- **Two circles that overlap** by what a duo shares. It was tried: you have to open each duo by itself.
 - **Trios and whole rhythm sections.**
 - **Producers and engineers** with whom someone often works.
 - **A tie in the network.** Those are there already ([D5](../decisions.md#d5)).
-
-## Open questions
-
-- **How are they shown?** As cards with the covers, or as two circles that overlap by what they share. The advice is the cards: they show more at once.
-- **Is it worth a place of its own?** In the tried collection there are 28, and all are from jazz, where musicians went from one record to the next. For who has little jazz it can be empty.
 
 ## Done when
 
