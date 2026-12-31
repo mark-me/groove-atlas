@@ -1,6 +1,23 @@
-"""Sets up the logging: JSON, to the console and to log.json."""
+"""Sets up the logging: JSON, to the console and to a file in the folder logs."""
 
 import logging.config
+import sys
+from pathlib import Path
+
+# In the folder the app is started in
+FOLDER = Path("logs")
+
+
+def log_file(program: str) -> Path:
+    """The file of a process, and makes its folder.
+
+    The web app and the worker have one each. When one of them began a new file, the other would go on in the old one.
+
+    Args:
+        program (str): The path of what was started, as in `sys.argv`.
+    """
+    FOLDER.mkdir(exist_ok=True)
+    return FOLDER / ("worker.json" if "celery" in program else "web.json")
 
 
 LOGGING = {
@@ -22,7 +39,7 @@ LOGGING = {
         "file": {
             "class": "logging.handlers.RotatingFileHandler",
             "formatter": "json",
-            "filename": "log.json",
+            "filename": log_file(sys.argv[0]),
             "maxBytes": 204800,
             "backupCount": 10
         }

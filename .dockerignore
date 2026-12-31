@@ -5,6 +5,7 @@
 .mypy_cache
 **/__pycache__
 log.json*
+logs/
 docs-site/site
 docs-site/.cache
 help
