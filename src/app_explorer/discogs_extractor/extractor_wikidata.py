@@ -9,6 +9,7 @@ import requests
 from log_config import logging
 
 from .extractor import DiscogsETL
+from .progress import Progress
 
 logger = logging.getLogger(__name__)
 
@@ -39,28 +40,29 @@ class ETLWikidata(DiscogsETL):
     # What is asked, for the page and the log
     ABOUT: str
 
-    def process(self) -> bool:
-        """Asks for the artists without an answer, and for those whose answer is old.
+    def parts(self) -> list:
+        """The ids of the artists without an answer, and of those whose answer is old, by so many as one question takes."""
+        artists = self._to_ask(dt.datetime.now() - ASK_AGAIN)
+        if artists:
+            logger.info(f"Ask Wikidata {self.ABOUT}, for {len(artists)} artists")
+        return [artists[start : start + self.ARTISTS] for start in range(0, len(artists), self.ARTISTS)]
+
+    def process(self, artists: list) -> bool:
+        """Asks the question about some artists, and stores the answer.
+
+        Args:
+            artists (list): One of `parts`.
 
         Returns:
-            bool: Whether Wikidata answered everything.
+            bool: Whether Wikidata answered.
         """
-        artists = self._to_ask(dt.datetime.now() - ASK_AGAIN)
-        if not artists:
-            return True
-        logger.info(f"Ask Wikidata {self.ABOUT}, for {len(artists)} artists")
-        self.progress.now(self.ABOUT)
-        for start in range(0, len(artists), self.ARTISTS):
-            some = artists[start : start + self.ARTISTS]
-            if start:
-                time.sleep(BETWEEN)
-            try:
-                found = self._read(self._ask(some))
-            except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as e:
-                # Not the text of the error: it can have the whole question in it
-                logger.warning(f"Wikidata did not say {self.ABOUT}, the next load asks again: {type(e).__name__}")
-                return False
-            self._store(some, found)
+        try:
+            found = self._read(self._ask(artists))
+        except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as e:
+            # Not the text of the error: it can have the whole question in it
+            logger.warning(f"Wikidata did not say {self.ABOUT}, the next load asks again: {type(e).__name__}")
+            return False
+        self._store(artists, found)
         return True
 
     def forget(self) -> None:
@@ -101,3 +103,25 @@ class ETLWikidata(DiscogsETL):
         for row in rows:
             by_artist.setdefault(int(row["discogs"]), []).append(row)
         return {id_artist: by_artist[id_artist] for id_artist in artists if id_artist in by_artist}
+
+
+def ask_all(kinds: list, progress: Progress) -> bool:
+    """Asks every kind of question, as the last step of a load.
+
+    Args:
+        kinds (list): The kinds, each an `ETLWikidata`.
+        progress (Progress): Where to report how far it is.
+
+    Returns:
+        bool: Whether Wikidata answered everything. After a question without an answer it is not asked
+            the next, as that would only wait as long again.
+    """
+    progress.step("wikidata")
+    questions = [(kind, artists) for kind in kinds for artists in kind.parts()]
+    for number, (kind, artists) in enumerate(questions, start=1):
+        if number > 1:
+            time.sleep(BETWEEN)
+        progress.artist(number, len(questions), kind.ABOUT)
+        if not kind.process(artists):
+            return False
+    return True

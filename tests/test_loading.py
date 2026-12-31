@@ -370,7 +370,7 @@ def test_the_settings_say_where_a_load_failed(load, settings_page, client, monke
     failure = settings_page.ManageDB(settings_page.file_db).failure()
     # One of the two records is done, and most of the rest is still to come
     assert 0 < failure.pop("share") < 0.5
-    assert failure == {"record": 2, "total": 2, "no_answer": no_answer}
+    assert failure == {"record": 2, "total": 2, "with_wikidata": False, "no_answer": no_answer}
     failure = settings_page.ManageDB(settings_page.file_db).failure()
     assert f"showLoads({json.dumps(failure, sort_keys=True)})" in client.get("/config").text
 
@@ -390,7 +390,7 @@ def test_a_made_up_load_reports_as_a_real_one(app_dir):
     result = TaskSimulator(Progress(task), records=2, pause=0).start()
 
     assert result["records"] == 2
-    assert task.update_state.call_args.kwargs["meta"]["step"] == "connections"
+    assert task.update_state.call_args.kwargs["meta"]["step"] == "wikidata"
 
 
 def test_the_worker_listens_to_the_queue_of_the_load(app_dir):
