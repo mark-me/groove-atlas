@@ -6,11 +6,11 @@ icon: lucide/layers
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Done | [#271](https://github.com/mark-me/groove-atlas/issues/271) | [Any version of an album counts](../decisions.md#d4) · [Your collection as a universe](universe.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.12.0](../changelog.md#v0120) | Released | [#271](https://github.com/mark-me/groove-atlas/issues/271) | [User guide](../../user/collection.md#pressings) · [Any version of an album counts](../decisions.md#d4) · [Your collection as a universe](universe.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
-Who has an album on LP and on CD sees it twice in every row of covers, with the same name below it. In a collection of 1,483 records there are 1,412 albums; of 68 of those there are two or three pressings, nearly always in other formats. The universe has one star for such an album, and the rest of the app does not follow.
+Who has an album on LP and on CD saw it twice in every row of covers, with the same name below it. In a collection of 1,483 records there are 1,412 albums; of 68 of those there are two or three pressings, nearly always in other formats. The universe had one star for such an album, and the rest of the app did not follow.
 
 ## What you see
 
@@ -33,10 +33,3 @@ Who has an album on LP and on CD sees it twice in every row of covers, with the 
 ## Not included
 
 Choosing which pressing gives the cover, putting two albums together that Discogs keeps apart, and comparing the sound of pressings.
-
-## Done when
-
-- [x] An album with two pressings is once in each place above, checked by a test for each
-- [x] From the page of one pressing one gets to the others, also with the keyboard and without scripts
-- [x] The value and the number of records stay the same, checked by a test
-- [x] The guide says when an album is there once and when each pressing is

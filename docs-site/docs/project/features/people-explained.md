@@ -6,11 +6,11 @@ icon: lucide/search-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Done | [#274](https://github.com/mark-me/groove-atlas/issues/274) | [The people behind your records](people.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) |
+| [v0.12.0](../changelog.md#v0120) | Released | [#274](https://github.com/mark-me/groove-atlas/issues/274) | [User guide](../../user/connections.md#people) · [The people behind your records](people.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) |
 
 ## Why
 
-The tape on **People** is full of blocks, and only after choosing one does it show what it is for. And who searches for a singer they have fifty records of can read that nobody has that name: the list is about records by others, and those are all their own.
+The tape on **People** is full of blocks, and only after choosing one did it show what it is for. And who searched for a singer they have fifty records of could read that nobody has that name: the list is about records by others, and those are all their own.
 
 ## What you see
 
@@ -20,9 +20,9 @@ The tape on **People** is full of blocks, and only after choosing one does it sh
 
 ## Rules
 
-- **The example** is the album that most of the twelve are on together, and of those the oldest. When no two are on one album, nothing is chosen, and the sentence of before is there.
-- **Choosing another block** replaces the example, as now.
-- **Who is in the list** does not change: on two or more records by others, with what counts in [D5](../decisions.md#d5).
+- **The example** is the album that most of the twelve are on together, and of those the oldest. When no two are on one album, nothing is chosen, and a sentence says what to do.
+- **Choosing another block** replaces the example.
+- **Who is in the list** did not change: on two or more records by others, with what counts in [D5](../decisions.md#d5).
 - **The reason** is one of three: only on their own records, on one by others, or only for work that does not count, such as writing.
 - **The search shows who is in the list first**, and at most ten of the others.
 - **The link** goes to the page of the person or the artist. Who has none is named without one.
@@ -31,10 +31,3 @@ The tape on **People** is full of blocks, and only after choosing one does it sh
 ## Not included
 
 Counting songwriters: that is what [D5](../decisions.md#d5) rules out. More than twelve tracks on the tape.
-
-## Done when
-
-- [x] A search for an artist who is only on their own records says so, checked by a test, and so for the other two reasons
-- [x] The page opens with an album on which two or more of the twelve are, checked by a test
-- [x] It works without scripts, with the keyboard and on a screen of 360 pixels wide
-- [x] The guide explains the tape with the same example

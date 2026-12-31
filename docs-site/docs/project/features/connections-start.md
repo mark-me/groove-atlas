@@ -6,11 +6,11 @@ icon: lucide/waypoints
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Done | [#264](https://github.com/mark-me/groove-atlas/issues/264) | [The network around one artist](network-page.md) · [User guide](../../user/connections.md#connections) |
+| [v0.12.0](../changelog.md#v0120) | Released | [#264](https://github.com/mark-me/groove-atlas/issues/264) | [The network around one artist](network-page.md) · [User guide](../../user/connections.md#connections) |
 
 ## Why
 
-**Connections** opens with the artist of yours who has the most ties. Only the guide says so. On the page it is a name out of nowhere, and what else to start from is an empty search field.
+**Connections** opens with the artist of yours who has the most ties. Only the guide said so. On the page it was a name out of nowhere, and what else to start from was an empty search field.
 
 ## What you see
 
@@ -33,10 +33,3 @@ Above the picture is why it opens with this one: the name, and **the best connec
 ## Not included
 
 A picture of the whole network at once: [the page opened with that before](network-page.md), and it was hundreds of dots without a name. A start that follows what you did last.
-
-## Done when
-
-- [x] The page says why it opens on an artist, and only then, checked by a test
-- [x] Every way in leads to an artist with ties, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The guide says what the ways in are

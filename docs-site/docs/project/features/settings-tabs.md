@@ -6,11 +6,11 @@ icon: lucide/panel-top
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Done | [#263](https://github.com/mark-me/groove-atlas/issues/263) | [Settings in the app](settings.md) · [The look of the app](look.md) |
+| [v0.12.0](../changelog.md#v0120) | Released | [#263](https://github.com/mark-me/groove-atlas/issues/263) | [User guide](../../user/settings.md) · [Settings in the app](settings.md) · [The look of the app](look.md) |
 
 ## Why
 
-The settings are six forms and the card of a load below each other. Most visits are for a load; the rest is set once. And the address of the app, without which giving access to Discogs fails, is at the very bottom.
+The settings were six forms and the card of a load below each other. Most visits are for a load; the rest is set once. And the address of the app, without which giving access to Discogs fails, was at the very bottom.
 
 ## What you see
 
@@ -35,12 +35,4 @@ Three tabs, below the title:
 
 ## Not included
 
-Other settings than there are now, and a tab for the messages: they are only about a load.
-
-## Done when
-
-- [x] Every setting is on one tab, and saving it leads back there, checked by a test
-- [x] The page opens on **Discogs** without access and on **Loading** with it, checked by a test
-- [x] A problem on another tab can be seen from each tab, checked by a test
-- [x] The old address `/config` works
-- [x] The guide follows the tabs
+Other settings than there were, and a tab for the messages: they are only about a load.
