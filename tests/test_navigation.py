@@ -22,6 +22,7 @@ ADDRESSES = {
     "/in_the_shop?q=solo": ("Discover", "In the shop"),
     "/songs?q=moon": ("Discover", "Songs"),
     "/instruments": ("Connections", "People"),
+    "/duos": ("Connections", "People"),
     "/connections": ("Connections", "Network"),
     "/connections?artist=1&steps=2": ("Connections", "Network"),
     "/people?q=a": ("Connections", "People"),

@@ -10,6 +10,7 @@ from .browse import browse, first_of_station
 from .career import galaxies_of
 from .desk import Desk
 from .discover import QTY_PER_ARTIST, Discover, look_for, radars
+from .duos import QTY_ARTISTS, Duos
 from .evening import Evening
 from .families import Families
 from .figures import Figures, rays

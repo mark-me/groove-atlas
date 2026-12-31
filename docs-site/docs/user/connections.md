@@ -98,6 +98,17 @@ Choose an instrument to see who plays it: those on the most of your albums first
 
 ![The page of the vibraphone, with a row of covers for each player](../images/screens/instrument.webp){ .screenshot loading=lazy }
 
+### Duos {#duos}
+
+**Duos**, at the top of **People**, has the pairs who played together for one of your artists after another. Each card has their names and faces, what they mostly play together, for how many artists and on how many albums, and the covers.
+
+![Cards with two faces each, what they play and the covers of the albums they are on together](../images/screens/duos.webp){ .screenshot loading=lazy }
+
+- **For three of your artists or more** makes a duo. An album by several artists counts for one of them.
+- **A band is no duo**: on the records of a group that both are in they do not count. An artist and the group they lead are one.
+- **Left out** are who only produced, albums by various artists, and those with more than 25 players.
+- **With fewer than five duos** the choice is not there. Most come from jazz, where musicians went from one record to the next.
+
 ### The page of a person {#person}
 
 The top says on how many of your albums by others someone is, what they mostly do and between which years, and which groups of your collection they are in.

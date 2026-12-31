@@ -32,6 +32,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties, with other ways in. `another=<id_artist>` leads to a well connected one at random that is not this one. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/instruments`, `/instrument/<key>` | The instruments on a stage and as a list, and the page of one with who plays it: the first players, or with `page=` all of them. `instruments.py` has which there are and what Discogs calls them; what is not on that list is left out |
+| `/duos` | Who played together for several artists: the first ones, or with `page=` all of them. The other pages of **People** lead to it when there are five or more |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
 | `/trip` | The trip through time, with `year=` for another year than the one the owner is in, and `another=` for so many records on in it. A POST keeps the year |
 | `/songs`, `/song/<key>` | The songs by more than one artist, with `q=` for a part of a title, and the page of one. The key is its title, with who wrote it when there is another song with that title |

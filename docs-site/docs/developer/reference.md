@@ -176,6 +176,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.duos.Duos
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.scenes.Scenes
     options:
       heading_level: 3
