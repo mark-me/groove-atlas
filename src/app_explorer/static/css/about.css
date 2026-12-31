@@ -1,0 +1,24 @@
+/* The page About: text to read, so no wider than that reads well */
+.about {
+    max-width: 44rem;
+}
+
+.about section {
+    margin-top: 2.25rem;
+}
+
+.about section > h2 {
+    font-size: 1.375rem;
+}
+
+.about dl {
+    margin: 0;
+}
+
+.about dt {
+    margin-top: .75rem;
+}
+
+.about dd {
+    margin: 0;
+}

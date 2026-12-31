@@ -47,4 +47,4 @@ Does something not work? See [When Something Goes Wrong](troubleshooting.md).
 - **Your collection at Discogs stays as it is.** The app only reads it.
 - **What it finds is stored with you**, in a database on your own computer.
 - **You can keep looking around during a later load.** The pages show what you had until the new collection is complete.
-- **This guide is in the app too**, under **Help** in the menu, for the version that you run. That version is at the foot of each page.
+- **This guide is in the app too**, under **Help** in the menu, for the version that you run. That version is at the foot of each page, next to [**About**](exploring.md#about).

@@ -1,3 +1,4 @@
+{% from 'macro_cards.html' import provided -%}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
@@ -102,6 +103,8 @@
           </nav>
           {% endif %}
           {% block content %}{% endblock %}
+          {# Empty for what has no data, such as a page that says that something is not there #}
+          {% block provided %}{% set address = data_at(request.endpoint) %}{% if address %}{{ provided(address) }}{% endif %}{% endblock %}
         </div>
         </div>
       </div>
@@ -120,8 +123,8 @@
       <a id="help-more" target="groove-atlas-help">Read on in the guide</a>
     </div>
     <footer class="text-body-secondary text-center small py-3 mt-auto">
-      {{ year() }} • Groove Atlas • <span class="visually-hidden">Version</span> {{ app_version }}
-      <p class="mb-0 mt-1 px-3">{% include 'discogs_notice.html' %}</p>
+      {{ year() }} • Groove Atlas • <span class="visually-hidden">Version</span> {{ app_version }} •
+      <a class="foot-link" href="{{ url_for('about.page') }}"{% if request.endpoint == 'about.page' %} aria-current="page"{% endif %}>About</a>
     </footer>
 
 </body>

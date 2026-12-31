@@ -84,6 +84,7 @@ from app_explorer.analytics import (
     worth_finding,
     years_with_page,
 )
+from app_explorer.about import blueprint as about_page, data_at
 from app_explorer.analytics import year_in_records as story_of
 from app_explorer.currency import other_than_account, symbol
 from app_explorer.help import blueprint as help_pages
@@ -108,6 +109,7 @@ app = Flask(
 )
 # First, so nothing is answered before someone is logged in
 add_login(app, file_db)
+app.register_blueprint(about_page)
 app.register_blueprint(help_pages)
 app.register_blueprint(settings_page)
 
@@ -132,7 +134,7 @@ def tabs_of(part) -> list:
 app.jinja_env.globals.update(
     name_without_page=name_without_page, is_label=is_label, number_at_label=number_at_label,
     menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
-    tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families),
+    data_at=data_at, tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families),
 )
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money

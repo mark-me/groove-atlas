@@ -4,3 +4,4 @@
   <p>Who was in it is in no scene of your collection now. That can happen when records leave it, or when a load gets to know more about them.</p>
   {% if has_scenes() %}<a href="{{ url_for('scenes') }}" class="pill">All scenes</a>{% else %}<a href="{{ url_for('people') }}" class="pill">People</a>{% endif %}
 {% endblock %}
+{% block provided %}{% endblock %}

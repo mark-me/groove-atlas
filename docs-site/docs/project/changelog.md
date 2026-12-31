@@ -12,6 +12,11 @@ What changed for who uses the app, the newest first.
 
 - [**Your year in records**](../user/figures.md#year-in-records) looks back on a year: what came in, who and what was new, the record that tied the most artists together, and which albums have a birthday in the next year. **Years** leads to it, and from December until the end of January the first page too. No load is needed ([#352](https://github.com/mark-me/groove-atlas/issues/352)).
 - [**Just in**](../user/home.md#just-in), on the first page, shows your three newest albums and what each of them brought: a first style or artist, someone you know from other albums, or what it is closest to. No load is needed ([#354](https://github.com/mark-me/groove-atlas/issues/354)).
+- [**About**](../user/exploring.md#about), at the foot of every page, says when your last load was, where the data comes from, what leaves your computer and what is new in your version ([#359](https://github.com/mark-me/groove-atlas/issues/359)).
+
+### 🔄 Changed
+
+- The foot of each page is one line. **Data provided by Discogs.** is with the data now, and leads to it: to the page of a record, artist, person, label or album at Discogs, where the button **At Discogs** was, and elsewhere to your collection there ([#359](https://github.com/mark-me/groove-atlas/issues/359)).
 
 ## 📦 v0.15.0 {#v0150}
 
