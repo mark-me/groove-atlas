@@ -69,6 +69,7 @@ There is not one graph in the app but several, as each question needs other poin
 | What belongs with this album? | Albums | Being alike, by people and style | [**Close to it**](../user/collection.md#record), on the page of a record |
 | What corners does my collection have? | Albums | The same, only the strongest | [**The universe**](../user/home.md#universe), on the first page |
 | Who kept finding each other? | People | Several albums together within a few years | [**Scenes**](../user/connections.md#scenes) |
+| Which bands belong together, as members went from one to another? | Artists | Someone who was in both, and plays on an album of each | [**Families**](../user/connections.md#families) |
 | Which styles are family? | Styles | Often together on an album, or with one artist | [**Styles**](../user/connections.md#styles) |
 | Where would an album I miss belong? | Albums | As for the universe | [**What you miss**](../user/home.md#open-stars), in an open galaxy |
 

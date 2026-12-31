@@ -116,7 +116,7 @@ What you chose [Not for me](#not-for-me) for is found too, and says so. What you
 
 The albums you chose [Look for it](#look-for-it) for, and those on [your wantlist](#wantlist), in the order of the bins of a shop.
 
-- **A person is under their last name**, and a group under its name without "The". Discogs does not say what a last name is, so now and then one is under another letter.
+- **A person is under their last name**, and a group under its name without "The". Now and then one is under another letter, as Discogs has no last names.
 - **Found it** takes an album off your list. **Undo** puts it back. An album that is in your collection after a load is off the list by itself.
 - **What is on your wantlist** you take off at Discogs. **Only mine** leaves it out.
 - **Your list stays** after a load and an update. It is in [`shopping.yml`](installation.md#storage), next to your collection.

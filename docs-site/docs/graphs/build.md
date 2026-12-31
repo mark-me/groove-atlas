@@ -61,8 +61,9 @@ A line in it has no weight, but it does have a kind and, where there is one, a r
 | ----- | ---- | ----------------- | ---------------- |
 | Albums, for [the galaxies](galaxies.md) | Who is on them, and their styles | Sharing people or styles, the rarer the heavier | All but the fifteen strongest of each kind |
 | People, for [scenes](people.md#scenes) | Who plays on which album, and when | Two albums or more, by two artists or more, within eight years | Producers, and albums with more than forty people |
+| Artists, for [families](people.md#families) | What Discogs says of who is in which band, and who plays on which album | Someone who was in both, and plays on an album of yours by each | Members who are on none of your albums, and guests |
 | Styles, for [the map](maps.md#springs) | Which styles are on one album, or with one artist | Being together more than now and then | Styles on fewer than three albums, and all but the three closest |
-| Artists, for [the network](../user/connections.md#connections) | What Discogs says of them, and the credits | Belonging together, or being on a record together | Who ties nobody |
+| Artists, for [the network](../user/connections.md#connections) | What Discogs says of them, and the credits | Belonging together, or being on a record together | Who has no record of their own, and does not tie your artists as said above |
 
 The last column is the longest work. Adding lines is easy; a picture gets clear by what you leave out.
 
@@ -77,6 +78,7 @@ flowchart LR
     C --> D["The galaxies"]
     D --> E["Where the albums<br>you miss belong"]
     E --> F["The scenes"]
+    F --> G["The families"]
 ```
 
 The outcome is kept, so a page only has to look it up. It also means that a graph is as old as your last load: a record you bought today is in it after the next one.

@@ -148,8 +148,7 @@ def test_the_tab_is_there_when_there_can_be_an_evening(shelf, app_dir, client):
     db = DBStorage(str(app_dir / "collection.db"))
     db.execute_sql("DELETE FROM album_close WHERE id_release > 1003")
     page = client.get("/discover").text
-    assert "/evening" not in page
-    assert 'class="part-tabs"' not in page
+    assert "/evening" not in page and '<a href="/in_the_shop"' in page
     assert "too few records" in client.get("/evening").text
 
     # As before v0.12.0
