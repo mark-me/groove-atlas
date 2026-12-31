@@ -14,21 +14,28 @@ Hearing the same song by someone else is one of the best reasons to take a secon
 
 ## What you see
 
-- **On the page of a record**, with a track that you also have by others: on how many more of your albums it is. Choose it to open the song.
-- **The page of a song**: its title, who wrote it, and your versions from old to new. Each has its album, the place on the record and the length, and its video when there is one.
+- **On the page of a record**, behind a track that you also have by others: **on 19 more**, the number of your albums by others that have it. Choose it to open the song.
+- **The page of a song**: its title, who wrote it, and a list of your versions from old to new. Each has the year, the cover, the artist and the album, the place on the record and the length, and a button for its video when there is one.
 - **Songs**, a tab of **Discover**: a field to search for a title, and below it the songs that you have by the most artists.
+
+![The page of My Funny Valentine: a list of fourteen albums from old to new, each with its year, cover, artist and place on the record. Four have a known writer, the others are below The same title](../../images/sketches/same-song.webp){ loading=lazy }
+
+![The tracks of Porgy & Bess by Ella Fitzgerald and Louis Armstrong, with on 19 more behind Summertime](../../images/sketches/same-song-tracks.webp){ loading=lazy }
+
+The pictures are mock-ups with a real collection, and their covers are blurred.
 
 ## Rules
 
 - **The same song** is the same title, and a writer in common. "My Girl" by Otis Redding is that of Smokey Robinson; another song with that title is another song, with a page of its own.
 - **The same title** leaves out what is in brackets, such as "(Live)", and does not mind capitals, accents and punctuation.
-- **Writers are compared by their last names.** At Discogs "Rodgers & Hart" is someone else than Richard Rodgers and Lorenz Hart, and "George & Ira Gershwin" than either of them.
+- **Writers are compared by their last names.** At Discogs "Rodgers & Hart" is someone else than Richard Rodgers and Lorenz Hart, and "George & Ira Gershwin" than either of them. The page names each writer once: not "Rodgers & Hart, Lorenz Hart and Richard Rodgers", as the picture still does.
 - **When Discogs does not say who wrote a track**, a writer that is named with the whole record counts too. Without that it is below the others, under **The same title**, with the reason. It is not left out: most often it is the same song.
 - **When a title has several songs**, versions without a writer are with none of them, but on a page of their own.
 - **By two artists at least.** A group and its leader are one artist, as elsewhere in the app. An artist who has it on five live albums is no reason for a page.
 - **Any version of an album** is one ([D4](../decisions.md#d4)), and an album is there once, also with two takes of the song.
 - **From old to new** goes by the year of the album. That can be long after the recording, as with a live album that came out later. The page says so.
 - **Records by various artists** are not in it: a load does not keep who plays which track there.
+- **A track without versions by others** has nothing behind it. Other albums by the same artist do not count there; the page of the song does show them.
 - **What is no song** is left out: "Untitled", "Intro", "Medley" and the like, and a heading between the tracks.
 - **A writer makes no tie.** This is about songs and leaves the network as it is ([D5](../decisions.md#d5)).
 
@@ -36,12 +43,8 @@ Hearing the same song by someone else is one of the best reasons to take a secon
 
 - **Versions that you do not have.** The app has no tracks of most of those, and it is about [your collection](../decisions.md#d1).
 - **An evening of one song.** The videos open one by one.
+- **A line of years with covers.** It was tried: it is nicer to look at, but takes a click for each version, and gets full with many from the same years.
 - **Who sampled whom.**
-
-## Open questions
-
-- **How are the versions shown?** As a list, or as covers on a line of years. The advice is the list: the place on the record, the length and the video are then there at once.
-- **How does the page of a record show it?** Behind the track, or as a part of its own with covers. The advice is behind the track, as the page is long already.
 
 ## Done when
 

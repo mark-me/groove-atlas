@@ -14,7 +14,11 @@ A collection covers more years than you think, and you mostly play the same few.
 
 ## What you see
 
-**A trip through time**, which **Years** leads to: one record for each year, from the oldest to the newest. The year you are at is large, with its record and two buttons: **On to** the next year, and **Another one from** this year. Around it are the covers of all years, those behind you bright and those to come dim. Choose one to go there.
+**A trip through time**, which **Years** leads to: one record for each year, from the oldest to the newest. The year you are at is large, with its record and two buttons: **On to** the next year, and **Another one from** this year. Below it is a shelf with a row for each decade and a cover for each year: those behind you bright, those to come dim, and a frame around the one you are at. Choose one to go there.
+
+![The year 1973 in large type with its record and two buttons, On to 1974 and Another one from 1973, and below it eight rows of ten covers, one row for each decade](../../images/sketches/trip.webp){ loading=lazy }
+
+The picture is a mock-up with a real collection, and its covers are blurred.
 
 When you are on your way, **Home** has a card with the year you are at.
 
@@ -25,7 +29,8 @@ When you are on your way, **Home** has a card with the year you are at.
 - **No artist twice**, as far as that works. The years with the fewest records choose first. An artist is there again only when a year has nobody else.
 - **Not by "Various"**, unless a year has nothing else.
 - **Another one** goes through the others of that year. It is for now only: who comes back sees the first choice again.
-- **A year without a record** is not on the trip. The numbers count the years that are.
+- **A year without a record** is not on the trip. Its place on the shelf stays empty, and the numbers count the years that are.
+- **On a narrow screen** the shelf slides sideways by itself, and the rest of the page does not. The year you are at is in view.
 - **Where you are is kept**, in a file `trip.yml` next to the database, as with [Not for me](not-for-me.md). It holds one year and nothing else: not what you played, nor when. A load and an update leave it alone.
 - **New records can change the trip.** The year you are at stays.
 - **At the end** the page says so, and offers to begin again.
@@ -36,11 +41,8 @@ When you are on your way, **Home** has a card with the year you are at.
 
 - **A trip backwards, or through one genre.**
 - **What you played.** Going on says that you want the next year, no more.
+- **A ribbon of covers** that slides along. It was tried: it shows only a small part of the trip.
 - **A plan**, such as a year each week. You go on when you want to.
-
-## Open questions
-
-- **How are the years shown?** As a ribbon that slides along, or as a shelf with a row for each decade. The advice is the shelf: it shows the whole trip and how far you are. On a phone it slides sideways.
 
 ## Done when
 
