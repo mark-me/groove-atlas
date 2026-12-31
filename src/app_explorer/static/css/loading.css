@@ -111,6 +111,14 @@
     background: var(--groove-teal);
 }
 
+/* Asked, and not answered: the text above the steps says why */
+.load-steps .missed::before {
+    content: "!";
+    content: "!" / "Not answered:";
+    border-color: var(--groove-coral);
+    color: var(--groove-coral);
+}
+
 @media (max-width: 767.98px) {
     .load-steps {
         grid-auto-flow: row;

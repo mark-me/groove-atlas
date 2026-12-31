@@ -269,6 +269,7 @@ The worker reports with `Progress` in `discogs_extractor/progress.py`, and the s
   "status": "PROGRESS",
   "step": "records",
   "continued": false,
+  "with_wikidata": true,
   "record": 12,
   "total": 340,
   "artist": 0,
@@ -281,11 +282,11 @@ The worker reports with `Progress` in `discogs_extractor/progress.py`, and the s
 }
 ```
 
-`step` is `start`, `value`, `records`, `releases`, `pictures`, `albums` or `connections`. During `releases`, `pictures` and `albums`, `artist` and `artists` say which list, person or album is being fetched, and of how many. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
+`step` is `start`, `value`, `records`, `releases`, `pictures`, `albums`, `connections` or `wikidata`. During `releases`, `pictures`, `albums` and `wikidata`, `artist` and `artists` say which list, person, album or question it is, and of how many. `with_wikidata` says whether this load has the step `wikidata`, from its start: it follows what the load does, and not what the settings say now. The script leaves the step out when it has not. `seconds_left` is empty until it can be said, and `waiting` is true while Discogs does not answer.
 
-`share` is the part of the load that is done, from 0 to 1, and gives the percentage. A record, a list, a picture and an album each count for the seconds they take: those in `SECONDS`, measured in a real load, until ten of them were timed in this load. The load says with `Progress.plan` how many lists, pictures and albums there are at most, before the first record. `seconds_left` counts the steps that are still to come in the same way.
+`share` is the part of the load that is done, from 0 to 1, and gives the percentage. A record, a list, a picture, an album and a question to Wikidata each count for the seconds they take: those in `SECONDS`, measured in a real load, until ten of them were timed in this load. The load says with `Progress.plan` how many lists, pictures and albums there are at most, before the first record. How many questions there are for Wikidata follows only from the records, so until then it counts `QUESTIONS`. `seconds_left` counts the steps that are still to come in the same way.
 
-- **Done:** the answer has the numbers of `records` and `artists`, and the `seconds` it took, unless the load went on after a stop.
+- **Done:** the answer has the numbers of `records` and `artists`, and the `seconds` it took, unless the load went on after a stop. With `with_wikidata`, `wikidata_missing` says whether Wikidata left something unanswered: the step then gets no check.
 - **An error:** `failure` says at which record, and whether Discogs did not answer. It comes from `collection_load.failed`, so the page also knows it later.
 - **An interruption:** Celery calls it a failure when the worker is stopped. When there is an unfinished copy without that file, the answer is `interrupted` instead, and the script waits for the load to go on under another id.
 

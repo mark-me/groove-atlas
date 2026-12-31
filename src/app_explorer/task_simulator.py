@@ -47,4 +47,8 @@ class TaskSimulator:
         self.progress.step("connections")
         self.progress.now("who played with whom")
         time.sleep(self.pause * 10)
-        return {"records": self.records, "artists": len(ARTISTS)}
+        self.progress.step("wikidata")
+        for number in range(1, 5):
+            self.progress.artist(number, 4, "where your artists come from")
+            time.sleep(self.pause * 2)
+        return {"records": self.records, "artists": len(ARTISTS), "with_wikidata": True, "wikidata_missing": False}
