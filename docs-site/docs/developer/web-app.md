@@ -12,7 +12,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `missed=` shows the card of an album you miss, such as `master-123`. `until=` shows how the collection grew, by that year |
+| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `missed=` shows the card of an album you miss, such as `master-123`. `until=` shows how the collection grew, by that year. `another=<id_release>` gives another record that may be forgotten than this one |
 | `/universe_artists` | HTMX: the names to choose from while you type who to light up |
 | `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
 | `/artists` | One artist of today, the tuner, and the artists of the station. `genre=` and `style=` choose the station, `q=` searches in its place, `shown=` is how many to show, and `another=<id_artist>` opens with one at random that is not this one |
@@ -175,6 +175,8 @@ The text about an artist is in the database as Discogs has it, with codes such a
 The name of an album is in that page once, in the list. `static/universe.js` gives each star its name from there, and takes the star or the line that is nearest to the pointer. Without JavaScript the stars are for a mouse only, and hidden from a screen reader; the list has it all.
 
 `first_page` in `analytics/home.py` gives the universe and the cards below it. The day decides which release and which person a card has, and not where the stars are, so those are kept apart. `keep` in `analytics/keep.py` keeps the answer in memory, as working it out takes a few times as long as the page, until the database, `hidden.yml` or the day is another. **Discover** keeps what it found for the last choices in the same way.
+
+`forgotten` in `analytics/forgotten.py` chooses the record below the cards. `Forgotten.all` finds which can be it, with their reasons. A new reason needs a line there, and one in `home.html`.
 
 The colours of the pictures have a name in `static/css/style.css`, such as `--groove-yellow`; what each means is in [What the pictures share](../project/features/index.md#pictures).
 

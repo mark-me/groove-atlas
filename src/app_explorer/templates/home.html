@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% from 'macro_cards.html' import albums -%}
+{% from 'macro_help.html' import what -%}
 {% from 'people/macro_people.html' import to_person -%}
 
 {% macro to_come() %}{% if universe.qty_to_come %} Of {{ '{:,}'.format(universe.qty_to_come) }} more that you miss the details are not there yet: each load gets some.{% endif %}{% endmacro %}
@@ -132,6 +133,26 @@
       {% endcall %}
     {% endif %}
   </ul>
+</section>
+{% endif %}
+
+{% if forgotten %}
+{% set by = forgotten.artists|map(attribute='name')|join(' and ') %}
+<section id="forgotten" class="forgotten mb-4">
+  <h2>When did you last play this one? {{ what('forgotten') }}</h2>
+  {# The title is the same link, for who does not point #}
+  <a href="{{ url_for('collection_item', id_release=forgotten.id_release) }}" tabindex="-1" aria-hidden="true"><img src="{{ forgotten.url_cover or '/static/icons/vinyl-record.svg' }}" width="264" height="264" loading="lazy" alt="" /></a>
+  <div>
+    <h3><a href="{{ url_for('collection_item', id_release=forgotten.id_release) }}">{{ forgotten.title }}</a></h3>
+    <p>{{ by }}{% if forgotten.year %}, {{ forgotten.year }}{% endif %}</p>
+    <ul>
+      <li>On your shelf since {{ forgotten.since.day }} {{ forgotten.since.strftime('%B %Y') }}</li>
+      {% if forgotten.reasons.only %}<li>Your only album by {{ by }}</li>{% endif %}
+      {% if forgotten.reasons.outsider %}<li>No other album of yours is really close to it</li>{% endif %}
+      {% if forgotten.reasons.style %}<li>Hardly any other {{ forgotten.reasons.style }} on your shelf</li>{% endif %}
+    </ul>
+    {% if forgotten.has_another %}{% set address = url_for('home', another=forgotten.id_release) %}<a class="pill is-main" id="another-forgotten" href="{{ address }}#forgotten" hx-get="{{ address }}" hx-target="#forgotten" hx-select="#forgotten" hx-swap="outerHTML" hx-sync="this:drop">Another one</a>{% endif %}
+  </div>
 </section>
 {% endif %}
 {% endblock %}

@@ -101,6 +101,7 @@ HELP = {
     "galaxy": ("In a galaxy", "home/#galaxy"),
     "open-stars": ("What you miss", "home/#open-stars"),
     "growth": ("Through the years", "home/#growth"),
+    "forgotten": ("When did you last play this one?", "home/#forgotten"),
     "tuner": ("The tuner", "collection/#tuner"),
     "work": ("Everything they made", "collection/#work"),
     "around": ("Around the artist", "collection/#around"),
