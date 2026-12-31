@@ -10,6 +10,7 @@ What changed for who uses the app, the newest first.
 
 ### ⚠️ Update notes
 
+- **Only if you do a `git pull`**: `docker-compose.yml` is in the folder `docker` now. Stop the app first, and take your `.env` and your changes along: see [the steps](../user/installation.md#to-docker-folder). An update with `docker compose pull` alone keeps working as it did ([#372](https://github.com/mark-me/groove-atlas/issues/372)).
 - **Songs** needs [a load](../user/connect-discogs.md#load). Until then its tab says so, and all else works at once.
 
 ### ✨ Added

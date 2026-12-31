@@ -40,7 +40,7 @@ A mistake costs the most in the load: `tasks.py`, `utils/manage_db.py` and the o
 ## Easy to get wrong
 
 - **Packages that belong together**: DuckDB, Polars, pandas, pyarrow and SQLAlchemy only work in versions that fit each other. Update them together. redis comes with `celery[redis]`, without a version of its own.
-- **The Python version** is in `.python-version` and twice in the `Dockerfile`. Move them together.
+- **The Python version** is in `.python-version` and twice in `docker/Dockerfile`. Move them together.
 - **A library from a CDN** needs a fixed version and an `integrity` hash in its template.
 - **`/data`** on the owner's computer holds a real collection, or an unfinished load. Never delete or change it to try something out.
 - **`.env`, `settings.yml` and `secrets.yml`** hold keys. Never commit or print them.

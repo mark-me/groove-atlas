@@ -8,7 +8,7 @@ icon: lucide/settings
 
 ## 🖥️ The installation
 
-In `config/config.yml` and the environment, which wins. Variables can also be in a file `.env`. Both files are looked for in the folder the app is started from.
+In `src/config.yml` and the environment, which wins. Variables can also be in a file `.env`. Both files are looked for in the folder the app is started from.
 
 | In `config.yml` | In the environment | Meaning |
 | --------------- | ------------------ | ------- |

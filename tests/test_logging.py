@@ -26,7 +26,7 @@ def test_each_process_makes_the_folder_and_has_a_file_of_its_own(tmp_path, progr
     assert json.loads(done.stdout)["message"] == "Hello"
 
 
-@pytest.mark.parametrize("name", [".gitignore", ".dockerignore"])
+@pytest.mark.parametrize("name", [".gitignore", "docker/Dockerfile.dockerignore"])
 def test_the_log_files_stay_out_of_git_and_the_image(name):
     lines = {line.strip("/") for line in (ROOT / name).read_text().splitlines()}
 

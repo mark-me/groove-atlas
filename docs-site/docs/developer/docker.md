@@ -4,14 +4,15 @@ icon: lucide/container
 
 # Docker Image
 
-The `Dockerfile` installs the app with uv on Python 3.13, in the versions of `uv.lock`, builds the [help](web-app.md#help), and starts the web app and the worker in one container with honcho. The web app listens on port 5000.
+`docker/Dockerfile` installs the app with uv on Python 3.13, in the versions of `uv.lock`, builds the [help](web-app.md#help), and starts the web app and the worker in one container with honcho. The web app listens on port 5000.
 
 ## 🏗️ Building
 
-To try a change, build the image under the name that `docker-compose.yml` uses:
+To try a change, build the image under the name that `docker/docker-compose.yml` uses. The build is from the root of the repository, and what stays out of it is in `docker/Dockerfile.dockerignore`:
 
 ```bash
-docker build -t ghcr.io/mark-me/groove-atlas:latest .
+docker build -f docker/Dockerfile -t ghcr.io/mark-me/groove-atlas:latest .
+cd docker
 docker compose up -d
 ```
 
@@ -39,4 +40,4 @@ Nothing is published when a test fails, or when a [check](checks.md) finds a ser
 
 ## 🧩 Docker Compose
 
-`docker-compose.yml` runs the app with its Redis: see [Installation](../user/installation.md). To run the app from its source, [start Redis by itself](setup.md).
+`docker/docker-compose.yml` runs the app with its Redis: see [Installation](../user/installation.md). To run the app from its source, [start Redis by itself](setup.md).

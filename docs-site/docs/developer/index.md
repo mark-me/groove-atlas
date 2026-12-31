@@ -18,7 +18,7 @@ flowchart LR
     Web -->|asks for access| Discogs
 ```
 
-The web app and the worker are two processes with the same code. [honcho](https://honcho.readthedocs.io) starts both from the `Procfile`.
+The web app and the worker are two processes with the same code. [honcho](https://honcho.readthedocs.io) starts both from `docker/Procfile`.
 
 ## 📁 The code
 
