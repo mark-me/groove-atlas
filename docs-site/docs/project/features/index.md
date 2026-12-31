@@ -78,6 +78,8 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.15.0](../changelog.md#v0150) | [An evening of records](an-evening.md) | Released | [#342](https://github.com/mark-me/groove-atlas/issues/342) |
 | [v0.15.0](../changelog.md#v0150) | [A record you may have forgotten](forgotten-record.md) | Released | [#343](https://github.com/mark-me/groove-atlas/issues/343) |
 | [v0.15.0](../changelog.md#v0150) | [Band members who tie your artists](band-members.md) | Released | [#338](https://github.com/mark-me/groove-atlas/issues/338) |
+| [v0.16.0](../roadmap.md#v0160) | [In the shop](in-the-shop.md) | Planned | [#351](https://github.com/mark-me/groove-atlas/issues/351) |
+| [v0.16.0](../roadmap.md#v0160) | [Your year in records](year-in-records.md) | Planned | [#352](https://github.com/mark-me/groove-atlas/issues/352) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
