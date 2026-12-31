@@ -64,7 +64,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.12.0](../changelog.md#v0120) | [One cover for an album](one-cover.md) | Released | [#271](https://github.com/mark-me/groove-atlas/issues/271) |
 | [v0.12.0](../changelog.md#v0120) | [Who turns up on records by others](people-explained.md) | Released | [#274](https://github.com/mark-me/groove-atlas/issues/274) |
 | [v0.12.0](../changelog.md#v0120) | [Watch on a television](television.md) | Released | [#289](https://github.com/mark-me/groove-atlas/issues/289) |
-| [v0.13.0](../roadmap.md#v0130) | [Where your music comes from](places.md) | Planned | [#306](https://github.com/mark-me/groove-atlas/issues/306) |
+| [v0.13.0](../roadmap.md#v0130) | [Where your music comes from](places.md) | Done | [#306](https://github.com/mark-me/groove-atlas/issues/306) |
 | [v0.13.0](../roadmap.md#v0130) | [The page of a label](label-page.md) | Planned | [#307](https://github.com/mark-me/groove-atlas/issues/307) |
 | [v0.13.0](../roadmap.md#v0130) | [Help on the page itself](help-on-the-page.md) | Done | [#295](https://github.com/mark-me/groove-atlas/issues/295) |
 | [v0.13.0](../roadmap.md#v0130) | [When there is nothing to show](nothing-to-show.md) | Planned | [#308](https://github.com/mark-me/groove-atlas/issues/308) |

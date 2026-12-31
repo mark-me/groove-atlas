@@ -10,7 +10,7 @@ icon: lucide/settings
 
 | Tab | What you do there |
 | ---- | ----------------- |
-| [**Loading**](#loading) | Load your collection now or let a load start by itself, and get a message when it is done |
+| [**Loading**](#loading) | Load your collection now or let a load start by itself, choose whether it looks up where your artists come from, and get a message when it is done |
 | [**Discogs**](#discogs) | Give access to your account, fill in the key and secret and the address of the app, and choose the currency |
 | [**Password**](#password) | Set the password, change it or remove it |
 
@@ -35,6 +35,14 @@ The time is that of the time zone in `docker-compose.yml`: change `TZ` when you 
 - **When the app is off** at that moment, nothing is loaded until the next week or month. Choose a time at which the computer is on.
 
 With [a message](#message) you hear when it has worked, and when it has not.
+
+### 🌍 Where your artists come from {#places}
+
+With **Ask Wikidata where my artists come from**, the next load gets the places for [the map](connections.md#places). It is off until you turn it on, as it is the only thing about your collection that the app asks of anyone but Discogs.
+
+- **What Wikidata gets to know**: the numbers that your artists have at Discogs, and the name and version of this app. Not your name, your account or your records. As with every website, it also sees the internet address the question comes from.
+- **When Wikidata does not answer**, the load is done all the same, and the next one asks again.
+- **When you turn it off**, the places are gone from the pages at once. The next load removes them from your collection.
 
 ### 💬 Get a message when it is done {#message}
 
@@ -83,6 +91,7 @@ The page keeps your settings in `/data/groove-atlas/settings.yml`, next to your 
 | `currency` | [The currency](#currency) for the prices |
 | `load_at` | When a load [starts by itself](#schedule) |
 | `ntfy_url` | Where [a message](#message) about a load goes |
+| `places` | `wikidata` to look up [where your artists come from](#places) |
 
 To change one, open the file as the user `root`, and put the value after the name, a colon and a space:
 

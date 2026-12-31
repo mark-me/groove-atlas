@@ -256,3 +256,14 @@ The missed albums are real, and so many that all of ten per artist are there. Th
 A group counts as who it is named after (`leader`), so a band that changes its name with each record is still one artist. A scene has the id of who is on the most of its albums, so its address changes when someone else gets ahead; the old one then leads on, as that person is still in it.
 
 With 1,412 albums it takes 3 seconds, nearly all of it for reading the credits.
+
+## 🌍 Asking Wikidata {#places}
+
+`ETLPlaces` in `extractor_places.py` comes last, after everything of Discogs, and only when the owner has [turned it on](../user/settings.md#places) ([D11](../project/decisions.md#d11)). `start_ETL` gets that as `with_places`; without it, the load empties `artist_place`.
+
+- **What is asked**: one SPARQL question for 150 artists (`ARTISTS`), by their number at Discogs. It goes by POST to `query.wikidata.org`, with the name and version of the app as `User-Agent`, as Wikidata refuses a program without one.
+- **Whom**: the artists with a record in the collection who have no row in `artist_place`, or one of more than 182 days ago (`ASK_AGAIN`).
+- **What counts** (`place_of`): where a group was formed, else where someone was born. A place needs coordinates and a name in English, and is no country. Without one, only the country is kept.
+- **When Wikidata does not answer**, or with something else than the rows it should, `process` asks once more after ten seconds, and then stops. The load ends well, with `places_missing` in its result, and the page of the settings says so. What was stored before that stays.
+
+`app_explorer/world.py` puts a place on the map, and knows which country Discogs means by a name. The outline of the countries is `static/world.json`, made from [Natural Earth](https://www.naturalearthdata.com) by `docs-site/world_outline.py`; only a change of the borders asks for a new one.

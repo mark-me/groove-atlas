@@ -144,6 +144,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.places.Places
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.network.Network
     options:
       heading_level: 3
@@ -191,6 +195,10 @@ The classes, from the docstrings in the code.
       heading_level: 3
 
 ::: app_explorer.discogs_extractor.extractor_album.ETLAlbums
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.extractor_places.ETLPlaces
     options:
       heading_level: 3
 

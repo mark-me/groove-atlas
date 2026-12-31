@@ -1,0 +1,303 @@
+/* The map of where the artists come from: see places.js */
+.places-about {
+    max-width: 50rem;
+}
+
+.places-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.places-views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.places-bar input {
+    flex: 1 1 13rem;
+    max-width: 20rem;
+    min-height: 2.75rem;
+}
+
+.places-bar .pill[aria-pressed="true"] {
+    border-color: var(--groove-yellow);
+    background: var(--groove-yellow);
+    color: var(--groove-night);
+}
+
+.places-desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 1rem;
+    align-items: start;
+}
+
+.places-world {
+    position: relative;
+    border: 1px solid var(--groove-line);
+    border-radius: var(--panel-corners);
+    background: var(--groove-night);
+    overflow: hidden;
+}
+
+.places-world svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 1.02;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.places-land path {
+    fill: #12444C;
+    stroke: var(--groove-night);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.places-land .is-pressed {
+    fill: var(--groove-teal);
+}
+
+.places-ways {
+    fill: none;
+    pointer-events: none;
+    stroke: var(--groove-coral);
+    stroke-linecap: round;
+}
+
+.places-ways * {
+    vector-effect: non-scaling-stroke;
+}
+
+.places-ways circle {
+    stroke-width: 2;
+}
+
+.places-spot {
+    cursor: pointer;
+}
+
+.places-spot:focus {
+    outline: none;
+}
+
+.places-spot circle {
+    fill: var(--groove-yellow);
+    stroke: var(--groove-night);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.places-spot .places-touch {
+    fill: transparent;
+    stroke: none;
+}
+
+.places-spot:hover circle:not(.places-touch) {
+    stroke: #FFFFFF;
+    stroke-width: 3;
+}
+
+.places-spot:focus-visible circle:not(.places-touch) {
+    stroke: var(--groove-cream);
+    stroke-width: 4;
+}
+
+.places-spot.is-chosen circle:not(.places-touch) {
+    fill: var(--groove-coral);
+}
+
+.places-spot.is-dim {
+    opacity: .22;
+}
+
+.places-names text {
+    fill: #F1F5F6;
+    paint-order: stroke;
+    pointer-events: none;
+    stroke: var(--groove-night);
+    stroke-linejoin: round;
+    stroke-width: .3em;
+    text-anchor: middle;
+}
+
+.places-zoom {
+    position: absolute;
+    bottom: .75rem;
+    left: .75rem;
+    display: grid;
+    gap: .375rem;
+}
+
+.places-zoom button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--groove-teal);
+    border-radius: 50%;
+    background: var(--groove-night);
+    color: #F1F5F6;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.places-zoom button:hover {
+    border-color: var(--groove-yellow);
+}
+
+.places-card {
+    max-height: 40rem;
+    padding: 1.25rem;
+    border: 1px solid var(--groove-line);
+    border-radius: var(--panel-corners);
+    background: var(--groove-panel);
+    overflow: auto;
+}
+
+.places-card h2:focus {
+    outline: none;
+}
+
+/* The star of a part of the page is not for a card, nor for a country in the list */
+main section.places-card > h2.h4::before,
+main .places-list section > h2.h5::before {
+    content: none;
+}
+
+.places-card h3 {
+    margin: 1rem 0 .25rem;
+    font-size: 1.0625rem;
+}
+
+.places-card ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.places-card li {
+    padding: .375rem 0;
+    border-top: 1px solid var(--groove-line);
+}
+
+.places-card small {
+    display: block;
+    color: var(--bs-secondary-color);
+}
+
+.places-card small a {
+    color: inherit;
+}
+
+.places-who,
+.places-go {
+    color: var(--groove-yellow);
+}
+
+.places-go {
+    padding: .25rem 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    text-decoration: underline;
+}
+
+.places-card .places-made li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr 2rem;
+    gap: .5rem;
+    align-items: center;
+    border: 0;
+    padding: .125rem 0;
+    font-size: .9375rem;
+}
+
+.places-made i {
+    height: .625rem;
+    border-radius: .3125rem;
+    background: var(--groove-coral);
+}
+
+.places-card .places-rest {
+    margin: .25rem 0 .75rem;
+    font-size: .875rem;
+    color: var(--bs-secondary-color);
+}
+
+.places-made b {
+    font-weight: 400;
+    text-align: right;
+}
+
+.places-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.25rem;
+    margin: .75rem 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: .9375rem;
+}
+
+.places-dot {
+    display: inline-block;
+    width: .875rem;
+    height: .875rem;
+    margin-right: .375rem;
+    border-radius: 50%;
+    background: var(--groove-yellow);
+    vertical-align: -.1em;
+}
+
+.places-dot.is-chosen {
+    background: var(--groove-coral);
+}
+
+.places-dot.is-pressed {
+    border-radius: .1875rem;
+    background: var(--groove-teal);
+}
+
+.places-list {
+    padding: .75rem 0;
+    border-top: 1px solid var(--groove-line);
+}
+
+.places-list > div {
+    margin-top: 1rem;
+    columns: 18rem;
+    column-gap: 2rem;
+}
+
+.places-list > p {
+    margin: .75rem 0 0;
+    max-width: 50rem;
+}
+
+.places-list p {
+    break-inside: avoid;
+}
+
+.places-list h2 span,
+.places-source {
+    color: var(--bs-secondary-color);
+}
+
+@media (max-width: 991.98px) {
+    .places-desk {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .places-card {
+        max-height: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .places-world svg {
+        aspect-ratio: 4 / 3;
+    }
+}

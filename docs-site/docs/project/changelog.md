@@ -10,6 +10,7 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- [**Places**](../user/connections.md#places), a tab of Connections, is a map of where your artists come from: where someone was born, or a group was formed. A second layer shows where your records were pressed. The places come from Wikidata, and only when you [turn that on](../user/settings.md#places); the next load then gets them ([#306](https://github.com/mark-me/groove-atlas/issues/306)).
 - A **?** at a part of a page opens [what the guide says about it](../user/exploring.md), on the page itself. So you read what the rings of the network mean while you look at them ([#295](https://github.com/mark-me/groove-atlas/issues/295)).
 
 ## 📦 v0.12.0 {#v0120}

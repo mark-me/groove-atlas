@@ -54,3 +54,13 @@
 .settings details {
     margin-top: 2rem;
 }
+
+.settings .form-check-input {
+    border-color: #5F8A91;
+    background-color: var(--groove-night);
+}
+
+.settings .form-check-input:checked {
+    border-color: var(--groove-teal);
+    background-color: #1C6570;
+}

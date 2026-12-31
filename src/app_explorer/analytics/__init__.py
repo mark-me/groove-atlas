@@ -14,6 +14,7 @@ from .look import names_like
 from .network import QTY_STARTS, TIES, Network
 from .paging import QTY_PER_STEP, last_step
 from .people import QTY_RECORDS, People
+from .places import Places
 from .prices import Prices, stairs
 from .releases import Release
 from .radar import QTY_PHONE, radar

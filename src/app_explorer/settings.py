@@ -31,7 +31,12 @@ REMARKS = {
     "# Nothing here: only when you start one",
     "ntfy_url": "The address of your topic at ntfy, for a message when a load is done or has stopped.\n"
     "# Nothing here: no messages",
+    "places": "Where the app finds where your artists come from: wikidata, which then gets their numbers at\n"
+    "# Discogs. Nothing here: they are not looked up",
 }
+
+# The one source of places there is
+WIKIDATA = "wikidata"
 
 # The environment variables that the file is made from, the first time
 FROM_ENVIRONMENT = {

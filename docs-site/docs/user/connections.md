@@ -4,7 +4,7 @@ icon: lucide/waypoints
 
 # Connections
 
-**Who belongs with whom?** **Connections** has four tabs: **Network** has the ties between your artists, **People** those who play on several of your records, **Scenes** the groups who kept finding each other, and **Styles** how your styles belong together.
+**Who belongs with whom?** **Connections** has five tabs: **Network** has the ties between your artists, **People** those who play on several of your records, **Scenes** the groups who kept finding each other, **Styles** how your styles belong together, and **Places** where your artists come from.
 
 ## 🕸️ Network {#connections}
 
@@ -146,3 +146,21 @@ Choose a style to light up its family. Below the map are then, for each of those
 **All of them as a list**, below the map, has every style with its family. On a phone the map moves sideways.
 
 After a load a style is where it was, and a new one comes next to its family, so you can learn your way around. With fewer than four styles on the map there is no tab. After an update, the map comes with the next load.
+
+## 🌍 Places {#places}
+
+Where was the music on your shelf born? The map has a dot where someone was born or a group was formed, larger with more of your artists. Dots that would overlap are one until you zoom in.
+
+![The map of the world with a dot for each place, one of them chosen, and next to it who comes from there and which of their albums you have](../images/screens/places.webp){ .screenshot loading=lazy }
+
+- **Choose a place** to see who comes from there, and which of their albums you have.
+- **Find** an artist or a place in the field above the map.
+- **Where they were pressed** lights up the countries your records were made in, with lines to them from the place you chose.
+- **Born there is not the same as from there**: Miles Davis was born in Alton, and lived in New York.
+- **Not on the map** is who has only a country, or no place at all. Those are in the lists below it.
+
+### Turn it on {#places-on}
+
+Discogs does not say where someone comes from. [Wikidata](https://www.wikidata.org), of the foundation behind Wikipedia, does. The app only asks there when you choose so in [the settings](settings.md#places); the next load then gets the places. The page of an artist says it from then on too.
+
+Of a group Wikidata often has the country only. Is something wrong or missing? Anyone can improve it there. A load asks again for an artist after half a year.

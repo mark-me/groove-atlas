@@ -55,6 +55,7 @@ PARTS = (
             Tab("People", "people", ("person",)),
             Tab("Scenes", "scenes", ("scene",)),
             Tab("Styles", "styles"),
+            Tab("Places", "places"),
         ),
     ),
 )
@@ -79,6 +80,7 @@ GUIDE = {
     "scenes": "connections/#scenes",
     "scene": "connections/#scenes",
     "styles": "connections/#styles",
+    "places": "connections/#places",
     "figures": "figures/#years",
     "figures_value": "figures/#value",
     "figures_rare": "figures/#rare",
@@ -119,6 +121,7 @@ HELP = {
     "career": ("Through the galaxies", "connections/#career"),
     "scene": ("What makes a scene", "connections/#scene"),
     "styles": ("The map of styles", "connections/#styles"),
+    "places": ("Where your music comes from", "connections/#places"),
 }
 
 

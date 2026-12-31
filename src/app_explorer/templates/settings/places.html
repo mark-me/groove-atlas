@@ -1,0 +1,9 @@
+{% import 'settings/macros.html' as form with context %}
+{{ form.form_tag("places") }}
+  <div class="form-check">
+    <input type="checkbox" id="ask-places" name="places" value="1" class="form-check-input"{% if config.has_places %} checked{% endif %} aria-describedby="ask-places-about">
+    <label for="ask-places" class="form-check-label">Ask Wikidata where my artists come from</label>
+    <div id="ask-places-about" class="form-text">Wikidata then gets the numbers that your artists have at Discogs, and the name of this app. Nothing about you or your records. The next load asks for them; when you turn it off, the next load removes them.</div>
+  </div>
+  {{ form.save(errors, saved, "places") }}
+</form>

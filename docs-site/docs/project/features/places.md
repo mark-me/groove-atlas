@@ -6,7 +6,7 @@ icon: lucide/globe
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Planned | [#306](https://github.com/mark-me/groove-atlas/issues/306) | [A map of styles](style-map.md) · [Settings in tabs](settings-tabs.md) · [D11](../decisions.md#d11) |
+| [v0.13.0](../roadmap.md#v0130) | Done | [#306](https://github.com/mark-me/groove-atlas/issues/306) | [A map of styles](style-map.md) · [Settings in tabs](settings-tabs.md) · [D11](../decisions.md#d11) |
 
 ## Why
 
@@ -14,7 +14,7 @@ The app shows who played with whom, and which styles are family. It does not say
 
 ## What you see
 
-**Connections** has a tab **Places**: a map of the world with a dot where your artists come from, larger with more of them. Dots that would overlap are one, until you zoom in. Buttons lead to the world, Europe and North America, and a field finds an artist or a place.
+**Connections** has a tab **Places**: a map of the world with a dot where your artists come from, larger with more of them. The land is plain, with a thin line between the countries. Dots that would overlap are one, until you zoom in. Buttons lead to the world, Europe and North America, and a field finds an artist or a place.
 
 Choosing a place turns it coral. Next to the map is then who comes from there, whether they were **born** or **formed** there, and which records of theirs you have.
 
@@ -42,6 +42,7 @@ The page of an artist says it too, such as "Born in Chicago", with a link to the
 - **A map from outside**, with streets and tiles: it would tell another company which places you look at. The outline of the countries comes with the app.
 - **Where records were recorded**, which neither source has in a form that can be used.
 - **A map of what you miss.**
+- **Land drawn in dots**: that was tried in the sketch, and the owner found plain land better.
 - **A map of the pressings alone**: [D1](../decisions.md#d1) rules out what Discogs shows already.
 
 ## How it is built {#how}
@@ -59,14 +60,14 @@ Tried on 2026-12-31 with the 735 artists of a collection:
 - **It says who asks**: Wikidata refuses a program without a name. The app gives its own name, version and the address of its repository, and nothing about the owner.
 - **A last step of the load**, after everything of Discogs. When Wikidata does not answer, the load ends well and says so, and the next one asks again ([D6](../decisions.md#d6)).
 - **Kept in a table of its own**, with the day it was asked. Who has an answer is asked again after half a year, and a new artist with the next load.
-- **The outline** is that of Natural Earth, in the public domain, made into one file of the app: some 230 kB compressed, as detailed as in the sketch. Miller's projection keeps the shape of a country when you zoom in.
-- **Turning it off** removes the places.
+- **The outline** is that of Natural Earth, in the public domain, made into one file of the app: 258 kB, or 96 kB as it is sent when that is compressed. Miller's projection keeps the shape of a country when you zoom in.
+- **Turning it off** hides the places at once, and the next load removes them.
 
 ## Done when
 
-- [ ] Without the switch nothing is ever asked of Wikidata, checked by a test
-- [ ] What is sent is the numbers of the artists and the name of the app, checked by a test
-- [ ] A load ends well when Wikidata refuses, is slow or gives nonsense, checked by a test
-- [ ] Every artist is on the map or in one of the two lists, checked by a test
-- [ ] The map works with the keyboard, with a finger and on a screen of 360 pixels wide
-- [ ] The user guide says what Wikidata gets to know
+- [x] Without the switch nothing is ever asked of Wikidata, checked by a test
+- [x] What is sent is the numbers of the artists and the name of the app, checked by a test
+- [x] A load ends well when Wikidata refuses, is slow or gives nonsense, checked by a test
+- [x] Every artist is on the map or in one of the two lists, checked by a test
+- [x] The map works with the keyboard, with a finger and on a screen of 360 pixels wide
+- [x] The user guide says what Wikidata gets to know

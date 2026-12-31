@@ -1,0 +1,80 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+
+{% macro artist(one) %}<a href="{{ url_for('artist', id_artist=one.id) }}">{{ one.name }}</a>{% endmacro %}
+{% macro names(artists) %}{% for one in artists %}{{ artist(one) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+{% macro number(qty) %}{{ '{:,}'.format(qty) }} {{ 'artist' if qty == 1 else 'artists' }}{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/places.css') }}" />
+<h1 class="h3">Where your music comes from {{ what('places') }}</h1>
+{% if not is_on %}
+<p class="places-about">Discogs does not say where an artist was born, or a group was formed. Wikidata does, for most of them. When you turn that on, Wikidata gets the numbers that your artists have at Discogs, and nothing about you.</p>
+<p><a class="pill is-main" href="{{ url_for('settings.page', tab='loading', _anchor='places') }}">Turn it on in the settings</a></p>
+{% elif not map %}
+<p class="places-about">The next load asks Wikidata where your artists come from. After that they are here, on a map.</p>
+<p><a class="pill is-main" href="{{ url_for('settings.page', tab='loading') }}">Go to the load</a></p>
+{% else %}
+{% set qty = map.places|map(attribute='artists')|map('length')|sum %}
+<p class="places-about">{{ number(qty) }} from {{ '{:,}'.format(map.places|length) }} {{ 'place' if map.places|length == 1 else 'places' }}: where someone was born, or a group was formed. A larger dot has more of them.</p>
+{% if map.places %}
+<div id="places-map" hidden>
+  <div class="places-bar">
+    <div class="places-views" role="group" aria-label="Part of the world"></div>
+    <input id="places-find" type="search" class="form-control" placeholder="Find an artist or a place" aria-label="Find an artist or a place" autocomplete="off">
+    <button type="button" class="pill" id="places-pressed" aria-pressed="false">Where they were pressed</button>
+  </div>
+  <p id="places-found" class="visually-hidden" role="status"></p>
+  <div class="places-desk">
+    <div class="places-world">
+      <svg role="group" aria-label="The map of the world, with the places your artists come from">
+        <g class="places-land" aria-hidden="true"></g>
+        <g class="places-ways" aria-hidden="true"></g>
+        <g class="places-spots"></g>
+        <g class="places-names" aria-hidden="true"></g>
+      </svg>
+      <div class="places-zoom">
+        <button type="button" data-zoom="1.8" aria-label="Zoom in">+</button>
+        <button type="button" data-zoom="0.5556" aria-label="Zoom out">−</button>
+      </div>
+    </div>
+    <section class="places-card" aria-label="What you chose"></section>
+  </div>
+  <ul class="places-key">
+    <li><span class="places-dot"></span>Where your artists come from</li>
+    <li><span class="places-dot is-chosen"></span>What you chose</li>
+    <li class="places-key-pressed" hidden><span class="places-dot is-pressed"></span>Pressed there: the lighter, the more records
+      {%- if map.qty_vague %}. {{ '{:,}'.format(map.qty_vague) }} {{ 'has' if map.qty_vague == 1 else 'have' }} no single country, such as “Europe”{% endif %}</li>
+  </ul>
+</div>
+<script type="application/json" id="places-data">{{ {'places': map.places, 'pressed': map.pressed}|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='places.js') }}"></script>
+<details class="places-list">
+  <summary>As a list, by country</summary>
+  <div>
+    {% for country, places in map.by_country %}
+    <section>
+      <h2 class="h5">{{ country }} <span>{{ places|map(attribute='artists')|map('length')|sum }}</span></h2>
+      {% for place in places %}<p><b>{{ place.name }}</b><br>{{ names(place.artists) }}</p>{% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+</details>
+{% endif %}
+{% if map.only_country %}
+<details class="places-list">
+  <summary>{{ number(map.only_country|map(attribute=1)|map('length')|sum) }} with only a country</summary>
+  <p>Mostly groups. They have no dot, as one in the middle of a country would say something that is not true.</p>
+  <div>{% for country, artists in map.only_country %}<p><b>{{ country }}</b><br>{{ names(artists) }}</p>{% endfor %}</div>
+</details>
+{% endif %}
+{% if map.unknown %}
+<details class="places-list">
+  <summary>{{ number(map.unknown|length) }} without a place</summary>
+  <p>Wikidata does not say where they come from, or does not know them by their number at Discogs. The next load after half a year asks again, and one with new artists asks for those.</p>
+  <div><p>{{ names(map.unknown) }}</p></div>
+</details>
+{% endif %}
+<p class="places-source">Places from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>. Something wrong or missing? Anyone can improve it at Wikidata.</p>
+{% endif %}
+{% endblock %}

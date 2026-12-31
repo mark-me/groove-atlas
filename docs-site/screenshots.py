@@ -65,6 +65,7 @@ SCREENS = {
     "career": ("/person/42", "#career"),
     "scenes": ("/scenes", None),
     "styles": ("/styles?style=Folk+Rock", None),
+    "places": ("/places?place=Q2&pressed=1", None),
     "figures": ("/figures", "#music .figures-sky"),
     "reissues": ("/figures", "#reissues .figures-sky"),
     "value": ("/figures/value", "#value .figures-sky"),
@@ -87,7 +88,8 @@ OWN = {
     "work": "/artist/36665", "discover": "/discover", "radar": "/discover", "stack": "/discover",
     "record": "/collection_item/380464", "close": "/collection_item/380464", "connections": "/connections?artist=36665",
     "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "person": "/person/20661",
-    "career": "/person/20661", "scenes": "/scenes", "styles": "/styles?style=Hard+Bop", "figures": "/figures",
+    "career": "/person/20661", "scenes": "/scenes", "styles": "/styles?style=Hard+Bop",
+    "places": "/places?place=Q1297&pressed=1", "figures": "/figures",
     "reissues": "/figures",
 }
 OWN_CHOSEN = {"stack": "#look-through"}
@@ -379,6 +381,22 @@ def _add_history(file_db: str) -> None:
         db.execute_sql(f"INSERT INTO {table} VALUES {', '.join(rows)}")
 
 
+def _add_places(file_db: str) -> None:
+    """Makes up where the artists come from. Wikidata is not asked."""
+    from db_operations import DBStorage
+
+    towns = (
+        ("Q1", "Glasgow", "GB", -4.25, 55.86), ("Q2", "Bristol", "GB", -2.58, 51.45), ("Q3", "Utrecht", "NL", 5.12, 52.09),
+        ("Q4", "Chicago", "US", -87.63, 41.88), ("Q5", "Gothenburg", "SE", 11.97, 57.71), ("Q6", "Dakar", "SN", -17.45, 14.69),
+        ("Q7", "Recife", "BR", -34.9, -8.05),
+    )
+    rows = []
+    for id_artist in GROUPS:
+        id_, name, country, east, north = towns[id_artist % len(towns)]
+        rows.append(f"({id_artist}, now(), 'formed', '{id_}', '{name}', '{country}', {east}, {north})")
+    DBStorage(file_db).execute_sql(f"INSERT INTO artist_place VALUES {', '.join(rows)}")
+
+
 def _derive(file_db: str) -> None:
     """Works out again what the pages show, as the last load can be from before a page was there. Discogs is not asked."""
     from unittest.mock import MagicMock
@@ -429,6 +447,7 @@ def start_app(folder: Path, collection: Path | None = None) -> str:
 
     from app_explorer.analytics import growth
     from app_explorer.discogs_extractor import Discogs
+    from app_explorer.settings import WIKIDATA, save_settings
 
     if not collection:
         # This collection is smaller than those of which the first page shows how they grew
@@ -444,6 +463,9 @@ def start_app(folder: Path, collection: Path | None = None) -> str:
         discogs_etl.update_state = lambda **state: None
         discogs_etl.run()
         _add_history(config["db_file"])
+        _add_places(config["db_file"])
+    # After the load, which would ask Wikidata
+    save_settings(places=WIKIDATA)
     # The same day each time, so the same app gives the same screenshots
     sys.modules["app_explorer.app"].today = lambda: datetime.date(2026, 12, 29)
     server = make_server("127.0.0.1", 0, sys.modules["app_explorer.app"].app, threaded=True)
