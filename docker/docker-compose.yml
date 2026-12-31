@@ -1,4 +1,7 @@
 ---
+# Without a name it would be called after this folder, docker
+name: groove-atlas
+
 services:
   groove-atlas:
     image: ghcr.io/mark-me/groove-atlas:latest

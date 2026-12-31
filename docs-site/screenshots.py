@@ -435,11 +435,14 @@ def start_app(folder: Path, collection: Path | None = None) -> str:
     from discogs_client import Client
     from werkzeug.serving import make_server
 
-    (folder / "config").mkdir()
-    config = yaml.safe_load((ROOT / "config" / "config.yml").read_text())
+    (folder / "src").mkdir()
+    config = yaml.safe_load((ROOT / "src" / "config.yml").read_text())
     config["db_file"] = str(folder / "collection.db")
-    (folder / "config" / "config.yml").write_text(yaml.safe_dump(config))
-    (folder / "src").symlink_to(ROOT / "src")
+    (folder / "src" / "config.yml").write_text(yaml.safe_dump(config))
+    # All of src is that of the repository, besides its configuration
+    for part in (ROOT / "src").iterdir():
+        if part.name != "config.yml":
+            (folder / "src" / part.name).symlink_to(part)
     os.chdir(folder)
     for name in [name for name in os.environ if name.startswith(("GROOVE_ATLAS_", "DISCOGS_")) or name == "REDIS_URL"]:
         del os.environ[name]

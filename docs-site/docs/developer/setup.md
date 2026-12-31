@@ -19,7 +19,7 @@ You need [uv](https://docs.astral.sh/uv/), which gets the right version of Pytho
     sudo chown "$USER" /data
     ```
 
-3. Copy `.env.example` to `.env`, and fill in the key and secret of an [application at Discogs](https://www.discogs.com/settings/developers). The first start makes `/data/settings.yml` from it; after that, [change that file](configuration.md#owner).
+3. Copy `docker/.env.example` to `.env` in the root of the repository, and fill in the key and secret of an [application at Discogs](https://www.discogs.com/settings/developers). The first start makes `/data/settings.yml` from it; after that, [change that file](configuration.md#owner).
 
 4. Start Redis. Without it, the web app and the worker wait for it at startup and do not answer.
 
@@ -32,7 +32,7 @@ You need [uv](https://docs.astral.sh/uv/), which gets the right version of Pytho
 5. Start the web app and the worker, from the root of the repository. The app looks for its configuration, templates and static files from there.
 
     ```bash
-    uv run honcho start
+    uv run honcho start -f docker/Procfile
     ```
 
 6. Open `http://localhost:5000`.

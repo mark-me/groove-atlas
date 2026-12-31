@@ -12,8 +12,10 @@ Groove Atlas runs as two Docker containers: the app, and [Redis](https://redis.i
 
     ```bash
     git clone https://github.com/mark-me/groove-atlas.git
-    cd groove-atlas
+    cd groove-atlas/docker
     ```
+
+    The commands below are for this folder, `docker`.
 
 2. Make the folder that holds the database and your Discogs login:
 
@@ -51,7 +53,7 @@ Later you change them on the [settings page](settings.md), not in `.env`.
 
 ## ⬆️ Update {#update}
 
-Get the newest release, and start it:
+Get the newest release, and start it, in the folder with your `docker-compose.yml`:
 
 ```bash
 docker compose pull
@@ -59,6 +61,30 @@ docker compose up -d
 ```
 
 `latest` is the newest release. To stay on one, put its version in `docker-compose.yml`, such as `ghcr.io/mark-me/groove-atlas:0.16.0`; the [versions](https://github.com/mark-me/groove-atlas/pkgs/container/groove-atlas) are on GitHub. A restart interrupts a load that is running; it [goes on](connect-discogs.md#resume) by itself afterwards.
+
+### From before v0.17.0 {#to-docker-folder}
+
+`docker-compose.yml` moved to the folder `docker` in v0.17.0. The two commands above need nothing of the repository, so when you never get its newer files with `git pull`, you can leave all as it is. To move along:
+
+1. Stop the app, and keep your own files outside the repository:
+
+    ```bash
+    docker compose down
+    cp docker-compose.yml .env ..
+    ```
+
+2. Get the new files:
+
+    ```bash
+    git checkout docker-compose.yml
+    git pull
+    mv ../.env docker/.env
+    cd docker
+    ```
+
+3. What you had changed in `docker-compose.yml`, such as a port or `TZ`, you change in the new one too. Your old one is in the folder above the repository.
+
+4. Start the app: `docker compose up -d`. Your collection and your settings are in `/data/groove-atlas`, and stay as they were.
 
 ## 💾 What is stored where {#storage}
 

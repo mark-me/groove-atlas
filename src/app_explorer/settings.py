@@ -71,7 +71,7 @@ def load_installation() -> dict:
             both the broker and the results.
     """
     load_dotenv(".env")
-    with open("config/config.yml") as file:
+    with open("src/config.yml") as file:
         installation = yaml.safe_load(file)
     if redis_url := os.environ.get("REDIS_URL"):
         installation["celery_broker_url"] = installation["celery_result_backend"] = redis_url

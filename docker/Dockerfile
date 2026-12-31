@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1
 
+# Build it from the root of the repository: docker build -f docker/Dockerfile .
+# What stays out is in Dockerfile.dockerignore, next to this file.
+
 # The stages run on the same Python image: the virtual environment made in the build stage only
 # works with the Python it was made for. A new Python version comes with .python-version, which
 # the tests run on.
@@ -70,10 +73,9 @@ RUN echo "Debian updates of ${SECURITY_DAY}" \
 WORKDIR /app
 COPY --from=build /app/.venv ./.venv
 COPY --from=docs /app/help ./help
-# The templates and the static files are read from src
+# The templates, the static files and config.yml are read from src
 COPY src ./src
-COPY config ./config
-COPY Procfile ./
+COPY docker/Procfile ./
 
 EXPOSE 5000
 CMD ["honcho", "start"]

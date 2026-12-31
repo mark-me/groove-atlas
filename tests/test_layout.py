@@ -29,7 +29,7 @@ def test_the_app_serves_the_help_it_has(built, client):
     assert client.get("/help/user/exploring").location == "/help/user/exploring/"
 
 
-@pytest.mark.parametrize("path", ["user/nothing/", "nothing.css", "../config/config.yml", "%2e%2e/config/config.yml"])
+@pytest.mark.parametrize("path", ["user/nothing/", "nothing.css", "../src/config.yml", "%2e%2e/src/config.yml"])
 def test_the_help_has_only_its_own_files(built, client, path):
     assert client.get(f"/help/{path}").status_code == 404
 

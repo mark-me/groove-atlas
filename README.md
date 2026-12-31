@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light@2x.png">
-  <img src="assets/banner@2x.png" alt="Groove Atlas: the music around your collection" width="100%">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light@2x.png">
+  <img src=".github/assets/banner@2x.png" alt="Groove Atlas: the music around your collection" width="100%">
 </picture>
 
 Groove Atlas starts from the records you own and shows you the music around them. It is a self-hosted web app for a collection on [Discogs](https://www.discogs.com).
