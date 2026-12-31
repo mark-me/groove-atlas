@@ -6,7 +6,18 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.13.0 {#v0130}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-31
+
+Where your music comes from: a map of the places of your artists, a page for every label, and one for the people who recorded, photographed and designed your records. And the app explains itself where you are looking.
+
+### ⚠️ Update notes
+
+- For the map of places, first [turn the places on](../user/settings.md#places) and then [start a load](../user/connect-discogs.md#load). Without that the app asks Wikidata nothing.
+- The next load also takes out of the network and the scenes who does not belong there, see [Fixed](#v0130-fixed). The rest works at once.
 
 ### ✨ Added
 
@@ -17,7 +28,7 @@ What changed for who uses the app, the newest first.
 - A search that finds nothing, a choice in **Discover** that nothing fits and a page with nothing on it yet say why, with a small picture and one button for what you can do ([#308](https://github.com/mark-me/groove-atlas/issues/308)).
 - A **?** at a part of a page opens [what the guide says about it](../user/exploring.md), on the page itself. So you read what the rings of the network mean while you look at them ([#295](https://github.com/mark-me/groove-atlas/issues/295)).
 
-### 🩹 Fixed
+### 🩹 Fixed {#v0130-fixed}
 
 - A product, project or tour manager counted as someone who plays on a record or produced it, and so did who did the hair and the make-up. The pages of the people have it right at once, the network and the scenes after the next load.
 - Who plated a record, which is a step in making the vinyl, counted as someone who plays on it. The pages of the people have it right at once, the network and the scenes after the next load ([#307](https://github.com/mark-me/groove-atlas/issues/307)).

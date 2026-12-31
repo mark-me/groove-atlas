@@ -6,11 +6,11 @@ icon: lucide/message-circle-question-mark
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Done | [#295](https://github.com/mark-me/groove-atlas/issues/295) | [The user guide in the app](help.md) · [A guide that follows the app](guide-that-follows.md) |
+| [v0.13.0](../changelog.md#v0130) | Released | [#295](https://github.com/mark-me/groove-atlas/issues/295) | [User guide](../../user/exploring.md) · [The user guide in the app](help.md) · [A guide that follows the app](guide-that-follows.md) |
 
 ## Why
 
-**Help** in the menu opens the guide at the screen you are on, in another tab. What you wonder about is mostly one part of that screen: what a ring means, why an album is close to this one, what counts as rare. You then leave the page, and have to find the right lines yourself.
+**Help** in the menu opens the guide at the screen you are on, in another tab. What you wonder about is mostly one part of that screen: what a ring means, why an album is close to this one, what counts as rare. You then had to leave the page, and find the right lines yourself.
 
 ## What you see
 
@@ -54,12 +54,3 @@ Below the text, **Read on in the guide** opens the guide at that place, in the t
 - **A point of a list gets an address** in the guide by an id on its first words: `**Close to it**{ #close }`. Tried with the build of the help: the id is in the page, without a warning.
 - **The links and pictures in the guide are relative** to its own page, so the links get their full address before they are shown.
 - **The places are together** in `navigation.py`, next to `GUIDE`, so a test can compare all of them with the guide.
-
-## Done when
-
-- [x] Every part in the table has a **?** that opens its own text of the guide
-- [x] A test fails when a part leads to a heading or a point that is not in the guide, or to more than 150 words
-- [x] The panel works with the keyboard, says what it is to a screen reader, and gives the focus back
-- [x] It works on a screen of 360 pixels wide
-- [x] It works without internet, and without scripts the **?** opens the guide at the right place
-- [x] The user guide says that the **?** is there

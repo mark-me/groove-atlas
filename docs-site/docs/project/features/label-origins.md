@@ -6,11 +6,11 @@ icon: lucide/map-pin
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Done | [#315](https://github.com/mark-me/groove-atlas/issues/315) | [Places](places.md) · [The page of a label](label-page.md) · [D11](../decisions.md#d11) |
+| [v0.13.0](../changelog.md#v0130) | Released | [#315](https://github.com/mark-me/groove-atlas/issues/315) | [User guide](../../user/collection.md#label-origins) · [Places](places.md) · [The page of a label](label-page.md) · [D11](../decisions.md#d11) |
 
 ## Why
 
-Many a label is known for a city. The map shows where your artists come from, and the page of a label who made its records, but neither says which places a label drew its artists from.
+Many a label is known for a city. The map shows where your artists come from, and the page of a label who made its records, but neither said which places a label drew its artists from.
 
 ## What you see
 
@@ -32,11 +32,3 @@ On the page of a label, a part **Where its artists come from**: the places with 
 - **A small map** on the page of the label: the list says it, and the map is one step away.
 - **Where the label itself is from**, which a load does not store.
 - **The map for one label only.**
-
-## Done when
-
-- [x] The page of a label has the places of its artists, and a place opens the map with that place chosen
-- [x] Without the setting, or before a load has the places, the part is not there, checked by a test
-- [x] An artist with only a country, and one with nothing known, do what the rules say, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it

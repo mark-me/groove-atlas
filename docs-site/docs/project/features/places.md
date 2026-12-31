@@ -6,11 +6,11 @@ icon: lucide/globe
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Done | [#306](https://github.com/mark-me/groove-atlas/issues/306) | [A map of styles](style-map.md) · [Settings in tabs](settings-tabs.md) · [D11](../decisions.md#d11) |
+| [v0.13.0](../changelog.md#v0130) | Released | [#306](https://github.com/mark-me/groove-atlas/issues/306) | [User guide](../../user/connections.md#places) · [A map of styles](style-map.md) · [Settings in tabs](settings-tabs.md) · [D11](../decisions.md#d11) |
 
 ## Why
 
-The app shows who played with whom, and which styles are family. It does not say where any of it is from: that half of a shelf comes from Detroit and Chicago, or that nearly all of it was made on two coasts. Discogs has no field for it, only a text about the artist.
+The app shows who played with whom, and which styles are family. It did not say where any of it is from: that half of a shelf comes from Detroit and Chicago, or that nearly all of it was made on two coasts. Discogs has no field for it, only a text about the artist.
 
 ## What you see
 
@@ -62,12 +62,3 @@ Tried on 2026-12-31 with the 735 artists of a collection:
 - **Kept in a table of its own**, with the day it was asked. Who has an answer is asked again after half a year, and a new artist with the next load.
 - **The outline** is that of Natural Earth, in the public domain, made into one file of the app: 258 kB, or 96 kB as it is sent when that is compressed. Miller's projection keeps the shape of a country when you zoom in.
 - **Turning it off** hides the places at once, and the next load removes them.
-
-## Done when
-
-- [x] Without the switch nothing is ever asked of Wikidata, checked by a test
-- [x] What is sent is the numbers of the artists and the name of the app, checked by a test
-- [x] A load ends well when Wikidata refuses, is slow or gives nonsense, checked by a test
-- [x] Every artist is on the map or in one of the two lists, checked by a test
-- [x] The map works with the keyboard, with a finger and on a screen of 360 pixels wide
-- [x] The user guide says what Wikidata gets to know
