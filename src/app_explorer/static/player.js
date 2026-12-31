@@ -10,7 +10,7 @@ const PLAYING = 1;
 // Gives an iframe that plays the video. `onPlaying`, `onEnded` and `onFailed` are called when it says so
 export function playerOf(id, title, { onPlaying, onEnded, onFailed }) {
     const player = document.createElement('iframe');
-    player.src = `${PLAYER}/embed/${id}?autoplay=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    player.src = `${PLAYER}/embed/${encodeURIComponent(id)}?autoplay=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
     // YouTube refuses to play for a page that does not say which site it is on
     player.referrerPolicy = 'strict-origin-when-cross-origin';
