@@ -21,7 +21,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/collection_items`, `/collection_items_search`, `/collection_items_more` | The same for records |
 | `/artists_all`, `/collection_items_all` | Lead to the two pages, for old links |
 | `/collection_item/<id_release>` | One record. `genre` and `style` are the station it was chosen on, for the way back |
-| `/label/<id_label>` | A label with the albums of the collection on it, who made them and the labels near it. Not found for what is no label at Discogs, or has nothing in the collection |
+| `/label/<id_label>` | A label with the albums of the collection on it, who made them, where its artists come from (`Places.of_artists`) and the labels near it. Not found for what is no label at Discogs, or has nothing in the collection |
 | `/album/<type>/<id_album>` | One album that is missing. `type` is `master`, or `release` for what came out in one version only. Leads to the record when that is in the collection by now, and to Discogs when there are no details of it |
 | `/album/<type>/<id_album>/hide`, `/bring_back` | A POST that hides an album, or brings it back. Answers with JSON: `problem` says what went wrong |
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, `wantlist=only` or `without` goes by the wantlist, and `shown=` is how many covers there are. It opens with the album of today, with the one in `worth=` (such as `master-202`), or with `another=` one at random that is not this one |

@@ -12,6 +12,11 @@
     display: block;
 }
 
+.label-rest {
+    margin: 1rem 0 0;
+    color: var(--bs-secondary-color);
+}
+
 .label-near {
     display: grid;
     gap: .75rem;

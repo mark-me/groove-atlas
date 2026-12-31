@@ -38,7 +38,7 @@ class Labels(People):
 
         Returns:
             dict | None: Its `id_label` and `name`, its `albums` by the year of the music, each with the
-                `catno` it has there or None, how many artists those are by (`qty_artists`), and their `first`
+                `catno` it has there or None, the `artists` those are by, a name per id, and their `first`
                 and `last` year, None without one. With more than one album also its `makers`, its
                 `players` and the labels that are `near`; with one these are empty. None for what has no
                 record in the collection, or is no label.
@@ -47,14 +47,15 @@ class Labels(People):
         if not albums or not is_label(id_label, name):
             return None
         years = [album["year"] for album in albums.values() if album["year"]]
-        artists = {by["id_artist"] for album in albums.values() for by in album["artists"]} - set(NOBODY)
+        artists = {by["id_artist"]: by["name_artist"] for album in albums.values() for by in album["artists"]}
+        artists = {id_: plain_name(artist) for id_, artist in artists.items() if id_ not in NOBODY}
         is_one = len(albums) == 1
         credits = [] if is_one else self._on_label(id_label)
         return {
             "id_label": id_label,
             "name": plain_name(name),
             "albums": sorted(albums.values(), key=_by_year),
-            "qty_artists": len(artists),
+            "artists": artists,
             "first": min(years, default=None),
             "last": max(years, default=None),
             "makers": self._makers(credits),

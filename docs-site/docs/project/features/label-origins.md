@@ -6,7 +6,7 @@ icon: lucide/map-pin
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Planned | [#315](https://github.com/mark-me/groove-atlas/issues/315) | [Places](places.md) · [The page of a label](label-page.md) · [D11](../decisions.md#d11) |
+| [v0.13.0](../roadmap.md#v0130) | Done | [#315](https://github.com/mark-me/groove-atlas/issues/315) | [Places](places.md) · [The page of a label](label-page.md) · [D11](../decisions.md#d11) |
 
 ## Why
 
@@ -35,8 +35,8 @@ On the page of a label, a part **Where its artists come from**: the places with 
 
 ## Done when
 
-- [ ] The page of a label has the places of its artists, and a place opens the map with that place chosen
-- [ ] Without the setting, or before a load has the places, the part is not there, checked by a test
-- [ ] An artist with only a country, and one with nothing known, do what the rules say, checked by a test
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] The page of a label has the places of its artists, and a place opens the map with that place chosen
+- [x] Without the setting, or before a load has the places, the part is not there, checked by a test
+- [x] An artist with only a country, and one with nothing known, do what the rules say, checked by a test
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it

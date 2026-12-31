@@ -166,6 +166,14 @@ These people did the most for your albums on this label without playing on them,
 - **An album they play on**, or one of their own, does not count here.
 - **A name** leads to [the page of that person](connections.md#person), with their work on your other labels.
 
+#### Where its artists come from {#label-origins}
+
+Where the artists of the label were born, or a group was formed: the places with the most of them first, eight at most, each with their names. Choose a place to see it on [the map](connections.md#places).
+
+- **The artists** are those with an album of their own on the label in your collection.
+- **Only a country** is there for who has no place that is known. It has no dot on the map, so no link.
+- **When you see it**: with [the places turned on](settings.md#places) and a load since then, for a label with two or more albums, and when it is known of two or more of its artists.
+
 #### Labels near it {#label-near}
 
 The other labels in your collection that share the most artists with this one, from two artists on. Two labels are often on the same record, such as a label and the company behind it. That alone does not count: an artist must have an album on one of the two that is not on the other.
