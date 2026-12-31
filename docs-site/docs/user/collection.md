@@ -174,6 +174,15 @@ Where the artists of the label were born, or a group was formed: the places with
 - **Only a country** is there for who has no place that is known. It has no dot on the map, so no link.
 - **When you see it**: with [the places turned on](settings.md#places) and a load since then, for a label with two or more albums, and when it is known of two or more of its artists.
 
+#### What you miss of a label {#label-missing}
+
+What else did this label release? Choose **Show what I miss**, and start [a load](connect-discogs.md#load). After that, the studio albums you do not have are here in two rows: first those by artists you do not have yet, then those by artists you have.
+
+- **The albums come from Wikidata**, so it has to be on in [the settings](settings.md#places). It then gets the number of this label at Discogs. It does not know every label: those for reissues are often missing.
+- **The best known first**: those with an article in the most languages of Wikipedia. There are at most 200.
+- **Any version counts** as having the album, on whichever label. **Not for me** [hides one](discover.md#not-for-me).
+- **Stop showing** ends it, and the next load removes the albums.
+
 #### Labels near it {#label-near}
 
 The other labels in your collection that share the most artists with this one, from two artists on. Two labels are often on the same record, such as a label and the company behind it. That alone does not count: an artist must have an album on one of the two that is not on the other.

@@ -1,4 +1,4 @@
-"""Asks Wikidata about the artists: what each kind of question has in common."""
+"""Asks Wikidata about artists and labels: what each kind of question has in common."""
 
 import datetime as dt
 import os
@@ -20,49 +20,62 @@ AGENT = f"GrooveAtlas/{os.environ.get('APP_VERSION') or 'dev'} (https://github.c
 TIMEOUT = (10, 70)
 # In seconds, before the one new try, and between two questions
 WAIT, BETWEEN = 10, 1
-# After this long an artist is asked for again, as people keep adding to Wikidata
+# After this long the same is asked again, as people keep adding to Wikidata
 ASK_AGAIN = dt.timedelta(days=182)
 
 
 class ETLWikidata(DiscogsETL):
-    """Asks one kind of question about artists, and stores the answers in a table of its own.
+    """Asks one kind of question about artists or labels, and stores the answers in a table of its own.
 
-    It comes after everything of Discogs. When Wikidata does not answer, the load goes on without it,
-    and the next one asks for what is missing. Whoever makes a kind of question says what is below, and
-    has `_to_ask`, `_read` and `_store`.
+    When Wikidata does not answer, the load goes on without it, and the next one asks for what is
+    missing. Whoever makes a kind of question says what is below, and has `_to_ask`, `_read` and `_store`.
     """
 
-    # The table with the answers, by `id_artist`, each with `dt_asked`
+    # The table with the answers, each with `dt_asked`
     TABLE: str
-    # The question, with a place for the numbers of the artists, and for how many it is at once
+    # The question, with a place for their numbers at Discogs, and for how many it is at once
     QUERY: str
-    ARTISTS: int
+    AT_ONCE: int
     # What is asked, for the page and the log
     ABOUT: str
 
     def parts(self) -> list:
-        """The ids of the artists without an answer, and of those whose answer is old, by so many as one question takes."""
-        artists = self._to_ask(dt.datetime.now() - ASK_AGAIN)
-        if artists:
-            logger.info(f"Ask Wikidata {self.ABOUT}, for {len(artists)} artists")
-        return [artists[start : start + self.ARTISTS] for start in range(0, len(artists), self.ARTISTS)]
+        """The ids without an answer, and those whose answer is old, by so many as one question takes."""
+        ids = self._to_ask(dt.datetime.now() - ASK_AGAIN)
+        if ids:
+            logger.info(f"Ask Wikidata {self.ABOUT}: {len(ids)} to ask for")
+        return [ids[start : start + self.AT_ONCE] for start in range(0, len(ids), self.AT_ONCE)]
 
-    def process(self, artists: list) -> bool:
-        """Asks the question about some artists, and stores the answer.
+    def process(self) -> bool:
+        """Asks all of this kind, outside the step for Wikidata: `ask_all` is that step.
+
+        Returns:
+            bool: Whether Wikidata answered everything.
+        """
+        for number, ids in enumerate(self.parts()):
+            if number:
+                time.sleep(BETWEEN)
+            self.progress.now(self.ABOUT)
+            if not self.ask(ids):
+                return False
+        return True
+
+    def ask(self, ids: list) -> bool:
+        """Asks one question, and stores the answer.
 
         Args:
-            artists (list): One of `parts`.
+            ids (list): One of `parts`.
 
         Returns:
             bool: Whether Wikidata answered.
         """
         try:
-            found = self._read(self._ask(artists))
+            found = self._read(self._ask(ids))
         except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as e:
             # Not the text of the error: it can have the whole question in it
             logger.warning(f"Wikidata did not say {self.ABOUT}, the next load asks again: {type(e).__name__}")
             return False
-        self._store(artists, found)
+        self._store(ids, found)
         return True
 
     def forget(self) -> None:
@@ -70,20 +83,20 @@ class ETLWikidata(DiscogsETL):
         self.db.execute_sql(f"DELETE FROM {self.TABLE}")
 
     def _to_ask(self, since: dt.datetime) -> list:
-        """The ids of the artists to ask for: those without an answer from after `since`."""
+        """The ids to ask for: those without an answer from after `since`."""
         raise NotImplementedError
 
-    def _read(self, by_artist: dict) -> dict:
-        """What to store of an answer, by the id of the artist."""
+    def _read(self, by_id: dict) -> dict:
+        """What to store of an answer, by the id."""
         raise NotImplementedError
 
-    def _store(self, artists: list, found: dict) -> None:
+    def _store(self, ids: list, found: dict) -> None:
         """Stores it, also that those who are not in `found` were asked for."""
         raise NotImplementedError
 
-    def _ask(self, artists: list) -> dict:
-        """The rows that Wikidata gives, by the id of the artist. Who is not in it is not known there."""
-        question = self.QUERY % " ".join(f'"{int(id_artist)}"' for id_artist in artists)
+    def _ask(self, ids: list) -> dict:
+        """The rows that Wikidata gives, by the id. What is not in it is not known there."""
+        question = self.QUERY % " ".join(f'"{int(id_)}"' for id_ in ids)
         for is_last in (False, True):
             try:
                 answer = requests.post(
@@ -99,10 +112,10 @@ class ETLWikidata(DiscogsETL):
                     raise
                 time.sleep(WAIT)
         rows = [{name: one["value"] for name, one in row.items()} for row in answer.json()["results"]["bindings"]]
-        by_artist = {}
+        by_id = {}
         for row in rows:
-            by_artist.setdefault(int(row["discogs"]), []).append(row)
-        return {id_artist: by_artist[id_artist] for id_artist in artists if id_artist in by_artist}
+            by_id.setdefault(int(row["discogs"]), []).append(row)
+        return {id_: by_id[id_] for id_ in ids if id_ in by_id}
 
 
 def ask_all(kinds: list, progress: Progress) -> bool:
@@ -117,11 +130,11 @@ def ask_all(kinds: list, progress: Progress) -> bool:
             the next, as that would only wait as long again.
     """
     progress.step("wikidata")
-    questions = [(kind, artists) for kind in kinds for artists in kind.parts()]
-    for number, (kind, artists) in enumerate(questions, start=1):
+    questions = [(kind, ids) for kind in kinds for ids in kind.parts()]
+    for number, (kind, ids) in enumerate(questions, start=1):
         if number > 1:
             time.sleep(BETWEEN)
         progress.artist(number, len(questions), kind.ABOUT)
-        if not kind.process(artists):
+        if not kind.ask(ids):
             return False
     return True

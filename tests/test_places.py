@@ -104,7 +104,7 @@ def test_only_the_numbers_of_the_artists_and_the_name_of_the_app_are_sent(load, 
 
 
 def test_many_artists_are_asked_in_parts(load, wikidata, turned_on, monkeypatch):
-    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.ARTISTS", 3)
+    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.AT_ONCE", 3)
 
     load(11, 13, 14)
 
@@ -173,7 +173,7 @@ def test_the_load_after_a_silence_asks_again(load, wikidata, turned_on, query, m
 
 
 def test_what_came_before_a_silence_is_kept(load, wikidata, turned_on, query, monkeypatch):
-    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.ARTISTS", 2)
+    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.AT_ONCE", 2)
     answers = wikidata.answers
     monkeypatch.setattr(wikidata, "answers", lambda numbers: answers(numbers) if 1 in numbers else _is_gone(numbers))
 
@@ -339,7 +339,7 @@ def test_a_load_that_goes_on_has_the_steps_it_will_do(load, wikidata, settings):
 
 
 def test_the_percentage_goes_on_while_wikidata_is_asked(load, wikidata, turned_on, monkeypatch):
-    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.ARTISTS", 1)
+    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.AT_ONCE", 1)
 
     told = [state["meta"] for state in load(11, 13, 14)]
 

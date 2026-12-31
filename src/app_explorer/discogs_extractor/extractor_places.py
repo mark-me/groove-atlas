@@ -33,7 +33,7 @@ class ETLPlaces(ETLWikidata):
 
     TABLE = "artist_place"
     QUERY = QUERY
-    ARTISTS = 150
+    AT_ONCE = 150
     ABOUT = "where your artists come from"
 
     def _to_ask(self, since: dt.datetime) -> list:

@@ -259,9 +259,9 @@ With 1,412 albums it takes 3 seconds, nearly all of it for reading the credits.
 
 ## 🌍 Asking Wikidata {#places}
 
-`ETLPlaces` in `extractor_places.py` and [`ETLKinds`](#kinds) come last, after everything of Discogs, and only when the owner has [turned it on](../user/settings.md#places) ([D11](../project/decisions.md#d11)). `start_ETL` gets that as `with_wikidata`; without it, the load empties `artist_place` and `album_kind`. What they share is in `ETLWikidata`, in `extractor_wikidata.py`: the question in parts, the new try, and what happens without an answer. `ask_all` asks them one by one, as the step `wikidata` of [the progress](web-app.md#progress).
+`ETLPlaces` in `extractor_places.py` and [`ETLKinds`](#kinds) come last, after everything of Discogs, and only when the owner has [turned it on](../user/settings.md#places) ([D11](../project/decisions.md#d11)). `start_ETL` gets that as `with_wikidata`; without it, the load empties `artist_place`, `album_kind` and `label_album`. [`ETLLabels`](#labels) is the one that comes first. What they share is in `ETLWikidata`, in `extractor_wikidata.py`: the question in parts, the new try, and what happens without an answer. `ask_all` asks the places and the albums one by one, as the step `wikidata` of [the progress](web-app.md#progress). The labels come before the first step, so they are not in it.
 
-- **What is asked**: one SPARQL question for 150 artists (`ARTISTS`), by their number at Discogs. It goes by POST to `query.wikidata.org`, with the name and version of the app as `User-Agent`, as Wikidata refuses a program without one.
+- **What is asked**: one SPARQL question for 150 artists (`AT_ONCE`), by their number at Discogs. It goes by POST to `query.wikidata.org`, with the name and version of the app as `User-Agent`, as Wikidata refuses a program without one.
 - **Whom**: the artists with a record in the collection who have no row in `artist_place`, or one of more than 182 days ago (`ASK_AGAIN`).
 - **What counts** (`place_of`): where a group was formed, else where someone was born. A place needs coordinates and a name in English, and is no country. Without one, only the country is kept.
 - **When Wikidata does not answer**, or with something else than the rows it should, `process` asks once more after ten seconds, and `ask_all` then stops. The load ends well, with `wikidata_missing` in its result, and the page of the settings says so. What was stored before that stays.
@@ -271,5 +271,13 @@ With 1,412 albums it takes 3 seconds, nearly all of it for reading the credits.
 `ETLKinds` in `extractor_kinds.py` asks what the artists perform that has the number of a master at Discogs, and what Wikidata calls it. It does so for 50 artists at once, only for those with three albums or more in the collection (`ALBUMS_SOME`), and again after the same 182 days. When the places get no answer, it does not ask at all.
 
 `kinds_of` makes one kind of that: a word for something else, such as a live album or a compilation, counts before "studio album" and "album". The numbers are filled in by people, and a few have a text in them. Those are skipped.
+
+### What a label released {#labels}
+
+`ETLLabels` in `extractor_label.py` asks what is on the labels in `labels.yml`, one label at once, and removes what was fetched of the others. It comes before everything of Discogs, so `ETLAlbums` in the same load can get the details, with the covers. When `labels.yml` cannot be used, nothing is asked and nothing removed.
+
+- **The question** gives a row for each kind, each date and each artist of a work, and `albums_of` puts those together. Only studio albums are kept, by `kind_of`.
+- **How well known** an album is, is the number of articles about it, as Wikidata does not say how many people have it.
+- **The details**: `ETLAlbums` begins with the fifty best known of each label (`ALBUMS_PER_LABEL`), at most half of what it does in a load (`FOR_LABELS`). They go before those of the artists, or a collection with many artists would have to wait months for these covers.
 
 `app_explorer/world.py` puts a place on the map, and knows which country Discogs means by a name. The outline of the countries is `static/world.json`, made from [Natural Earth](https://www.naturalearthdata.com) by `docs-site/world_outline.py`; only a change of the borders asks for a new one.

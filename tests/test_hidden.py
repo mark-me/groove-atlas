@@ -220,13 +220,13 @@ def test_a_file_that_is_wrong_hides_nothing_and_stays_as_it_is(load, client, cho
 
 
 def test_a_file_that_cannot_be_written_changes_nothing(load, client, file, monkeypatch):
-    from app_explorer import hidden
+    from app_explorer import choices
 
     def full(*args):
         raise OSError(28, "No space left on device")
 
     load(14)
-    monkeypatch.setattr(hidden, "write_whole", full)
+    monkeypatch.setattr(choices, "write_whole", full)
 
     answer = client.post("/album/master/202/hide", headers=HEADERS)
 

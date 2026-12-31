@@ -1,0 +1,96 @@
+"""A file with choices of the owner next to the database, such as hidden.yml.
+
+A load replaces the database and an update replaces the app, and neither touches such a file.
+"""
+
+import fcntl
+import os
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+import yaml
+
+from utils.whole_file import write_whole
+
+
+class ChoicesError(Exception):
+    """The file cannot be used. The text says why."""
+
+
+class Choices:
+    """Reads and writes a list of choices, a line for each."""
+
+    def __init__(self, name: str, remark: str, check: Callable[[list], list], error: type[ChoicesError]) -> None:
+        """Initializes Choices.
+
+        Args:
+            name (str): The name of the file.
+            remark (str): What the file says about itself, at the top.
+            check (Callable[[list], list]): Gives the choices as the app uses them, or raises the error.
+            error (type[ChoicesError]): What to raise when the file cannot be used.
+        """
+        self.name = name
+        self._remark = remark
+        self._check = check
+        self._error = error
+        # What was read last, with which file that was, as each page asks for it
+        self._last: tuple | None = None
+
+    def file(self, file_db: str) -> Path:
+        """Where the file is: next to the database."""
+        return Path(file_db).parent / self.name
+
+    def load(self, file_db: str) -> list:
+        """Reads the choices, as they are in the file now.
+
+        Args:
+            file_db (str): The database that the file is next to.
+
+        Returns:
+            list: The choices, the last one at the end. Empty without a file.
+
+        Raises:
+            ChoicesError: If the file cannot be opened, or something in it is wrong.
+        """
+        file = self.file(file_db)
+        try:
+            about = file.stat()
+            # Before reading: a change in between is then seen the next time
+            which = str(file), about.st_ino, about.st_size, about.st_mtime_ns, about.st_ctime_ns
+            # Taken once, as another thread can put something else there
+            last = self._last
+            if not (last and last[0] == which):
+                last = self._last = which, self._parse(file.read_bytes())
+            return list(last[1])
+        except FileNotFoundError:
+            return []
+        except OSError as e:
+            raise self._error(f"The file cannot be opened: {e.strerror}.") from None
+
+    @contextmanager
+    def changing(self, file_db: str) -> Iterator[list]:
+        """Gives what is in the file to change, and writes it. One change at a time, also of two processes."""
+        file = self.file(file_db)
+        folder = os.open(file.parent, os.O_RDONLY)
+        try:
+            fcntl.flock(folder, fcntl.LOCK_EX)
+            before = self.load(file_db)
+            choices = list(before)
+            yield choices
+            if choices != before:
+                # A line for each
+                text = yaml.safe_dump(choices, allow_unicode=True, sort_keys=False, default_flow_style=None, width=float("inf"))
+                write_whole(file, self._remark + text)
+        finally:
+            os.close(folder)
+
+    def _parse(self, content: bytes) -> list:
+        """Takes the choices from the content of the file. Nothing is guessed, or one could be lost unseen."""
+        try:
+            # The one in C is ten times as fast, and not in every build of the package
+            choices = yaml.load(content, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+        except yaml.YAMLError as e:
+            mark = getattr(e, "problem_mark", None)
+            raise self._error(f"{f'Line {mark.line + 1}' if mark else 'The file'} is not YAML.") from None
+        return [] if choices is None else self._check(choices)
