@@ -6,6 +6,16 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**About**](../user/exploring.md#about), at the foot of every page, says when your last load was, where the data comes from, what leaves your computer and what is new in your version ([#359](https://github.com/mark-me/groove-atlas/issues/359)).
+
+### 🔄 Changed
+
+- The foot of each page is one line. **Data provided by Discogs.** is with the data now, and leads to it: to the page of a record, artist, person, label or album at Discogs, where the button **At Discogs** was, and elsewhere to your collection there ([#359](https://github.com/mark-me/groove-atlas/issues/359)).
+
 ## 📦 v0.15.0 {#v0150}
 
 <span class="md-tag">Release</span>

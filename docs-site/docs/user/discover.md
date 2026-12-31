@@ -100,7 +100,7 @@ Choose the artist to start with and the one to end with, and the tab **An evenin
 - **You know them from**: the artists, and the [people](connections.md#people) who play on it and are on records of yours, with the covers of those. Records by the artist of the album count in the number, but only have their cover with the artist. Discogs does not name everyone on every album, so there can be others you know.
 - **Tracks**: on a turntable, as with a record of your own. **Listen** plays a video [on a television](collection.md#television).
 - **A genre or a style** that you have records of leads to its station on [the tuner](collection.md#tuner).
-- **At Discogs** has the versions of the album, and who sells it.
+- **Data provided by Discogs.** opens its page there, with the versions of the album, and who sells it.
 
 You also get here from **You miss** on [the page of an artist](collection.md#work), from the page of a record, and from **Worth finding** on [the first page](home.md).
 

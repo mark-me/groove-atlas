@@ -133,6 +133,29 @@ main section:not(.universe-card) > h2:not(.h6)::before {
     gap: .5rem;
 }
 
+/* The line of Discogs, with the data. Tall enough for a finger */
+.provided {
+    clear: both;
+    margin: 1rem 0 0;
+    font-size: .875rem;
+}
+
+.provided a {
+    display: inline-block;
+    padding-block: .25rem;
+    color: inherit;
+}
+
+:is(.provided a, .foot-link):hover {
+    color: var(--groove-yellow);
+}
+
+.foot-link {
+    display: inline-block;
+    padding-block: .25rem;
+    color: inherit;
+}
+
 /* The panels, fields and messages that Bootstrap makes */
 .card {
     --bs-card-bg: var(--groove-panel);

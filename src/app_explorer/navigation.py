@@ -88,6 +88,7 @@ GUIDE = {
     "figures": "figures/#years",
     "figures_value": "figures/#value",
     "figures_rare": "figures/#rare",
+    "about.page": "exploring/#about",
     # A tab of the settings page
     "settings.loading": "settings/#loading",
     "settings.discogs": "settings/#discogs",

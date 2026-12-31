@@ -100,6 +100,15 @@ class Discogs:
         """
         return bool(self.consumer_key and self.consumer_secret)
 
+    def user_name(self) -> str | None:
+        """The name of the user at Discogs, None when the app has never had access or cannot read it."""
+        try:
+            access = self.user_secrets_file.read_secrets()
+        except OSError as e:
+            logger.warning(f"Cannot read whose collection it is: {e.strerror}")
+            return None
+        return access["user"] if access else None
+
     def check_user_tokens(self) -> bool:
         """Checks for existing user tokens and sets them in the Discogs client.
 

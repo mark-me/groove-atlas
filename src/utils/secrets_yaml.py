@@ -28,39 +28,15 @@ class SecretsYAML:
         # The web app and the worker start together, so the other can make it at the same moment
         os.makedirs(os.path.dirname(self._file), exist_ok=True)
 
-    def is_complete(self) -> tuple[bool, str]:
-        """Checks if the secrets file is complete.
-
-        This method checks if the secrets file exists, if it contains settings for the specified app,
-        and if all expected keys are present within the app's settings.
-
-        Returns:
-            tuple[bool, str]: A tuple containing a boolean indicating whether the file is complete
-                and a string describing the validation result.
-        """
-        # Check file existence
-        if not os.path.isfile(self._file):
-            return False, f"There is no config file for secrets in {self._file}"
-        # Load the YAML file
-        with open(self._file, "r") as file:
-            try:
+    def _of_app(self) -> dict | None:
+        """What the file has for the app, None when it has nothing or is no YAML."""
+        try:
+            with open(self._file, "r") as file:
                 yaml_data = yaml.safe_load(file)
-            except yaml.YAMLError as e:
-                return {"status_code": 500, "detail": f"Error loading file: {str(e)}"}
-
-        # Check if there are any app settings
-        if self._app not in yaml_data.keys():
-            return False, f"No settings for {self._app} in : {self._file}"
-
-        # Check if there are apps
-        missing_keys = self._expected_keys - set(yaml_data[self._app].keys())
-        if missing_keys:
-            return (
-                False,
-                f"Missing keys {', '.join(missing_keys)} for {self._app} in file {self._file}",
-            )
-
-        return True, "YAML file is valid"
+        except (FileNotFoundError, yaml.YAMLError):
+            return None
+        found = yaml_data.get(self._app) if isinstance(yaml_data, dict) else None
+        return found if isinstance(found, dict) else None
 
     def write_secrets(self, dict_secrets: dict) -> None:
         """Writes secrets for an app to the YAML file.
@@ -74,7 +50,7 @@ class SecretsYAML:
         """
         try:
             with open(self._file, "r") as file:
-                yaml_data = yaml.safe_load(file)
+                yaml_data = yaml.safe_load(file) or {}
         except IOError:
             yaml_data = {}
             with open(self._file, "w") as file:
@@ -83,19 +59,11 @@ class SecretsYAML:
         with open(self._file, "w") as file:
             yaml.safe_dump(yaml_data, file)
 
-    def read_secrets(self) -> dict:
+    def read_secrets(self) -> dict | None:
         """Reads the secrets for the app from the YAML file.
 
-        This method reads and returns the secrets associated with the specified application.
-        It first checks if the secrets file is complete. If not, it returns None.
-
         Returns:
-            dict: A dictionary containing the app's secrets, or None if the file is incomplete.
+            dict | None: The app's secrets, or None if the file is not there, or does not have all of them.
         """
-        is_complete, value = self.is_complete()
-        if is_complete:
-            with open(self._file, "r") as file:
-                yaml_data = yaml.safe_load(file)
-            return yaml_data[self._app]
-        else:
-            return None
+        found = self._of_app()
+        return found if found and self._expected_keys <= set(found) else None

@@ -4,7 +4,7 @@ icon: lucide/app-window
 
 # Web App
 
-The Flask app is in `src/app_explorer/app.py`, with the routes of the collection. Three parts have a module of their own, each a blueprint: `settings_page.py` for the [settings](#settings), the access to Discogs and the load, `login.py` for the [login](#login), and `help.py` for the [help](#help). A route reads the address and gives the answer; what the page shows is worked out in [`analytics/`](#queries).
+The Flask app is in `src/app_explorer/app.py`, with the routes of the collection. Four parts have a module of their own, each a blueprint: `about.py` for [About and the line of Discogs](#discogs), `settings_page.py` for the [settings](#settings), the access to Discogs and the load, `login.py` for the [login](#login), and `help.py` for the [help](#help). A route reads the address and gives the answer; what the page shows is worked out in [`analytics/`](#queries).
 
 Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX and Font Awesome come from a CDN, each in a [fixed version](checks.md#cdn).
 
@@ -48,6 +48,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/task_etl_id` | The id of the running load |
 | `/check_task/<task_id>` | Its state and progress |
 | `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
+| `/about` | What the app is, when the last load was, where the data is from and what leaves the computer. It works without a collection |
 | `/help/`, and what is under it | The [help](#help) |
 | `/login`, `/logout` | Logging in with the password, and with POST out again |
 
@@ -60,6 +61,16 @@ The service worker keeps only the offline page, not the pages themselves: those 
 ## 🧭 The menu {#menu}
 
 `app_explorer/navigation.py` says which parts the menu has, which tabs each part has, and which pages belong to a tab. `layout.html` makes the menu and the tabs from it, and marks where the page is. A new page of the collection gets its place there, and then also leads to the settings as long as there is no collection; `tests/test_navigation.py` fails for one without. `tabs_of` in `app.py` leaves out a tab that has nothing to show, by `TABS_WITH`.
+
+## 🔗 What Discogs asks for {#discogs}
+
+The terms of the API of Discogs ask for a line with the data, with a link to where that is, and for a notice in plain sight. `tests/test_discogs_notice.py` checks both, on every page.
+
+- **Below what a page shows**, `layout.html` has the line by itself, with the address of `data_at` in `about.py`. A new page of the menu gets it without doing anything. A page that has nothing to show leaves it out with an empty block `provided`.
+- **A page about one thing** has it near the top, with the address of that thing: `provided` in `macro_cards.html`. It is named in `OF_ONE_THING` in `about.py`.
+- **The notice** is on `/about`, in the README and at the foot of every page of these docs.
+
+Something new that a page gets from elsewhere, or that a load asks of others, belongs under **What leaves your computer** in `about.html`.
 
 ## 🎨 The look {#look}
 
