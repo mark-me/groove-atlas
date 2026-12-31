@@ -15,7 +15,7 @@ dependencies = [
     "honcho==2.0.0",
     "igraph==1.0.0",
     # The version that fits pandas
-    "numpy==2.5.5",
+    "numpy==2.6.0",
     # pandas and pyarrow are not imported: polars writes to the database with them
     "pandas==3.1.2",
     "polars==2.2.0",
