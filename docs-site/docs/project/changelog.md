@@ -6,6 +6,16 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ⚠️ Update notes
+
+- For the band members in the network, [start a load](../user/connect-discogs.md#load).
+
+### 🔄 Changed
+
+- [The network](../user/connections.md#rings) has the members of your bands who play on a record of another artist of yours, also when you have no record of their own. More of your artists are tied, and **Find the way to…** can go through these members ([#338](https://github.com/mark-me/groove-atlas/issues/338)).
+
 ## 📦 v0.14.1 {#v0141}
 
 <span class="md-tag">Release</span>

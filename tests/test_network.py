@@ -88,6 +88,38 @@ def test_someone_outside_the_collection_ties_two_bands(load, query):
     assert {pair[:2] for pair in ties(query)} == {(1, 3), (2, 3)}
 
 
+@pytest.fixture
+def guest(load, monkeypatch):
+    """Loads a record of The Duo, of which Bob is a member, and one of Solo with Bob in this role."""
+
+    def run(role: str, *more: int) -> None:
+        # Ann is on every record, so here she is in no band
+        artists = {1: ("The Duo", [4], [], [], 2), 3: ("Ann O'Neil", [], [], [], 0)}
+        monkeypatch.setattr(fake_discogs, "ARTISTS", fake_discogs.ARTISTS | artists)
+        guest = {20: ("With a guest", [5], ["Rock"], ["Punk"], [(4, role)]), 21: ("Of his own", [1], ["Rock"], ["Punk"], [(4, role)])}
+        monkeypatch.setattr(fake_discogs, "RELEASES", fake_discogs.RELEASES | guest)
+        load(11, 21, *more)
+
+    return run
+
+
+def test_a_member_of_one_band_who_plays_on_a_record_of_another_artist_ties_them(guest, query, client):
+    guest("Guitar", 20)
+
+    assert query("SELECT id_artist FROM artist_vertex WHERE in_collection = 0") == [(4,)]
+    assert ties(query) == {(1, 4, "member"), (4, 5, "credit")}
+    assert on_the_way(client.get("/connections?artist=5&to=1").text) == [5, 4, 1]
+    # In the list with the record
+    assert in_list(client.get("/connections?artist=5").text)[4] == ("Bob", ["On the record"], [20])
+
+
+@pytest.mark.parametrize(("role", "more"), [("Guitar", ()), ("Guitar", (14,)), ("Producer", (20,))])
+def test_a_member_who_plays_with_their_own_band_only_or_produces_another_ties_nobody(guest, query, role, more):
+    guest(role, *more)
+
+    assert query("SELECT id_artist FROM artist_vertex WHERE in_collection = 0") == []
+
+
 @pytest.mark.parametrize(("id_artist", "ties_them"), [(50, True), (355, False), (118760, False)])
 def test_a_musician_without_a_name_ties_nobody(load, query, monkeypatch, id_artist, ties_them):
     asked = []

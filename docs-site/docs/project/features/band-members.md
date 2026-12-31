@@ -6,7 +6,7 @@ icon: lucide/link
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.15.0](../roadmap.md#v0150) | Planned | [#338](https://github.com/mark-me/groove-atlas/issues/338) | [User guide](../../user/connections.md#connections) · [The network around one artist](network-page.md) · [Connections along albums](along-albums.md) · [D5](../decisions.md#d5) |
+| [v0.15.0](../roadmap.md#v0150) | Done | [#338](https://github.com/mark-me/groove-atlas/issues/338) | [User guide](../../user/connections.md#connections) · [The network around one artist](network-page.md) · [Connections along albums](along-albums.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -53,12 +53,12 @@ Half of your artists still have two ties or fewer. Making and reading the networ
 
 ## Done when
 
-- [ ] Someone in one band of the collection who plays on a record of another artist is in the network with both ties, checked by a test
-- [ ] Someone in one band who plays only on its records, or only produces another, is not, checked by a test
-- [ ] **Find the way to…** goes through them, checked by a test
-- [ ] The page is as quick as before with a real collection
-- [ ] The [user guide](../../user/connections.md#rings) and [the story of the graphs](../../graphs/build.md) say who is in the network without a record of their own
-- [ ] The update notes ask for a load
+- [x] Someone in one band of the collection who plays on a record of another artist is in the network with both ties, checked by a test
+- [x] Someone in one band who plays only on its records, or only produces another, is not, checked by a test
+- [x] **Find the way to…** goes through them, checked by a test
+- [x] The page is as quick as before with a real collection
+- [x] The [user guide](../../user/connections.md#rings) and [the story of the graphs](../../graphs/build.md) say who is in the network without a record of their own
+- [x] The update notes ask for a load
 
 ## How it is built {#how}
 
