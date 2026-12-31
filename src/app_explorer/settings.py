@@ -96,7 +96,7 @@ def load_settings() -> dict:
     return installation | settings | {"url": settings["url"] or installation["url"]}
 
 
-def has_places(settings: Mapping) -> bool:
+def asks_wikidata(settings: Mapping) -> bool:
     """Whether the owner lets the app ask Wikidata, where the artists come from and what kind their albums are, and show it."""
     return settings["places"] == WIKIDATA
 

@@ -15,7 +15,7 @@ from app_explorer.discogs_extractor import Discogs
 from app_explorer.discogs_extractor.progress import Progress
 from app_explorer.message import say_done, say_stopped
 from app_explorer.schedule import next_load
-from app_explorer.settings import SettingsError, has_places, load_settings
+from app_explorer.settings import SettingsError, asks_wikidata, load_settings
 from app_explorer.task_simulator import TaskSimulator
 from log_config import logging
 from utils import ManageDB
@@ -202,7 +202,7 @@ def _load(task, config: dict, db: ManageDB) -> dict:
         db.create_backup()
         db.create_load_copy()
     db.set_failed(False)
-    with_wikidata = has_places(config)
+    with_wikidata = asks_wikidata(config)
     progress = Progress(task, continued=continued, with_wikidata=with_wikidata)
     progress.step("start")
 

@@ -59,7 +59,7 @@ class People(DBStorage):
         for person in shown:
             credits = person["credits"]
             person["qty_records"] = len(credits)
-            person["roles"] = _mostly(credits)
+            person["roles"] = mostly(credits)
         self._add_pictures(shown)
         first = shown[:TRACKS] if page == 1 else []
         records = self._records({c["id_release"] for person in first for c in person["credits"]})
@@ -197,7 +197,7 @@ class People(DBStorage):
             part = "own_records" if credit["is_own"] else "made" if credit["is_made"] else "records"
             found[part].append(records[credit["id_release"]] | {"roles": credit["does"] if part == "made" else credit["all"]})
         for part in found.values():
-            part.sort(key=_by_year)
+            part.sort(key=by_year)
         person = self._who(credits[0]) | found | {
             "on_record": [credit["id_release"] for credit in credits if credit["roles"]],
             "plays": any(credit["plays"] for credit in credits),
@@ -280,7 +280,7 @@ class People(DBStorage):
         by_groups = {id_ for group in groups for id_ in group["records"]}
         return {
             # Next to other work, that of a producer has the same name everywhere
-            "roles": _mostly(
+            "roles": mostly(
                 [{"roles": dict.fromkeys("Production" if is_producer(role) else role for role in record["roles"])} for record in records]
                 if person["made"] else records
             ),
@@ -360,7 +360,7 @@ class People(DBStorage):
             others[credit["id_artist"]].append(credit["id_release"])
         records = self._records({id_ for ids in others.values() for id_ in ids})
         for person in people:
-            person["others"] = sorted((records[id_] for id_ in others[person["id_artist"]]), key=_by_year)
+            person["others"] = sorted((records[id_] for id_ in others[person["id_artist"]]), key=by_year)
         return sorted(people, key=lambda person: -len(person["others"]))
 
     def you_know(self, by: list, credits: list) -> list:
@@ -387,7 +387,7 @@ class People(DBStorage):
             others = [shown[id_] for id_ in (theirs if id_artist in by else _by_others(theirs, made_by, by))]
             found.append(
                 person
-                | {"roles": roles[id_artist], "qty_records": len(records[id_artist]), "others": sorted(others, key=_by_year)}
+                | {"roles": roles[id_artist], "qty_records": len(records[id_artist]), "others": sorted(others, key=by_year)}
             )
         self._add_pictures(found)
         return sorted(found, key=lambda p: (p["id_artist"] not in by, -len(p["others"]), p["name_artist"].casefold(), p["id_artist"]))
@@ -623,7 +623,7 @@ def _by_others(records: set, made_by: dict, by: list) -> list:
     return [id_ for id_ in records if made_by.get(id_, set()).isdisjoint(by)]
 
 
-def _by_year(record: dict) -> tuple:
+def by_year(record: dict) -> tuple:
     """What to sort records by. One without a year comes last."""
     return record["year"] or 9999, record["title"] or "", record["id_release"]
 
@@ -633,7 +633,7 @@ def most_first(people: list) -> list:
     return sorted(people, key=lambda p: (-p["qty_records"], p["name_artist"].casefold(), p["id_artist"]))
 
 
-def _mostly(credits: list) -> list:
+def mostly(credits: list) -> list:
     """The roles that are on the most of these records, each of which has its `roles`."""
     roles = Counter(role for credit in credits for role in credit["roles"])
     return [role for role, _ in roles.most_common(QTY_ROLES)]

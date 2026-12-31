@@ -83,7 +83,7 @@ from app_explorer.label_choice import LabelsError, turn_off, turn_on
 from app_explorer.login import add_login
 from app_explorer.names import is_label, name_without_page, number_at_label, plain_name
 from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
-from app_explorer.settings import has_places, load_installation, load_settings, make_settings_file
+from app_explorer.settings import asks_wikidata, load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
 from log_config import logging
 
@@ -334,7 +334,7 @@ def artist(id_artist):
         abort(404)
     person = People(file_db=file_db).person(id_artist=id_artist)
     made = artists.not_in_collection(id_artist)
-    is_on = has_places(load_settings())
+    is_on = asks_wikidata(load_settings())
     genres, styles = ([label["name"] for label in dict_artist["labels"] if label["is_genre"] == is_genre] for is_genre in (True, False))
     return render_template(
         "artists/artist.html",
@@ -478,7 +478,7 @@ def discover():
         **asked,
         worth=worth_finding(file_db, today(), this=album_in("worth"), not_this=album_in("another")),
         radars=radars(file_db, asked),
-        nearly=nearly_complete(file_db, is_on=has_places(load_settings())),
+        nearly=nearly_complete(file_db, is_on=asks_wikidata(load_settings())),
         qty_nearly=QTY_NEARLY,
         hidden=hidden,
         hidden_wrong=hidden_wrong,
@@ -745,7 +745,7 @@ def label(id_label: int):
     found = Labels(file_db=file_db).label(id_label)
     if found is None:
         abort(404)
-    is_on, not_changed = has_places(load_settings()), False
+    is_on, not_changed = asks_wikidata(load_settings()), False
     if request.method == "POST":
         try:
             if request.form.get("missing") == "show":
@@ -803,7 +803,7 @@ def styles():
 @app.route("/places")
 def places():
     """The map of where the artists come from. The script chooses the `place` and the layer in the address."""
-    is_on = has_places(load_settings())
+    is_on = asks_wikidata(load_settings())
     db = Places(file_db=file_db)
     return render_template(
         "places.html", is_on=is_on, map=db.all() if is_on and db.are_there() else None, title="Where your music comes from"
