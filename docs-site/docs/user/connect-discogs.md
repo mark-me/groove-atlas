@@ -39,7 +39,7 @@ The artists of your records get their picture along with the rest. For the [peop
 
 ### Your wantlist {#wantlist}
 
-Each load reads your wantlist, for the marks in [Discover](discover.md#wantlist). When Discogs does not give it, the app keeps the one it had.
+Each load reads your wantlist, for the marks in [Discover](discover.md#wantlist) and the list for [in the shop](discover.md#to-look-for). When Discogs does not give it, the app keeps the one it had.
 
 ### Albums you miss {#albums}
 

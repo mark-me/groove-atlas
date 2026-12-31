@@ -434,7 +434,7 @@
 
 /* With a mouse, only for the cover that is pointed at */
 @media (hover: hover) {
-    #covers li:not(:hover, :focus-within) .not-for-me {
+    #covers li:not(:hover, :focus-within) :is(.not-for-me, .look-for:not(.is-on-list)) {
         opacity: 0;
     }
 }

@@ -24,7 +24,7 @@
     <a {% if is_have %}href="{{ url_for('collection_item', id_release=item.id_release) }}"{% else %}{{ card_macro.to_missed(item) }}{% endif %}><span class="work-frame"><img src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="200" height="200" loading="lazy" alt="" /></span>{{ item.title }}</a>
     <span>{% if item.year %}{{ item.year }}{% endif %}{% if item.qty_has %}{% if item.year %}<br />{% endif %}{{ '{:,}'.format(item.qty_has) }} {{ 'has' if item.qty_has == 1 else 'have' }} it{% endif %}<span class="visually-hidden">, {{ 'in your collection' if is_have else 'not in your collection' if item.album else 'not in your collection, opens at Discogs' }}</span></span>
     {{ card_macro.several(item) }}
-    {% if not is_have %}{% if item.is_wanted %}{{ card_macro.on_wantlist() }}{% endif %}{{ card_macro.not_for_me(item) }}{% endif %}
+    {% if not is_have %}{% if item.is_wanted %}{{ card_macro.on_wantlist() }}{% endif %}{{ card_macro.look_for_it(item) }} {{ card_macro.not_for_me(item) }}{% endif %}
   </li>
 {% endmacro %}
 

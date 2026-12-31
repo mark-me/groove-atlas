@@ -2,32 +2,19 @@
 
 from pathlib import Path
 
-from app_explorer.choices import Choices, ChoicesError
-from log_config import logging
-
-logger = logging.getLogger(__name__)
+from app_explorer.choices import AlbumChoices, ChoicesError
 
 REMARK = (
     "# The albums that you chose Not for me for, the last one at the end. Take a line out to bring one back.\n"
     "# What counts is the type and the id at Discogs; the title and the artist are for who reads this.\n"
 )
-TYPES = ("master", "release")
 
 
 class HiddenError(ChoicesError):
     """The file cannot be used. The text says why."""
 
 
-def _check(albums: list) -> list:
-    if not isinstance(albums, list):
-        raise HiddenError("The file has to be a list, with a line for each album.")
-    for number, album in enumerate(albums, start=1):
-        if not (isinstance(album, dict) and album.get("type") in TYPES and type(album.get("id")) is int):
-            raise HiddenError(f"Album {number} in the list needs a type, master or release, and a number as its id.")
-    return [album | {name: str(album.get(name) or "?") for name in ("title", "by")} for album in albums]
-
-
-_file = Choices("hidden.yml", REMARK, _check, HiddenError)
+_file = AlbumChoices("hidden.yml", REMARK, HiddenError)
 
 
 def load_hidden(file_db: str) -> list:
@@ -52,11 +39,7 @@ def hidden_keys(file_db: str) -> set:
     Args:
         file_db (str): The database that the file is next to.
     """
-    try:
-        return {(album["type"], album["id"]) for album in load_hidden(file_db)}
-    except HiddenError as e:
-        logger.warning(f"Nothing is hidden, as hidden.yml cannot be used: {e}")
-        return set()
+    return _file.keys(file_db)
 
 
 def hide(file_db: str, album: dict) -> None:
@@ -70,9 +53,7 @@ def hide(file_db: str, album: dict) -> None:
         HiddenError: If the file cannot be used. It is then as it was.
         OSError: If it cannot be written. It is then as it was.
     """
-    with _file.changing(file_db) as albums:
-        if (album["type"], album["id"]) not in {(one["type"], one["id"]) for one in albums}:
-            albums.append({name: album[name] for name in ("type", "id", "title", "by")})
+    _file.add(file_db, album)
 
 
 def bring_back(file_db: str, type_album: str, id_album: int) -> None:
@@ -87,8 +68,7 @@ def bring_back(file_db: str, type_album: str, id_album: int) -> None:
         HiddenError: If the file cannot be used. It is then as it was.
         OSError: If it cannot be written. It is then as it was.
     """
-    with _file.changing(file_db) as albums:
-        albums[:] = [album for album in albums if (album["type"], album["id"]) != (type_album, id_album)]
+    _file.take_out(file_db, type_album, id_album)
 
 
 def hidden_file(file_db: str) -> Path:

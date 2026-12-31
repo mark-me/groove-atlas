@@ -56,7 +56,7 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 
 `artist_images` also has the images of people on the records who have no row in `artist`. `picture_asked` holds [who was asked for](discogs-etl.md#pictures), so someone without a picture is not asked for in every load.
 
-`wantlist` has the versions on the wantlist of the account at the last load. `id_master` is empty for one without an album at Discogs. `sql_wanted` in `app_explorer/missing.py` makes it the albums that are wanted.
+`wantlist` has the versions on the wantlist of the account at the last load. `id_master` is empty for one without an album at Discogs. `name_artist` has all who it is by in one text, for the albums by artists who are in no other table. `year` and `url_thumb` are those of the version. `sql_wanted` in `app_explorer/missing.py` makes it the albums that are wanted.
 
 `album` has [what is missing and was asked for](discogs-etl.md#albums), with its details in `album_genres`, `album_styles`, `album_tracks`, `album_track_artists` and `album_videos`. Their `type` and `id_album` together are the `type` and `id_master` of `artist_masters`. **Discover** reads `album_genres`, and [the page of an album](../user/discover.md#album) all of them. Its `url_cover` is empty for what was fetched before that column was there; the page then has the small picture of `artist_masters`.
 

@@ -17,8 +17,9 @@ ADDRESSES = {
     "/collection_items_all": ("Collection", "Records"),
     "/collection_item/12": ("Collection", "Records"),
     "/label/1": ("Collection", "Records"),
-    "/discover?genre=Rock&all=1": ("Discover", None),
-    "/album/master/202": ("Discover", None),
+    "/discover?genre=Rock&all=1": ("Discover", "What you miss"),
+    "/album/master/202": ("Discover", "What you miss"),
+    "/in_the_shop?q=solo": ("Discover", "In the shop"),
     "/connections": ("Connections", "Network"),
     "/connections?artist=1&steps=2": ("Connections", "Network"),
     "/people?q=a": ("Connections", "People"),
@@ -89,7 +90,7 @@ def test_every_page_of_the_collection_has_one_place(web):
     others = {
         "static", "serve_manifest", "serve_sw", "offline", "about.page", "help.page", "login.page", "login.logout",
         "settings.page", "settings.save", "settings.try_message", "settings.give_access", "settings.accept_user_token",
-        "change_hidden", "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task",
+        "change_hidden", "change_shopping", "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task",
     }
 
     assert sorted(placed) == sorted(PAGES)

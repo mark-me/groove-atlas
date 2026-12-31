@@ -7,6 +7,7 @@ from pathlib import Path
 from flask import (
     Flask,
     abort,
+    g,
     jsonify,
     make_response,
     redirect,
@@ -20,6 +21,7 @@ from app_explorer.analytics import (
     Around,
     PHONE,
     QTY_GALAXY,
+    QTY_HAVE,
     QTY_JUST_IN,
     QTY_NEARLY,
     QTY_NEW,
@@ -45,6 +47,7 @@ from app_explorer.analytics import (
     Places,
     Prices,
     Release,
+    Shop,
     Today,
     Tuner,
     Value,
@@ -95,6 +98,7 @@ from app_explorer.names import is_label, name_without_page, number_at_label, pla
 from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
 from app_explorer.settings import asks_wikidata, load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
+from app_explorer.shopping import ShoppingError, found_album, look_for_album, shopping_keys
 from log_config import logging
 
 logger = logging.getLogger(__name__)
@@ -131,7 +135,15 @@ def tabs_of(part) -> list:
     return [tab for tab in part.tabs if tab.endpoint not in TABS_WITH or any(_has(kind) for kind in TABS_WITH[tab.endpoint])]
 
 
+def is_looked_for(album: dict) -> bool:
+    """Whether an album that is missing is on the shopping list, for the button of each."""
+    if "shopping" not in g:
+        g.shopping = shopping_keys(file_db)
+    return (album["type"], album["id"]) in g.shopping
+
+
 app.jinja_env.globals.update(
+    is_looked_for=is_looked_for,
     name_without_page=name_without_page, is_label=is_label, number_at_label=number_at_label,
     menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
     data_at=data_at, tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families),
@@ -148,7 +160,7 @@ app.jinja_env.globals.update(
 
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
-    "home_search", "artists_search", "artists_more", "collection_items_search", "collection_items_more", "discover_more",
+    "home_search", "artists_search", "artists_more", "in_the_shop_search", "collection_items_search", "collection_items_more", "discover_more",
     "universe_artists", "record_videos",
 }
 
@@ -558,6 +570,33 @@ def evening():
     )
 
 
+@app.route("/in_the_shop")
+def in_the_shop():
+    """In the shop: whether you have a record (`q`), and which albums you look for (`mine` for only those you chose)."""
+    shop = Shop(file_db=file_db)
+    # The button sends its own after what the search field is to keep
+    only_mine = request.args.getlist("mine")[-1:] == ["1"]
+    return render_template(
+        "discover/shop.html",
+        found=shop.find(request.args.get("q", "")),
+        to_look_for=shop.to_look_for(only_mine),
+        only_mine=only_mine,
+        last_load=Value(file_db=file_db).last_load(),
+        qty_have=QTY_HAVE,
+        title="In the shop",
+    )
+
+
+@app.route("/in_the_shop_search")
+def in_the_shop_search():
+    """HTMX: whether you have what you type (`q`). Empty without a text."""
+    found = Shop(file_db=file_db).find(request.args.get("q", ""))
+    answer = make_response(render_template("discover/shop_found.html", found=found, qty_have=QTY_HAVE) if found else "")
+    # So the way back from an album leads to what was found, and so does choosing a button
+    answer.headers["HX-Replace-Url"] = url_for("in_the_shop", q=found["text"] if found else None, mine=request.args.get("mine"))
+    return answer
+
+
 @app.route("/discover_more")
 def discover_more():
     """The last step of the covers of **Discover**, for the page to add to what it shows."""
@@ -622,6 +661,31 @@ def change_hidden(type_album: str, id_album: int, action: str):
     except OSError as e:
         logger.error(f"Cannot write hidden.yml: {e}")
         return jsonify({"problem": "The app cannot write hidden.yml, so nothing has changed. The log says why."}), 500
+    return jsonify({"success": True})
+
+
+@app.route("/album/<any(master, release):type_album>/<int:id_album>/<any(look_for, found):action>", methods=["POST"])
+def change_shopping(type_album: str, id_album: int, action: str):
+    """Puts an album that is missing on the shopping list, or takes it off. Says as JSON what went wrong.
+
+    Args:
+        type_album (str): `master`, or `release` for what came out in one version only.
+        id_album (int): Its id at Discogs, among those of that type.
+        action (str): `look_for` or `found`.
+    """
+    try:
+        if action == "found":
+            found_album(file_db, type_album, id_album)
+        else:
+            listed = Album(type_album, id_album, file_db=file_db).listed()
+            if listed is None:
+                return jsonify({"problem": "This album is not in a list of any of your artists or labels any more."}), 404
+            look_for_album(file_db, listed)
+    except ShoppingError:
+        return jsonify({"problem": "The file shopping.yml cannot be used, so nothing has changed. In the shop says why."}), 409
+    except OSError as e:
+        logger.error(f"Cannot write shopping.yml: {e}")
+        return jsonify({"problem": "The app cannot write shopping.yml, so nothing has changed. The log says why."}), 500
     return jsonify({"success": True})
 
 

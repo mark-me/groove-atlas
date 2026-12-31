@@ -16,7 +16,7 @@
     <a {{ card_macro.to_missed(album) }}><img src="{{ album.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{% if album.year %}<span class="person-role">{{ album.year }}</span> {% endif %}{{ album.title }}</a>
     <span>{{ card_macro.by_names(album.artists) }}</span>
     {% if album.is_wanted %}{{ card_macro.on_wantlist() }}{% endif %}
-    {{ card_macro.not_for_me(album) }}
+    {{ card_macro.look_for_it(album) }} {{ card_macro.not_for_me(album) }}
   </li>
   {% endfor %}
 </ul>

@@ -32,7 +32,7 @@
       {% if item.videos %}<a class="pill is-main" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a>{% endif %}
       <span id="choice" data-missed>
         {%- if is_hidden %}<button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=listed.type, id_album=listed.id) }}">Hidden. Bring it back</button>
-        {%- else %}{{ card_macro.not_for_me(listed) }}{% endif -%}
+        {%- else %}{{ card_macro.look_for_it(listed) }} {{ card_macro.not_for_me(listed) }}{% endif -%}
       </span>
     </div>
     {{ card_macro.provided(listed.url_discogs) }}

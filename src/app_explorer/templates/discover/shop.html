@@ -1,0 +1,59 @@
+{% extends 'layout.html' %}
+{% from 'macro_cards.html' import day, to_missed -%}
+{% from 'macro_help.html' import what -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}" />
+<script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
+<h1 class="visually-hidden">In the shop</h1>
+<section class="shop" aria-labelledby="have-it">
+  <h2 id="have-it">Do I have it? {{ what('have-it') }}</h2>
+  {# Answers while you type, and with Enter #}
+  <form id="shop-search" action="{{ url_for('in_the_shop') }}" role="search">
+    <input class="form-control" type="search" name="q" placeholder="An artist or a title" aria-label="An artist or a title" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="{{ found.text if found }}"
+           hx-get="{{ url_for('in_the_shop_search') }}" hx-trigger="input changed delay:300ms" hx-target="#answers" hx-include="closest form" hx-sync="this:replace">
+    {% if only_mine %}<input type="hidden" name="mine" value="1">{% endif %}
+  </form>
+  {% if last_load %}<p class="shop-since">As of your last load, on {{ day(last_load.at) }}. What you bought since then is not in it.</p>{% endif %}
+</section>
+
+{# What hidden.js shows anew after a choice. Going back asks the server again, as the list can have changed #}
+<div class="shop" id="shop" data-missed data-shop hx-history="false">
+  <div id="answers">{% if found %}{% include 'discover/shop_found.html' %}{% endif %}</div>
+  <section aria-labelledby="to-look-for">
+    <h2 id="to-look-for">To look for {{ what('to-look-for') }}</h2>
+    {% if to_look_for.wrong %}
+    <div class="alert alert-warning">The albums you chose are not here, as the file <code>shopping.yml</code> cannot be used. {{ to_look_for.wrong }} The app leaves the file as it is, and puts nothing new on the list until it is right.</div>
+    {% endif %}
+    {% if to_look_for.qty_mine and to_look_for.qty_wanted %}
+    {# With what is in the search field by now #}
+    <p><button class="pill{% if only_mine %} is-on{% endif %}" id="only-mine" form="shop-search" name="mine" value="{{ '' if only_mine else 1 }}" aria-pressed="{{ 'true' if only_mine else 'false' }}">Only mine</button></p>
+    {% endif %}
+    {% if to_look_for.qty %}
+    {% if to_look_for.qty_wanted and not only_mine %}<p class="shop-since">What is on your wantlist you take off at Discogs. After the next load it is gone here too.</p>{% endif %}
+    {% for bin in to_look_for.bins %}
+    <h3 class="bin">{{ bin.card }}</h3>
+    <ul class="bin-albums">
+      {% for album in bin.albums %}
+      <li>
+        <img src="{{ album.url_thumb or '/static/icons/vinyl-record.svg' }}" width="64" height="64" loading="lazy" alt="" />
+        <div>
+          <h4><a {{ to_missed(album) }}>{{ album.title }}</a></h4>
+          {% if album.by or album.year %}<p>{{ [album.by, album.year]|select|join(', ') }}</p>{% endif %}
+          {% if album.is_wanted %}<p class="is-teal">On your wantlist at Discogs</p>{% endif %}
+        </div>
+        {% if album.is_mine %}<button type="button" class="pill look-for" data-found="{{ url_for('album', type_album=album.type, id_album=album.id) }}" data-title="{{ album.title }}"{% if album.is_wanted %} data-wanted{% endif %}>Found it<span class="visually-hidden">: {{ album.title }}</span></button>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+    {% elif not to_look_for.wrong %}
+    {% call nothing('queue') %}
+    <p>There is nothing on your list. Choose <b>Look for it</b> with an album you miss, and it is here when you are in a shop.</p>
+    <p>{{ way_out(url_for('discover'), 'See what you miss') }}</p>
+    {% endcall %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

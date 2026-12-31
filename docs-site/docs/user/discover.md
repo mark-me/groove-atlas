@@ -4,7 +4,7 @@ icon: lucide/compass
 
 # Discover
 
-**What do I miss, and what do I play tonight?** **Discover** has two tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have.
+**What do I miss, what do I play tonight, and do I have this one already?** **Discover** has three tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have. **[In the shop](#shop)** is for on your phone, with a record in your other hand.
 
 The first tab holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
 
@@ -67,7 +67,11 @@ What is on your wantlist at Discogs says **On your wantlist**: here, on the page
 
 - **Any version counts.** With one pressing on your wantlist, the album has the mark.
 - **It is as it was at the last load.** The app only reads your wantlist. To put something on it or take it off, go to Discogs.
-- **Not all of it is here.** An album that is not among what your artists released is not in **Discover**. The page says how many those are.
+- **Not all of it is here.** An album that is not among what your artists released is only in [the list for in the shop](#to-look-for). The page says how many those are.
+
+## 🛍️ Look for it {#look-for-it}
+
+**Look for it** is with each album you miss, next to [Not for me](#not-for-me). It puts the album on [your list for in the shop](#to-look-for), and then says **On your list**. Choose it again to take the album off.
 
 ## 🙈 Not for me {#not-for-me}
 
@@ -90,6 +94,37 @@ Choose the artist to start with and the one to end with, and the tab **An evenin
 - **No evening?** Often nothing else of yours is close to the records of one of the two. Choose someone else.
 - **Before you choose**, it has the evening of today, between two artists you have many albums of.
 - **Keep it**: the address has the two artists, and gives the same evening until a load.
+
+## 🏪 In the shop {#shop}
+
+You stand in a record shop, with a record in one hand and your phone in the other. On a phone, [the first page](home.md) has a button **In the shop** next to the search.
+
+![In the shop: a search for Tom Waits, with below it albums that say You have it, with the year, the country and the format of the pressing](../images/screens/shop.webp){ .screenshot loading=lazy }
+
+### Do I have it? {#have-it}
+
+Type an artist, a title, or a few words of both. Capitals, accents and signs do not matter.
+
+- **You have it** says which pressings, with their year, country and format. Any version counts as having the album.
+- **You do not have it** is what you miss of your artists, the best known first. It says why it would suit you, with two reasons at most.
+- **You have one by this name**: Discogs has the album more than once, for example as a special edition. These are at the end.
+- **Nothing found** means that it is not in your collection, and not by an artist of yours. The app knows no others.
+
+What you chose [Not for me](#not-for-me) for is found too, and says so. What you bought since your last load is not in it yet.
+
+### To look for {#to-look-for}
+
+The albums you chose [Look for it](#look-for-it) for, and those on [your wantlist](#wantlist), in the order of the bins of a shop.
+
+- **A person is under their last name**, and a group under its name without "The". Now and then one is under another letter, as Discogs has no last names.
+- **Found it** takes an album off your list. **Undo** puts it back. An album that is in your collection after a load is off the list by itself.
+- **What is on your wantlist** you take off at Discogs. **Only mine** leaves it out.
+- **Your list stays** after a load and an update. It is in [`shopping.yml`](installation.md#storage), next to your collection.
+
+There are no prices: what a shop asks depends on the pressing and its state.
+
+!!! note "It needs a connection"
+    The page comes from your own server, as every page does. Without reception there is no list.
 
 ## 🎧 An album you miss {#album}
 

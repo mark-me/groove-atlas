@@ -20,13 +20,14 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | `app_explorer/app.py`, `navigation.py`, `templates/`, `static/` | The pages of the collection and the menu | `analytics`, `hidden`, `names`, `settings_page.py` |
 | `app_explorer/about.py` | The page About, and where at Discogs the data of a page is | `analytics`, `navigation.py`, `settings_page.py` |
 | `app_explorer/settings_page.py` | The settings page, the access to Discogs, and the start of a load | `discogs_extractor`, `message.py`, `tasks`, `utils` |
-| `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `hidden`, `label_choice`, `missing`, `names`, `roles`, `world`, and `albums.py`, `alike.py`, `family_map.py` and `open_stars.py` of `discogs_extractor` |
+| `app_explorer/analytics/` | Reads what the pages show | `db_operations`, `hidden`, `label_choice`, `missing`, `names`, `roles`, `shopping`, `world`, and `albums.py`, `alike.py`, `family_map.py` and `open_stars.py` of `discogs_extractor` |
 | `app_explorer/tasks.py`, `celery_config.py`, `message.py`, `schedule.py` | The load as a task of the worker, when it starts by itself, and the message about how it ended | `discogs_extractor`, `utils` |
 | `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest. And asks Wikidata where the artists come from and which albums are studio albums, and what the chosen labels released, when that is on ([D11](docs-site/docs/project/decisions.md#d11)) | `db_operations`, `label_choice`, `missing`, `names`, `roles`, `utils` |
 | `app_explorer/missing.py` | Which releases are the same album, and which albums count as missing ([D4](docs-site/docs/project/decisions.md#d4)), for the pages and the load | `db_operations`, `hidden`, `names` |
 | `app_explorer/hidden.py` | The albums that the owner has hidden, in `hidden.yml` | `choices.py` |
+| `app_explorer/shopping.py` | The albums that the owner looks for in a shop, in `shopping.yml` | `choices.py` |
 | `app_explorer/label_choice.py` | The labels of which the owner wants to see what they miss, in `labels.yml` | `choices.py` |
-| `app_explorer/choices.py` | Reads and writes such a file with choices, for both | `utils` |
+| `app_explorer/choices.py` | Reads and writes such a file with choices, for these three | `utils` |
 | `app_explorer/world.py` | The countries, and where a place is on the map of them | nothing |
 | `app_explorer/names.py` | What the ids and names of artists at Discogs mean, such as "Various" | nothing |
 | `app_explorer/roles.py` | Which credits put someone on a record ([D5](docs-site/docs/project/decisions.md#d5)) | nothing |

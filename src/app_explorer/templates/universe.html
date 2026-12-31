@@ -2,7 +2,7 @@
 
    The names of over a thousand albums are on the page once, in the list below. universe.js gives each star its
    name from there; without it the stars are only for a mouse, and the list is there for everyone #}
-{% from 'macro_cards.html' import albums, not_for_me -%}
+{% from 'macro_cards.html' import albums, look_for_it, not_for_me -%}
 {% from 'macro_help.html' import what -%}
 {% set picture = look.picture %}
 {% set kept_artist = '&artist=' ~ look.artist|urlencode if look.artist else '' %}
@@ -116,7 +116,7 @@
     <ul>
       {% for one in card.next_to %}<li><a href="/?album={{ one.id_release }}{{ kept_artist }}">{{ universe.albums[one.id_release] }}</a><span class="text-body-secondary">{{ one.reasons|join(' · ') }}</span></li>{% endfor %}
     </ul>
-    <p class="mb-0 mt-2"><a class="pill" href="{{ address }}">Open the album</a> {{ not_for_me(card) }}</p>
+    <p class="mb-0 mt-2"><a class="pill" href="{{ address }}">Open the album</a> {{ look_for_it(card) }} {{ not_for_me(card) }}</p>
   </section>
   {% elif look.card %}
   {% set card = look.card %}

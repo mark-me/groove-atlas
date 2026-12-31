@@ -56,6 +56,12 @@
   <button type="button" class="pill not-for-me" data-hide="{{ url_for('album', type_album=item.type, id_album=item.id) }}" data-title="{{ item.title }}">Not for me<span class="visually-hidden">: {{ item.title }}</span></button>
 {%- endmacro %}
 
+{# Puts what is missing on the shopping list, or takes it off. hidden.js does it, and shows the button #}
+{% macro look_for_it(item) -%}
+  {% set is_on = is_looked_for(item) -%}
+  <button type="button" class="pill look-for{% if is_on %} is-on-list{% endif %}" data-look-for="{{ url_for('album', type_album=item.type, id_album=item.id) }}" data-title="{{ item.title }}"><b>{{ 'On your list' if is_on else 'Look for it' }}</b><span class="visually-hidden">: {{ item.title }}</span></button>
+{%- endmacro %}
+
 {# A release from the list of an artist at Discogs, which may be in the collection #}
 {% macro card_release(item, show_artist) %}
   <div class="col-6 col-md-4 col-xl-3 mb-3">

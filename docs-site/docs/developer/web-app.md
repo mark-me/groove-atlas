@@ -28,6 +28,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/discover` | What is missing over all artists, the best known first. `decade=` (such as 1970) and `genre=` narrow it, `all=1` gives more than three per artist, `wantlist=only` or `without` goes by the wantlist, and `shown=` is how many covers there are. It opens with the album of today, with the one in `worth=` (such as `master-202`), or with `another=` one at random that is not this one |
 | `/discover_more` | The last step of the covers of `/discover`, with the same query, for HTMX to add to them |
 | `/evening` | An evening of records, `from=<id_artist>` and `to=<id_artist>`, or the one of today. `from_q=` and `to_q=` are names, and lead to the address with the ids |
+| `/in_the_shop` | Whether you have a record, `q=`, and the albums to look for. `mine=1` leaves out what is only on the wantlist |
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties, with other ways in. `another=<id_artist>` leads to a well connected one at random that is not this one. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
@@ -163,6 +164,10 @@ What counts as having a release is in one place, `SQL_OWNED` in `app_explorer/mi
 The labels of which the owner wants to see what they miss are in `labels.yml`, by `app_explorer/label_choice.py`. `label_missing` in `analytics/label_missing.py` gives that part of the page, and `missing_of_label` in `app_explorer/missing.py` the albums, for the load too. An album that is only on such a label has a page as well: `Album` takes its title and artists from `label_album`. Reading and writing the file is what it shares with `hidden.yml`, in `app_explorer/choices.py`.
 
 What the owner has hidden is in `hidden.yml`, next to the database, as a load replaces that. `app_explorer/hidden.py` reads and writes it, and keeps what it read until the file changes. `sql_missing` and the lists of an artist leave it out, so the load does not ask for its details either. `static/hidden.js` sends the choice, and then puts the part of the page with `data-missed` in anew. The album that **Discover** opens with has a `data-worth`, which it asks for again, so hiding another one leaves it there.
+
+The albums to look for in a shop are in `shopping.yml` in the same way, by `app_explorer/shopping.py`. Both are an `AlbumChoices` of `choices.py`. The button is the macro `look_for_it`, for every place that has `not_for_me`, and `hidden.js` sends the choice. On the page itself (`data-shop`) the list is shown anew. Elsewhere only the buttons of that album change.
+
+`Shop` in `analytics/shop.py` answers whether you have a record. `everything` makes what there is to search: what you have, and what you miss as a table of Polars, with each text without capitals, accents and signs (`fold`). `keep` keeps it until the next load. A real collection of 1,483 records misses 180,000 albums. Making it takes about two seconds there and 55 MB of memory, and an answer after that about a tenth of a second. A search in DuckDB took 0.7 seconds on one core, for each letter. `to_look_for` gives the list, and `in_the_bins` where a shop has an artist.
 
 `People` reads the credits when a page asks for them, with the rules of `app_explorer/roles.py`, so a change of those needs no load there.
 
