@@ -85,6 +85,9 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.17.0](../roadmap.md#v0170) | [Records with a birthday](birthdays.md) | Done | [#356](https://github.com/mark-me/groove-atlas/issues/356) |
 | [v0.17.0](../roadmap.md#v0170) | [The same song by others](same-song.md) | Done | [#365](https://github.com/mark-me/groove-atlas/issues/365) |
 | [v0.17.0](../roadmap.md#v0170) | [A trip through time](trip.md) | Done | [#366](https://github.com/mark-me/groove-atlas/issues/366) |
+| [v0.18.0](../roadmap.md#v0180) | [Who plays what](instruments.md) | Planned | [#380](https://github.com/mark-me/groove-atlas/issues/380) |
+| [v0.18.0](../roadmap.md#v0180) | [Duos](duos.md) | Planned | [#381](https://github.com/mark-me/groove-atlas/issues/381) |
+| [v0.18.0](../roadmap.md#v0180) | [How long do you have?](how-long.md) | Planned | [#382](https://github.com/mark-me/groove-atlas/issues/382) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
