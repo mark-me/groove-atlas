@@ -38,7 +38,7 @@ Below the screen are the title of the video and two knobs:
 
 ## Not included
 
-- **The next track by itself** when a video ends. The page would need a script of YouTube for that, which has no fixed version, while every other library [has one](../../developer/checks.md#cdn). It is a choice for [v0.14.0](../roadmap.md#v0140).
+- **The next track by itself** when a video ends. The page would need a script of YouTube for that, which has no fixed version, while every other library [has one](../../developer/checks.md#cdn). [Keep playing](keep-playing.md) found a way without it.
 - **A choice of televisions**: a set with a loose screen on a neck, one of coral plastic and a plain panel were in the sketch.
 
 ## How it is built {#how}
