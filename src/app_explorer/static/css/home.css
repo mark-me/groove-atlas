@@ -323,3 +323,16 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* From December until the end of January: the way to the year */
+.year-card {
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-dusk);
+}
+
+.year-card h2 {
+    margin: 0 0 .5rem;
+    font-size: 1.375rem;
+}

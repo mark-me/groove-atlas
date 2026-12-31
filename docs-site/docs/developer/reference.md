@@ -48,6 +48,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.year_in_records
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.forgotten.forgotten
     options:
       heading_level: 3

@@ -37,5 +37,5 @@ def test_no_screen_with_prices_or_settings_is_of_a_real_collection():
     screens = ast.literal_eval(_value("SCREENS"))
 
     assert set(own) < set(screens)
-    private = [name for name, (address, _) in screens.items() if address.startswith(("/figures/", "/config"))]
+    private = [name for name, (address, _) in screens.items() if address.startswith(("/figures/", "/config")) and not address.startswith("/figures/year/")]
     assert private and not set(private) & set(own)

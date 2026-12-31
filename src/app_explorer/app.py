@@ -19,14 +19,17 @@ from flask import (
 from app_explorer.analytics import (
     Around,
     PHONE,
+    QTY_GALAXY,
     QTY_JUST_IN,
     QTY_NEARLY,
+    QTY_NEW,
     QTY_PER_ARTIST,
     QTY_PHONE,
     QTY_PER_STEP,
     QTY_RECORDS,
     QTY_ROW,
     QTY_STARTS,
+    QTY_TIED,
     TIES,
     WIDE,
     Album,
@@ -65,6 +68,7 @@ from app_explorer.analytics import (
     queues,
     radars,
     rays,
+    records_of,
     Scenes,
     Styles,
     search,
@@ -78,7 +82,9 @@ from app_explorer.analytics import (
     way,
     works,
     worth_finding,
+    years_with_page,
 )
+from app_explorer.analytics import year_in_records as story_of
 from app_explorer.currency import other_than_account, symbol
 from app_explorer.help import blueprint as help_pages
 from app_explorer.hidden import HiddenError, bring_back, hide
@@ -700,7 +706,30 @@ def figures():
         decades=db_figures.decades(),
         added=db_figures.added(),
         chosen=db_figures.chosen(music, pressing, added),
+        years_with_page=years_with_page(file_db, today()),
         title="Years",
+    )
+
+
+@app.route("/figures/year/<int:year>")
+def year_in_records(year: int):
+    """What a year brought: the albums that came in, and what was new with them.
+
+    Args:
+        year (int): The year. One in which the collection was being entered has no page.
+    """
+    years = years_with_page(file_db, today())
+    if year not in years:
+        abort(404)
+    return render_template(
+        "year_in_records.html",
+        found=story_of(file_db, records_of(file_db), year, today()),
+        years=years,
+        this_year=today().year,
+        qty_new=QTY_NEW,
+        qty_galaxy=QTY_GALAXY,
+        qty_tied=QTY_TIED,
+        title=f"{year} in records",
     )
 
 

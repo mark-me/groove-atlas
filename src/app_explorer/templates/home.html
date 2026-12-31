@@ -123,6 +123,14 @@
 </section>
 {% endif %}
 
+{% if year_card %}
+<section id="year-card" class="year-card mb-4">
+  <h2>{{ year_card.year }} in records</h2>
+  <p>{{ albums(year_card.qty) }} came in{% if year_card.so_far %} so far{% endif %}. Look back on what they brought to your shelf.</p>
+  <a class="pill is-main" href="{{ url_for('year_in_records', year=year_card.year) }}">Look back on {{ year_card.year }}</a>
+</section>
+{% endif %}
+
 {% if just_in %}
 <section id="just-in" class="just-in mb-4">
   <h2>Just in {{ what('just-in') }}</h2>

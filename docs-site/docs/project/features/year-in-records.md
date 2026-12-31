@@ -6,7 +6,7 @@ icon: lucide/gift
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.16.0](../roadmap.md#v0160) | Planned | [#352](https://github.com/mark-me/groove-atlas/issues/352) | [How the collection grew](growth.md) · [Through the years](through-the-years.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D5](../decisions.md#d5) |
+| [v0.16.0](../roadmap.md#v0160) | Done | [#352](https://github.com/mark-me/groove-atlas/issues/352) | [How the collection grew](growth.md) · [Through the years](through-the-years.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -37,9 +37,10 @@ At the top you go to another year. From 1 December until 31 January **Home** has
 - **An album counts once**, in the year of its first copy, as in [how the collection grew](growth.md). A second pressing is no news.
 - **The years when you entered your collection** have no page: the dates then say when you typed, not when you bought. The start is worked out as in [how the collection grew](growth.md).
 - **New** is what no album added before that year has: an artist, or a style. "Various" is never a new artist.
-- **A tie** is made by playing, not by writing or designing ([D5](../decisions.md#d5)). A record ties two artists when it is the first of your records that does.
+- **A tie** is made by playing, not by writing or designing ([D5](../decisions.md#d5)). A record ties two artists when it is the first of your records that does. An album with more than forty players ties nobody, as it would tie everyone.
 - **A round number** is 25, 50, 75 or 100. Every ten years as well would be 141 albums in 2027, instead of 33. It goes by the year of the music, not of the pressing, as Discogs often knows no day.
 - **The year that is not over** says **so far**.
+- **The galaxy** has at least three albums of the year, and is not named when the year before does not say when things came.
 - **A part with nothing to tell** is not there. With fewer than five albums, the page only has what came in.
 - **What you sold** is not in it, as Discogs does not list it any more. The page says so, as an old year can change by it.
 - **No money**: what you spent is not at Discogs, and what it is worth is in [Value](collection-value.md).
@@ -52,12 +53,12 @@ At the top you go to another year. From 1 December until 31 January **Home** has
 
 ## Done when
 
-- [ ] Each part shows what the rules above say, checked by a test
-- [ ] A year in which the collection was entered has no page, checked by a test
-- [ ] The card on **Home** is there from 1 December until 31 January and not outside it, checked by a test
-- [ ] A year with a few albums, or none, gives a page that makes sense, checked by a test
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it, and says what the dates mean
+- [x] Each part shows what the rules above say, checked by a test
+- [x] A year in which the collection was entered has no page, checked by a test
+- [x] The card on **Home** is there from 1 December until 31 January and not outside it, checked by a test
+- [x] A year with a few albums, or none, gives a page that makes sense, checked by a test
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it, and says what the dates mean
 
 ## How it could be built {#how}
 

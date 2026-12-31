@@ -15,6 +15,7 @@ from .today import Today
 from .tuner import Tuner
 from .universe import Universe, about, universe
 from .worth_finding import worth_finding
+from .year_in_records import year_of_card
 
 # One of so many is on many of your records
 MOST = 12
@@ -35,7 +36,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
 
     Returns:
         dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, the `cards`,
-            the newest albums (`just_in`), and the record that may be `forgotten`.
+            the year to look back on (`year_card`), the newest albums (`just_in`), and the record that may be `forgotten`.
     """
     # Working it out takes a few times as long as the page. The picture is the same every day
     found = keep("universe", file_db, lambda: picture(file_db))
@@ -45,8 +46,9 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         "look": look(file_db, found, galaxy, album, artist, until, missed) if found else None,
         "needs_load": found is None and not Universe(file_db=file_db).is_there(),
         "cards": shown,
-        "just_in": just_in(file_db, _records(file_db), day),
-        "forgotten": forgotten(file_db, _records(file_db), day, shown["record"]["id_release"] if shown["record"] else None, another),
+        "year_card": keep("year_card", file_db, lambda: year_of_card(file_db, day), day),
+        "just_in": just_in(file_db, records_of(file_db), day),
+        "forgotten": forgotten(file_db, records_of(file_db), day, shown["record"]["id_release"] if shown["record"] else None, another),
     }
 
 
@@ -102,7 +104,7 @@ def cards(file_db: str, day: dt.date) -> dict:
         dict: The `record` of today, a release that is `missing`, a `person` on many records and the
             `year` that most music is from. Each is None without an answer.
     """
-    records = _records(file_db)
+    records = records_of(file_db)
     return {
         "record": Today(file_db).record(records, day),
         "missing": worth_finding(file_db, day),
@@ -111,7 +113,7 @@ def cards(file_db: str, day: dt.date) -> dict:
     }
 
 
-def _records(file_db: str) -> dict:
+def records_of(file_db: str) -> dict:
     """The collection, as `Tuner.records` gives it. For who reads it only, as it is kept."""
     return keep("records", file_db, lambda: Tuner(file_db).records())
 

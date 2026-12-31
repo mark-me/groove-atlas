@@ -73,6 +73,7 @@ SCREENS = {
     "places": ("/places?place=Q2&pressed=1", None),
     "figures": ("/figures", "#music .figures-sky"),
     "reissues": ("/figures", "#reissues .figures-sky"),
+    "year": ("/figures/year/2026", "#came-in"),
     "value": ("/figures/value", "#value .figures-sky"),
     "changed": ("/figures/value", "#changed .figures-sky"),
     "balloons": ("/figures/value", "#purchases .figures-sky"),
@@ -96,7 +97,7 @@ OWN = {
     "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "person": "/person/20661",
     "career": "/person/20661", "scenes": "/scenes", "family": "/family/231577", "styles": "/styles?style=Hard+Bop",
     "places": "/places?place=Q1297&pressed=1", "figures": "/figures",
-    "reissues": "/figures",
+    "reissues": "/figures", "year": "/figures/year/2026",
 }
 OWN_CHOSEN = {"stack": "#look-through"}
 # A part that is as long as the work of an artist shows its beginning only

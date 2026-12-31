@@ -41,7 +41,7 @@ PARTS = (
         (
             Tab("Artists", "artists", ("artists_all", "artist")),
             Tab("Records", "collection_items", ("collection_items_all", "collection_item", "label")),
-            Tab("Years", "figures"),
+            Tab("Years", "figures", ("year_in_records",)),
             Tab("Value", "figures_value"),
             Tab("Rare and wanted", "figures_rare"),
         ),
@@ -86,6 +86,7 @@ GUIDE = {
     "styles": "connections/#styles",
     "places": "connections/#places",
     "figures": "figures/#years",
+    "year_in_records": "figures/#year-in-records",
     "figures_value": "figures/#value",
     "figures_rare": "figures/#rare",
     # A tab of the settings page
