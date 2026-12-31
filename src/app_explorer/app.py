@@ -43,6 +43,7 @@ from app_explorer.analytics import (
     Tuner,
     Value,
     Wanted,
+    WhoPlayed,
     artists_of,
     balloons,
     browse,
@@ -331,6 +332,7 @@ def artist(id_artist):
         abort(404)
     person = People(file_db=file_db).person(id_artist=id_artist)
     made = artists.not_in_collection(id_artist)
+    is_on = has_places(load_settings())
     genres, styles = ([label["name"] for label in dict_artist["labels"] if label["is_genre"] == is_genre] for is_genre in (True, False))
     return render_template(
         "artists/artist.html",
@@ -350,7 +352,8 @@ def artist(id_artist):
         career=galaxies_of(file_db, id_artist, person),
         has_connections=artists.has_connections(id_artist=id_artist),
         in_scenes=Scenes(file_db=file_db).of_person(id_artist),
-        comes_from=Places(file_db=file_db).of_artist(id_artist) if has_places(load_settings()) else None,
+        comes_from=Places(file_db=file_db).of_artist(id_artist) if is_on else None,
+        who_played=WhoPlayed(file_db=file_db).of_band(id_artist, with_kinds=is_on),
         title=plain_name(dict_artist["name_artist"]),
     )
 

@@ -101,6 +101,7 @@ HELP = {
     "tuner": ("The tuner", "collection/#tuner"),
     "work": ("Everything they made", "collection/#work"),
     "around": ("Around the artist", "collection/#around"),
+    "who-played": ("Who played when", "collection/#who-played"),
     "appears-on": ("Also appears on", "collection/#also-appears-on"),
     "who-plays": ("Who plays on it", "collection/#who-plays"),
     "record-makers": ("Who made its sound and its look", "collection/#record-makers"),

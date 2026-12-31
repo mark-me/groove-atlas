@@ -16,6 +16,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.who_played.WhoPlayed
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.works.works
     options:
       heading_level: 3

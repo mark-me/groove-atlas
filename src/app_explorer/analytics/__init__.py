@@ -31,5 +31,6 @@ from .turntable import sides
 from .universe import Universe, universe
 from .value import Value, money, signed, wave, way
 from .wanted import Wanted, queues
+from .who_played import WhoPlayed
 from .works import by_decade, choose_work, works
 from .worth_finding import reasons, worth_finding

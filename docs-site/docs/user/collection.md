@@ -48,6 +48,7 @@ Below it is [everything they made](#work). Then follow, when there is something 
 
 - [**Through the galaxies**](connections.md#career): in which corners of your collection they played, with whom, and when.
 - [**Around** the artist](#around): who belongs to them.
+- [**Who played when**](#who-played): the members of a band, album by album.
 - **On your albums by others**: what you own by someone else that the artist is on, and what they did there. See [People](connections.md#people).
 - **Behind the sound and the look**: your albums by others that the artist produced, recorded, designed or did other such work on, without playing. See [the page of a person](connections.md#made).
 - [**Also appears on**](#also-appears-on): releases of others that the artist is on.
@@ -88,6 +89,15 @@ A solar system with the artist in the middle. Choose someone to open their page,
 - **Eight on an orbit** at most: those with the most of your albums, or the most alike. **All by name**, below the picture, has everyone.
 - **Someone who fits on two orbits** is on the closest one.
 - **On a small screen** each orbit is a row below the artist.
+
+### Who played when {#who-played}
+
+The albums of a band next to each other, in the order of the music, with a row for each member. A yellow block means that they play on that album. Choose one to read what they play there; choosing it again on a phone, or a click, opens the record.
+
+- **It goes by the credits at Discogs**, of all your pressings together. An empty block means that someone is not in them, which does not say that they had left. A hatched album has no credits for any member.
+- **Only your albums**, from five tracks on. With [Wikidata turned on](settings.md#places), compilations are left out.
+- **Guests** are on the page of the record.
+- **When it is there**: with credits on three albums, and at least two different line-ups.
 
 ### Also appears on {#also-appears-on}
 
