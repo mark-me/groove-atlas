@@ -16,6 +16,7 @@ What changed for who uses the app, the newest first.
 
 - [**Nearly complete**](../user/discover.md#nearly), a part of **Discover**, shows the artists of whom you miss only one to three studio albums, with those albums at their place between what you have ([#317](https://github.com/mark-me/groove-atlas/issues/317)).
 - The page of a label can show [what you miss of it](../user/collection.md#label-missing): the studio albums it released, first those by artists you do not have yet. You turn it on for each label ([#318](https://github.com/mark-me/groove-atlas/issues/318)).
+- The page of a band shows [who played when](../user/collection.md#who-played): the members, and on which of your albums each of them plays. No load is needed ([#320](https://github.com/mark-me/groove-atlas/issues/320)).
 
 ## 📦 v0.13.0 {#v0130}
 

@@ -6,7 +6,7 @@ icon: lucide/users-round
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.14.0](../roadmap.md#v0140) | Planned | [#320](https://github.com/mark-me/groove-atlas/issues/320) | [An artist as a solar system](solar-system.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) · [The page of an artist in parts](artist-page-in-parts.md) · [D5](../decisions.md#d5) |
+| [v0.14.0](../roadmap.md#v0140) | Done | [#320](https://github.com/mark-me/groove-atlas/issues/320) | [User guide](../../user/collection.md#who-played) · [An artist as a solar system](solar-system.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) · [The page of an artist in parts](artist-page-in-parts.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -48,8 +48,8 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## Done when
 
-- [ ] The page of a band has the part by the rules above, checked by a test
-- [ ] An album without credits is hatched, a single is not there, and two pressings are one album, checked by a test
-- [ ] A band with one line-up, and one with fewer than three albums with credits, do not have it, checked by a test
-- [ ] It works with the keyboard, as a table for a screen reader, and on a screen of 360 pixels wide
-- [ ] The user guide describes it, and the **?** opens that
+- [x] The page of a band has the part by the rules above, checked by a test
+- [x] An album without credits is hatched, a single is not there, and two pressings are one album, checked by a test
+- [x] A band with one line-up, and one with fewer than three albums with credits, do not have it, checked by a test
+- [x] It works with the keyboard, as a table for a screen reader, and on a screen of 360 pixels wide
+- [x] The user guide describes it, and the **?** opens that

@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/artist.css') }}" />
   <script type="module" src="{{ url_for('static', filename='artist.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='who_played.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
   {% set labels_shown = 8 %}
   {% if station %}<p class="opener-back"><a href="{{ url_for('artists', genre=station.genre, style=station.style) }}">‹ Back to {{ station.name }}</a></p>{% endif %}
@@ -118,7 +119,7 @@
 
   {% include 'people/career.html' %}
 
-  {% if orbits or on_records or made or appears_on %}
+  {% if orbits or who_played or on_records or made or appears_on %}
   <div id="others" class="artist-anchor">
     {% if orbits %}
       <section id="around" class="artist-part">
@@ -150,6 +151,8 @@
         {% endif %}
       </section>
     {% endif %}
+
+    {% if who_played %}{% include 'artists/who_played.html' %}{% endif %}
 
     {% if on_records %}
       <section id="on-records" class="artist-part">

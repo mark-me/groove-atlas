@@ -13,7 +13,7 @@ From what you have to what is next: what to look for, what to play, and who was 
 - ✅ **Discover** shows of which artists you miss only one to three studio albums · [Design](features/nearly-complete.md) · [#317](https://github.com/mark-me/groove-atlas/issues/317)
 - ✅ The page of a label shows what it released that you do not have, for the labels you turn on · [Design](features/label-missing.md) · [#318](https://github.com/mark-me/groove-atlas/issues/318)
 - The television keeps playing: the rest of the record, and then what is close to it · [Design](features/keep-playing.md) · [#319](https://github.com/mark-me/groove-atlas/issues/319)
-- The page of a band shows who played on which album · [Design](features/line-up.md) · [#320](https://github.com/mark-me/groove-atlas/issues/320)
+- ✅ The page of a band shows who played on which album · [Design](features/line-up.md) · [#320](https://github.com/mark-me/groove-atlas/issues/320)
 
 ## Not planned yet {#not-planned}
 

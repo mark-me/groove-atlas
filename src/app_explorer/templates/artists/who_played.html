@@ -1,0 +1,44 @@
+{# Who of a band plays on which album, as `WhoPlayed.of_band` gives it. A table, so it can be read without seeing it.
+   who_played.js says below it what a block is, and shows the members after the first ones #}
+{% set qty_more = who_played.members|rejectattr('is_shown')|list|length %}
+<section id="who-played" class="artist-part">
+  <h2>Who played when {{ what('who-played') }}</h2>
+  <p>A yellow block: they play on that album. An empty one: they are not in its credits.
+    {%- if who_played.albums|rejectattr('has_credits')|first %} Of a hatched album Discogs does not have the credits of any member.{% endif %}</p>
+  <div class="played">
+    <table>
+      <caption class="visually-hidden">The members of {{ artist.name_artist|plain_name }} and what they play on each album</caption>
+      <thead>
+        <tr>
+          <td></td>
+          {% for album in who_played.albums %}
+          <th scope="col"><a href="{{ url_for('collection_item', id_release=album.id_release) }}" title="{{ album.title }}"><img src="{{ album.url_thumb or '/static/icons/vinyl-record.svg' }}" width="56" height="56" loading="lazy" alt="{{ album.title }}" /><span>{{ album.year or '?' }}</span></a></th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for person in who_played.members %}
+        <tr{% if not person.is_shown %} data-more{% endif %}>
+          <th scope="row">{{ people_macro.link_person(person) }}</th>
+          {% for album in who_played.albums %}
+          {% set roles = person.albums[album.id_release] %}
+          {% if roles %}
+          <td><a class="played-block" href="{{ url_for('collection_item', id_release=album.id_release) }}" aria-label="{{ person.name_artist }} on {{ album.title }}{% if album.year %}, {{ album.year }}{% endif %}: {{ roles|join(', ') }}"></a></td>
+          {% elif album.has_credits %}
+          <td><span class="played-none"><span class="visually-hidden">not in the credits</span></span></td>
+          {% else %}
+          <td><span class="played-unknown"><span class="visually-hidden">no credits known</span></span></td>
+          {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {# Only with the script there is something to say #}
+  <p id="played-about" class="played-about" hidden>Choose a block to see what they play there.</p>
+  {% if qty_more %}<p><button type="button" class="pill" id="played-more" hidden>Show {{ qty_more }} more</button></p>{% endif %}
+  {% if who_played.others %}
+  <p class="text-body-secondary">On none of these by their credits: {{ who_played.others[:12]|join(', ') }}{% if who_played.others|length > 12 %} and {{ who_played.others|length - 12 }} more{% endif %}.</p>
+  {% endif %}
+</section>
