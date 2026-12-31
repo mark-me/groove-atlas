@@ -1,6 +1,6 @@
 [project]
 name = "groove-atlas"
-version = "0.17.0"
+version = "0.18.0"
 requires-python = ">=3.13"
 authors = [{ name = "Mark Zwart", email = "mark.zwart@pobox.com" }]
 readme = "README.md"

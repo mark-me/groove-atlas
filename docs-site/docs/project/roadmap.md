@@ -6,15 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.18.0 · Listen closer {#v0180}
-
-How your records sound, and who makes that sound.
-
-- ✅ **Who plays what**: your collection by instrument, and who plays it · [Design](features/instruments.md) · [#380](https://github.com/mark-me/groove-atlas/issues/380)
-- ✅ **Duos**: who played together for one artist after another · [Design](features/duos.md) · [#381](https://github.com/mark-me/groove-atlas/issues/381)
-- ✅ **How long do you have?** Records that fit the time you have · [Design](features/how-long.md) · [#382](https://github.com/mark-me/groove-atlas/issues/382)
-- ✅ After a load the app shows the new collection, also when a page was being read at that moment · [#406](https://github.com/mark-me/groove-atlas/issues/406)
-
 ## v0.19.0 · How it was made {#v0190}
 
 Where your records come from: the room, the press and the vinyl itself. Needs a new load.

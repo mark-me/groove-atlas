@@ -6,11 +6,11 @@ icon: lucide/users
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.18.0](../roadmap.md#v0180) | Done | [#381](https://github.com/mark-me/groove-atlas/issues/381) | [Who turns up on records by others](people-explained.md) · [A new page for a person](person-page.md) · [Who plays what](instruments.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.18.0](../changelog.md#v0180) | Released | [#381](https://github.com/mark-me/groove-atlas/issues/381) | [User guide](../../user/connections.md#duos) · [Who turns up on records by others](people-explained.md) · [A new page for a person](person-page.md) · [Who plays what](instruments.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
-Some musicians come as a pair. "Philly" Joe Jones and Paul Chambers play on your records by six different artists, and nothing in the app says so. The page of a person has **Often together with**, but there you have to know whom to look for.
+Some musicians come as a pair. "Philly" Joe Jones and Paul Chambers play on your records by six different artists, and nothing in the app said so. The page of a person has **Often together with**, but there you have to know whom to look for.
 
 ## What you see
 
@@ -40,17 +40,9 @@ The picture is a mock-up with a real collection, and its covers and faces are bl
 - **Producers and engineers** with whom someone often works.
 - **A tie in the network.** Those are there already ([D5](../decisions.md#d5)).
 
-## Done when
+## How it is built {#how}
 
-- [x] The pairs and their numbers follow the rules above, checked by a test
-- [x] Two members of one band are not there for the records of that band, checked by a test
-- [x] Each name leads to the page of that person
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
-
-No new load is needed. It uses the credits, and `artist_members` and `artist_groups` for the bands. It is best built after [Who plays what](instruments.md), whose list it needs.
+No new load is needed. It uses the credits, and `artist_members` and `artist_groups` for the bands. What counts as playing is in the list of [Who plays what](instruments.md).
 
 | Tried on 1,412 albums | |
 | --------------------- | --- |

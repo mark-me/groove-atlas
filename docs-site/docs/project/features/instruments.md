@@ -6,11 +6,11 @@ icon: lucide/guitar
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.18.0](../roadmap.md#v0180) | Done | [#380](https://github.com/mark-me/groove-atlas/issues/380) | [The people behind your records](people.md) · [A new page for a person](person-page.md) · [A new page for a record](record-page.md) · [What the pictures share](index.md#pictures) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.18.0](../changelog.md#v0180) | Released | [#380](https://github.com/mark-me/groove-atlas/issues/380) | [User guide](../../user/connections.md#instruments) · [The people behind your records](people.md) · [A new page for a person](person-page.md) · [A new page for a record](record-page.md) · [What the pictures share](index.md#pictures) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
-The credits of your records say who plays the vibraphone and on which record there is a theremin. The app uses them to tie people together, and shows them on the page of a record. You cannot go the other way: from the sound to the records that have it.
+The credits of your records say who plays the vibraphone and on which record there is a theremin. The app uses them to tie people together, and shows them on the page of a record. You could not go the other way: from the sound to the records that have it.
 
 ## What you see
 
@@ -48,17 +48,7 @@ The pictures are mock-ups with a real collection, and their covers and faces are
 - **Who plays on which track.** The page of the record has that.
 - **Records without an instrument**, such as those without drums. Credits that are missing look the same.
 
-## Done when
-
-- [x] Each role on the list gives the right instrument, also with a remark between brackets, checked by a test
-- [x] What is no instrument is not there, checked by a test
-- [x] An album with two pressings, or with an instrument on five tracks, counts once, checked by a test
-- [x] The stage and the list have the same numbers, and the list has every instrument, checked by a test
-- [x] The page of a record leads to its instruments, and each player to their page
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 No new load is needed: `release_credits` and `release_track_artists` have the roles. The list is `instruments.py`, next to the other rules in `roles.py`.
 
