@@ -1,5 +1,11 @@
 {# What the search on Artists or Records found. page.html has it too, for an address with a text #}
 {% from 'browse/macro_browse.html' import list_found with context -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
 {% if found.qty %}{{ list_found(found, choice, 'search') }}
-{% else %}<p>No {{ 'artist' if kind == 'artists' else 'record' }} in your collection has “{{ text }}” in its name.</p>
+{% else %}
+{% call nothing('satellite') %}
+<p>No {{ 'artist' if kind == 'artists' else 'record' }} in your collection has “{{ text }}” in its name.</p>
+{# To the station that was on #}
+<p>{{ way_out(url_for(kind, genre=choice.genre, style=choice.style), 'Clear the search') }}</p>
+{% endcall %}
 {% endif %}

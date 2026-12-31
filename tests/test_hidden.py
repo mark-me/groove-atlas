@@ -149,7 +149,7 @@ def test_the_numbers_of_an_artist_agree_with_the_lists(load, client, choose):
     assert len(offered(page)) == 2
     choose(201), choose(203, kind="release")
     page = client.get("/artist/5").text
-    assert "you miss</a>" not in page and "Without 3 that you chose" in page and "Nothing by your artists" in client.get("/discover").text
+    assert "you miss</a>" not in page and "Without 3 that you chose" in page and "There is nothing left that you miss" in client.get("/discover").text
 
 
 def test_the_page_of_a_hidden_album_is_there_to_bring_it_back(load, client, choose):

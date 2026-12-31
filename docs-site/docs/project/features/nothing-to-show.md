@@ -6,7 +6,7 @@ icon: lucide/satellite-dish
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Planned | [#308](https://github.com/mark-me/groove-atlas/issues/308) | [The look of the app](look.md) · [Help on the page itself](help-on-the-page.md) |
+| [v0.13.0](../roadmap.md#v0130) | Done | [#308](https://github.com/mark-me/groove-atlas/issues/308) | [The look of the app](look.md) · [Help on the page itself](help-on-the-page.md) |
 
 ## Why
 
@@ -31,6 +31,7 @@ A small picture in the style of the app, one sentence that says why it is empty,
 - **One button**, and only when it helps. Where a load is what is missing, it leads to the load.
 - **Small**: at most a third of the screen high, so the search field stays in sight on a phone.
 - **It stands still.** Something that moves asks for attention that an empty page does not deserve.
+- **Next to each other**: the picture is left of the sentence, also on a phone. Above each other they take too much of its height.
 - **An empty part of a full page** gets no picture. It is left out, as now.
 - **A mistake is something else**: a message about what went wrong stays a message.
 
@@ -40,7 +41,7 @@ Jokes, and a picture for every page: the table has all of them.
 
 ## Done when
 
-- [ ] Each place in the table has its picture, sentence and button, checked by a test on the text and the link
-- [ ] The button does what it says, also without scripts
-- [ ] The pictures have the colours of [the look](look.md), and fit on a screen of 360 pixels wide
-- [ ] The user guide has no sentence that an empty page contradicts
+- [x] Each place in the table has its picture, sentence and button, checked by a test on the text and the link
+- [x] The button does what it says, also without scripts
+- [x] The pictures have the colours of [the look](look.md), and fit on a screen of 360 pixels wide
+- [x] The user guide has no sentence that an empty page contradicts

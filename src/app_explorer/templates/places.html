@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% from 'macro_help.html' import what -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
 
 {% macro artist(one) %}<a href="{{ url_for('artist', id_artist=one.id) }}">{{ one.name }}</a>{% endmacro %}
 {% macro names(artists) %}{% for one in artists %}{{ artist(one) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
@@ -9,11 +10,16 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/places.css') }}" />
 <h1 class="h3">Where your music comes from {{ what('places') }}</h1>
 {% if not is_on %}
-<p class="places-about">Discogs does not say where an artist was born, or a group was formed. Wikidata does, for most of them. When you turn that on, Wikidata gets the numbers that your artists have at Discogs, and nothing about you.</p>
-<p><a class="pill is-main" href="{{ url_for('settings.page', tab='loading', _anchor='places') }}">Turn it on in the settings</a></p>
+{% call nothing('globe') %}
+<p>Discogs does not say where an artist was born, or a group was formed. Wikidata does, for most of them.</p>
+<p>{{ way_out(url_for('settings.page', tab='loading', _anchor='places'), 'Turn it on in the settings') }}</p>
+{% endcall %}
+<p class="places-about">When you turn that on, Wikidata gets the numbers that your artists have at Discogs, and nothing about you.</p>
 {% elif not map %}
-<p class="places-about">The next load asks Wikidata where your artists come from. After that they are here, on a map.</p>
-<p><a class="pill is-main" href="{{ url_for('settings.page', tab='loading') }}">Go to the load</a></p>
+{% call nothing('globe') %}
+<p>The next load asks Wikidata where your artists come from. After that they are here, on a map.</p>
+<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>
+{% endcall %}
 {% else %}
 {% set qty = map.places|map(attribute='artists')|map('length')|sum %}
 <p class="places-about">{{ number(qty) }} from {{ '{:,}'.format(map.places|length) }} {{ 'place' if map.places|length == 1 else 'places' }}: where someone was born, or a group was formed. A larger dot has more of them.</p>

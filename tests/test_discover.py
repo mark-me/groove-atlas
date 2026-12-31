@@ -241,7 +241,7 @@ def test_a_choice_that_does_not_exist_is_no_error(load, client, query):
 def test_a_collection_of_only_a_compilation_has_nothing_to_discover(load, client):
     load(17)
 
-    assert "Nothing by your artists fits this" in client.get("/discover").text
+    assert "There is nothing that you miss by your artists" in client.get("/discover").text
 
 
 def test_a_database_from_before_the_numbers_shows_the_list_and_says_so(load, app_dir, client, titles):

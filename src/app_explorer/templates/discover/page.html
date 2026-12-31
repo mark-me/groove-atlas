@@ -1,6 +1,7 @@
 {% extends 'layout.html' %}
 {% from 'macro_cards.html' import to_missed %}
 {% from 'macro_help.html' import what -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
 {% from 'discover/macro_discover.html' import about, below, choose, circles, covers, one, screen, worth_finding with context -%}
 
 {% block content %}
@@ -73,7 +74,16 @@
       <ul class="covers browse-list is-missed" id="covers">{{ covers(found.shown) }}</ul>
       {{ below(found) }}
     {% else %}
-      <p class="mt-4">Nothing by your artists fits this.</p>
+      {% call nothing('radar') %}
+      {% if chosen.genre or chosen.decade or chosen.wantlist %}
+      <p>Nothing by your artists fits this.</p>
+      <p>{{ way_out(url_for('discover', all=chosen.all), 'Show everything') }}</p>
+      {% elif hidden %}
+      <p>There is nothing left that you miss by your artists. What you chose <b>Not for me</b> for is below.</p>
+      {% else %}
+      <p>There is nothing that you miss by your artists.</p>
+      {% endif %}
+      {% endcall %}
     {% endif %}
   </div>
   {% if hidden %}

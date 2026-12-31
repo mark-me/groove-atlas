@@ -2,6 +2,7 @@
 {% from 'macro_help.html' import what -%}
 {% import 'people/macro_people.html' as people_macro with context -%}
 {% import 'macro_paging.html' as paging_macro -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/tape.css') }}" />
@@ -40,7 +41,10 @@
       </div>
       {{ paging_macro.to_other_pages(found, 'people', {'q': text_search or none}) }}
     {% elif text_search and not found.others %}
-      <p class="mb-0">Nobody on your records has “{{ text_search }}” in their name.</p>
+      {% call nothing('satellite') %}
+      <p>Nobody on your records has “{{ text_search }}” in their name.</p>
+      <p>{{ way_out(url_for('people'), 'Clear the search') }}</p>
+      {% endcall %}
     {% elif not text_search %}
       <p class="mb-0">Nobody is on {{ qty_records }} or more of your albums by others.</p>
     {% endif %}

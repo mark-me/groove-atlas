@@ -700,7 +700,8 @@ def person(id_artist: int):
 @app.route("/scenes")
 def scenes():
     """The scenes: groups of people who kept playing together, on records by several artists."""
-    return render_template("scenes/scenes.html", scenes=Scenes(file_db=file_db).all(), title="Scenes")
+    db = Scenes(file_db=file_db)
+    return render_template("scenes/scenes.html", scenes=db.all(), has_looked=db.table_exists("scene"), title="Scenes")
 
 
 @app.route("/label/<int:id_label>")
