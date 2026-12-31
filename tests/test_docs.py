@@ -63,6 +63,10 @@ def test_the_help_is_the_user_guide_alone_with_its_version(tmp_path):
     assert not any("graphs/play" in page.read_text() for page in pages)
     # The script of the theme asks GitHub about a repository that a page names this way
     assert not any('data-md-component="source"' in page.read_text() for page in pages)
+    # The places that a ? on a page opens are in what is built, those of a point in a list too
+    places = re.findall(r'"((?:home|collection|discover|figures|connections)/)#([\w-]+)"\)', (ROOT / "src/app_explorer/navigation.py").read_text())
+    assert len(places) > 20
+    assert [place for page, place in places if f'id="{place}"' not in (tmp_path / "help" / "user" / page / "index.html").read_text()] == []
     assert not (tmp_path / "help" / "developer").exists()
     assert not (tmp_path / "help" / "project").exists()
 

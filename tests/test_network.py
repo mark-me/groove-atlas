@@ -160,7 +160,7 @@ def test_every_tie_is_in_the_list_with_its_kinds_and_records(load, client, query
                 records |= {id_release} - {None}
         page = client.get(f"/connections?artist={id_artist}").text
         assert {id_: (set(kinds), set(records)) for id_, (_, kinds, records) in in_list(page).items()} == expected
-        assert f"tied to {len(expected)}</p>" in page
+        assert f"tied to {len(expected)} <" in page
 
 
 def test_the_ring_has_the_closest_and_the_page_says_of_how_many(load, client, app_dir):
@@ -177,7 +177,7 @@ def test_the_ring_has_the_closest_and_the_page_says_of_how_many(load, client, ap
     page = client.get("/connections?artist=3").text
 
     everyone = list(in_list(page))
-    assert len(everyone) == 20 and "tied to 20</p>" in page
+    assert len(everyone) == 20 and "tied to 20 <" in page
     assert in_picture(page) == everyone[:12] and in_picture(page, "phone") == everyone[:6]
     assert "The picture has the 12 closest of 20." in page and "The picture has the 6 closest of 20." in page
     # Who comes next is tied to someone on the ring, and not to the middle
@@ -190,7 +190,7 @@ def test_the_page_opens_with_who_has_the_most_ties_in_the_collection(load, clien
 
     page = client.get("/connections").text
 
-    assert "Ann O&#39;Neil</h1>" in page and "tied to 5</p>" in page
+    assert "Ann O&#39;Neil</h1>" in page and "tied to 5 <" in page
 
 
 def test_a_kind_that_is_off_is_not_in_the_ring_nor_in_the_list(load, client):
@@ -199,7 +199,7 @@ def test_a_kind_that_is_off_is_not_in_the_ring_nor_in_the_list(load, client):
     page = client.get("/connections?artist=3&ties=member,name").text
 
     assert list(in_list(page)) == in_picture(page) == [7, 1, 2]
-    assert "tied to 3</p>" in page and "/collection_item/14" not in page
+    assert "tied to 3 <" in page and "/collection_item/14" not in page
     assert re.findall(r'id="tie-(\w+)"[^>]*aria-checked="false"', page) == ["together", "credit"]
     # Who you go on to keeps the kinds
     assert all("ties=name,member" in address for address in re.findall(r'class="net-planet" [^>]*href="([^"]+)"', page))
@@ -294,7 +294,7 @@ WHY = "</b>: the best connected artist in your collection</p>"
 def test_the_start_says_why_it_is_who_it_is_and_offers_others(larger, client):
     page = client.get("/connections").text
 
-    assert f"<b>Star 0{WHY}" in page and "Star 0</h1>" in page and "tied to 11</p>" in page
+    assert f"<b>Star 0{WHY}" in page and "Star 0</h1>" in page and "tied to 11 <" in page
     assert starts(page) == [(f"Star {i}", f"/connections?artist={60 + i}") for i in range(1, 6)] + [("Another one", "/connections?another=60")]
     for name, address in starts(page):
         answer = client.get(address, follow_redirects=True)
@@ -331,7 +331,7 @@ def test_another_one_has_three_ties_and_is_never_the_one_in_the_middle(larger, c
     assert "/connections?artist=61" in found
     assert not found & {"/connections?artist=60", "/connections?artist=69", *(f"/connections?artist={id_}" for id_ in range(80, 91))}
     for address in found:
-        assert int(re.search(r"tied to (\d+)</p>", client.get(address).text)[1]) >= 3
+        assert int(re.search(r"tied to (\d+) <", client.get(address).text)[1]) >= 3
 
 
 def test_in_a_small_network_there_is_no_way_in_that_leads_nowhere(load, client):

@@ -3,6 +3,7 @@
    The names of over a thousand albums are on the page once, in the list below. universe.js gives each star its
    name from there; without it the stars are only for a mouse, and the list is there for everyone #}
 {% from 'macro_cards.html' import albums, not_for_me -%}
+{% from 'macro_help.html' import what -%}
 {% set picture = look.picture %}
 {% set kept_artist = '&artist=' ~ look.artist|urlencode if look.artist else '' %}
 {% set overview = '/' ~ ('?artist=' ~ look.artist|urlencode if look.artist else '') %}
@@ -36,13 +37,16 @@
   {% if look.galaxy %}
   <a class="pill" id="universe-all" href="{{ overview }}">← All galaxies</a>
   <p id="universe-where" data-galaxy="{{ look.galaxy.id_galaxy }}" tabindex="-1"><b>{{ look.galaxy.name or 'Your albums' }}</b> <span>{{ look.galaxy.about }}{% if look.galaxy.year_from %}, half of them from {{ look.galaxy.year_from }}{% if look.galaxy.year_to != look.galaxy.year_from %}–{{ look.galaxy.year_to }}{% endif %}{% endif %}</span></p>
+  {{ what('galaxy') }}
   {% endif %}
   {% if step %}
   <a class="pill" id="universe-now" href="/">← As it is now</a>
+  {{ what('growth') }}
   {% if growth.turned %}<p id="universe-turned">{{ growth.turned }}</p>{% endif %}
   {% else %}
   {% if growth and not look.galaxy and not look.artist %}<a class="pill" id="universe-years" href="/?until={{ growth.steps[0].number }}">Through the years</a>{% endif %}
-  {% if look.has_missed %}<button type="button" class="pill" id="universe-missed" aria-pressed="true" hidden>What you miss</button>{% endif %}
+  {% if look.has_missed %}<button type="button" class="pill" id="universe-missed" aria-pressed="true" hidden>What you miss</button>{% if look.galaxy %}{{ what('open-stars') }}{% endif %}{% endif %}
+  {% if not look.galaxy %}{{ what('universe') }}{% endif %}
   <form action="/">
     {% if look.galaxy %}<input type="hidden" name="galaxy" value="{{ look.galaxy.id_galaxy }}">{% endif %}
     <input class="form-control" type="search" id="universe-artist" name="artist" list="universe-artists" placeholder="Light up an artist" aria-label="Light up an artist" autocomplete="off" value="{{ look.artist }}"

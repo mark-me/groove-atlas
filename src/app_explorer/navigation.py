@@ -88,6 +88,52 @@ GUIDE = {
     "settings.password": "settings/#password",
 }
 
+# What a ? on a page explains: the name of the part, and the heading or the point of the guide that is
+# about it. The panel shows that text and no more, so it is 150 words at most
+HELP = {
+    "universe": ("The universe", "home/#universe"),
+    "galaxy": ("In a galaxy", "home/#galaxy"),
+    "open-stars": ("What you miss", "home/#open-stars"),
+    "growth": ("Through the years", "home/#growth"),
+    "tuner": ("The tuner", "collection/#tuner"),
+    "work": ("Everything they made", "collection/#work"),
+    "around": ("Around the artist", "collection/#around"),
+    "appears-on": ("Also appears on", "collection/#also-appears-on"),
+    "who-plays": ("Who plays on it", "collection/#who-plays"),
+    "close": ("Close to it", "collection/#close"),
+    "alike": ("Sounds like it", "collection/#alike"),
+    "music": ("When your music is from", "figures/#music-from"),
+    "pressed": ("The music or your pressings", "figures/#pressed"),
+    "reissues": ("From the time itself, or later?", "figures/#reissues"),
+    "added": ("When you added them", "figures/#added"),
+    "worth": ("What is it worth?", "figures/#worth"),
+    "changed": ("What changed it?", "figures/#changed"),
+    "purchases": ("Do your purchases gain or lose?", "figures/#purchases"),
+    "desk": ("Where does it come from?", "figures/#desk"),
+    "rare": ("Rare and wanted", "figures/#rare"),
+    "today": ("Worth finding", "discover/#today"),
+    "radar": ("The radar", "discover/#radar"),
+    "rings": ("What the rings mean", "connections/#rings"),
+    "way": ("Find the way", "connections/#way"),
+    "tape": ("The tape", "connections/#tape"),
+    "career": ("Through the galaxies", "connections/#career"),
+    "scene": ("What makes a scene", "connections/#scene"),
+    "styles": ("The map of styles", "connections/#styles"),
+}
+
+
+def help_about(part: str) -> dict:
+    """Gives what a ? on a page needs.
+
+    Args:
+        part (str): The part of the page, of `HELP`.
+
+    Returns:
+        dict: The `name` of the part, and the `address` of its text in the guide.
+    """
+    name, address = HELP[part]
+    return {"name": name, "address": "/help/user/" + address}
+
 
 def guide(endpoint: str | None) -> str:
     """Gives the address of the help about a screen.

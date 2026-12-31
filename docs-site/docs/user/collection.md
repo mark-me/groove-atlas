@@ -30,6 +30,8 @@ Your collection as a radio. Choose a genre, and the dial has its eight styles wi
 - **An artist can be on several stations**, as a record at Discogs can have several genres and styles. So the numbers together can be more than your collection.
 - **The station is in the address.** You can bookmark it, and the back button leads to the one you were on.
 
+#### The line-up {#line-up}
+
 **The line-up** has the artists of the station as on the poster of a festival: the more albums you have by them there, the larger the name. Below it are the faces of all of them, with that number. **Show more** adds the next 24.
 
 ### Search {#search}
@@ -59,6 +61,8 @@ The covers of all the artist released under their own name, decade by decade. So
 - **A larger cover** means that more people at Discogs have it. There are three sizes, each for a third of the work of this artist. The number is below the title.
 - **On your wantlist** is below [an album you want](discover.md#wantlist).
 - **Not for me** hides [an album you do not want](discover.md#not-for-me). Below the covers is how many you hid.
+#### Which ones are there {#work-which}
+
 - **All**, **You have** and **You miss** choose what is shown. The choice is in the address, so you can share it and go back to it.
 - **A long list** starts with all you have and the 24 best known you miss. **Show more** adds the next ones.
 - **Any version counts.** With one pressing of an album you have the album, so its other versions are not there.
@@ -80,7 +84,7 @@ A solar system with the artist in the middle. Choose someone to open their page,
 | **Similar artists** | Artists in your collection that share genres and styles |
 
 - **A yellow circle** is someone with a page in the app. **A dashed one** opens at Discogs, as none of your records are by or with them.
-- **Eight on an orbit** at most: those with the most of your albums, and the similar artists that are the most alike. When there are more, **All by name** below the picture has everyone.
+- **Eight on an orbit** at most: those with the most of your albums, or the most alike. **All by name**, below the picture, has everyone.
 - **Someone who fits on two orbits** is on the closest one.
 - **On a small screen** each orbit is a row below the artist.
 
@@ -120,13 +124,13 @@ It opens with the cover, the artists, the year, the format and the label, since 
 
 - **Your pressings**, such as **Vinyl 1994** and **CD 2010**, are next to each other below the title when you have the album [more than once](#pressings). Choose one to see that one: its label, its tracks, who is on it and since when you have it. Two from the same year in the same format have what differs too: their label, or their catalogue number.
 - **In the scene of**, at the top, leads to [the scene](connections.md#scenes) the record is in, if any: people who kept playing together. A record can be in more than one.
-- **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other albums they are on. Those by the same artist are left out.
+- **Who plays on it, and where else you hear them**{ #who-plays }: the [people](connections.md#people) on the record and what they do, with the covers of your other albums they are on. Those by the same artist are left out.
 - **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** plays the video of a track [on a television](#television); videos that belong to no track are below it.
-- **Close to it**: up to four albums of yours by other artists that are the closest to this one, with why: who is on both, and the styles they share. Who is on few of your albums says more than who is on many, and so does a rare style. When they share no style, it names two that often go together in your collection. Choose one to walk on from album to album.
+- **Close to it**{ #close }: up to four albums of yours by other artists that are the closest to this one, with why: who is on both, and the styles they share. Who is on few of your albums says more than who is on many, and so does a rare style. When they share no style, it names two that often go together in your collection. Choose one to walk on from album to album.
 
     ![Four albums that are close to the one of the page, each with the people and the styles they share](../images/screens/close.webp){ .screenshot loading=lazy }
 
-- **Sounds like it, from your collection**: other records that share its styles.
+- **Sounds like it, from your collection**{ #alike }: other records that share its styles.
 - **You miss by** the artist: the best known albums that you do not have. They open [their page](discover.md#album) or else Discogs.
 
 What Discogs does not know of a record is left out.

@@ -1,5 +1,6 @@
 {# What changed the prices of the records, a part of figures_value.html. analytics/prices.py says where the steps are #}
 {% from 'macro_cards.html' import day, records -%}
+{% from 'macro_help.html' import what -%}
 {% macro about(step) %}{{ step.name }}: {{ step.amount|signed(currency_prices) }} · {{ records(step.qty) }}{% if step.qty > 1 %}, the most by {{ step.most[0] }}: {{ step.most[1]|signed(currency_prices) }}{% else %}: {{ step.most[0] }}{% endif %}{% endmacro %}
 {# The period counts for each picture of the prices. `part` is the one to come back to #}
 {% macro choose_period(part) %}
@@ -13,7 +14,7 @@
 {% endmacro %}
 
 <section id="changed" class="mt-5">
-  <h2 class="h4">What changed it?</h2>
+  <h2 class="h4">What changed it? {{ what('changed') }}</h2>
   {% if not changed %}
     <p>From the next load on, you see here what your records are offered for, and then what changes that.</p>
   {% else %}
@@ -79,7 +80,7 @@
 {% macro percent(part) %}{{ '+' if part > 0 else '−' if part < 0 else '' }}{{ '{:,.0f}'.format(part|abs * 100) }}%{% endmacro %}
 {% macro price_change(item) %}{{ item.price_first|money(currency_prices) }} → {{ item.price_now|money(currency_prices) }}, {{ 'the same' if item.way == 'same' else percent(item.changed) }}{% endmacro %}
 <section id="purchases" class="mt-5">
-  <h2 class="h4">Do your purchases gain or lose?</h2>
+  <h2 class="h4">Do your purchases gain or lose? {{ what('purchases') }}</h2>
   <div class="mb-3">{{ choose_period('purchases') }}</div>
   {% if balloons['items'] %}
     {% set more = balloons.now - balloons.then %}

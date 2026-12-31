@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% from 'macro_cards.html' import to_missed %}
+{% from 'macro_help.html' import what -%}
 {% from 'discover/macro_discover.html' import about, below, choose, circles, covers, one, screen, worth_finding with context -%}
 
 {% block content %}
@@ -58,7 +59,7 @@
           <p id="stack-left" role="status"></p>
           {% if radars.wide %}
           <div class="radar-about">
-            <p>Each circle is a release you miss, in the sector of its decade. The closer to the middle, the more people have it.{% if radars.wide.releases|selectattr('is_wanted')|first %} <span class="radar-legend" aria-hidden="true"></span> A square is on your wantlist.{% endif %}</p>
+            <p>Each circle is a release you miss, in the sector of its decade. The closer to the middle, the more people have it.{% if radars.wide.releases|selectattr('is_wanted')|first %} <span class="radar-legend" aria-hidden="true"></span> A square is on your wantlist.{% endif %} {{ what('radar') }}</p>
             <h3>The closest to the middle</h3>
             <ol>
               {% for release in radars.wide.releases if release.number %}<li>{{ release.title }} <span class="text-body-secondary">{{ release.artists|map(attribute='name_artist')|map('plain_name')|join(', ') }}</span></li>{% endfor %}

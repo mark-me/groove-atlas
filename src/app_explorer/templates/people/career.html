@@ -1,10 +1,11 @@
 {# On the page of an artist and of a person: the galaxies they played in, as tracks. tape.js says about a block what it is #}
 {% if career %}
+{% from 'macro_help.html' import what -%}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/tape.css') }}" />
 <script type="module" src="{{ url_for('static', filename='tape.js') }}"></script>
 {% set who = (artist.name_artist if artist else person.name_artist)|plain_name %}
 <section id="career" class="{{ 'artist-part' if artist else 'record-part' }}">
-  <h2>Through the galaxies</h2>
+  <h2>Through the galaxies {{ what('career') }}</h2>
   <p>Each track is a galaxy of your collection, named after whom {{ who }} played with there. Its name opens the galaxy. In an empty stretch you have no album.
     {%- if career.qty_off %} {{ career.qty_off }} {{ 'album is' if career.qty_off == 1 else 'albums are' }} not on it, as {{ 'it has' if career.qty_off == 1 else 'they have' }} no year or {{ 'is' if career.qty_off == 1 else 'are' }} in no galaxy.{% endif %}</p>
   <div class="tape is-career" style="--width: {{ career.width }}px; --size: {{ career.size }}%">

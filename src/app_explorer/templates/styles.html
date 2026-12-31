@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
 {% import 'macro_cards.html' as card_macro -%}
 
 {# The same page with a style chosen. The id brings back the focus #}
@@ -17,7 +18,7 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
 <script type="module" src="{{ url_for('static', filename='styles.js') }}"></script>
-<h1 class="h3">Styles</h1>
+<h1 class="h3">Styles {{ what('styles') }}</h1>
 {% if map %}
 {% set shown = 6 %}
 <p class="styles-about">The closer two styles are, the more they share albums and artists in your collection. A larger dot is on more of your albums. Choose one to see its family, and below the map the albums that tie them.

@@ -25,6 +25,7 @@
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg" crossorigin="anonymous"></script>
     <!-- Worker -->
     <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='help.js') }}"></script>
 
     <!-- Custom styles for the home screen -->
     <style type="text/css">
@@ -109,6 +110,15 @@
     <svg class="waiting" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
       <g fill="none" stroke="#3FA9B5" stroke-width="2"><ellipse cx="32" cy="32" rx="28" ry="10"/><ellipse cx="32" cy="32" rx="28" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="28" ry="10" transform="rotate(120 32 32)"/><circle cx="60" cy="32" r="4" fill="#FFD166" stroke="none"/></g><circle cx="32" cy="32" r="6" fill="#FF7A59"/>
     </svg>
+    {# What the guide says about a part of the page: help.js fills it in, for the ? that was chosen #}
+    <div id="help-panel" class="help-panel" popover role="dialog" aria-labelledby="help-title" tabindex="-1">
+      <header>
+        <h2 id="help-title"></h2>
+        <button type="button" class="btn-close" popovertarget="help-panel" popovertargetaction="hide" aria-label="Close"></button>
+      </header>
+      <div id="help-text"></div>
+      <a id="help-more" target="groove-atlas-help">Read on in the guide</a>
+    </div>
     <footer class="text-body-secondary text-center small py-3 mt-auto">
       {{ year() }} • Groove Atlas • <span class="visually-hidden">Version</span> {{ app_version }}
       <p class="mb-0 mt-1 px-3">{% include 'discogs_notice.html' %}</p>

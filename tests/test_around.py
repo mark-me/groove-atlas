@@ -109,7 +109,7 @@ def test_everyone_leads_somewhere(load, client, orbits, band):
         "Player 100": "artist", "Ann O'Neil": "person", "Bob": None, "Player 101": None,
     }
     page = client.get("/artist/1").text.partition('id="around"')[2].partition("</section>")[0]
-    links = re.findall(r'href="([^"]+)"', page)
+    links = re.findall(r'(?<!class="what" )href="([^"]+)"', page)
     assert {"/artist/100", "/person/3", "https://www.discogs.com/artist/4", "https://www.discogs.com/artist/101"} == set(links)
     assert all(client.get(link).status_code == 200 for link in links if link.startswith("/"))
     assert page.count("at Discogs") == 2
