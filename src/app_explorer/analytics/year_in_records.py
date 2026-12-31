@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 
 from app_explorer.discogs_extractor.alike import LINE_UP
 
-from .artists import SQL_ALBUMS
+from .birthdays import by_age, known_music
 from .brought import brought_of
 from .growth import Added, entered_until
 from .keep import keep
@@ -18,8 +18,6 @@ FEW = 5
 IN_GALAXY, TIED = 3, 2
 # In sight at first: new artists, albums of the galaxy, and artists that were tied
 QTY_NEW, QTY_GALAXY, QTY_TIED = 6, 12, 6
-# The birthdays that are round
-ROUND = (100, 75, 50, 25)
 
 
 def years_with_page(file_db: str, today: dt.date) -> list:
@@ -96,9 +94,7 @@ class Year:
         found = {"year": self.year, "qty": len(self.came), "so_far": self.year == today.year, "months": months}
         if len(self.came) < FEW:
             return found
-        of_music = {
-            id_ for id_, is_of_music in self.all.albums.read_sql(f"SELECT id_release, is_of_music FROM {SQL_ALBUMS}").rows() if is_of_music
-        }
+        of_music = known_music(self.file_db)
         return found | {
             "artists": self.artists(), "styles": self.styles(), "galaxy": self.galaxy(), "tied": self.tied(),
             **self.oldest_and_newest(of_music), "birthdays": self.birthdays(of_music),
@@ -214,12 +210,8 @@ class Year:
             list: The oldest first, each with its `age` and its `records`, by title.
         """
         numbers = self.all.albums.album_of
-        last = self.came[-1]
-        found = defaultdict(list)
-        for id_release, record in self.records.items():
-            if id_release in of_music and record["year"] and numbers[id_release] <= last:
-                found[self.year + 1 - record["year"]].append(record)
-        return [{"age": age, "records": found[age]} for age in ROUND if age in found]
+        there = [record for id_release, record in self.records.items() if numbers[id_release] <= self.came[-1]]
+        return by_age(there, of_music, self.year + 1)
 
     def _of(self, year: int) -> list:
         """The numbers of the albums that came in a year."""

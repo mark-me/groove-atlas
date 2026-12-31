@@ -122,6 +122,7 @@ HELP = {
     "near": ("Labels near it", "collection/#label-near"),
     "music": ("When your music is from", "figures/#music-from"),
     "pressed": ("The music or your pressings", "figures/#pressed"),
+    "birthdays": ("Birthdays", "figures/#birthdays"),
     "reissues": ("From the time itself, or later?", "figures/#reissues"),
     "added": ("When you added them", "figures/#added"),
     "worth": ("What is it worth?", "figures/#worth"),

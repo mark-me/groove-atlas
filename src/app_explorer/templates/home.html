@@ -143,7 +143,7 @@
 </section>
 {% endif %}
 
-{% if cards.record or cards.missing or cards.person or cards.year %}
+{% if cards.record or cards.missing or cards.person or cards.year or birthday %}
 <section id="today" class="mb-4">
   <h2>Where to today?</h2>
   <ul class="today">
@@ -169,7 +169,11 @@
         <img src="{{ person.url_image or '/static/images/default_artist.png' }}" width="264" height="264" alt="" />
       {% endcall %}
     {% endif %}
-    {% if cards.year %}
+    {% if birthday %}
+      {% call card('Turns %d this year'|format(birthday.age), birthday.title, url_for('collection_item', id_release=birthday.id_release), 'By %s, from %d.'|format(birthday.artists|map(attribute='name')|join(', '), birthday.year), 'All the birthdays of this year', url_for('figures', _anchor='birthdays')) %}
+        <img src="{{ birthday.url_cover or '/static/icons/vinyl-record.svg' }}" width="264" height="264" alt="" />
+      {% endcall %}
+    {% elif cards.year %}
       {% set year = cards.year %}
       {% call card('When your music is from', 'Most is from %s'|format(year.year), url_for('figures', music=year.year, _anchor='chosen'), '%s of your %s.'|format('{:,}'.format(year.qty), albums(year.qty_all)), 'All the years', url_for('figures')) %}
         <svg class="today-figure" viewBox="-280 -280 560 560" aria-hidden="true">

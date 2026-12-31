@@ -4,6 +4,7 @@ from .album import Album
 from .around import Around
 from .artists import Artists
 from .balloons import balloons
+from .birthdays import birthdays
 from .brought import QTY_JUST_IN
 from .browse import browse, first_of_station
 from .career import galaxies_of
