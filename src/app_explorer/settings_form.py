@@ -8,7 +8,7 @@ from werkzeug.security import check_password_hash
 
 from app_explorer.currency import CURRENCIES, chosen_currency
 from app_explorer.schedule import DATES, DAYS, next_load
-from app_explorer.settings import WIKIDATA
+from app_explorer.settings import WIKIDATA, has_places
 
 
 def discogs(form: Mapping, settings: dict) -> tuple[dict, dict]:
@@ -103,7 +103,7 @@ def shown(settings: Mapping) -> dict:
     page = {
         "has_password": bool(settings["password"]),
         "has_ntfy": bool(settings["ntfy_url"]),
-        "has_places": settings["places"] == WIKIDATA,
+        "has_places": has_places(settings),
         "url": settings["url"],
         "currency": settings["currency"],
         "currencies": CURRENCIES,

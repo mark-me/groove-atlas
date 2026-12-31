@@ -73,9 +73,9 @@ from app_explorer.currency import other_than_account, symbol
 from app_explorer.help import blueprint as help_pages
 from app_explorer.hidden import HiddenError, bring_back, hide
 from app_explorer.login import add_login
-from app_explorer.names import is_label, name_without_page, plain_name
+from app_explorer.names import is_label, name_without_page, number_at_label, plain_name
 from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
-from app_explorer.settings import WIKIDATA, load_installation, load_settings, make_settings_file
+from app_explorer.settings import has_places, load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
 from log_config import logging
 
@@ -94,7 +94,8 @@ add_login(app, file_db)
 app.register_blueprint(help_pages)
 app.register_blueprint(settings_page)
 app.jinja_env.globals.update(
-    name_without_page=name_without_page, is_label=is_label, menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
+    name_without_page=name_without_page, is_label=is_label, number_at_label=number_at_label,
+    menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
     has_scenes=lambda: Path(file_db).exists() and Scenes(file_db=file_db).are_there(),
     has_styles=lambda: Path(file_db).exists() and Styles(file_db=file_db).are_there(),
 )
@@ -344,7 +345,7 @@ def artist(id_artist):
         career=galaxies_of(file_db, id_artist, person),
         has_connections=artists.has_connections(id_artist=id_artist),
         in_scenes=Scenes(file_db=file_db).of_person(id_artist),
-        comes_from=Places(file_db=file_db).of_artist(id_artist) if load_settings()["places"] == WIKIDATA else None,
+        comes_from=Places(file_db=file_db).of_artist(id_artist) if has_places(load_settings()) else None,
         title=plain_name(dict_artist["name_artist"]),
     )
 
@@ -717,8 +718,7 @@ def label(id_label: int):
     found = Labels(file_db=file_db).label(id_label)
     if found is None:
         abort(404)
-    has_places = load_settings()["places"] == WIKIDATA and len(found["albums"]) > 1
-    origins = Places(file_db=file_db).of_artists(found["artists"]) if has_places else None
+    origins = Places(file_db=file_db).of_label(found) if has_places(load_settings()) else None
     return render_template("collection_items/label.html", label=found, origins=origins, title=found["name"])
 
 
@@ -759,7 +759,7 @@ def styles():
 @app.route("/places")
 def places():
     """The map of where the artists come from. The script chooses the `place` and the layer in the address."""
-    is_on = load_settings()["places"] == WIKIDATA
+    is_on = has_places(load_settings())
     db = Places(file_db=file_db)
     return render_template(
         "places.html", is_on=is_on, map=db.all() if is_on and db.are_there() else None, title="Where your music comes from"

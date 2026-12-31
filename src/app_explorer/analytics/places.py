@@ -37,24 +37,25 @@ class Places(DBStorage):
         ).to_dicts()
         return found[0] if found else None
 
-    def of_artists(self, artists: dict) -> dict | None:
-        """Where some artists come from together, such as those of a label.
+    def of_label(self, label: dict) -> dict | None:
+        """Where the artists of a label come from.
 
         Args:
-            artists (dict): Their names, by id.
+            label (dict): The label, as `Labels.label` gives it: with its `albums`, and the names of its `artists` by id.
 
         Returns:
             dict | None: The `places`, that with the most artists first, each with its `id_place`, which is None
                 when only the country is known, its `name`, its `country` and the names of its `artists`; how
                 many artists are from other places (`qty_elsewhere`), and of how many nothing is known
-                (`qty_unknown`). None when it is known of fewer than two.
+                (`qty_unknown`). None with one album, or when it is known of fewer than two.
         """
-        if not artists or not self.are_there():
+        artists = label["artists"]
+        if len(label["albums"]) == 1 or not artists or not self.are_there():
             return None
         sql = f"SELECT id_artist, id_place, name_place, country FROM artist_place WHERE id_artist IN ({', '.join(map(str, artists))})"
         places = {}
         for row in self.read_sql(sql).to_dicts():
-            country = name_of(row["country"]) if row["country"] in countries() else None
+            country = name_of(_known(row["country"]))
             if not row["id_place"] and not country:
                 continue
             place = places.setdefault(row["id_place"] or country, {
@@ -93,7 +94,7 @@ class Places(DBStorage):
         known = {row["id_artist"]: row for row in self.read_sql(sql).to_dicts()}
         for id_artist, artist in artists.items():
             row = known.get(id_artist, {})
-            code = row.get("country") if row.get("country") in countries() else None
+            code = _known(row.get("country"))
             if row.get("id_place"):
                 x, y = project(row["longitude"], row["latitude"])
                 place = places.setdefault(row["id_place"], {
@@ -148,3 +149,8 @@ class Places(DBStorage):
 def name_of(code: str | None) -> str | None:
     """The name of a country by its code."""
     return countries()[code]["name"] if code else None
+
+
+def _known(code: str | None) -> str | None:
+    """The code of a country, None when it is not one of now."""
+    return code if code in countries() else None

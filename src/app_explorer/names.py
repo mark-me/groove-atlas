@@ -42,3 +42,12 @@ def is_label(id_label: int | None, name: str | None) -> bool:
         name (str | None): Its name there.
     """
     return bool(id_label and name) and not name.casefold().startswith("not on label")
+
+
+def number_at_label(catno: str | None) -> str | None:
+    """The number that a label gave a record. Discogs writes "none" for a record without one.
+
+    Args:
+        catno (str | None): The number as Discogs has it.
+    """
+    return None if (catno or "none").casefold() == "none" else catno

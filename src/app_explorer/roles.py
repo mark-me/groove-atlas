@@ -22,6 +22,11 @@ _BEHIND_THE_RECORD = re.compile(
 _PRODUCER = re.compile(r"produc", re.IGNORECASE)
 
 
+def _parts(role: str) -> list:
+    """The parts of a role, without the remarks between brackets, in which a comma can be too."""
+    return [re.sub(r"\s*\[[^\]]*\]", "", part).strip() for part in re.split(r",\s*(?![^\[]*\])", role or "")]
+
+
 # The same few thousand are on many records
 @lru_cache(maxsize=10_000)
 def on_the_record(role: str) -> tuple[str, ...]:
@@ -37,8 +42,7 @@ def on_the_record(role: str) -> tuple[str, ...]:
         tuple[str, ...]: The parts that count.
     """
     found = []
-    for part in re.split(r",\s*(?![^\[]*\])", role or ""):
-        part = re.sub(r"\s*\[[^\]]*\]", "", part).strip()
+    for part in _parts(role):
         if not part or _WRITER.search(part) or _LOOKED_BACK.search(part):
             continue
         if _MAKES_THE_MUSIC.search(part) or not _BEHIND_THE_RECORD.search(part):
@@ -94,8 +98,7 @@ def made(role: str) -> tuple[str, ...]:
         tuple[str, ...]: Such as "Recording" or "Design", each once.
     """
     found = []
-    for part in re.split(r",\s*(?![^\[]*\])", role or ""):
-        part = re.sub(r"\s*\[[^\]]*\]", "", part).strip()
+    for part in _parts(role):
         if _LOOKED_BACK.search(part) or _NOT_THE_MAKER.search(part):
             continue
         work = next((name for name, fits in _WORK if fits.search(part)), None)
