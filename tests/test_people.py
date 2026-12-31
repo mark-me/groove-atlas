@@ -63,7 +63,7 @@ def test_the_list_has_who_is_on_several_records_the_most_first(load, credit, peo
     assert people() == [("/person/50", "Max", "3", "Drums, Percussion"), ("/person/3", "Ann O&#39;Neil", "2", "Bass")]
 
 
-@pytest.mark.parametrize("role", ["Written-By", "Executive-Producer", "Liner Notes", "Assistant Engineer"])
+@pytest.mark.parametrize("role", ["Written-By", "Executive-Producer", "Liner Notes", "Assistant Engineer", "Product Manager"])
 def test_who_did_not_make_the_music_is_not_there(load, credit, people, client, role):
     load(14, 17)
     credit((50, "Max", role, 14, 17), (0, "No link", "Drums", 14, 17), (194, "Various", "Drums", 14, 17))

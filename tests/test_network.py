@@ -43,6 +43,9 @@ def ties(query):
         ("Recorded By, Mixed By", []),
         # In the making of the vinyl, not on the record
         ("Plated By", []),
+        # They arrange the work, not the music
+        ("Product Manager, Production Manager [Packaging]", []),
+        ("Tour Manager, Make-Up, Stylist, Contractor, Piano", ["Piano"]),
         ("Arranged By, Producer", ["Arranged By", "Producer"]),
         ("Executive-Producer", []),
         ("", []),
