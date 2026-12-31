@@ -25,9 +25,14 @@ You bring home a record, add it at Discogs, and load. The app then knows how it 
 
 **More of what came in** opens the others, up to twelve.
 
+![Three covers next to each other, each with a sentence in coral, such as Your first by Henry Mancini, and the title and artist](../../images/sketches/just-in.webp){ loading=lazy }
+
+The picture is a mock-up with a real collection, and its covers are blurred.
+
 ## Rules
 
 - **Newest** goes by the day it was added at Discogs, in the last thirty days. It does not matter how many loads there were since, so who loads each night sees the same as who loads each week.
+- **Three next to each other**, as large as each other; on a phone below each other. The newest one large was the other variant, but it looks too much like the record you may have forgotten, just below it.
 - **One sentence for each album**: the first in the table that is true. The page of the record has the rest.
 - **Earlier** is every album that was added before it. Of two that came in together, the first one added is the earlier one.
 - **Someone on it** has to play on it ([D5](../decisions.md#d5)). When there are more of them, it is the one on the most of your albums.
