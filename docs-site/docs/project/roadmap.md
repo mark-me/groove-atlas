@@ -6,6 +6,13 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
+## v0.16.0 · New on the shelf {#v0160}
+
+What to bring home from the shop, and what a year of that brought.
+
+- A page for **in the shop**, for on your phone: do you have this record, and what were you looking for · [Design](features/in-the-shop.md) · [#351](https://github.com/mark-me/groove-atlas/issues/351)
+- **Your year in records**: what came in, which artists and styles were new, and what it tied together · [Design](features/year-in-records.md) · [#352](https://github.com/mark-me/groove-atlas/issues/352)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
