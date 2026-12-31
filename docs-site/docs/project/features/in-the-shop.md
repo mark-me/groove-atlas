@@ -34,7 +34,8 @@ A page **In the shop**, made for a phone held in one hand, with two parts:
 ### To look for
 
 - **The list is of the app**, in a file `shopping.yml` next to the database, as with **Not for me**. A load and an update leave it alone. Nothing changes at Discogs ([D2](../decisions.md#d2)).
-- **What is on your wantlist** is in the same list, with its mark. It is taken off at Discogs, and the app says so.
+- **What is on your wantlist** is in the same list, with its mark: in a shop it does not matter where you wrote it down. It is taken off at Discogs, and the app says so.
+- **Only mine** leaves the wantlist out, as a long one can crowd out the few albums you chose yourself.
 - **In the order of the bins**: by the name of the artist, without "The", with a letter above each group. "Various" is at the end.
 - **Found it** takes an album off the list, with **Undo**. After the next load an album that you have is off the list by itself.
 - **Prices are not there.** What a shop asks depends on the pressing and its state, and the app knows neither.
@@ -42,6 +43,7 @@ A page **In the shop**, made for a phone held in one hand, with two parts:
 ### The page
 
 - **It works with one thumb** on a screen of 360 pixels wide, and nothing important needs pointing.
+- **It is a tab of Discover**. On a phone, **Home** has a button next to the search that leads to it.
 - **It needs a connection** with your own server, as every page.
 
 ## Not included
@@ -49,12 +51,7 @@ A page **In the shop**, made for a phone held in one hand, with two parts:
 - **Scanning a barcode.** A load does not keep barcodes, and one of a record you do not have would have to be asked of Discogs at that moment.
 - **Looking up any record at Discogs**, by an artist you do not have.
 - **Which shops there are**, and what they have.
-
-## Open questions
-
-- **Where is it?** In the menu under **Discover**, as a third tab, or as a button next to the search on **Home**. The advice is a tab, with that button on a phone only.
-- **One list or two?** The advice is one, with the wantlist in it: in a shop it does not matter where you wrote it down. A long wantlist can then crowd out the few albums you chose yourself; a switch **Only mine** solves that.
-- **Without a connection**: many shops have poor reception. The app keeps no pages on the phone on purpose, as they would show an old collection after a load. Only the list, with its date above it, could be an exception. The advice is to leave it out of the first version.
+- **The list without a connection**, while many shops have poor reception. The app keeps no pages on the phone on purpose, as they would show an old collection after a load. The list, with its date above it, could be an exception later.
 
 ## Done when
 

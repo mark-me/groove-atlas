@@ -21,18 +21,19 @@ A page for a year, to scroll through from top to bottom, with one thing at a tim
 3. **Where it went**: the galaxy that grew the most, compared with the year before.
 4. **The record that tied the most**: the one that brought together the most artists you had already, and who did that.
 5. **The oldest and the newest music** that came in.
-6. **Next year**: which of your albums then turn 25, 50 or another round number.
+6. **Next year**: which of your albums then turn 25, 50, 75 or 100.
 
 At the top you go to another year. From 1 December until 31 January **Home** has a card that leads to it.
 
 ## Rules
 
+- **It is one long page**, which **Years** in **Figures** leads to. It can be read back, and works without JavaScript.
 - **A record belongs to the year** in which you added it at Discogs. The page says so, as that need not be the year you bought it.
 - **An album counts once**, in the year of its first copy, as in [how the collection grew](growth.md). A second pressing is no news.
 - **The years when you entered your collection** have no page: the dates then say when you typed, not when you bought. The start is worked out as in [how the collection grew](growth.md).
 - **New** is what no album added before that year has: an artist, or a style. "Various" is never a new artist.
 - **A tie** is made by playing, not by writing or designing ([D5](../decisions.md#d5)). A record ties two artists when it is the first of your records that does.
-- **A round number** is every ten years, and 25 and 75. It goes by the year of the music, not of the pressing, as Discogs often knows no day.
+- **A round number** is 25, 50, 75 or 100. Every ten years as well would be 141 albums in 2027, instead of 33. It goes by the year of the music, not of the pressing, as Discogs often knows no day.
 - **The year that is not over** says **so far**.
 - **A part with nothing to tell** is not there. With fewer than five albums, the page only has what came in.
 - **What you sold** is not in it, as Discogs does not list it any more. The page says so, as an old year can change by it.
@@ -43,11 +44,6 @@ At the top you go to another year. From 1 December until 31 January **Home** has
 - **What you played**, as the app does not know that.
 - **A picture to share.** The covers are for your own use at home, by the rules of Discogs.
 - **Comparing with other collectors.**
-
-## Open questions
-
-- **Where is it?** As a page that **Years** in **Figures** leads to, or as a tab of its own. The advice is the first: it is about one year, and most of the time nobody looks for it.
-- **How is it told?** One long page, or a card for each part that you go through as [the stack](discover-radar.md) in **Discover**. The advice is one long page: it can be read back, and works without JavaScript.
 
 ## Done when
 

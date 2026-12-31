@@ -73,6 +73,7 @@ nav = [
         { "What You Miss, in Your Own Universe" = "project/features/open-stars.md" },
         { "A New First Page" = "project/features/home-page.md" },
         { "A Record You May Have Forgotten" = "project/features/forgotten-record.md" },
+        { "Just In" = "project/features/just-in.md" },
         { "A Menu That Follows Your Questions" = "project/features/find-your-way.md" },
         { "The Menu and the Foot" = "project/features/menu.md" },
         { "Settings in the App" = "project/features/settings.md" },
@@ -105,6 +106,7 @@ nav = [
         { "The Year of the Music and of the Pressing" = "project/features/two-years.md" },
         { "Through the Years" = "project/features/through-the-years.md" },
         { "Your Year in Records" = "project/features/year-in-records.md" },
+        { "Records with a Birthday" = "project/features/birthdays.md" },
         { "What the Collection Is Worth" = "project/features/collection-value.md" },
         { "Rare and Wanted" = "project/features/rare-and-wanted.md" },
       ] },
@@ -121,6 +123,7 @@ nav = [
         { "Nearly Complete" = "project/features/nearly-complete.md" },
         { "An Evening of Records" = "project/features/an-evening.md" },
         { "In the Shop" = "project/features/in-the-shop.md" },
+        { "A List to Give From" = "project/features/gift-list.md" },
       ] },
       { "Connections" = [
         { "Who Turns Up on Records by Others" = "project/features/people-explained.md" },
