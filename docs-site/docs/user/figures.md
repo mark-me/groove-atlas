@@ -27,6 +27,27 @@ Choose a year in one of the two pictures to see its records below it.
 - **From the time itself, or later?**{ #reissues } has a bar for each decade of music: how many of your records were pressed in the year that music came out, how many later, and of how many Discogs does not know both years. The parts add up to the decade.
 - **From the time itself** does not say that yours is the first pressing: a year can have more than one, and Discogs does not say which came first.
 
+## 🎁 Your year in records {#year-in-records}
+
+![The top of the page of a year: how many albums came in, as a stack of small covers for each month](../images/screens/year.webp){ .screenshot loading=lazy }
+
+**Look back on a year**, below the bars of **When you added them**, opens the story of a year. From 1 December until 31 January **Home** leads to it too. It has:
+
+- **What came in**, as a stack of covers for each month.
+- **Who and what was new**: the artists you had nothing by before that year, and the styles no album had. A group named after someone you had already is not new.
+- **The galaxy that grew the most**: the one of [your universe](home.md#universe) that got a larger part of this year than of the year before.
+- **The record that brought the most artists together.** Who plays on it, also plays on albums by those artists, and no earlier record of yours tied them to this one.
+- **The oldest and the newest music**, by the year of the music.
+- **Birthdays**: which of your albums turn 25, 50, 75 or 100 in the next year.
+
+Good to know:
+
+- **The dates are those at Discogs**: the day you added a record, which need not be the day you bought it.
+- **The years in which you entered your collection** have no page, as those dates only say when you typed.
+- **An album counts once**, by its first copy.
+- **What you sold** is not in it, so an old year can change.
+- **With fewer than five albums** the page only shows what came in. A part with nothing to tell is not there.
+
 ## 💶 Value {#value}
 
 ![The value of a collection at each load, as a wave that rises, with a line through the middle](../images/screens/value.webp){ .screenshot loading=lazy }

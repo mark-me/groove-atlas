@@ -1,0 +1,171 @@
+/* The story of a year, to scroll through: one thing at a time */
+.year section {
+    padding-block: 2.5rem;
+    border-bottom: 1px solid var(--groove-line);
+}
+
+.year h1,
+.year section > h2 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.625rem, 5vw, 2.5rem);
+    overflow-wrap: anywhere;
+}
+
+.year em {
+    color: var(--groove-coral);
+    font-style: normal;
+}
+
+.year h3 {
+    font-size: 1.125rem;
+}
+
+.year img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.year ul,
+.year ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.year details {
+    margin-top: 1rem;
+}
+
+.year details > :not(summary) {
+    margin-top: 1rem;
+}
+
+/* A stack for each month, two covers wide and all of one scale. On a small screen it slides sideways */
+.year-months {
+    margin-bottom: 1rem;
+    overflow-x: auto;
+}
+
+.year-months ol {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(5rem, 1fr));
+    gap: .5rem;
+    min-width: max-content;
+}
+
+.year-months li {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    text-align: center;
+}
+
+.year-months li div {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: .25rem;
+    width: 5.25rem;
+    margin: 0 auto .375rem;
+}
+
+.year-months img {
+    width: 2.5rem;
+}
+
+.year-months b {
+    color: var(--groove-yellow);
+}
+
+.year-months abbr {
+    color: var(--bs-secondary-color);
+    text-decoration: none;
+}
+
+.year-covers {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.year-covers img {
+    width: 100%;
+    margin-bottom: .5rem;
+}
+
+.year-covers :is(b, span) {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.year-covers span,
+.year-tied span,
+.year-about {
+    color: var(--bs-secondary-color);
+}
+
+.year-tied b {
+    display: block;
+}
+
+.year :is(.year-covers, .year-tied, h3, .year-two p) a {
+    color: #F1F5F6;
+}
+
+.year-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+}
+
+.year-row + h3 {
+    margin-top: 1.25rem;
+}
+
+.year-one,
+.year-two {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.year-tied {
+    display: grid;
+    gap: .75rem 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+.year-tied li {
+    display: grid;
+    gap: .75rem;
+    align-items: center;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+}
+
+.year-two p {
+    margin: .5rem 0 0;
+}
+
+.year-large {
+    display: block;
+    color: var(--groove-coral);
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+.year-about {
+    margin-top: 1.5rem;
+    font-size: .875rem;
+}
+
+@media (min-width: 768px) {
+    .year-one {
+        grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .year-two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

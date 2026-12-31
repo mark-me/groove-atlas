@@ -1,6 +1,6 @@
 """What each album brought to the collection, compared with everything that was there before it.
 
-**Just in** on the first page asks it of one album.
+**Just in** on the first page asks it of one album, and `year_in_records` of a year.
 """
 
 import datetime as dt
@@ -38,6 +38,9 @@ class Brought:
         """
         self.albums = Albums(file_db=file_db)
         self.players, self.leaders = self.albums.players(), self.albums.leaders()
+        # Who each artist counts as, itself or the member that a group is named after
+        everyone = {artist for by in self.albums.artists.values() for artist in by}
+        self._counts_as = self.albums.leaders({artist: {artist} for artist in everyone})
         added = Added(file_db)
         self.day = {}
         for id_release, day in added.first_days().items():
@@ -64,7 +67,7 @@ class Brought:
         before = album if before is None else before
         heads = {head for head in self.leaders.get(album, ()) if self._first_by[head] >= before}
         by = self.albums.artists.get(album, set())
-        return sorted((artist for artist in by if self.albums.leaders({album: {artist}})[album] & heads), key=self._by_name)
+        return sorted((artist for artist in by if self._counts_as[artist] & heads), key=self._by_name)
 
     def known_player(self, album: int) -> tuple[int, int] | None:
         """Someone who plays on an album and on an earlier one by others.
@@ -83,6 +86,11 @@ class Brought:
 
     def _by_name(self, person: int) -> tuple:
         return self.albums.names.get(person, "").casefold(), person
+
+
+def brought_of(file_db: str) -> Brought:
+    """The albums with what they brought, kept until the collection changes. For who reads it only."""
+    return keep("brought", file_db, lambda: Brought(file_db))
 
 
 def _first(having: dict) -> dict:
@@ -116,7 +124,7 @@ def _just_in(file_db: str, records: dict, day: dt.date) -> list:
     since = day - dt.timedelta(DAYS)
     if not any(since <= one <= day for one in Added(file_db).days()):
         return []
-    all_ = Brought(file_db)
+    all_ = brought_of(file_db)
     new = [album for album, came in all_.day.items() if since <= came <= day and came not in all_.entered]
     new = [album for album in sorted(new, reverse=True) if all_.albums.first[album] in records]
     return [records[all_.albums.first[album]] | {"brought": _brought(file_db, all_, records, album)} for album in new[:QTY_ALL]]

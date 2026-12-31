@@ -1,0 +1,123 @@
+{% extends 'layout.html' %}
+{% import 'macro_cards.html' as card_macro -%}
+{# Not `year`, which the foot of the page uses #}
+{% set this = found.year %}
+
+{% macro to_record(record) %}{{ url_for('collection_item', id_release=record.id_release) }}{% endmacro %}
+{% macro cover(record, size) %}<img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="{{ size }}" height="{{ size }}" loading="lazy" alt="" />{% endmacro %}
+
+{# Small covers next to each other, each with its name for who does not see it #}
+{% macro row(records) %}
+<ul class="year-row">
+  {% for record in records %}<li><a href="{{ to_record(record) }}" title="{{ record.title }}, {{ record.artists|map(attribute='name')|join(', ') }}">{{ cover(record, 64) }}<span class="visually-hidden">{{ record.title }}, {{ record.artists|map(attribute='name')|join(', ') }}</span></a></li>{% endfor %}
+</ul>
+{% endmacro %}
+
+{# A larger cover with a line above and one below its title #}
+{% macro with_cover(record, name, text) %}
+<li><a href="{{ to_record(record) }}" tabindex="-1" aria-hidden="true">{{ cover(record, 176) }}</a><b>{{ name }}</b><span>{{ text }}</span></li>
+{% endmacro %}
+
+{% macro one_of(record, head) %}
+<div>
+  <h3>{{ head }}</h3>
+  <a href="{{ to_record(record) }}" tabindex="-1" aria-hidden="true">{{ cover(record, 240) }}</a>
+  <p><b class="year-large">{{ record.year }}</b><a href="{{ to_record(record) }}">{{ record.title }}</a><br />{{ card_macro.by_names(record.artists) }}</p>
+</div>
+{% endmacro %}
+
+{% macro artist(one) %}<a href="{{ url_for('artist', id_artist=one.id_artist) }}">{{ one.name }}</a>{% endmacro %}
+
+{% macro tied_to(some) %}
+<ul class="year-tied">
+  {% for one in some %}
+  <li><a href="{{ to_record(one.record) }}" tabindex="-1" aria-hidden="true">{{ cover(one.record, 64) }}</a>
+    <span><b>{{ artist(one) }}</b>{% if one.who %} by {{ one.who[:2]|join(' and ') }}{% if one.who|length > 2 %} and {{ one.who|length - 2 }} more{% endif %}{% else %} plays on it{% endif %}</span></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/year.css') }}" />
+<div class="year">
+  <nav class="pills" aria-label="Another year">
+    {% for other in years %}<a class="pill{% if other == this %} is-on" aria-current="page{% endif %}" href="{{ url_for('year_in_records', year=other) }}">{{ other }}</a>{% endfor %}
+  </nav>
+
+  <section id="came-in">
+    <h1>{{ this }} brought you <em>{{ card_macro.albums(found.qty) if found.qty else 'no albums' }}</em>{% if found.so_far %} so far{% endif %}</h1>
+    {% if found.qty %}
+    <div class="year-months" tabindex="0" role="group" aria-label="The albums of each month">
+      <ol>
+        {% for month in found.months %}
+        <li>
+          <div>{% for record in month.records %}<a href="{{ to_record(record) }}" tabindex="-1" title="{{ record.title }}, {{ record.artists|map(attribute='name')|join(', ') }}">{{ cover(record, 40) }}</a>{% endfor %}</div>
+          <b>{{ month.records|length or '' }}</b><abbr title="{{ month.name }}">{{ month.name[:3] }}</abbr>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <p><a href="{{ url_for('figures', added=this) }}#chosen">All that you added in {{ this }}, as a list</a></p>
+    {% endif %}
+  </section>
+
+  {% if found.artists %}
+  <section id="new-artists">
+    <h2><em>{{ found.artists|length }} {{ 'artist' if found.artists|length == 1 else 'artists' }}</em> {{ 'was' if found.artists|length == 1 else 'were' }} new to your shelf</h2>
+    <ul class="year-covers">{% for one in found.artists[:qty_new] %}{{ with_cover(one.record, artist(one), one.record.title) }}{% endfor %}</ul>
+    {% if found.artists|length > qty_new %}
+    <details><summary>And {{ found.artists|length - qty_new }} more</summary><p>{% for one in found.artists[qty_new:] %}{{ artist(one) }}{% if not loop.last %}, {% endif %}{% endfor %}</p></details>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if found.styles %}
+  <section id="new-styles">
+    <h2>Your first {% for style in found.styles %}<em>{{ style.name }}</em>{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}</h2>
+    <ul class="year-covers">{% for style in found.styles %}{{ with_cover(style.record, '<a href="%s">%s</a>'|safe|format(to_record(style.record), style.record.title), style.name) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if found.galaxy %}
+  {% set galaxy = found.galaxy %}
+  <section id="galaxy">
+    <h2><em>{{ galaxy.name }}</em> grew the most</h2>
+    <p>{{ galaxy.part }}% of what came in is in <a href="{{ url_for('home', galaxy=galaxy.id_galaxy) }}">this galaxy</a>, against {{ galaxy.part_before }}% the year before.</p>
+    {{ row(galaxy.records[:qty_galaxy]) }}
+    {% if galaxy.records|length > qty_galaxy %}<details><summary>And {{ galaxy.records|length - qty_galaxy }} more</summary>{{ row(galaxy.records[qty_galaxy:]) }}</details>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if found.tied %}
+  {% set tied = found.tied %}
+  <section id="tied">
+    <h2>One record brought <em>{{ tied.to|length }} artists</em> together</h2>
+    <div class="year-one">
+      <a href="{{ to_record(tied.record) }}" tabindex="-1" aria-hidden="true">{{ cover(tied.record, 240) }}</a>
+      <div>
+        <h3><a href="{{ to_record(tied.record) }}">{{ tied.record.title }}</a></h3>
+        <p>{{ card_macro.by_names(tied.record.artists) }}{% if tied.record.year %}, {{ tied.record.year }}{% endif %}. Who plays on it also plays with these artists on your shelf, whom nothing tied to {{ tied.record.artists|map(attribute='name')|join(' or ') }} before:</p>
+        {{ tied_to(tied.to[:qty_tied]) }}
+        {% if tied.to|length > qty_tied %}<details><summary>And {{ tied.to|length - qty_tied }} more</summary>{{ tied_to(tied.to[qty_tied:]) }}</details>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if found.oldest %}
+  <section id="oldest-newest">
+    <h2>From <em>{{ found.oldest.year }}</em> to <em>{{ found.newest.year }}</em></h2>
+    <div class="year-two">{{ one_of(found.oldest, 'The oldest music') }}{{ one_of(found.newest, 'The newest music') }}</div>
+  </section>
+  {% endif %}
+
+  {% if found.birthdays %}
+  <section id="birthdays">
+    <h2>In {{ this + 1 }} they {{ 'had' if this + 1 < this_year else 'have' }} a <em>birthday</em></h2>
+    {% for one in found.birthdays %}<h3>{{ one.age }} years: {{ card_macro.albums(one.records|length) }}</h3>{{ row(one.records) }}{% endfor %}
+  </section>
+  {% endif %}
+
+  <p class="year-about">By the day you added a record at Discogs, which need not be the day you bought it. An album counts once, by its first copy. What you sold since is not in it, so an old year can change.</p>
+</div>
+{% endblock %}

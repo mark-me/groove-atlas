@@ -12,7 +12,7 @@ from .discover import QTY_PER_ARTIST, Discover, look_for, radars
 from .evening import Evening
 from .families import Families
 from .figures import Figures, rays
-from .home import first_page
+from .home import first_page, records_of
 from .keep_playing import goes_on_with, videos_of
 from .label_missing import QTY_ROW, label_missing
 from .labels import Labels
@@ -38,3 +38,4 @@ from .wanted import Wanted, queues
 from .who_played import WhoPlayed
 from .works import by_decade, choose_work, works
 from .worth_finding import reasons, worth_finding
+from .year_in_records import QTY_GALAXY, QTY_NEW, QTY_TIED, year_in_records, years_with_page

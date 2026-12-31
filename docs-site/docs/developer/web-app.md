@@ -36,6 +36,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/places` | The map of where the artists come from, when that is [turned on](../user/settings.md#places). The script `places.js` goes by `place=`, the number of a place at Wikidata, and by the layer in the address |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
+| `/figures/year/<year>` | What a year brought. Not found for a year in which the collection was being entered, or one that is still to come |
 | `/figures/value` | What the collection is worth at each load, and what changed the prices. `since=` is the period, `by=` what to divide the change by, and `group=` the one of those to show the records of. `/figures` with one of these leads here |
 | `/figures/rare` | The records that many people want and few have |
 | `/config/loading`, `/config/discogs`, `/config/password` | A tab of the [settings](#settings); the first also starts a load and shows how far it is. `/config` opens the one for Discogs as long as the app has no access, and else the one for loading |
@@ -188,6 +189,8 @@ The name of an album is in that page once, in the list. `static/universe.js` giv
 `first_page` in `analytics/home.py` gives the universe and the cards below it. The day decides which release and which person a card has, and not where the stars are, so those are kept apart. `keep` in `analytics/keep.py` keeps the answer in memory, as working it out takes a few times as long as the page, until the database, `hidden.yml` or the day is another. **Discover** keeps what it found for the last choices in the same way.
 
 `just_in` in `analytics/brought.py` gives the newest albums, each with the first sentence that is true. `Brought` has the albums in the order in which they came, and answers what an album has that nothing below a number had: its own number for what it brought at that moment, or the first number of a year for what was new in that year.
+
+`year_in_records` in `analytics/year_in_records.py` is the page of a year, with a method of `Year` for each part. A part without an answer is None or empty, and then the page leaves it out. `years_with_page` says which years have one, by `entered_until`, and `year_of_card` which one the first page leads to.
 
 `forgotten` in `analytics/forgotten.py` chooses the record below the cards. `Forgotten.all` finds which can be it, with their reasons. A new reason needs a line there, and one in `home.html`.
 

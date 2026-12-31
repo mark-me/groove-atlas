@@ -76,6 +76,8 @@ The button is there when thirty albums or more came after the start, over at lea
 
 How the app finds what belongs together is explained on the website, in [From Alike to Galaxies](https://mark-me.github.io/groove-atlas/graphs/galaxies/).
 
+From 1 December until 31 January, the first page also leads to [your year in records](figures.md#year-in-records).
+
 ## ✨ Just in {#just-in}
 
 Your three newest albums, each with what it brought to your collection.
