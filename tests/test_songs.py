@@ -216,3 +216,12 @@ def test_before_a_load_has_looked_nothing_breaks(shelf, client, app_dir):
     assert "The next load does." in client.get("/songs").text
     assert client.get("/collection_item/1").status_code == 200
     assert client.get("/song/a-tune").status_code == 404
+
+
+def test_an_artist_without_a_page_has_no_link_on_the_page_of_a_song(shelf, client):
+    shelf((1, [501, 194], [("A Tune", ["Ann Bee"])]), (2, [502], [("A Tune", ["Ann Bee"])]))
+
+    page = client.get("/song/a-tune").text
+
+    assert 'href="/artist/501"' in page and "Various" in page
+    assert 'href="/artist/194"' not in page
