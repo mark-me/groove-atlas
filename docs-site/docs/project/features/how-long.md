@@ -16,6 +16,10 @@ There is an hour before you have to go, or only time for one side. The app knows
 
 On **An evening**, next to the way from one artist to another: **By the time you have**. You choose one side, half an hour, three quarters, an hour, or an hour and a quarter. Below that are three of your records that fit, each with how long it takes. **Three others** gives three more.
 
+![The choice of three quarters of an hour, and below it three records of 40, 43 and 44 minutes, each with a large cover](../../images/sketches/how-long.webp){ loading=lazy }
+
+The picture is a mock-up with a real collection, and its covers are blurred.
+
 ## Rules
 
 - **It fits** when it is at most five minutes shorter than the time you have, and never longer.
@@ -30,12 +34,8 @@ On **An evening**, next to the way from one artist to another: **By the time you
 ## Not included
 
 - **Keeping what you played.**
-- **A whole evening of hours**, unless variant B below is chosen. [An evening](an-evening.md) has seven records, about five hours.
+- **A stack of records until a time**, such as from half past eight until eleven. It was tried: most often there is time for one record, and then you like to choose yourself. For a whole evening there is [An evening](an-evening.md).
 - **Looking up lengths elsewhere.**
-
-## Open questions
-
-- **How do you choose?** Three records that fit the time, or a stack of them until a time, such as from half past eight until eleven. The advice is the three records: most often there is time for one, and then you like to choose yourself.
 
 ## Done when
 
