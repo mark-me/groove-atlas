@@ -8,6 +8,12 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 
 **Risk** is how likely the problem is to bite, and how bad it is when it does.
 
+## 💿 Discogs {#discogs}
+
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| The terms of the Discogs API do not allow showing data that is more than six hours older than what Discogs has. The app shows what the last load found, and everything cannot be fetched again in that time. Waits for a decision, after asking Discogs | Medium | Discogs could ask to change the app, or withdraw the access of who uses it. Nothing in the app goes wrong by it | [#361](https://github.com/mark-me/groove-atlas/issues/361) |
+
 ## 🧰 Development {#development}
 
 | Issue | Risk | Impact | More |

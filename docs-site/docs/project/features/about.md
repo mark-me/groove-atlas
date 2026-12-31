@@ -59,7 +59,7 @@ From the [terms of its API](https://support.discogs.com/hc/en-us/articles/360009
 
 - **A list of every package.** `uv.lock` in the source code has them all.
 - **A privacy statement**, as the app has one user, and it is their own.
-- **How old the data may be.** The app shows what the last load found, and About says when that was. Whether the terms ask for more has to be looked up first.
+- **How old the data may be.** The app shows what the last load found, and About says when that was. That is honest, but not what the terms ask: six hours at most. It is a [known issue](../known-issues.md#discogs) of its own ([#361](https://github.com/mark-me/groove-atlas/issues/361)).
 
 ## Done when
 
