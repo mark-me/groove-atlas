@@ -6,9 +6,14 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.13.0 · Theme to be chosen {#v0130}
+## v0.13.0 · Where it comes from {#v0130}
 
+The app says where your music comes from: the places, the labels and the people behind them. And it explains itself where you are looking.
+
+- A map of where your artists come from, with a layer for where their records were pressed; the places come from Wikidata, when you turn it on · [Design](features/places.md) · [#306](https://github.com/mark-me/groove-atlas/issues/306)
+- A label has a page: who made its sound and its look, who plays on it, and which labels are near · [Design](features/label-page.md) · [#307](https://github.com/mark-me/groove-atlas/issues/307)
 - ✅ A **?** at a part of a page opens what the user guide says about it, on the page itself · [Design](features/help-on-the-page.md) · [#295](https://github.com/mark-me/groove-atlas/issues/295)
+- A page with nothing to show says why, with a small picture and what you can do · [Design](features/nothing-to-show.md) · [#308](https://github.com/mark-me/groove-atlas/issues/308)
 
 ## Not planned yet {#not-planned}
 
