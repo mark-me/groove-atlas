@@ -4,6 +4,7 @@ import datetime as dt
 import random
 
 from .figures import Figures, rays
+from .forgotten import forgotten
 from .growth import growth
 from .keep import keep
 from .look import look
@@ -18,7 +19,7 @@ from .worth_finding import worth_finding
 MOST = 12
 
 
-def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int | None = None, artist: str = "", until: int | None = None, missed: str = "") -> dict:
+def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int | None = None, artist: str = "", until: int | None = None, missed: str = "", another: int | None = None) -> dict:
     """What the first page shows on a day.
 
     Args:
@@ -29,17 +30,21 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         artist (str): The name of the artist to light up.
         until (int | None): The step of `growth` to show.
         missed (str): The `key` of the missed album to show a card of.
+        another (int | None): The record that may be forgotten to show another one than.
 
     Returns:
-        dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, and the `cards`.
+        dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, the `cards`,
+            and the record that may be `forgotten`.
     """
     # Working it out takes a few times as long as the page. The picture is the same every day
     found = keep("universe", file_db, lambda: picture(file_db))
+    shown = keep("home", file_db, lambda: cards(file_db, day), day)
     return {
         "universe": found,
         "look": look(file_db, found, galaxy, album, artist, until, missed) if found else None,
         "needs_load": found is None and not Universe(file_db=file_db).is_there(),
-        "cards": keep("home", file_db, lambda: cards(file_db, day), day),
+        "cards": shown,
+        "forgotten": forgotten(file_db, _records(file_db), day, shown["record"]["id_release"] if shown["record"] else None, another),
     }
 
 
@@ -95,13 +100,18 @@ def cards(file_db: str, day: dt.date) -> dict:
         dict: The `record` of today, a release that is `missing`, a `person` on many records and the
             `year` that most music is from. Each is None without an answer.
     """
-    records = Tuner(file_db).records()
+    records = _records(file_db)
     return {
         "record": Today(file_db).record(records, day),
         "missing": worth_finding(file_db, day),
         "person": People(file_db=file_db).often(MOST, lambda people: _of_the_day("person", day, people)),
         "year": _year(file_db),
     }
+
+
+def _records(file_db: str) -> dict:
+    """The collection, as `Tuner.records` gives it. For who reads it only, as it is kept."""
+    return keep("records", file_db, lambda: Tuner(file_db).records())
 
 
 def _of_the_day(kind: str, day: dt.date, some: list):

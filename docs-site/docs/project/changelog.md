@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**When did you last play this one?**](../user/home.md#forgotten), on the first page, shows a record you may have forgotten and why it is this one, another each day. No load is needed ([#343](https://github.com/mark-me/groove-atlas/issues/343)).
+
 ## 📦 v0.14.1 {#v0141}
 
 <span class="md-tag">Release</span>

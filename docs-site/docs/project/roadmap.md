@@ -12,7 +12,7 @@ What to play from what you have, and who ties it together.
 
 - **Scenes** shows the families among your bands: who went from one to another · [Design](features/band-families.md) · [#341](https://github.com/mark-me/groove-atlas/issues/341)
 - **Discover** makes an evening of seven records, from one artist to another · [Design](features/an-evening.md) · [#342](https://github.com/mark-me/groove-atlas/issues/342)
-- **Home** shows a record you may have forgotten, and why that one · [Design](features/forgotten-record.md) · [#343](https://github.com/mark-me/groove-atlas/issues/343)
+- ✅ **Home** shows a record you may have forgotten, and why that one · [Design](features/forgotten-record.md) · [#343](https://github.com/mark-me/groove-atlas/issues/343)
 - The network has the members of your bands who play on a record of another artist of yours, also when you have no record of their own · [Design](features/band-members.md) · [#338](https://github.com/mark-me/groove-atlas/issues/338)
 
 ## Not planned yet {#not-planned}

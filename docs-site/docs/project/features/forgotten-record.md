@@ -6,7 +6,7 @@ icon: lucide/archive-restore
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.15.0](../roadmap.md#v0150) | Planned | [#343](https://github.com/mark-me/groove-atlas/issues/343) | [User guide](../../user/home.md#today) · [A new first page](home-page.md) · [Your collection as a universe](universe.md) · [A collection to wander through](collection-pages.md) · [D1](../decisions.md#d1) · [D2](../decisions.md#d2) |
+| [v0.15.0](../roadmap.md#v0150) | Done | [#343](https://github.com/mark-me/groove-atlas/issues/343) | [User guide](../../user/home.md#today) · [A new first page](home-page.md) · [Your collection as a universe](universe.md) · [A collection to wander through](collection-pages.md) · [D1](../decisions.md#d1) · [D2](../decisions.md#d2) |
 
 ## Why
 
@@ -49,17 +49,17 @@ The picture is a mock-up with a real collection, and its cover is blurred.
 
 ## Done when
 
-- [ ] **Home** shows one such record a day, with its reasons, by these rules, checked by a test
-- [ ] It is never the record that **Out of your collection** has that day, checked by a test
-- [ ] **Another one** gives another, also without JavaScript
-- [ ] Without such a record the part is not there, checked by a test
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it, and says that the app does not know what you play
+- [x] **Home** shows one such record a day, with its reasons, by these rules, checked by a test
+- [x] It is never the record that **Out of your collection** has that day, checked by a test
+- [x] **Another one** gives another, also without JavaScript
+- [x] Without such a record the part is not there, checked by a test
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it, and says that the app does not know what you play
 
 ## How it is built {#how}
 
 - **No new load is needed**: the day is in `collection_items`, the outsiders are in `album_place`, and the styles in `release_styles`.
-- **What is of today** is chosen in `analytics/today.py`, and this can be chosen in the same way.
+- **`analytics/forgotten.py`** has the rules, with their numbers at the top. What it finds is kept until the day or the collection changes, as it takes half a second.
 
 | Tried on 1,412 albums | Two reasons or more | One or more |
 | --------------------- | ------------------- | ----------- |
