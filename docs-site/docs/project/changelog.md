@@ -11,6 +11,7 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - [Years](../user/figures.md#years) has a switch: count your records by the year of the music, or by that of your pressings. Below it is how much of each decade you have from the time itself, and how much was pressed later ([#265](https://github.com/mark-me/groove-atlas/issues/265)).
+- [People](../user/connections.md#people) opens with an example on its tape: the album that most of the twelve are on, with its cover and what each did there. And its search finds everyone on your records: who is not in the list is below it, with why ([#274](https://github.com/mark-me/groove-atlas/issues/274)).
 - The page of [a record](../user/collection.md#record) has your other pressings of the album next to each other, to go from one to another ([#273](https://github.com/mark-me/groove-atlas/issues/273)).
 - [Connections](../user/connections.md#connections) says why it opens with the artist it does, and offers others to start from: the next best connected ones, one at random, and who you were with the last time ([#264](https://github.com/mark-me/groove-atlas/issues/264)).
 - A video plays on the page of a record, or of an album you miss, on [a television](../user/collection.md#television) that takes the place of the turntable. It opened in a new tab ([#289](https://github.com/mark-me/groove-atlas/issues/289)).

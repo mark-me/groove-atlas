@@ -7,7 +7,7 @@
 <script type="module" src="{{ url_for('static', filename='tape.js') }}"></script>
 <div class="card">
   <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
-    <b>The people behind your records</b>
+    <h1 class="h5 mb-0">Who turns up on records by different artists</h1>
     <form action="{{ url_for('people') }}" role="search">
       {# Filters while you type, and with Enter #}
       <input class="form-control form-control-sm" type="search" name="q" placeholder="Search" aria-label="Name" value="{{ text_search }}"
@@ -19,13 +19,14 @@
       <p>{{ '{:,}'.format(found.qty) }} {{ 'person who is' if found.qty == 1 else 'people who are' }} on {{ qty_records }} or more of your albums by others, not counting those of their own groups.</p>
       {% if found.tape %}
         {% set tape = found.tape %}
-        {{ people_macro.on_tape(tape) }}
+        {% if found.example %}<p>Each block is one of your albums, at the year of its music. Blocks above each other are the same album, with these people on it together. One is lit as an example; choose another to see who is on that.</p>{% endif %}
+        <div class="tape-example">{{ people_macro.on_tape(tape, found.example) }}</div>
         {% if tape.without_year %}<p class="small text-body-secondary">{{ tape.without_year }} of their albums {{ 'has' if tape.without_year == 1 else 'have' }} no year, and {{ 'is' if tape.without_year == 1 else 'are' }} only in the numbers below.</p>{% endif %}
       {% endif %}
       {# On a phone the table moves sideways, not the page #}
       <div class="table-responsive">
       <table class="table table-hover align-middle">
-        <thead><tr><th><span class="visually-hidden">Picture</span></th><th>Name</th><th class="text-end">Records</th><th>Mostly</th></tr></thead>
+        <thead><tr><th><span class="visually-hidden">Picture</span></th><th>Name</th><th class="text-end">Albums</th><th>Mostly</th></tr></thead>
         {% for person in found.people %}
         <tr>
           <td style="width: 3.5rem;">{{ people_macro.picture_small(person) }}</td>
@@ -37,10 +38,22 @@
       </table>
       </div>
       {{ paging_macro.to_other_pages(found, 'people', {'q': text_search or none}) }}
-    {% elif text_search %}
-      <p class="mb-0">Nobody on {{ qty_records }} or more of your albums by others has “{{ text_search }}” in their name.</p>
-    {% else %}
+    {% elif text_search and not found.others %}
+      <p class="mb-0">Nobody on your records has “{{ text_search }}” in their name.</p>
+    {% elif not text_search %}
       <p class="mb-0">Nobody is on {{ qty_records }} or more of your albums by others.</p>
+    {% endif %}
+    {% if found.others %}
+      <section id="others">
+        <h2 class="h5{% if found.people %} mt-4{% endif %}">{{ 'Also on your records' if found.people else 'On your records, but not in this list' }}</h2>
+        <p>The list has who is on {{ qty_records }} or more of your albums by others.</p>
+        <ul class="people-others">
+          {% for person in found.others %}
+          <li>{{ people_macro.picture_small(person) }}<span>{% if person.has_page %}{{ people_macro.link_person(person) }}{% else %}<b>{{ person.name_artist }}</b>{% endif %} {{ people_macro.why_not_listed(person) }}</span></li>
+          {% endfor %}
+        </ul>
+        {% if found.qty_others > found.others|length %}<p class="small text-body-secondary mt-3 mb-0">The first {{ found.others|length }} of {{ '{:,}'.format(found.qty_others) }}. Type more to find fewer.</p>{% endif %}
+      </section>
     {% endif %}
   </div>
 </div>

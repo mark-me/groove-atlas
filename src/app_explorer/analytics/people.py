@@ -9,7 +9,7 @@ from db_operations import DBStorage
 
 from .artists import SQL_ALBUMS, SQL_MEMBERS, SQL_PICTURE
 from .paging import divide
-from .tape import TRACKS, tape
+from .tape import TRACKS, on_most, tape
 
 # Who is named on which record, on the whole of it or on a track
 SQL_CREDITS = """(
@@ -24,6 +24,8 @@ QTY_PER_PAGE = 100
 # So many roles are what someone mostly does, and so many people someone is often together with
 QTY_ROLES = 3
 QTY_TOGETHER = 6
+# Of who a search finds besides those in the list
+QTY_OTHERS = 10
 
 
 class People(DBStorage):
@@ -42,10 +44,13 @@ class People(DBStorage):
         Returns:
             dict: The `people`, each with `qty_records`, the `roles` they have on most of them
                 and their picture, the `page`, and how many `pages` and people (`qty`) there are. On the
-                first page, `tape` has the first of them as tracks on a tape.
+                first page, `tape` has the first of them as tracks on a tape, and `example` the album that
+                it opens with, as `on_most` gives it. On the last page of a search, `others` has who is on
+                the records and not in the list, as `_not_listed` gives them, and `qty_others` how many.
         """
         text_search = text_search.strip().casefold()
-        found = [person for person in self._on_several() if text_search in person["name_artist"].casefold()]
+        listed = self._on_several()
+        found = [person for person in listed if text_search in person["name_artist"].casefold()]
         page, pages = divide(len(found), QTY_PER_PAGE, page)
         shown = found[(page - 1) * QTY_PER_PAGE : page * QTY_PER_PAGE]
         for person in shown:
@@ -62,9 +67,63 @@ class People(DBStorage):
         found_tape = tape(first, records)
         for person in shown:
             del person["credits"]
+        others, qty_others = [], 0
+        if text_search and page == pages:
+            others, qty_others = self._not_listed(text_search, {person["id_artist"] for person in listed})
         return {
             "people": shown, "qty": len(found), "page": page, "pages": pages, "tape": found_tape,
+            "example": on_most(found_tape) if found_tape else None, "others": others, "qty_others": qty_others,
         }
+
+    def _not_listed(self, text: str, listed: set) -> tuple[list, int]:
+        """Who is on the records with a text in their name, and not in the list, with what tells why.
+
+        Args:
+            text (str): The text, without capitals.
+            listed (set): The ids of who is in the list.
+
+        Returns:
+            tuple[list, int]: Those on the most albums first, and how many there are in all. Each has on
+                how many albums they are (`qty_records`), how many of those are their own or of a group of
+                theirs (`qty_own`), how many are by others (`qty_by_others`), without what does not count,
+                their picture, and `has_page`. With no album in either, only such work is known of them.
+        """
+        sql = f"""
+            WITH named AS (
+                SELECT id_artist, id_release, name_artist FROM {SQL_CREDITS}
+                UNION SELECT id_artist, id_release, NULL FROM release_artists
+            )
+            SELECT named.id_artist, COALESCE(MAX(a.name_artist), MIN(named.name_artist)) AS name, COUNT(DISTINCT pressing.id_album) AS qty
+            FROM named
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = named.id_release
+            LEFT JOIN artist a ON a.id_artist = named.id_artist
+            WHERE named.id_artist NOT IN {NOBODY}
+            GROUP BY named.id_artist HAVING name IS NOT NULL
+        """
+        found = [
+            {"id_artist": id_, "name_artist": plain_name(name), "qty_records": qty}
+            for id_, name, qty in self.read_sql(sql).iter_rows() if id_ not in listed
+        ]
+        found = [person for person in found if text in person["name_artist"].casefold()]
+        found.sort(key=lambda p: (-p["qty_records"], p["name_artist"].casefold(), p["id_artist"]))
+        shown = found[:QTY_OTHERS]
+        if not shown:
+            return [], 0
+        ids = ", ".join(str(person["id_artist"]) for person in shown)
+        by_others = {}
+        for credit in self._credits(f"AND c.id_artist IN ({ids})"):
+            if not credit["is_own"]:
+                by_others.setdefault(credit["id_artist"], set()).add(credit["id_release"])
+        known, records = self._known([person["id_artist"] for person in shown])
+        for person in shown:
+            id_ = person["id_artist"]
+            theirs = by_others.get(id_, set())
+            person["qty_by_others"] = len(theirs)
+            person["qty_own"] = len(records.get(id_, set()) - theirs)
+            person["has_page"] = id_ in known
+            person["has_artist_page"] = id_ in known and known[id_]["has_artist_page"]
+        self._add_pictures(shown)
+        return shown, len(found)
 
     def often(self, qty: int, choose) -> dict | None:
         """One of those who are on the most records of others.

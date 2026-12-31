@@ -47,11 +47,19 @@ How the app decides who belongs with whom, and what the pictures can and cannot 
 
 ## 🎷 People {#people}
 
-The same drummer or producer can be on ten of your records without you knowing it. The second tab lists who is on two or more of your albums by others, those on the most first, with what they mostly do. The search field filters while you type.
+The same drummer or producer can be on ten of your records without you knowing it. The second tab lists who is on two or more of your albums by others, those on the most first, with what they mostly do.
 
 ![The page People: a track per musician with a block for each record, and one record chosen that two of them are on](../images/screens/people.webp){ .screenshot loading=lazy }
 
-Above the list, the first twelve are tracks on a tape. Each block is one of your albums, at the year of its music. A record is at the same place on every track, so blocks above each other are people who are on it together. Choose a block to mark them, and to read below the tape which record it is and what each did there.
+Above the list, the first twelve are tracks on a tape. Each block is one of your albums, at the year of its music. An album is at the same place on every track, so blocks above each other are people who are on it together.
+
+**One album is lit as an example** when you open the page: the one that most of the twelve are on, with its cover, their names and what each did there. In the picture that is an album of 1958 with a bass player, a drummer and a producer of whom you have a lot more. Choose another block, and that one takes its place.
+
+**The search finds everyone** on your records while you type. Who is not in the list is below it, with the reason:
+
+- **Only on their own records**, or those of a group of theirs. This page is about who turns up elsewhere.
+- **On one by someone else**, while the list starts at two.
+- **Only for work that does not count**, such as writing.
 
 Choose a name to see [the page of that person](#person). For an artist in your collection, their records by others are a part of the artist's page.
 

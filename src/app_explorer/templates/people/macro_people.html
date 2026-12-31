@@ -1,4 +1,4 @@
-{% from 'macro_cards.html' import several -%}
+{% from 'macro_cards.html' import albums, several -%}
 {# Someone who is an artist in the collection has one page: that of the artist #}
 {% macro to_person(person) -%}
   {{ url_for('artist' if person.has_artist_page else 'person', id_artist=person.id_artist) }}
@@ -44,15 +44,25 @@
   </table>
 {% endmacro %}
 
+{# Why someone who is on your records is not in the list of who turns up on those by others #}
+{% macro why_not_listed(person) -%}
+  {% set own, others = person.qty_own, person.qty_by_others %}
+  is on {{ albums(person.qty_records if not (own or others) else own + others) }} of yours
+  {%- if own and others %}: {{ '{:,}'.format(own) }} of their own or their groups, {{ others }} by someone else.
+  {%- elif own %}, {{ 'which is' if own == 1 else 'all' }} their own or by a group of theirs.
+  {%- elif others %} by someone else, and the list is about {{ qty_records }} or more.
+  {%- else %}, only for work that does not count here, such as writing or recording.{% endif %}
+{%- endmacro %}
+
 {# Musicians as tracks on a tape, as `tape` in analytics/tape.py gives them, with what tape.js says about a block below it #}
-{% macro on_tape(tape) %}
-  <div class="tape" style="--width: {{ tape.width }}px; --size: {{ tape.size }}%">
+{% macro on_tape(tape, example=none) %}
+  <div class="tape{% if example %} has-chosen{% endif %}" style="--width: {{ tape.width }}px; --size: {{ tape.size }}%">
     <div class="tape-years" aria-hidden="true">
       <div class="tape-name"></div>
       <div class="tape-lane">{% for line in tape.years %}<span style="left: {{ line.x }}%">{{ line.year }}</span>{% endfor %}</div>
     </div>
     {% for person in tape.tracks %}
-      <div class="tape-track" data-name="{{ person.name_artist }}" role="group" aria-label="{{ person.name_artist }}">
+      <div class="tape-track{% if example and example.id_release in person.blocks|map(attribute='id_release') %} is-on{% endif %}" data-name="{{ person.name_artist }}" role="group" aria-label="{{ person.name_artist }}">
         <div class="tape-name">
           {{ picture_small(person) }}
           <div>{{ link_person(person) }}<small>{{ person.roles|join(', ') }}</small></div>
@@ -60,11 +70,18 @@
         <div class="tape-lane">
           {% for block in person.blocks %}
             {% set by = (block.artists|unique|join(', ')) ~ ' · ' ~ block.year %}
-            <a class="tape-block" href="{{ url_for('collection_item', id_release=block.id_release) }}" style="--x: {{ block.x }}%" title="{{ block.title }} · {{ by }}" aria-label="{{ block.title }}, {{ by }}: {{ block.roles|join(', ') }}" data-record="{{ block.id_release }}" data-title="{{ block.title }}" data-by="{{ by }}" data-roles="{{ block.roles|join(', ') }}"></a>
+            <a class="tape-block{% if example and block.id_release == example.id_release %} is-chosen{% endif %}" href="{{ url_for('collection_item', id_release=block.id_release) }}" style="--x: {{ block.x }}%" title="{{ block.title }} · {{ by }}" aria-label="{{ block.title }}, {{ by }}: {{ block.roles|join(', ') }}" data-record="{{ block.id_release }}" data-title="{{ block.title }}" data-by="{{ by }}" data-roles="{{ block.roles|join(', ') }}"{% if block.url_cover or block.url_thumb %} data-cover="{{ block.url_cover or block.url_thumb }}"{% endif %}></a>
           {% endfor %}
         </div>
       </div>
     {% endfor %}
   </div>
-  <p id="tape-about" class="mt-2 mb-4" style="min-height: 3rem;" aria-live="polite">Each block is one of your albums. Choose one to see who is on it together.</p>
+  {# tape.js writes the same for another block #}
+  <div id="tape-about" aria-live="polite">
+    {%- if example %}
+    <img src="{{ example.url_cover or example.url_thumb or '/static/icons/vinyl-record.svg' }}" width="88" height="88" alt="" />
+    <p><a href="{{ url_for('collection_item', id_release=example.id_release) }}">{{ example.title }}</a> · {{ (example.artists|unique|join(', ')) ~ ' · ' ~ example.year }}<br />
+      {%- for one in example.who %}{{ one.name_artist }} ({{ one.roles|join(', ') }}){% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {%- else %}<p>Each block is one of your albums. Choose one to see who is on it together.</p>{% endif -%}
+  </div>
 {% endmacro %}

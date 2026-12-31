@@ -15,7 +15,7 @@ def tracks(client):
 
     def run(**query) -> dict:
         page = client.get("/people", query_string=query).text
-        parts = re.split(r'class="tape-track" data-name="([^"]+)"', page.partition('id="tape-about"')[0])[1:]
+        parts = re.split(r'class="tape-track(?: is-on)?" data-name="([^"]+)"', page.partition('id="tape-about"')[0])[1:]
         return {
             name: re.findall(r'style="--x: ([\d.]+)%"[^>]*data-record="(\d+)"', part)
             for name, part in zip(parts[::2], parts[1::2], strict=True)
@@ -118,3 +118,33 @@ def test_without_any_year_there_is_only_the_list(load, credit, years, tracks, cl
 
     assert tracks() == {}
     assert "Max" in client.get("/people").text
+
+
+def lit(page: str) -> tuple:
+    """What the tape opens with: the record that is chosen, the tracks that are marked, and the text below it."""
+    blocks = {record for more, record in re.findall(r'<a class="tape-block([^"]*)"[^>]*data-record="(\d+)"', page) if "is-chosen" in more}
+    tracks = re.findall(r'class="tape-track is-on" data-name="([^"]+)"', page)
+    about = page.partition('id="tape-about"')[2].partition("</div>")[0].partition(">")[2]
+    return blocks, tracks, " ".join(re.sub(r"<[^>]+>", " ", about).split())
+
+
+def test_the_tape_opens_with_the_album_that_most_are_on(load, credit, years, client):  # noqa: F811
+    load(12, 14, 15, 17)
+    credit((50, "Max", "Drums", 12, 14, 17), (51, "Two", "Piano", 14, 17), (52, "Cleo", "Vocals", 14, 12, 17), (53, "Lena", "Oboe", 12, 15))
+    # On 14 and 17 are as many, and 17 is the oldest of the two
+    years({12: 1960, 14: 1980, 15: 1950, 17: 1970})
+    page = client.get("/people").text
+
+    blocks, tracks, about = lit(page)
+    assert blocks == {"17"} and set(tracks) == {"Ann O&#39;Neil", "Max", "Two", "Cleo"}
+    assert about.startswith("Hits · Various · 1970") and "Max (Drums)" in about and "Two (Piano)" in about and "Lena" not in about
+    assert re.search(r'id="tape-about"[^>]*>\s*<img src="[^"]+"', page)
+
+
+def test_without_an_album_together_nothing_is_chosen(load, credit, client):  # noqa: F811
+    load(12, 14, 15, 17)
+    credit((50, "Max", "Drums", 12, 14), (51, "Two", "Piano", 15, 17))
+    page = client.get("/people?q=max").text
+
+    assert lit(page) == (set(), [], "Each block is one of your albums. Choose one to see who is on it together.")
+    assert "has-chosen" not in page

@@ -77,7 +77,7 @@ SCREENS = {
 }
 
 # What to choose on a screen first
-CHOSEN = {"people": ".tape-block[data-record='1001']", "stack": "#look-through"}
+CHOSEN = {"stack": "#look-through"}
 
 # The screens that show a real collection when there is one, and where they are in it. Not those with
 # what it is worth, nor the settings
@@ -90,7 +90,7 @@ OWN = {
     "career": "/person/20661", "scenes": "/scenes", "styles": "/styles?style=Hard+Bop", "figures": "/figures",
     "reissues": "/figures",
 }
-OWN_CHOSEN = {"people": ".tape-block[data-record='1993722']", "stack": "#look-through"}
+OWN_CHOSEN = {"stack": "#look-through"}
 # A part that is as long as the work of an artist shows its beginning only
 CUT_OFF = {"work"}
 # Where the covers and faces of a real collection come from. Discogs gives them for personal use, so of each

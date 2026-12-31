@@ -21,9 +21,15 @@ function choose(block) {
     // On a career a track is no musician, so the block says what there is to tell
     const about = block.dataset.about
         ?? same.map(other => `${other.closest('.tape-track').dataset.name} (${other.dataset.roles})`).join(', ');
-    document.getElementById('tape-about').replaceChildren(
-        link, ` · ${block.dataset.by}`, document.createElement('br'), about,
-    );
+    const text = document.createElement('p');
+    text.append(link, ` · ${block.dataset.by}`, document.createElement('br'), about);
+    const parts = [text];
+    if (block.dataset.cover) {
+        const cover = document.createElement('img');
+        Object.assign(cover, { src: block.dataset.cover, width: 88, height: 88, alt: '' });
+        parts.unshift(cover);
+    }
+    document.getElementById('tape-about').replaceChildren(...parts);
 }
 
 // With the keyboard the tape is one stop: the arrows go along a track, and up and down to the
@@ -47,10 +53,20 @@ function next(block, key) {
 }
 
 function prepare() {
-    document.querySelectorAll('.tape-block').forEach((block, place) => {
-        block.setAttribute('role', 'button');
-        block.setAttribute('aria-pressed', false);
-        block.tabIndex = place ? -1 : 0;
+    document.querySelectorAll('.tape').forEach(tape => {
+        const blocks = blocksOf(tape);
+        blocks.forEach(block => {
+            block.setAttribute('role', 'button');
+            block.setAttribute('aria-pressed', block.classList.contains('is-chosen'));
+        });
+        // The page can open with one that is chosen, which is further along than a phone is wide
+        const chosen = blocks.find(block => block.classList.contains('is-chosen'));
+        if (blocks.length) stop(chosen ?? blocks[0]);
+        if (chosen) {
+            const name = tape.querySelector('.tape-track .tape-name').offsetWidth;
+            const middle = name + (tape.clientWidth - name) / 2;
+            tape.scrollLeft += chosen.getBoundingClientRect().left - tape.getBoundingClientRect().left - middle;
+        }
     });
 }
 
