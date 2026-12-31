@@ -31,7 +31,7 @@ The pictures are mock-ups with a real collection, and their covers are blurred.
 - **Writers are compared by their last names.** At Discogs "Rodgers & Hart" is someone else than Richard Rodgers and Lorenz Hart, and "George & Ira Gershwin" than either of them. The page names each writer once: not "Rodgers & Hart, Lorenz Hart and Richard Rodgers", as the picture still does.
 - **When Discogs does not say who wrote a track**, a writer that is named with the whole record counts too. Without that it is below the others, under **The same title**, with the reason. It is not left out: most often it is the same song.
 - **When a title has several songs**, versions without a writer are with none of them, but on a page of their own.
-- **By two artists at least.** A group and its leader are one artist, as elsewhere in the app. An artist who has it on five live albums is no reason for a page.
+- **By two artists at least.** A group and its leader are one artist, as elsewhere in the app, and so are the names of one person. An artist who has it on five live albums is no reason for a page.
 - **Any version of an album** is one ([D4](../decisions.md#d4)), and an album is there once, also with two takes of the song.
 - **From old to new** goes by the year of the album. That can be long after the recording, as with a live album that came out later. The page says so.
 - **Records by various artists** are not in it: a load does not keep who plays which track there.

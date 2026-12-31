@@ -89,7 +89,7 @@ Choose the artist to start with and the one to end with, and the tab **An evenin
 ![Seven covers in a row, from an album by Miles Davis to one by Portishead, and above each what it has of the one before](../images/screens/evening.webp){ .screenshot loading=lazy }
 
 - **Each has something of the one before**: someone who is on both, or else a style they share, as with [close to it](collection.md#close).
-- **No artist is there twice**, also not under a group named after them. Albums by various artists are not in it.
+- **No artist is there twice**, also not under another name or a group named after them. Albums by various artists are not in it.
 - **Seven records**, about five hours. When that does not work it takes five, six, eight or nine.
 - **No evening?** Often nothing else of yours is close to the records of one of the two. Choose someone else.
 - **Before you choose**, it has the evening of today, between two artists you have many albums of.

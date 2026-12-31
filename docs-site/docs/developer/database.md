@@ -65,6 +65,7 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | Table | Holds | Used by |
 | ----- | ----- | ------- |
 | `artist_similarity_genres`, `artist_similarity_styles` | How alike two artists are, by shared genres and styles | **Similar artists** |
+| `same_artist` | The names that count as another name of the same artist (`id_one`), which is the one on the most albums. Not those that count as themselves | [The rules](discogs-etl.md#same-artist) for who plays with whom |
 | `artist_vertex` | The artists in the network, with the number of their records | **Connections** |
 | `artist_edge` | The ties between them: a row per kind and record, the lower id first | **Connections** |
 | `album_close` | Per record the albums that are the closest to it, with the people and styles they share | **Close to it**, **Keep playing** and **An evening** |

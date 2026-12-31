@@ -28,7 +28,7 @@ class DeriveAlike(DBStorage):
     def process(self) -> None:
         """Makes the table album_close."""
         albums = Albums(file_db=self.file_db)
-        first, styles, artists, people = albums.first, albums.styles, albums.artists, albums.people
+        first, styles, artists, people = albums.first, albums.styles, albums.by, albums.people
         qty = len(first)
         rows = []
         if qty > 1:
