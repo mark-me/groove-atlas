@@ -2,7 +2,7 @@
 
    The names of over a thousand albums are on the page once, in the list below. universe.js gives each star its
    name from there; without it the stars are only for a mouse, and the list is there for everyone #}
-{% from 'macro_cards.html' import not_for_me -%}
+{% from 'macro_cards.html' import albums, not_for_me -%}
 {% set picture = look.picture %}
 {% set kept_artist = '&artist=' ~ look.artist|urlencode if look.artist else '' %}
 {% set overview = '/' ~ ('?artist=' ~ look.artist|urlencode if look.artist else '') %}
@@ -50,7 +50,7 @@
     <datalist id="universe-artists"></datalist>
   </form>
   <p id="universe-lit" role="status">
-    {%- if look.lit %}<b>{{ look.lit.name }}</b>: {{ '{:,}'.format(look.lit.albums|length) }} {{ 'album' if look.lit.albums|length == 1 else 'albums' }}{% if universe.galaxies|length > 1 %} in {{ look.lit.galaxies }} {{ 'galaxy' if look.lit.galaxies == 1 else 'galaxies' }}{% endif %}
+    {%- if look.lit %}<b>{{ look.lit.name }}</b>: {{ albums(look.lit.albums|length) }}{% if universe.galaxies|length > 1 %} in {{ look.lit.galaxies }} {{ 'galaxy' if look.lit.galaxies == 1 else 'galaxies' }}{% endif %}
     {%- elif look.artist %}Nobody on your albums is called “{{ look.artist }}”{% endif %}
     {%- if look.artist %}. <a id="universe-unlit" href="{{ '/?galaxy=%d'|format(look.galaxy.id_galaxy) if look.galaxy else '/' }}">Show everything again</a>{% endif -%}
   </p>

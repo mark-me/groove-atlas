@@ -131,7 +131,7 @@ They come along with the help, so together they stay below 2 MB. `tests/test_scr
 
 ## 🔎 Queries {#queries}
 
-The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Collection`, `Release`, `Album`, `Discover`, `People`, `Network`, `Tuner` and `Today`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
+The routes get their data from the classes in `analytics/`: `Artists`, `Around`, `Release`, `Album`, `Discover`, `People`, `Network`, `Tuner` and `Today`. Each extends `DBStorage`, runs SQL and returns dictionaries. `_add_nested_information` adds the lists that belong to an artist or a record, such as its formats and genres, with one query per kind. Text from the user goes into a query as a parameter of `read_sql`, never into the SQL itself.
 
 Which records are the same album is in `app_explorer/missing.py` too: `SQL_ALBUM`, and `SQL_PRESSINGS`, which adds the pressing that was added first (`id_first`). `SQL_ALBUMS` in `analytics/artists.py` has a row per album, under the id of that pressing, with how many pressings and copies there are. A page that shows an album once reads that, or `Tuner.records` or the credits of `People`, which put the pressings together in the same way. The macro `several` says it below a cover, and the style sheet draws the second edge around what has it. The pages about the thing itself, such as **Value**, read `collection_items`. `Release.pressings` gives the page of a record the other pressings, and `names_of` tells them apart.
 
