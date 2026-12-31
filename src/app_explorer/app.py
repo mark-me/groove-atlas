@@ -32,6 +32,7 @@ from app_explorer.analytics import (
     Artists,
     Desk,
     Discover,
+    Evening,
     Families,
     Figures,
     Labels,
@@ -108,6 +109,7 @@ app.jinja_env.globals.update(
     has_scenes=lambda: Path(file_db).exists() and Scenes(file_db=file_db).are_there(),
     has_families=lambda: Path(file_db).exists() and Families(file_db=file_db).are_there(),
     has_styles=lambda: Path(file_db).exists() and Styles(file_db=file_db).are_there(),
+    has_evening=lambda: Path(file_db).exists() and Evening(file_db=file_db).are_there(),
 )
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
@@ -487,6 +489,44 @@ def discover():
         qty_per_artist=QTY_PER_ARTIST,
         qty_phone=QTY_PHONE,
         title="Discover",
+    )
+
+
+@app.route("/evening")
+def evening():
+    """An evening of records: from one artist to another, along records that have something of each other.
+
+    The query has the artists by their id (`from`, `to`) or by a name (`from_q`, `to_q`), which leads to
+    the address with the ids. Without them it is the evening of today.
+    """
+    db = Evening(file_db=file_db)
+    if not db.are_there():
+        return render_template("discover/evening_none.html", title="An evening")
+    artists = db.artists()
+
+    def chosen(key: str) -> tuple:
+        """The artist asked for, and the candidates when a name fits several."""
+        if key in request.args:
+            id_artist = request.args.get(key, type=int)
+            return (id_artist, []) if id_artist in artists else abort(404)
+        found = db.find(request.args.get(f"{key}_q", ""))
+        return (found[0], []) if len(found) == 1 else (None, found)
+
+    (id_from, from_candidates), (id_to, to_candidates) = chosen("from"), chosen("to")
+    if id_from and id_to and not {"from", "to"} <= set(request.args):
+        return redirect(url_for("evening", **{"from": id_from, "to": id_to}))
+    asked = bool({"from", "to", "from_q", "to_q"} & set(request.args))
+    if not asked:
+        id_from, id_to = db.of_today(today()) or (None, None)
+    return render_template(
+        "discover/evening.html",
+        artists=artists,
+        id_from=id_from,
+        id_to=id_to,
+        candidates={"from": from_candidates, "to": to_candidates},
+        evening=db.between(id_from, id_to) if id_from and id_to else None,
+        is_today=not asked,
+        title=f"From {artists[id_from]} to {artists[id_to]}" if id_from and id_to else "An evening",
     )
 
 

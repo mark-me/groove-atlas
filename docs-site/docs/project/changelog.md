@@ -14,6 +14,7 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- [**An evening**](../user/discover.md#evening), a new tab of **Discover**, makes an evening of seven of your records: you choose the artist to start with and the one to end with, and each record has something of the one before. No load is needed, but one since v0.14.0 finds more evenings ([#342](https://github.com/mark-me/groove-atlas/issues/342)).
 - [**Families**](../user/connections.md#families), on the tab **Scenes**, shows which of your bands and artists belong together as members went from one to another. Each family is a map, and choosing someone says on which of your albums they play ([#341](https://github.com/mark-me/groove-atlas/issues/341)).
 
 ### 🩹 Fixed

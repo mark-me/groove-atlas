@@ -4,9 +4,9 @@ icon: lucide/compass
 
 # Discover
 
-**What do I miss?** Everything you do not have by any of your artists is on one page: one album to start with, the best known in a picture, and all of it as covers.
+**What do I miss, and what do I play tonight?** **Discover** has two tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have.
 
-It holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
+The first tab holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
 
 ## 💡 Worth finding today {#today}
 
@@ -77,6 +77,19 @@ You know it, and you do not want it? **Not for me** is with each album in **Disc
 - **Undo** is in the line that says so. Later, open **You chose Not for me for** at the bottom of **Discover**, and choose **Bring back**.
 - **It stays hidden** after a load and an update. Your choices are in [`hidden.yml`](installation.md#storage), next to your collection. Nothing changes at Discogs.
 - **One that you buy after all** is in your collection as any other.
+
+## 🌙 An evening of records {#evening}
+
+Choose the artist to start with and the one to end with, and the tab **An evening** has the records from one to the other. All are from your own shelf.
+
+![Seven covers in a row, from an album by Miles Davis to one by Portishead, and above each what it has of the one before](../images/screens/evening.webp){ .screenshot loading=lazy }
+
+- **Each has something of the one before**: someone who is on both, or else a style they share, as with [close to it](collection.md#close).
+- **No artist is there twice**, also not under a group named after them. Albums by various artists are not in it.
+- **Seven records**, about five hours. When that does not work it takes five, six, eight or nine.
+- **No evening?** Often nothing else of yours is close to the records of one of the two. Choose someone else.
+- **Before you choose**, it has the evening of today, between two artists you have many albums of.
+- **Keep it**: the address has the two artists, and gives the same evening until a load.
 
 ## 🎧 An album you miss {#album}
 

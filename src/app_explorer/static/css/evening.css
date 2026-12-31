@@ -1,0 +1,142 @@
+/* An evening of records: the two artists to choose, and the records from one to the other */
+.evening-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: end;
+    margin-bottom: 1.25rem;
+}
+
+.evening-choice > div {
+    flex: 1 1 12rem;
+    max-width: 20rem;
+}
+
+.evening-choice input {
+    border-radius: 1.375rem;
+}
+
+.evening {
+    padding: 1.25rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-night);
+    color: #F1F5F6;
+}
+
+.evening h1 {
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.evening > p:last-child {
+    margin: 0;
+}
+
+.evening .evening-today {
+    margin: 0;
+    color: #6CC6D1;
+}
+
+/* On a phone below each other: the cover, with what it has of the one before next to it */
+.evening-records {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.3;
+}
+
+.evening-records li {
+    display: grid;
+    column-gap: .875rem;
+    align-content: center;
+    position: relative;
+    overflow-wrap: anywhere;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+}
+
+.evening-records p {
+    margin: 0 0 .25rem;
+    color: var(--groove-coral);
+    font-size: .875rem;
+    grid-column: 2;
+}
+
+.evening-records a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* The whole record is the link */
+.evening-records a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: .375rem;
+    content: "";
+}
+
+.evening-records a:focus-visible {
+    outline: 0;
+}
+
+.evening-records a:focus-visible::after {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 3px;
+}
+
+.evening-records img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border: 3px solid var(--groove-yellow);
+    border-radius: .375rem;
+    object-fit: cover;
+    grid-row: 1 / span 3;
+    grid-column: 1;
+}
+
+.evening-records div {
+    grid-column: 2;
+}
+
+.evening-records span {
+    display: block;
+    color: #C6D3D8;
+    font-size: .8125rem;
+}
+
+.evening-records a:hover {
+    text-decoration: underline;
+}
+
+/* Next to each other: the covers are in one line, however long what is above them is */
+@media (min-width: 992px) {
+    .evening-records {
+        gap: 0 .875rem;
+        grid-template-rows: auto auto 1fr;
+        grid-template-columns: repeat(var(--qty), minmax(0, 1fr));
+    }
+
+    .evening-records li {
+        display: grid;
+        align-content: start;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: subgrid;
+        grid-row: span 3;
+    }
+
+    .evening-records li > * {
+        grid-row: auto;
+        grid-column: 1;
+    }
+
+    .evening-records :is(p, img) {
+        margin-bottom: .5rem;
+    }
+
+    .evening-records p {
+        align-self: end;
+    }
+}
