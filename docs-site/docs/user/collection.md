@@ -100,7 +100,7 @@ The other tab works as **Artists** does, with a record of today, the same [tuner
 
 **On LP and on CD?** Then it is one cover, with the edge of a second one behind it and **2 pressings** below the name. Two copies of the same pressing are one cover too, with **2 copies**.
 
-- **The cover** is that of the pressing you added first, and opens its page.
+- **The cover** is that of the pressing you added first, and opens its page. From there you go to [the others](#record).
 - **What one pressing has counts for the album**: its genre and styles on the tuner, its title in the search, and who is on it.
 - **Once** is how an album is there in **Artists**, **Records**, the searches, **Connections**, and in **Years** by the year of the music. The numbers there say **albums**.
 - **Each by itself** is how your records are there where it is about the thing on your shelf: **Value**, **Rare and wanted**, when you added them, and **Your pressings** in **Years**. The numbers there say **records**.
@@ -118,6 +118,7 @@ It opens with the cover, the artists, the year, the format and the label, since 
 
 ![The page of a record: the cover with the record coming out of it, and below it the people who play on it with the covers of your other records they are on](../images/screens/record.webp){ .screenshot loading=lazy }
 
+- **Your pressings**, such as **Vinyl 1994** and **CD 2010**, are next to each other below the title when you have the album [more than once](#pressings). Choose one to see that one: its label, its tracks, who is on it and since when you have it. Two from the same year in the same format have what differs too: their label, or their catalogue number.
 - **In the scene of**, at the top, leads to [the scene](connections.md#scenes) the record is in, if any: people who kept playing together. A record can be in more than one.
 - **Who plays on it, and where else you hear them**: the [people](connections.md#people) on the record and what they do, with the covers of your other albums they are on. Those by the same artist are left out.
 - **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** plays the video of a track [on a television](#television); videos that belong to no track are below it.

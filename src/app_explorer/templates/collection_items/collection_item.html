@@ -15,6 +15,12 @@
   <div class="opener-who">
     <h1>{{ item.title }}</h1>
     {% if item.artists %}<p class="record-by">{{ card_macro.by_artists(item.artists) }}</p>{% endif %}
+    {% if pressings %}
+    {% set on = {'genre': station.genre, 'style': station.style} if station else {} %}
+    <nav class="pills record-pressings" aria-label="Your pressings">
+      {% for one in pressings %}<a class="pill{% if one.id_release == item.id_release %} is-on" aria-current="page{% endif %}" href="{{ url_for('collection_item', id_release=one.id_release, **on) }}">{{ one.name }}</a>{% endfor %}
+    </nav>
+    {% endif %}
     {% set facts = [] %}
     {% if item.year or item.year_music %}{% set _ = facts.append(card_macro.both_years(item.year_music, item.year)) %}{% endif %}
     {% for format in item.formats %}{% set _ = facts.append(('%s × '|format(format.qty_format) if format.qty_format not in (none, '', '0', '1') else '') ~ format.name_format) %}{% endfor %}

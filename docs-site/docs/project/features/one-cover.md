@@ -6,7 +6,7 @@ icon: lucide/layers
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | In progress | [#271](https://github.com/mark-me/groove-atlas/issues/271) | [Any version of an album counts](../decisions.md#d4) · [Your collection as a universe](universe.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.12.0](../roadmap.md#v0120) | Done | [#271](https://github.com/mark-me/groove-atlas/issues/271) | [Any version of an album counts](../decisions.md#d4) · [Your collection as a universe](universe.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
@@ -15,7 +15,7 @@ Who has an album on LP and on CD sees it twice in every row of covers, with the 
 ## What you see
 
 - **One cover**, with the edge of a second one behind it, and **2 pressings** below the name.
-- **On the page of the record** your pressings are next to each other, such as **LP 1994** and **CD 2010**. Choose one to see that one: its label, its tracks, who is on it and since when you have it.
+- **On the page of the record** your pressings are next to each other, such as **Vinyl 1994** and **CD 2010**. Choose one to see that one: its label, its tracks, who is on it and since when you have it.
 
 ## Rules
 
@@ -28,7 +28,7 @@ Who has an album on LP and on CD sees it twice in every row of covers, with the 
 - **A count says what it counts**: albums where they are there once, and records where each is apart.
 - **Two copies of the same pressing** are one there, with **2 copies**.
 - **Each pressing keeps its address**, so a bookmark works.
-- **A name for a pressing** is its format and its year. Two with the same get their label too, and then their catalogue number.
+- **A name for a pressing** is its format and its year. Two with the same get what differs too: their label, or their catalogue number.
 
 ## Not included
 
@@ -37,6 +37,6 @@ Choosing which pressing gives the cover, putting two albums together that Discog
 ## Done when
 
 - [x] An album with two pressings is once in each place above, checked by a test for each
-- [ ] From the page of one pressing one gets to the others, also with the keyboard and without scripts
+- [x] From the page of one pressing one gets to the others, also with the keyboard and without scripts
 - [x] The value and the number of records stay the same, checked by a test
 - [x] The guide says when an album is there once and when each pressing is

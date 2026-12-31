@@ -1,5 +1,9 @@
 """The queries behind the page of one record."""
 
+from collections import defaultdict
+
+from app_explorer.missing import SQL_ALBUM
+from app_explorer.names import plain_name
 from db_operations import DBStorage
 
 from .artists import SQL_PICTURE, SQL_YEAR
@@ -89,6 +93,28 @@ class Release(DBStorage):
                 (SELECT ARG_MAX(qty_want, dt_loaded) FROM release_stats WHERE id_release = :id) AS qty_want
         """
         return self.read_sql(sql, id=self.id_release).to_dicts()[0]
+
+    def pressings(self) -> list:
+        """The pressings of this album in the collection, to go from one to another.
+
+        Returns:
+            list: By year, each with an `id_release` and the `name` that tells it apart. Empty when
+                this is the only one.
+        """
+        sql = f"""
+            SELECT ci.id_release, NULLIF(MAX(ci.year_released), 0) AS year,
+                (SELECT LIST(DISTINCT name_format ORDER BY name_format) FROM release_formats WHERE id_release = ci.id_release) AS formats,
+                (SELECT ARG_MIN({{'label': name_label, 'catno': catno}}, rowid) FROM release_labels WHERE id_release = ci.id_release) AS label
+            FROM collection_items ci
+            INNER JOIN {SQL_ALBUM} other ON other.id_release = ci.id_release
+            INNER JOIN {SQL_ALBUM} this ON this.id_album = other.id_album
+            WHERE this.id_release = :id
+            GROUP BY ci.id_release ORDER BY year NULLS LAST, ci.id_release
+        """
+        found = self.read_sql(sql, id=self.id_release).to_dicts()
+        if len(found) < 2:
+            return []
+        return [{"id_release": row["id_release"], "name": name} for row, name in zip(found, names_of(found), strict=True)]
 
     def close(self, records: dict) -> list:
         """The albums of the collection that are closest to this one, with why.
@@ -245,6 +271,31 @@ class Release(DBStorage):
             WHERE id_release={self.id_release}"""
         lst_labels = self.read_sql(sql=sql).to_dicts()
         return lst_labels
+
+
+def names_of(pressings: list) -> list:
+    """What to call each pressing of an album: its format and year, and where that is the same what does differ.
+
+    Args:
+        pressings (list): The pressings, each with its `formats`, `year` and `label`, which has a
+            `label` and a `catno`. What is not known is None.
+    """
+    names = [
+        # "All Media" is what Discogs calls all that is in a set
+        " ".join([" + ".join(f for f in one["formats"] or [] if f and f != "All Media") or "Pressing", *([str(one["year"])] if one["year"] else [])])
+        for one in pressings
+    ]
+    labels = [one["label"] or {} for one in pressings]
+    for more in (
+        [plain_name(label.get("label") or "") for label in labels],
+        [catno if (catno := label.get("catno") or "").lower() != "none" else "" for label in labels],
+        [f"no. {number}" for number, _ in enumerate(pressings, start=1)],
+    ):
+        differs = defaultdict(set)
+        for name, extra in zip(names, more, strict=True):
+            differs[name].add(extra)
+        names = [f"{name} · {extra}" if len(differs[name]) > 1 and extra else name for name, extra in zip(names, more, strict=True)]
+    return names
 
 
 def reasons(people: list, styles: list, related: list) -> list:

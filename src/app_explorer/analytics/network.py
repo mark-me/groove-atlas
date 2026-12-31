@@ -4,9 +4,10 @@ import random
 from collections import Counter
 from dataclasses import dataclass, field
 
+from app_explorer.missing import SQL_ALBUM
 from db_operations import DBStorage
 
-from .artists import SQL_PICTURE
+from .artists import SQL_ALBUMS, SQL_PICTURE
 from .ring import Size, behind, on_ring
 from .way import find_way
 
@@ -34,7 +35,7 @@ class Link:
         one: The lower id of the two.
         other: The higher id.
         ties: The kinds of tie, the closest first.
-        records: The records that show it, as dictionaries with the id, the title, and who did what.
+        records: The albums that show it, as dictionaries with the id, the title, and who did what.
     """
 
     one: int
@@ -71,13 +72,23 @@ class Network(DBStorage):
             ORDER BY v.id_artist
         """
         self.artists = {row["id_artist"]: row for row in self.read_sql(sql).to_dicts()}
+        # A load counts the records of each artist, and the page says how many albums those are
+        sql = f"""
+            SELECT ra.id_artist, COUNT(DISTINCT one.id_album) FROM release_artists ra
+            INNER JOIN {SQL_ALBUM} one ON one.id_release = ra.id_release GROUP BY ra.id_artist
+        """
+        qty_albums = dict(self.read_sql(sql).iter_rows())
         for artist in self.artists.values():
             artist["picture"] = artist["url_image_150"] or artist["url_image"] or None
-        sql = """
-            SELECT e.*, r.title, r.url_cover, COALESCE(NULLIF(r.id_master, 0), -e.id_release) AS id_album
+            artist["qty_albums"] = qty_albums.get(artist["id_artist"], 0)
+        # Who is on two pressings of an album has a tie by each, which show the same album
+        sql = f"""
+            SELECT e.id_artist_from, e.id_artist_to, e.relation_type, e.detail,
+                album.id_release, album.id_album, album.title, album.url_cover
             FROM artist_edge e
-            LEFT JOIN release r ON r.id_release = e.id_release
-            ORDER BY r.year, r.title, e.detail
+            LEFT JOIN {SQL_ALBUM} one ON one.id_release = e.id_release
+            LEFT JOIN {SQL_ALBUMS} album ON album.id_album = one.id_album
+            ORDER BY album.year, album.title, album.id_release, e.detail
         """
         links = {}
         for row in self.read_sql(sql).to_dicts():
@@ -87,7 +98,7 @@ class Network(DBStorage):
                 link.ties.append(row["relation_type"])
             if row["id_release"]:
                 record = {key: row[key] for key in ("id_release", "id_album", "title", "url_cover", "detail")}
-                link.records.append(record | {"tie": row["relation_type"]})
+                _add(link.records, record | {"tie": row["relation_type"]})
         for link in links.values():
             link.ties.sort(key=list(TIES).index)
         self.links = [links[pair] for pair in sorted(links)]
@@ -133,7 +144,7 @@ class Network(DBStorage):
             key=lambda pair: (
                 order.index(pair[1].ties[0]),
                 -len(pair[1].records),
-                -(pair[0]["qty_collection_items"] or 0),
+                -pair[0]["qty_albums"],
                 pair[0]["name_artist"].casefold(),
                 pair[0]["id_artist"],
             ),
@@ -191,7 +202,7 @@ class Network(DBStorage):
                 further.setdefault(other, []).append((places[near], link.ties[0]))
         chosen = sorted(
             further,
-            key=lambda id_: (-len(further[id_]), -(self.artists[id_]["qty_collection_items"] or 0), id_),
+            key=lambda id_: (-len(further[id_]), -self.artists[id_]["qty_albums"], id_),
         )[:QTY_NEXT]
         spots = behind([[place for place, _ in further[id_]] for id_ in chosen], list(places.values()), size)
         found = {id_: spot for id_, spot in zip(chosen, spots, strict=True) if spot}
@@ -254,3 +265,17 @@ class Network(DBStorage):
             for link in self.links
             if ties & set(link.ties)
         ]
+
+
+def _add(records: list, record: dict) -> None:
+    """Adds an album to those of a tie, or what someone did on another pressing to the one that is there."""
+    who, _, roles = (record["detail"] or "").partition(": ")
+    for known in records:
+        if (known["id_album"], known["tie"]) != (record["id_album"], record["tie"]):
+            continue
+        known_who, _, known_roles = (known["detail"] or "").partition(": ")
+        if known_who == who:
+            if roles:
+                known["detail"] = f"{who}: {', '.join(dict.fromkeys(known_roles.split(', ') + roles.split(', ')))}"
+            return
+    records.append(record)
