@@ -84,3 +84,4 @@
 <p class="places-source">Places from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>. Something wrong or missing? Anyone can improve it at Wikidata.</p>
 {% endif %}
 {% endblock %}
+{% block provided %}{% if map %}{{ super() }}{% endif %}{% endblock %}

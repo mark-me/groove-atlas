@@ -41,10 +41,8 @@
       {%- if item.copies %}In your collection{% if item.added %} since {{ item.added.strftime('%B %Y') }}{% endif %}{% if item.copies > 1 %}, {{ item.copies }} copies{% endif %}.{% endif %}
       {%- if item.qty_has %} {{ card_macro.have_it(item.qty_has) }}{% if item.qty_want %}, {{ '{:,}'.format(item.qty_want) }} {{ 'wants' if item.qty_want == 1 else 'want' }} it{% endif %}.{% endif -%}
     </p>
-    <div class="opener-buttons">
-      {% if item.videos %}<a class="pill is-main" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a>{% endif %}
-      <a class="pill" href="https://www.discogs.com/release/{{ item.id_release }}" target="_blank" rel="noopener">At Discogs</a>
-    </div>
+    {% if item.videos %}<div class="opener-buttons"><a class="pill is-main" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a></div>{% endif %}
+    {{ card_macro.provided('https://www.discogs.com/release/%s'|format(item.id_release)) }}
   </div>
 </header>
 

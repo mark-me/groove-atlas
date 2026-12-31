@@ -26,3 +26,22 @@ The universe, the radar and the pictures of **Years** and **Value** work in the 
 - **On a touch screen**, tap once to read it. Where it opens something, tap again.
 - **On the radar**, choosing a circle shows its cover next to it, with a button to open it.
 - **With the keyboard**, a picture is one stop, and the arrows go from one part to the next.
+
+## ℹ️ About the app, and where its data is from {#about}
+
+**About**, at the foot of every page, says which version you run and what is new in it, when the last load was, where everything comes from, and what leaves your computer. It is also where you find how to report a problem.
+
+![The page About: the logo, the version, when the last load was and where the data comes from](../images/screens/about.webp){ .screenshot loading=lazy }
+
+**Data provided by Discogs.**, in small print with what a page shows, leads to that data at Discogs:
+
+| On | It opens |
+| -- | -------- |
+| A record, an artist, a person, a label or an album you miss | Its own page at Discogs |
+| [What you miss](discover.md) | The front page of Discogs, as it has no page with all of that |
+| The other pages | Your collection at Discogs |
+
+- **Your collection is private at Discogs?** Then you have to be logged in there to see it.
+- **What you see is as old as the last load.** About says when that was.
+
+This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC.

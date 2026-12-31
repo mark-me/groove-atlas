@@ -79,6 +79,7 @@ SCREENS = {
     "wanted": ("/figures/rare", "#wanted .figures-sky"),
     "load": ("/config", "#load-card"),
     "settings": ("/config", None),
+    "about": ("/about", None),
 }
 
 # What to choose on a screen first

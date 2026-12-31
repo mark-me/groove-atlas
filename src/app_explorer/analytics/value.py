@@ -18,6 +18,13 @@ MAX_AMOUNTS, MAX_DATES = 5, 6
 class Value(DBStorage):
     """Reads what each load has kept of the value."""
 
+    def last_load(self) -> dict | None:
+        """When the last load began (`at`), and the `qty` of records that it found. None when there was none."""
+        if not self.table_exists("collection_value"):
+            return None
+        at, qty = self.read_sql("SELECT MAX(dt_loaded), ARG_MAX(qty_collection_items, dt_loaded) FROM collection_value").row(0)
+        return {"at": at, "qty": qty} if at else None
+
     def loads(self) -> dict:
         """The estimates in the currency of the last load.
 

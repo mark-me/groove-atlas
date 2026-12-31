@@ -50,10 +50,8 @@
     {{ scene_macro.belongs_to(in_scenes) }}
   </div>
   <div class="opener-on">
-    <div class="opener-buttons">
-      {% if has_connections %}<a class="pill is-main" href="{{ url_for('connections', artist=person.id_artist) }}">Connections</a>{% endif %}
-      <a class="pill" href="https://www.discogs.com/artist/{{ person.id_artist }}" target="_blank" rel="noopener">At Discogs</a>
-    </div>
+    {% if has_connections %}<div class="opener-buttons"><a class="pill is-main" href="{{ url_for('connections', artist=person.id_artist) }}">Connections</a></div>{% endif %}
+    {{ card_macro.provided('https://www.discogs.com/artist/%s'|format(person.id_artist)) }}
   </div>
 </header>
 
