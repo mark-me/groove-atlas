@@ -59,7 +59,7 @@ The service worker keeps only the offline page, not the pages themselves: those 
 
 ## 🧭 The menu {#menu}
 
-`app_explorer/navigation.py` says which parts the menu has, which tabs each part has, and which pages belong to a tab. `layout.html` makes the menu and the tabs from it, and marks where the page is. A new page of the collection gets its place there, and then also leads to the settings as long as there is no collection; `tests/test_navigation.py` fails for one without.
+`app_explorer/navigation.py` says which parts the menu has, which tabs each part has, and which pages belong to a tab. `layout.html` makes the menu and the tabs from it, and marks where the page is. A new page of the collection gets its place there, and then also leads to the settings as long as there is no collection; `tests/test_navigation.py` fails for one without. `tabs_of` in `app.py` leaves out a tab that has nothing to show, by `TABS_WITH`.
 
 ## 🎨 The look {#look}
 

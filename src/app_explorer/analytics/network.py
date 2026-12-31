@@ -5,6 +5,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from app_explorer.missing import SQL_ALBUM
+from app_explorer.names import called
 from db_operations import DBStorage
 
 from .artists import SQL_ALBUMS, SQL_PICTURE
@@ -115,13 +116,8 @@ class Network(DBStorage):
         Returns:
             list: The artists called exactly that; otherwise those with every word in their name.
         """
-        text = text.strip().casefold()
-        if not text:
-            return []
-        names = [(a["name_artist"].casefold(), a) for a in self.artists.values()]
-        found = [a for name, a in names if name == text]
-        found = found or [a for name, a in names if all(word in name for word in text.split())]
-        return sorted(found, key=lambda a: a["name_artist"].casefold())
+        found = called(text, {id_: a["name_artist"] for id_, a in self.artists.items()})
+        return sorted((self.artists[id_] for id_ in found), key=lambda a: a["name_artist"].casefold())
 
     def around(self, id_artist: int, ties: set) -> list:
         """The artists tied to this one.

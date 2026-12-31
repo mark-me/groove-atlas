@@ -41,10 +41,7 @@
 
 <body class="d-flex flex-column min-vh-100">
     {% set part, tab = place(request.endpoint) %}
-    {# Without a scene or a family there is no tab for them, with few styles none for the map, and with few records none for an evening #}
-    {% set needs = {'scenes': has_scenes, 'styles': has_styles, 'evening': has_evening} %}
-    {% set part_tabs = namespace(shown=[]) %}
-    {% for item in part.tabs if part and part.tabs|length > 1 and (item.endpoint not in needs or needs[item.endpoint]() or (item.endpoint == 'scenes' and has_families())) %}{% set part_tabs.shown = part_tabs.shown + [item] %}{% endfor %}
+    {% set part_tabs = tabs_of(part) %}
     {# `current` is "page" for the page itself, and "true" for the part of a page that has tabs #}
     {% macro menu_item(address, icon, text, current) %}
               <li class="nav-item">
@@ -63,7 +60,7 @@
           <div class="collapse navbar-collapse" id="navbarToggle">
             <ul class="navbar-nav me-auto">
               {% for item in menu_parts %}
-              {{ menu_item(url_for(item.tabs[0].endpoint), item.icon, item.label, ("true" if part_tabs.shown|length > 1 else "page") if item == part) }}
+              {{ menu_item(url_for(item.tabs[0].endpoint), item.icon, item.label, ("true" if part_tabs|length > 1 else "page") if item == part) }}
               {% endfor %}
             </ul>
             <ul class="navbar-nav ms-auto">
@@ -99,9 +96,9 @@
               {% endfor%}
             {% endif %}
           {% endwith %}
-          {% if part_tabs.shown|length > 1 %}
+          {% if part_tabs|length > 1 %}
           <nav class="part-tabs" aria-label="{{ part.label }}">
-            {% for item in part_tabs.shown %}<a href="{{ url_for(item.endpoint) }}"{% if item == tab %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+            {% for item in part_tabs %}<a href="{{ url_for(item.endpoint) }}"{% if item == tab %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
           </nav>
           {% endif %}
           {% block content %}{% endblock %}

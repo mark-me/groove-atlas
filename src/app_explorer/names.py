@@ -51,3 +51,21 @@ def number_at_label(catno: str | None) -> str | None:
         catno (str | None): The number as Discogs has it.
     """
     return None if (catno or "none").casefold() == "none" else catno
+
+
+def called(text: str, names: dict) -> list:
+    """Who is meant by a name.
+
+    Args:
+        text (str): The name, or words of it.
+        names (dict): The names to look in, by id.
+
+    Returns:
+        list: The ids of who is called exactly that; otherwise of those with every word in their name.
+    """
+    text = text.strip().casefold()
+    if not text:
+        return []
+    names = {id_: name.casefold() for id_, name in names.items()}
+    exactly = [id_ for id_, name in names.items() if name == text]
+    return exactly or [id_ for id_, name in names.items() if all(word in name for word in text.split())]

@@ -103,13 +103,29 @@ app = Flask(
 add_login(app, file_db)
 app.register_blueprint(help_pages)
 app.register_blueprint(settings_page)
+
+
+def _has(kind) -> bool:
+    """Whether the collection has something of a kind, such as `Scenes`."""
+    return Path(file_db).exists() and kind(file_db=file_db).are_there()
+
+
+# The tabs that are only there with something to show: without a scene or a family there is none for them, with few
+# styles none for the map, and with few records none for an evening
+TABS_WITH = {"scenes": (Scenes, Families), "styles": (Styles,), "evening": (Evening,)}
+
+
+def tabs_of(part) -> list:
+    """The tabs to show of a part of the menu. One alone is not shown, and a page outside the parts has none."""
+    if part is None or len(part.tabs) < 2:
+        return []
+    return [tab for tab in part.tabs if tab.endpoint not in TABS_WITH or any(_has(kind) for kind in TABS_WITH[tab.endpoint])]
+
+
 app.jinja_env.globals.update(
     name_without_page=name_without_page, is_label=is_label, number_at_label=number_at_label,
     menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
-    has_scenes=lambda: Path(file_db).exists() and Scenes(file_db=file_db).are_there(),
-    has_families=lambda: Path(file_db).exists() and Families(file_db=file_db).are_there(),
-    has_styles=lambda: Path(file_db).exists() and Styles(file_db=file_db).are_there(),
-    has_evening=lambda: Path(file_db).exists() and Evening(file_db=file_db).are_there(),
+    tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families),
 )
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
