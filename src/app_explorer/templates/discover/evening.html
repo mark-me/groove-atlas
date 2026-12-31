@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% from 'macro_help.html' import what -%}
+{% import 'discover/macro_evening.html' as evening_macro with context -%}
 
 {# One of the two artists, and who is meant when a name fits several #}
 {% macro field(key, label, id_artist) %}
@@ -28,6 +29,8 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/evening.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+{{ evening_macro.switch('evening') }}
 <form action="{{ url_for('evening') }}" class="evening-choice">
   {{ field('from', 'Start with', id_from) }}
   {{ field('to', 'End with', id_to) }}

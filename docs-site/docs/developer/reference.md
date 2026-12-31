@@ -132,6 +132,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.how_long.HowLong
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.nearly.nearly_complete
     options:
       heading_level: 3
