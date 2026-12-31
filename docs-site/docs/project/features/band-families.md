@@ -6,7 +6,7 @@ icon: lucide/git-fork
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.15.0](../roadmap.md#v0150) | Planned | [#341](https://github.com/mark-me/groove-atlas/issues/341) | [User guide](../../user/connections.md#scenes) · [Scenes](scenes.md) · [Band members who tie your artists](band-members.md) · [The network around one artist](network-page.md) · [What the pictures share](index.md#pictures) · [D5](../decisions.md#d5) |
+| [v0.15.0](../roadmap.md#v0150) | Done | [#341](https://github.com/mark-me/groove-atlas/issues/341) | [User guide](../../user/connections.md#families) · [Scenes](scenes.md) · [Band members who tie your artists](band-members.md) · [The network around one artist](network-page.md) · [What the pictures share](index.md#pictures) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -48,22 +48,22 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## Done when
 
-- [ ] **Scenes** has the switch, with every family of the collection by these rules, checked by a test
-- [ ] Only a member who also plays on an album of the collection counts, checked by a test
-- [ ] Groups named after one leader are one artist, and a family that is too large is divided, checked by tests
-- [ ] Choosing someone shows what ties them, and the list has everything the map has
-- [ ] A collection without a family has no switch, checked by a test
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it, and the update notes ask for a load
+- [x] **Scenes** has the switch, with every family of the collection by these rules, checked by a test
+- [x] Only a member who also plays on an album of the collection counts, checked by a test
+- [x] Groups named after one leader are one artist, and a family that is too large is divided, checked by tests
+- [x] Choosing someone shows what ties them, and the list has everything the map has
+- [x] A collection without a family has no switch, checked by a test
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it, and the update notes ask for a load
 
 ## How it is built {#how}
 
 - **It needs a load**, that finds the families from what is stored already: `artist_members`, `artist_groups` and the credits. Nothing more is asked of Discogs.
-- **What there is to use**: `plays` in `roles.py`, `leader` in `alike.py`, and `leiden.py` to divide a large family.
+- **How it works** is in the developer guide: [The families](../../developer/discogs-etl.md#families).
 
 | Tried on 1,412 albums by 735 artists | |
 | ------------------------------------ | --- |
-| Families | 19, with 99 artists |
+| Families | 19, with 102 artists |
 | Artists in a family | 3 to 11 |
 | Who ties them, in one family | 2 to 18 people |
 | Pairs of two artists, left out | 14 |

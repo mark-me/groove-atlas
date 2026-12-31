@@ -5,6 +5,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+{{ scene_macro.switch('scenes', scenes, has_families()) }}
 <h1 class="h3">Scenes {{ what('scene') }}</h1>
 {% if scenes %}
 <p class="scenes-about">People who kept playing together for a few years, on records by different artists. The app finds them by who Discogs names on your albums. Not every sleeve is written out there, so a scene can be missing.</p>

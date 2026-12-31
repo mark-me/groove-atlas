@@ -78,6 +78,10 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `scene` | The scenes, with their size and the years of the middle half of their albums. `id_scene` is the id of their first person | [Scenes](../user/connections.md#scenes) |
 | `scene_person` | Who is in a scene, those on the most of its albums first | [Scenes](../user/connections.md#scenes) |
 | `scene_album` | The albums of a scene by year, each with who of it is on that | [Scenes](../user/connections.md#scenes) |
+| `family` | The band families, with their number of albums and the size of the map. `id_family` is the id of their first artist | [Families](../user/connections.md#families) |
+| `family_artist` | The artists of a family, those with the most albums first, with their albums by year and their place on the map | [Families](../user/connections.md#families) |
+| `family_person` | Who ties artists of a family, and where they are on the map | [Families](../user/connections.md#families) |
+| `family_tie` | On which albums of an artist a person of the family plays | [Families](../user/connections.md#families) |
 
 How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
 

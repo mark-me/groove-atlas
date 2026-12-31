@@ -4,7 +4,7 @@ icon: lucide/waypoints
 
 # Connections
 
-**Who belongs with whom?** **Connections** has five tabs: **Network** has the ties between your artists, **People** those who play on several of your records, **Scenes** the groups who kept finding each other, **Styles** how your styles belong together, and **Places** where your artists come from.
+**Who belongs with whom?** **Connections** has five tabs: **Network** has the ties between your artists, **People** those who play on several of your records, **Scenes** the groups who kept finding each other and the families among your bands, **Styles** how your styles belong together, and **Places** where your artists come from.
 
 ## 🕸️ Network {#connections}
 
@@ -139,7 +139,32 @@ The pages of its people and of its records lead back to it.
 
 ### When there is none {#no-scene}
 
-A small collection often has no scene, and then there is no tab. The app only knows who Discogs names on a record, so a scene can also be missing because its sleeves are not written out there. A load finds the scenes, so after an update they come with the next one. When a scene goes, its old address says so.
+A small collection often has no scene, and without [a family](#families) either there is no tab. The app only knows who Discogs names on a record, so a scene can also be missing because its sleeves are not written out there. A load finds the scenes, so after an update they come with the next one. When a scene goes, its old address says so.
+
+## 🌳 Families {#families}
+
+Belly, Throwing Muses, The Breeders and Pixies belong together, as members went from one to the other. **Families** on the tab Scenes shows the bands and artists on your shelf that are tied that way, those with the most albums first. A family is called after the two artists in it with the most albums.
+
+![The map of a family: covers in circles with lines to who played with more than one of them, and next to it the albums of the one who is chosen](../images/screens/family.webp){ .screenshot loading=lazy }
+
+Choose a family to see it as a map:
+
+- **A cover** is an artist on your shelf, by their first album.
+- **In coral** is who played with more than one of them. Someone with albums of their own is a cover with a coral edge, someone else a name.
+- **Choose anyone** to light up what ties them. The card then shows on which of your albums they are, and **Open the page** leads to theirs.
+- **All of it as a list**, below the map, names everyone with their albums.
+
+On a small screen the map moves sideways. Who is chosen is in the address, so you can go back to it.
+
+### What makes a family {#family}
+
+- **Someone ties two artists** when Discogs has them as a member of both, or as one of the two themself, **and** they play or sing on an album of yours by each. A guest is no member, and producing alone does not count.
+- **Three artists or more** make a family. For two there is [the network](#connections).
+- **A family of more than twelve** is divided into the parts that hang together the most. Otherwise nearly all of your jazz would be one.
+- **An artist is in one family.** A group named after its leader counts as that leader.
+- **When it began or ended** is not there, as Discogs does not say when someone joined.
+
+A load finds the families, so after an update they come with the next one. A small collection can have none, and then there is nothing to switch to.
 
 ## 🗺️ Styles {#styles}
 
