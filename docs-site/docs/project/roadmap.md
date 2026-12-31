@@ -12,7 +12,7 @@ Reasons to take a record off the shelf today.
 
 - ✅ The records that turn 25, 50, 75 or 100 this year · [Design](features/birthdays.md) · [#356](https://github.com/mark-me/groove-atlas/issues/356)
 - ✅ **Songs**: by whom else you have a song, from the page of a record or by its title · [Design](features/same-song.md) · [#365](https://github.com/mark-me/groove-atlas/issues/365)
-- **A trip through time**: one record for each year, and you go on when you want to · [Design](features/trip.md) · [#366](https://github.com/mark-me/groove-atlas/issues/366)
+- ✅ **A trip through time**: one record for each year, and you go on when you want to · [Design](features/trip.md) · [#366](https://github.com/mark-me/groove-atlas/issues/366)
 - A folder of its own for the log files · [#369](https://github.com/mark-me/groove-atlas/issues/369)
 - Fewer files in the root of the repository, so that the README comes sooner · [#372](https://github.com/mark-me/groove-atlas/issues/372)
 

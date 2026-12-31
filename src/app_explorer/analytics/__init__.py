@@ -13,7 +13,7 @@ from .discover import QTY_PER_ARTIST, Discover, look_for, radars
 from .evening import Evening
 from .families import Families
 from .figures import Figures, rays
-from .home import first_page, records_of
+from .home import first_page
 from .keep_playing import goes_on_with, videos_of
 from .label_missing import QTY_ROW, label_missing
 from .labels import Labels
@@ -33,7 +33,8 @@ from .songs import Songs
 from .shop import Shop
 from .styles import Styles
 from .today import Today
-from .tuner import Tuner, artists_of, line_up, sounds_like, station_of
+from .trip import trip
+from .tuner import artists_of, line_up, records_of, sounds_like, station_of, Tuner
 from .turntable import sides
 from .universe import Universe, universe
 from .value import Value, money, signed, wave, way

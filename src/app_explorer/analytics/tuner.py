@@ -8,6 +8,7 @@ from app_explorer.names import NOBODY, name_without_page, plain_name
 from db_operations import DBStorage
 
 from .artists import SQL_ALBUMS, SQL_PICTURE
+from .keep import keep
 
 # On the dial, besides the station with all of the genre
 STATIONS = 8
@@ -270,3 +271,8 @@ def line_up(artists: list) -> list:
         size = next(size for size, last in enumerate(SIZES, start=1) if last_place[artist["qty"]] <= last)
         rows.setdefault(size, []).append(artist)
     return [{"size": size, "artists": some} for size, some in rows.items()]
+
+
+def records_of(file_db: str) -> dict:
+    """The collection, as `Tuner.records` gives it. For who reads it only, as it is kept."""
+    return keep("records", file_db, lambda: Tuner(file_db).records())

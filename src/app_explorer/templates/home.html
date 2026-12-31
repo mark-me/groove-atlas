@@ -133,6 +133,14 @@
 </section>
 {% endif %}
 
+{% if trip %}
+<section id="trip-card" class="year-card mb-4">
+  <h2>You are in {{ trip.year }}</h2>
+  <p>With <a href="{{ url_for('collection_item', id_release=trip.record.id_release) }}">{{ trip.record.title }}</a>{% if trip.record.artists %} by {{ trip.record.artists|map(attribute='name')|join(', ') }}{% endif %}. {{ trip.behind }} of {{ trip.qty }} years are behind you.</p>
+  <a class="pill is-main" href="{{ url_for('trip_through_time') }}">Go on with your trip</a>
+</section>
+{% endif %}
+
 {% if just_in %}
 <section id="just-in" class="just-in mb-4">
   <h2>Just in {{ what('just-in') }}</h2>

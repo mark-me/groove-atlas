@@ -13,6 +13,7 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | The terms of the Discogs API do not allow showing data that is more than six hours older than what Discogs has. The app shows what the last load found, and everything cannot be fetched again in that time. Waits for a decision, after asking Discogs | Medium | Discogs could ask to change the app, or withdraw the access of who uses it. Nothing in the app goes wrong by it | [#361](https://github.com/mark-me/groove-atlas/issues/361) |
+| Someone who makes records under more than one name counts as more than one person: Will Oldham and Bonnie "Prince" Billy are both in one scene. A load does fetch the names, but the rules for who plays with whom do not use them | Low | A scene, or a song "by others", can be mostly of one person | [#377](https://github.com/mark-me/groove-atlas/issues/377) |
 
 ## 🧰 Development {#development}
 

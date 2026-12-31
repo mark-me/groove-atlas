@@ -32,6 +32,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties, with other ways in. `another=<id_artist>` leads to a well connected one at random that is not this one. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
+| `/trip` | The trip through time, with `year=` for another year than the one the owner is in, and `another=` for so many records on in it. A POST keeps the year |
 | `/songs`, `/song/<key>` | The songs by more than one artist, with `q=` for a part of a title, and the page of one. The key is its title, with who wrote it when there is another song with that title |
 | `/families`, `/family/<id>` | The same for the band families, by the id of the first artist. `who=` is who is chosen on the map. Without a scene, `/scenes` leads to `/families` |
 | `/styles` | The map of styles. `style=` is the one that is chosen, with below the map what ties it to its family |
@@ -165,6 +166,8 @@ What counts as having a release is in one place, `SQL_OWNED` in `app_explorer/mi
 The labels of which the owner wants to see what they miss are in `labels.yml`, by `app_explorer/label_choice.py`. `label_missing` in `analytics/label_missing.py` gives that part of the page, and `missing_of_label` in `app_explorer/missing.py` the albums, for the load too. An album that is only on such a label has a page as well: `Album` takes its title and artists from `label_album`. Reading and writing the file is what it shares with `hidden.yml`, in `app_explorer/choices.py`.
 
 What the owner has hidden is in `hidden.yml`, next to the database, as a load replaces that. `app_explorer/hidden.py` reads and writes it, and keeps what it read until the file changes. `sql_missing` and the lists of an artist leave it out, so the load does not ask for its details either. `static/hidden.js` sends the choice, and then puts the part of the page with `data-missed` in anew. The album that **Discover** opens with has a `data-worth`, which it asks for again, so hiding another one leaves it there.
+
+The year the owner is in on the trip through time is in `trip.yml`, by `app_explorer/trip.py`. A link to a year works without a script; with it, htmx sends a POST that keeps the year, as a form by itself cannot send the header the app asks for.
 
 The albums to look for in a shop are in `shopping.yml` in the same way, by `app_explorer/shopping.py`. Both are an `AlbumChoices` of `choices.py`. The button is the macro `look_for_it`, for every place that has `not_for_me`, and `hidden.js` sends the choice. On the page itself (`data-shop`) the list is shown anew. Elsewhere only the buttons of that album change.
 

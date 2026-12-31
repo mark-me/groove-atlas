@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+
+{# Goes to a year. With the script of the app that is kept, and else only the address has it #}
+{% macro to(year, id) -%}
+  id="{{ id }}" href="{{ url_for('trip_through_time', year=year) }}" hx-post="{{ url_for('trip_through_time') }}" hx-vals='{"year": {{ year }}}' hx-headers='{"X-Groove-Atlas": "1"}' hx-target="#trip" hx-select="#trip" hx-select-oob="#trip-said:innerHTML" hx-swap="outerHTML show:#trip:top" hx-sync="#trip:drop"
+{%- endmacro %}
+{% macro by(record) %}{{ record.title }}{% if record.artists %} by {{ record.artists|map(attribute='name')|join(', ') }}{% endif %}{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/trip.css') }}" />
+<script type="module" src="{{ url_for('static', filename='trip.js') }}"></script>
+<h1 class="h3">A trip through time {{ what('trip') }}</h1>
+<p id="trip-said" class="visually-hidden" role="status">{{ trip.year }}: {{ by(trip.record) }}</p>
+<div id="trip" class="trip">
+  {% if trip.problem or wrong %}
+  <div class="alert alert-warning" role="alert">{% if trip.problem %}Where you were is not here, as the file <code>trip.yml</code> cannot be used. {{ trip.problem }} The app leaves the file as it is.{% else %}The file <code>trip.yml</code> {{ wrong }}, so the app does not keep that you are here.{% endif %}</div>
+  {% endif %}
+  <section class="trip-now" aria-label="The year you are at">
+    <a href="{{ url_for('collection_item', id_release=trip.record.id_release) }}" tabindex="-1" aria-hidden="true"><img src="{{ trip.record.url_cover or '/static/icons/vinyl-record.svg' }}" width="432" height="432" alt="" /></a>
+    <div>
+      <p class="trip-year">{{ trip.year }}</p>
+      <h2><a href="{{ url_for('collection_item', id_release=trip.record.id_release) }}">{{ trip.record.title }}</a></h2>
+      <p>{{ trip.record.artists|map(attribute='name')|join(', ') or 'Various' }}</p>
+      {% if not trip.next %}<p><b>This is the end of your trip.</b> You have been through {{ trip.qty }} years.</p>{% endif %}
+      <p class="pills">
+        {% if trip.next %}<a class="pill is-main" {{ to(trip.next, 'trip-on') }}>On to {{ trip.next }}</a>
+        {% else %}<a class="pill is-main" {{ to(trip.first, 'trip-on') }}>Begin again in {{ trip.first }}</a>{% endif %}
+        {% if trip.has_another %}<a class="pill" href="{{ url_for('trip_through_time', year=trip.year, another=trip.another) }}">Another one from {{ trip.year }}</a>{% endif %}
+      </p>
+      <p class="text-body-secondary">{{ trip.behind }} of {{ trip.qty }} years behind you.</p>
+      <noscript><p class="text-body-secondary">Without JavaScript the app does not keep where you are. The address of this page has it.</p></noscript>
+    </div>
+  </section>
+  <section class="trip-shelf" aria-label="All years of the trip" tabindex="0">
+    {% for decade in trip.decades %}
+    <h3>{{ decade.name }}</h3>
+    <ol>
+      {% for one in decade.years %}
+      <li>{% if one.record %}<a class="{{ 'is-now' if one.year == trip.year else 'is-to-come' if one.year > trip.year }}" {{ to(one.year, 'trip-%d'|format(one.year)) }} title="{{ one.year }}: {{ by(one.record) }}"{% if one.year == trip.year %} aria-current="true"{% endif %}><img src="{{ one.record.url_cover or '/static/icons/vinyl-record.svg' }}" width="120" height="120" loading="lazy" alt="{{ one.year }}: {{ by(one.record) }}" /></a>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

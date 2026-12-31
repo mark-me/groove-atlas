@@ -72,6 +72,14 @@
   {% if chosen and chosen.by == by %}{{ chosen_records() }}{% endif %}
 </section>
 
+{% if trip %}
+<section id="to-trip" class="mt-5">
+  <h2 class="h4">A trip through time</h2>
+  <p>One record for each year of your music, from {{ trip.first }} on. You go on to the next year when you want to.</p>
+  <a class="pill" href="{{ url_for('trip_through_time') }}">{{ 'Go on in %d'|format(trip.year) if trip.behind and trip.next else 'Begin in %d'|format(trip.first) }}</a>
+</section>
+{% endif %}
+
 {% if birthdays %}
 <section id="birthdays" class="mt-5">
   <h2 class="h4">Birthdays in {{ this_year }} {{ what('birthdays') }}</h2>
