@@ -6,11 +6,11 @@ icon: lucide/circle-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.14.0](../roadmap.md#v0140) | Done | [#317](https://github.com/mark-me/groove-atlas/issues/317) | [User guide](../../user/discover.md#nearly) · [The best known you do not have](best-known.md) · [A new page for Discover](discover-page.md) · [Where your music comes from](places.md) · [D11](../decisions.md#d11) |
+| [v0.14.0](../changelog.md#v0140) | Released | [#317](https://github.com/mark-me/groove-atlas/issues/317) | [User guide](../../user/discover.md#nearly) · [The best known you do not have](best-known.md) · [A new page for Discover](discover-page.md) · [Where your music comes from](places.md) · [D11](../decisions.md#d11) |
 
 ## Why
 
-**Discover** has the best known albums you miss. It does not say of which artists you miss only a few, while that is a good reason to look for a record.
+**Discover** had the best known albums you miss. It did not say of which artists you miss only a few, while that is a good reason to look for a record.
 
 ## What you see
 
@@ -46,12 +46,3 @@ The picture is a mock-up with a real collection, sorted by hand, and its covers 
 - **Not every number is one**: Wikidata has a few with a text in them. Those are skipped.
 - **In the load** it comes with the places, after everything of Discogs. When Wikidata does not answer, what was there stays and the next load asks again. An answer is asked for again after half a year.
 - **The kind of every album is kept**, so also which are compilations or live albums: [the line-up of a band](line-up.md) needs that.
-
-## Done when
-
-- [x] **Discover** shows who is nearly complete by the rules above, checked by a test
-- [x] A live album, a compilation and a single do not count, and neither does an album that Wikidata does not know, checked by a test
-- [x] A load goes on when Wikidata does not answer or gives a number that is none, checked by a test
-- [x] With Wikidata off nothing is asked, and the page says how to turn it on, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it, and the settings say what Wikidata gets
