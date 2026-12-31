@@ -717,7 +717,9 @@ def label(id_label: int):
     found = Labels(file_db=file_db).label(id_label)
     if found is None:
         abort(404)
-    return render_template("collection_items/label.html", label=found, title=found["name"])
+    has_places = load_settings()["places"] == WIKIDATA and len(found["albums"]) > 1
+    origins = Places(file_db=file_db).of_artists(found["artists"]) if has_places else None
+    return render_template("collection_items/label.html", label=found, origins=origins, title=found["name"])
 
 
 @app.route("/scene/<int:id_artist>")

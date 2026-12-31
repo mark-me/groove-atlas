@@ -9,6 +9,8 @@ from db_operations import DBStorage
 
 # So many albums of an artist are named on the map; the rest are on their page
 ALBUMS_NAMED = 3
+# So many places are named on the page of a label, which needs so many artists of whom one is known
+QTY_OF_LABEL, KNOWN_OF_LABEL = 8, 2
 
 
 class Places(DBStorage):
@@ -34,6 +36,42 @@ class Places(DBStorage):
             "SELECT how, id_place, name_place AS name FROM artist_place WHERE id_artist = :id AND id_place IS NOT NULL", id=id_artist
         ).to_dicts()
         return found[0] if found else None
+
+    def of_artists(self, artists: dict) -> dict | None:
+        """Where some artists come from together, such as those of a label.
+
+        Args:
+            artists (dict): Their names, by id.
+
+        Returns:
+            dict | None: The `places`, that with the most artists first, each with its `id_place`, which is None
+                when only the country is known, its `name`, its `country` and the names of its `artists`; how
+                many artists are from other places (`qty_elsewhere`), and of how many nothing is known
+                (`qty_unknown`). None when it is known of fewer than two.
+        """
+        if not artists or not self.are_there():
+            return None
+        sql = f"SELECT id_artist, id_place, name_place, country FROM artist_place WHERE id_artist IN ({', '.join(map(str, artists))})"
+        places = {}
+        for row in self.read_sql(sql).to_dicts():
+            country = name_of(row["country"]) if row["country"] in countries() else None
+            if not row["id_place"] and not country:
+                continue
+            place = places.setdefault(row["id_place"] or country, {
+                "id_place": row["id_place"], "name": row["name_place"] or country, "country": country, "artists": [],
+            })  # fmt: skip
+            place["artists"].append(artists[row["id_artist"]])
+        qty_known = sum(len(place["artists"]) for place in places.values())
+        if qty_known < KNOWN_OF_LABEL:
+            return None
+        for place in places.values():
+            place["artists"].sort(key=str.casefold)
+        ordered = sorted(places.values(), key=lambda place: (-len(place["artists"]), place["name"], place["id_place"] or ""))
+        return {
+            "places": ordered[:QTY_OF_LABEL],
+            "qty_elsewhere": sum(len(place["artists"]) for place in ordered[QTY_OF_LABEL:]),
+            "qty_unknown": len(artists) - qty_known,
+        }
 
     def all(self) -> dict:
         """The map, and who is not on it.

@@ -5,6 +5,8 @@ import re
 import fake_discogs
 import pytest
 
+from db_operations import DBStorage
+
 # id: by, the labels, and what others did on it. 42 and 43 are two pressings of one album
 RECORDS = {
     31: (5, [(70, "Blue Tone (2)", "BT 1")], [(80, "Recorded By [At Home], Mastered By"), (81, "Photography By"), (82, "Bass")]),
@@ -159,3 +161,70 @@ def test_what_counts_as_the_sound_and_the_look(app_dir, role, work):
     from app_explorer.roles import made
 
     assert made(role) == work
+
+
+@pytest.fixture
+def origins(load, client, monkeypatch, app_dir, settings):
+    """Loads an album by each artist on one label, with where they come from, and gives the part of its page about that.
+
+    An artist is a name, the number and name of the place, and the country; None for what is not known.
+    """
+    def run(*artists, albums: int = 2, asked: bool = True, **changed) -> str:
+        ids = range(200, 200 + len(artists))
+        known = {id_: (name, [], [], [], 0) for id_, (name, *_) in zip(ids, artists, strict=True)}
+        monkeypatch.setattr(fake_discogs, "ARTISTS", fake_discogs.ARTISTS | known)
+        # One album is by all of them
+        by = [list(ids)] if albums == 1 else [[ids[i % len(ids)]] for i in range(max(albums, len(ids)))]
+        records = {500 + i: (f"Record {i}", some, ["Jazz"], ["Bop"], []) for i, some in enumerate(by)}
+        records[499] = ("Hits", [194], ["Jazz"], ["Bop"], [])
+        monkeypatch.setattr(fake_discogs, "RELEASES", records)
+        monkeypatch.setattr(fake_discogs, "LABELS", {id_: [(70, "Blue Tone", "BT")] for id_ in records})
+        load(*(id_ for id_ in records if id_ != 499 or albums > 1))
+        for id_, (_, id_place, name, country) in zip(ids, artists, strict=True):
+            if asked:
+                values = [f"'{value}'" if value else "NULL" for value in ("born", id_place, name, country)]
+                DBStorage(str(app_dir / "collection.db")).execute_sql(
+                    f"INSERT INTO artist_place VALUES ({id_}, now(), {', '.join(values)}, {'1, 50' if id_place else 'NULL, NULL'})"
+                )
+        settings(**{"places": "wikidata"} | changed)
+        return _part(client.get("/label/70").text, "origins")
+
+    return run
+
+
+ANN, BEN = ("Ann (2)", "Q84", "London", "GB"), ("Ben", "Q84", "London", "GB")
+
+
+def test_a_label_says_where_its_artists_come_from(origins, client):
+    part = origins(ANN, BEN, ("Cas", "Q60", "New York City", "US"), ("Dee", None, None, "FR"), ("Eva", None, None, None))
+
+    # Those with the most first. France has no dot on the map, so no link
+    assert re.findall(r'<a href="(/places[^"]+)">([^<]+)<', part) == [("/places?place=Q84", "London"), ("/places?place=Q60", "New York City")]
+    assert re.findall(r"<span>([^<]+)</span>", part) == ["Ann, Ben", "Dee", "Cas"]
+    assert "London , United Kingdom Ann, Ben France , no more is known Dee" in _text(part)
+    # Nor is Various counted, who has an album on it too
+    assert "Of 1 artist it is not known." in _text(part) and "elsewhere" not in part
+    assert client.get("/places?place=Q84").status_code == 200
+
+
+def test_eight_places_of_a_label_are_named_and_the_rest_counted(origins):
+    part = origins(ANN, BEN, *((f"Artist {i}", f"Q{i}", f"Town {i}", "NL") for i in range(1, 10)))
+
+    assert part.count("<li>") == 8 and part.index("London") < part.index("Town 1")
+    assert "2 more artists are from elsewhere." in _text(part) and "not known" not in part
+
+
+@pytest.mark.parametrize("without", [
+    {"places": "off"},  # Turned off again, with the places of an earlier load still there
+    {"asked": False},
+])  # fmt: skip
+def test_without_the_places_a_label_says_nothing_of_them(origins, without):
+    assert origins(ANN, BEN, **without) == ""
+
+
+def test_the_origins_need_something_to_say(origins):
+    assert origins(ANN, ("Eva", None, None, None)) == ""
+
+
+def test_a_label_with_one_album_has_no_origins(origins):
+    assert origins(ANN, BEN, albums=1) == ""

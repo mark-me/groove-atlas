@@ -14,7 +14,7 @@
   <p class="label-kind">Label</p>
   <h1>{{ label.name }}</h1>
   <p>You have {{ card_macro.albums(qty) }} of it
-    {%- if label.qty_artists %}, by {{ label.qty_artists }} {{ 'artist' if label.qty_artists == 1 else 'artists' }}{% endif %}
+    {%- if label.artists|length %}, by {{ label.artists|length }} {{ 'artist' if label.artists|length == 1 else 'artists' }}{% endif %}
     {%- if label.first %}, with music from {{ label.first }}{% if label.last != label.first %} to {{ label.last }}{% endif %}{% endif %}.</p>
   <p><a class="pill" href="https://www.discogs.com/label/{{ label.id_label }}" target="_blank" rel="noopener">At Discogs</a></p>
 </header>
@@ -33,6 +33,27 @@
   <ul class="players">
     {% for person in label.players %}{{ record_macro.player(person, person.roles|join(', ') ~ ' · ' ~ card_macro.albums(person.qty_records)) }}{% endfor %}
   </ul>
+</section>
+{% endif %}
+
+{% if origins %}
+<section id="origins" class="record-part">
+  <h2>Where its artists come from {{ what('label-origins') }}</h2>
+  <p>Where someone was born, or a group was formed.</p>
+  <ul class="makers">
+    {% for place in origins.places %}
+    <li>
+      {%- if place.id_place %}<a href="{{ url_for('places', place=place.id_place) }}">{{ place.name }}</a>{% if place.country and place.country != place.name %}, {{ place.country }}{% endif %}
+      {%- else %}<b>{{ place.name }}</b>, no more is known{% endif -%}
+      <span>{{ place.artists|join(', ') }}</span></li>
+    {% endfor %}
+  </ul>
+  {% if origins.qty_elsewhere or origins.qty_unknown %}
+  <p class="label-rest">
+    {%- if origins.qty_elsewhere %}{{ origins.qty_elsewhere }} more {{ 'artist is' if origins.qty_elsewhere == 1 else 'artists are' }} from elsewhere. {% endif %}
+    {%- if origins.qty_unknown %}Of {{ origins.qty_unknown }} {{ 'artist' if origins.qty_unknown == 1 else 'artists' }} it is not known.{% endif -%}
+  </p>
+  {% endif %}
 </section>
 {% endif %}
 
