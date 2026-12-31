@@ -6,11 +6,11 @@ icon: lucide/disc
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Done | [#307](https://github.com/mark-me/groove-atlas/issues/307) | [A new page for a record](record-page.md) · [A new page for an artist](artist-page.md) · [The people behind your records](people.md) |
+| [v0.13.0](../changelog.md#v0130) | Released | [#307](https://github.com/mark-me/groove-atlas/issues/307) | [User guide](../../user/collection.md#label) · [A new page for a record](record-page.md) · [A new page for an artist](artist-page.md) · [The people behind your records](people.md) |
 
 ## Why
 
-The page of a record names its label, and stops there. Yet a label is often why records belong together: the same studio, the same people behind the desk, the same hand in the covers. In one collection the engineer Rudy Van Gelder is on 33 albums of Blue Note, and the designer Reid Miles on 28. Nothing in the app says so.
+The page of a record named its label, and stopped there. Yet a label is often why records belong together: the same studio, the same people behind the desk, the same hand in the covers. In one collection the engineer Rudy Van Gelder is on 33 albums of Blue Note, and the designer Reid Miles on 28. Nothing in the app said so.
 
 ## What you see
 
@@ -44,12 +44,3 @@ Searching on **Home** finds labels too.
 - **A page with all labels**, or a tab for them: in one collection of 1,483 records there are 555, and 336 of those have one album. You get to a label from a record or by searching.
 - **What the label released that you do not have.** It takes a load of its own, and is for later.
 - **Which labels belong to the same company.**
-
-## Done when
-
-- [x] The label of a record leads to its page, and one can go on from there to an album, a person and a neighbour
-- [x] An album in two pressings on one label counts once, checked by a test
-- [x] A label with one album, and one that is "Not On Label", do what the rules say, checked by a test
-- [x] Searching on **Home** finds a label, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes the page

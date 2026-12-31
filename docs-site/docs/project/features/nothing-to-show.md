@@ -6,11 +6,11 @@ icon: lucide/satellite-dish
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Done | [#308](https://github.com/mark-me/groove-atlas/issues/308) | [The look of the app](look.md) · [Help on the page itself](help-on-the-page.md) |
+| [v0.13.0](../changelog.md#v0130) | Released | [#308](https://github.com/mark-me/groove-atlas/issues/308) | [The look of the app](look.md) · [Help on the page itself](help-on-the-page.md) |
 
 ## Why
 
-A search that finds nothing gives one line of text, and so does a page without scenes. It says what is not there, and seldom what you can do. Someone who just began, with a small collection, sees this the most.
+A search that found nothing gave one line of text, and so did a page without scenes. It said what was not there, and seldom what you could do. Someone who just began, with a small collection, saw this the most.
 
 ## What you see
 
@@ -38,10 +38,3 @@ A small picture in the style of the app, one sentence that says why it is empty,
 ## Not included
 
 Jokes, and a picture for every page: the table has all of them.
-
-## Done when
-
-- [x] Each place in the table has its picture, sentence and button, checked by a test on the text and the link
-- [x] The button does what it says, also without scripts
-- [x] The pictures have the colours of [the look](look.md), and fit on a screen of 360 pixels wide
-- [x] The user guide has no sentence that an empty page contradicts

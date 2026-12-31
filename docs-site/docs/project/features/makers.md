@@ -6,11 +6,11 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Done | [#314](https://github.com/mark-me/groove-atlas/issues/314) | [The page of a label](label-page.md) · [A new page for a person](person-page.md) · [A new page for a record](record-page.md) · [D5](../decisions.md#d5) |
+| [v0.13.0](../changelog.md#v0130) | Released | [#314](https://github.com/mark-me/groove-atlas/issues/314) | [User guide](../../user/connections.md#made) · [The page of a label](label-page.md) · [A new page for a person](person-page.md) · [A new page for a record](record-page.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
-Some people are all over a collection without playing a note. In one of 1,412 albums the engineer Rudy Van Gelder worked on 56, on 15 labels, and Kevin Gray cut 39. Francis Wolff photographed 34, and Reid Miles designed 32. The page of a label names them, and there it ends: their name leads nowhere, and the page of a record does not name them at all.
+Some people are all over a collection without playing a note. In one of 1,412 albums the engineer Rudy Van Gelder worked on 56, on 15 labels, and Kevin Gray cut 39. Francis Wolff photographed 34, and Reid Miles designed 32. The page of a label named them, and there it ended: their name led nowhere, and the page of a record did not name them at all.
 
 ## What you see
 
@@ -47,13 +47,3 @@ You also get there from the page of a label, where every name is now a link, and
 - **Pictures of them**, which would take a request to Discogs for each.
 - **What they made that you do not have.**
 - **Who wrote the songs.**
-
-## Done when
-
-- [x] A name on the page of a record and of a label leads to the page of that person, and from there to an album and a label
-- [x] Someone who only did this work has a page, checked by a test
-- [x] An album is in one part of the page of a person, and once with two pressings, checked by a test
-- [x] The network, the scenes and **Often together with** stay the same, checked by a test
-- [x] Searching on **Home** and **People** finds them, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it
