@@ -6,11 +6,11 @@ icon: lucide/timer
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.18.0](../roadmap.md#v0180) | Done | [#382](https://github.com/mark-me/groove-atlas/issues/382) | [An evening of records](an-evening.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) |
+| [v0.18.0](../changelog.md#v0180) | Released | [#382](https://github.com/mark-me/groove-atlas/issues/382) | [User guide](../../user/discover.md#how-long) · [An evening of records](an-evening.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) |
 
 ## Why
 
-There is an hour before you have to go, or only time for one side. The app knows how long most of your records are, and shows it nowhere as a reason to choose one.
+There is an hour before you have to go, or only time for one side. The app knew how long most of your records are, and showed it nowhere as a reason to choose one.
 
 ## What you see
 
@@ -37,15 +37,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **A stack of records until a time**, such as from half past eight until eleven. It was tried: most often there is time for one record, and then you like to choose yourself. For a whole evening there is [An evening](an-evening.md).
 - **Looking up lengths elsewhere.**
 
-## Done when
-
-- [x] The time of a record and of a side is right, also with hours and with a missing length, checked by a test
-- [x] What is given fits, and is by three artists, checked by a test
-- [x] Without any record that fits, the page says so
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 No new load is needed: `release_tracks` has the lengths and the positions. A line without a position is a heading, and no track, unless none has one.
 
