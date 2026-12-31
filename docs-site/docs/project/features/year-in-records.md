@@ -6,11 +6,11 @@ icon: lucide/gift
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.16.0](../roadmap.md#v0160) | Done | [#352](https://github.com/mark-me/groove-atlas/issues/352) | [How the collection grew](growth.md) · [Through the years](through-the-years.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D5](../decisions.md#d5) |
+| [v0.16.0](../changelog.md#v0160) | Released | [#352](https://github.com/mark-me/groove-atlas/issues/352) | [User guide](../../user/figures.md#year-in-records) · [How the collection grew](growth.md) · [Through the years](through-the-years.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D5](../decisions.md#d5) |
 
 ## Why
 
-At the end of a year you want to look back: what came in, and what did it bring? **Years** in **Figures** has the records added in a year as a list, and [the universe](growth.md) shows where they landed. Neither tells the story of the year.
+At the end of a year you want to look back: what came in, and what did it bring? **Years** has the records added in a year as a list, and [the universe](growth.md) shows where they landed. Neither told the story of the year.
 
 ## What you see
 
@@ -51,16 +51,7 @@ At the top you go to another year. From 1 December until 31 January **Home** has
 - **A picture to share.** The covers are for your own use at home, by the rules of Discogs.
 - **Comparing with other collectors.**
 
-## Done when
-
-- [x] Each part shows what the rules above say, checked by a test
-- [x] A year in which the collection was entered has no page, checked by a test
-- [x] The card on **Home** is there from 1 December until 31 January and not outside it, checked by a test
-- [x] A year with a few albums, or none, gives a page that makes sense, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it, and says what the dates mean
-
-## How it could be built {#how}
+## How it is built {#how}
 
 No new load is needed: the days are in `collection_copies`, and the rest is in the tables that **Figures** and **Connections** use.
 

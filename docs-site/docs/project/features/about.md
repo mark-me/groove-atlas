@@ -6,11 +6,11 @@ icon: lucide/info
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.16.0](../roadmap.md#v0160) | Done | [#359](https://github.com/mark-me/groove-atlas/issues/359) | [The menu and the foot](menu.md) · [Where your music comes from](places.md) · [D3](../decisions.md#d3) · [D11](../decisions.md#d11) |
+| [v0.16.0](../changelog.md#v0160) | Released | [#359](https://github.com/mark-me/groove-atlas/issues/359) | [User guide](../../user/exploring.md#about) · [The menu and the foot](menu.md) · [Where your music comes from](places.md) · [D3](../decisions.md#d3) · [D11](../decisions.md#d11) |
 
 ## Why
 
-Since [#279](https://github.com/mark-me/groove-atlas/issues/279) the foot of every page has the two texts that Discogs asks for, in full. That is a lot of small print below each page. And it is not quite what is asked: the link leads to the front page of Discogs, not to the data. What else the app is made of, and what it sends where, is not in the app at all.
+Since [#279](https://github.com/mark-me/groove-atlas/issues/279) the foot of every page had the two texts that Discogs asks for, in full. That was a lot of small print below each page. And it was not quite what is asked: the link led to the front page of Discogs, not to the data. What else the app is made of, and what it sends where, was not in the app at all.
 
 ## What Discogs asks {#terms}
 
@@ -61,17 +61,7 @@ From the [terms of its API](https://support.discogs.com/hc/en-us/articles/360009
 - **A privacy statement**, as the app has one user, and it is their own.
 - **How old the data may be.** The app shows what the last load found, and About says when that was. That is honest, but not what the terms ask: six hours at most. It is a [known issue](../known-issues.md#discogs) of its own ([#361](https://github.com/mark-me/groove-atlas/issues/361)).
 
-## Done when
-
-- [x] The foot is one line on every page, with a link to About, checked by a test
-- [x] Every page with data has the line, with the link of the table above and without `nofollow`, checked by a test
-- [x] About has the first text to the letter, and so do the guide and the README, checked by a test
-- [x] About says when the last load was, also when there was none, checked by a test
-- [x] The password closes About, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 - **No new load is needed.** The name for the link to your collection is with the access to Discogs, in `secrets.yml`. When it is not there, the link leads to the front page.
-- **`tests/test_discogs_notice.py`** now wants both texts at the foot of every page. It changes with this: it is the check on what Discogs asks, so it has to stay as strict.
+- **`tests/test_discogs_notice.py`** is the check on what Discogs asks: every page with data has the line, with the right address.

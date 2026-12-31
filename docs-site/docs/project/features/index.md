@@ -78,10 +78,10 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.15.0](../changelog.md#v0150) | [An evening of records](an-evening.md) | Released | [#342](https://github.com/mark-me/groove-atlas/issues/342) |
 | [v0.15.0](../changelog.md#v0150) | [A record you may have forgotten](forgotten-record.md) | Released | [#343](https://github.com/mark-me/groove-atlas/issues/343) |
 | [v0.15.0](../changelog.md#v0150) | [Band members who tie your artists](band-members.md) | Released | [#338](https://github.com/mark-me/groove-atlas/issues/338) |
-| [v0.16.0](../roadmap.md#v0160) | [In the shop](in-the-shop.md) | Done | [#351](https://github.com/mark-me/groove-atlas/issues/351) |
-| [v0.16.0](../roadmap.md#v0160) | [Your year in records](year-in-records.md) | Done | [#352](https://github.com/mark-me/groove-atlas/issues/352) |
-| [v0.16.0](../roadmap.md#v0160) | [Just in](just-in.md) | Done | [#354](https://github.com/mark-me/groove-atlas/issues/354) |
-| [v0.16.0](../roadmap.md#v0160) | [About, and a smaller foot](about.md) | Done | [#359](https://github.com/mark-me/groove-atlas/issues/359) |
+| [v0.16.0](../changelog.md#v0160) | [In the shop](in-the-shop.md) | Released | [#351](https://github.com/mark-me/groove-atlas/issues/351) |
+| [v0.16.0](../changelog.md#v0160) | [Your year in records](year-in-records.md) | Released | [#352](https://github.com/mark-me/groove-atlas/issues/352) |
+| [v0.16.0](../changelog.md#v0160) | [Just in](just-in.md) | Released | [#354](https://github.com/mark-me/groove-atlas/issues/354) |
+| [v0.16.0](../changelog.md#v0160) | [About, and a smaller foot](about.md) | Released | [#359](https://github.com/mark-me/groove-atlas/issues/359) |
 | [v0.17.0](../roadmap.md#v0170) | [Records with a birthday](birthdays.md) | Planned | [#356](https://github.com/mark-me/groove-atlas/issues/356) |
 | [v0.17.0](../roadmap.md#v0170) | [The same song by others](same-song.md) | Planned | [#365](https://github.com/mark-me/groove-atlas/issues/365) |
 | [v0.17.0](../roadmap.md#v0170) | [A trip through time](trip.md) | Planned | [#366](https://github.com/mark-me/groove-atlas/issues/366) |

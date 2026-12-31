@@ -6,11 +6,11 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.16.0](../roadmap.md#v0160) | Done | [#354](https://github.com/mark-me/groove-atlas/issues/354) | [Your year in records](year-in-records.md) · [How the collection grew](growth.md) · [A new first page](home-page.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.16.0](../changelog.md#v0160) | Released | [#354](https://github.com/mark-me/groove-atlas/issues/354) | [User guide](../../user/home.md#just-in) · [Your year in records](year-in-records.md) · [How the collection grew](growth.md) · [A new first page](home-page.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
-You bring home a record, add it at Discogs, and load. The app then knows how it ties in with the rest, but does not tell: you have to look the record up yourself. The moment you are most curious passes in silence.
+You bring home a record, add it at Discogs, and load. The app then knew how it ties in with the rest, but did not tell: you had to look the record up yourself. The moment you are most curious passed in silence.
 
 ## What you see
 
@@ -51,19 +51,10 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **The same in the message at the end of a load.** That message goes through a service of others, and says no more than how the load ended.
 - **What you sold**, as Discogs does not list it any more.
 
-## Done when
-
-- [x] **Home** shows the newest albums, each with the first sentence that is true, by the rules above, checked by a test
-- [x] Another pressing, and a day with twenty records or more, are not in it, checked by a test
-- [x] Without a new album in thirty days the part is not there, checked by a test
-- [x] **More of what came in** works without JavaScript too
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 - **No new load is needed.** What is closest comes from what [the universe](universe.md) uses.
-- **[Your year in records](year-in-records.md) needs the same**: what an album brought, compared with everything before it. It is one piece of code for both, and this feature is the smaller one to begin with.
+- **[Your year in records](year-in-records.md) needs the same**: what an album brought, compared with everything before it. It is one piece of code for both.
 
 | Tried on the last 119 albums of a collection of 1,412 | Albums |
 | ----------------------------------------------------- | ------ |
@@ -72,4 +63,4 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 | With someone known from albums by others | 73 |
 | None of these, so what it is closest to | 24 |
 
-An album can count for more than one. Who plays was picked by a rough list of roles, so the third number will differ a little. In 2025 and 2026 between 1 and 17 records came in within thirty days, mostly about seven.
+An album can count for more than one. Who plays was picked by a rough list of roles, so the third number differs a little. In 2025 and 2026 between 1 and 17 records came in within thirty days, mostly about seven.
