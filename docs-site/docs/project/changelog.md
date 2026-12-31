@@ -14,6 +14,7 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- [**A trip through time**](../user/figures.md#trip), from **Years**, has one record for each year of your music. You go on to the next year when you want to, and the first page says where you are. No load is needed ([#366](https://github.com/mark-me/groove-atlas/issues/366)).
 - [**Songs**](../user/discover.md#songs), a tab of **Discover**, has the songs you have by more than one artist, and on which albums. On the page of a record, **on 3 more** behind a track leads to it ([#365](https://github.com/mark-me/groove-atlas/issues/365)).
 - [**Birthdays**](../user/figures.md#birthdays): **Years** has the albums of which the music turns 25, 50, 75 or 100 this year, and the first page has [one of them](../user/home.md#today) every other day. No load is needed ([#356](https://github.com/mark-me/groove-atlas/issues/356)).
 

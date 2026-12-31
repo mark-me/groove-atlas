@@ -87,6 +87,7 @@ from app_explorer.analytics import (
     works,
     worth_finding,
     years_with_page,
+    trip,
 )
 from app_explorer.about import blueprint as about_page, data_at
 from app_explorer.analytics import year_in_records as story_of
@@ -101,6 +102,7 @@ from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
 from app_explorer.settings import asks_wikidata, load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
 from app_explorer.shopping import found_album, look_for_album, shopping_keys
+from app_explorer.trip import TripError, go_to_year
 from log_config import logging
 
 logger = logging.getLogger(__name__)
@@ -795,8 +797,37 @@ def figures():
         years_with_page=years_with_page(file_db, today()),
         birthdays=birthdays(file_db, records_of(file_db), today().year),
         this_year=today().year,
+        trip=trip(file_db),
         title="Years",
     )
+
+
+@app.route("/trip", methods=["GET", "POST"])
+def trip_through_time():
+    """A trip through time: a record for each year of music.
+
+    The query can have another `year` than the one the owner is at, and `another` record of it. With POST the `year` is
+    kept, for the next time. Without the script of the app only the address has it.
+    """
+    year, wrong = request.values.get("year", type=int), None
+    if request.method == "POST":
+        if year is None:
+            abort(400)
+        try:
+            go_to_year(file_db, year)
+        except TripError:
+            wrong = "cannot be used"
+        except OSError as e:
+            logger.error(f"Cannot write trip.yml: {e}")
+            wrong = "cannot be written"
+    found = trip(file_db, year, request.args.get("another", 0, type=int))
+    if found is None:
+        abort(404)
+    answer = make_response(render_template("trip.html", trip=found, wrong=wrong, title="A trip through time"))
+    if request.method == "POST":
+        # Without the year, what is kept is there again after going back
+        answer.headers["HX-Replace-Url"] = url_for("trip_through_time", year=year if wrong else None)
+    return answer
 
 
 @app.route("/figures/year/<int:year>")

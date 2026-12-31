@@ -28,6 +28,19 @@ Choose a year in one of the two pictures to see its records below it.
 - **From the time itself, or later?**{ #reissues } has a bar for each decade of music: how many of your records were pressed in the year that music came out, how many later, and of how many Discogs does not know both years. The parts add up to the decade.
 - **From the time itself** does not say that yours is the first pressing: a year can have more than one, and Discogs does not say which came first.
 
+## 🚀 A trip through time {#trip}
+
+One record for each year of your music, from the oldest to the newest. **Years** leads to it.
+
+![A trip through time: the year in large type with its record and the buttons On to the next year and Another one, and below it a shelf with a row of covers for each decade](../images/screens/trip.webp){ .screenshot loading=lazy }
+
+- **On to** the next year goes on when you want to. **Another one from** this year shows another record of it, for now only.
+- **The shelf** has a place for each year. Those behind you are bright and those to come are dim. Choose one to go there.
+- **Which record**: one with a pressing from the year itself goes first, and then the one that most people at Discogs have. No artist is there twice, as far as that works.
+- **Where you are is kept**, in [`trip.yml`](installation.md#storage) next to your collection. It has the year and nothing else: not what you played, nor when. Without JavaScript only the address has it.
+- **On your way**, [the first page](home.md) has a card with the year you are in. At the end it is gone, and you can begin again.
+- **With fewer than ten years** of music there is no trip.
+
 ## 🎁 Your year in records {#year-in-records}
 
 ![The top of the page of a year: how many albums came in, as a stack of small covers for each month](../images/screens/year.webp){ .screenshot loading=lazy }

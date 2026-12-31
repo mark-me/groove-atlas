@@ -13,7 +13,8 @@ from .look import look
 from .open_stars import OpenStars
 from .people import People
 from .today import Today
-from .tuner import Tuner
+from .trip import on_the_way
+from .tuner import Tuner, records_of
 from .universe import Universe, about, universe
 from .worth_finding import worth_finding
 from .year_in_records import year_of_card
@@ -38,7 +39,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
     Returns:
         dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, the `cards`,
             the album with a `birthday` that takes the place of the card `year` each other day, the year to look back on
-            (`year_card`), the newest albums (`just_in`), and the record that may be `forgotten`.
+            (`year_card`), the `trip` through time for who is on it, the newest albums (`just_in`), and the record that may be `forgotten`.
     """
     # Working it out takes a few times as long as the page. The picture is the same every day
     found = keep("universe", file_db, lambda: picture(file_db))
@@ -56,6 +57,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         "needs_load": found is None and not Universe(file_db=file_db).is_there(),
         "cards": shown,
         "birthday": birthday,
+        "trip": on_the_way(file_db),
         "year_card": keep("year_card", file_db, lambda: year_of_card(file_db, day), day),
         "just_in": new,
         "forgotten": forgotten(file_db, records, day, taken, another),
@@ -121,11 +123,6 @@ def cards(file_db: str, day: dt.date) -> dict:
         "person": People(file_db=file_db).often(MOST, lambda people: _of_the_day("person", day, people)),
         "year": _year(file_db),
     }
-
-
-def records_of(file_db: str) -> dict:
-    """The collection, as `Tuner.records` gives it. For who reads it only, as it is kept."""
-    return keep("records", file_db, lambda: Tuner(file_db).records())
 
 
 def _of_the_day(kind: str, day: dt.date, some: list):

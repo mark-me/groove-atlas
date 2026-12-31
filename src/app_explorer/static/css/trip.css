@@ -1,0 +1,117 @@
+/* A trip through time: the year you are at, and below it a shelf with a row for each decade */
+.trip {
+    scroll-margin-top: 5rem;
+}
+
+.trip-now {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: 1.5rem 2rem;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.trip-now img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: .25rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.trip-now h2 {
+    margin: 0 0 .5rem;
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.trip-year {
+    margin: 0 0 .75rem;
+    color: var(--groove-coral);
+    font-family: Righteous, sans-serif;
+    font-size: clamp(3.5rem, 12vw, 6.5rem);
+    line-height: 1;
+}
+
+.trip-shelf {
+    display: grid;
+    grid-template-columns: max-content minmax(44rem, 1fr);
+    gap: .75rem 1.25rem;
+    align-items: center;
+    padding: 1.25rem;
+    border-radius: var(--panel-corners);
+    background: #06171A;
+    overflow-x: auto;
+}
+
+.trip-shelf h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.trip-shelf ol {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: .625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trip-shelf a {
+    display: block;
+    border-radius: .25rem;
+}
+
+.trip-shelf img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: .1875rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.trip-shelf .is-to-come img {
+    opacity: .35;
+}
+
+.trip-shelf .is-to-come:is(:hover, :focus-visible) img {
+    opacity: 1;
+}
+
+.trip-shelf .is-now {
+    outline: 3px solid var(--groove-coral);
+    outline-offset: 2px;
+}
+
+.trip-shelf a:focus-visible {
+    outline: 3px solid var(--groove-yellow);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .trip-now {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .trip-now img {
+        max-width: 15rem;
+    }
+
+    .trip-shelf {
+        grid-template-columns: max-content 34rem;
+        padding: 1rem 1rem 1rem 0;
+    }
+
+    /* The covers slide behind it */
+    .trip-shelf h3 {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        padding: 1rem .5rem;
+        background: #06171A;
+        font-size: .875rem;
+    }
+}

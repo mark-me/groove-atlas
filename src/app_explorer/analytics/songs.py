@@ -5,8 +5,7 @@ from collections import defaultdict
 from app_explorer.compare import folded
 from db_operations import DBStorage
 
-from .home import records_of
-from .tuner import Tuner
+from .tuner import Tuner, records_of
 from .turntable import to_track
 
 # So many songs are shown at once

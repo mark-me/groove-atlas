@@ -6,7 +6,7 @@ icon: lucide/milestone
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.17.0](../roadmap.md#v0170) | Planned | [#366](https://github.com/mark-me/groove-atlas/issues/366) | [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) · [Records with a birthday](birthdays.md) · [D1](../decisions.md#d1) |
+| [v0.17.0](../roadmap.md#v0170) | Done | [#366](https://github.com/mark-me/groove-atlas/issues/366) | [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) · [Records with a birthday](birthdays.md) · [D1](../decisions.md#d1) |
 
 ## Why
 
@@ -46,13 +46,13 @@ When you are on your way, **Home** has a card with the year you are at.
 
 ## Done when
 
-- [ ] There is one record for each year with one, by the rules above, checked by a test
-- [ ] No artist is there twice while another could be, checked by a test
-- [ ] Where you are is there again after a load, checked by a test
-- [ ] A file that cannot be read says so, and starts nothing by itself, checked by a test
-- [ ] The card on **Home** is only there on the way, checked by a test
-- [ ] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] There is one record for each year with one, by the rules above, checked by a test
+- [x] No artist is there twice while another could be, checked by a test
+- [x] Where you are is there again after a load, checked by a test
+- [x] A file that cannot be read says so, and starts nothing by itself, checked by a test
+- [x] The card on **Home** is only there on the way, checked by a test
+- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 
