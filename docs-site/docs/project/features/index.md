@@ -62,7 +62,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.12.0](../roadmap.md#v0120) | [Another record from its sleeve](sleeve.md) | Done | [#269](https://github.com/mark-me/groove-atlas/issues/269) |
 | [v0.12.0](../roadmap.md#v0120) | [One place for your collection](collection-menu.md) | Done | [#270](https://github.com/mark-me/groove-atlas/issues/270) |
 | [v0.12.0](../roadmap.md#v0120) | [One cover for an album](one-cover.md) | Done | [#271](https://github.com/mark-me/groove-atlas/issues/271) |
-| [v0.12.0](../roadmap.md#v0120) | [Who turns up on records by others](people-explained.md) | Planned | [#274](https://github.com/mark-me/groove-atlas/issues/274) |
+| [v0.12.0](../roadmap.md#v0120) | [Who turns up on records by others](people-explained.md) | Done | [#274](https://github.com/mark-me/groove-atlas/issues/274) |
 | [v0.12.0](../roadmap.md#v0120) | [Watch on a television](television.md) | Done | [#289](https://github.com/mark-me/groove-atlas/issues/289) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |

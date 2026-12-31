@@ -64,6 +64,27 @@ def tape(people: list, records: dict) -> dict | None:
     }
 
 
+def on_most(tape: dict) -> dict | None:
+    """The record that the most of the musicians are on together, and of those the oldest.
+
+    It is the example that the tape opens with: it shows that blocks above each other are one record.
+
+    Args:
+        tape (dict): As `tape` gives it.
+
+    Returns:
+        dict | None: The block of the record, with `who` is on it: each a `name_artist` and `roles`.
+            None when no two are on one.
+    """
+    found = {}
+    for person in tape["tracks"]:
+        for block in person["blocks"]:
+            record = found.setdefault(block["id_release"], block | {"who": []})
+            record["who"].append({"name_artist": person["name_artist"], "roles": block["roles"]})
+    most = min(found.values(), key=lambda one: (-len(one["who"]), one["year"], one["id_release"]))
+    return most if len(most["who"]) > 1 else None
+
+
 def _years(starts: dict, end: float) -> list:
     """The years to name: round ones, and not so close that they run into each other."""
     step = year_step(len(starts), MAX_YEARS)

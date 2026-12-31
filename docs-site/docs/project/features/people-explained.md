@@ -6,7 +6,7 @@ icon: lucide/search-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Planned | [#274](https://github.com/mark-me/groove-atlas/issues/274) | [The people behind your records](people.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) |
+| [v0.12.0](../roadmap.md#v0120) | Done | [#274](https://github.com/mark-me/groove-atlas/issues/274) | [The people behind your records](people.md) · [Musicians as tracks on a tape](musicians-as-tracks.md) |
 
 ## Why
 
@@ -16,7 +16,7 @@ The tape on **People** is full of blocks, and only after choosing one does it sh
 
 - **A title that says what it is**: Who turns up on records by different artists.
 - **The tape begins with an example**: one album is chosen, with its cover and who of the twelve are on it together. So you see that blocks above each other are the same album.
-- **The search finds everyone** on your records. Who is not in the list is below it, with the reason and a link: "Ida Marlowe is on 12 of your records: 11 of their own or their groups, 1 by someone else."
+- **The search finds everyone** on your records. Who is not in the list is below it, with the reason and a link: "Ida Marlowe is on 12 albums of yours: 11 of their own or their groups, 1 by someone else."
 
 ## Rules
 
@@ -34,7 +34,7 @@ Counting songwriters: that is what [D5](../decisions.md#d5) rules out. More than
 
 ## Done when
 
-- [ ] A search for an artist who is only on their own records says so, checked by a test, and so for the other two reasons
-- [ ] The page opens with an album on which two or more of the twelve are, checked by a test
-- [ ] It works without scripts, with the keyboard and on a screen of 360 pixels wide
-- [ ] The guide explains the tape with the same example
+- [x] A search for an artist who is only on their own records says so, checked by a test, and so for the other two reasons
+- [x] The page opens with an album on which two or more of the twelve are, checked by a test
+- [x] It works without scripts, with the keyboard and on a screen of 360 pixels wide
+- [x] The guide explains the tape with the same example

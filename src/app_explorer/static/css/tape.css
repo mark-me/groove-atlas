@@ -114,6 +114,54 @@
     box-shadow: inset 4px 0 var(--groove-coral);
 }
 
+/* The album that is chosen: its cover, and who is on it together */
+#tape-about {
+    display: flex;
+    gap: .875rem;
+    align-items: center;
+    min-height: 5.5rem;
+    margin: .75rem 0 1.5rem;
+}
+
+#tape-about p { margin: 0; }
+
+#tape-about img {
+    flex: none;
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+/* On a wide screen the example is above the tape, where it is seen first. On a phone it stays below:
+   a longer text would move the tape away from the finger */
+@media (min-width: 576px) {
+    .tape-example {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tape-example #tape-about {
+        order: -1;
+        margin: 0 0 1rem;
+    }
+}
+
+/* Who a search finds besides those in the list */
+.people-others {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.people-others li {
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+}
+
+.people-others img { flex: none; }
+
 /* A career: a track has the names of a few artists instead of one */
 .is-career .tape-name {
     flex-basis: 18rem;

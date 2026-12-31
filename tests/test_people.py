@@ -231,3 +231,45 @@ def test_a_record_that_left_the_collection_does_not_count(load, app_dir, people,
     assert people() == []
     assert "Nobody is on" in client.get("/people").text
     assert "On 1 of your albums" in client.get("/person/3").text
+
+
+def others(client, text: str) -> dict:
+    """Who a search finds besides those in the list: per name the link, None without one, and why."""
+    part = client.get("/people", query_string={"q": text}).text.partition('<section id="others"')[2].partition("</section>")[0]
+    found = {}
+    for one in re.findall(r"<li>.*?<span>(.*?)</span></li>", part, re.S):
+        link = re.search(r'href="([^"]+)"', one)
+        name, why = re.fullmatch(r"\s*<(?:a|b)[^>]*>([^<]+)</(?:a|b)>(.*)", one, re.S).groups()
+        found[name] = (link and link[1], " ".join(why.split()))
+    return found
+
+
+@pytest.mark.parametrize(("name", "link", "why"), [
+    ("Solo", "/artist/5", "is on 1 album of yours, which is their own or by a group of theirs."),
+    ("Once", "/person/51", "is on 1 album of yours by someone else, and the list is about 2 or more."),
+    ("Both", "/person/52", "is on 2 albums of yours: 1 of their own or their groups, 1 by someone else."),
+    ("Writer", None, "is on 2 albums of yours, only for work that does not count here, such as writing or recording."),
+])
+def test_a_search_says_why_someone_is_not_in_the_list(load, credit, change, client, name, link, why):
+    load(12, 14, 17)
+    credit((51, "Once", "Piano", 14), (52, "Both (3)", "Drums", 12, 14), (53, "Writer", "Written-By", 14, 17))
+    change("INSERT INTO artist_members (id_artist, id_member, name_member) VALUES (2, 52, 'Both (3)')")
+
+    assert others(client, name) == {name: (link, why)}
+
+
+def test_who_is_in_the_list_comes_first_and_not_again(load, credit, client, people):
+    load(12, 14, 17)
+    credit((50, "Max Often", "Drums", 14, 17), (51, "Max Once", "Piano", 14))
+
+    assert [name for _, name, *_ in people(q="max")] == ["Max Often"] and list(others(client, "max")) == ["Max Once"]
+    assert others(client, "") == {} and "Nobody" not in client.get("/people?q=max+once").text
+    assert "Nobody on your records has “zzz” in their name." in client.get("/people?q=zzz").text
+
+
+def test_a_search_has_ten_of_the_others_at_most(load, credit, client):
+    load(12, 14)
+    credit(*((100 + i, f"Player {i:02}", "Drums", 14) for i in range(12)), (99, "Player on two", "Written-By", 12, 14))
+
+    assert list(others(client, "player")) == ["Player on two", *(f"Player {i:02}" for i in range(9))]
+    assert "The first 10 of 13. Type more to find fewer." in client.get("/people?q=player").text
