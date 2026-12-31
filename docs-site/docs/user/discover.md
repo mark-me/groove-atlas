@@ -4,7 +4,7 @@ icon: lucide/compass
 
 # Discover
 
-**What do I miss, what do I play tonight, and do I have this one already?** **Discover** has four tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have. **[In the shop](#shop)** is for on your phone, with a record in your other hand. **[Songs](#songs)** has the songs you have by more than one artist.
+**What do I miss, what do I play tonight, and do I have this one already?** **Discover** has four tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have, or finds one for [the time you have](#how-long). **[In the shop](#shop)** is for on your phone, with a record in your other hand. **[Songs](#songs)** has the songs you have by more than one artist.
 
 The first tab holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
 
@@ -94,6 +94,18 @@ Choose the artist to start with and the one to end with, and the tab **An evenin
 - **No evening?** Often nothing else of yours is close to the records of one of the two. Choose someone else.
 - **Before you choose**, it has the evening of today, between two artists you have many albums of.
 - **Keep it**: the address has the two artists, and gives the same evening until a load.
+
+### How long do you have? {#how-long}
+
+**By the time you have**, at the top of **An evening**, gives three of your records that fit the time there is: one side, half an hour, three quarters, an hour, or an hour and a quarter. **Three others** gives three more.
+
+![Three covers, each with how many minutes the record takes](../images/screens/how-long.webp){ .screenshot loading=lazy }
+
+- **It fits** when it is at most five minutes shorter, and never longer. The time is that of the music, without turning the record.
+- **One side** is up to twenty minutes, and says which side to play.
+- **Your own pressing counts**, as one with extra tracks takes longer.
+- **Only with every length**: the page says of how many albums Discogs does not have that. Those are not in it.
+- **A time that nothing fits** is not there to choose.
 
 ## 🏪 In the shop {#shop}
 

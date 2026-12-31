@@ -98,7 +98,8 @@ def _put_in_order(tracks: list, loose: list) -> None:
         video["is_in_order"] = True
 
 
-def _side_of(position: str) -> str | None:
+def side_of(position: str) -> str | None:
+    """The side or the disc that a track is on, by its position: "side A" or "disc 2". None when that does not say."""
     if side := _SIDE.fullmatch(position):
         return f"side {side[1]}"
     if disc := _DISC.fullmatch(position):
@@ -117,7 +118,7 @@ def _divide(tracks: list) -> dict:
             track["is_heading"] = True
             headings.append(track)
             continue
-        found.setdefault(_side_of(position), []).extend([*headings, track])
+        found.setdefault(side_of(position), []).extend([*headings, track])
         headings = []
     if headings:
         found[list(found)[-1]].extend(headings)
@@ -126,7 +127,8 @@ def _divide(tracks: list) -> dict:
     return found
 
 
-def _seconds(duration: str | None) -> int | None:
+def seconds_of(duration: str | None) -> int | None:
+    """The seconds of a duration such as "3:45" or "1:02:03", None when it is no such text."""
     length = _LENGTH.fullmatch((duration or "").strip())
     return int(length[1] or 0) * 3600 + int(length[2]) * 60 + int(length[3]) if length else None
 
@@ -134,7 +136,7 @@ def _seconds(duration: str | None) -> int | None:
 def _rings(tracks: list) -> dict:
     """Gives each track of a side its ring, from the outside in, wider when it is longer."""
     tracks = [track for track in tracks if not track["is_heading"]]
-    lengths = [_seconds(track["duration"]) for track in tracks]
+    lengths = [seconds_of(track["duration"]) for track in tracks]
     has_lengths = all(lengths)
     has_rings = len(tracks) <= RINGS
     if has_rings:
