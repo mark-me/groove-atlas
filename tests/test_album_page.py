@@ -1,5 +1,6 @@
 """Tests for the page of an album that is missing. Artist 5 misses the masters 201 and 202, and release 203."""
 
+import datetime as dt
 import re
 
 import fake_discogs
@@ -179,9 +180,15 @@ def test_every_list_of_what_you_miss_opens_the_page_or_else_discogs(load, execut
         assert "discogs.com/master/202" not in part and 'href="/album/master/201"' not in part
 
 
-def test_the_card_of_today_opens_the_page(load, client):
+@pytest.mark.parametrize(("day", "address"), [
+    (dt.date(2026, 12, 31), r"/album/master/20[12]"),
+    # Of this one Discogs gives no details, so it has no page here
+    (dt.date(2027, 1, 1), "https://www.discogs.com/release/203"),
+])
+def test_the_card_of_today_opens_the_page(load, client, web, monkeypatch, day, address):
+    monkeypatch.setattr(web, "today", lambda: day)
     load(14)
 
     today = client.get("/").text.partition('id="today"')[2]
 
-    assert re.search(r'<h3><a href="/album/(master|release)/20[123]">', today)
+    assert re.search(rf'<h3><a href="{address}"', today)
