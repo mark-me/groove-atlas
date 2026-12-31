@@ -6,11 +6,11 @@ icon: lucide/music
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.17.0](../roadmap.md#v0170) | Done | [#365](https://github.com/mark-me/groove-atlas/issues/365) | [A new page for a record](record-page.md) · [An evening of records](an-evening.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.17.0](../changelog.md#v0170) | Released | [#365](https://github.com/mark-me/groove-atlas/issues/365) | [User guide](../../user/discover.md#songs) · [A new page for a record](record-page.md) · [An evening of records](an-evening.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
-Hearing the same song by someone else is one of the best reasons to take a second record off the shelf. No page of the app is about songs: it knows albums, artists and people. That you have "Summertime" by 22 artists is nowhere to be seen.
+Hearing the same song by someone else is one of the best reasons to take a second record off the shelf. No page of the app was about songs: it knew albums, artists and people. That you have "Summertime" by 22 artists was nowhere to be seen.
 
 ## What you see
 
@@ -46,19 +46,9 @@ The pictures are mock-ups with a real collection, and their covers are blurred.
 - **A line of years with covers.** It was tried: it is nicer to look at, but takes a click for each version, and gets full with many from the same years.
 - **Who sampled whom.**
 
-## Done when
+## How it is built {#how}
 
-- [x] A song has all albums that have it, by the rules above, checked by a test
-- [x] Two songs with one title have a page each, checked by a test
-- [x] A pair of writers and each of them by themselves are the same writers, checked by a test
-- [x] What has only the title in common is apart, and says why, checked by a test
-- [x] The page of a record leads to its songs, and **Songs** finds a title
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
-
-A load has everything already: the tracks in `release_tracks` and who wrote them in `release_track_artists`. Working it out at the end of a load, with the other things that are derived, keeps the page of a record fast. It then comes with the next load.
+A load has everything already: the tracks in `release_tracks` and who wrote them in `release_track_artists`. Working it out at the end of a load, with the other things that are derived, keeps the page of a record fast. It then comes with the next load. [The developer guide](../../developer/discogs-etl.md#songs) has the steps.
 
 | Tried on 1,412 albums, before it was built | |
 | --------------------- | --- |
@@ -71,4 +61,4 @@ A load has everything already: the tracks in `release_tracks` and who wrote them
 
 Before writers were compared by last name, 42 titles were divided, among them "My Funny Valentine" and "All The Things You Are", which are one song each.
 
-As built, it finds 945 songs in that collection, in three seconds, and 801 albums have one by others. The first number above is higher, as it also counted titles that only one artist has, on an album by two, and different songs with the same title.
+As built, it finds 937 songs in that collection, in three seconds, and 770 albums have one by others. The first number above is higher, as it also counted titles that only one artist has, on an album by two, and different songs with the same title.

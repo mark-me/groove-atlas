@@ -6,11 +6,11 @@ icon: lucide/cake
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.17.0](../roadmap.md#v0170) | Done | [#356](https://github.com/mark-me/groove-atlas/issues/356) | [Your year in records](year-in-records.md) · [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.17.0](../changelog.md#v0170) | Released | [#356](https://github.com/mark-me/groove-atlas/issues/356) | [User guide](../../user/figures.md#birthdays) · [Your year in records](year-in-records.md) · [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
-An album that turns fifty is a good reason to play it. The app knows from which year your music is, but never says that it is a special one.
+An album that turns fifty is a good reason to play it. The app knew from which year your music is, but never said that it is a special one.
 
 ## What you see
 
@@ -34,17 +34,9 @@ An album that turns fifty is a good reason to play it. The app knows from which 
 - **A message** on the day itself.
 - **[An evening](an-evening.md) of birthdays.** It can follow when the card turns out to be used.
 
-## Done when
+## How it is built {#how}
 
-- [x] The card and the list show the albums that turn 25, 50, 75 or 100 this year, checked by a test
-- [x] A later pressing goes by the year of the music, checked by a test
-- [x] A year without birthdays shows nothing, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
-
-No new load is needed. [Your year in records](year-in-records.md) ends with the birthdays of the next year, by the same rules, so what is made there can be used here.
+No new load is needed. [Your year in records](year-in-records.md) ends with the birthdays of the next year, by the same rules and the same code.
 
 | Tried on 1,483 records | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 |
 | ---------------------- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |

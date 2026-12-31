@@ -6,11 +6,11 @@ icon: lucide/milestone
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.17.0](../roadmap.md#v0170) | Done | [#366](https://github.com/mark-me/groove-atlas/issues/366) | [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) · [Records with a birthday](birthdays.md) · [D1](../decisions.md#d1) |
+| [v0.17.0](../changelog.md#v0170) | Released | [#366](https://github.com/mark-me/groove-atlas/issues/366) | [User guide](../../user/figures.md#trip) · [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) · [Records with a birthday](birthdays.md) · [D1](../decisions.md#d1) |
 
 ## Why
 
-A collection covers more years than you think, and you mostly play the same few. **Years** shows how many records each year has. It does not invite you to go through them.
+A collection covers more years than you think, and you mostly play the same few. **Years** shows how many records each year has. It did not invite you to go through them.
 
 ## What you see
 
@@ -44,18 +44,8 @@ When you are on your way, **Home** has a card with the year you are at.
 - **A ribbon of covers** that slides along. It was tried: it shows only a small part of the trip.
 - **A plan**, such as a year each week. You go on when you want to.
 
-## Done when
+## How it is built {#how}
 
-- [x] There is one record for each year with one, by the rules above, checked by a test
-- [x] No artist is there twice while another could be, checked by a test
-- [x] Where you are is there again after a load, checked by a test
-- [x] A file that cannot be read says so, and starts nothing by itself, checked by a test
-- [x] The card on **Home** is only there on the way, checked by a test
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
-
-No new load is needed. The file can use `choices.py`, as `hidden.yml` and `labels.yml` do.
+No new load is needed. The file uses `choices.py`, as `hidden.yml` and `labels.yml` do.
 
 Tried on 1,412 albums: all 77 years from 1950 to 2026 have a record, 71 of them with a pressing from the year itself. One artist is there twice, in the early fifties, when there is little to choose from.
