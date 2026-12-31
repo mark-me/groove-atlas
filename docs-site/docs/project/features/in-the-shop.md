@@ -6,11 +6,11 @@ icon: lucide/shopping-bag
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.16.0](../roadmap.md#v0160) | Done | [#351](https://github.com/mark-me/groove-atlas/issues/351) | [Your wantlist in Discover](wantlist.md) · [A page for an album you miss](album-you-miss.md) · [Nearly complete](nearly-complete.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
+| [v0.16.0](../changelog.md#v0160) | Released | [#351](https://github.com/mark-me/groove-atlas/issues/351) | [User guide](../../user/discover.md#shop) · [Your wantlist in Discover](wantlist.md) · [A page for an album you miss](album-you-miss.md) · [Nearly complete](nearly-complete.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
 
 ## Why
 
-You stand in a record shop with a record in one hand and your phone in the other. Do you have it already? If not, does it suit what you have? The search on **Home** only finds what you own, so nothing found can mean that you do not have it, or that you typed it wrong. And what you meant to look for is spread over **Discover**, the pages of artists and your wantlist at Discogs.
+You stand in a record shop with a record in one hand and your phone in the other. Do you have it already? If not, does it suit what you have? The search on **Home** only finds what you own, so nothing found can mean that you do not have it, or that you typed it wrong. And what you meant to look for was spread over **Discover**, the pages of artists and your wantlist at Discogs.
 
 ## What you see
 
@@ -61,17 +61,6 @@ The picture is a mock-up with a real collection and a made-up shopping list, and
 - **Which shops there are**, and what they have.
 - **A list to give to others**, for a birthday, was worked out and left out ([#355](https://github.com/mark-me/groove-atlas/issues/355)).
 - **The list without a connection**, while many shops have poor reception. The app keeps no pages on the phone on purpose, as they would show an old collection after a load. The list, with its date above it, could be an exception later.
-
-## Done when
-
-- [x] The search finds what you have and what you miss, with the answer in words, by the rules above, checked by a test
-- [x] Another pressing of an album you have says that you have it, and which, checked by a test
-- [x] Another release with the title of an album you have does not say that you do not have it, checked by a test
-- [x] An album goes on the list and off it, and is off it once it is in the collection, checked by a test
-- [x] The list survives a load, checked by a test
-- [x] The wantlist is in the list, and cannot be changed there, checked by a test
-- [x] It works with one thumb on a screen of 360 pixels wide, with the keyboard, and without JavaScript
-- [x] The user guide describes it
 
 ## How it is built {#how}
 
