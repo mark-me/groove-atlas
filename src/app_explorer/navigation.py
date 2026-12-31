@@ -105,6 +105,7 @@ HELP = {
     "appears-on": ("Also appears on", "collection/#also-appears-on"),
     "who-plays": ("Who plays on it", "collection/#who-plays"),
     "record-makers": ("Who made its sound and its look", "collection/#record-makers"),
+    "keep-playing": ("Keep playing", "collection/#keep-playing"),
     "close": ("Close to it", "collection/#close"),
     "alike": ("Sounds like it", "collection/#alike"),
     "makers": ("Who made its sound and its look", "collection/#label-makers"),

@@ -179,7 +179,7 @@ The same collection gives the same network.
 1. **Alike by people**: the cosine of who is on two albums, where someone on few albums counts for more. Those on one album only count in the length, so a large line-up counts for less per person. Who counts follows `roles.py`.
 2. **Which styles are family**: how often two styles are together on an album, or with the same artist (that counts for 0.7), next to how often each is there. Below 0.12 they are not.
 3. **Alike by style**: as with people, where a related style counts in part.
-4. **Closest**: the average of the two. Four per album, none by an artist of the album itself, and at most two by one other artist (`QTY_CLOSE`, `QTY_PER_ARTIST`).
+4. **Closest**: the average of the two. Ten per album, none by an artist of the album itself, and at most two by one other artist (`QTY_CLOSE`, `QTY_PER_ARTIST`). The page shows four, and [**Keep playing**](web-app.md#queries) chooses from all ten, as not every album has a video.
 
 An album is a master release, or the release when it has none, with the styles and the people of all its pressings in the collection. `album_close` has a row per pressing and place, and leads to the pressing that was added first. Its `people`, `styles` and `related` are the reason that the page gives.
 

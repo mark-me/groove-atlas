@@ -1,4 +1,5 @@
 {% import 'people/macro_people.html' as people_macro -%}
+{% from 'macro_help.html' import what -%}
 
 {# Someone on a record or an album, with the covers of your records they are on #}
 {% macro player(person, text) %}
@@ -14,8 +15,11 @@
     </li>
 {% endmacro %}
 
+{# What the television needs to know of a video. One that is hosted elsewhere stays a link #}
+{% macro at_youtube(video) %}{% if video.id_youtube %} data-video="{{ video.id_youtube }}"{% if video.is_in_order %} data-in-order{% endif %}{% endif %}{% endmacro %}
+
 {% macro to_videos(videos) %}
-  {% for video in videos %}<a class="pill record-listen" href="{{ video.url_video }}" target="_blank" rel="noopener" title="{{ video.title }}">Listen{% if videos|length > 1 %} {{ loop.index }}{% endif %}</a>{% endfor %}
+  {% for video in videos %}<a class="pill record-listen" href="{{ video.url_video }}" target="_blank" rel="noopener" title="{{ video.title }}"{{ at_youtube(video) }}>Listen{% if videos|length > 1 %} {{ loop.index }}{% endif %}</a>{% endfor %}
 {% endmacro %}
 
 {% macro side(one, place) %}
@@ -56,8 +60,8 @@
 </div>
 {% endmacro %}
 
-{# It stays hidden until record.js puts a video on its screen. The screen is empty, as nothing is asked of YouTube before #}
-{% macro television() %}
+{# It stays hidden until television.js puts a video on its screen. The screen is empty, as nothing is asked of YouTube before #}
+{% macro television(goes_on) %}
 <div class="tv" role="group" aria-label="Television" hidden>
   <svg class="tv-antenna" viewBox="0 0 176 68" aria-hidden="true"><path class="tv-rods" d="M84 60 20 8M92 60 150 4" /><circle class="tv-tip" cx="20" cy="8" r="6" /><circle class="tv-tip" cx="150" cy="4" r="6" /><path class="tv-cream" d="M62 68a26 18 0 0 1 52 0z" /></svg>
   <div class="tv-case">
@@ -66,22 +70,44 @@
       <p class="tv-now" aria-live="polite"></p>
       <button type="button" class="tv-knob" data-next><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" /><circle cx="22" cy="22" r="13" /><path d="M22 4v14" /></svg>Next</button>
       <button type="button" class="tv-knob is-off" data-off><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" /><circle cx="22" cy="22" r="13" /><path d="M22 4v14" /></svg>Off</button>
+      <fieldset class="tv-keep">
+        <legend>Keep playing {{ what('keep-playing') }}</legend>
+        {% for value, text in [('off', 'Off'), ('record', 'This record')] + ([('close', 'And what is close to it')] if goes_on else []) %}
+        <label class="tv-choice"><input type="radio" name="keep-playing" value="{{ value }}"{% if loop.first %} checked{% endif %}><span>{{ text }}</span></label>
+        {% endfor %}
+      </fieldset>
     </div>
   </div>
   <svg class="tv-legs" viewBox="0 0 600 52" preserveAspectRatio="none" aria-hidden="true"><path class="tv-wood" d="M92 0h26L78 46h-9zM508 0h-26l40 46h9z" /><path class="tv-cream" d="M74 38h12l-8 14h-10zM526 38h-12l8 14h10z" /></svg>
+  {# Which other record this is from, and why it stopped #}
+  <p class="tv-from" hidden></p>
+  <p class="tv-said" role="status"></p>
   <p class="tv-elsewhere">Does it not play here? <a target="_blank" rel="noopener">Open it at YouTube</a></p>
 </div>
 {% endmacro %}
 
 {# A turntable per side, and the videos that belong to no track #}
-{% macro tracks(turntable) %}
+{% macro tracks(turntable, goes_on=()) %}
 {% if turntable.sides or turntable.videos %}
 <section id="tracks" class="record-part">
   <h2>{{ 'Tracks' if turntable.sides else 'Videos' }}</h2>
   <div class="turntable">
   {# Beside the sides and not in one: a video that moves in the page starts again #}
-  {% if turntable.videos or turntable.sides|map(attribute='tracks')|sum(start=[])|selectattr('videos')|list %}{{ television() }}{% endif %}
+  {% if turntable.videos or turntable.sides|map(attribute='tracks')|sum(start=[])|selectattr('videos')|list %}{{ television(goes_on) }}{% endif %}
   <div>
+  <div class="tv-next" hidden>
+    <h3>Up next</h3>
+    <ol></ol>
+  </div>
+  {% if goes_on %}
+  <script type="application/json" id="goes-on">[
+    {%- for one in goes_on %}{{ {
+      'title': one.title, 'by': one.artists|map(attribute='name')|join(', '), 'why': one.reasons|join(' · '),
+      'cover': one.url_cover or '/static/icons/vinyl-record.svg',
+      'address': url_for('collection_item', id_release=one.id_release), 'videos': url_for('record_videos', id_release=one.id_release),
+    }|tojson }}{% if not loop.last %}, {% endif %}{% endfor -%}
+  ]</script>
+  {% endif %}
   {% for one in turntable.sides %}{{ side(one, loop.index0) }}{% endfor %}
   {% if turntable.sides|length > 1 %}
   <div class="turntable-turn" hidden>
@@ -90,7 +116,7 @@
   {% endif %}
   {% if turntable.videos %}
     {% if turntable.sides %}<h3>Other videos</h3>{% endif %}
-    <ul class="record-videos">{% for video in turntable.videos %}<li><a href="{{ video.url_video }}" target="_blank" rel="noopener">{{ video.title or 'Video' }}</a></li>{% endfor %}</ul>
+    <ul class="record-videos">{% for video in turntable.videos %}<li><a href="{{ video.url_video }}" target="_blank" rel="noopener"{{ at_youtube(video) }}>{{ video.title or 'Video' }}</a></li>{% endfor %}</ul>
   {% endif %}
   </div>
   </div>

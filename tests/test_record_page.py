@@ -205,7 +205,7 @@ def test_youtube_hears_which_site_shows_the_player(load, client):
 
     # Without it the player refuses with error 153. The browser sends it unless the app says otherwise
     assert client.get("/collection_item/12").headers.get("Referrer-Policy") in (None, "strict-origin-when-cross-origin")
-    script = client.get("/static/record.js").text
+    script = client.get("/static/player.js").text
     assert "player.referrerPolicy = 'strict-origin-when-cross-origin'" in script
 
 

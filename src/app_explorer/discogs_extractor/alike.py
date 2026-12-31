@@ -7,8 +7,9 @@ import numpy as np
 
 # How much a style counts that is only related, and from when two styles are
 RELATED, KIN = 0.75, 0.12
-# So many albums are close to one, and at most so many of those are by one artist
-QTY_CLOSE, QTY_PER_ARTIST = 4, 2
+# So many albums are close to one, and at most so many of those are by one artist. The page of a record shows the
+# first few, and the television goes on with those that have a video
+QTY_CLOSE, QTY_PER_ARTIST = 10, 2
 # An album with more players than this ties everyone: a compilation or an orchestra
 LINE_UP = 40
 
