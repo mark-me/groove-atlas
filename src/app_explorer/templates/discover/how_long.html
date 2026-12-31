@@ -1,0 +1,44 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+{% from 'macro_cards.html' import albums -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
+{% import 'discover/macro_evening.html' as evening_macro with context -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/how_long.css') }}" />
+{{ evening_macro.switch('how_long') }}
+{% if times %}
+<section class="how-long" aria-labelledby="how-long-title">
+  <h1 id="how-long-title">How long do you have? {{ what('how-long') }}</h1>
+  <nav class="how-long-times" aria-label="The time you have">
+    {% for key, name in times.items() %}<a class="pill{{ ' is-on' if key == time }}" href="{{ url_for('how_long', time=key) }}"{% if key == time %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+  </nav>
+  {% if found.records %}
+  <p>{{ albums(found.qty) }} of yours {{ 'fits' if found.qty == 1 else 'fit' }}.</p>
+  <ul>
+    {% for record in found.records %}
+    <li>
+      <img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="352" height="352" alt="" />
+      <div>
+        <p>{% if record.side %}{{ record.side|replace('side', 'Side', 1) }}, {% endif %}{{ record.minutes }} minutes</p>
+        <a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a>
+        <span>{{ record.artists|map(attribute='name')|join(', ') }}{% if not record.side and record.qty_sides %} · {{ record.qty_sides }} sides{% endif %}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if found.has_others %}<p><a class="pill" href="{{ url_for('how_long', time=time, without=found.records|map(attribute='id_release')|join('-')) }}">{{ 'Three others' if found.records|length == 3 else 'Others' }}</a></p>{% endif %}
+  {% else %}
+  <p>None of your records fits that time any more. Choose another.</p>
+  {% endif %}
+  {% if found.qty_unknown %}<p class="how-long-unknown">Of {{ '{:,}'.format(found.qty_unknown) }} of your {{ albums(found.qty_all) }} Discogs does not have every length, so {{ 'that one is' if found.qty_unknown == 1 else 'those are' }} not in it.</p>{% endif %}
+</section>
+{% else %}
+<h1 class="visually-hidden">How long do you have?</h1>
+{% call nothing('stars') %}
+<p>None of your records fits one of the times, as far as Discogs has the length of every track.</p>
+<p>{{ way_out(url_for('collection_items'), 'To your records') }}</p>
+{% endcall %}
+{% endif %}
+{% endblock %}

@@ -19,6 +19,7 @@ from flask import (
 
 from app_explorer.analytics import (
     Around,
+    FIRST,
     PHONE,
     QTY_GALAXY,
     QTY_JUST_IN,
@@ -34,6 +35,7 @@ from app_explorer.analytics import (
     QTY_STARTS,
     QTY_TIED,
     TIES,
+    TIMES,
     WIDE,
     Album,
     Artists,
@@ -43,6 +45,7 @@ from app_explorer.analytics import (
     Evening,
     Families,
     Figures,
+    HowLong,
     Instruments,
     Labels,
     Network,
@@ -132,8 +135,8 @@ def _has(kind) -> bool:
 
 
 # The tabs that are only there with something to show: without a scene or a family there is none for them, with few
-# styles none for the map, and with few records none for an evening
-TABS_WITH = {"scenes": (Scenes, Families), "styles": (Styles,), "evening": (Evening,)}
+# styles none for the map, and with few records none for an evening, unless there is one that fits a time
+TABS_WITH = {"scenes": (Scenes, Families), "styles": (Styles,), "evening": (Evening, HowLong)}
 
 
 def tabs_of(part) -> list:
@@ -155,6 +158,7 @@ app.jinja_env.globals.update(
     name_without_page=name_without_page, is_label=is_label, number_at_label=number_at_label,
     menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
     data_at=data_at, tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families),
+    has_evening=lambda: _has(Evening), has_how_long=lambda: _has(HowLong),
 )
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
@@ -550,6 +554,8 @@ def evening():
     """
     db = Evening(file_db=file_db)
     if not db.are_there():
+        if HowLong(file_db=file_db).are_there():
+            return redirect(url_for("how_long"))
         return render_template("discover/evening_none.html", title="An evening")
     artists = db.artists()
 
@@ -577,6 +583,18 @@ def evening():
         is_today=not asked,
         title=f"From {artists[id_from]} to {artists[id_to]}" if id_from and id_to else "An evening",
     )
+
+
+@app.route("/how_long")
+def how_long():
+    """Three records that fit the `time` there is. `without` has the releases of the three before, to get others."""
+    db = HowLong(file_db=file_db)
+    times = db.times()
+    time = request.args.get("time") or (FIRST if FIRST in times else next(iter(times), FIRST))
+    if time not in TIMES:
+        abort(404)
+    before = {int(id_) for id_ in request.args.get("without", "").split("-") if id_.isdecimal()}
+    return render_template("discover/how_long.html", times=times, time=time, found=db.three(time, before), title="How long do you have?")
 
 
 @app.route("/in_the_shop")

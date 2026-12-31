@@ -1,0 +1,103 @@
+/* How long do you have: the times to choose, and three records that fit */
+.how-long {
+    padding: 1.25rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-night);
+    color: #F1F5F6;
+}
+
+.how-long h1 {
+    font-size: 1.5rem;
+}
+
+.how-long-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 1rem 0;
+}
+
+.how-long ul {
+    display: grid;
+    gap: 1rem 1.25rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    line-height: 1.3;
+}
+
+/* On a phone below each other, with the text next to the cover */
+.how-long li {
+    display: grid;
+    position: relative;
+    gap: 1rem;
+    align-items: center;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    overflow-wrap: anywhere;
+}
+
+.how-long img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: .375rem;
+    object-fit: cover;
+}
+
+.how-long li p {
+    margin: 0 0 .25rem;
+    color: var(--groove-coral);
+    font-family: Righteous, sans-serif;
+    font-size: 1.25rem;
+}
+
+.how-long li a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* The whole record is the link */
+.how-long li a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: .375rem;
+    content: "";
+}
+
+.how-long li a:hover {
+    text-decoration: underline;
+}
+
+.how-long li a:focus-visible {
+    outline: 0;
+}
+
+.how-long li a:focus-visible::after {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 3px;
+}
+
+.how-long li span {
+    display: block;
+    color: #C6D3D8;
+    font-size: .875rem;
+}
+
+.how-long .how-long-unknown {
+    margin: 0;
+    color: #C6D3D8;
+    font-size: .875rem;
+}
+
+@media (min-width: 768px) {
+    .how-long ul {
+        grid-template-columns: repeat(3, minmax(0, 22rem));
+    }
+
+    .how-long li {
+        align-content: start;
+        align-items: start;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

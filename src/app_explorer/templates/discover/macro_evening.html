@@ -1,0 +1,2 @@
+{# The halves of the tab An evening, each there when it has something. One alone needs no choice #}
+{% macro switch(shown) %}{% if has_evening() and has_how_long() %}<nav class="scenes-switch" aria-label="Ways to choose what to play">{% for endpoint, name in (('evening', 'From one to another'), ('how_long', 'By the time you have')) %}<a class="pill{{ ' is-on' if endpoint == shown }}" href="{{ url_for(endpoint) }}"{% if endpoint == shown %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>{% endif %}{% endmacro %}

@@ -6,7 +6,7 @@ icon: lucide/timer
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.18.0](../roadmap.md#v0180) | Planned | [#382](https://github.com/mark-me/groove-atlas/issues/382) | [An evening of records](an-evening.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) |
+| [v0.18.0](../roadmap.md#v0180) | Done | [#382](https://github.com/mark-me/groove-atlas/issues/382) | [An evening of records](an-evening.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) |
 
 ## Why
 
@@ -39,15 +39,15 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## Done when
 
-- [ ] The time of a record and of a side is right, also with hours and with a missing length, checked by a test
-- [ ] What is given fits, and is by three artists, checked by a test
-- [ ] Without any record that fits, the page says so
-- [ ] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] The time of a record and of a side is right, also with hours and with a missing length, checked by a test
+- [x] What is given fits, and is by three artists, checked by a test
+- [x] Without any record that fits, the page says so
+- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 
-No new load is needed: `release_tracks` has the lengths and the positions. A line without a position is a heading, and no track.
+No new load is needed: `release_tracks` has the lengths and the positions. A line without a position is a heading, and no track, unless none has one.
 
 | Tried on 1,412 albums | |
 | --------------------- | --- |
@@ -57,3 +57,5 @@ No new load is needed: `release_tracks` has the lengths and the positions. A lin
 | An hour | 41 |
 | An hour and a quarter | 26 |
 | With a side that fits twenty minutes | 399 |
+
+As built 386 albums have a side that fits: a side counts only of a pressing with every length, so that the number that is left out is the same for each time.
