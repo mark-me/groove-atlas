@@ -65,6 +65,7 @@ SCREENS = {
     "person": ("/person/42", None),
     "career": ("/person/42", "#career"),
     "scenes": ("/scenes", None),
+    "family": ("/family/2", None),
     "styles": ("/styles?style=Folk+Rock", None),
     "places": ("/places?place=Q2&pressed=1", None),
     "figures": ("/figures", "#music .figures-sky"),
@@ -89,7 +90,7 @@ OWN = {
     "work": "/artist/36665", "discover": "/discover", "radar": "/discover", "stack": "/discover",
     "record": "/collection_item/380464", "close": "/collection_item/380464", "label": "/label/281", "connections": "/connections?artist=36665",
     "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "person": "/person/20661",
-    "career": "/person/20661", "scenes": "/scenes", "styles": "/styles?style=Hard+Bop",
+    "career": "/person/20661", "scenes": "/scenes", "family": "/family/231577", "styles": "/styles?style=Hard+Bop",
     "places": "/places?place=Q1297&pressed=1", "figures": "/figures",
     "reissues": "/figures",
 }

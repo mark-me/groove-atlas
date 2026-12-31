@@ -11,10 +11,19 @@ What changed for who uses the app, the newest first.
 ### ⚠️ Update notes
 
 - For the band members in the network, [start a load](../user/connect-discogs.md#load).
+- For the [families](../user/connections.md#families), [start a load](../user/connect-discogs.md#load).
+
+### ✨ Added
+
+- [**Families**](../user/connections.md#families), on the tab **Scenes**, shows which of your bands and artists belong together as members went from one to another. Each family is a map, and choosing someone says on which of your albums they play ([#341](https://github.com/mark-me/groove-atlas/issues/341)).
 
 ### 🔄 Changed
 
 - [The network](../user/connections.md#rings) has the members of your bands who play on a record of another artist of yours, also when you have no record of their own. More of your artists are tied, and **Find the way to…** can go through these members ([#338](https://github.com/mark-me/groove-atlas/issues/338)).
+
+### 🩹 Fixed
+
+- In Firefox, choosing a style on [the map of styles](../user/connections.md#styles) with the keyboard goes to what is chosen, below the map, as in other browsers.
 
 ## 📦 v0.14.1 {#v0141}
 

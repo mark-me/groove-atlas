@@ -4,6 +4,12 @@
     max-width: 50rem;
 }
 
+.scenes-switch {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
 .scenes {
     display: grid;
     gap: 1rem;

@@ -8,3 +8,6 @@
 
 {# On the page of someone or of a record: the scenes it belongs to #}
 {% macro belongs_to(scenes) %}{% for scene in scenes %}<p>In the scene of <a href="{{ url_for('scene', id_artist=scene.id_scene) }}"><b>{{ names(scene.names) }}</b></a>, <span class="text-nowrap">{{ years(scene) }}</span></p>{% endfor %}{% endmacro %}
+
+{# The two halves of the tab. With one of them there is nothing to switch #}
+{% macro switch(shown, scenes, families) %}{% if scenes and families %}<nav class="scenes-switch" aria-label="Scenes or families">{% for endpoint, name in (('scenes', 'Scenes'), ('families', 'Families')) %}<a class="pill{{ ' is-on' if endpoint == shown }}" href="{{ url_for(endpoint) }}"{% if endpoint == shown %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>{% endif %}{% endmacro %}
