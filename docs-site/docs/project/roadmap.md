@@ -6,9 +6,11 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.15.0 {#v0150}
+## v0.15.0 · Off the shelf {#v0150}
 
-- The network has the members of your bands who play on a record of another artist of yours, also when you have no record of their own · [#338](https://github.com/mark-me/groove-atlas/issues/338)
+What to play from what you have, and who ties it together.
+
+- The network has the members of your bands who play on a record of another artist of yours, also when you have no record of their own · [Design](features/band-members.md) · [#338](https://github.com/mark-me/groove-atlas/issues/338)
 
 ## Not planned yet {#not-planned}
 

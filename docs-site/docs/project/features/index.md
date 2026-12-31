@@ -74,6 +74,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.14.0](../changelog.md#v0140) | [What a label released that you do not have](label-missing.md) | Released | [#318](https://github.com/mark-me/groove-atlas/issues/318) |
 | [v0.14.0](../changelog.md#v0140) | [Keep playing](keep-playing.md) | Released | [#319](https://github.com/mark-me/groove-atlas/issues/319) |
 | [v0.14.0](../changelog.md#v0140) | [The line-up of a band](line-up.md) | Released | [#320](https://github.com/mark-me/groove-atlas/issues/320) |
+| [v0.15.0](../roadmap.md#v0150) | [Band members who tie your artists](band-members.md) | Planned | [#338](https://github.com/mark-me/groove-atlas/issues/338) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
