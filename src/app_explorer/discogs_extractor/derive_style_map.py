@@ -24,7 +24,7 @@ class DeriveStyleMap(DBStorage):
         """Makes the tables style_place and style_line."""
         albums = Albums(file_db=self.file_db)
         qty = Counter(style for found in albums.styles.values() for style in found)
-        shown, lines = ties(*style_kinship(albums.styles, albums.artists), qty)
+        shown, lines = ties(*style_kinship(albums.styles, albums.by), qty)
         spots = places(shown, lines, self._last())
         columns = {"name_style": "VARCHAR", "qty_albums": "INT", "x": "DOUBLE", "y": "DOUBLE"}
         self.store_rows("style_place", columns, [(style, qty[style], *spots[style]) for style in shown])

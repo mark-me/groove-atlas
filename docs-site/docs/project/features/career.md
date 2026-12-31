@@ -29,7 +29,7 @@ The galaxy below the name of a track opens it, with their albums lit up. The [sc
 - **Who has it**: someone on five or more albums with a year, with two or more of them in each of two galaxies. Everyone else has no such part.
 - **The order** of the tracks is that of the middle year of their albums, so a move runs from the top left to the bottom right.
 - **The albums by one artist stay together**, in the galaxy that has most of them. A band whose albums have different styles at Discogs is one job, not two. The card of an album that is in another galaxy says that it is here with the others by that artist.
-- **Someone's own albums** are where they are, as those show how their own music changed. A group that is named after them counts as their own.
+- **Someone's own albums** are where they are, as those show how their own music changed. A group that is named after them counts as their own, and what they made under another name does as well.
 - **A track is named after artists**, never after its galaxy: that has the names of two artists who need not have anything to do with this person. When most of it is their own, it starts with "Their own albums".
 - **The reason** names at most two people, each on three or more others there, and two styles. The person it is about is no reason, and neither is a group named after them. When nothing is left, the card says that Discogs says too little about the album.
 - **Without a role** at Discogs, the card says that they made the album.

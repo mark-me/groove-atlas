@@ -9,6 +9,7 @@ from app_explorer.names import NOBODY, plain_name
 from app_explorer.roles import on_the_record, plays
 
 from .alike import leader
+from .same_artist import ones
 
 
 def middle_half(years: list) -> tuple[int | None, int | None]:
@@ -29,43 +30,61 @@ class Albums(DBStorage):
         first (list): The release of each album that was added first.
         album_of (dict): The number of the album per release.
         styles (dict): The styles of an album, of all its pressings.
-        artists (dict): The ids of the artists an album is by.
-        people (dict): The ids of everyone on it, its artists included.
+        one (dict): The one name that each other name of an artist counts as: see `same_artist.py`.
+        artists (dict): The ids of the artists an album is by, under the names on it.
+        by (dict): The same, with one id for all names of an artist.
+        people (dict): The ids of everyone on it, its artists included, with one id for all names of someone.
         names (dict): The name per id, without the number that tells namesakes apart.
     """
 
-    def __init__(self, file_db: str) -> None:
+    def __init__(self, file_db: str, by_name: bool = False) -> None:
         """Reads the albums.
 
         Args:
             file_db (str): The path to the database file.
+            by_name (bool): Whether each name counts by itself, as for finding out which are of one artist.
         """
         super().__init__(file_db)
         first, self.album_of = self._albums()
         self.ids, self.first = list(first), list(first.values())
         self.styles = self._styles()
-        self.artists, self.people, self.names = self._people()
+        self.one = {} if by_name else ones(self)
+        self.artists, people, self.names = self._people()
+        self.by, self.people = self.as_one(self.artists), self.as_one(people)
+
+    def as_one(self, having: dict) -> dict[int, set]:
+        """The same, with one id for all names of an artist."""
+        return {key: {self.one.get(id_, id_) for id_ in ids} for key, ids in having.items()}
+
+    def groups(self) -> set:
+        """The ids that are a group."""
+        sql = "SELECT id_artist FROM artist WHERE is_group = 1"
+        return set(self.members()) | {id_ for (id_,) in self.read_sql(sql).rows()}
 
     def players(self) -> dict[int, set]:
-        """Who plays or sings on each album, its artists included. A group is no player."""
-        members = self._members()
-        sql = "SELECT id_artist FROM artist WHERE is_group = 1"
-        groups = set(members) | {id_ for (id_,) in self.read_sql(sql).rows()}
+        """Who plays or sings on each album, its artists included, each once whatever their names. A group is no player."""
+        groups = self.groups()
         found = {album: by - groups for album, by in self.artists.items()}
         for id_release, id_artist, _, role in self._credits():
             if id_artist not in groups and plays(role):
                 found.setdefault(self.album_of[id_release], set()).add(id_artist)
-        return found
+        return self.as_one(found)
 
     def leaders(self, artists: dict | None = None) -> dict[int, set]:
-        """The artists of each album, where a group named after a member counts as that member.
+        """The artists of each album, where a group named after a member counts as that member, and all names of an artist as one.
 
         Args:
             artists (dict | None): The artists per album, when it is not about those of the collection.
         """
-        members = self._members()
+        members = self.members()
         artists = self.artists if artists is None else artists
-        return {album: {leader(artist, self.names, members) for artist in by} for album, by in artists.items()}
+        return self.as_one({album: {leader(artist, self.names, members) for artist in by} for album, by in artists.items()})
+
+    def named_after(self) -> dict[int, int]:
+        """The groups that are named after a member, with that member."""
+        members = self.members()
+        found = {group: leader(group, self.names, members) for group in members}
+        return {group: member for group, member in found.items() if member != group}
 
     def members_playing(self) -> dict[int, dict]:
         """Who plays on the albums of an artist they belong to.
@@ -74,12 +93,14 @@ class Albums(DBStorage):
             dict[int, dict]: Per person the artists they are a member of, or are themselves, each with
                 the albums they play on. A group named after a member is that member, as in `leaders`.
         """
-        members, players, leaders = self._members(), self.players(), self.leaders()
+        members, players, leaders = self.members(), self.players(), self.leaders()
+        persons = self.as_one(members)
         found = defaultdict(lambda: defaultdict(set))
         for album, by in self.artists.items():
             for artist in by:
                 head = leader(artist, self.names, members)
-                for person in members.get(artist, set()) & players.get(album, set()):
+                head = self.one.get(head, head)
+                for person in persons.get(artist, set()) & players.get(album, set()):
                     found[person][head].add(album)
             for head in leaders[album] - members.keys():
                 # Also without a credit, an album is by who it is named after
@@ -107,7 +128,7 @@ class Albums(DBStorage):
                 years[album] = min(year, years.get(album, year))
         return years
 
-    def _members(self) -> dict[int, set]:
+    def members(self) -> dict[int, set]:
         """The members per group."""
         members = defaultdict(set)
         sql = "SELECT id_artist, id_member FROM artist_members UNION SELECT id_group, id_artist FROM artist_groups"

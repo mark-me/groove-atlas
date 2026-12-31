@@ -1,6 +1,7 @@
 """The band families: artists who belong together, as members went from one to another."""
 
 from app_explorer.discogs_extractor.family_map import person_box, short
+from app_explorer.discogs_extractor.same_artist import one_of
 
 from .people import People
 
@@ -39,10 +40,10 @@ class Families(People):
         return found
 
     def id_of(self, id_artist: int) -> int | None:
-        """The family that an artist is in, None for who is in none. An artist is in one at most."""
+        """The family that an artist is in, under any of their names, None for who is in none. An artist is in one at most."""
         if not self.table_exists("family_artist"):
             return None
-        rows = self.read_sql("SELECT id_family FROM family_artist WHERE id_artist = :id", id=id_artist).rows()
+        rows = self.read_sql("SELECT id_family FROM family_artist WHERE id_artist = :id", id=one_of(self, id_artist)).rows()
         return rows[0][0] if rows else None
 
     def family(self, id_family: int, who: int | None = None) -> dict | None:
@@ -82,7 +83,7 @@ class Families(People):
                     theirs.append({"artist": points[artist["id_artist"]], "is_own": is_own, "records": albums})
                     if not is_own:
                         points[artist["id_artist"]]["tied_by"].append(points[row["id_artist"]])
-        chosen = points.get(who) or points[people[0]["id_artist"]]
+        chosen = points.get(one_of(self, who)) or points[people[0]["id_artist"]]
         pairs = [(point, tie["artist"]) for point in points.values() for tie in point["ties"] if not tie["is_own"]]
         # Of an artist also who those people tie them to
         through = {chosen["id_artist"]} | ({person["id_artist"] for person in chosen["tied_by"]} if not chosen["ties"] else set())

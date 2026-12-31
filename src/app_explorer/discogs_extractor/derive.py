@@ -5,6 +5,7 @@ from .derive_artist_network import DeriveArtistNetwork
 from .derive_artists import DeriveArtist
 from .derive_families import DeriveFamilies
 from .derive_open_stars import DeriveOpenStars
+from .derive_same_artist import DeriveSameArtist
 from .derive_scenes import DeriveScenes
 from .derive_songs import DeriveSongs
 from .derive_style_map import DeriveStyleMap
@@ -16,7 +17,7 @@ class DiscogsDerive:
     """Orchestrates the derivation of Discogs data.
 
     This class initializes and runs the derivation processes: what the pages show of each artist,
-    who is alike, the network of artists, which albums are close to each other, the map of styles,
+    who is alike, which names are of one artist, the network of artists, which albums are close to each other, the map of styles,
     the galaxies the albums are in, where the albums you miss belong, the scenes of people who kept playing together,
     the families of bands that members went between, and which songs are there by more than one artist.
     """
@@ -29,6 +30,7 @@ class DiscogsDerive:
             file_db (str): The path to the database file.
         """
         self.artist = DeriveArtist(file_db=file_db)
+        self.same_artist = DeriveSameArtist(file_db=file_db)
         self.artist_network = DeriveArtistNetwork(file_db=file_db)
         self.alike = DeriveAlike(file_db=file_db)
         self.style_map = DeriveStyleMap(file_db=file_db)
@@ -49,6 +51,7 @@ class DiscogsDerive:
         progress.step("connections")
         progress.now("which artists belong together")
         self.artist.process()
+        self.same_artist.process()
         progress.now("who played with whom")
         self.artist_network.process()
         progress.now("which albums are close to each other")

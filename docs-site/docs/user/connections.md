@@ -135,6 +135,7 @@ The pages of its people and of its records lead back to it.
 - **Two people belong together** when they are on two or more of your albums together, by two or more artists, within eight years. Playing and singing counts, producing alone does not.
 - **At least four of them**, on three or more albums by three or more artists.
 - **A band is no scene.** When most of the albums are by one artist, it is left out.
+- **Someone with several names is one person**, when Discogs knows that they are the same. The scene has the name that is on the most of your albums.
 - **Someone is in one scene at most.** A record can be in more than one.
 
 ### When there is none {#no-scene}
@@ -161,7 +162,7 @@ On a small screen the map moves sideways. Who is chosen is in the address, so yo
 - **Someone ties two artists** when Discogs has them as a member of both, or as one of the two themself, **and** they play or sing on an album of yours by each. A guest is no member, and producing alone does not count.
 - **Three artists or more** make a family. For two there is [the network](#connections).
 - **A family of more than twelve** is divided into the parts that hang together the most. Otherwise nearly all of your jazz would be one.
-- **An artist is in one family.** A group named after its leader counts as that leader.
+- **An artist is in one family.** A group named after its leader counts as that leader, and the names of one person are one.
 - **When it began or ended** is not there, as Discogs does not say when someone joined.
 
 A load finds the families, so after an update they come with the next one. A small collection can have none, and then there is nothing to switch to.

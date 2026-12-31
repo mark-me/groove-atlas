@@ -103,7 +103,7 @@ class _Shelf:
         self.first, self.records = albums.first, tuner.records()
         ids = {id_ for by in albums.artists.values() for id_ in by if albums.names.get(id_)}
         self.artists = {id_: albums.names[id_] for id_ in sorted(ids, key=lambda id_: (albums.names[id_].casefold(), id_))}
-        # A group named after a member is that member: per artist, per album, and the albums of each
+        # A group named after a member is that member, and all names of someone are one: per artist, per album, and the albums of each
         self.leader = {id_: next(iter(found)) for id_, found in albums.leaders({id_: {id_} for id_ in ids}).items()}
         self.leaders = albums.leaders()
         self.albums = defaultdict(set)
@@ -134,8 +134,12 @@ class _Shelf:
 
     def known_best(self) -> list:
         """The artists with the most albums that have something of another."""
-        able = [id_ for id_ in self.artists if self.leader[id_] == id_ and self.is_tied(id_)]
-        return sorted(able, key=lambda id_: (-len(self.albums[id_]), id_))[:KNOWN_BEST]
+        # Each once: under the name that the others count as, when that has albums of its own
+        names = {}
+        for id_ in sorted(self.artists, key=lambda id_: (self.leader[id_] != id_, id_)):
+            names.setdefault(self.leader[id_], id_)
+        able = [id_ for id_ in names.values() if self.is_tied(id_)]
+        return sorted(able, key=lambda id_: (-len(self.albums[self.leader[id_]]), id_))[:KNOWN_BEST]
 
     def reasons(self, album: int, after: int) -> list:
         """What an album has of the one before: who is on both, and otherwise the styles."""

@@ -11,7 +11,7 @@ What changed for who uses the app, the newest first.
 ### ⚠️ Update notes
 
 - **Only if you do a `git pull`**: `docker-compose.yml` is in the folder `docker` now. Stop the app first, and take your `.env` and your changes along: see [the steps](../user/installation.md#to-docker-folder). An update with `docker compose pull` alone keeps working as it did ([#372](https://github.com/mark-me/groove-atlas/issues/372)).
-- **Songs** needs [a load](../user/connect-discogs.md#load). Until then its tab says so, and all else works at once.
+- **Songs** needs [a load](../user/connect-discogs.md#load), and so does counting several names as one person. Until then the tab says so, and all else works at once. A scene that was mostly the records of one person under several names can be gone after it.
 
 ### ✨ Added
 
@@ -21,6 +21,7 @@ What changed for who uses the app, the newest first.
 
 ### 🩹 Fixed
 
+- Someone who makes records under several names is one person now, as Discogs knows them: Will Oldham and Bonnie "Prince" Billy are no longer two people in [a scene](../user/connections.md#scenes), and a song of his under both names is not by others. It is so for the galaxies, **Close to it**, **An evening**, **Just in**, the families and a career too. Each name keeps its own page ([#377](https://github.com/mark-me/groove-atlas/issues/377)).
 - The log files are in a folder `logs`, no longer between the files of the project, and the web app and the worker have one each. With Docker nothing changes: the log is in `docker logs`. Old files called `log.json` can go ([#369](https://github.com/mark-me/groove-atlas/issues/369)).
 - On a phone, the page of a record was sometimes wider than the screen ([#365](https://github.com/mark-me/groove-atlas/issues/365)).
 

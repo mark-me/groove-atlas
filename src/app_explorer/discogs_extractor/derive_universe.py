@@ -49,7 +49,7 @@ class DeriveUniverse(DBStorage):
         """Makes the tables album_place, galaxy and galaxy_line."""
         albums = Albums(file_db=self.file_db)
         qty = len(albums.ids)
-        names, kin = style_kinship(albums.styles, albums.artists)
+        names, kin = style_kinship(albums.styles, albums.by)
         by_style = alike_by_style(albums.styles, names, kin, qty)
         by_people = alike_by_people(albums.people, qty)
         tied = universe.ties(by_style)[0] + universe.ties(by_people)[0]

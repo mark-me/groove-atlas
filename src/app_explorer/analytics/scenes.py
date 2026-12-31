@@ -2,6 +2,7 @@
 
 from collections import Counter
 
+from app_explorer.discogs_extractor.same_artist import names_of, one_of
 from app_explorer.missing import SQL_ALBUM
 from app_explorer.names import NOBODY, plain_name
 
@@ -45,10 +46,10 @@ class Scenes(People):
         return found
 
     def id_of(self, id_artist: int) -> int | None:
-        """The scene that someone is in, None for who is in none. Nobody is in more than one."""
+        """The scene that someone is in, under any of their names, None for who is in none. Nobody is in more than one."""
         if not self.table_exists("scene_person"):
             return None
-        rows = self.read_sql("SELECT id_scene FROM scene_person WHERE id_artist = :id", id=id_artist).rows()
+        rows = self.read_sql("SELECT id_scene FROM scene_person WHERE id_artist = :id", id=one_of(self, id_artist)).rows()
         return rows[0][0] if rows else None
 
     def of_person(self, id_artist: int) -> list:
@@ -126,8 +127,9 @@ class Scenes(People):
         }
 
     def _roles(self, records: dict, ids: set) -> dict:
-        """What each of these people does on each of these records, by the credits of all its pressings."""
-        releases, people = (", ".join(map(str, some)) or "NULL" for some in (records, ids))
+        """What each of these people does on each of these records, under any name, by the credits of all its pressings."""
+        names = names_of(self, ids)
+        releases, people = (", ".join(map(str, some)) or "NULL" for some in (records, names))
         sql = f"""
             SELECT other.id_release, one.id_release AS of_scene FROM {SQL_ALBUM} one
             INNER JOIN {SQL_ALBUM} other ON other.id_album = one.id_album
@@ -137,7 +139,7 @@ class Scenes(People):
         found = {}
         of_these = f"AND c.id_release IN ({', '.join(map(str, record_of)) or 'NULL'}) AND c.id_artist IN ({people})"
         for credit in self._credits(of_these, per_pressing=True):
-            roles = found.setdefault((credit["id_artist"], record_of[credit["id_release"]]), [])
+            roles = found.setdefault((names[credit["id_artist"]], record_of[credit["id_release"]]), [])
             roles += [role for role in credit["roles"] if role not in roles]
         # Who a record is by does not need to have a credit on it
         return {(id_artist, id_): found.get((id_artist, id_), ["Artist"]) for id_artist in ids for id_ in records}

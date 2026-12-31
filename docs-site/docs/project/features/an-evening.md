@@ -27,7 +27,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Only records you have**, and not those by various artists. The first is by the artist you start with, and the last by the one you end with. Any album of theirs can be it.
 - **Each is close to the one before**, by [Close to it](close-to-it.md): the ten closest of an album count, and the tie works both ways. A step needs a reason that can be said, so someone on both or a shared style.
 - **Someone on both comes before a style**, and the closest before what is further away. Of all evenings it takes the one that is the best as a whole.
-- **No artist is there twice**, also not under a group named after the same leader.
+- **No artist is there twice**, also not under a group named after the same leader, or under another name.
 - **Seven records**, about five hours. When that does not work it tries six, eight, five and nine, in that order, and the page says how many it became.
 - **The same two artists give the same evening**, until a load brings something new. The other way around can be another evening.
 - **Nothing found**: the page says why, and offers to choose someone else. Most often an artist has only records that nothing is close to.

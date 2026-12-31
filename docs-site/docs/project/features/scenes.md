@@ -27,6 +27,7 @@ The page of a person and of a record say which scene they belong to, with a link
 - **Two people are tied** when they are on two or more of your albums together, by two or more artists, within eight years.
 - **A scene** is at least four such people, on three or more albums with at least three of them on each, by three or more artists.
 - **A band is no scene.** When more than 60% of the albums are by one artist, it is left out. A group counts as who it is named after, so "The Miles Davis Quintet" is Miles Davis.
+- **Someone with several names is one person**, under the name that is on the most of your albums: Will Oldham is Bonnie "Prince" Billy. His albums under each are by one artist.
 - **Someone is in one scene at most**, the one with their strongest ties. An album can be in more than one.
 - **Who counts** plays or sings, with `plays` of `roles.py`: a producer alone does not, as they would tie a whole label together. Groups are no people, and "Various", "No Artist" and "Unknown Artist" are nobody.
 - **What does not count**: a compilation by "Various", an album with more than forty players, and one without a year.

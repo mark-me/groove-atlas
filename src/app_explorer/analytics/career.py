@@ -5,8 +5,10 @@ from statistics import median
 
 from app_explorer.discogs_extractor.albums import Albums
 from app_explorer.discogs_extractor.alike import LINE_UP
+from app_explorer.discogs_extractor.same_artist import names_of, one_of
 
 from .keep import keep
+from .people import People
 from .tape import tape
 from .universe import Universe, name_of
 
@@ -100,15 +102,23 @@ def galaxies_of(file_db: str, id_artist: int, person: dict | None) -> dict | Non
             is there. `qty_off` is how many of the albums are not on it. None when there is too
             little to show, or no load has divided the albums yet.
     """
-    if not _is_on_enough(file_db, id_artist):
+    db = Universe(file_db)
+    if not db.is_there():
+        return None
+    # A career goes on under another name
+    one = one_of(db, id_artist)
+    names = names_of(db, {one})
+    if not _is_on_enough(db, names):
         return None
     albums = keep("career", file_db, lambda: _Collection(file_db))
     # Who an album is by does not need to have a role on it
-    roles = {album: [] for album, on in albums.people.items() if id_artist in on and len(on) <= LINE_UP}
-    for record in person["records"] + person["made"] + person["own_records"] if person else []:
-        found = roles.get(albums.album_of.get(record["id_release"]), [])
-        found += [role for role in record["roles"] if role not in found]
-    steps = career(id_artist, list(roles), albums.years, albums.galaxy, albums.leaders)
+    roles = {album: [] for album, on in albums.people.items() if one in on and len(on) <= LINE_UP}
+    others = (People(file_db=file_db).person(id_) for id_ in sorted(names) if id_ != id_artist)
+    for found in filter(None, (person, *others)):
+        for record in found["records"] + found["made"] + found["own_records"]:
+            on = roles.get(albums.album_of.get(record["id_release"]), [])
+            on += [role for role in record["roles"] if role not in on]
+    steps = career(one, list(roles), albums.years, albums.galaxy, albums.leaders)
     if not steps:
         return None
     records, tracks = {}, []
@@ -120,28 +130,27 @@ def galaxies_of(file_db: str, id_artist: int, person: dict | None) -> dict | Non
                 "year": albums.years[album],
                 "artists": [albums.names[id_] for id_ in sorted(albums.artists.get(album, ())) if id_ in albums.names],
                 "what": ", ".join(roles[album]),
-                "why": albums.why(id_artist, album, step["galaxy"]),
+                "why": albums.why(one, album, step["galaxy"]),
             }
         tracks.append({
             "id_galaxy": step["galaxy"],
-            "name": _named([albums.names[id_] for id_ in step["with"] if id_ in albums.names and id_ != id_artist], step["with"][:1] == [id_artist]),
+            "name": _named([albums.names[id_] for id_ in step["with"] if id_ in albums.names and id_ != one], step["with"][:1] == [one]),
             "galaxy": albums.called[step["galaxy"]],
             "credits": [{"id_release": albums.first[album], "roles": roles[album]} for album in step["albums"]],
         })
     return tape(tracks, records) | {"qty_off": len(roles) - len(records)}
 
 
-def _is_on_enough(file_db: str, id_artist: int) -> bool:
-    """Whether someone can have a career. It saves reading all the albums, which takes a second after a load."""
-    db = Universe(file_db)
-    sql = """
+def _is_on_enough(db: Universe, names: dict) -> bool:
+    """Whether someone with these names can have a career. It saves reading all the albums, which takes a second after a load."""
+    sql = f"""
         SELECT COUNT(DISTINCT id_release) FROM (
             SELECT id_release, id_artist FROM release_credits
             UNION SELECT id_release, id_artist FROM release_track_artists
             UNION SELECT id_release, id_artist FROM release_artists
-        ) WHERE id_artist = :id AND id_release IN (SELECT id_release FROM collection_items)
+        ) WHERE id_artist IN ({", ".join(map(str, names))}) AND id_release IN (SELECT id_release FROM collection_items)
     """
-    return db.is_there() and db.read_sql(sql, id=id_artist).item() >= ALBUMS
+    return db.read_sql(sql).item() >= ALBUMS
 
 
 def _named(artists: list, is_own: bool) -> str:

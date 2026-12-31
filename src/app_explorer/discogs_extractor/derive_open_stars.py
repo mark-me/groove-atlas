@@ -64,7 +64,8 @@ class DeriveOpenStars(DBStorage):
     def _find(self, missed: _Missed, albums: Albums) -> tuple[list, list]:
         """The rows of both tables."""
         qty = len(albums.ids)
-        names, kin = style_kinship(albums.styles, albums.artists)
+        on_missed = [{albums.one.get(id_, id_) for id_ in people} for people in missed.people]
+        names, kin = style_kinship(albums.styles, albums.by)
         # As between the albums of the collection, so a tie counts as much as one of those
         _, mean_people = universe.ties(alike_by_people(albums.people, qty))
         _, mean_style = universe.ties(alike_by_style(albums.styles, names, kin, qty))
@@ -73,7 +74,7 @@ class DeriveOpenStars(DBStorage):
         parts, groups, fits, near = [], [], [], []
         for start in range(0, len(missed.keys), AT_ONCE):
             some = slice(start, start + AT_ONCE)
-            by_people = open_stars.toward_by_people(missed.people[some], albums.people, qty)
+            by_people = open_stars.toward_by_people(on_missed[some], albums.people, qty)
             by_style = open_stars.toward_by_style(missed.styles[some], albums.styles, names, kin, qty)
             tied = open_stars.ties_of(by_people, mean_people) + open_stars.ties_of(by_style, mean_style)
             part = open_stars.place(tied, galaxy)
@@ -94,7 +95,7 @@ class DeriveOpenStars(DBStorage):
             row, part = one["missed"], one["part"]
             stars.append((*missed.keys[row], part, int(groups[row]), qty_in[part]))
             qty_in[part] += 1
-            why.add(qty + row, missed.styles[row], missed.people[row])
+            why.add(qty + row, missed.styles[row], on_missed[row])
             next_to += [
                 (*missed.keys[row], albums.ids[album], place, *why.close(qty + row, album))
                 for place, album in enumerate(one["next_to"], start=1)

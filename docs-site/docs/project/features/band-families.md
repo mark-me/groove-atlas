@@ -27,7 +27,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Who ties two artists** is a member of the one who is also a member of the other, or that other artist themself. Discogs has to list them as a member, **and** they play or sing on an album of yours by that artist. So a member who is on none of your records ties nothing.
 - **What counts as playing** is that of [D5](../decisions.md#d5), without only producing.
 - **A guest is no member**, however often they play along.
-- **Groups named after one leader** are one artist, as in [Close to it](close-to-it.md): "The Miles Davis Quintet" is Miles Davis.
+- **Groups named after one leader** are one artist, as in [Close to it](close-to-it.md): "The Miles Davis Quintet" is Miles Davis. The names of one person are one as well.
 - **A family** has three artists or more. Two of them are for [the network](network-page.md).
 - **A family of more than twelve** is divided into parts that hang together the most. Without that, one of the tried collection has 55 artists, nearly all of its jazz.
 - **An artist is in one family**, and someone who ties can be in more than one.

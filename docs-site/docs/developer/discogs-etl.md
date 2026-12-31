@@ -143,6 +143,7 @@ In this order:
 | Class | Makes |
 | ----- | ----- |
 | `DeriveArtist` | On `artist`: whether it is a group, a thumbnail and the number of records. The two tables for similarity |
+| `DeriveSameArtist` | `same_artist`: [which names are of one artist](#same-artist). All below but the network read it, by way of `Albums` |
 | `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex` and `artist_edge` |
 | `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
 | `DeriveStyleMap` | `style_place` and `style_line`: [the map of styles](#styles) |
@@ -151,6 +152,16 @@ In this order:
 | `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
 | `DeriveFamilies` | `family`, `family_artist`, `family_person` and `family_tie`: [the families](#families), artists tied by members who went between them |
 | `DeriveSongs` | `song` and `song_track`: [the songs](#songs) that are there by more than one artist |
+
+### The names of one artist {#same-artist}
+
+`same_artist.py` has the rules, without a database, and `DeriveSameArtist` reads and stores. `Albums`, which says who is on an album and who it is by, then counts all names of an artist as one id.
+
+1. **The names of a person** in `artist_aliases` are one, from whichever side Discogs has them, also through a third name.
+2. **The names of a group** are one as well. When exactly one person has such a name too, or it is named after one, the group counts as that person: "Palace" is Will Oldham. With two persons it is nobody's, so the members of a group never become one.
+3. **The id they count as** is that of the name on the most albums of the collection, and the lowest with as many. A group counts as the person, unless Discogs says nothing of a person with that name: "The Easy Cure" is one more name of The Cure.
+
+A page of another name stays, and finds the scene, the family and the career by `one_of`. The network and **People** go by name: there, another name is a line between two, as Discogs has a page for each.
 
 ### The network of artists {#network}
 
@@ -256,7 +267,7 @@ The missed albums are real, and so many that all of ten per artist are there. Th
 2. **Dividing**: the Leiden method of [igraph](https://python.igraph.org), always with the same dice, so the same collection gives the same scenes.
 3. **What stays**: at least four people, on three or more albums with three or more of them on each, by three or more artists, of whom none has more than 60% of the albums.
 
-A group counts as who it is named after (`leader`), so a band that changes its name with each record is still one artist. A scene has the id of who is on the most of its albums, so its address changes when someone else gets ahead; the old one then leads on, as that person is still in it.
+A group counts as who it is named after (`leader`), so a band that changes its name with each record is still one artist, and [all names of someone](#same-artist) are one person. A scene has the id of who is on the most of its albums, so its address changes when someone else gets ahead; the old one then leads on, as that person is still in it.
 
 With 1,412 albums it takes 3 seconds, nearly all of it for reading the credits.
 
