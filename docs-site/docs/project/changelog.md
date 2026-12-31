@@ -20,6 +20,7 @@ What changed for who uses the app, the newest first.
 
 ### 🩹 Fixed
 
+- The log files are in a folder `logs`, no longer between the files of the project, and the web app and the worker have one each. With Docker nothing changes: the log is in `docker logs`. Old files called `log.json` can go ([#369](https://github.com/mark-me/groove-atlas/issues/369)).
 - On a phone, the page of a record was sometimes wider than the screen ([#365](https://github.com/mark-me/groove-atlas/issues/365)).
 
 ## 📦 v0.16.0 {#v0160}

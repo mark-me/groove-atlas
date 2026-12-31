@@ -172,6 +172,7 @@ cython_debug/
 .pypirc
 log.json
 log.json.*
+/logs/
 test.db
 .gitignore
 config/secrets.yml
