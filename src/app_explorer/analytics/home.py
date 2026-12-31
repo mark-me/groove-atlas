@@ -3,6 +3,7 @@
 import datetime as dt
 import random
 
+from .birthdays import birthday_of
 from .brought import just_in
 from .figures import Figures, rays
 from .forgotten import forgotten
@@ -36,19 +37,28 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
 
     Returns:
         dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, the `cards`,
-            the year to look back on (`year_card`), the newest albums (`just_in`), and the record that may be `forgotten`.
+            the album with a `birthday` that takes the place of the card `year` each other day, the year to look back on
+            (`year_card`), the newest albums (`just_in`), and the record that may be `forgotten`.
     """
     # Working it out takes a few times as long as the page. The picture is the same every day
     found = keep("universe", file_db, lambda: picture(file_db))
     shown = keep("home", file_db, lambda: cards(file_db, day), day)
+    records = records_of(file_db)
+    new = just_in(file_db, records, day)
+    taken = {shown["record"]["id_release"]} if shown["record"] else set()
+    # All day the same, so it goes before the forgotten one, of which another can be asked
+    birthday = keep("birthday", file_db, lambda: birthday_of(file_db, records, day, taken | {one["id_release"] for one in new}), day)
+    if birthday:
+        taken.add(birthday["id_release"])
     return {
         "universe": found,
         "look": look(file_db, found, galaxy, album, artist, until, missed) if found else None,
         "needs_load": found is None and not Universe(file_db=file_db).is_there(),
         "cards": shown,
+        "birthday": birthday,
         "year_card": keep("year_card", file_db, lambda: year_of_card(file_db, day), day),
-        "just_in": just_in(file_db, records_of(file_db), day),
-        "forgotten": forgotten(file_db, records_of(file_db), day, shown["record"]["id_release"] if shown["record"] else None, another),
+        "just_in": new,
+        "forgotten": forgotten(file_db, records, day, taken, another),
     }
 
 

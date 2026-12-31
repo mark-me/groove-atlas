@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**Birthdays**](../user/figures.md#birthdays): **Years** has the albums of which the music turns 25, 50, 75 or 100 this year, and the first page has [one of them](../user/home.md#today) every other day. No load is needed ([#356](https://github.com/mark-me/groove-atlas/issues/356)).
+
 ## 📦 v0.16.0 {#v0160}
 
 <span class="md-tag">Release</span>
@@ -20,7 +26,7 @@ New on the shelf: what to bring home from the shop, and what a year of that brou
 
 ### ✨ Added
 
-- [**In the shop**](../user/discover.md#shop), a tab of **Discover** for on your phone. It says whether you have a record already, and in which pressing, and has the albums you look for in the order of the bins. **Look for it**, with every album you miss, puts one on that list. ([#351](https://github.com/mark-me/groove-atlas/issues/351)).
+- [**In the shop**](../user/discover.md#shop), a tab of **Discover** for on your phone. It says whether you have a record already, and in which pressing, and has the albums you look for in the order of the bins. **Look for it**, with every album you miss, puts one on that list ([#351](https://github.com/mark-me/groove-atlas/issues/351)).
 - [**Your year in records**](../user/figures.md#year-in-records) looks back on a year: what came in, who and what was new, the record that tied the most artists together, and which albums have a birthday in the next year. **Years** leads to it, and from December until the end of January the first page too. No load is needed ([#352](https://github.com/mark-me/groove-atlas/issues/352)).
 - [**Just in**](../user/home.md#just-in), on the first page, shows your three newest albums and what each of them brought: a first style or artist, someone you know from other albums, or what it is closest to. No load is needed ([#354](https://github.com/mark-me/groove-atlas/issues/354)).
 - [**About**](../user/exploring.md#about), at the foot of every page, says when your last load was, where the data comes from, what leaves your computer and what is new in your version ([#359](https://github.com/mark-me/groove-atlas/issues/359)).

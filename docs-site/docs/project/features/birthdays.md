@@ -6,7 +6,7 @@ icon: lucide/cake
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.17.0](../roadmap.md#v0170) | Planned | [#356](https://github.com/mark-me/groove-atlas/issues/356) | [Your year in records](year-in-records.md) · [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.17.0](../roadmap.md#v0170) | Done | [#356](https://github.com/mark-me/groove-atlas/issues/356) | [Your year in records](year-in-records.md) · [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
@@ -36,11 +36,11 @@ An album that turns fifty is a good reason to play it. The app knows from which 
 
 ## Done when
 
-- [ ] The card and the list show the albums that turn 25, 50, 75 or 100 this year, checked by a test
-- [ ] A later pressing goes by the year of the music, checked by a test
-- [ ] A year without birthdays shows nothing, checked by a test
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] The card and the list show the albums that turn 25, 50, 75 or 100 this year, checked by a test
+- [x] A later pressing goes by the year of the music, checked by a test
+- [x] A year without birthdays shows nothing, checked by a test
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 

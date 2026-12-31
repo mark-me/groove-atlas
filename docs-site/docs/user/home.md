@@ -102,6 +102,7 @@ Four cards with something of your collection, another each day:
 | **Worth finding** | The album that [Discover](discover.md#today) opens with, which leads to [its page](discover.md#album) or else Discogs |
 | **On many of your albums** | One of the twelve [people](connections.md#people) who play on the most of your albums by others |
 | **When your music is from** | The [year](figures.md#years) that most of your music is from |
+| **Turns 50 this year** | An album with [a birthday](figures.md#birthdays) this year, every other day in the place of the one above |
 
 Choose a card to open it. The link at the foot of a card leads to more of the same. A card that has nothing to show is not there.
 

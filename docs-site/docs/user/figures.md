@@ -14,6 +14,7 @@ Choose a year in one of the two pictures to see its records below it.
 
 - **When your music is from**{ #music-from } is a record with a ray for each year, from the earliest at the top round with the clock. The longer the ray, the more of your albums have music from that year. The year with the most is marked, with its number. Point at a ray to read its year and number in the middle.
 - **When you added them**{ #added } has a bar for each year in which you put records in your collection on Discogs.
+- **Birthdays**{ #birthdays } has the albums of which the music turns 25, 50, 75 or 100 this year, the oldest first. A pressing from 2020 of an album from 1977 turns 50 in 2027. An album of which Discogs does not know the year of the music has no birthday. It lasts all year, as Discogs often knows no more than the year.
 - **The music or Your pressings**{ #pressed } chooses which year the record is about. A reissue from 2020 of an album from 1971 is in 1971 with the first, and in 2020 with the second. The records below it follow.
 - **The year of the music**: a reissue from 2020 of an album from 1971 counts as 1971. Where the app does not know that year, it takes the year of the pressing, and says for how many albums.
 - **1971 · 2020 pressing** below a cover is music from 1971 on a record from 2020. With one year, both are the same, or Discogs knows only one.

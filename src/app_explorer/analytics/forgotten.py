@@ -22,14 +22,14 @@ RARE = 2
 REASONS, ENOUGH = 2, 7
 
 
-def forgotten(file_db: str, records: dict, day: dt.date, shown: int | None, not_this: int | None = None) -> dict | None:
+def forgotten(file_db: str, records: dict, day: dt.date, shown: set, not_this: int | None = None) -> dict | None:
     """The record that may be forgotten of a day.
 
     Args:
         file_db (str): The database.
         records (dict): The collection, as `Tuner.records` gives it.
         day (dt.date): The day.
-        shown (int | None): The record that the first page has already, which it is never.
+        shown (set): The records that the first page has already, which it is never.
         not_this (int | None): The record to give another than, at random, as long as there is one.
 
     Returns:
@@ -38,7 +38,7 @@ def forgotten(file_db: str, records: dict, day: dt.date, shown: int | None, not_
             None when there is no such record.
     """
     all_ = keep("forgotten", file_db, lambda: Forgotten(file_db).all(records, day), day)
-    ids = sorted(id_ for id_ in all_ if id_ != shown)
+    ids = sorted(id_ for id_ in all_ if id_ not in shown)
     if not ids:
         return None
     if not_this is None:

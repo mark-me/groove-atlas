@@ -54,6 +54,7 @@ from app_explorer.analytics import (
     WhoPlayed,
     artists_of,
     balloons,
+    birthdays,
     browse,
     choose_work,
     first_of_station,
@@ -758,6 +759,8 @@ def figures():
         added=db_figures.added(),
         chosen=db_figures.chosen(music, pressing, added),
         years_with_page=years_with_page(file_db, today()),
+        birthdays=birthdays(file_db, records_of(file_db), today().year),
+        this_year=today().year,
         title="Years",
     )
 

@@ -72,6 +72,17 @@
   {% if chosen and chosen.by == by %}{{ chosen_records() }}{% endif %}
 </section>
 
+{% if birthdays %}
+<section id="birthdays" class="mt-5">
+  <h2 class="h4">Birthdays in {{ this_year }} {{ what('birthdays') }}</h2>
+  <p>The albums of which the music turns 25, 50, 75 or 100 this year.</p>
+  {% for one in birthdays %}
+  <h3 class="h5 mt-4">{{ one.age }} years: {{ albums(one.records|length) }}</h3>
+  {{ card_macro.list_covers(one.records) }}
+  {% endfor %}
+</section>
+{% endif %}
+
 {% if decades %}
 {% set then, later, unknown = decades|sum(attribute='then'), decades|sum(attribute='later'), decades|sum(attribute='unknown') %}
 <section id="reissues" class="mt-5">

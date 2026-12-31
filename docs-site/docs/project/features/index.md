@@ -82,7 +82,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.16.0](../changelog.md#v0160) | [Your year in records](year-in-records.md) | Released | [#352](https://github.com/mark-me/groove-atlas/issues/352) |
 | [v0.16.0](../changelog.md#v0160) | [Just in](just-in.md) | Released | [#354](https://github.com/mark-me/groove-atlas/issues/354) |
 | [v0.16.0](../changelog.md#v0160) | [About, and a smaller foot](about.md) | Released | [#359](https://github.com/mark-me/groove-atlas/issues/359) |
-| [v0.17.0](../roadmap.md#v0170) | [Records with a birthday](birthdays.md) | Planned | [#356](https://github.com/mark-me/groove-atlas/issues/356) |
+| [v0.17.0](../roadmap.md#v0170) | [Records with a birthday](birthdays.md) | Done | [#356](https://github.com/mark-me/groove-atlas/issues/356) |
 | [v0.17.0](../roadmap.md#v0170) | [The same song by others](same-song.md) | Planned | [#365](https://github.com/mark-me/groove-atlas/issues/365) |
 | [v0.17.0](../roadmap.md#v0170) | [A trip through time](trip.md) | Planned | [#366](https://github.com/mark-me/groove-atlas/issues/366) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
