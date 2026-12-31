@@ -24,6 +24,15 @@ How your records sound, and who makes that sound.
 - **Duos**: who played together for one artist after another · [Design](features/duos.md) · [#381](https://github.com/mark-me/groove-atlas/issues/381)
 - **How long do you have?** Records that fit the time you have · [Design](features/how-long.md) · [#382](https://github.com/mark-me/groove-atlas/issues/382)
 
+## v0.19.0 · How it was made {#v0190}
+
+Where your records come from: the room, the press and the vinyl itself. Needs a new load.
+
+- **Where a record was recorded**: the studios and halls, and which of your records come from the same room · [Design](features/studios.md) · [#389](https://github.com/mark-me/groove-atlas/issues/389)
+- **What is special about your pressing**: its colour on the page of a record, and all special ones together · [Design](features/pressing.md) · [#390](https://github.com/mark-me/groove-atlas/issues/390)
+- **The pressing plants**: which factory made your records, and when · [Design](features/plants.md) · [#391](https://github.com/mark-me/groove-atlas/issues/391)
+- **How many backups to keep**: fewer than now, and you choose · [Design](features/backups.md) · [#392](https://github.com/mark-me/groove-atlas/issues/392)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
