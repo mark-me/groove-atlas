@@ -14,9 +14,13 @@ icon: lucide/factory
 
 ## What you see
 
-- **The pressing plants**, on **Places**: the plants with the most of your records, and when they made them.
+- **The pressing plants**, on **Places**: a line for each of the plants with the most of your records, from the first to the last year, with a dot for each year that is larger with more records. Plants of the same time are near each other.
 - **On the page of a record**, who pressed it, with a link to that plant.
 - **The page of a plant**: your records from there, by the year of the pressing.
+
+![Twenty plants with a line each through the years, from Phonodisc in the seventies and CBS in Haarlem until 1989 to Optimal Media, with the largest dots, after 2010](../../images/sketches/plants.webp){ loading=lazy }
+
+The picture is a mock-up with a real collection.
 
 ## Rules
 
@@ -25,19 +29,17 @@ icon: lucide/factory
 - **Each record counts**, as two pressings of an album can come from two plants.
 - **A plant is what Discogs makes it.** "Optimal Media Production" and "Optimal Media GmbH" are two, and "CBS, Haarlem" and "Record Industry" too.
 - **CDs count too**, when Discogs says who pressed them.
-- **The twenty with the most** are shown, and a button shows the others.
+- **The twenty with the most** are shown, in the order of the year in the middle of their records. A button shows the others.
+- **On a small screen** the lines slide sideways, and the names stay in sight.
 - **It says what is missing**: for more than half of the records Discogs does not know the plant.
 - **Before the next load** it is not there, and **Places** says that the next load brings it.
 
 ## Not included
 
+- **Only a list with numbers.** It is there for who does not see the picture; by itself it does not tell the story.
 - **The plants on the map**: of the 117, Wikidata has a place for 11.
 - **Who cut or mastered it.** The people are under [the sound and the look](makers.md).
 - **What a plant is known for.**
-
-## Open questions
-
-- **How are the plants shown?** As a list with the number of records, or as lines through the years. The advice is the lines, as here the time is the story.
 
 ## Done when
 

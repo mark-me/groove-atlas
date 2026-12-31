@@ -14,8 +14,14 @@ The record that comes out of the sleeve in the app is always black. Yours may be
 
 ## What you see
 
-- **On the page of a record**: its colour, whether it is numbered, limited, in mono, or something else out of the ordinary, how heavy it is, and when and where it was pressed.
-- **Special pressings**, on **Rare and wanted**: all your records with something special.
+- **On the page of a record**: the record that comes out of the sleeve has its own colour. Next to it, under **Your pressing**, is a sentence with what is special, such as "This one is numbered, a limited edition and made for Record Store Day". Below that are the colour in the words of Discogs, how heavy it is, and when, where and by whom it was pressed.
+- **Special pressings**, on **Rare and wanted**: a button for each kind with the number of your records, and the records of the kind you choose, each coming out of its cover. Coloured vinyl comes first.
+
+![A record in olive green and bone that comes out of its cover, and next to it that it is a limited edition, pressed in 2023 by GZ Media](../../images/sketches/pressing.webp){ loading=lazy }
+
+![Buttons for nine kinds, from coloured vinyl with 155 records to promo with 7, and below them ten covers with a blue, clear, green, white, red or orange record coming out](../../images/sketches/special-pressings.webp){ loading=lazy }
+
+The pictures are mock-ups with a real collection, and their covers are blurred.
 
 ## Rules
 
@@ -27,19 +33,18 @@ The record that comes out of the sleeve in the app is always black. Yours may be
 - **Pressed in the year of the music** is said on the page of a record, in words. It does not say "first pressing", as there can be several in one year.
 - **It is about the record you have**, so each pressing of an album is by itself.
 - **The words of Discogs** are always there next to the drawing, and the colour is never the only sign.
+- **Nothing special** leaves the sentence out, and the facts that are known stay. The record is then black.
+- **A kind without records** has no button. The chosen kind is in the address.
+- **Eighteen records** of a kind are shown, and a button shows them all.
 - **Before the next load** the record is black, as it is now, and **Special pressings** says that the next load brings them.
 
 ## Not included
 
+- **Labels below the title**, and **a wall of discs in the order of the rainbow**. Both were tried. The first says less than a sentence, and the second leaves out all that is special but black.
 - **The number on your copy**, and in what state it is: that is not at Discogs with the release, or yours to keep ([D1](../decisions.md#d1)).
 - **What it is worth.** [Rare and wanted](rare-and-wanted.md) has how many people have it and want it.
 - **What is scratched in the run-out.** Discogs has it for many records, but it takes the record in your hand to know which one is yours.
 - **Pressings you do not have.**
-
-## Open questions
-
-- **How does the page of a record show it?** With labels below the title, or as the record itself in its colour, with a sentence. The advice is the record itself.
-- **How are all of them shown?** As a wall of discs in the order of the rainbow, or by kind, with the disc coming out of the cover. The advice is by kind, with the coloured ones first.
 
 ## Done when
 
