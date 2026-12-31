@@ -16,6 +16,7 @@ from .extractor_collection import ETLCollection
 from .extractor_kinds import ETLKinds
 from .extractor_label import ETLLabels
 from .extractor_places import ETLPlaces
+from .extractor_wikidata import ask_all
 from .patience import TIMEOUTS_PAGE, be_patient
 from .progress import Progress
 from .schema import create_tables
@@ -183,8 +184,8 @@ class Discogs:
                 their albums are studio albums, and what the labels released that are turned on.
 
         Returns:
-            dict: How many records and artists the collection has, and `wikidata_missing`: whether
-                Wikidata was asked and did not answer everything.
+            dict: How many records and artists the collection has, `with_wikidata`, and
+                `wikidata_missing`: whether Wikidata was asked and did not answer everything.
         """
         labels, *questions = (
             kind(file_db=self.file_db, progress=progress) for kind in (ETLLabels, ETLPlaces, ETLKinds)
@@ -203,8 +204,7 @@ class Discogs:
         DiscogsDerive(file_db=self.file_db).start(progress)
         # Last, so that all of Discogs is there whatever Wikidata does
         if with_wikidata:
-            # When it does not answer the first, the second would only wait as long again
-            has_answers = all(question.process() for question in questions) and has_labels
+            has_answers = ask_all(questions, progress) and has_labels
         else:
             for question in (labels, *questions):
                 question.forget()
@@ -220,4 +220,4 @@ class Discogs:
             )
             .to_dicts()[0]
         )
-        return counts | {"wikidata_missing": with_wikidata and not has_answers}
+        return counts | {"with_wikidata": with_wikidata, "wikidata_missing": with_wikidata and not has_answers}

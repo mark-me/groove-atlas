@@ -295,3 +295,70 @@ def test_a_place_is_where_it_should_be_on_the_map(app_dir):
     east, south = project(90, -45)
     assert (west, east) == (WIDTH / 4, WIDTH * 3 / 4)
     assert EQUATOR - north == pytest.approx(south - EQUATOR, abs=0.2) and north < EQUATOR
+
+
+def _steps(reported: list) -> list:
+    return list(dict.fromkeys(state["meta"]["step"] for state in reported))
+
+
+def test_only_a_load_that_asks_wikidata_has_a_step_for_it(load, wikidata, settings):
+    from app_explorer.tasks import discogs_etl
+
+    without = load(11, 13)
+    assert "wikidata" not in _steps(without)
+    assert not any(state["meta"]["with_wikidata"] for state in without)
+    assert discogs_etl.run()["with_wikidata"] is False
+
+    settings(places="wikidata")
+    asked = load(11, 13)
+    assert _steps(asked)[-2:] == ["connections", "wikidata"]
+    # From the start, so that the page shows it before it begins
+    assert all(state["meta"]["with_wikidata"] for state in asked)
+    # Also when there is nothing left to ask
+    assert _steps(load(11, 13))[-1] == "wikidata"
+    assert discogs_etl.run()["with_wikidata"] is True
+
+
+def test_a_load_that_goes_on_has_the_steps_it_will_do(load, wikidata, settings):
+    class Stopped(BaseException):
+        """What ends a load halfway."""
+
+    def stop(url):
+        if "/releases/13" in url:
+            raise Stopped
+
+    # Turned on after the load was stopped
+    with pytest.raises(Stopped):
+        load(11, 13, before=stop)
+    settings(places="wikidata")
+    went_on = load(11, 13)
+
+    assert all(state["meta"]["continued"] and state["meta"]["with_wikidata"] for state in went_on)
+    assert _steps(went_on)[-1] == "wikidata"
+    assert wikidata.asked
+
+
+def test_the_percentage_goes_on_while_wikidata_is_asked(load, wikidata, turned_on, monkeypatch):
+    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.AT_ONCE", 1)
+
+    told = [state["meta"] for state in load(11, 13, 14)]
+
+    shares = [state["share"] for state in told]
+    assert shares == sorted(shares)
+    questions = [state for state in told if state["step"] == "wikidata" and state["artists"]]
+    assert [(state["artist"], state["artists"]) for state in questions] == [(number, 4) for number in range(1, 5)]
+    assert {state["now"] for state in questions} == {"where your artists come from"}
+    assert questions[0]["share"] < questions[-1]["share"] < 1
+
+
+def test_a_load_that_fails_says_whether_it_asks_wikidata(load, turned_on, app_dir):
+    from utils import ManageDB
+
+    def fail(url):
+        if "/releases/13" in url:
+            raise ZeroDivisionError
+
+    with pytest.raises(ZeroDivisionError):
+        load(11, 13, before=fail)
+
+    assert ManageDB(str(app_dir / "collection.db")).failure()["with_wikidata"] is True

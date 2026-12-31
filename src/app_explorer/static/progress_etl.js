@@ -4,9 +4,10 @@ import { drawLoad } from './load_picture.js';
 const ASK_EVERY = 2000;  // Milliseconds
 const INTERRUPTED = 150000;  // The worker looks every minute for a load that was cut off
 const QUIET = 60000;  // Without a change for this long, the load may have stopped, or have another id
-const STEPS = ['value', 'records', 'releases', 'pictures', 'albums', 'connections'];
+const STEPS = ['value', 'records', 'releases', 'pictures', 'albums', 'connections', 'wikidata'];
 
 const byId = id => document.getElementById(id);
+const wikidataStep = document.querySelector('[data-step="wikidata"]');
 const count = number => number.toLocaleString('en');
 const plural = (number, word) => `${count(number)} ${word}${number === 1 ? '' : 's'}`;
 
@@ -112,7 +113,7 @@ function timeLeft(seconds) {
 function timeText(load) {
     if (load.waiting) return 'Discogs does not answer. The load tries again for about a quarter of an hour.';
     if (load.step === 'start' || load.step === 'value') return 'The first load can take hours. You can close this page.';
-    if (load.step === 'connections') return 'Almost done';
+    if (load.step === 'connections' || load.step === 'wikidata') return 'Almost done';
     const left = load.seconds_left === null ? 'Working out how long it takes' : timeLeft(load.seconds_left);
     const running = duration(load.seconds_running);
     return load.continued ? `${left}. The load went on where it had stopped, ${running} ago.` : `${left}, running for ${running}`;
@@ -120,24 +121,26 @@ function timeText(load) {
 
 function showProgress(load) {
     const records = load.total ? `Record ${count(load.record)} of ${count(load.total)}` : 'Getting ready';
-    const connected = load.step === 'connections';
+    // The stars stay tied together while Wikidata is asked
+    const connected = load.step === 'connections' || load.step === 'wikidata';
     // After the records, a part of the lists, the pictures and the albums
-    const extra = { releases: 'New releases, artist', pictures: 'Pictures, person', albums: 'Albums you miss, album' }[load.step];
+    const extra = { releases: 'New releases, artist', pictures: 'Pictures, person', albums: 'Albums you miss, album', wikidata: 'Asking Wikidata, question' }[load.step];
     // Before the worker has begun, there is none yet
     const { share = 0 } = load;
     show({
-        title: connected ? 'Making the connections' : extra ? `${extra} ${count(load.artist)} of ${count(load.artists)}` : records,
-        // The last step ties the stars together, so all of them have to be there
+        title: extra && load.artists ? `${extra} ${count(load.artist)} of ${count(load.artists)}` : { connections: 'Making the connections', wikidata: 'Asking Wikidata' }[load.step] ?? records,
+        // The connections tie the stars together, so all of them have to be there
         share: connected ? 1 : share,
         percentage: Math.min(Math.floor(share * 100), 99),
         time: timeText(load),
         now: load.now ? `Now: ${load.now}` : '',
         step: load.step,
         connected,
+        withWikidata: load.with_wikidata,
     });
 }
 
-function showDone({ records, artists, seconds, wikidata_missing: wikidataMissing }) {
+function showDone({ records, artists, seconds, with_wikidata: withWikidata, wikidata_missing: wikidataMissing }) {
     show({
         title: 'Your collection is ready',
         share: 1,
@@ -146,10 +149,12 @@ function showDone({ records, artists, seconds, wikidata_missing: wikidataMissing
         step: 'done',
         connected: true,
         ended: 'done',
+        withWikidata,
+        wikidataMissing,
     });
 }
 
-function showFailure({ record = 0, total = 0, share = 0, no_answer: noAnswer = false } = {}) {
+function showFailure({ record = 0, total = 0, share = 0, no_answer: noAnswer = false, with_wikidata: withWikidata } = {}) {
     const why = noAnswer ? 'Discogs did not answer, also not after trying again.' : 'Something went wrong. The log of the worker says what.';
     show({
         title: total ? `Stopped at record ${count(record)} of ${count(total)}` : 'The load has stopped',
@@ -158,10 +163,11 @@ function showFailure({ record = 0, total = 0, share = 0, no_answer: noAnswer = f
         time: `${why} What was loaded is kept, and Continue goes on from there.`,
         step: total ? 'records' : 'value',
         ended: 'stopped',
+        withWikidata,
     });
 }
 
-function show({ title, share, percentage, time, now = '', step, connected = false, ended = '' }) {
+function show({ title, share, percentage, time, now = '', step, connected = false, ended = '', withWikidata = false, wikidataMissing = false }) {
     const card = byId('load-card');
     byId('load-start').classList.add('d-none');
     card.classList.remove('d-none');
@@ -175,11 +181,13 @@ function show({ title, share, percentage, time, now = '', step, connected = fals
     byId('load-now').textContent = now;
     byId('load-continue').classList.toggle('d-none', ended !== 'stopped');
     byId('load-open').classList.toggle('d-none', ended !== 'done');
+    if (withWikidata) card.querySelector('.load-steps').append(wikidataStep);
+    else wikidataStep.remove();
     const at = step === 'done' ? STEPS.length : STEPS.indexOf(step);
     for (const item of card.querySelectorAll('[data-step]')) {
         const place = STEPS.indexOf(item.dataset.step);
         const isBusy = place === at && !ended;
-        item.className = place < at ? 'done' : isBusy ? 'busy' : '';
+        item.className = wikidataMissing && item === wikidataStep ? 'missed' : place < at ? 'done' : isBusy ? 'busy' : '';
         if (isBusy) item.setAttribute('aria-current', 'step');
         else item.removeAttribute('aria-current');
     }

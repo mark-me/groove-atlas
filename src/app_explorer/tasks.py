@@ -170,8 +170,8 @@ def discogs_etl(self, state: str | None = None):
 
     Returns:
         dict: `skipped` if there was nothing to do. Otherwise how many records and artists there
-            are, whether the places are missing, and the seconds that it took. Not the seconds for a load that went on after a stop,
-            as that took longer.
+            are, whether Wikidata was asked and did not answer everything, and the seconds that it
+            took. Not the seconds for a load that went on after a stop, as that took longer.
     """
     config = load_settings()
 
@@ -202,11 +202,12 @@ def _load(task, config: dict, db: ManageDB) -> dict:
         db.create_backup()
         db.create_load_copy()
     db.set_failed(False)
-    progress = Progress(task, continued=continued)
+    with_wikidata = has_places(config)
+    progress = Progress(task, continued=continued, with_wikidata=with_wikidata)
     progress.step("start")
 
     try:
-        result = _discogs(config, db.path_load).start_ETL(progress, with_wikidata=has_places(config))
+        result = _discogs(config, db.path_load).start_ETL(progress, with_wikidata=with_wikidata)
     except RedisError:
         # Redis is gone when all containers stop at once: that is an interruption, not a failure
         raise
@@ -218,6 +219,7 @@ def _load(task, config: dict, db: ManageDB) -> dict:
                 "record": progress.state["record"],
                 "total": progress.state["total"],
                 "share": progress.state["share"],
+                "with_wikidata": with_wikidata,
                 "no_answer": isinstance(e, RequestException),
             },
         )
@@ -240,5 +242,5 @@ def simulate_etl(self):
     Returns:
         dict: What a load returns.
     """
-    progress = Progress(self)
+    progress = Progress(self, with_wikidata=True)
     return TaskSimulator(progress).start() | {"seconds": progress.state["seconds_running"]}

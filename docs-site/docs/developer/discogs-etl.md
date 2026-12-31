@@ -259,12 +259,12 @@ With 1,412 albums it takes 3 seconds, nearly all of it for reading the credits.
 
 ## 🌍 Asking Wikidata {#places}
 
-`ETLPlaces` in `extractor_places.py` and [`ETLKinds`](#kinds) come last, after everything of Discogs, and only when the owner has [turned it on](../user/settings.md#places) ([D11](../project/decisions.md#d11)). `start_ETL` gets that as `with_wikidata`; without it, the load empties `artist_place`, `album_kind` and `label_album`. [`ETLLabels`](#labels) is the one that comes first. What they share is in `ETLWikidata`, in `extractor_wikidata.py`: the question in parts, the new try, and what happens without an answer.
+`ETLPlaces` in `extractor_places.py` and [`ETLKinds`](#kinds) come last, after everything of Discogs, and only when the owner has [turned it on](../user/settings.md#places) ([D11](../project/decisions.md#d11)). `start_ETL` gets that as `with_wikidata`; without it, the load empties `artist_place`, `album_kind` and `label_album`. [`ETLLabels`](#labels) is the one that comes first. What they share is in `ETLWikidata`, in `extractor_wikidata.py`: the question in parts, the new try, and what happens without an answer. `ask_all` asks the places and the albums one by one, as the step `wikidata` of [the progress](web-app.md#progress). The labels come before the first step, so they are not in it.
 
 - **What is asked**: one SPARQL question for 150 artists (`AT_ONCE`), by their number at Discogs. It goes by POST to `query.wikidata.org`, with the name and version of the app as `User-Agent`, as Wikidata refuses a program without one.
 - **Whom**: the artists with a record in the collection who have no row in `artist_place`, or one of more than 182 days ago (`ASK_AGAIN`).
 - **What counts** (`place_of`): where a group was formed, else where someone was born. A place needs coordinates and a name in English, and is no country. Without one, only the country is kept.
-- **When Wikidata does not answer**, or with something else than the rows it should, `process` asks once more after ten seconds, and then stops. The load ends well, with `wikidata_missing` in its result, and the page of the settings says so. What was stored before that stays.
+- **When Wikidata does not answer**, or with something else than the rows it should, `process` asks once more after ten seconds, and `ask_all` then stops. The load ends well, with `wikidata_missing` in its result, and the page of the settings says so. What was stored before that stays.
 
 ### Which albums are studio albums {#kinds}
 

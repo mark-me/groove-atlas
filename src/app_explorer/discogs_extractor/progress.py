@@ -9,31 +9,35 @@ RECORDS_PACE = 50
 RECORDS_MIN = 10
 # The steps that count for how far a load is, in their order, with about how many seconds one record,
 # list, picture or album takes. Measured in a load of 1,483 records; the connections are one, and a
-# guess. Once a step has done enough of them itself, its own pace counts
-SECONDS = {"records": 4, "releases": 40, "pictures": 2, "albums": 2, "connections": 30}
+# guess, and so is a question to Wikidata. Once a step has done enough of them itself, its own pace counts
+SECONDS = {"records": 4, "releases": 40, "pictures": 2, "albums": 2, "connections": 30, "wikidata": 5}
+# So many questions a load has for Wikidata, until it knows: that is after the records
+QUESTIONS = 10
 
 
 class Progress:
     """Keeps how far a load is, and reports each change to the page."""
 
-    def __init__(self, task, continued: bool = False) -> None:
+    def __init__(self, task, continued: bool = False, with_wikidata: bool = False) -> None:
         """Initializes Progress.
 
         Args:
             task: The Celery task that loads.
             continued (bool): Whether it goes on with an earlier load.
+            with_wikidata (bool): Whether it asks Wikidata about the artists, which is then the last step.
         """
         self._task = task
         self._began = time.monotonic()
         self._began_record = None
         self._pace = deque(maxlen=RECORDS_PACE)
         # How many each step does, how many of those are done, and the seconds each that was timed took
-        self._totals = dict.fromkeys(SECONDS, 0) | {"connections": 1}
+        self._totals = dict.fromkeys(SECONDS, 0) | {"connections": 1, "wikidata": QUESTIONS if with_wikidata else 0}
         self._done = dict.fromkeys(SECONDS, 0)
         self._timed = {step: [] for step in SECONDS}
         self.state = {
             "step": "start",
             "continued": continued,
+            "with_wikidata": with_wikidata,
             "record": 0,
             "total": 0,
             "artist": 0,
@@ -56,7 +60,7 @@ class Progress:
         """Begins a step.
 
         Args:
-            name (str): `value`, `records`, `releases`, `pictures`, `albums` or `connections`.
+            name (str): `value`, `records`, `releases`, `pictures`, `albums`, `connections` or `wikidata`.
         """
         self._end_record()
         # What comes before is over, also a step that had nothing to do
@@ -66,7 +70,8 @@ class Progress:
         # A record says nothing about how long a list of releases takes
         self._pace.clear()
         self.state["step"] = name
-        self._report(now="", seconds_left=self._seconds_left())
+        # Nor does the count of the step before say anything about this one
+        self._report(artist=0, artists=0, now="", seconds_left=self._seconds_left())
 
     def record(self, number: int, total: int, title: str) -> None:
         """Begins the next record.
@@ -80,12 +85,12 @@ class Progress:
         self._report(record=number, total=total, now=title, seconds_left=left)
 
     def artist(self, number: int, total: int, name: str) -> None:
-        """Begins the next artist whose releases are fetched, person whose picture is, or album.
+        """Begins the next artist whose releases are fetched, person whose picture is, album, or question to Wikidata.
 
         Args:
             number (int): Its place among them, from 1.
             total (int): How many of them this load does.
-            name (str): Its name.
+            name (str): Its name, or what the question is about.
         """
         left = self._begin(number, total)
         self._report(artist=number, artists=total, now=name, seconds_left=left)

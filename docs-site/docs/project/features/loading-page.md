@@ -14,9 +14,9 @@ A first load takes hours, and its page said little about it: two bars that start
 
 ## What you see
 
-A record with a ring, like Saturn. A satellite goes round it once during the whole load, and leaves the ring yellow. Stars appear as records come in, and the last step ties them together.
+A record with a ring, like Saturn. A satellite goes round it once during the whole load, and leaves the ring yellow. Stars appear as records come in, and making the connections ties them together.
 
-Below it are the record that is being loaded, one bar and one percentage for the whole load, the time left, what is being fetched right now, and the six steps: the value of the collection, records and artists, new releases of your artists, pictures of people, albums you miss, connections. They are numbered and tied by a line. A step that is done has a check, and the one that runs is yellow. On a phone the line goes down.
+Below it are the record that is being loaded, one bar and one percentage for the whole load, the time left, what is being fetched right now, and the steps: the value of the collection, records and artists, new releases of your artists, pictures of people, albums you miss, connections, and for a load that asks it what Wikidata knows of your artists. They are numbered and tied by a line. A step that is done has a check, and the one that runs is yellow. On a phone the line goes down.
 
 ## Rules
 
