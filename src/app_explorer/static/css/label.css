@@ -12,7 +12,6 @@
     display: block;
 }
 
-.label-makers,
 .label-near {
     display: grid;
     gap: .75rem;
@@ -21,18 +20,6 @@
     list-style: none;
 }
 
-.label-makers {
-    column-gap: 2rem;
-    overflow-wrap: anywhere;
-}
-
-/* The line tells who has a page */
-.label-makers a {
-    color: #F1F5F6;
-    font-weight: 700;
-}
-
-.label-makers li > span,
 .label-near span {
     display: block;
     color: var(--bs-secondary-color);
@@ -74,14 +61,12 @@
 }
 
 @media (min-width: 576px) {
-    .label-makers,
     .label-near {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (min-width: 992px) {
-    .label-makers,
     .label-near {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }

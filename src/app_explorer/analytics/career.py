@@ -105,7 +105,7 @@ def galaxies_of(file_db: str, id_artist: int, person: dict | None) -> dict | Non
     albums = keep("career", file_db, lambda: _Collection(file_db))
     # Who an album is by does not need to have a role on it
     roles = {album: [] for album, on in albums.people.items() if id_artist in on and len(on) <= LINE_UP}
-    for record in person["records"] + person["own_records"] if person else []:
+    for record in person["records"] + person["made"] + person["own_records"] if person else []:
         found = roles.get(albums.album_of.get(record["id_release"]), [])
         found += [role for role in record["roles"] if role not in found]
     steps = career(id_artist, list(roles), albums.years, albums.galaxy, albums.leaders)

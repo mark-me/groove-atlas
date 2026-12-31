@@ -69,6 +69,7 @@ Above the list, the first twelve are tracks on a tape. Each block is one of your
 
 - **Only on their own records**, or those of a group of theirs. This page is about who turns up elsewhere.
 - **On one by someone else**, while the list starts at two.
+- **Only for the sound or the look**: they do have [a page](#made).
 - **Only for work that does not count**, such as writing.
 
 Choose a name to see [the page of that person](#person). For an artist in your collection, their records by others are a part of the artist's page.
@@ -88,11 +89,22 @@ The top says on how many of your albums by others someone is, what they mostly d
 
 - **Through the galaxies** has a track for each [galaxy](home.md#universe) someone played in, with a block for each album of yours, at its year. So you see who stayed in one corner, who left it, and who went back and forth. See [below](#career).
 - **On your albums by others** has the covers of those albums, by the year of the music, with what they did on each.
+- **Behind the sound and the look** has the albums they worked on without playing. See [below](#made).
+- **For which labels** names the labels with the most of those albums, from two albums on. Choose one for [its page](collection.md#label).
 - **With their own groups** has the records of a group they are in, or under another name of theirs.
 - **In the scene of** leads to [the scene](#scenes) someone is in, if any.
 - **Often together with** names up to six people who are on two or more of these albums with them, those on the most first. Choose one to walk on from there.
 
 Of a long list you see the first covers, and **Show more** adds the next ones.
+
+### Behind the sound and the look {#made}
+
+Some people are all over a collection without playing a note. These are your albums by others that someone produced, recorded, mixed, mastered or cut, or made the photography, the design or the artwork of, with what they did on each.
+
+- **An album they also play on** is under **On your albums by others**, with everything they did.
+- **An album counts once**, whichever pressings you have.
+- **It ties nobody together**: this work puts no one in the network, a scene or a galaxy, and does not count for **Often together with**.
+- **Who only did this work** has a page too, without a picture. You get there from a record, from [a label](collection.md#label) or by searching on **Home** or here.
 
 ### Through the galaxies {#career}
 

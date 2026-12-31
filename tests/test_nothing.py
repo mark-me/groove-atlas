@@ -16,8 +16,8 @@ def nothing(page: str) -> tuple:
 
 
 @pytest.mark.parametrize(("address", "sentence", "back"), [
-    ("/?q=zzz", "No artist, record or label in your collection has “zzz” in its name.", "/home"),
-    ("/home_search?q=zzz", "No artist, record or label in your collection has “zzz” in its name.", "/home"),
+    ("/?q=zzz", "No artist, record, person or label in your collection has “zzz” in its name.", "/home"),
+    ("/home_search?q=zzz", "No artist, record, person or label in your collection has “zzz” in its name.", "/home"),
     ("/artists?q=zzz", "No artist in your collection has “zzz” in its name.", "/artists"),
     ("/artists_search?q=zzz&genre=Rock", "No artist in your collection has “zzz” in its name.", "/artists?genre=Rock"),
     ("/collection_items?q=zzz&genre=Rock&style=Punk", "No record in your collection has “zzz” in its name.", "/collection_items?genre=Rock&style=Punk"),

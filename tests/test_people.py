@@ -2,6 +2,7 @@
 
 import re
 
+import fake_discogs
 import pytest
 
 from db_operations import DBStorage
@@ -62,7 +63,7 @@ def test_the_list_has_who_is_on_several_records_the_most_first(load, credit, peo
     assert people() == [("/person/50", "Max", "3", "Drums, Percussion"), ("/person/3", "Ann O&#39;Neil", "2", "Bass")]
 
 
-@pytest.mark.parametrize("role", ["Written-By", "Mastered By", "Artwork", "Engineer, Mixed By", "Executive-Producer"])
+@pytest.mark.parametrize("role", ["Written-By", "Executive-Producer", "Liner Notes", "Assistant Engineer"])
 def test_who_did_not_make_the_music_is_not_there(load, credit, people, client, role):
     load(14, 17)
     credit((50, "Max", role, 14, 17), (0, "No link", "Drums", 14, 17), (194, "Various", "Drums", 14, 17))
@@ -73,6 +74,122 @@ def test_who_did_not_make_the_music_is_not_there(load, credit, people, client, r
     record = client.get("/collection_item/14").text
     assert not [name for name in ("Max", "No link", "Unknown Artist", "No Artist") if name in record]
     assert {client.get(f"/person/{id_}").status_code for id_ in (0, 194, 355, 118760)} == {404}
+
+
+@pytest.mark.parametrize(("role", "does"), [
+    ("Mastered By", "Mastering"), ("Artwork", "Artwork"), ("Engineer, Mixed By", "Recording, Mixing"), ("Producer", "Production"),
+    ("Assistant Producer", "Assistant Producer"),
+])  # fmt: skip
+def test_who_only_made_the_sound_or_the_look_has_a_page(load, credit, client, role, does):
+    load(14, 17)
+    credit((50, "Max (2)", role, 14, 17))
+
+    page = client.get("/person/50").text
+
+    assert opener(page).startswith("Behind the sound and the look of 2 of your albums Max ")
+    assert [(id_, roles) for id_, roles, *_ in covers(page, "made")] == [(14, does), (17, does)]
+    assert re.findall(r'<section id="([^"]+)"', page)[:2] == ["made", "labels"]
+    # Only a producer counts as someone on the record
+    assert ('id="together"' in page) == ("Producer" in role)
+    # No empty face, as a load does not fetch their picture
+    assert "default_artist.png" not in page
+
+
+def test_an_album_is_in_one_part_of_a_page(load, credit, client):
+    load(11, 12, 14, 17)
+    credit((50, "Max", "Drums, Mixed By", 11), (50, "Max", "Producer", 11, 14), (50, "Max", "Design", 17), (3, "Ann", "Design", 12))
+
+    page = client.get("/person/50").text
+
+    assert "On 1 of your albums by others, and behind the sound and the look of 2 more" in opener(page)
+    assert [(id_, roles) for id_, roles, *_ in covers(page, "by-others")] == [(11, "Drums, Producer, Mixing")]
+    assert [(id_, roles) for id_, roles, *_ in covers(page, "made")] == [(14, "Production"), (17, "Design")]
+    # Ann is in the group that made 12, so it stays with her group
+    page = client.get("/person/3").text
+    assert [(id_, roles) for id_, roles, *_ in covers(page, "own")] == [(11, "Bass, Guitar"), (12, "Bass, Design")] and not covers(page, "made")
+
+
+def test_two_pressings_that_someone_worked_on_are_one_album(load, credit, client, monkeypatch):
+    monkeypatch.setattr(fake_discogs, "MASTERS", {14: 900, 17: 900})
+    load(14, 17)
+    credit((50, "Max", "Mastered By", 14), (51, "Kim", "Lacquer Cut By", 17), (50, "Max", "Mixed By", 17))
+
+    page = client.get("/person/50").text
+
+    assert "of 1 of your albums" in opener(page)
+    assert [roles for _, roles, *_ in covers(page, "made")] == ["Mastering, Mixing"]
+    assert 'id="labels"' not in page  # One album says nothing about whom someone works for
+    # Also for who cut only the pressing that was added later, but a record names who made that pressing
+    assert len(covers(client.get("/person/51").text, "made")) == 1
+    assert "Kim" not in makers(client.get("/collection_item/14").text) and "Kim" in makers(client.get("/collection_item/17").text)
+
+
+def makers(page: str) -> dict:
+    """Who made the sound and the look of a record, each with the address and what they did."""
+    part = page.partition('<section id="makers"')[2].partition("</section>")[0]
+    return {name: (link, does) for link, name, does in re.findall(r'<a href="([^"]+)">([^<]+)</a><span>([^<]+)</span>', part)}
+
+
+def test_a_record_names_who_made_its_sound_and_its_look(load, credit, client):
+    load(11, 14)
+    credit((50, "Max", "Producer", 11), (51, "Kim", "Drums, Mixed By", 11), (52, "Nat", "Written-By", 11))
+
+    page = client.get("/collection_item/11").text
+
+    # In the order of the work. Ann only plays, and Nat only wrote
+    assert list(makers(page).items()) == [
+        ("Max", ("/person/50", "Production")), ("Kim", ("/person/51", "Mixing")), ("Bob", ("/person/4", "Artwork")),
+    ]  # fmt: skip
+    playing = page.partition('id="people"')[2].partition("</section>")[0]
+    assert "Kim" in playing and "Max" not in playing
+    assert client.get("/person/4").status_code == 200
+    assert 'id="makers"' not in client.get("/collection_item/14").text
+
+
+def test_an_artist_has_the_work_on_albums_of_others_on_their_page(load, credit, client):
+    load(13, 14, 16, 17)
+    credit((3, "Ann", "Mixed By", 14), (5, "Solo", "Producer", 16), (5, "Solo", "Design", 14))
+
+    page = client.get("/artist/5").text
+    part = page.partition('id="made"')[2].partition("</section>")[0]
+
+    # Not the design of their own album
+    assert re.findall(r'href="/collection_item/(\d+)"', part) == ["16"] and "Production" in part
+    # Ann plays on 14, so it is not here
+    assert 'id="made"' not in client.get("/artist/3").text
+
+
+def test_work_on_the_sound_and_the_look_ties_nobody(load, credit, client, app_dir):
+    load(11, 12, 14, 17)
+    credit((50, "Max", "Drums", 11, 12, 14, 17), (51, "Kim", "Drums", 11, 12, 14, 17))
+    before = [client.get(address).text for address in ("/people", "/scenes", "/connections")]
+    page = client.get("/person/50").text
+
+    credit((60, "Rudy", "Mastered By, Mixed By", 11, 12, 14, 17), (61, "Reid", "Design", 11, 12, 14, 17))
+
+    assert [client.get(address).text for address in ("/people", "/scenes", "/connections")] == before
+    assert together(client.get("/person/50").text) == together(page) != []
+    assert together(client.get("/person/60").text) == []
+    # Nor is anyone of them among those that the load ties
+    from app_explorer.roles import on_the_record
+
+    assert not on_the_record("Mastered By, Mixed By") and not on_the_record("Design")
+
+
+def test_home_finds_who_is_on_two_albums(load, credit, client):
+    load(13, 14, 17)
+    credit(
+        (60, "Rudy (3)", "Mastered By", 14, 17), (61, "Rudy Once", "Design", 14), (62, "Rudy Drums", "Drums", 14, 17),
+        (63, "Rudy Writer", "Written-By", 14, 17),
+    )  # fmt: skip
+
+    def found(text):
+        part = client.get("/home_search", query_string={"q": text}).text.partition('id="found-people"')[2].partition("</section>")[0]
+        return re.findall(r'href="([^"]+)">([^<]+?) <span[^>]*>(\d+ albums?)<', part)
+
+    assert found("rudy") == [("/person/60", "Rudy", "2 albums"), ("/person/62", "Rudy Drums", "2 albums")]
+    # The number is not part of the name, and who has a page as an artist is among the artists
+    assert found("(3)") == [] and found("ann") == [] and found("' OR 1=1 --") == []
 
 
 def covers(page: str, part: str) -> list:
@@ -248,11 +365,12 @@ def others(client, text: str) -> dict:
     ("Solo", "/artist/5", "is on 1 album of yours, which is their own or by a group of theirs."),
     ("Once", "/person/51", "is on 1 album of yours by someone else, and the list is about 2 or more."),
     ("Both", "/person/52", "is on 2 albums of yours: 1 of their own or their groups, 1 by someone else."),
-    ("Writer", None, "is on 2 albums of yours, only for work that does not count here, such as writing or recording."),
+    ("Writer", None, "is on 2 albums of yours, only for work that does not count here, such as writing."),
+    ("Desk", "/person/54", "is on 2 albums of yours, for the sound or the look."),
 ])
 def test_a_search_says_why_someone_is_not_in_the_list(load, credit, change, client, name, link, why):
     load(12, 14, 17)
-    credit((51, "Once", "Piano", 14), (52, "Both (3)", "Drums", 12, 14), (53, "Writer", "Written-By", 14, 17))
+    credit((51, "Once", "Piano", 14), (52, "Both (3)", "Drums", 12, 14), (53, "Writer", "Written-By", 14, 17), (54, "Desk", "Mixed By", 14, 17))
     change("INSERT INTO artist_members (id_artist, id_member, name_member) VALUES (2, 52, 'Both (3)')")
 
     assert others(client, name) == {name: (link, why)}

@@ -2,6 +2,7 @@
 {% from 'macro_help.html' import what -%}
 {% import 'macro_cards.html' as card_macro -%}
 {% import 'scenes/macro_scenes.html' as scene_macro -%}
+{% import 'people/macro_people.html' as people_macro with context -%}
 {% import 'collection_items/macro_record.html' as record_macro -%}
 
 {% block content %}
@@ -57,6 +58,13 @@
   </ul>
   {# Without the script everyone is shown #}
   <button type="button" class="pill" data-all hidden>Show all {{ people|length }}</button>
+</section>
+{% endif %}
+
+{% if makers %}
+<section id="makers" class="record-part">
+  <h2>Who made its sound and its look {{ what('record-makers') }}</h2>
+  {{ people_macro.makers(makers) }}
 </section>
 {% endif %}
 

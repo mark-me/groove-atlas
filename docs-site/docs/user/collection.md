@@ -49,6 +49,7 @@ Below it is [everything they made](#work). Then follow, when there is something 
 - [**Through the galaxies**](connections.md#career): in which corners of your collection they played, with whom, and when.
 - [**Around** the artist](#around): who belongs to them.
 - **On your albums by others**: what you own by someone else that the artist is on, and what they did there. See [People](connections.md#people).
+- **Behind the sound and the look**: your albums by others that the artist produced, recorded, designed or did other such work on, without playing. See [the page of a person](connections.md#made).
 - [**Also appears on**](#also-appears-on): releases of others that the artist is on.
 
 ### Everything they made {#work}
@@ -125,6 +126,7 @@ It opens with the cover, the artists, the year, the format and [the label](#labe
 - **Your pressings**, such as **Vinyl 1994** and **CD 2010**, are next to each other below the title when you have the album [more than once](#pressings). Choose one to see that one: its label, its tracks, who is on it and since when you have it. Two from the same year in the same format have what differs too: their label, or their catalogue number.
 - **In the scene of**, at the top, leads to [the scene](connections.md#scenes) the record is in, if any: people who kept playing together. A record can be in more than one.
 - **Who plays on it, and where else you hear them**{ #who-plays }: the [people](connections.md#people) on the record and what they do, with the covers of your other albums they are on. Those by the same artist are left out.
+- **Who made its sound and its look**{ #record-makers }: who produced, recorded, mixed, mastered and cut this pressing, and who did the photography, the design and the artwork. Choose a name for [their page](connections.md#person), with your other albums they worked on.
 - **Tracks**: one side of the record on a turntable, with a wider ring for a longer track. Choose a track in the list or on the record, and the arm moves to it. **Turn to side B** shows the other side. **Listen** plays the video of a track [on a television](#television); videos that belong to no track are below it.
 - **Close to it**{ #close }: up to four albums of yours by other artists that are the closest to this one, with why: who is on both, and the styles they share. Who is on few of your albums says more than who is on many, and so does a rare style. When they share no style, it names two that often go together in your collection. Choose one to walk on from album to album.
 
@@ -162,7 +164,7 @@ These people did the most for your albums on this label without playing on them,
 
 - **What someone does most** comes first.
 - **An album they play on**, or one of their own, does not count here.
-- **Who has no line below the name** is on no record of yours as a musician or producer, and so has no page.
+- **A name** leads to [the page of that person](connections.md#person), with their work on your other labels.
 
 #### Labels near it {#label-near}
 

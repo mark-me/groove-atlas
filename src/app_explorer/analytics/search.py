@@ -1,9 +1,10 @@
-"""The search on the first page: artists, records and labels together."""
+"""The search on the first page: artists, records, people and labels together."""
 
 from app_explorer.names import plain_name
 
 from .artists import Artists
 from .labels import Labels
+from .people import People
 from .tuner import Tuner
 
 # More than this of each is a long page, while another letter makes it short
@@ -42,15 +43,15 @@ def titled(records: dict, text: str) -> list:
 
 
 def search(file_db: str, text: str) -> dict | None:
-    """Finds the artists, records and labels in the collection with a text in their name.
+    """Finds the artists, records, people and labels in the collection with a text in their name.
 
     Args:
         file_db (str): The database.
         text (str): The text.
 
     Returns:
-        dict | None: The `text`, the first `artists`, `records` and `labels`, and how many there are of
-            each: `qty_artists`, `qty_records` and `qty_labels`. None without a text.
+        dict | None: The `text`, the first `artists`, `records`, `people` and `labels`, and how many there
+            are of each: `qty_artists`, `qty_records`, `qty_people` and `qty_labels`. None without a text.
     """
     text = text.strip()
     if not text:
@@ -62,12 +63,15 @@ def search(file_db: str, text: str) -> dict | None:
     ]
     records = titled(Tuner(file_db=file_db).records(), text)
     labels = best_first(Labels(file_db=file_db).named(text), "name", text)
+    people = best_first(People(file_db=file_db).named(text), "name_artist", text)
     return {
         "text": text,
         "artists": best_first(artists, "name_artist", text)[:QTY_FOUND],
         "qty_artists": len(artists),
         "records": records[:QTY_FOUND],
         "qty_records": len(records),
+        "people": people[:QTY_FOUND],
+        "qty_people": len(people),
         "labels": labels[:QTY_FOUND],
         "qty_labels": len(labels),
     }

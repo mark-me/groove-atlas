@@ -46,6 +46,15 @@ def on_the_record(role: str) -> tuple[str, ...]:
     return tuple(found)
 
 
+def is_producer(role: str) -> bool:
+    """Whether a role is that of a producer.
+
+    Args:
+        role (str): The role as Discogs words it, or a part of it.
+    """
+    return bool(_PRODUCER.search(role))
+
+
 def plays(role: str) -> bool:
     """Whether someone plays or sings: on the record, and not only as its producer.
 
@@ -76,7 +85,7 @@ _NOT_THE_MAKER = re.compile(r"assist|manage|coordinat|supervis|notes|sound desig
 def made(role: str) -> tuple[str, ...]:
     """What someone did for the sound or the look of a record, besides playing on it.
 
-    For the page of a label only: it does not tie people together.
+    For the pages of a label, a record and a person: it does not tie people together.
 
     Args:
         role (str): The role as Discogs words it.
@@ -93,3 +102,13 @@ def made(role: str) -> tuple[str, ...]:
         if work and work not in found:
             found.append(work)
     return tuple(found)
+
+
+def work_order(works: list) -> int:
+    """Where someone comes among the makers of a record, by the first thing they did: from producing to the artwork.
+
+    Args:
+        works (list): What they did, as `made` names it.
+    """
+    names = [name for name, _ in _WORK]
+    return min((names.index(work) for work in works if work in names), default=len(names))

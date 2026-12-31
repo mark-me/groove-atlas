@@ -4,20 +4,15 @@ from collections import Counter
 
 from app_explorer.missing import SQL_ALBUM, SQL_PRESSINGS
 from app_explorer.names import NOBODY, is_label, plain_name
-from app_explorer.roles import made, on_the_record, plays
+from app_explorer.roles import plays
 
+from .label_names import SQL_NAMES, labels_of
 from .people import QTY_RECORDS, People, _by_year, _mostly
 
 # Of each part the first so many
 QTY_MAKERS, QTY_PLAYERS, QTY_NEAR = 12, 8, 6
 # Labels are near with so many artists on both, of whom so many are named
 SHARED, QTY_NAMED = 2, 3
-
-# What a label is called. Discogs can have it in more than one way, such as "DOL" and "Dol": then the most common
-SQL_NAMES = """(
-    SELECT id_label, name_label FROM release_labels GROUP BY id_label, name_label
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY id_label ORDER BY COUNT(*) DESC, name_label) = 1
-)"""
 
 
 class Labels(People):
@@ -32,15 +27,7 @@ class Labels(People):
         Returns:
             list: By name, each with its `id_label`, its `name` and its `qty_albums`.
         """
-        sql = f"""
-            SELECT rl.id_label, name.name_label AS name, COUNT(DISTINCT album.id_album) AS qty_albums
-            FROM release_labels rl
-            INNER JOIN {SQL_ALBUM} album ON album.id_release = rl.id_release
-            INNER JOIN {SQL_NAMES} name ON name.id_label = rl.id_label
-            GROUP BY rl.id_label, name.name_label
-        """
-        found = [row | {"name": plain_name(row["name"])} for row in self.read_sql(sql).to_dicts() if is_label(row["id_label"], row["name"])]
-        found = [row for row in found if text.casefold() in row["name"].casefold()]
+        found = [row for row in labels_of(self) if text.casefold() in row["name"].casefold()]
         return sorted(found, key=lambda row: (row["name"].casefold(), row["id_label"]))
 
     def label(self, id_label: int) -> dict | None:
@@ -62,6 +49,7 @@ class Labels(People):
         years = [album["year"] for album in albums.values() if album["year"]]
         artists = {by["id_artist"] for album in albums.values() for by in album["artists"]} - set(NOBODY)
         is_one = len(albums) == 1
+        credits = [] if is_one else self._on_label(id_label)
         return {
             "id_label": id_label,
             "name": plain_name(name),
@@ -69,8 +57,8 @@ class Labels(People):
             "qty_artists": len(artists),
             "first": min(years, default=None),
             "last": max(years, default=None),
-            "makers": [] if is_one else self._makers(id_label),
-            "players": [] if is_one else self._players(id_label, albums),
+            "makers": self._makers(credits),
+            "players": self._players(credits, albums),
             "near": [] if is_one else self._near(id_label),
         }
 
@@ -102,41 +90,32 @@ class Labels(People):
                 album |= {"url_cover": row["url_cover"], "url_thumb": row["url_thumb"]}
         return albums, rows[0]["name_label"] if rows else None
 
-    def _on_label(self, id_label: int, counting) -> dict:
-        """Who did something on several albums of a label that are not their own: per id the credits."""
-        found = {}
+    def _on_label(self, id_label: int) -> list:
+        """Who is on the records of a label or made them, without those on their own albums."""
         of_label = "AND c.id_release IN (SELECT id_release FROM release_labels WHERE id_label = :id)"
-        for credit in self._credits(of_label, counting=counting, id=id_label):
-            if not credit["is_own"]:
-                found.setdefault(credit["id_artist"], []).append(credit)
-        return found
+        return [credit for credit in self._worked(of_label, id=id_label) if not credit["is_own"]]
 
-    def _makers(self, id_label: int) -> list:
+    def _makers(self, credits: list) -> list:
         """Who made the sound and the look of the most albums, without playing on them.
 
         Returns:
-            list: Those on the most first, each with `does`, `qty_records` and `has_page`: who only did this has none.
+            list: Those on the most first, each with `does` and `qty_records`.
         """
-        plays_on = {(id_, credit["id_release"]) for id_, credits in self._on_label(id_label, _playing).items() for credit in credits}
-        found = []
-        for id_artist, credits in self._on_label(id_label, made).items():
-            credits = [credit for credit in credits if (id_artist, credit["id_release"]) not in plays_on]
-            if len(credits) >= QTY_RECORDS:
-                found.append(self._who(credits[0]) | {"does": _mostly(credits), "qty_records": len(credits)})
-        found = _most_first(found)[:QTY_MAKERS]
-        known, _ = self._known([person["id_artist"] for person in found])
-        for person in found:
-            person["has_page"] = person["id_artist"] in known
-        return found
+        found = [
+            self._who(some[0]) | {"does": _mostly([{"roles": credit["does"]} for credit in some]), "qty_records": len(some)}
+            for some in _by_person(credit for credit in credits if credit["is_made"])
+        ]
+        return _most_first(found)[:QTY_MAKERS]
 
-    def _players(self, id_label: int, albums: dict) -> list:
+    def _players(self, credits: list, albums: dict) -> list:
         """Who plays on the most albums by others, those on the most first, with their `roles` and those albums in `others`."""
         found = [
-            self._who(credits[0]) | {
-                "roles": _mostly(credits), "qty_records": len(credits),
-                "others": sorted((albums[credit["id_release"]] for credit in credits), key=_by_year),
+            self._who(some[0]) | {
+                "roles": _mostly([{"roles": [role for role in credit["roles"] if plays(role)]} for credit in some]),
+                "qty_records": len(some),
+                "others": sorted((albums[credit["id_release"]] for credit in some), key=_by_year),
             }
-            for credits in self._on_label(id_label, _playing).values() if len(credits) >= QTY_RECORDS
+            for some in _by_person(credit for credit in credits if not credit["is_made"])
         ]  # fmt: skip
         found = _most_first(found)[:QTY_PLAYERS]
         self._add_pictures(found)
@@ -178,9 +157,12 @@ class Labels(People):
         return sorted(found, key=lambda one: (-one["qty_artists"], one["name"].casefold(), one["id_label"]))[:QTY_NEAR]
 
 
-def _playing(role: str) -> tuple[str, ...]:
-    """The parts of a role for who plays or sings."""
-    return tuple(part for part in on_the_record(role) if plays(part))
+def _by_person(credits) -> list:
+    """The credits of each person who has several."""
+    found = {}
+    for credit in credits:
+        found.setdefault(credit["id_artist"], []).append(credit)
+    return [some for some in found.values() if len(some) >= QTY_RECORDS]
 
 
 def _most_first(people: list) -> list:

@@ -48,6 +48,35 @@
     list-style: none;
 }
 
+/* Without pictures, as a load does not fetch those of who only did this */
+.makers {
+    display: grid;
+    gap: .75rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.makers a {
+    color: #F1F5F6;
+    font-weight: 600;
+}
+
+.makers li > span {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+@media (min-width: 576px) {
+    .makers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 992px) {
+    .makers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 .players {
     display: grid;
     gap: 1rem 2.5rem;

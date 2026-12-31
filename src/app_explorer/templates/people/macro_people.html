@@ -51,7 +51,8 @@
   {%- if own and others %}: {{ '{:,}'.format(own) }} of their own or their groups, {{ others }} by someone else.
   {%- elif own %}, {{ 'which is' if own == 1 else 'all' }} their own or by a group of theirs.
   {%- elif others %} by someone else, and the list is about {{ qty_records }} or more.
-  {%- else %}, only for work that does not count here, such as writing or recording.{% endif %}
+  {%- elif person.qty_made %}, for the sound or the look.
+  {%- else %}, only for work that does not count here, such as writing.{% endif %}
 {%- endmacro %}
 
 {# Musicians as tracks on a tape, as `tape` in analytics/tape.py gives them, with what tape.js says about a block below it #}
@@ -84,4 +85,13 @@
       {%- for one in example.who %}{{ one.name_artist }} ({{ one.roles|join(', ') }}){% if not loop.last %}, {% endif %}{% endfor %}</p>
     {%- else %}<p>Each block is one of your albums. Choose one to see who is on it together.</p>{% endif -%}
   </div>
+{% endmacro %}
+
+{# Who made the sound and the look, with what they did. `with_qty` is for on how many albums #}
+{% macro makers(people, with_qty=false) %}
+  <ul class="makers">
+    {% for person in people %}
+    <li>{{ link_person(person) }}<span>{{ person.does|join(', ') }}{% if with_qty %} · <span class="text-nowrap">{{ albums(person.qty_records) }}</span>{% endif %}</span></li>
+    {% endfor %}
+  </ul>
 {% endmacro %}

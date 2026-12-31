@@ -28,6 +28,13 @@
   {{ first_of(found.records, found.qty_records) }}
 </section>
 {% endif %}
+{% if found.people %}
+<section id="found-people" class="mb-4">
+  <h2 class="h5">People on your albums</h2>
+  <p class="pills">{% for person in found.people %}<a class="pill" href="{{ url_for('person', id_artist=person.id_artist) }}">{{ person.name_artist }} <span class="text-body-secondary">{{ albums(person.qty_records) }}</span></a>{% endfor %}</p>
+  {{ first_of(found.people, found.qty_people) }}
+</section>
+{% endif %}
 {% if found.labels %}
 <section id="found-labels" class="mb-4">
   <h2 class="h5">Labels</h2>
@@ -35,9 +42,9 @@
   {{ first_of(found.labels, found.qty_labels) }}
 </section>
 {% endif %}
-{% if not found.artists and not found.records and not found.labels %}
+{% if not found.artists and not found.records and not found.people and not found.labels %}
 {% call nothing('satellite') %}
-<p>No artist, record or label in your collection has “{{ found.text }}” in its name.</p>
+<p>No artist, record, person or label in your collection has “{{ found.text }}” in its name.</p>
 <p>{{ way_out(url_for('home'), 'Clear the search') }}</p>
 {% endcall %}
 {% endif %}
