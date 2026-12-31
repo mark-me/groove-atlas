@@ -67,7 +67,7 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `artist_similarity_genres`, `artist_similarity_styles` | How alike two artists are, by shared genres and styles | **Similar artists** |
 | `artist_vertex` | The artists in the network, with the number of their records | **Connections** |
 | `artist_edge` | The ties between them: a row per kind and record, the lower id first | **Connections** |
-| `album_close` | Per record the albums that are the closest to it, with the people and styles they share | **Close to it**, and **Keep playing** |
+| `album_close` | Per record the albums that are the closest to it, with the people and styles they share | **Close to it**, **Keep playing** and **An evening** |
 | `album_place` | Per album its galaxy, its group, and its place in that from the middle. `id_album` is the master, or minus the release without one; a loose one has no galaxy | [The first page](../user/home.md#universe) |
 | `galaxy` | The galaxies, and with an `id_group` their groups: artists, styles, years and size | [The first page](../user/home.md#universe) |
 | `galaxy_line` | The lines from an album that ties two galaxies, one per album at the other end | [The first page](../user/home.md#universe) |

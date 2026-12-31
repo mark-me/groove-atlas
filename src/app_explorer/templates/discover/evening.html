@@ -1,0 +1,71 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+
+{# One of the two artists, and who is meant when a name fits several #}
+{% macro field(key, label, id_artist) %}
+  <div>
+    <label for="evening-{{ key }}">{{ label }}</label>
+    <input class="form-control" type="search" id="evening-{{ key }}" name="{{ key }}_q" list="evening-artists" placeholder="Artist" value="{{ artists[id_artist] if id_artist else request.args.get(key ~ '_q', '') }}" autocomplete="off" required>
+  </div>
+{% endmacro %}
+
+{% macro which(key, other, id_other) %}
+  {% set asked = request.args.get(key ~ '_q', '') %}
+  {% if candidates[key] %}
+    {# The other artist stays as it was asked for #}
+    {% set kept = {other: id_other} if id_other else {other ~ '_q': request.args.get(other ~ '_q') or none} %}
+    <div class="alert">
+      Which “{{ asked }}”?
+      {% for id_artist in candidates[key][:20] %}
+        <a class="pill m-1" href="{{ url_for('evening', **dict({key: id_artist}, **kept)) }}">{{ artists[id_artist] }}</a>
+      {% endfor %}
+      {% if candidates[key]|length > 20 %}and {{ candidates[key]|length - 20 }} more{% endif %}
+    </div>
+  {% elif asked and not (id_from if key == 'from' else id_to) %}
+    <div class="alert">You have no records by an artist called “{{ asked }}”.</div>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evening.css') }}" />
+<form action="{{ url_for('evening') }}" class="evening-choice">
+  {{ field('from', 'Start with', id_from) }}
+  {{ field('to', 'End with', id_to) }}
+  <button class="pill is-main">Show the evening</button>
+</form>
+<datalist id="evening-artists">{% for name in artists.values()|unique(true) %}<option value="{{ name }}">{% endfor %}</datalist>
+{{ which('from', 'to', id_to) }}
+{{ which('to', 'from', id_from) }}
+{% if evening %}
+<section class="evening" aria-labelledby="evening-title">
+  {% if is_today %}<p class="evening-today">The evening of today</p>{% endif %}
+  <h1 id="evening-title">From {{ artists[id_from] }} to {{ artists[id_to] }}</h1>
+  {% if evening.records %}
+    {% set words = {5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine'} %}
+    {% set qty = evening.records|length %}
+    <p>{{ words[qty] }} records from your shelf{% if qty != 7 %}, as it did not work with seven{% endif %}. Each has something of the one before. {{ what('evening') }}</p>
+    <ol class="evening-records" style="--qty: {{ qty }}">
+      {% for record in evening.records %}
+      <li>
+        <p>{% if loop.first %}You start here{% else %}{{ record.reasons|join(' · ') }}{% endif %}</p>
+        <img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />
+        <div>
+          <a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a>
+          <span>{{ record.artists|map(attribute='name')|join(', ') }}{% if record.year %}, {{ record.year }}{% endif %}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p>
+      {% if evening.why_not == 'same' %}That is the same artist, or a group named after them, and nobody is there twice in an evening.
+      {% elif evening.why_not == 'alone' %}No other record of yours is close to those by {{ evening.who }}, so no evening leads there.
+      {% else %}No evening of five to nine records leads from one to the other, with something shared at each step and nobody twice.{% endif %}
+      Choose someone else. {{ what('evening') }}
+    </p>
+  {% endif %}
+</section>
+{% elif not candidates['from'] and not candidates['to'] %}
+<p>Choose the artist to start with and the one to end with.</p>
+{% endif %}
+{% endblock %}

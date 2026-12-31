@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**An evening**](../user/discover.md#evening), a new tab of **Discover**, makes an evening of seven of your records: you choose the artist to start with and the one to end with, and each record has something of the one before. No load is needed, but one since v0.14.0 finds more evenings ([#342](https://github.com/mark-me/groove-atlas/issues/342)).
+
 ## 📦 v0.14.1 {#v0141}
 
 <span class="md-tag">Release</span>

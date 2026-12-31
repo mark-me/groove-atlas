@@ -6,7 +6,7 @@ icon: lucide/moon-star
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.15.0](../roadmap.md#v0150) | Planned | [#342](https://github.com/mark-me/groove-atlas/issues/342) | [User guide](../../user/discover.md) · [Close to it](close-to-it.md) · [Connections along albums](along-albums.md) · [Keep playing](keep-playing.md) · [A new page for Discover](discover-page.md) |
+| [v0.15.0](../roadmap.md#v0150) | Done | [#342](https://github.com/mark-me/groove-atlas/issues/342) | [User guide](../../user/discover.md) · [Close to it](close-to-it.md) · [Connections along albums](along-albums.md) · [Keep playing](keep-playing.md) · [A new page for Discover](discover-page.md) |
 
 ## Why
 
@@ -24,7 +24,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## Rules
 
-- **Only records you have.** The first is by the artist you start with, and the last by the one you end with. Any album of theirs can be it.
+- **Only records you have**, and not those by various artists. The first is by the artist you start with, and the last by the one you end with. Any album of theirs can be it.
 - **Each is close to the one before**, by [Close to it](close-to-it.md): the ten closest of an album count, and the tie works both ways. A step needs a reason that can be said, so someone on both or a shared style.
 - **Someone on both comes before a style**, and the closest before what is further away. Of all evenings it takes the one that is the best as a whole.
 - **No artist is there twice**, also not under a group named after the same leader.
@@ -49,13 +49,13 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## Done when
 
-- [ ] **Discover** has the tab **An evening**, which goes from one artist to the other in seven records, checked by a test
-- [ ] Every record says what it has of the one before, and no artist is there twice, checked by a test
-- [ ] When seven does not work it takes another number, and when nothing works it says why, checked by tests
-- [ ] It answers within a second or so with a real collection
-- [ ] The two artists are in the address
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] **Discover** has the tab **An evening**, which goes from one artist to the other in seven records, checked by a test
+- [x] Every record says what it has of the one before, and no artist is there twice, checked by a test
+- [x] When seven does not work it takes another number, and when nothing works it says why, checked by tests
+- [x] It answers within a second or so with a real collection
+- [x] The two artists are in the address
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it is built {#how}
 
@@ -66,8 +66,8 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 | ----------------------------------------------------- | --- |
 | Seven records | 98 |
 | Eight or nine | 11 |
-| Nothing | 11, of which 8 with an artist that no tie leads to |
+| Nothing | 11, all with an artist that no tie leads to |
 | Steps by someone on both | 56%, the others by a style |
-| Time | 0.02 seconds as a rule, 0.6 at most |
+| Time | 0.01 seconds as a rule, 0.2 at most. The first after a load or a start takes about 2 more, to read the collection |
 
 With the ties in one direction only, as the mock-up had it, 17 of 30 pairs worked.
