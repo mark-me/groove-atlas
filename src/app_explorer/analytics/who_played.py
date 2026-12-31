@@ -5,7 +5,7 @@ from app_explorer.names import plain_name
 from app_explorer.roles import plays
 
 from .around import Around
-from .people import _by_year
+from .people import by_year
 
 # A record with so many tracks is an album, and with fewer a single
 TRACKS = 5
@@ -46,7 +46,7 @@ class WhoPlayed(Around):
         known = [line_up for line_up in line_ups.values() if line_up]
         if len(known) < ALBUMS_WITH_CREDITS or len(set(known)) < LINE_UPS:
             return None
-        albums = sorted(self._records(ids).values(), key=_by_year)
+        albums = sorted(self._records(ids).values(), key=by_year)
         places = {album["id_release"]: place for place, album in enumerate(albums)}
         for album in albums:
             album["has_credits"] = bool(line_ups[album["id_release"]])

@@ -7,7 +7,7 @@ from app_explorer.names import NOBODY, is_label, number_at_label, plain_name
 from app_explorer.roles import plays
 
 from .label_names import SQL_NAMES, labels_of
-from .people import QTY_RECORDS, People, _by_year, _mostly, most_first
+from .people import QTY_RECORDS, People, by_year, mostly, most_first
 
 # Of each part the first so many
 QTY_MAKERS, QTY_PLAYERS, QTY_NEAR = 12, 8, 6
@@ -54,7 +54,7 @@ class Labels(People):
         return {
             "id_label": id_label,
             "name": plain_name(name),
-            "albums": sorted(albums.values(), key=_by_year),
+            "albums": sorted(albums.values(), key=by_year),
             "artists": artists,
             "first": min(years, default=None),
             "last": max(years, default=None),
@@ -103,7 +103,7 @@ class Labels(People):
             list: Those on the most first, each with `does` and `qty_records`.
         """
         found = [
-            self._who(some[0]) | {"does": _mostly([{"roles": credit["does"]} for credit in some]), "qty_records": len(some)}
+            self._who(some[0]) | {"does": mostly([{"roles": credit["does"]} for credit in some]), "qty_records": len(some)}
             for some in _by_person(credit for credit in credits if credit["is_made"])
         ]
         return most_first(found)[:QTY_MAKERS]
@@ -112,9 +112,9 @@ class Labels(People):
         """Who plays on the most albums by others, those on the most first, with their `roles` and those albums in `others`."""
         found = [
             self._who(some[0]) | {
-                "roles": _mostly([{"roles": [role for role in credit["roles"] if plays(role)]} for credit in some]),
+                "roles": mostly([{"roles": [role for role in credit["roles"] if plays(role)]} for credit in some]),
                 "qty_records": len(some),
-                "others": sorted((albums[credit["id_release"]] for credit in some), key=_by_year),
+                "others": sorted((albums[credit["id_release"]] for credit in some), key=by_year),
             }
             for some in _by_person(credit for credit in credits if not credit["is_made"])
         ]  # fmt: skip
