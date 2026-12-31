@@ -10,7 +10,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 How your records sound, and who makes that sound.
 
-- **Who plays what**: your collection by instrument, and who plays it · [Design](features/instruments.md) · [#380](https://github.com/mark-me/groove-atlas/issues/380)
+- ✅ **Who plays what**: your collection by instrument, and who plays it · [Design](features/instruments.md) · [#380](https://github.com/mark-me/groove-atlas/issues/380)
 - **Duos**: who played together for one artist after another · [Design](features/duos.md) · [#381](https://github.com/mark-me/groove-atlas/issues/381)
 - **How long do you have?** Records that fit the time you have · [Design](features/how-long.md) · [#382](https://github.com/mark-me/groove-atlas/issues/382)
 

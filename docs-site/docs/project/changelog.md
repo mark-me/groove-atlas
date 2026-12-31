@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**Who plays what**](../user/connections.md#instruments), under **By instrument** on **People**: your collection by instrument, on a stage and as a list. Each has a page with who plays it and on which of your albums, and the page of a record leads to it. No load is needed ([#380](https://github.com/mark-me/groove-atlas/issues/380)).
+
 ## 📦 v0.17.0 {#v0170}
 
 <span class="md-tag">Release</span>

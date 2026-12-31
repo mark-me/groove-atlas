@@ -81,6 +81,23 @@ Choose a name to see [the page of that person](#person). For an artist in your c
 - **Their pictures** come in [over several loads](connect-discogs.md#pictures). Who has none yet gets a standard one.
 - **Left out** is a name that Discogs does not link to an artist, as two people can have it.
 
+### Who plays what {#instruments}
+
+**By instrument**, at the top of **People**, has your collection by its sound. The stage has nine sections, from voices to what is electric and strange. The larger the circle, the more of your albums have the instrument.
+
+![Four half circles with the instruments in sections: the drums, the bass and the vocals are the largest](../images/screens/instruments.webp){ .screenshot loading=lazy }
+
+- **The list** below it has every instrument. On a small screen it comes first.
+- **One instrument has one name**: a "Contrabass" is a double bass, and a "Fiddle" a violin. "Bass" and "Saxophone" stay as they are, as Discogs does not say which one it is.
+- **An album counts once**, whichever pressings you have.
+- **It goes by Discogs**, also in its mistakes. Of many albums it does not say who plays what; the top says of how many it does.
+
+### The page of an instrument {#instrument}
+
+Choose an instrument to see who plays it: those on the most of your albums first, each with the covers of those albums. **Show all** has everyone. On [the page of a record](collection.md#record), what a musician plays leads to it too.
+
+![The page of the vibraphone, with a row of covers for each player](../images/screens/instrument.webp){ .screenshot loading=lazy }
+
 ### The page of a person {#person}
 
 The top says on how many of your albums by others someone is, what they mostly do and between which years, and which groups of your collection they are in.

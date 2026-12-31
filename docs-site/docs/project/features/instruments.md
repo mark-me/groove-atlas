@@ -6,7 +6,7 @@ icon: lucide/guitar
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.18.0](../roadmap.md#v0180) | Planned | [#380](https://github.com/mark-me/groove-atlas/issues/380) | [The people behind your records](people.md) · [A new page for a person](person-page.md) · [A new page for a record](record-page.md) · [What the pictures share](index.md#pictures) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.18.0](../roadmap.md#v0180) | Done | [#380](https://github.com/mark-me/groove-atlas/issues/380) | [The people behind your records](people.md) · [A new page for a person](person-page.md) · [A new page for a record](record-page.md) · [What the pictures share](index.md#pictures) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -33,7 +33,7 @@ The pictures are mock-ups with a real collection, and their covers and faces are
 - **The voice is an instrument** here.
 - **An album counts once**, whichever pressings you have ([D4](../decisions.md#d4)), and records by various artists count too.
 - **Who plays the most comes first**: by the number of your albums on which they play this instrument. Each leads to their page. Someone Discogs has no number for is not in it.
-- **On the stage** are the instruments on the most albums, up to ten for each section and some fifty together. The list has all of them, with a button for more when a section has over seven.
+- **On the stage** are the instruments on the most albums, up to ten for each section and just under fifty together. The list has all of them, with a button for more when a section has over seven.
 - **On a small screen** the list comes first, and the stage slides sideways by itself.
 - **The first eight players** are shown, each with up to nine covers and how many more there are. A button shows all players.
 - **It says what is missing.** For more than a third of the albums Discogs does not say who plays what. The page gives the number.
@@ -50,17 +50,17 @@ The pictures are mock-ups with a real collection, and their covers and faces are
 
 ## Done when
 
-- [ ] Each role on the list gives the right instrument, also with a remark between brackets, checked by a test
-- [ ] What is no instrument is not there, checked by a test
-- [ ] An album with two pressings, or with an instrument on five tracks, counts once, checked by a test
-- [ ] The stage and the list have the same numbers, and the list has every instrument, checked by a test
-- [ ] The page of a record leads to its instruments, and each player to their page
-- [ ] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] Each role on the list gives the right instrument, also with a remark between brackets, checked by a test
+- [x] What is no instrument is not there, checked by a test
+- [x] An album with two pressings, or with an instrument on five tracks, counts once, checked by a test
+- [x] The stage and the list have the same numbers, and the list has every instrument, checked by a test
+- [x] The page of a record leads to its instruments, and each player to their page
+- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 
-No new load is needed: `release_credits` and `release_track_artists` have the roles. The list can be next to the other rules in `roles.py`.
+No new load is needed: `release_credits` and `release_track_artists` have the roles. The list is `instruments.py`, next to the other rules in `roles.py`.
 
 | Tried on 1,412 albums | |
 | --------------------- | --- |
@@ -68,3 +68,5 @@ No new load is needed: `release_credits` and `release_track_artists` have the ro
 | Instruments | 108, of which 104 on three albums or more |
 | The most | drums on 720, the bass on 648, voices on 589 |
 | Some others | the vibraphone on 83, the mellotron on 37, the theremin on 11 |
+
+As built, the list has 122 instruments in that collection, as some rare ones were added, such as the bagpipes and the euphonium. The albums and the numbers above stay the same, but for the bass: on 646, as two of those are a double bass by the remark at Discogs.
