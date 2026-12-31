@@ -31,6 +31,7 @@ from app_explorer.analytics import (
     Desk,
     Discover,
     Figures,
+    Labels,
     Network,
     People,
     Places,
@@ -72,7 +73,7 @@ from app_explorer.currency import other_than_account, symbol
 from app_explorer.help import blueprint as help_pages
 from app_explorer.hidden import HiddenError, bring_back, hide
 from app_explorer.login import add_login
-from app_explorer.names import name_without_page, plain_name
+from app_explorer.names import is_label, name_without_page, plain_name
 from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
 from app_explorer.settings import WIKIDATA, load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
@@ -93,7 +94,7 @@ add_login(app, file_db)
 app.register_blueprint(help_pages)
 app.register_blueprint(settings_page)
 app.jinja_env.globals.update(
-    name_without_page=name_without_page, menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
+    name_without_page=name_without_page, is_label=is_label, menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
     has_scenes=lambda: Path(file_db).exists() and Scenes(file_db=file_db).are_there(),
     has_styles=lambda: Path(file_db).exists() and Styles(file_db=file_db).are_there(),
 )
@@ -700,6 +701,19 @@ def person(id_artist: int):
 def scenes():
     """The scenes: groups of people who kept playing together, on records by several artists."""
     return render_template("scenes/scenes.html", scenes=Scenes(file_db=file_db).all(), title="Scenes")
+
+
+@app.route("/label/<int:id_label>")
+def label(id_label: int):
+    """Page of a label, with its albums in the collection and who made them.
+
+    Args:
+        id_label (int): The id of the label at Discogs.
+    """
+    found = Labels(file_db=file_db).label(id_label)
+    if found is None:
+        abort(404)
+    return render_template("collection_items/label.html", label=found, title=found["name"])
 
 
 @app.route("/scene/<int:id_artist>")

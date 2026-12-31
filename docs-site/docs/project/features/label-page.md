@@ -6,7 +6,7 @@ icon: lucide/disc
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Planned | [#307](https://github.com/mark-me/groove-atlas/issues/307) | [A new page for a record](record-page.md) · [A new page for an artist](artist-page.md) · [The people behind your records](people.md) |
+| [v0.13.0](../roadmap.md#v0130) | Done | [#307](https://github.com/mark-me/groove-atlas/issues/307) | [A new page for a record](record-page.md) · [A new page for an artist](artist-page.md) · [The people behind your records](people.md) |
 
 ## Why
 
@@ -31,6 +31,9 @@ Searching on **Home** finds labels too.
 - **A label is what the pressing says.** A reissue is with the label that reissued it, so an album can be with two labels.
 - **People behind the desk do not become ties.** They are named here, and [D5](../decisions.md#d5) stays as it is: only playing ties people together elsewhere in the app.
 - **A part needs something to say**: people and players from two albums on, neighbours from two shared artists on. What has nothing is left out.
+- **Two labels on one record** share its artist without any more to it, such as Blue Note and the company that owns it. So an artist counts for neighbours only with an album on one of the two that is not on the other.
+- **Sound and look** are producing, recording, mixing, mastering and cutting, and photography, design and artwork. Not writing, liner notes, assisting or managing.
+- **One catalogue number**: Discogs often has four for a record, one per edition and a barcode. The page has the first.
 - **One album of a label**: the page has only the album and a link to the label at Discogs.
 - **A number behind the name** at Discogs, as in "Goliath Records (7)", is left out, as with artists.
 - **"Not On Label"**, with or without a name behind it, is no label, and has no page.
@@ -44,9 +47,9 @@ Searching on **Home** finds labels too.
 
 ## Done when
 
-- [ ] The label of a record leads to its page, and one can go on from there to an album, a person and a neighbour
-- [ ] An album in two pressings on one label counts once, checked by a test
-- [ ] A label with one album, and one that is "Not On Label", do what the rules say, checked by a test
-- [ ] Searching on **Home** finds a label, checked by a test
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes the page
+- [x] The label of a record leads to its page, and one can go on from there to an album, a person and a neighbour
+- [x] An album in two pressings on one label counts once, checked by a test
+- [x] A label with one album, and one that is "Not On Label", do what the rules say, checked by a test
+- [x] Searching on **Home** finds a label, checked by a test
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes the page

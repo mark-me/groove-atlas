@@ -25,7 +25,7 @@
     {% set facts = [] %}
     {% if item.year or item.year_music %}{% set _ = facts.append(card_macro.both_years(item.year_music, item.year)) %}{% endif %}
     {% for format in item.formats %}{% set _ = facts.append(('%s × '|format(format.qty_format) if format.qty_format not in (none, '', '0', '1') else '') ~ format.name_format) %}{% endfor %}
-    {% for label in item.labels %}{% set _ = facts.append(label.name_label|plain_name ~ (' ' ~ label.catno if label.catno and label.catno|lower != 'none' else '')) %}{% endfor %}
+    {% for label in item.labels %}{% set _ = facts.append(record_macro.on_label(label)) %}{% endfor %}
     {% if facts %}<p>{{ facts|unique|join(' · ') }}</p>{% endif %}
     {{ scene_macro.belongs_to(in_scenes) }}
   </div>

@@ -8,7 +8,7 @@ icon: lucide/house
 
 ## 🔎 Search {#search}
 
-The field at the top finds the artists and records with a text in their name, while you type. It shows the first twelve of each, the best match first, in place of the rest of the page. Empty the field and the universe is back.
+The field at the top finds the artists, records and [labels](collection.md#label) with a text in their name, while you type. It shows the first twelve of each, the best match first, in place of the rest of the page. Empty the field and the universe is back.
 
 ## 🌌 The universe {#universe}
 

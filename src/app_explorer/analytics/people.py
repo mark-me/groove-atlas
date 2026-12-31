@@ -415,7 +415,7 @@ class People(DBStorage):
     def _who(credit: dict) -> dict:
         return {key: credit[key] for key in ("id_artist", "name_artist", "has_artist_page")}
 
-    def _credits(self, condition: str = "", per_pressing: bool = False, **parameters) -> list:
+    def _credits(self, condition: str = "", per_pressing: bool = False, counting=on_the_record, **parameters) -> list:
         """Who is on which record of the collection, once per person and record.
 
         Args:
@@ -423,6 +423,7 @@ class People(DBStorage):
                 record each is on is in `pressing`: see `SQL_PRESSINGS`.
             per_pressing (bool): Whether each pressing is a record by itself. Otherwise those of an
                 album are together, under the one that was added first.
+            counting: Gives the parts of a role that count.
             **parameters: The values.
 
         Returns:
@@ -462,7 +463,7 @@ class People(DBStorage):
         """
         found = {}
         for row in self.read_sql(sql, **parameters).iter_rows(named=True):
-            counts = on_the_record(row.pop("role"))
+            counts = counting(row.pop("role"))
             if not counts:
                 continue
             credit = found.setdefault((row["id_artist"], row["id_release"]), row | {"roles": []})

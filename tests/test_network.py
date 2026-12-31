@@ -41,6 +41,8 @@ def ties(query):
         ("Piano [Grand, Steinway], Liner Notes", ["Piano"]),
         ("Written-By", []),
         ("Recorded By, Mixed By", []),
+        # In the making of the vinyl, not on the record
+        ("Plated By", []),
         ("Arranged By, Producer", ["Arranged By", "Producer"]),
         ("Executive-Producer", []),
         ("", []),

@@ -16,6 +16,7 @@ ADDRESSES = {
     "/collection_items": ("Collection", "Records"),
     "/collection_items_all": ("Collection", "Records"),
     "/collection_item/12": ("Collection", "Records"),
+    "/label/1": ("Collection", "Records"),
     "/discover?genre=Rock&all=1": ("Discover", None),
     "/album/master/202": ("Discover", None),
     "/connections": ("Connections", "Network"),

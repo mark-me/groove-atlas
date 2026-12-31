@@ -1,0 +1,68 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+{% import 'macro_cards.html' as card_macro -%}
+{% import 'people/macro_people.html' as people_macro -%}
+{% import 'collection_items/macro_record.html' as record_macro -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/person.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/label.css') }}" />
+<script type="module" src="{{ url_for('static', filename='person.js') }}"></script>
+{% set qty = label.albums|length %}
+<header class="label-head">
+  <p class="label-kind">Label</p>
+  <h1>{{ label.name }}</h1>
+  <p>You have {{ card_macro.albums(qty) }} of it
+    {%- if label.qty_artists %}, by {{ label.qty_artists }} {{ 'artist' if label.qty_artists == 1 else 'artists' }}{% endif %}
+    {%- if label.first %}, with music from {{ label.first }}{% if label.last != label.first %} to {{ label.last }}{% endif %}{% endif %}.</p>
+  <p><a class="pill" href="https://www.discogs.com/label/{{ label.id_label }}" target="_blank" rel="noopener">At Discogs</a></p>
+</header>
+
+{% if label.makers %}
+<section id="makers" class="record-part">
+  <h2>Who made its sound and its look {{ what('makers') }}</h2>
+  <ul class="label-makers">
+    {% for person in label.makers %}
+    <li>{% if person.has_page %}{{ people_macro.link_person(person) }}{% else %}<b>{{ person.name_artist }}</b>{% endif %}<span>{{ person.does|join(', ') }} · <span class="text-nowrap">{{ card_macro.albums(person.qty_records) }}</span></span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if label.players %}
+<section id="players" class="record-part">
+  <h2>Its house players</h2>
+  <p>They are on the most of these albums that are by someone else.</p>
+  <ul class="players">
+    {% for person in label.players %}{{ record_macro.player(person, person.roles|join(', ') ~ ' · ' ~ card_macro.albums(person.qty_records)) }}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section id="albums" class="record-part">
+  <h2>{{ 'Your album' if qty == 1 else 'Through the years' }}</h2>
+  <ul class="covers person-covers">
+    {% for record in label.albums %}
+    <li>
+      <a href="{{ url_for('collection_item', id_release=record.id_release) }}"><img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{% if record.year %}<span class="person-role">{{ record.year }}</span> {% endif %}{{ record.title }}</a>
+      <span>{{ card_macro.by_artists(record.artists) }}</span>
+      {% if record.catno %}<span class="label-catno">{{ record.catno }}</span>{% endif %}
+      {{ card_macro.several(record) }}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="person-more" hidden><button type="button" class="pill">Show more</button></p>
+</section>
+
+{% if label.near %}
+<section id="near" class="record-part">
+  <h2 class="is-teal">Labels near it {{ what('near') }}</h2>
+  <ul class="label-near">
+    {% for one in label.near %}
+    <li><a href="{{ url_for('label', id_label=one.id_label) }}">{{ one.name }}</a><span>{{ one.qty_artists }} artists on both: {{ one.artists|join(', ') }}{% if one.qty_artists > one.artists|length %} and {{ one.qty_artists - one.artists|length }} more{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

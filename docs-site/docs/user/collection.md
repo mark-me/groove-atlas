@@ -118,7 +118,7 @@ The ways to go on from the record of today are someone on it who is also on othe
 
 ### A record's page {#record}
 
-It opens with the cover, the artists, the year, the format and the label, since when you have it, and how many people at Discogs have it and want it. A reissue has two years: **1971 · 2020 pressing** is music from 1971 on a record from 2020. Elsewhere in the app a year is that of the music. A genre or a style leads to its station on [the tuner](#tuner). Did you come from a station, then a link at the top goes back to it.
+It opens with the cover, the artists, the year, the format and [the label](#label), since when you have it, and how many people at Discogs have it and want it. A reissue has two years: **1971 · 2020 pressing** is music from 1971 on a record from 2020. Elsewhere in the app a year is that of the music. A genre or a style leads to its station on [the tuner](#tuner). Did you come from a station, then a link at the top goes back to it.
 
 ![The page of a record: the cover with the record coming out of it, and below it the people who play on it with the covers of your other records they are on](../images/screens/record.webp){ .screenshot loading=lazy }
 
@@ -142,3 +142,28 @@ Press **Listen**, and a television takes the place of the turntable. Choose anot
 - **Does it not play?** The owner of a video can forbid that it plays on another site; the player then says so. **Open it at YouTube**, below the television, opens it there.
 - **YouTube only hears of you when you press Listen.** Until then the page asks nothing of it. From then on YouTube knows what you watch, as on its own site.
 - **In a new tab instead**: hold Ctrl, or Cmd on a Mac, when you choose **Listen**. A video that is not at YouTube always opens that way.
+
+### A label's page {#label}
+
+A label is often why records belong together: the same studio, the same people behind the desk, the same hand in the covers. Choose the label on the page of a record, or [search](home.md#search) for it.
+
+![The page of a label: how many albums you have of it, who recorded, photographed and designed them, and who plays on them](../images/screens/label.webp){ .screenshot loading=lazy }
+
+- **Its house players** are on the most of its albums that are by someone else.
+- **Through the years** has your albums on the label, by the year of the music, with the catalogue number.
+- **Only your own pressings count.** A reissue is with the label that reissued it, and one album can be with two labels.
+- **With one album** the page has that album, and a link to the label at Discogs.
+
+"Not On Label" is what Discogs has for a record without a label, so it has no page.
+
+#### Who made its sound and its look {#label-makers}
+
+These people did the most for your albums on this label without playing on them, from two albums on: who produced, recorded, mixed, mastered or cut them, and who took the photographs or made the design.
+
+- **What someone does most** comes first.
+- **An album they play on**, or one of their own, does not count here.
+- **Who has no line below the name** is on no record of yours as a musician or producer, and so has no page.
+
+#### Labels near it {#label-near}
+
+The other labels in your collection that share the most artists with this one, from two artists on. Two labels are often on the same record, such as a label and the company behind it. That alone does not count: an artist must have an album on one of the two that is not on the other.

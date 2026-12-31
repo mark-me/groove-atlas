@@ -12,7 +12,7 @@ _LOOKED_BACK = re.compile(r"executive|reissue|re-issue|compilation", re.IGNORECA
 _MAKES_THE_MUSIC = re.compile(r"conduct|music(al)? direct|arrang|produc", re.IGNORECASE)
 _BEHIND_THE_RECORD = re.compile(
     r"design|photo|liner|master(ed|ing)|lacquer|engineer|\bart\b|artwork|layout|cover|\bmix|recorded"
-    r"|cut by|pressed|copyright|phonographic|manufactur|distribut|management|coordinat|illustrat"
+    r"|cut by|\bplated|electroplat|pressed|copyright|phonographic|manufactur|distribut|management|coordinat|illustrat"
     r"|typograph|sleeve|graphic|transfer|a&r|compiled|booking|legal|notes|edited|editor|technician"
     r"|tape|programm|research|supervis|lettering|painting|text by|translated|concept|^other|film"
     r"|video|direct|published|licensed|marketed|crew|assistant|consultant|restor|sound|overdub"
@@ -56,3 +56,40 @@ def plays(role: str) -> bool:
         bool: True for a musician or singer.
     """
     return any(not _PRODUCER.search(part) for part in on_the_record(role))
+
+
+# What makes the sound and the look of a record, and what to call it. The first that fits counts
+_WORK = (
+    ("Production", _PRODUCER),
+    ("Lacquer cut", re.compile(r"lacquer|\bcut\b", re.IGNORECASE)),
+    ("Mastering", re.compile(r"master(ed|ing)", re.IGNORECASE)),
+    ("Mixing", re.compile(r"\bmix", re.IGNORECASE)),
+    ("Recording", re.compile(r"engineer|record(ed|ing)", re.IGNORECASE)),
+    ("Photography", re.compile(r"photo", re.IGNORECASE)),
+    ("Design", re.compile(r"design|art direct|layout|cover|sleeve|typograph|graphic|lettering", re.IGNORECASE)),
+    ("Artwork", re.compile(r"\bart\b|artwork|illustrat|painting|drawing", re.IGNORECASE)),
+)
+_NOT_THE_MAKER = re.compile(r"assist|manage|coordinat|supervis|notes|sound design|lighting", re.IGNORECASE)
+
+
+@lru_cache(maxsize=10_000)
+def made(role: str) -> tuple[str, ...]:
+    """What someone did for the sound or the look of a record, besides playing on it.
+
+    For the page of a label only: it does not tie people together.
+
+    Args:
+        role (str): The role as Discogs words it.
+
+    Returns:
+        tuple[str, ...]: Such as "Recording" or "Design", each once.
+    """
+    found = []
+    for part in re.split(r",\s*(?![^\[]*\])", role or ""):
+        part = re.sub(r"\s*\[[^\]]*\]", "", part).strip()
+        if _LOOKED_BACK.search(part) or _NOT_THE_MAKER.search(part):
+            continue
+        work = next((name for name, fits in _WORK if fits.search(part)), None)
+        if work and work not in found:
+            found.append(work)
+    return tuple(found)

@@ -257,7 +257,7 @@ class Release(DBStorage):
     def labels(self) -> list:
         """Retrieves labels associated with the release.
 
-        This method retrieves the names and catalogue numbers of the record labels associated with the release.
+        This method retrieves the ids, names and catalogue numbers of the record labels associated with the release.
 
         Returns:
             list: A list of dictionaries, where each dictionary represents a label
@@ -265,7 +265,8 @@ class Release(DBStorage):
         """
         sql = f"""
             SELECT
-                rl.name_label
+                rl.id_label
+                ,rl.name_label
                 ,rl.catno
             FROM collection.main.release_labels rl
             WHERE id_release={self.id_release}"""
