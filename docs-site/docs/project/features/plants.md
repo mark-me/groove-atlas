@@ -1,0 +1,60 @@
+---
+icon: lucide/factory
+---
+
+# The pressing plants
+
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.19.0](../roadmap.md#v0190) | Planned | [#391](https://github.com/mark-me/groove-atlas/issues/391) | [Where a record was recorded](studios.md) · [Where your music comes from](places.md) · [What is special about your pressing](pressing.md) · [The year of the music and of the pressing](two-years.md) |
+
+## Why
+
+**Places** shows in which countries your records were pressed. Discogs often knows the factory too, and those tell a story of their own: Haarlem in the seventies and eighties, and the plants of the return of vinyl after 2010.
+
+## What you see
+
+- **The pressing plants**, on **Places**: the plants with the most of your records, and when they made them.
+- **On the page of a record**, who pressed it, with a link to that plant.
+- **The page of a plant**: your records from there, by the year of the pressing.
+
+## Rules
+
+- **Only "Pressed By"** of Discogs. "Manufactured By" and "Made By" can be a company without a press.
+- **The year is that of the pressing**, not of the music. A record without one counts, and has no place in time.
+- **Each record counts**, as two pressings of an album can come from two plants.
+- **A plant is what Discogs makes it.** "Optimal Media Production" and "Optimal Media GmbH" are two, and "CBS, Haarlem" and "Record Industry" too.
+- **CDs count too**, when Discogs says who pressed them.
+- **The twenty with the most** are shown, and a button shows the others.
+- **It says what is missing**: for more than half of the records Discogs does not know the plant.
+- **Before the next load** it is not there, and **Places** says that the next load brings it.
+
+## Not included
+
+- **The plants on the map**: of the 117, Wikidata has a place for 11.
+- **Who cut or mastered it.** The people are under [the sound and the look](makers.md).
+- **What a plant is known for.**
+
+## Open questions
+
+- **How are the plants shown?** As a list with the number of records, or as lines through the years. The advice is the lines, as here the time is the story.
+
+## Done when
+
+- [ ] The numbers and the years follow the rules above, checked by a test
+- [ ] The picture has a list with the same numbers, for who does not see it
+- [ ] With a database from before this load, the page works and says what to do, checked by a test
+- [ ] The page of a record leads to its plant
+- [ ] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
+- [ ] The user guide describes it
+
+## How it could be built {#how}
+
+From the same table as [the studios](studios.md), so it is best built after those.
+
+| Tried on 1,483 records | |
+| ---------------------- | --- |
+| With a plant | 678 |
+| Plants | 117, of which 44 with three records or more |
+| The most | Optimal Media 131, Record Industry 63, GZ Media 61 |
+| CBS in Haarlem | 24, from 1972 to 1989 |
