@@ -10,7 +10,7 @@ What changed for who uses the app, the newest first.
 
 <span class="md-tag">Release</span>
 
-**🗓️** 2026-12-31
+**🗓️** 2027-01-01
 
 Listen closer: how your records sound, and who makes that sound.
 
