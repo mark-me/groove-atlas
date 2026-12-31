@@ -14,7 +14,7 @@ The app shows who played with whom, and which styles are family. It does not say
 
 ## What you see
 
-**Connections** has a tab **Places**: a map of the world with a dot where your artists come from, larger with more of them. Dots that would overlap are one, until you zoom in. Buttons lead to the world, Europe and North America, and a field finds an artist or a place.
+**Connections** has a tab **Places**: a map of the world with a dot where your artists come from, larger with more of them. The land is plain, with a thin line between the countries. Dots that would overlap are one, until you zoom in. Buttons lead to the world, Europe and North America, and a field finds an artist or a place.
 
 Choosing a place turns it coral. Next to the map is then who comes from there, whether they were **born** or **formed** there, and which records of theirs you have.
 
@@ -42,6 +42,7 @@ The page of an artist says it too, such as "Born in Chicago", with a link to the
 - **A map from outside**, with streets and tiles: it would tell another company which places you look at. The outline of the countries comes with the app.
 - **Where records were recorded**, which neither source has in a form that can be used.
 - **A map of what you miss.**
+- **Land drawn in dots**: that was tried in the sketch, and the owner found plain land better.
 - **A map of the pressings alone**: [D1](../decisions.md#d1) rules out what Discogs shows already.
 
 ## How it is built {#how}

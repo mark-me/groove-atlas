@@ -31,6 +31,11 @@
     {% endif %}
     {% include 'settings/loading.html' %}
   </section>
+  <section id="places">
+    <h2 class="h4">Where your artists come from</h2>
+    <p>Discogs does not say where an artist was born, or a group was formed. Wikidata does, for most of them. The app can ask it, and then shows them on <a href="{{ url_for('places') }}">a map</a>.</p>
+    {% include 'settings/places.html' %}
+  </section>
   <section id="messages">
     <h2 class="h4">Messages</h2>
     <p>The app can send a message to your phone when a load is done, or has stopped and waits for you. It uses <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a> for that.</p>

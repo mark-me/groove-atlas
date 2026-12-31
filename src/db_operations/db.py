@@ -252,7 +252,7 @@ class DBStorage:
                 df.write_database(table_name=name_table, connection=con, if_table_exists="append")
 
     def replace_rows(
-        self, df: pl.DataFrame | None, name_table: str, name_column: str, value: int
+        self, df: pl.DataFrame | None, name_table: str, name_column: str, value: int | list
     ) -> None:
         """Puts new rows in the place of those with a value in a column, all of it or nothing.
 
@@ -260,10 +260,11 @@ class DBStorage:
             df (pl.DataFrame | None): The new rows, or None when there are none.
             name_table (str): The name of the table.
             name_column (str): The column that tells which rows go.
-            value (int): Its value in those rows.
+            value (int | list): Its value in those rows, or several.
         """
+        values = ", ".join(str(int(one)) for one in (value if isinstance(value, list) else [value]))
         with self.engine.begin() as con:
-            con.execute(text(f"DELETE FROM {name_table} WHERE {name_column} = {int(value)}"))
+            con.execute(text(f"DELETE FROM {name_table} WHERE {name_column} IN ({values or 'NULL'})"))
             if df is not None:
                 df.write_database(table_name=name_table, connection=con, if_table_exists="append")
 

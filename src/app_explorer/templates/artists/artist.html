@@ -62,6 +62,7 @@
         <li><a href="{{ url_for('artist', id_artist=artist.id_artist, work='have', _anchor='work') }}"><span class="artist-dot artist-have"></span>{{ card_macro.albums(work.qty_have) }} you have</a></li>
         {% if work.qty_miss %}<li><a href="{{ url_for('artist', id_artist=artist.id_artist, work='miss', _anchor='work') }}"><span class="artist-dot"></span>{{ '{:,}'.format(work.qty_miss) }} you miss</a></li>{% endif %}
       </ul>
+      {% if comes_from %}<p class="artist-from">{{ comes_from.how|capitalize }} in <a href="{{ url_for('places', place=comes_from.id_place) }}">{{ comes_from.name }}</a></p>{% endif %}
       {{ scene_macro.belongs_to(in_scenes) }}
     </div>
     <div class="opener-on">

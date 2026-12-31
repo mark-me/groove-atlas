@@ -62,6 +62,10 @@ TABLES = {
     "artist_members": "id_artist BIGINT, id_member BIGINT, name_member VARCHAR, "
     "api_member VARCHAR, is_active BOOLEAN, url_thumbnail VARCHAR, dt_loaded TIMESTAMP",
     "artist_urls": "id_artist BIGINT, url VARCHAR, dt_loaded TIMESTAMP",
+    # Where an artist comes from, by Wikidata, for who was asked for, also if it does not know. `how`: `born` or
+    # `formed`. Without a place there can be a `country`, by its code of two letters
+    "artist_place": "id_artist BIGINT, dt_asked TIMESTAMP, how VARCHAR, id_place VARCHAR, name_place VARCHAR, "
+    "country VARCHAR, longitude DOUBLE, latitude DOUBLE",
 }
 
 # What earlier versions made and no page reads

@@ -33,6 +33,7 @@ from app_explorer.analytics import (
     Figures,
     Network,
     People,
+    Places,
     Prices,
     Release,
     Today,
@@ -73,7 +74,7 @@ from app_explorer.hidden import HiddenError, bring_back, hide
 from app_explorer.login import add_login
 from app_explorer.names import name_without_page, plain_name
 from app_explorer.navigation import PAGES, PARTS, guide, place
-from app_explorer.settings import load_installation, load_settings, make_settings_file
+from app_explorer.settings import WIKIDATA, load_installation, load_settings, make_settings_file
 from app_explorer.settings_page import blueprint as settings_page
 from log_config import logging
 
@@ -341,6 +342,7 @@ def artist(id_artist):
         career=galaxies_of(file_db, id_artist, person),
         has_connections=artists.has_connections(id_artist=id_artist),
         in_scenes=Scenes(file_db=file_db).of_person(id_artist),
+        comes_from=Places(file_db=file_db).of_artist(id_artist) if load_settings()["places"] == WIKIDATA else None,
         title=plain_name(dict_artist["name_artist"]),
     )
 
@@ -731,6 +733,16 @@ def styles():
         ties=db.ties(name, chosen["family"]) if chosen else [],
         asked=name,
         title=f"{name} on the map of styles" if chosen else "Styles",
+    )
+
+
+@app.route("/places")
+def places():
+    """The map of where the artists come from. The script chooses the `place` and the layer in the address."""
+    is_on = load_settings()["places"] == WIKIDATA
+    db = Places(file_db=file_db)
+    return render_template(
+        "places.html", is_on=is_on, map=db.all() if is_on and db.are_there() else None, title="Where your music comes from"
     )
 
 

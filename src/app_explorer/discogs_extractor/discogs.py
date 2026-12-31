@@ -13,6 +13,7 @@ from utils import SecretsYAML
 from .answers import keep_answers
 from .derive import DiscogsDerive
 from .extractor_collection import ETLCollection
+from .extractor_places import ETLPlaces
 from .patience import TIMEOUTS_PAGE, be_patient
 from .progress import Progress
 
@@ -170,14 +171,16 @@ class Discogs:
         logger.info(f"Connected and written user credentials of {user.name}.")
         return True
 
-    def start_ETL(self, progress: Progress) -> dict:
+    def start_ETL(self, progress: Progress, with_places: bool = False) -> dict:
         """Loads the collection and derives the rest.
 
         Args:
             progress (Progress): Where to report how far the load is.
+            with_places (bool): Whether Wikidata may be asked where the artists come from.
 
         Returns:
-            dict: How many records and artists the collection has.
+            dict: How many records and artists the collection has, and `places_missing`: whether Wikidata
+                was asked and did not answer.
         """
         be_patient(self.client_discogs, on_wait=progress.wait)
         with keep_answers(self.client_discogs, Path(self.file_db).parent):
@@ -188,7 +191,13 @@ class Discogs:
                 currency=self.currency,
             ).process()
         DiscogsDerive(file_db=self.file_db).start(progress)
-        return (
+        # Last, so that all of Discogs is there whatever Wikidata does
+        places = ETLPlaces(file_db=self.file_db, progress=progress)
+        if with_places:
+            has_places = places.process()
+        else:
+            places.forget()
+        counts = (
             DBStorage(self.file_db)
             .read_sql(
                 """
@@ -200,3 +209,4 @@ class Discogs:
             )
             .to_dicts()[0]
         )
+        return counts | {"places_missing": with_places and not has_places}

@@ -8,6 +8,7 @@ from werkzeug.security import check_password_hash
 
 from app_explorer.currency import CURRENCIES, chosen_currency
 from app_explorer.schedule import DATES, DAYS, next_load
+from app_explorer.settings import WIKIDATA
 
 
 def discogs(form: Mapping, settings: dict) -> tuple[dict, dict]:
@@ -56,6 +57,11 @@ def messages(form: Mapping, settings: dict) -> tuple[dict, dict]:
     return {"ntfy_url": address}, {}
 
 
+def places(form: Mapping, settings: dict) -> tuple[dict, dict]:
+    """Whether Wikidata may be asked where the artists come from."""
+    return {"places": WIKIDATA if form.get("places") else None}, {}
+
+
 def address(form: Mapping, settings: dict) -> tuple[dict, dict]:
     """The address of the app."""
     url = _text(form, "url").rstrip("/")
@@ -79,7 +85,9 @@ def password(form: Mapping, settings: dict) -> tuple[dict, dict]:
 
 
 # The forms of the page. Each gives what changes, and per field why it cannot be saved
-FORMS = {"discogs": discogs, "loading": loading, "messages": messages, "address": address, "password": password}
+FORMS = {
+    "discogs": discogs, "loading": loading, "places": places, "messages": messages, "address": address, "password": password,
+}  # fmt: skip
 
 
 def shown(settings: Mapping) -> dict:
@@ -95,6 +103,7 @@ def shown(settings: Mapping) -> dict:
     page = {
         "has_password": bool(settings["password"]),
         "has_ntfy": bool(settings["ntfy_url"]),
+        "has_places": settings["places"] == WIKIDATA,
         "url": settings["url"],
         "currency": settings["currency"],
         "currencies": CURRENCIES,

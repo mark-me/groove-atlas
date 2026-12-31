@@ -24,7 +24,7 @@ discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db, consumer_ke
 
 
 # The tabs of the page, and the forms on each
-TABS = {"loading": ("loading", "messages"), "discogs": ("discogs", "address"), "password": ("password",)}
+TABS = {"loading": ("loading", "places", "messages"), "discogs": ("discogs", "address"), "password": ("password",)}
 
 
 def use_keys(settings: dict) -> None:
