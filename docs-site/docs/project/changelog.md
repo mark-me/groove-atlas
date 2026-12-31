@@ -6,7 +6,13 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.12.0 {#v0120}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-31
+
+A look of its own: the app looks like its pictures on every page, an album has one cover however many pressings you have, and pages say more clearly what they show and why. There is nothing to do after updating: no load is needed.
 
 ### ✨ Added
 

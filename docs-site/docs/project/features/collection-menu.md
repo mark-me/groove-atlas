@@ -6,11 +6,11 @@ icon: lucide/panels-top-left
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Done | [#270](https://github.com/mark-me/groove-atlas/issues/270) | [A menu that follows your questions](find-your-way.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.12.0](../changelog.md#v0120) | Released | [#270](https://github.com/mark-me/groove-atlas/issues/270) | [User guide](../../user/collection.md) · [A menu that follows your questions](find-your-way.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
-The menu has **Collection** for "What do I have?" and **Figures** for "What does my collection say?". Those are one question: from when your records are and what they are worth is about what you have. Who looks for it under **Collection** does not find it.
+The menu had **Collection** for "What do I have?" and **Figures** for "What does my collection say?". Those are one question: from when your records are and what they are worth is about what you have. Who looked for it under **Collection** did not find it.
 
 ## What you see
 
@@ -27,20 +27,13 @@ Four parts in the menu instead of five:
 
 ## Rules
 
-- **Only the place in the menu changes.** What is on the pages stays, and so do their addresses: a bookmark of `/figures/value` works.
-- **Collection opens on Artists**, as it does now.
+- **Only the place in the menu changed.** What is on the pages stayed, and so did their addresses: a bookmark of `/figures/value` works.
+- **Collection opens on Artists**, as it did.
 - **Five tabs is the most** a part has. A sixth means that something has to go together first.
 - **On a phone** the tabs stay on one line that moves sideways, and the one you are on is in view.
-- **The card "In figures"** on **Home** gets another name, as nothing in the menu is called that any more.
+- **The card "In figures"** on **Home** got another name, as nothing in the menu is called that any more.
 - **The guide follows the menu**: what is about the three pages goes under the collection, at the address it had, so a link to it still works.
 
 ## Not included
 
 Another order or other names for the tabs, and moving **Styles** or **People**: those are about what belongs together.
-
-## Done when
-
-- [x] The menu has four parts, and each page marks its part and tab, checked by a test
-- [x] Every address of before works, checked by a test
-- [x] On a screen of 360 pixels wide the tab one is on can be seen
-- [x] The guide has the same order as the menu, and **Help** opens the right part of it

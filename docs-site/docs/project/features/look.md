@@ -6,11 +6,11 @@ icon: lucide/palette
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.12.0](../roadmap.md#v0120) | Done | [#260](https://github.com/mark-me/groove-atlas/issues/260) | [What the pictures share](index.md#pictures) · [The menu](menu.md) · [Settings in tabs](settings-tabs.md) |
+| [v0.12.0](../changelog.md#v0120) | Released | [#260](https://github.com/mark-me/groove-atlas/issues/260) | [What the pictures share](index.md#pictures) · [The menu](menu.md) · [Settings in tabs](settings-tabs.md) |
 
 ## Why
 
-The logo, the universe, the tuner and the record are in the style of the fifties and sixties. What is around them is the standard look of Bootstrap: a neutral grey ground, and on the settings page bright blue buttons that are nowhere else. So the app looks like two apps.
+The logo, the universe, the tuner and the record are in the style of the fifties and sixties. What was around them was the standard look of Bootstrap: a neutral grey ground, and on the settings page bright blue buttons that were nowhere else. So the app looked like two apps.
 
 ## What you see
 
@@ -42,7 +42,7 @@ A light theme, a choice of looks, and boomerangs or coloured panels on the other
 
 ## How it is built {#how}
 
-The look goes in `static/css/style.css`, as values of Bootstrap where it has them, so most templates stay as they are. It is loaded after Bootstrap.
+The look is in `static/css/style.css`, as values of Bootstrap where it has them, so most templates stay as they are. It is loaded after Bootstrap.
 
 | What | Value |
 | ---- | ----- |
@@ -54,11 +54,3 @@ The look goes in `static/css/style.css`, as values of Bootstrap where it has the
 | Star, chosen tab | `#FF7A59` |
 
 The service worker keeps the offline page, so its number goes up when that page changes.
-
-## Done when
-
-- [x] No page has a blue button or the grey ground of Bootstrap, checked by a test on the templates
-- [x] Text and lines have the contrast above, measured on the pages of the demo collection
-- [x] The pages work on a screen of 360 pixels wide, and with the keyboard one sees where one is
-- [x] The offline page shows without the app and without a connection
-- [x] The guides and the screenshots show the new look
