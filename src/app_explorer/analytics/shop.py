@@ -1,6 +1,7 @@
 """In the shop: whether you have a record, and which albums you look for."""
 
 from collections import defaultdict
+from threading import Lock
 
 import polars as pl
 
@@ -22,6 +23,9 @@ MOST_REASONS = 2
 AFTER_A_NAME = {"jr", "sr", "ii", "iii", "iv"}
 # What is not below a letter: names that begin with something else first, and these two last
 NO_LETTER, VARIOUS, UNKNOWN = "#", "Various", "Artist not known"
+
+# Each letter that is typed asks again. The first after a load would all make what is searched, which takes much memory
+_making = Lock()
 
 
 def fold(texts: pl.Series) -> pl.Series:
@@ -155,7 +159,8 @@ class Shop(DBStorage):
         if not asked:
             return None
         words = asked.split()
-        all_of_it = keep("shop", self.file_db, self.everything)
+        with _making:
+            all_of_it = keep("shop", self.file_db, self.everything)
 
         def rank(titles: set, by: str) -> int:
             if all(word in by for word in words):
