@@ -130,6 +130,7 @@ nav = [
         { "An Evening of Records" = "project/features/an-evening.md" },
         { "How Long Do You Have?" = "project/features/how-long.md" },
         { "Guess the Record" = "project/features/guess-the-record.md" },
+        { "Explore from Your Own Records" = "project/features/explorer.md" },
         { "The Same Song by Others" = "project/features/same-song.md" },
         { "In the Shop" = "project/features/in-the-shop.md" },
       ] },

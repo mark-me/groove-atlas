@@ -12,6 +12,10 @@ Most of these use what a load already stores, and no page shows. Where one needs
 
 - **A drawn cover** for an album without one at Discogs: rings, boomerangs, a starburst or waves, with colours by the genre and the rest by the number of the album, so it is the same each time. Of all versions in the lists of the artists of one collection 1.8 percent has no cover, and of its own 1,483 records none, so it would be seen little.
 
+## Travelling to new music {#explorer}
+
+- **Explore from your own records**: fly from star to star through a universe of artists, along the people on your records, to music you do not have. There is a working trial, and [a design](features/explorer.md) that grows with it. Whether it is built depends on whether it keeps pulling after the first journeys.
+
 ## What to play
 
 - **An evening on a word**: your songs with "blues", "night" or "street" in the title, as a list to play. Of the titles in one collection 409 have "blues" and 129 "night". It can use what [Songs](features/same-song.md) has.

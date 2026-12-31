@@ -17,7 +17,7 @@ Each page has a table with the release, the status, the issue and related pages,
 - **Open questions**: choices still to make. A clash with a [decision](../decisions.md) is named here.
 - **Done when**: the checks that say the feature is finished; a released page has none.
 
-Statuses: **Planned**, **In progress**, **In review**, **Done** (on the main branch), **Released** (with the release; the page then describes what was released).
+Statuses: **Planned**, **In progress**, **In review**, **Done** (on the main branch), **Released** (with the release; the page then describes what was released). **Trial** is for an idea that is being tried outside the app, with a design that grows with it.
 
 ## 🌌 What the pictures share {#pictures}
 
@@ -96,6 +96,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.20.0](../roadmap.md#v0200) | [Did you know?](did-you-know.md) | Planned | [#398](https://github.com/mark-me/groove-atlas/issues/398) |
 | [v0.20.0](../roadmap.md#v0200) | [The menu gets a part for playing](play.md) | Planned | [#399](https://github.com/mark-me/groove-atlas/issues/399) |
 | [v0.20.0](../roadmap.md#v0200) | [Guess the record](guess-the-record.md) | Planned | [#400](https://github.com/mark-me/groove-atlas/issues/400) |
+| [Not planned yet](../ideas.md#explorer) | [Explore from your own records](explorer.md) | Trial | — |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
