@@ -46,7 +46,7 @@
   <p>You have {{ card_macro.albums(qty) }} of it
     {%- if label.artists|length %}, by {{ label.artists|length }} {{ 'artist' if label.artists|length == 1 else 'artists' }}{% endif %}
     {%- if label.first %}, with music from {{ label.first }}{% if label.last != label.first %} to {{ label.last }}{% endif %}{% endif %}.</p>
-  <p><a class="pill" href="https://www.discogs.com/label/{{ label.id_label }}" target="_blank" rel="noopener">At Discogs</a></p>
+  {{ card_macro.provided('https://www.discogs.com/label/%s'|format(label.id_label)) }}
 </header>
 
 {% if label.makers %}

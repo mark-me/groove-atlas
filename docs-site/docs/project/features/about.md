@@ -6,7 +6,7 @@ icon: lucide/info
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.16.0](../roadmap.md#v0160) | Planned | [#359](https://github.com/mark-me/groove-atlas/issues/359) | [The menu and the foot](menu.md) · [Where your music comes from](places.md) · [D3](../decisions.md#d3) · [D11](../decisions.md#d11) |
+| [v0.16.0](../roadmap.md#v0160) | Done | [#359](https://github.com/mark-me/groove-atlas/issues/359) | [The menu and the foot](menu.md) · [Where your music comes from](places.md) · [D3](../decisions.md#d3) · [D11](../decisions.md#d11) |
 
 ## Why
 
@@ -32,7 +32,7 @@ From the [terms of its API](https://support.discogs.com/hc/en-us/articles/360009
 | **Groove Atlas** | The logo, what the app does in one sentence, and the version, with a link to what is new in it |
 | **Your collection** | When the last load was, and how many records it found |
 | **Where it comes from** | Discogs: the records, artists, covers and prices, with the first text above in full. Wikidata: the places and the studio albums, and whether it is on. Natural Earth: the borders on the map |
-| **What leaves your computer** | What a load asks of Discogs and Wikidata, and that your browser gets the covers, and some files that every page needs, from the internet |
+| **What leaves your computer** | What a load asks of Discogs and Wikidata, and that your browser gets the covers, and some files that every page needs, from the internet. Also the messages through ntfy, when they are on, and the videos of YouTube |
 | **Made with** | The license, the source code, the typeface and the main packages |
 | **Something wrong?** | The guide, and where to report a problem |
 
@@ -43,8 +43,8 @@ From the [terms of its API](https://support.discogs.com/hc/en-us/articles/360009
 | Page | The link leads to |
 | ---- | ----------------- |
 | A record, an artist, a person, a label, an album you miss | Its own page at Discogs. The line is near the top and takes the place of the button **At Discogs**, as two of the same link is one too many |
-| Artists, Records, Figures, Connections and the first page | Your collection at Discogs. The line is below what the page shows |
-| Discover | The front page of Discogs, as there is no page with all that you miss. Each album in it has a link of its own |
+| Artists, Records, Figures, Connections, An evening and the first page | Your collection at Discogs. The line is below what the page shows |
+| What you miss, on Discover | The front page of Discogs, as there is no page with all that you miss. Each album in it has a link of its own |
 
 - **The words are those of Discogs**, to the letter. A test compares them.
 - **A page without data** has no line: logging in, the settings, About itself, and a page that does not exist.
@@ -63,13 +63,13 @@ From the [terms of its API](https://support.discogs.com/hc/en-us/articles/360009
 
 ## Done when
 
-- [ ] The foot is one line on every page, with a link to About, checked by a test
-- [ ] Every page with data has the line, with the link of the table above and without `nofollow`, checked by a test
-- [ ] About has the first text to the letter, and so do the guide and the README, checked by a test
-- [ ] About says when the last load was, also when there was none, checked by a test
-- [ ] The password closes About, checked by a test
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] The foot is one line on every page, with a link to About, checked by a test
+- [x] Every page with data has the line, with the link of the table above and without `nofollow`, checked by a test
+- [x] About has the first text to the letter, and so do the guide and the README, checked by a test
+- [x] About says when the last load was, also when there was none, checked by a test
+- [x] The password closes About, checked by a test
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 
