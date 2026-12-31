@@ -106,6 +106,7 @@ nav = [
         { "The People behind the Sound and the Look" = "project/features/makers.md" },
         { "The Year of the Music and of the Pressing" = "project/features/two-years.md" },
         { "Through the Years" = "project/features/through-the-years.md" },
+        { "A Trip through Time" = "project/features/trip.md" },
         { "Your Year in Records" = "project/features/year-in-records.md" },
         { "Records with a Birthday" = "project/features/birthdays.md" },
         { "What the Collection Is Worth" = "project/features/collection-value.md" },
@@ -123,6 +124,7 @@ nav = [
         { "What a Label Released That You Do Not Have" = "project/features/label-missing.md" },
         { "Nearly Complete" = "project/features/nearly-complete.md" },
         { "An Evening of Records" = "project/features/an-evening.md" },
+        { "The Same Song by Others" = "project/features/same-song.md" },
         { "In the Shop" = "project/features/in-the-shop.md" },
       ] },
       { "Connections" = [

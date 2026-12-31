@@ -17,7 +17,7 @@ Discogs names everyone who worked on a record, from the singer to who cut the la
 
 <div class="graph-play" data-scene="counts"></div>
 
-For [scenes](people.md#scenes) it is stricter still: a producer alone does not count, as one producer can tie a whole label together.
+For [scenes](people.md#scenes) and [families](people.md#families) it is stricter still: a producer alone does not count, as one producer can tie a whole label together. For the same reason, someone without a record of their own on your shelf does not come into [the network](build.md#given) by producing alone.
 
 ## 👤 Who is nobody {#nobody}
 
