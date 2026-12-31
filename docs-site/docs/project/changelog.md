@@ -6,7 +6,13 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.17.0 {#v0170}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-31
+
+Worth celebrating: reasons to take a record off the shelf today.
 
 ### ⚠️ Update notes
 
