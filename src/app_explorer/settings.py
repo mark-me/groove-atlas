@@ -6,6 +6,7 @@ environment only gives them the first time, when there is no file yet.
 
 import os
 import re
+from collections.abc import Mapping
 from pathlib import Path
 from threading import Lock
 
@@ -93,6 +94,11 @@ def load_settings() -> dict:
     if settings["password"] and not HASH.fullmatch(settings["password"]):
         settings = _hide_password(file, settings)
     return installation | settings | {"url": settings["url"] or installation["url"]}
+
+
+def has_places(settings: Mapping) -> bool:
+    """Whether the owner lets the app ask Wikidata where the artists come from, and show it."""
+    return settings["places"] == WIKIDATA
 
 
 def save_settings(**changes) -> None:

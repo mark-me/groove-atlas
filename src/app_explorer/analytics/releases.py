@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 from app_explorer.missing import SQL_ALBUM
-from app_explorer.names import plain_name
+from app_explorer.names import number_at_label, plain_name
 from db_operations import DBStorage
 
 from .artists import SQL_PICTURE, SQL_YEAR
@@ -289,7 +289,7 @@ def names_of(pressings: list) -> list:
     labels = [one["label"] or {} for one in pressings]
     for more in (
         [plain_name(label.get("label") or "") for label in labels],
-        [catno if (catno := label.get("catno") or "").lower() != "none" else "" for label in labels],
+        [number_at_label(label.get("catno")) or "" for label in labels],
         [f"no. {number}" for number, _ in enumerate(pressings, start=1)],
     ):
         differs = defaultdict(set)

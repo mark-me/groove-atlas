@@ -15,7 +15,7 @@ from app_explorer.discogs_extractor import Discogs
 from app_explorer.discogs_extractor.progress import Progress
 from app_explorer.message import say_done, say_stopped
 from app_explorer.schedule import next_load
-from app_explorer.settings import WIKIDATA, SettingsError, load_settings
+from app_explorer.settings import SettingsError, has_places, load_settings
 from app_explorer.task_simulator import TaskSimulator
 from log_config import logging
 from utils import ManageDB
@@ -206,7 +206,7 @@ def _load(task, config: dict, db: ManageDB) -> dict:
     progress.step("start")
 
     try:
-        result = _discogs(config, db.path_load).start_ETL(progress, with_places=config["places"] == WIKIDATA)
+        result = _discogs(config, db.path_load).start_ETL(progress, with_places=has_places(config))
     except RedisError:
         # Redis is gone when all containers stop at once: that is an interruption, not a failure
         raise

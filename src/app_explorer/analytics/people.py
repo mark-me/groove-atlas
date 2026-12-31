@@ -32,7 +32,7 @@ QTY_LABELS = 6
 
 
 class People(DBStorage):
-    """Who is on the records of the collection, by the credits that also make a tie in the network.
+    """Who is on the records of the collection, by the credits that also make a tie in the network, and who worked on them.
 
     A record is an album here: who is on one pressing of it is on the album, and two pressings are one.
     """
@@ -109,19 +109,19 @@ class People(DBStorage):
             for id_, name, qty in self.read_sql(sql).iter_rows() if id_ not in listed
         ]
         found = [person for person in found if text in person["name_artist"].casefold()]
-        found.sort(key=lambda p: (-p["qty_records"], p["name_artist"].casefold(), p["id_artist"]))
+        found = most_first(found)
         shown = found[:QTY_OTHERS]
         if not shown:
             return [], 0
         ids = ", ".join(str(person["id_artist"]) for person in shown)
+        worked = self._worked(f"AND c.id_artist IN ({ids})")
         by_others = {}
-        for credit in self._credits(f"AND c.id_artist IN ({ids})"):
-            if not credit["is_own"]:
+        for credit in worked:
+            if credit["roles"] and not credit["is_own"]:
                 by_others.setdefault(credit["id_artist"], set()).add(credit["id_release"])
         known, records = self._known([person["id_artist"] for person in shown])
-        # Also work on albums of their own gives someone a page
-        worked = self._worked(f"AND c.id_artist IN ({ids})")
         made_on = Counter(credit["id_artist"] for credit in worked if credit["is_made"])
+        # Also work on albums of their own gives someone a page
         with_work = {credit["id_artist"] for credit in worked}
         for person in shown:
             id_ = person["id_artist"]
@@ -259,7 +259,7 @@ class People(DBStorage):
             person = people.setdefault(credit["id_artist"], self._who(credit) | {"qty_records": 0})
             person["qty_records"] += 1
         found = [person for person in people.values() if person["qty_records"] >= QTY_RECORDS and not person["has_artist_page"]]
-        return sorted(found, key=lambda p: (-p["qty_records"], p["name_artist"].casefold(), p["id_artist"]))
+        return most_first(found)
 
     def about(self, person: dict) -> dict:
         """What the records of someone say about them, for the top of their page and its end.
@@ -315,8 +315,7 @@ class People(DBStorage):
         qty = Counter(credit["id_artist"] for credit in credits)
         people = {credit["id_artist"]: self._who(credit) for credit in credits}
         found = [person | {"qty_records": qty[id_]} for id_, person in people.items() if qty[id_] >= QTY_RECORDS]
-        found.sort(key=lambda p: (-p["qty_records"], p["name_artist"].casefold(), p["id_artist"]))
-        found = found[:QTY_TOGETHER]
+        found = most_first(found)[:QTY_TOGETHER]
         self._add_pictures(found)
         return found
 
@@ -627,6 +626,11 @@ def _by_others(records: set, made_by: dict, by: list) -> list:
 def _by_year(record: dict) -> tuple:
     """What to sort records by. One without a year comes last."""
     return record["year"] or 9999, record["title"] or "", record["id_release"]
+
+
+def most_first(people: list) -> list:
+    """People by on how many records they are, and then by name."""
+    return sorted(people, key=lambda p: (-p["qty_records"], p["name_artist"].casefold(), p["id_artist"]))
 
 
 def _mostly(credits: list) -> list:
