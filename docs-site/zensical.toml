@@ -125,6 +125,7 @@ nav = [
         { "The Network Around One Artist" = "project/features/network-page.md" },
         { "Scenes" = "project/features/scenes.md" },
         { "Connections Along Albums" = "project/features/along-albums.md" },
+        { "Band Members Who Tie Your Artists" = "project/features/band-members.md" },
         { "A Map of Styles" = "project/features/style-map.md" },
         { "Where Your Music Comes From" = "project/features/places.md" },
         { "The Career of an Artist or a Person" = "project/features/career.md" },
