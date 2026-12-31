@@ -97,3 +97,10 @@
 </section>
 {% endif %}
 {% endmacro %}
+
+{# A label with the number that the record has there. What is no label has no page #}
+{% macro on_label(label) -%}
+  {% set name = label.name_label|plain_name -%}
+  {% if is_label(label.id_label, label.name_label) %}<a href="{{ url_for('label', id_label=label.id_label) }}">{{ name }}</a>{% else %}{{ name }}{% endif %}
+  {%- if label.catno and label.catno|lower != 'none' %} {{ label.catno }}{% endif %}
+{%- endmacro %}

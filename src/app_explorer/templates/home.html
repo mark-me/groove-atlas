@@ -28,7 +28,7 @@
   {# Filters while you type, and with Enter #}
   <form action="{{ url_for('home') }}" role="search">
     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-    <input class="form-control" type="search" name="q" placeholder="Search your artists and records" aria-label="Search your artists and records" autocomplete="off" value="{{ found.text if found }}"
+    <input class="form-control" type="search" name="q" placeholder="Search artists, records and labels" aria-label="Search artists, records and labels" autocomplete="off" value="{{ found.text if found }}"
            hx-get="{{ url_for('home_search') }}" hx-trigger="input changed delay:500ms" hx-target="#found" hx-sync="this:replace">
   </form>
   {# Empty without a space or a line, as style.css then shows the universe #}

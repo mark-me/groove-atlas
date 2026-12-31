@@ -35,6 +35,8 @@ RELEASES = {
 UNKNOWN_RELEASE = 99
 # The master of a release that is a pressing of the same album as another one, and when a release was added
 MASTERS, ADDED = {}, {}
+# The labels of a release, each an id, a name and a number, when they are not the usual one
+LABELS = {}
 
 
 def _by_solo(id_: int, title: str, kind: str = "master", role: str = "Main", has: int | None = None, artist: str = "Solo") -> dict:
@@ -103,7 +105,9 @@ def _release(id_release: int) -> dict:
         "artists": [_artist_ref(i, role="", join="") for i in artists],
         "extraartists": [_artist_ref(i, role=role) for i, role in credits],
         "genres": genres,
-        "labels": [{"id": 1, "name": "Label", "catno": "none", "resource_url": ""}],
+        "labels": [
+            {"id": id_, "name": name, "catno": catno, "resource_url": ""} for id_, name, catno in LABELS.get(id_release, [(1, "Label", "none")])
+        ],
         "formats": [{"name": "Vinyl", "qty": "1", "descriptions": ["LP"]}],
         "tracklist": [
             {"position": "A1", "type_": "track", "title": "One", "duration": "", "extraartists": [_artist_ref(3, role="Bass")]},

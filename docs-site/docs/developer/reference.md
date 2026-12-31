@@ -140,6 +140,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.labels.Labels
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.styles.Styles
     options:
       heading_level: 3

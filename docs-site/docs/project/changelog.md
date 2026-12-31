@@ -11,7 +11,12 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - [**Places**](../user/connections.md#places), a tab of Connections, is a map of where your artists come from: where someone was born, or a group was formed. A second layer shows where your records were pressed. The places come from Wikidata, and only when you [turn that on](../user/settings.md#places); the next load then gets them ([#306](https://github.com/mark-me/groove-atlas/issues/306)).
+- A [label has a page](../user/collection.md#label): who recorded, produced, photographed and designed its records, who its house players are, your albums on it through the years, and which labels are near. The label on the page of a record leads to it, and the search on **Home** finds it ([#307](https://github.com/mark-me/groove-atlas/issues/307)).
 - A **?** at a part of a page opens [what the guide says about it](../user/exploring.md), on the page itself. So you read what the rings of the network mean while you look at them ([#295](https://github.com/mark-me/groove-atlas/issues/295)).
+
+### 🩹 Fixed
+
+- Who plated a record, which is a step in making the vinyl, counted as someone who plays on it. The pages of the people have it right at once, the network and the scenes after the next load ([#307](https://github.com/mark-me/groove-atlas/issues/307)).
 
 ## 📦 v0.12.0 {#v0120}
 

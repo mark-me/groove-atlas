@@ -163,7 +163,7 @@ def test_the_opener_says_what_is_known(load, client, execute):
     load(11, 12)
 
     page = client.get("/collection_item/12").text
-    assert "1990 · Vinyl · Label</p>" in page
+    assert '1990 · Vinyl · <a href="/label/1">Label</a></p>' in page
     assert "In your collection since January 2020. 3 people have it, 2 want it." in page
     assert 'href="https://www.discogs.com/release/12"' in page
 
@@ -171,7 +171,7 @@ def test_the_opener_says_what_is_known(load, client, execute):
     execute("UPDATE release_formats SET qty_format = '2'")
     execute("INSERT INTO collection_items BY NAME SELECT * REPLACE (id_instance + 1 AS id_instance, '2015-03-01' AS date_added) FROM collection_items WHERE id_release = 12")
     page = client.get("/collection_item/12").text
-    assert "1990 · 2 × Vinyl · Label LB 12</p>" in page
+    assert '1990 · 2 × Vinyl · <a href="/label/1">Label</a> LB 12</p>' in page
     assert "In your collection since March 2015, 2 copies." in page
 
 

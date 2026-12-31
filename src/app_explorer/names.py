@@ -32,3 +32,13 @@ def name_without_page(id_artist: int) -> str:
         id_artist (int): The artist. "Various" never has a page.
     """
     return "Various" if id_artist == VARIOUS else "Unknown artist"
+
+
+def is_label(id_label: int | None, name: str | None) -> bool:
+    """Whether this is a label. "Not On Label" is what Discogs has for a record without one, also with a name behind it.
+
+    Args:
+        id_label (int | None): Its id at Discogs.
+        name (str | None): Its name there.
+    """
+    return bool(id_label and name) and not name.casefold().startswith("not on label")

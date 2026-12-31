@@ -1,0 +1,152 @@
+"""Tests for the page of a label, and for finding one."""
+
+import re
+
+import fake_discogs
+import pytest
+
+# id: by, the labels, and what others did on it. 42 and 43 are two pressings of one album
+RECORDS = {
+    31: (5, [(70, "Blue Tone (2)", "BT 1")], [(80, "Recorded By [At Home], Mastered By"), (81, "Photography By"), (82, "Bass")]),
+    32: (5, [(70, "Blue Tone (2)", "BT 2"), (71, "Parent", "none")], [(80, "Engineer"), (81, "Design [Cover]"), (82, "Bass, Artwork")]),
+    33: (2, [(70, "Blue Tone (2)", "none")], [(80, "Mixed By"), (5, "Design"), (82, "Artwork"), (83, "Liner Notes")]),
+    34: (2, [(72, "Next Door", "ND 1")], []),
+    35: (5, [(72, "Next Door", "ND 2")], []),
+    36: (7, [(73, "Alone", "A 1")], [(80, "Engineer")]),
+    37: (7, [(74, "Not On Label (Annie Self-released)", "none")], []),
+    42: (7, [(75, "Twice", "T 1")], [(80, "Engineer")]),
+    43: (7, [(75, "Twice", "T 2"), (75, "Twice", "T 2-A")], [(80, "Engineer")]),
+}
+
+
+@pytest.fixture
+def shelf(load, client, monkeypatch):
+    """Loads these records, and gives the page of a label."""
+    people = {80: "Rudy", 81: "Francis", 82: "Percy", 83: "Nat"}
+    monkeypatch.setattr(fake_discogs, "ARTISTS", fake_discogs.ARTISTS | {id_: (name, [], [], [], 0) for id_, name in people.items()})
+    monkeypatch.setattr(
+        fake_discogs, "RELEASES",
+        {id_: (f"Record {id_}", [by], ["Jazz"], ["Hard Bop"], credits) for id_, (by, _, credits) in RECORDS.items()},
+    )
+    monkeypatch.setattr(fake_discogs, "LABELS", {id_: labels for id_, (_, labels, _) in RECORDS.items()})
+    monkeypatch.setattr(fake_discogs, "MASTERS", {42: 900, 43: 900})
+    load(*RECORDS)
+    return lambda id_label: client.get(f"/label/{id_label}")
+
+
+def _part(page: str, name: str) -> str:
+    return page.partition(f'<section id="{name}"')[2].partition("</section>")[0]
+
+
+def _text(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", html))
+
+
+def test_the_page_says_what_you_have_of_the_label(shelf):
+    page = shelf(70).text
+
+    assert "<h1>Blue Tone</h1>" in page
+    assert "You have 3 albums of it, by 2 artists, with music from 1990." in _text(page)
+    albums = _part(page, "albums")
+    assert re.findall(r'href="/collection_item/(\d+)"', albums) == ["31", "32", "33"]
+    assert re.findall(r'<span class="label-catno">([^<]+)<', albums) == ["BT 1", "BT 2"]
+
+
+def test_who_made_it_is_named_with_what_they_did(shelf):
+    makers = _part(shelf(70).text, "makers")
+
+    # Not Percy, who plays on 32 and so made the look of one only, nor Nat, who wrote the notes. Solo did
+    # that of one album
+    assert re.findall(r"(Rudy|Francis|Percy|Nat|Solo)", makers) == ["Rudy", "Francis"]
+    assert "Rudy Recording, Mastering, Mixing · 3 albums" in _text(makers)
+    assert "Photography, Design · 2 albums" in _text(makers)
+    # Who only did this has no page to go to
+    assert "/person/80" not in makers
+
+
+def test_who_plays_on_several_albums_by_others_is_a_house_player(shelf):
+    players = _part(shelf(70).text, "players")
+
+    (percy,) = [one for one in players.split("<li>") if "Percy" in one]
+    assert 'href="/person/82"' in percy
+    assert re.findall(r'href="/collection_item/(\d+)"', percy) == ["31", "32"]
+    # Those of the artist themselves do not count
+    assert "Solo" not in players
+
+
+def test_a_label_is_near_by_artists_with_other_albums_there(shelf):
+    near = _part(shelf(70).text, "near")
+
+    # Not the parent: it is on the same record, and that says nothing
+    assert re.findall(r'href="/label/(\d+)">([^<]+)<', near) == [("72", "Next Door")]
+    assert "2 artists on both: Solo, Other Band" in _text(near)
+    assert 'id="near"' not in shelf(71).text
+
+
+def test_two_pressings_of_an_album_count_once(shelf):
+    page = shelf(75).text
+
+    assert "You have 1 album of it, by 1 artist" in _text(page)
+    assert re.findall(r'href="/collection_item/(\d+)"', _part(page, "albums")) == ["42"]
+
+
+def test_a_label_with_one_album_has_only_that_album(shelf):
+    page = shelf(73).text
+
+    assert re.findall(r'<section id="(\w+)"', page) == ["albums"]
+    assert 'href="https://www.discogs.com/label/73"' in page
+
+
+@pytest.mark.parametrize("id_label", [74, 999])
+def test_what_is_no_label_has_no_page(shelf, id_label):
+    assert shelf(id_label).status_code == 404
+
+
+def test_the_page_of_a_record_leads_to_its_labels(shelf, client):
+    page = client.get("/collection_item/32").text
+    assert '<a href="/label/70">Blue Tone</a> BT 2 · <a href="/label/71">Parent</a>' in page
+
+    page = client.get("/collection_item/37").text
+    assert "Not On Label" in page and 'href="/label/' not in page
+
+
+def test_a_name_from_discogs_is_not_read_as_html(load, client, monkeypatch):
+    monkeypatch.setattr(fake_discogs, "LABELS", {11: [(76, "<b>Bold</b> & Co", "<i>1")], 12: [(76, "<b>Bold</b> & Co", "2")]})
+    load(11, 12)
+
+    for address in ("/collection_item/11", "/label/76", "/home_search?q=bold"):
+        page = client.get(address).text
+        assert "&lt;b&gt;Bold&lt;/b&gt; &amp; Co" in page
+        assert "<b>Bold" not in page and "<i>1" not in page
+
+
+def test_the_most_common_way_to_write_a_label_is_its_name(load, client, monkeypatch):
+    monkeypatch.setattr(fake_discogs, "LABELS", {11: [(76, "Dol", "1")], 12: [(76, "DOL", "2")], 13: [(76, "DOL", "3")]})
+    load(11, 12, 13)
+
+    assert "<h1>DOL</h1>" in client.get("/label/76").text
+
+
+def test_the_search_finds_a_label(shelf, client):
+    found = client.get("/home_search?q=blue").text.partition('id="found-labels"')[2]
+    assert 'href="/label/70"' in found and "Blue Tone" in _text(found) and "3 albums" in _text(found)
+
+    # Its number at Discogs is not shown, so it is not found by it either
+    assert "found-labels" not in client.get("/home_search?q=(2)").text
+    assert "found-labels" not in client.get("/home_search?q=not on").text
+
+
+@pytest.mark.parametrize(("role", "work"), [
+    ("Recorded By [Recording By], Mastered By", ("Recording", "Mastering")),
+    ("Mastering Engineer", ("Mastering",)),
+    ("Lacquer Cut By", ("Lacquer cut",)),
+    ("Design [Cover], Photography By", ("Design", "Photography")),
+    ("Artwork, Art Direction", ("Artwork", "Design")),
+    ("Co-producer", ("Production",)),
+    ("Executive-Producer", ()), ("Assistant Engineer", ()), ("Liner Notes", ()), ("Written-By", ()), ("Drums", ()),
+    ("Product Manager", ()), ("Reissue Producer", ()), ("", ()), (None, ()),
+])  # fmt: skip
+def test_what_counts_as_the_sound_and_the_look(app_dir, role, work):
+    from app_explorer.roles import made
+
+    assert made(role) == work
