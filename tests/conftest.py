@@ -62,7 +62,8 @@ def load(app_dir, monkeypatch):
 
     for file in app_dir.glob("collection*"):
         file.unlink()
-    (app_dir / "hidden.yml").unlink(missing_ok=True)
+    for name in ("hidden.yml", "shopping.yml"):
+        (app_dir / name).unlink(missing_ok=True)
     return run
 
 

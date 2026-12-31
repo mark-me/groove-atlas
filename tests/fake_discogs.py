@@ -68,8 +68,9 @@ DISCOGRAPHY = [
 WANTS = []
 
 
-def _want(id_release: int, id_master: int = 0, title: str = "Wanted") -> dict:
-    return {"id": id_release, "rating": 0, "basic_information": {"id": id_release, "title": title, "master_id": id_master}}
+def _want(id_release: int, id_master: int = 0, title: str = "Wanted", artists: tuple = ("Someone Else (2)",)) -> dict:
+    about = {"id": id_release, "title": title, "master_id": id_master, "year": 1999, "thumb": "", "artists": [{"id": 900, "name": name} for name in artists]}
+    return {"id": id_release, "rating": 0, "basic_information": about}
 
 
 def _artist_ref(id_artist: int, **fields) -> dict:

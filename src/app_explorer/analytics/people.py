@@ -406,10 +406,11 @@ class People(DBStorage):
         if not albums:
             return {}
         credits = {}
-        sql = "SELECT type, id_album, id_artist, role FROM album_track_artists ORDER BY rowid"
+        asked = ", ".join(f"('{type_album}', {int(id_album)})" for type_album, id_album in albums)
+        sql = f"SELECT type, id_album, id_artist, role FROM album_track_artists WHERE (type, id_album) IN ({asked}) ORDER BY rowid"
         for credit in self.read_sql(sql).iter_rows(named=True):
             key = credit["type"], credit["id_album"]
-            if key in albums and credit["id_artist"] not in albums[key]:
+            if credit["id_artist"] not in albums[key]:
                 credits.setdefault(key, []).append(credit)
         roles = {key: _roles_on(some) for key, some in credits.items()}
         people, records = self._known({id_ for some in roles.values() for id_ in some})

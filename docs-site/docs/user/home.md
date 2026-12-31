@@ -8,7 +8,7 @@ icon: lucide/house
 
 ## 🔎 Search {#search}
 
-The field at the top finds the artists, records, people and [labels](collection.md#label) with a text in their name, while you type. It shows the first twelve of each, the best match first, in place of the rest of the page. Empty the field and the universe is back.
+The field at the top finds the artists, records, people and [labels](collection.md#label) with a text in their name, while you type. It shows the first twelve of each, the best match first, in place of the rest of the page. Empty the field and the universe is back. On a phone, **In the shop** next to it also finds [what you do not have](discover.md#shop).
 
 **People** are those on two or more of your albums who are not among your artists, also when they [only made the sound or the look](connections.md#made). Who is on one album is found by the search of [People](connections.md#people-list).
 

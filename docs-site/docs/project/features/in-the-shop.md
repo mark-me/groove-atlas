@@ -6,7 +6,7 @@ icon: lucide/shopping-bag
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.16.0](../roadmap.md#v0160) | Planned | [#351](https://github.com/mark-me/groove-atlas/issues/351) | [Your wantlist in Discover](wantlist.md) · [A page for an album you miss](album-you-miss.md) · [Nearly complete](nearly-complete.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
+| [v0.16.0](../roadmap.md#v0160) | Done | [#351](https://github.com/mark-me/groove-atlas/issues/351) | [Your wantlist in Discover](wantlist.md) · [A page for an album you miss](album-you-miss.md) · [Nearly complete](nearly-complete.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
 
 ## Why
 
@@ -42,8 +42,9 @@ The picture is a mock-up with a real collection and a made-up shopping list, and
 - **The list is of the app**, in a file `shopping.yml` next to the database, as with **Not for me**. A load and an update leave it alone. Nothing changes at Discogs ([D2](../decisions.md#d2)).
 - **What is on your wantlist** is in the same list, with its mark: in a shop it does not matter where you wrote it down. It is taken off at Discogs, and the app says so.
 - **Only mine** leaves the wantlist out, as a long one can crowd out the few albums you chose yourself.
-- **In the order of the bins**: a person by the last word of their name, so Tom Waits is under W, and a group by its name without "The", with a letter above each. An artist without members at Discogs, and not marked as a group, is a person. That goes wrong now and then, as Discogs does not say what a last name is. "Various" is at the end.
+- **In the order of the bins**: a person by the last word of their name, so Tom Waits is under W, and a group by its name without "The", with a letter above each. An artist without members at Discogs, and not marked as a group, is a person. A name with "The" in front is a group too. That goes wrong now and then, as Discogs does not say what a last name is. "Various" is at the end.
 - **With the covers**, as a cover is recognised sooner in a bin than a title.
+- **What you chose Not for me for** is not on it, also when it is on your wantlist.
 - **Found it** takes an album off the list, with **Undo**. After the next load an album that you have is off the list by itself.
 - **Prices are not there.** What a shop asks depends on the pressing and its state, and the app knows neither.
 
@@ -63,16 +64,19 @@ The picture is a mock-up with a real collection and a made-up shopping list, and
 
 ## Done when
 
-- [ ] The search finds what you have and what you miss, with the answer in words, by the rules above, checked by a test
-- [ ] Another pressing of an album you have says that you have it, and which, checked by a test
-- [ ] Another release with the title of an album you have does not say that you do not have it, checked by a test
-- [ ] An album goes on the list and off it, and is off it once it is in the collection, checked by a test
-- [ ] The list survives a load, checked by a test
-- [ ] The wantlist is in the list, and cannot be changed there, checked by a test
-- [ ] It works with one thumb on a screen of 360 pixels wide, with the keyboard, and without JavaScript
-- [ ] The user guide describes it
+- [x] The search finds what you have and what you miss, with the answer in words, by the rules above, checked by a test
+- [x] Another pressing of an album you have says that you have it, and which, checked by a test
+- [x] Another release with the title of an album you have does not say that you do not have it, checked by a test
+- [x] An album goes on the list and off it, and is off it once it is in the collection, checked by a test
+- [x] The list survives a load, checked by a test
+- [x] The wantlist is in the list, and cannot be changed there, checked by a test
+- [x] It works with one thumb on a screen of 360 pixels wide, with the keyboard, and without JavaScript
+- [x] The user guide describes it
 
-## How it could be built {#how}
+## How it is built {#how}
 
-- **No new load is needed**: what you miss is in `artist_masters`, with how many people have it. On a collection of 1,483 records that is 1.5 million rows, and one search by title through all of them took 0.2 seconds on a desktop computer. On a small server that may be too slow for searching while you type, so it has to be measured there.
-- **The file** can use `choices.py`, which `hidden.yml` and `labels.yml` use.
+- **No new load is needed**: what you miss is in `artist_masters`, with how many people have it. Of an album on the wantlist by an artist who is not yours, the name is only there after the next load.
+- **Searching while you type** has to work on a small server. One search through the 1.5 million rows took 0.7 seconds on one core, so what is searched is kept in memory instead: 55 MB for a collection of 1,483 records. The first search after a load takes about two seconds, the next ones a tenth of a second.
+- **The file** uses `choices.py`, as `hidden.yml` and `labels.yml` do.
+
+See [the developer guide](../../developer/web-app.md).

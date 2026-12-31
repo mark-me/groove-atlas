@@ -1,5 +1,5 @@
 {# The parts of Discover. `chosen` is the choice as it is in the address #}
-{% from 'macro_cards.html' import albums as count_albums, by_artists, have_it, not_for_me, on_wantlist, to_missed %}
+{% from 'macro_cards.html' import albums as count_albums, by_artists, have_it, look_for_it, not_for_me, on_wantlist, to_missed %}
 {% from 'macro_help.html' import what -%}
 
 {% macro names(artists) %}{{ artists|map(attribute='name_artist')|map('plain_name')|join(' and ') }}{% endmacro %}
@@ -29,7 +29,7 @@
     <div class="opener-buttons">
       <a class="pill is-main" {{ to_missed(album) }}>Open it</a>
       {% if album.is_another %}<a class="pill" id="another" href="{{ another }}" hx-get="{{ another }}" hx-target="#today" hx-select="#today" hx-swap="outerHTML" hx-sync="this:drop">Another one</a>{% endif %}
-      {{ not_for_me(album) }}
+      {{ look_for_it(album) }} {{ not_for_me(album) }}
     </div>
   </div>
 </section>
@@ -110,6 +110,7 @@
     {% if album.qty_has %}<p>{{ have_it(album.qty_has) }}</p>{% endif %}
     <p>You have {{ count_albums(album.qty_records) }} by {{ album.artist.name_artist|plain_name if album.artists|length > 1 else 'them' }}</p>
     {% if album.people %}<p>You know {% for person in album.people[:3] %}<a href="{{ url_for('person', id_artist=person.id_artist) }}">{{ person.name_artist }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if album.people|length > 3 %} and {{ album.people|length - 3 }} more{% endif %} on it</p>{% endif %}
+    {{ look_for_it(album) }}
   </div>
 </li>
 {% endmacro %}
@@ -120,7 +121,7 @@
       <span>{{ by_artists(item.artists) }}{% if item.year %}, {{ item.year }}{% endif %}</span>
       {% if item.qty_has %}<br /><span>{{ have_it(item.qty_has) }}</span>{% endif %}
       {% if item.is_wanted %}<br />{{ on_wantlist() }}{% endif %}
-      <br />{{ not_for_me(item) }}</li>
+      <br />{{ look_for_it(item) }} {{ not_for_me(item) }}</li>
   {% endfor %}
 {% endmacro %}
 
@@ -150,7 +151,7 @@
     <li class="is-missed"><a {{ to_missed(album) }}><img src="{{ album.url_cover or '/static/icons/vinyl-record.svg' }}" width="112" height="112" loading="lazy" alt="" />{{ album.title }}</a>
       {% if album.year %}<span>{{ album.year }}</span>{% endif %}
       {% if album.is_wanted %}{{ on_wantlist() }}{% endif %}
-      {{ not_for_me(album) }}</li>
+      {{ look_for_it(album) }} {{ not_for_me(album) }}</li>
     {% endif %}
     {% endfor %}
   </ul>

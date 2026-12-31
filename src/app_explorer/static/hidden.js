@@ -1,5 +1,6 @@
 // "Not for me": hides an album, and shows the part of the page with `data-missed` anew without it, with
-// the other parts that this names
+// the other parts that this names.
+// And "Look for it" and "Found it", which put an album on the shopping list and take it off
 const html = document.documentElement;
 const notice = document.createElement('div');
 notice.className = 'notice';
@@ -17,7 +18,7 @@ const keyOf = address => address.split('/').slice(-2).join('-');
 // Where the last one was hidden, for Undo
 let from = {};
 
-function say(text, address = '') {
+function say(text, address = '', action = 'bring_back') {
     // Going back can put in the page as it was before
     document.querySelectorAll('.notice').forEach(other => { if (other !== notice) other.remove(); });
     if (!notice.isConnected) document.body.append(notice);
@@ -25,6 +26,7 @@ function say(text, address = '') {
     line.textContent = text;
     undo.hidden = !address;
     undo.dataset.undo = address;
+    undo.dataset.action = action;
 }
 
 async function refresh(first) {
@@ -43,22 +45,41 @@ async function refresh(first) {
 }
 
 // Whether it worked. If not, the page says why
-async function change(address, action, first = worth()) {
+async function send(address, action) {
     let problem = 'The app cannot be reached, so nothing has changed.';
     try {
         const answer = await fetch(`${address}/${action}`, { method: 'POST', headers: { 'X-Groove-Atlas': '1' } });
-        if (answer.ok) {
-            await refresh(first);
-            return true;
-        }
+        if (answer.ok) return true;
         problem = (await answer.json()).problem;
     } catch { /* What it says already fits */ }
     say(problem);
     return false;
 }
 
+async function change(address, action, first = worth()) {
+    const done = await send(address, action);
+    if (done) await refresh(first);
+    return done;
+}
+
+// The page with the list shows it anew. Elsewhere only the buttons of the album change, as it can be there twice
+async function list(address, title, isOn, isWanted = false) {
+    if (!await send(address, isOn ? 'look_for' : 'found')) return;
+    const inShop = region()?.hasAttribute('data-shop');
+    if (inShop) await refresh();
+    document.querySelectorAll(`[data-look-for="${address}"]`).forEach(button => {
+        button.classList.toggle('is-on-list', isOn);
+        button.firstElementChild.textContent = isOn ? 'On your list' : 'Look for it';
+    });
+    undo.dataset.title = title;
+    say(isOn ? `${title} is on your list.` : isWanted ? `${title} is off your own list. It is still on your wantlist at Discogs.` : `${title} is off your list.`,
+        address, isOn ? 'found' : 'look_for');
+    // The button that had the focus can be gone
+    if (inShop) undo.focus({ preventScroll: true });
+}
+
 document.addEventListener('click', async event => {
-    const button = event.target.closest('[data-hide], [data-bring-back], [data-undo], .notice .btn-close');
+    const button = event.target.closest('[data-hide], [data-bring-back], [data-look-for], [data-found], [data-undo], .notice .btn-close');
     if (!button || button.getAttribute('aria-disabled')) return;
     if (button === close) {
         notice.hidden = true;
@@ -66,9 +87,15 @@ document.addEventListener('click', async event => {
     }
     // A second click while the first is on its way would come out on another album
     button.setAttribute('aria-disabled', 'true');
-    if (button.dataset.hide) {
+    const { lookFor, found, title, action } = button.dataset;
+    if (lookFor) {
+        await list(lookFor, title, !button.classList.contains('is-on-list'));
+    } else if (found) {
+        await list(found, title, false, 'wanted' in button.dataset);
+    } else if (button === undo && action !== 'bring_back') {
+        await list(button.dataset.undo, title, action === 'look_for');
+    } else if (button.dataset.hide) {
         const address = button.dataset.hide;
-        const title = button.dataset.title;
         const now = { part: button.closest('#today, #radar, #covers, #nearly, #missing')?.id, isFirst: worth() === keyOf(address) };
         if (await change(address, 'hide')) {
             from = now;

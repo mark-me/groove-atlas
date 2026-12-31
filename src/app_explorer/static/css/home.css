@@ -28,6 +28,26 @@
     background: transparent;
 }
 
+.to-shop {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .first > form {
+        display: flex;
+        gap: .5rem;
+    }
+
+    .first > form input {
+        min-width: 0;
+        text-overflow: ellipsis;
+    }
+
+    .to-shop {
+        display: inline-flex;
+    }
+}
+
 /* As wide as the rest of the page */
 .first > img,
 #found:not(:empty) {

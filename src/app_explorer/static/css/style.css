@@ -253,16 +253,25 @@ body:has(.htmx-request) .waiting g {
     font-weight: 600;
 }
 
-/* "Not for me", and bringing back. hidden.js shows them, as nothing happens without it */
-.not-for-me {
+/* "Not for me", bringing back and "Look for it". hidden.js shows them, as nothing happens without it */
+.not-for-me,
+.look-for {
     display: none;
 }
 
-.can-hide .not-for-me {
+.can-hide :is(.not-for-me, .look-for) {
     display: inline-flex;
 }
 
-.pill.not-for-me:not(.opener .not-for-me) {
+.pill.look-for.is-on-list {
+    border-color: var(--groove-yellow);
+}
+
+.look-for b {
+    font-weight: inherit;
+}
+
+.pill:is(.not-for-me, .look-for):not(.opener .pill, .shop .pill) {
     min-height: 2rem;
     margin-top: .375rem;
     padding: .125rem .75rem;

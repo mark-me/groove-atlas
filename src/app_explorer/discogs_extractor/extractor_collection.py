@@ -6,7 +6,7 @@ import polars as pl
 from discogs_client import Client, models
 from requests.exceptions import RequestException
 
-from app_explorer.names import NOBODY
+from app_explorer.names import NOBODY, plain_name
 from log_config import logging
 from utils.manage_db import TABLE_DONE
 
@@ -195,16 +195,23 @@ class ETLCollection(DiscogsETL):
                 {
                     "id_release": want.data["id"],
                     # 0 for what came out in one version only
-                    "id_master": want.data["basic_information"].get("master_id") or None,
-                    "title": want.data["basic_information"].get("title"),
+                    "id_master": about.get("master_id") or None,
+                    "title": about.get("title"),
                     "dt_loaded": loaded,
+                    "name_artist": ", ".join(plain_name(by.get("name")) for by in about.get("artists") or []) or None,
+                    "year": about.get("year") or None,
+                    "url_thumb": about.get("thumb") or None,
                 }
                 for want in wants
+                for about in [want.data["basic_information"]]
             ]
         except CANNOT_GIVE as e:
             logger.error(f"Discogs does not give the wantlist, so the one of before stays: {e}")
             return
-        schema = {"id_release": pl.Int64, "id_master": pl.Int64, "title": pl.String, "dt_loaded": pl.Datetime}
+        schema = {
+            "id_release": pl.Int64, "id_master": pl.Int64, "title": pl.String, "dt_loaded": pl.Datetime,
+            "name_artist": pl.String, "year": pl.Int64, "url_thumb": pl.String,
+        }
         self.db.replace_all(pl.DataFrame(rows, schema=schema) if rows else None, name_table="wantlist")
         self._set_done("wantlist")
         logger.info(f"The wantlist has {len(rows)} releases")

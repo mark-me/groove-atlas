@@ -1,0 +1,54 @@
+{% from 'macro_cards.html' import albums as count_albums, look_for_it, on_wantlist, to_missed -%}
+
+{% macro mine(record) %}
+<li>
+  <img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="72" height="72" loading="lazy" alt="" />
+  <div>
+    <p class="answer is-yes">You have it</p>
+    <h3><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a></h3>
+    <p>{{ record.by }}{% if record.year %}, {{ record.year }}{% endif %}</p>
+    {% for pressing in record.pressings %}<p class="text-body-secondary">{{ pressing }}</p>{% endfor %}
+  </div>
+</li>
+{% endmacro %}
+
+<p class="visually-hidden" role="status">{{ '{:,}'.format(found.qty_have) }} you have, {{ '{:,}'.format(found.qty_miss) }} you miss</p>
+{% if found.qty_have or found.qty_miss %}
+{# With nothing you miss there is room for all #}
+{% set shown = qty_have if found.miss else 12 %}
+<ul class="answers">
+  {% for record in found.have[:shown] %}{{ mine(record) }}{% endfor %}
+</ul>
+{% if found.qty_have > shown %}
+<details class="answers-more"><summary>And {{ '{:,}'.format(found.qty_have - shown) }} more that you have</summary>
+  <ul class="answers">{% for record in found.have[shown:100] %}{{ mine(record) }}{% endfor %}</ul>
+  {% if found.qty_have > 100 %}<p>These are the first 100. Type more to find the others.</p>{% endif %}
+</details>
+{% endif %}
+<ul class="answers">
+  {% for album in found.miss %}
+  <li>
+    <img src="{{ album.url_thumb or '/static/icons/vinyl-record.svg' }}" width="72" height="72" loading="lazy" alt="" />
+    <div>
+      <p class="answer">{{ 'You have one by this name' if album.is_by_name else 'You do not have it' }}</p>
+      <h3><a {{ to_missed(album) }}>{{ album.title }}</a></h3>
+      <p>{{ album.by }}{% if album.year %}, {{ album.year }}{% endif %}</p>
+      {% if album.is_hidden %}
+      <p>You chose Not for me for it</p>
+      <button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=album.type, id_album=album.id) }}">Bring back<span class="visually-hidden">: {{ album.title }}</span></button>
+      {% else %}
+      {% for reason in album.reasons %}
+      <p>{% if reason.kind == 'wanted' %}{{ on_wantlist() }}
+        {%- elif reason.kind == 'person' %}{{ reason.person.name_artist }} is on it, and on {{ count_albums(reason.person.qty_others) }} you have by others
+        {%- else %}You have {{ count_albums(reason.qty) }} by {{ 'them' if reason.is_one else 'one of them' }}{% endif %}</p>
+      {% endfor %}
+      {{ look_for_it(album) }}
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% if found.qty_miss > found.miss|length %}<p class="answers-rest">And {{ '{:,}'.format(found.qty_miss - found.miss|length) }} more that you do not have. Type more of the title to find one.</p>{% endif %}
+{% else %}
+<p class="answers-none"><b>Nothing found.</b> It is not in your collection, and it is not by an artist of yours. The app knows no others, so check how you typed it.</p>
+{% endif %}

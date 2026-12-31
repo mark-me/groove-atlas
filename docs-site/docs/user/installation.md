@@ -73,6 +73,7 @@ Everything is in `/data/groove-atlas` on the host.
 | `collection_load.lock` | Empty; it keeps a second load away |
 | `collection_load.times` | How often a load went on by itself after an interruption |
 | `hidden.yml` | The albums you chose [Not for me](discover.md#not-for-me) for, a line for each. It is not in the backups. Without it, nothing is hidden |
+| `shopping.yml` | The albums you chose [Look for it](discover.md#look-for-it) for, a line for each. It is not in the backups. Without it, only your wantlist is on the list |
 | `labels.yml` | The labels of which you chose to see [what you miss](collection.md#label-missing), a line for each. It is not in the backups. Without it, none is turned on |
 | `settings.yml` | [Your settings](settings.md#file). The password is a hash; the key of Discogs and the address for messages are plain text |
 | `secrets.yml` | The access token for your Discogs account, as plain text |

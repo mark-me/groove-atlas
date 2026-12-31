@@ -24,6 +24,7 @@ Nothing in mind? The pages of artists and records each open with [one of today](
 | You wonder | Go to |
 | ---------- | ----- |
 | What should I look for in the record shop? | An artist you like, then **You miss** in [everything they made](collection.md#work) |
+| Do I have this one already? | [In the shop](discover.md#shop), for on your phone |
 | What do I play tonight? | [An evening of records](discover.md#evening), from one artist to another |
 | Which well-known record did I overlook? | [Discover](discover.md): the one of today, or [look through them](discover.md#stack) by genre or decade |
 | What else did the members of this band do? | **Offshoots** on [the band's page](collection.md#artists-page) |
