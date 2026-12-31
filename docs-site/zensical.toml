@@ -78,6 +78,7 @@ nav = [
         { "Logging In" = "project/features/login.md" },
         { "A Guide That Follows the App" = "project/features/guide-that-follows.md" },
         { "The User Guide in the App" = "project/features/help.md" },
+        { "Help on the Page Itself" = "project/features/help-on-the-page.md" },
       ] },
       { "Collection" = [
         { "One Cover for an Album" = "project/features/one-cover.md" },
