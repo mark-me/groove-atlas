@@ -14,10 +14,15 @@ Before each load the app copies the whole database. It removes old copies alread
 
 ## What you see
 
-In the settings, under **Loading**, a part **Backups**: which there are, of when and how large, what they take together, and how much room is left on the disk. And how many the app keeps.
+In the settings, under **Loading**, a part **Backups**: which there are, of when and how large, what they take together, and how much room is left on the disk. And how many the app keeps: the last 3, 5, 10 or 20.
+
+![Backups in the settings: keep the last 5, now 5 backups, together 1.3 GB, with a list of their dates and sizes](../../images/sketches/backups.webp){ loading=lazy }
+
+The picture is a mock-up, and its dates are made up.
 
 ## Rules
 
+- **The last five stay**, unless the owner chooses another number: 1.3 GB in the example above instead of 5.
 - **A backup is for a load that went wrong.** That is noticed soon. What was worth following over time, such as the value, is in the database itself.
 - **One for each day**: of several loads on one day the first stays, which is how it was before all of them. Only the newest of all stays next to it, until a later day has one.
 - **Removing comes last**: only when the new backup is whole. A load that cannot make its backup removes nothing.
@@ -30,14 +35,11 @@ In the settings, under **Loading**, a part **Backups**: which there are, of when
 
 ## Not included
 
+- **Backups spread over the year**, such as one of each month. It was considered: it takes more room, for backups that hardly anyone goes back to.
 - **Smaller backups.** Compressed, a backup of 267 MB is 157 MB, but [going back to one](../../user/troubleshooting.md#restore) is then more than copying a file. Fewer backups save more.
 - **Going back with a button.**
 - **Backups in another place**, and of `settings.yml`, `hidden.yml` and the like.
 - **Removing one by hand** on the page.
-
-## Open questions
-
-- **Which backups stay?** The last few, by default five, and the owner chooses the number: 1.3 GB. Or a fixed rule: the last two, one of each of the last three months, and one of a year ago: 1.6 GB. The advice is the last five.
 
 ## Done when
 

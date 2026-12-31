@@ -16,7 +16,11 @@ Fourteen albums of one collection were made in the same room in Englewood Cliffs
 
 - **On the page of a record**: where it was recorded, and where it was mixed. Each name leads to the page of that studio.
 - **The page of a studio**: your albums that were recorded there, in the order of the music, and below them those that were only mixed there.
-- **Where it was recorded**, on **Places**: the studios with the most of your albums.
+- **Where it was recorded**, on **Places**: a card for each of the studios with the most of your albums, with covers, and how many more were only mixed there.
+
+![Six cards of studios, the first Van Gelder Studio in Englewood Cliffs with 14 albums, and below them the page of that studio with its albums from 1960 on](../../images/sketches/studios.webp){ loading=lazy }
+
+The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## Rules
 
@@ -25,7 +29,7 @@ Fourteen albums of one collection were made in the same room in Englewood Cliffs
 - **A studio is what Discogs makes it.** Van Gelder is there twice, as he moved from Hackensack to Englewood Cliffs. "Metropolis Studios" and "Metropolis Audio" are two as well, and the app does not make them one.
 - **An album can have several**, and is then with each of them. The page does not say which track is from where.
 - **An album counts once** ([D4](../decisions.md#d4)), and has the studios of all your pressings.
-- **On Places** are the studios with two albums or more. The others are found from the page of a record.
+- **On Places** are the studios with two albums or more, those with the most albums first. Twelve are shown, each with up to five covers, and a button shows the others. A studio with one album is found from the page of a record.
 - **It says what is missing.** For more than half of the albums Discogs has no studio. The page gives the number.
 - **It makes no ties**: having used the same room is no playing together ([D5](../decisions.md#d5)).
 - **Before the next load** the parts are not there, and **Places** says that the next load brings them.
@@ -34,12 +38,9 @@ Fourteen albums of one collection were made in the same room in Englewood Cliffs
 ## Not included
 
 - **The studios on the map.** Of the 702 in the tried collection, 64 have a place at Wikidata, and those have 141 of the 1,412 albums. The map would mostly show what is missing.
+- **The studios as lines through the years.** It was tried: most have only a few albums, and then a line says little.
 - **When it was recorded.** Some notes of Discogs say so, in free text: a day was found for 112 of 1,483 records.
 - **Albums you do not have.**
-
-## Open questions
-
-- **How are the studios shown?** As cards with covers, or as lines through the years. The advice is the cards: it is about the records, and most studios have only a few.
 
 ## Done when
 
