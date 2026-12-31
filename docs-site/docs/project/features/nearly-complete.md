@@ -6,53 +6,51 @@ icon: lucide/circle-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.14.0](../roadmap.md#v0140) | Planned | [#317](https://github.com/mark-me/groove-atlas/issues/317) | [The best known you do not have](best-known.md) · [A new page for Discover](discover-page.md) · [Everything an artist made](artist-work.md) |
-
-!!! note "Still a choice"
-
-    Nothing here is decided. The pictures are mock-ups with a real collection, and the covers in them are blurred. The choice goes in [the issue](https://github.com/mark-me/groove-atlas/issues/317). After it, only what was chosen stays on this page, with its rules and its checks.
+| [v0.14.0](../roadmap.md#v0140) | Planned | [#317](https://github.com/mark-me/groove-atlas/issues/317) | [The best known you do not have](best-known.md) · [A new page for Discover](discover-page.md) · [Where your music comes from](places.md) · [D11](../decisions.md#d11) |
 
 ## Why
 
-**Discover** has the best known albums you miss. It does not say of which artists you miss only one or two, while that is a good reason to look for a record.
+**Discover** has the best known albums you miss. It does not say of which artists you miss only a few, while that is a good reason to look for a record.
 
 ## What you see
 
-### Variant A: in Discover {#a}
+**Discover** has a part **Nearly complete**: the artists of whom you miss one to three studio albums. What you have is small, and what you miss is large, at its place in the years. An album you miss opens its page, or Discogs when it has none, and has **Not for me**.
 
-A part of **Discover** with the artists of whom one or two studio albums are missing. What you have is small, and what you miss is large, at its place in the years.
+![Four artists below each other, each with a row of covers they have and one or two larger ones in a dashed frame that are missing](../../images/sketches/nearly-complete.webp){ loading=lazy }
 
-![Four artists below each other, each with a row of covers they have and one or two larger ones in a dashed frame that are missing](../../images/sketches/nearly-complete-a.webp){ loading=lazy }
-
-### Variant B: on the page of an artist {#b}
-
-The page of an artist says how many studio albums are missing, and a button shows only those.
-
-![The page of an artist that says one studio album is missing, with its cover and the buttons to choose what is shown](../../images/sketches/nearly-complete-b.webp){ loading=lazy }
-
-## Overlap
-
-Both use what **Discover** and **You miss** have. New in A is the comparison between artists. B only makes a list that is there shorter.
-
-**Advice: A.** Of whom you are nearly there can only be seen with the artists next to each other. B can follow later, with the same data.
+The picture is a mock-up with a real collection, sorted by hand, and its covers are blurred.
 
 ## Rules
 
-- **Only studio albums count.** Leaving out singles is not enough: of one artist 39 titles are missing, and one of them is a studio album. The others are mostly singles, live albums and compilations.
-- **Only artists with three albums or more** in the collection: 139 in the one of the mock-ups.
-- **Any version counts as having the album** ([D4](../decisions.md#d4)), and what you [hid](not-for-me.md) is not missing.
+- **Nearly** is one to three albums to go, while you have at least twice as many. So one of two is not nearly.
+- **What a studio album is, comes from Wikidata**: Discogs does not say it of an album with more than one version, and has no word for a live album. An album counts when Wikidata calls it a studio album, or just an album. Not when it also says live, compilation, soundtrack, remix, video, single or EP.
+- **An album that Wikidata does not know** is left out, whether you have it or not. The part says that it goes by what Wikidata knows, so it never says that you have everything.
+- **Only with Wikidata on** ([D11](../decisions.md#d11)). It is the switch that is there for [the places](places.md), and its text then says that it is for the albums too. Wikidata gets the numbers of artists, as it does now, and not which albums you have. With it off, the part has one sentence and a link to the switch.
+- **Which artists**: those with three albums or more in your collection, "Various" not among them.
+- **Only what is in the list of the artist at Discogs** counts, as in the rest of **Discover**.
+- **Any version counts as having the album** ([D4](../decisions.md#d4)). What you chose [Not for me](not-for-me.md) for is not missing, so an album that does not belong there can be taken out.
+- **The order**: the fewest to go first, and then the most that you have.
+- **The first ten artists** are shown, and **Show more** adds the next. The genre and the decade above **Discover** do not change this part.
+- **Nobody nearly complete**: the part is left out.
 
 ## Not included
 
-A list of the singles or the live albums that are missing.
+- **The same on the page of an artist**: a button there for the studio albums you miss was the other variant. It can follow with the same data.
+- **Live albums, soundtracks, singles and compilations** that you miss.
+- **A list of who is complete**, as Wikidata does not know every album.
 
-## Open questions
+## How it is built {#how}
 
-- **Which variant**: A, B, both, later, or not at all?
-- **How does the app know a studio album?** The list of Discogs has no format for an album with more than one version. The albums in the mock-ups were sorted by hand. A trial has to show what can be asked, and how many requests that takes.
+- **The question**: by the number of the artist at Discogs (`P1953`), the works they perform (`P175`) that have a number of a master there (`P1954`), with what they are (`P31`) and which form they have (`P7937`). The studio album is `Q208569` and the album `Q482994`. Left out are `Q222910` (compilation), `Q209939` (live), `Q134556` (single), `Q169930` (EP), `Q4176708` (soundtrack), `Q963099` (remix), and `Q10590726` and `Q20089094` (video).
+- **It was tried** on 2026-12-31 with a collection of 1,412 albums. The 139 artists took three questions of 50 artists, each answered within six seconds, and 131 had an album. Of seven artists that were sorted by hand, the missing albums came out the same but for a few extra, such as an early compilation that Wikidata calls an album. Remix and video albums were not left out yet.
+- **Not every number is one**: Wikidata has a few with a text in them. Those are skipped.
+- **In the load** it comes with the places, after everything of Discogs. When Wikidata does not answer, what was there stays and the next load asks again. An answer is asked for again after half a year.
 
 ## Done when
 
-- [ ] The choice is made
-- [ ] The trial has shown how to tell a studio album, and what it costs
-- [ ] This page has the rules and the checks of what was chosen
+- [ ] **Discover** shows who is nearly complete by the rules above, checked by a test
+- [ ] A live album, a compilation and a single do not count, and neither does an album that Wikidata does not know, checked by a test
+- [ ] A load goes on when Wikidata does not answer or gives a number that is none, checked by a test
+- [ ] With Wikidata off nothing is asked, and the page says how to turn it on, checked by a test
+- [ ] It works with the keyboard and on a screen of 360 pixels wide
+- [ ] The user guide describes it, and the settings say what Wikidata gets

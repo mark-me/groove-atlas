@@ -40,4 +40,4 @@ With the wantlist, the details of albums and **Not for me**, the page got more t
 
 ## Not included
 
-Rows of albums by reason. Of those, "one away from complete" first needs a way to tell singles from albums, which is a choice for [v0.14.0](../roadmap.md#v0140). Learning from what you hide, and remembering what you saw in the stack.
+Rows of albums by reason. Of those, "one away from complete" first needs a way to tell singles from albums, which [Nearly complete](nearly-complete.md) has. Learning from what you hide, and remembering what you saw in the stack.
