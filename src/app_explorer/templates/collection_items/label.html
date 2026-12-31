@@ -4,11 +4,41 @@
 {% import 'people/macro_people.html' as people_macro with context -%}
 {% import 'collection_items/macro_record.html' as record_macro -%}
 
+{# The button to begin or to stop. With one id for both the focus stays on it #}
+{% macro choose(what, text) %}
+<p><button type="button" class="pill" id="label-choice" hx-post="{{ url_for('label', id_label=label.id_label) }}" hx-vals='{"missing": "{{ what }}"}' hx-headers='{"X-Groove-Atlas": "1"}' hx-target="#missing" hx-select="#missing" hx-swap="outerHTML" hx-sync="this:drop">{{ text }}</button></p>
+{% endmacro %}
+
+{% macro covers(albums) %}
+<ul class="covers label-missed">
+  {% for album in albums %}
+  <li>
+    <a {{ card_macro.to_missed(album) }}><img src="{{ album.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{% if album.year %}<span class="person-role">{{ album.year }}</span> {% endif %}{{ album.title }}</a>
+    <span>{{ card_macro.by_names(album.artists) }}</span>
+    {% if album.is_wanted %}{{ card_macro.on_wantlist() }}{% endif %}
+    {{ card_macro.not_for_me(album) }}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{# The first ones, and the others behind a line to open #}
+{% macro row(name, title, albums) %}
+{% if albums %}
+<h3>{{ title }}</h3>
+{{ covers(albums[:qty_row]) }}
+{% if albums|length > qty_row %}
+<details id="missing-{{ name }}"><summary>Show {{ albums|length - qty_row }} more</summary>{{ covers(albums[qty_row:]) }}</details>
+{% endif %}
+{% endif %}
+{% endmacro %}
+
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/person.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/label.css') }}" />
 <script type="module" src="{{ url_for('static', filename='person.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
 {% set qty = label.albums|length %}
 <header class="label-head">
   <p class="label-kind">Label</p>
@@ -70,6 +100,32 @@
     {% endfor %}
   </ul>
   <p class="person-more" hidden><button type="button" class="pill">Show more</button></p>
+</section>
+
+{# hidden.js and the button replace this part #}
+<section id="missing" class="record-part" data-missed hx-history="false">
+  <h2>What you miss of it {{ what('label-missing') }}</h2>
+  {% if not_changed %}<p class="label-problem" role="alert">The app cannot change labels.yml, so nothing has changed. The log says why.</p>{% endif %}
+  {% if missing.problem %}<p class="label-problem">The file labels.yml cannot be used. {{ missing.problem }}</p>{% endif %}
+  {% if not missing.is_on %}
+  <p>Wikidata knows which albums a label released, so the app can show those you do not have. <a href="{{ url_for('settings.page', tab='loading', _anchor='places') }}">Turn Wikidata on in the settings</a>.</p>
+  {% elif not missing.is_chosen %}
+  <p>The app can ask Wikidata which albums {{ label.name }} released, and show those you do not have. The next load asks, and Wikidata then gets the number of this label at Discogs.</p>
+  {{ choose('show', 'Show what I miss') }}
+  {% else %}
+    {% if not missing.is_asked %}
+    <p>The next load asks Wikidata what {{ label.name }} released. After that it is here. <a href="{{ url_for('settings.page', tab='loading') }}">Go to the load</a>.</p>
+    {% elif not missing.is_known %}
+    <p>Wikidata has no studio albums of this label. That is often so for a label of reissues.</p>
+    {% elif not (missing.new or missing.have) %}
+    <p>There is nothing that you miss of what Wikidata knows of this label.</p>
+    {% else %}
+    <p>The studio albums that Wikidata knows of this label, the best known first.</p>
+    {{ row('new', 'By artists you do not have yet', missing.new) }}
+    {{ row('have', 'By artists you have', missing.have) }}
+    {% endif %}
+    {{ choose('stop', 'Stop showing') }}
+  {% endif %}
 </section>
 
 {% if label.near %}

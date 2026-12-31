@@ -1,7 +1,7 @@
 """Which releases count as in the collection, and what is missing of its artists."""
 
 from app_explorer.hidden import hidden_keys
-from app_explorer.names import NOBODY
+from app_explorer.names import NOBODY, plain_name
 from db_operations import DBStorage
 
 # Of each artist, a load gets the details of so many of the best known that are missing
@@ -28,6 +28,14 @@ SQL_PRESSINGS = f"""(
     GROUP BY one.id_release, one.id_album
 )"""
 
+# The artists with a record of their own in the collection
+SQL_YOURS = f"""
+    SELECT DISTINCT a.id_artist, a.name_artist FROM artist a
+    INNER JOIN release_artists ra ON ra.id_artist = a.id_artist
+    INNER JOIN collection_items ci ON ci.id_release = ra.id_release
+    WHERE a.id_artist NOT IN {NOBODY}
+"""
+
 # What is in the collection, for after WITH. A master stands for all versions of an album: having one
 # version is having the album. What it leads to is the pressing that was added first.
 SQL_OWNED = f"""
@@ -45,6 +53,55 @@ SQL_OWNED = f"""
         GROUP BY owned.type, owned.id
     )
 """
+
+
+def missing_of_label(db: DBStorage, id_label: int, qty: int) -> dict | None:
+    """What a label released that is missing, by what Wikidata knows, the best known first.
+
+    Args:
+        db (DBStorage): The database to look in.
+        id_label (int): The id of the label at Discogs.
+        qty (int): How many at most, half of them by artists who are not in the collection when there
+            are that many.
+
+    Returns:
+        dict | None: Whether Wikidata has any album of it (`is_known`), the albums by artists who have no
+            record of their own in the collection (`new`), and those by artists who have (`have`). Each has
+            a `type`, `id`, `title`, `year`, `url_cover`, and the `artists`, each with a `name`, an
+            `id_artist` and whether they have a page (`has_page`). None when a load has not asked for it.
+    """
+    if not db.table_exists("label_album"):
+        return None
+    sql = f"""
+        WITH {SQL_OWNED},
+        listed AS (SELECT id_master, MAX(NULLIF(url_thumb, '')) AS url_thumb FROM artist_masters WHERE type = 'master' GROUP BY id_master)
+        SELECT la.id_master AS id, la.title, la.year, la.id_artist, COALESCE(yours.name_artist, la.name_artist) AS name_artist,
+            yours.id_artist IS NOT NULL AS has_page, o.id IS NOT NULL AS is_owned,
+            COALESCE(NULLIF(album.url_cover, ''), listed.url_thumb) AS url_cover
+        FROM label_album la
+        LEFT JOIN owned_once o ON o.type = 'master' AND o.id = la.id_master
+        LEFT JOIN album ON album.type = 'master' AND album.id_album = la.id_master
+        LEFT JOIN listed ON listed.id_master = la.id_master
+        LEFT JOIN ({SQL_YOURS}) yours ON yours.id_artist = la.id_artist
+        WHERE la.id_label = :id
+        ORDER BY la.qty_articles DESC, la.year NULLS LAST, la.title, la.id_master, name_artist
+    """
+    rows = db.read_sql(sql, id=id_label).to_dicts()
+    if not rows:
+        return None
+    hidden, albums = hidden_keys(db.file_db), {}
+    for row in rows:
+        if row["id"] is None or row["is_owned"] or ("master", row["id"]) in hidden:
+            continue
+        about = {"type": "master", "artists": []} | {name: row[name] for name in ("id", "title", "year", "url_cover")}
+        artists = albums.setdefault(row["id"], about)["artists"]
+        if row["name_artist"]:
+            artists.append({"id_artist": row["id_artist"], "name": plain_name(row["name_artist"]), "has_page": row["has_page"]})
+    new, have = [], []
+    for album in albums.values():
+        (have if any(by["has_page"] for by in album["artists"]) else new).append(album)
+    new = new[: max(qty // 2, qty - len(have))]
+    return {"is_known": rows[0]["id"] is not None, "new": new, "have": have[: qty - len(new)]}
 
 
 def sql_with_albums() -> str:

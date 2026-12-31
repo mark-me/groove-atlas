@@ -32,7 +32,7 @@ class ETLKinds(ETLWikidata):
 
     TABLE = "album_kind"
     QUERY = QUERY
-    ARTISTS = 50
+    AT_ONCE = 50
     ABOUT = "which albums are studio albums"
 
     def _to_ask(self, since: dt.datetime) -> list:
@@ -70,11 +70,16 @@ def kinds_of(rows: list) -> dict:
     """
     said = {}
     for row in rows:
-        number = row["master"]
-        # People fill them in, and now and then it is a text
-        if number.isascii() and number.isdecimal() and len(number) < 16:
-            said.setdefault(int(number), set()).add(row["kind"].rpartition("/")[2])
-    return {
-        id_master: next((name for kind, name in OTHERS.items() if kind in kinds), "studio" if kinds & STUDIO else "other")
-        for id_master, kinds in said.items()
-    }
+        if id_master := number_of(row["master"]):
+            said.setdefault(id_master, set()).add(row["kind"].rpartition("/")[2])
+    return {id_master: kind_of(kinds) for id_master, kinds in said.items()}
+
+
+def kind_of(kinds: set) -> str:
+    """The one kind of an album, `studio`, one of `OTHERS` or `other`, by the numbers of all that Wikidata calls it."""
+    return next((name for kind, name in OTHERS.items() if kind in kinds), "studio" if kinds & STUDIO else "other")
+
+
+def number_of(text: str) -> int | None:
+    """A number at Discogs. People fill them in at Wikidata, and now and then it is a text: that gives None."""
+    return int(text) if text.isascii() and text.isdecimal() and len(text) < 16 else None

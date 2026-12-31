@@ -6,7 +6,7 @@ import polars as pl
 from discogs_client import Client, models
 from discogs_client.exceptions import HTTPError
 
-from app_explorer.missing import sql_to_fetch
+from app_explorer.missing import missing_of_label, sql_to_fetch
 from log_config import logging
 from utils.manage_db import TABLE_DONE
 
@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 # How many albums get their details in one load. Each takes a question to Discogs, and those are
 # limited to about one per second
 ALBUMS_PER_LOAD = 500
+# Of those at most so many for the labels that are turned on, the best known of each
+FOR_LABELS, ALBUMS_PER_LABEL = 250, 50
 # What is stored of an album, next to its row in `album`
 TABLES_ALBUM = ("album_genres", "album_styles", "album_tracks", "album_track_artists", "album_videos")
 
@@ -53,15 +55,18 @@ class ETLAlbums(DiscogsETL):
             self._set_done(f"album {type_album} {id_album}")
 
     def _without_details(self, qty: int) -> list:
-        """The best known of each artist that were not asked for yet.
+        """The best known of the labels that are turned on and of each artist, that were not asked for yet.
 
         Args:
             qty (int): How many at most.
 
         Returns:
-            list: The type, the id and the title of each, what most people have first.
+            list: The type, the id and the title of each. First those of the labels, as the owner asked for
+                them, and then those of the artists, what most people have first.
         """
-        return self.db.read_sql(
+        of_labels = self._of_labels()[:qty]
+        keys = {(type_album, id_album) for type_album, id_album, _ in of_labels}
+        of_artists = self.db.read_sql(
             f"""
             {sql_to_fetch(self.db)}
             SELECT type, id, title FROM to_fetch
@@ -70,6 +75,20 @@ class ETLAlbums(DiscogsETL):
             LIMIT {qty}
             """
         ).rows()
+        return (of_labels + [row for row in of_artists if row[:2] not in keys])[:qty]
+
+    def _of_labels(self) -> list:
+        """The best known of each label that is turned on, as `_without_details` gives them."""
+        asked = set(self.db.read_sql("SELECT type, id_album FROM album").iter_rows())
+        done = set(self.db.read_sql(f"SELECT part FROM {TABLE_DONE}")["part"])
+        found = {}
+        for id_label in self.db.read_sql("SELECT DISTINCT id_label FROM label_album ORDER BY id_label")["id_label"]:
+            of_label = missing_of_label(self.db, id_label, ALBUMS_PER_LABEL)
+            for album in of_label["new"] + of_label["have"]:
+                key = album["type"], album["id"]
+                if key not in asked and f"album {key[0]} {key[1]}" not in done:
+                    found[key] = (*key, album["title"])
+        return list(found.values())[:FOR_LABELS]
 
     def _album(self, type_album: str, id_album: int, title: str) -> None:
         """Stores the details of an album, or that Discogs does not have it.

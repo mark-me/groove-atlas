@@ -112,6 +112,14 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.label_missing.label_missing
+    options:
+      heading_level: 3
+
+::: app_explorer.label_choice
+    options:
+      heading_level: 3
+
 ::: app_explorer.hidden
     options:
       heading_level: 3
@@ -215,6 +223,10 @@ The classes, from the docstrings in the code.
       heading_level: 3
 
 ::: app_explorer.discogs_extractor.extractor_kinds.ETLKinds
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.extractor_label.ETLLabels
     options:
       heading_level: 3
 

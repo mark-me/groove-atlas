@@ -10,6 +10,7 @@ from .desk import Desk
 from .discover import QTY_PER_ARTIST, Discover, look_for, radars
 from .figures import Figures, rays
 from .home import first_page
+from .label_missing import QTY_ROW, label_missing
 from .labels import Labels
 from .look import names_like
 from .nearly import QTY_NEARLY, nearly_complete

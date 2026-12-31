@@ -104,7 +104,7 @@ def test_two_pressings_of_an_album_count_once(shelf):
 def test_a_label_with_one_album_has_only_that_album(shelf):
     page = shelf(73).text
 
-    assert re.findall(r'<section id="(\w+)"', page) == ["albums"]
+    assert re.findall(r'<section id="(\w+)"', page) == ["albums", "missing"]
     assert 'href="https://www.discogs.com/label/73"' in page
 
 
