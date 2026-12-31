@@ -6,11 +6,11 @@ icon: lucide/archive-restore
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.15.0](../roadmap.md#v0150) | Done | [#343](https://github.com/mark-me/groove-atlas/issues/343) | [User guide](../../user/home.md#today) · [A new first page](home-page.md) · [Your collection as a universe](universe.md) · [A collection to wander through](collection-pages.md) · [D1](../decisions.md#d1) · [D2](../decisions.md#d2) |
+| [v0.15.0](../changelog.md#v0150) | Released | [#343](https://github.com/mark-me/groove-atlas/issues/343) | [User guide](../../user/home.md#today) · [A new first page](home-page.md) · [Your collection as a universe](universe.md) · [A collection to wander through](collection-pages.md) · [D1](../decisions.md#d1) · [D2](../decisions.md#d2) |
 
 ## Why
 
-A record that stands alone in a collection is easily passed over: nothing leads to it. **Home** has a record of today, but any record can be that, and it does not say why this one.
+A record that stands alone in a collection is easily passed over: nothing leads to it. **Home** had a record of today, but any record can be that, and it does not say why this one.
 
 ## What you see
 
@@ -46,15 +46,6 @@ The picture is a mock-up with a real collection, and its cover is blurred.
 - **A row at Records**, which was the other variant: one record with a story invites more than a row.
 - **Keeping track of what you played.** Nothing at Discogs holds that, and the app changes nothing there ([D2](../decisions.md#d2)). A list of its own would need a decision first.
 - **A button for "not this one again".**
-
-## Done when
-
-- [x] **Home** shows one such record a day, with its reasons, by these rules, checked by a test
-- [x] It is never the record that **Out of your collection** has that day, checked by a test
-- [x] **Another one** gives another, also without JavaScript
-- [x] Without such a record the part is not there, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it, and says that the app does not know what you play
 
 ## How it is built {#how}
 

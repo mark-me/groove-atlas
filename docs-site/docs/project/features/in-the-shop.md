@@ -1,0 +1,69 @@
+---
+icon: lucide/shopping-bag
+---
+
+# In the shop
+
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [v0.16.0](../roadmap.md#v0160) | Planned | [#351](https://github.com/mark-me/groove-atlas/issues/351) | [Your wantlist in Discover](wantlist.md) · [A page for an album you miss](album-you-miss.md) · [Nearly complete](nearly-complete.md) · [D2](../decisions.md#d2) · [D4](../decisions.md#d4) |
+
+## Why
+
+You stand in a record shop with a record in one hand and your phone in the other. Do you have it already? If not, does it suit what you have? The search on **Home** only finds what you own, so nothing found can mean that you do not have it, or that you typed it wrong. And what you meant to look for is spread over **Discover**, the pages of artists and your wantlist at Discogs.
+
+## What you see
+
+A page **In the shop**, made for a phone held in one hand, with two parts:
+
+- **Do I have it?** One field. While you type an artist or a title, the albums that fit appear below it, each with its answer: **You have it**, with which pressing, or **You do not have it**, with why it would suit you. Below an artist is what you miss of them, the best known first.
+- **To look for**: your shopping list, by artist, in the order of the bins of a shop. An album comes on it with **Look for it**, a button with every album you miss.
+
+## Rules
+
+### Do I have it?
+
+- **Both are searched**: your albums, and those you miss of your artists. What you have is always first.
+- **Any version counts as having it** ([D4](../decisions.md#d4)). The answer names the pressings you have, with their year, country and format, so you can decide for yourself about another one.
+- **The answer is in words**, not in a colour alone.
+- **Why it would suit you** is what the page of [an album you miss](album-you-miss.md) says: on your wantlist, how many albums you have by the artist, who on it you know. At most two reasons, as there is no time to read.
+- **Nothing found** says what that means: it is not in your collection, and not by an artist of yours. The app knows no others, so it does not say more than that.
+- **What you chose [Not for me](not-for-me.md) for** is found here, and says so. You asked for it by name.
+- **As of the last load**: the page says of which day that is. What you bought since then is not in it.
+
+### To look for
+
+- **The list is of the app**, in a file `shopping.yml` next to the database, as with **Not for me**. A load and an update leave it alone. Nothing changes at Discogs ([D2](../decisions.md#d2)).
+- **What is on your wantlist** is in the same list, with its mark: in a shop it does not matter where you wrote it down. It is taken off at Discogs, and the app says so.
+- **Only mine** leaves the wantlist out, as a long one can crowd out the few albums you chose yourself.
+- **In the order of the bins**: by the name of the artist, without "The", with a letter above each group. "Various" is at the end.
+- **Found it** takes an album off the list, with **Undo**. After the next load an album that you have is off the list by itself.
+- **Prices are not there.** What a shop asks depends on the pressing and its state, and the app knows neither.
+
+### The page
+
+- **It works with one thumb** on a screen of 360 pixels wide, and nothing important needs pointing.
+- **It is a tab of Discover**. On a phone, **Home** has a button next to the search that leads to it.
+- **It needs a connection** with your own server, as every page.
+
+## Not included
+
+- **Scanning a barcode.** A load does not keep barcodes, and one of a record you do not have would have to be asked of Discogs at that moment.
+- **Looking up any record at Discogs**, by an artist you do not have.
+- **Which shops there are**, and what they have.
+- **The list without a connection**, while many shops have poor reception. The app keeps no pages on the phone on purpose, as they would show an old collection after a load. The list, with its date above it, could be an exception later.
+
+## Done when
+
+- [ ] The search finds what you have and what you miss, with the answer in words, by the rules above, checked by a test
+- [ ] Another pressing of an album you have says that you have it, and which, checked by a test
+- [ ] An album goes on the list and off it, and is off it once it is in the collection, checked by a test
+- [ ] The list survives a load, checked by a test
+- [ ] The wantlist is in the list, and cannot be changed there, checked by a test
+- [ ] It works with one thumb on a screen of 360 pixels wide, with the keyboard, and without JavaScript
+- [ ] The user guide describes it
+
+## How it could be built {#how}
+
+- **No new load is needed**: what you miss is in `artist_masters`, with how many people have it. On a collection of 1,483 records that is 1.5 million rows, and one search by title through all of them took 0.2 seconds on a desktop computer. On a small server that may be too slow for searching while you type, so it has to be measured there.
+- **The file** can use `choices.py`, which `hidden.yml` and `labels.yml` use.

@@ -6,11 +6,11 @@ icon: lucide/git-fork
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.15.0](../roadmap.md#v0150) | Done | [#341](https://github.com/mark-me/groove-atlas/issues/341) | [User guide](../../user/connections.md#families) · [Scenes](scenes.md) · [Band members who tie your artists](band-members.md) · [The network around one artist](network-page.md) · [What the pictures share](index.md#pictures) · [D5](../decisions.md#d5) |
+| [v0.15.0](../changelog.md#v0150) | Released | [#341](https://github.com/mark-me/groove-atlas/issues/341) | [User guide](../../user/connections.md#families) · [Scenes](scenes.md) · [Band members who tie your artists](band-members.md) · [The network around one artist](network-page.md) · [What the pictures share](index.md#pictures) · [D5](../decisions.md#d5) |
 
 ## Why
 
-Belly, Kristin Hersh, Throwing Muses, The Breeders and Pixies belong together, as members went from one to the other. [Scenes](scenes.md) does not show that: a scene needs people who kept playing together, and here one person moved at a time. The network shows them one artist at a time, and not as a whole.
+Belly, Kristin Hersh, Throwing Muses, The Breeders and Pixies belong together, as members went from one to the other. [Scenes](scenes.md) does not show that: a scene needs people who kept playing together, and here one person moved at a time. The network showed them one artist at a time, and not as a whole.
 
 ## What you see
 
@@ -37,7 +37,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Choosing** works with a finger and with the keyboard. From the card you go to the page of the artist or the person, and to the albums.
 - **On a phone** the map moves sideways, and the card is below it.
 - **Its address** has the number of its first artist. That of another artist in it leads there too. When a family is gone, the page says so.
-- **Without a family** there is no switch, and without a scene but with families the tab opens with those. Without either there is no tab, as now.
+- **Without a family** there is no switch, and without a scene but with families the tab opens with those. Without either there is no tab.
 
 ## Not included
 
@@ -45,16 +45,6 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Bands you have nothing of**, also when a member of yours was in them.
 - **When someone joined or left**, which Discogs does not say.
 - **A name for a family** that you choose yourself.
-
-## Done when
-
-- [x] **Scenes** has the switch, with every family of the collection by these rules, checked by a test
-- [x] Only a member who also plays on an album of the collection counts, checked by a test
-- [x] Groups named after one leader are one artist, and a family that is too large is divided, checked by tests
-- [x] Choosing someone shows what ties them, and the list has everything the map has
-- [x] A collection without a family has no switch, checked by a test
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it, and the update notes ask for a load
 
 ## How it is built {#how}
 

@@ -6,11 +6,11 @@ icon: lucide/moon-star
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.15.0](../roadmap.md#v0150) | Done | [#342](https://github.com/mark-me/groove-atlas/issues/342) | [User guide](../../user/discover.md) · [Close to it](close-to-it.md) · [Connections along albums](along-albums.md) · [Keep playing](keep-playing.md) · [A new page for Discover](discover-page.md) |
+| [v0.15.0](../changelog.md#v0150) | Released | [#342](https://github.com/mark-me/groove-atlas/issues/342) | [User guide](../../user/discover.md) · [Close to it](close-to-it.md) · [Connections along albums](along-albums.md) · [Keep playing](keep-playing.md) · [A new page for Discover](discover-page.md) |
 
 ## Why
 
-The app knows which of your records are close to each other, and does not yet help to choose what to play. A start and an end are enough to make an evening of it: from Miles Davis to Portishead, along records you have.
+The app knows which of your records are close to each other, and did not help to choose what to play. A start and an end are enough to make an evening of it: from Miles Davis to Portishead, along records you have.
 
 **Find the way to…** looks for the shortest way between two artists, and goes along who played with whom. [Keep playing](keep-playing.md) has no end to go to.
 
@@ -36,7 +36,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Choosing an artist** works as in **Find the way to…**, also when several share a name.
 - **A record opens its page**, with its television.
 - **On a phone** the records are below each other.
-- **The tabs of Discover** are **What you miss**, with what is there now at the address it has, and **An evening**. The menu opens the first.
+- **The tabs of Discover** are **What you miss**, with what **Discover** had before, at the same address, and **An evening**. The menu opens the first.
 - **Too few records**, or a collection from before **Close to it**: the tab is not there.
 
 ## Not included
@@ -46,16 +46,6 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Choosing how many records**, or for how many minutes.
 - **Playing the evening** on the television by itself.
 - **Records you do not have.**
-
-## Done when
-
-- [x] **Discover** has the tab **An evening**, which goes from one artist to the other in seven records, checked by a test
-- [x] Every record says what it has of the one before, and no artist is there twice, checked by a test
-- [x] When seven does not work it takes another number, and when nothing works it says why, checked by tests
-- [x] It answers within a second or so with a real collection
-- [x] The two artists are in the address
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it
 
 ## How it is built {#how}
 

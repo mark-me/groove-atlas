@@ -6,18 +6,24 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.15.0 {#v0150}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-31
+
+Off the shelf: what to play from what you have, and who ties it together.
 
 ### ⚠️ Update notes
 
-- For the band members in the network, [start a load](../user/connect-discogs.md#load).
-- For the [families](../user/connections.md#families), [start a load](../user/connect-discogs.md#load).
+- For the [families](../user/connections.md#families) and for the band members in [the network](../user/connections.md#rings), [start a load](../user/connect-discogs.md#load).
+- The rest works at once. If your last load was before v0.14.0, a new one gives **An evening** more to choose from.
 
 ### ✨ Added
 
-- [**When did you last play this one?**](../user/home.md#forgotten), on the first page, shows a record you may have forgotten and why it is this one, another each day. No load is needed ([#343](https://github.com/mark-me/groove-atlas/issues/343)).
 - [**Families**](../user/connections.md#families), on the tab **Scenes**, shows which of your bands and artists belong together as members went from one to another. Each family is a map, and choosing someone says on which of your albums they play ([#341](https://github.com/mark-me/groove-atlas/issues/341)).
 - [**An evening**](../user/discover.md#evening), a new tab of **Discover**, makes an evening of seven of your records: you choose the artist to start with and the one to end with, and each record has something of the one before. No load is needed, but one since v0.14.0 finds more evenings ([#342](https://github.com/mark-me/groove-atlas/issues/342)).
+- [**When did you last play this one?**](../user/home.md#forgotten), on the first page, shows a record you may have forgotten and why it is this one, another each day. No load is needed ([#343](https://github.com/mark-me/groove-atlas/issues/343)).
 
 ### 🔄 Changed
 

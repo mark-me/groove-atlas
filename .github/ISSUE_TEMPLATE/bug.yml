@@ -49,7 +49,7 @@ body:
     attributes:
       label: Version
       description: At the foot of each page, or the commit when you run it from the source.
-      placeholder: "0.14.1"
+      placeholder: "0.15.0"
     validations:
       required: true
   - type: dropdown

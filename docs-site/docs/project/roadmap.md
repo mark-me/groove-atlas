@@ -6,14 +6,20 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.15.0 · Off the shelf {#v0150}
+## v0.16.0 · New on the shelf {#v0160}
 
-What to play from what you have, and who ties it together.
+What to bring home from the shop, and what a year of that brought.
 
-- ✅ **Scenes** shows the families among your bands: who went from one to another · [Design](features/band-families.md) · [#341](https://github.com/mark-me/groove-atlas/issues/341)
-- ✅ **Discover** makes an evening of seven records, from one artist to another · [Design](features/an-evening.md) · [#342](https://github.com/mark-me/groove-atlas/issues/342)
-- ✅ **Home** shows a record you may have forgotten, and why that one · [Design](features/forgotten-record.md) · [#343](https://github.com/mark-me/groove-atlas/issues/343)
-- ✅ The network has the members of your bands who play on a record of another artist of yours, also when you have no record of their own · [Design](features/band-members.md) · [#338](https://github.com/mark-me/groove-atlas/issues/338)
+- A page for **in the shop**, for on your phone: do you have this record, and what were you looking for · [Design](features/in-the-shop.md) · [#351](https://github.com/mark-me/groove-atlas/issues/351)
+- **Your year in records**: what came in, which artists and styles were new, and what it tied together · [Design](features/year-in-records.md) · [#352](https://github.com/mark-me/groove-atlas/issues/352)
+- **Home** shows your newest records, and what each of them brought · [Design](features/just-in.md) · [#354](https://github.com/mark-me/groove-atlas/issues/354)
+- A list to give from, out of what you look for: to print or to send · [Design](features/gift-list.md) · [#355](https://github.com/mark-me/groove-atlas/issues/355)
+
+## v0.17.0 · Worth celebrating {#v0170}
+
+Reasons to take a record off the shelf today.
+
+- The records that turn 25, 50, 75 or 100 this year · [Design](features/birthdays.md) · [#356](https://github.com/mark-me/groove-atlas/issues/356)
 
 ## Not planned yet {#not-planned}
 
