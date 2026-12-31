@@ -13,6 +13,7 @@ What to bring home from the shop, and what a year of that brought.
 - A page for **in the shop**, for on your phone: do you have this record, and what were you looking for · [Design](features/in-the-shop.md) · [#351](https://github.com/mark-me/groove-atlas/issues/351)
 - **Your year in records**: what came in, which artists and styles were new, and what it tied together · [Design](features/year-in-records.md) · [#352](https://github.com/mark-me/groove-atlas/issues/352)
 - **Home** shows your newest records, and what each of them brought · [Design](features/just-in.md) · [#354](https://github.com/mark-me/groove-atlas/issues/354)
+- An **About** page, a foot of one line, and the name of Discogs with the data itself · [Design](features/about.md) · [#359](https://github.com/mark-me/groove-atlas/issues/359)
 
 ## v0.17.0 · Worth celebrating {#v0170}
 
@@ -24,6 +25,7 @@ Reasons to take a record off the shelf today.
 
 The [known issues](known-issues.md) without a release:
 
+- Data that is older than the terms of Discogs allow; waits for an answer of Discogs, and then a decision · [#361](https://github.com/mark-me/groove-atlas/issues/361)
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#144](https://github.com/mark-me/groove-atlas/issues/144)
 
 ## Ruled out
