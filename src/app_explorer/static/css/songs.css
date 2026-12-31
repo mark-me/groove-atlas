@@ -1,0 +1,95 @@
+/* The songs, and the page of one with its versions from old to new */
+.songs-search {
+    max-width: 32rem;
+    min-height: 3rem;
+    margin-bottom: 1.25rem;
+    padding-inline: 1.25rem;
+    border-radius: 2rem;
+}
+
+.songs,
+.song-versions {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.songs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 0 2rem;
+}
+
+.songs li {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: .625rem 0;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.songs div,
+.song-versions div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.songs h2,
+.song-versions h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+}
+
+.songs p,
+.song-versions p {
+    margin: 0;
+    font-size: .9375rem;
+}
+
+.songs p {
+    color: var(--bs-secondary-color);
+}
+
+.songs li > span {
+    flex: none;
+    color: var(--groove-yellow);
+}
+
+.song-head {
+    margin-bottom: 1.5rem;
+}
+
+.song-versions li {
+    display: grid;
+    grid-template-columns: 3.5rem 5.5rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: .875rem 0;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.song-versions img {
+    width: 100%;
+    height: auto;
+    border-radius: .25rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.song-year {
+    color: var(--groove-coral);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+    .song-versions li {
+        grid-template-columns: 4rem minmax(0, 1fr);
+        gap: .25rem .875rem;
+    }
+
+    .song-year { grid-column: 2; }
+    .song-versions img { grid-column: 1; grid-row: 1 / span 3; }
+    .song-versions .pill { grid-column: 2; justify-self: start; }
+}

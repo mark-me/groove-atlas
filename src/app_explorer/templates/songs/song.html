@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+{% from 'macro_cards.html' import albums, between -%}
+
+{% macro versions(records) %}
+<ol class="song-versions">
+  {% for record in records %}
+  <li>
+    <span class="song-year">{{ record.year or '?' }}</span>
+    <img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="88" height="88" loading="lazy" alt="" />
+    <div>
+      <h3><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a></h3>
+      <p>{% for artist in record.artists %}<a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name }}</a>{{ between(loop) }}{% endfor %}</p>
+      {% if record.position or record.duration %}<p class="text-body-secondary">{{ ['Track ' ~ record.position if record.position, record.duration]|select|join(' · ') }}</p>{% endif %}
+    </div>
+    {% if record.video %}<a class="pill" href="{{ record.video.url_video }}" target="_blank" rel="noopener" title="{{ record.video.title }}">Play the video<span class="visually-hidden"> of {{ record.title }}</span></a>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/songs.css') }}" />
+<header class="song-head">
+  <p><a href="{{ url_for('songs') }}">← All songs</a></p>
+  <h1>{{ song.title }} {{ what('song') }}</h1>
+  <p>{{ albums(song.qty_albums) }} of yours, by {{ song.qty_artists }} artists.{% if song.writers %} Written by {% for name in song.writers %}{{ name }}{{ between(loop) }}{% endfor %}.{% endif %}</p>
+  {% for other in song.others %}
+  <p>{% if other.writers %}There is another song by this name, by {{ other.writers[0] }}: {% else %}Of others with this title Discogs does not say who wrote them: {% endif %}<a href="{{ url_for('song', key=other.key) }}">{{ other.title }}, {{ albums(other.qty_albums) }}</a></p>
+  {% endfor %}
+</header>
+{% if song.known %}
+<section id="versions" aria-label="Your versions">{{ versions(song.known) }}</section>
+{% endif %}
+{% if song.unknown %}
+<section id="same-title">
+  <h2 class="h4">The same title</h2>
+  <p>Discogs does not say who wrote these.{% if song.known %} Most often it is the same song.{% else %} It can be the same song, or another one by that name.{% endif %}</p>
+  {{ versions(song.unknown) }}
+</section>
+{% endif %}
+<p class="text-body-secondary">By the year of the album, which can be long after the recording. Records by various artists are not in it, as a load does not keep who plays which song there.</p>
+{% endblock %}

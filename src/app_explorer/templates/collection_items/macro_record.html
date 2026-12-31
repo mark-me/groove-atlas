@@ -49,6 +49,7 @@
           {%- else %}<span class="turntable-track">{% endif -%}
             <span>{{ track.position or '' }}</span><b>{{ track.title }}</b><span>{{ track.duration or '' }}</span>
           {%- if one.has_rings %}</button>{% else %}</span>{% endif %}
+          {% if track.song %}<a class="pill turntable-song" href="{{ url_for('song', key=track.song.key) }}">on {{ track.song.qty }} more<span class="visually-hidden"> by others: {{ track.title }}</span></a>{% endif %}
           {{ to_videos(track.videos) }}
         </li>
         {% set count.at = count.at + 1 %}

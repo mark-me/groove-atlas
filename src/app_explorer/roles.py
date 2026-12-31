@@ -52,6 +52,20 @@ def on_the_record(role: str) -> tuple[str, ...]:
     return tuple(found)
 
 
+# Who wrote what a track borrows from did not write the track
+_BORROWED = re.compile(r"\[[^\]]*(sampl|interpol|miscredit)", re.IGNORECASE)
+
+
+@lru_cache(maxsize=10_000)
+def wrote(role: str) -> bool:
+    """Whether someone wrote the music or the words. For the songs: it does not tie people together.
+
+    Args:
+        role (str): The role as Discogs words it.
+    """
+    return not _BORROWED.search(role or "") and any(_WRITER.search(part) for part in _parts(role))
+
+
 def is_producer(role: str) -> bool:
     """Whether a role is that of a producer.
 

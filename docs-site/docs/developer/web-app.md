@@ -32,6 +32,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties, with other ways in. `another=<id_artist>` leads to a well connected one at random that is not this one. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
+| `/songs`, `/song/<key>` | The songs by more than one artist, with `q=` for a part of a title, and the page of one. The key is its title, with who wrote it when there is another song with that title |
 | `/families`, `/family/<id>` | The same for the band families, by the id of the first artist. `who=` is who is chosen on the map. Without a scene, `/scenes` leads to `/families` |
 | `/styles` | The map of styles. `style=` is the one that is chosen, with below the map what ties it to its family |
 | `/places` | The map of where the artists come from, when that is [turned on](../user/settings.md#places). The script `places.js` goes by `place=`, the number of a place at Wikidata, and by the layer in the address |

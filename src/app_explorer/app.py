@@ -47,6 +47,7 @@ from app_explorer.analytics import (
     Prices,
     Release,
     Shop,
+    Songs,
     Today,
     Tuner,
     Value,
@@ -161,7 +162,7 @@ app.jinja_env.globals.update(
 
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
-    "home_search", "artists_search", "artists_more", "in_the_shop_search", "collection_items_search", "collection_items_more", "discover_more",
+    "home_search", "artists_search", "artists_more", "in_the_shop_search", "songs_search", "collection_items_search", "collection_items_more", "discover_more",
     "universe_artists", "record_videos",
 }
 
@@ -449,6 +450,7 @@ def collection_item(id_release: int):
     this = pressings.get(id_release, {"id_release": id_release, "genres": (), "styles": ()})
     close = record.close(pressings)
     first = next((artist for artist in release["artists"] if artist["name_artist"]), None)
+    songs = Songs(file_db=file_db).of_record(id_release)
     return render_template(
         "collection_items/collection_item.html",
         item=release,
@@ -461,7 +463,7 @@ def collection_item(id_release: int):
         people=People(file_db=file_db).with_others(id_release=id_release),
         makers=People(file_db=file_db).makers_of(id_release),
         in_scenes=Scenes(file_db=file_db).of_record(id_release),
-        turntable=sides(release["tracks"], release["videos"]),
+        turntable=sides([track | {"song": songs.get(place)} for place, track in enumerate(release["tracks"])], release["videos"]),
         pressings=record.pressings(),
         close=close,
         goes_on=goes_on_with(file_db, record, pressings),
@@ -595,6 +597,38 @@ def in_the_shop_search():
     # So the way back from an album leads to what was found, and so does choosing a button
     answer.headers["HX-Replace-Url"] = url_for("in_the_shop", q=found["text"] if found else None, mine=request.args.get("mine"))
     return answer
+
+
+@app.route("/songs")
+def songs():
+    """The songs that are there by more than one artist, or those with a text in their title (`q`)."""
+    db = Songs(file_db=file_db)
+    return render_template(
+        "songs/songs.html", found=db.find(request.args.get("q", "")), has_looked=db.has_looked(), title="Songs",
+    )
+
+
+@app.route("/songs_search")
+def songs_search():
+    """HTMX: the songs with what you type (`q`) in their title."""
+    found = Songs(file_db=file_db).find(request.args.get("q", ""))
+    answer = make_response(render_template("songs/songs_found.html", found=found))
+    # So the way back from a song leads to what was found
+    answer.headers["HX-Replace-Url"] = url_for("songs", q=found["text"] or None)
+    return answer
+
+
+@app.route("/song/<key>")
+def song(key: str):
+    """Page of a song, with the albums that have it.
+
+    Args:
+        key (str): What a load calls it: its title, and who wrote it when there is another song with that title.
+    """
+    found = Songs(file_db=file_db).song(key)
+    if found is None:
+        abort(404)
+    return render_template("songs/song.html", song=found, title=found["title"])
 
 
 @app.route("/discover_more")
