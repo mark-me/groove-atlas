@@ -8,9 +8,18 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ⚠️ Update notes
+
+- For the [families](../user/connections.md#families), [start a load](../user/connect-discogs.md#load).
+
 ### ✨ Added
 
 - [**When did you last play this one?**](../user/home.md#forgotten), on the first page, shows a record you may have forgotten and why it is this one, another each day. No load is needed ([#343](https://github.com/mark-me/groove-atlas/issues/343)).
+- [**Families**](../user/connections.md#families), on the tab **Scenes**, shows which of your bands and artists belong together as members went from one to another. Each family is a map, and choosing someone says on which of your albums they play ([#341](https://github.com/mark-me/groove-atlas/issues/341)).
+
+### 🩹 Fixed
+
+- In Firefox, choosing a style on [the map of styles](../user/connections.md#styles) with the keyboard goes to what is chosen, below the map, as in other browsers.
 
 ## 📦 v0.14.1 {#v0141}
 

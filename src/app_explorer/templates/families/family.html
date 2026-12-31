@@ -1,0 +1,97 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+{% import 'macro_cards.html' as card_macro -%}
+{% import 'people/macro_people.html' as people_macro with context -%}
+{% import 'scenes/macro_scenes.html' as scene_macro -%}
+
+{# The same page with someone else chosen. The id brings back the focus #}
+{% macro choose(point) -%}
+  {% set address = url_for('family', id_artist=family.id_family, who=point.id_artist) %}href="{{ address }}" hx-get="{{ address }}"
+{%- endmacro %}
+
+{% macro short(name) %}{{ name if name|length <= 24 else name[:23] ~ '…' }}{% endmacro %}
+
+{# "On 3 albums by Pixies", or of who it is themself #}
+{% macro on(tie) %}{% if tie.is_own %}{{ card_macro.albums(tie.records|length) }} of their own{% else %}On {{ card_macro.albums(tie.records|length) }} by {% if caller %}{{ caller() }}{% else %}{{ tie.artist.name_artist }}{% endif %}{% endif %}{% endmacro %}
+
+{% macro covers(records) %}
+  {% set shown = 6 %}
+  <ul class="family-covers">{% for record in records[:shown] %}<li><a href="{{ url_for('collection_item', id_release=record.id_release) }}" title="{{ record.title }}{% if record.year %}, {{ record.year }}{% endif %}"><img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="64" height="64" loading="lazy" alt="{{ record.title }}" /></a></li>{% endfor %}</ul>
+  {% if records|length > shown %}<p class="text-body-secondary">And {{ records|length - shown }} more</p>{% endif %}
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/families.css') }}" />
+<script type="module" src="{{ url_for('static', filename='families.js') }}"></script>
+{% set chosen = family.chosen %}
+<header class="scene-head">
+  <p><a href="{{ url_for('families') }}">← All families</a></p>
+  <h1>The family of {{ scene_macro.names(family.names) }} {{ what('family') }}</h1>
+  <p>The covers are artists on your shelf. In coral is who played with more than one of them. Choose one to see how.</p>
+</header>
+
+<div id="family" hx-target="#family" hx-select="#family" hx-swap="outerHTML show:none" hx-push-url="true" hx-sync="this:replace">
+  <div class="family-desk">
+    <div class="family-sky" tabindex="-1">
+      <svg viewBox="0 0 {{ family.width }} {{ family.height }}" style="--natural: {{ family.width|round|int }}px" role="group" aria-label="The family as a map">
+        <g aria-hidden="true">
+          {% for line in family.lines %}<line x1="{{ line.from.x }}" y1="{{ line.from.y - (13 if line.from.is_artist else 0) }}" x2="{{ line.to.x }}" y2="{{ line.to.y - 13 }}"{% if line.is_lit %} class="is-lit"{% endif %} />{% endfor %}
+        </g>
+        {% for point in family.points %}
+        <a id="who-{{ point.id_artist }}" {{ choose(point) }} aria-label="{{ point.name_artist }}" class="{{ 'is-artist' if point.is_artist else 'is-person' }}{{ ' ties' if point.ties }}{{ ' is-lit' if point.is_lit }}"{% if point.id_artist == chosen.id_artist %} aria-current="true"{% endif %}>
+          <title>{{ point.name_artist }}</title>
+          {% if point.is_artist %}
+          {% set record = point.records|first %}
+          <clipPath id="round-{{ point.id_artist }}"><circle cx="{{ point.x }}" cy="{{ point.y - 13 }}" r="42" /></clipPath>
+          <circle class="family-back" cx="{{ point.x }}" cy="{{ point.y - 13 }}" r="42" />
+          <image href="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" x="{{ point.x - 42 }}" y="{{ point.y - 55 }}" width="84" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#round-{{ point.id_artist }})" />
+          <circle class="family-edge" cx="{{ point.x }}" cy="{{ point.y - 13 }}" r="42" />
+          <text x="{{ point.x }}" y="{{ point.y + 49 }}">{{ short(point.name_artist) }}</text>
+          {% else %}
+          {% set wide = [point.name_artist|length, 24]|min * 8.6 + 28 %}
+          <rect class="family-back" x="{{ point.x - wide / 2 }}" y="{{ point.y - 17 }}" width="{{ wide }}" height="34" rx="17" />
+          <rect class="family-name" x="{{ point.x - wide / 2 }}" y="{{ point.y - 17 }}" width="{{ wide }}" height="34" rx="17" />
+          <text x="{{ point.x }}" y="{{ point.y + 5 }}">{{ short(point.name_artist) }}</text>
+          {% endif %}
+        </a>
+        {% endfor %}
+      </svg>
+    </div>
+
+    <section class="family-card" aria-labelledby="chosen">
+      <h2 id="chosen" tabindex="-1">{{ chosen.name_artist }}</h2>
+      {% if chosen.ties %}
+      {% for tie in chosen.ties %}
+      <h3>{% call on(tie) %}<a {{ choose(tie.artist) }}>{{ tie.artist.name_artist }}</a>{% endcall %}</h3>
+      {{ covers(tie.records) }}
+      {% endfor %}
+      {% else %}
+      <p>{{ card_macro.albums(chosen.records|length) }} of yours</p>
+      {{ covers(chosen.records) }}
+      {% endif %}
+      {% if chosen.tied_by %}
+      <h3>Played by</h3>
+      <ul>
+        {% for person in chosen.tied_by %}
+        <li><a {{ choose(person) }}>{{ person.name_artist }}</a>, also {% for tie in person.ties if tie.artist.id_artist != chosen.id_artist %}{% if tie.is_own %}on their own{% else %}with {{ tie.artist.name_artist }}{% endif %}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if chosen.has_page %}<p><a class="pill" href="{{ people_macro.to_person(chosen) }}">Open the page</a></p>{% endif %}
+    </section>
+  </div>
+
+  <details class="family-list">
+    <summary>All of it as a list</summary>
+    <ul>
+      {% for person in family.people %}
+      <li>
+        <a {{ choose(person) }}>{{ person.name_artist }}</a>
+        <ul>{% for tie in person.ties %}<li>{{ on(tie) }}: {% for record in tie.records %}<a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+</div>
+{% endblock %}
