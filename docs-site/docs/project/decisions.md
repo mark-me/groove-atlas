@@ -105,3 +105,11 @@ A decision that a test checks names the test. The others are checked when a chan
 **Why:** Records that exist say more than made-up ones. Discogs gives its images for personal use, and the guide is public. What a collection is worth is nobody else's business.
 
 **Rules out:** a cover or a face in the documentation that can be recognised; prices or the value of a real collection in it.
+
+### D11 · Another source only when the owner turns it on {#d11}
+
+**Decided:** What the app shows comes from Discogs. Something that Discogs does not have may come from another source, when the owner turns that on. The settings say, next to the switch, which source it is and what it gets to know. Only what is needed to ask goes there, such as the number of an artist at Discogs, and nothing about the owner.
+
+**Why:** Where an artist comes from is not at Discogs, and is worth knowing. But the numbers of all artists together say whose shelf it is, and who asks something of a company or a foundation should know that they do.
+
+**Rules out:** a source that is on without a choice; one that needs an account or a key for what the app can do without; looking someone up by name, which finds namesakes; a load that fails because another source does.
