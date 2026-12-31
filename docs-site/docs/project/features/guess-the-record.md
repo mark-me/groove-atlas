@@ -47,10 +47,6 @@ The pictures are mock-ups with a real collection. In the second one the covers a
 - **Sound.** The app plays no music by itself, and the videos at Discogs show the title.
 - **A clock.**
 
-## Open questions
-
-- **One kind of question, or both?** The advice is both. The covers are for everyone in the room, the players for who knows the records.
-
 ## Done when
 
 - [ ] Each question has one right answer, checked by a test

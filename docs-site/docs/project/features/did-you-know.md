@@ -56,10 +56,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Facts from elsewhere**, about an artist or an album. The app knows only what Discogs says about your records.
 - **Sentences written by a language model.** Each kind has a fixed sentence.
 - **Keeping which you have seen.**
-
-## Open questions
-
-- **How does it look?** A card with the covers, or one line below the search. The advice is the card: the covers make you curious, and a line is soon overlooked.
+- **One line below the search**, without covers. It was tried, and is soon overlooked.
 
 ## Done when
 
