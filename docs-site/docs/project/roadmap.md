@@ -34,6 +34,15 @@ Where your records come from: the room, the press and the vinyl itself. Needs a 
 - **The pressing plants**: which factory made your records, and when · [Design](features/plants.md) · [#391](https://github.com/mark-me/groove-atlas/issues/391)
 - **How many backups to keep**: fewer than now, and you choose · [Design](features/backups.md) · [#392](https://github.com/mark-me/groove-atlas/issues/392)
 
+## v0.20.0 · Find your way {#v0200}
+
+The app has grown. This makes what is in it easy to find, and to come across. No new load is needed.
+
+- **Search from every page**: also for songs, instruments, studios and pressing plants · [Design](features/search-everywhere.md) · [#397](https://github.com/mark-me/groove-atlas/issues/397)
+- **Did you know?**: each day something about your own collection, on Home · [Design](features/did-you-know.md) · [#398](https://github.com/mark-me/groove-atlas/issues/398)
+- **The menu gets a part for playing**: all that helps to choose a record in one place · [Design](features/play.md) · [#399](https://github.com/mark-me/groove-atlas/issues/399)
+- **Guess the record**: a game with your own records, for when there are guests · [Design](features/guess-the-record.md) · [#400](https://github.com/mark-me/groove-atlas/issues/400)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:

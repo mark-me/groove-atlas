@@ -92,6 +92,10 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.19.0](../roadmap.md#v0190) | [What is special about your pressing](pressing.md) | Planned | [#390](https://github.com/mark-me/groove-atlas/issues/390) |
 | [v0.19.0](../roadmap.md#v0190) | [The pressing plants](plants.md) | Planned | [#391](https://github.com/mark-me/groove-atlas/issues/391) |
 | [v0.19.0](../roadmap.md#v0190) | [How many backups to keep](backups.md) | Planned | [#392](https://github.com/mark-me/groove-atlas/issues/392) |
+| [v0.20.0](../roadmap.md#v0200) | [Search from every page](search-everywhere.md) | Planned | [#397](https://github.com/mark-me/groove-atlas/issues/397) |
+| [v0.20.0](../roadmap.md#v0200) | [Did you know?](did-you-know.md) | Planned | [#398](https://github.com/mark-me/groove-atlas/issues/398) |
+| [v0.20.0](../roadmap.md#v0200) | [The menu gets a part for playing](play.md) | Planned | [#399](https://github.com/mark-me/groove-atlas/issues/399) |
+| [v0.20.0](../roadmap.md#v0200) | [Guess the record](guess-the-record.md) | Planned | [#400](https://github.com/mark-me/groove-atlas/issues/400) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
