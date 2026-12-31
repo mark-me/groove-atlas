@@ -1,0 +1,169 @@
+/* The instruments on a stage and as a list, and the page of one with who plays it */
+.instruments {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.stage {
+    border-radius: var(--panel-corners);
+    background: var(--groove-night);
+    overflow-x: auto;
+}
+
+/* On a small screen it moves sideways, so that the names can be read */
+.stage svg {
+    display: block;
+    width: 100%;
+    min-width: 64rem;
+    max-width: 80rem;
+    margin: 0 auto;
+}
+
+.stage path {
+    fill: none;
+    stroke: #0F3036;
+}
+
+.stage circle {
+    fill: var(--groove-yellow);
+}
+
+.stage a {
+    text-decoration: none;
+}
+
+.stage a:hover circle {
+    fill: var(--groove-coral);
+}
+
+.stage text {
+    fill: #F1F5F6;
+    font-size: 12px;
+    text-anchor: middle;
+}
+
+.stage .stage-name {
+    fill: var(--groove-coral);
+    font-family: Righteous, sans-serif;
+    font-size: 13px;
+}
+
+.stage .stage-number {
+    fill: var(--groove-night);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.instruments-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+}
+
+.instruments-list section {
+    padding: 1rem 1.125rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-dusk);
+}
+
+.instruments-list h2 {
+    margin: 0 0 .5rem;
+    font-size: 1.125rem;
+}
+
+.instruments-list ul,
+.instrument-players {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.instruments-list li a {
+    display: flex;
+    position: relative;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    border-top: 1px solid var(--bs-border-color);
+    color: #F1F5F6;
+    text-decoration: none;
+}
+
+.instruments-list li a:hover {
+    text-decoration: underline;
+}
+
+.instruments-list b {
+    color: var(--groove-yellow);
+    font-weight: 500;
+}
+
+/* On how many albums, next to the instrument on the most */
+.instruments-list i {
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    min-width: 3px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--groove-yellow);
+}
+
+.instruments-list summary {
+    width: fit-content;
+    margin-top: .75rem;
+}
+
+.instruments-list details[open] summary {
+    margin-bottom: .75rem;
+}
+
+.instrument-players {
+    margin-bottom: 1.5rem;
+}
+
+.instrument-players li {
+    display: grid;
+    grid-template-columns: 3.5rem 13rem minmax(0, 1fr);
+    gap: .75rem 1rem;
+    align-items: center;
+    padding: .75rem 0;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.instrument-players li > img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.instrument-players li > div {
+    overflow-wrap: anywhere;
+}
+
+.instrument-players span {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.instrument-covers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    align-items: center;
+}
+
+.instrument-covers img {
+    display: block;
+    border-radius: .1875rem;
+    object-fit: cover;
+}
+
+@media (max-width: 575.98px) {
+    .instruments { flex-direction: column-reverse; }
+    .instrument-players li { grid-template-columns: 3.5rem minmax(0, 1fr); }
+    .instrument-covers { grid-column: 1 / -1; }
+}

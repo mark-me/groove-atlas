@@ -1,6 +1,11 @@
 {% import 'people/macro_people.html' as people_macro -%}
 {% from 'macro_help.html' import what -%}
 
+{# What someone plays, each with a link to the page of the instrument #}
+{% macro plays(parts) -%}
+  {% for part in parts %}{% if part.key %}<a href="{{ url_for('instrument', key=part.key) }}">{{ part.name }}</a>{% else %}{{ part.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}
+
 {# Someone on a record or an album, with the covers of your records they are on #}
 {% macro player(person, text) %}
     <li>

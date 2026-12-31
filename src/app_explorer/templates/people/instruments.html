@@ -1,0 +1,52 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+{% from 'macro_cards.html' import albums -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
+{% import 'people/macro_people.html' as people_macro with context -%}
+
+{% macro row(one, most) %}<li><a href="{{ url_for('instrument', key=one.key) }}"><span>{{ one.name }}</span><b>{{ '{:,}'.format(one.qty) }}<span class="visually-hidden"> {{ 'album' if one.qty == 1 else 'albums' }}</span></b><i style="width: {{ (one.qty / most * 100)|round(1) }}%"></i></a></li>{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/instruments.css') }}" />
+{{ people_macro.switch('instruments') }}
+<h1 class="h3">Who plays what {{ what('instruments') }}</h1>
+{% if found.sections %}
+{% set most = found.sections|map(attribute='instruments')|map('first')|map(attribute='qty')|max %}
+<p>{{ found.qty }} {{ 'instrument' if found.qty == 1 else 'instruments' }}, on {{ '{:,}'.format(found.qty_albums) }} of your {{ albums(found.qty_all) }}.{% if found.qty_albums < found.qty_all %} Of the others Discogs does not say who plays what.{% endif %}</p>
+<div class="instruments">
+  {# The list has the same, for the keyboard and for who does not see it #}
+  {% set stage = found.stage %}
+  <div class="stage" aria-hidden="true">
+    <svg viewBox="0 0 {{ stage.width }} {{ stage.height }}">
+      {% for section in stage.sections %}
+      <path d="{{ section.path }}" stroke-width="{{ stage.thick }}" />
+      {% for line in section.lines %}<text class="stage-name" x="{{ line.x }}" y="{{ line.y }}">{{ line.text }}</text>{% endfor %}
+      {% for one in section.instruments %}
+      <a href="{{ url_for('instrument', key=one.key) }}" tabindex="-1"><title>{{ one.name }}: {{ albums(one.qty) }}</title><circle cx="{{ one.x }}" cy="{{ one.y }}" r="{{ one.r }}" />{% if one.has_number %}<text class="stage-number" x="{{ one.x }}" y="{{ one.y + 4 }}">{{ one.qty }}</text>{% endif %}{% for line in one.lines %}<text x="{{ one.x }}" y="{{ line.y }}">{{ line.text }}</text>{% endfor %}</a>
+      {% endfor %}
+      {% endfor %}
+    </svg>
+  </div>
+  <div class="instruments-list">
+    {% for section in found.sections %}
+    <section>
+      <h2>{{ section.name }}</h2>
+      <ul>{% for one in section.instruments[:qty_listed] %}{{ row(one, most) }}{% endfor %}</ul>
+      {% if section.instruments|length > qty_listed %}
+      <details>
+        <summary class="pill">{{ section.instruments|length - qty_listed }} more<span class="visually-hidden">: {{ section.name }}</span></summary>
+        <ul>{% for one in section.instruments[qty_listed:] %}{{ row(one, most) }}{% endfor %}</ul>
+      </details>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+{% call nothing('satellite') %}
+<p>Discogs does not say for any of your albums who plays what.</p>
+<p>{{ way_out(url_for('people'), 'To everyone by name') }}</p>
+{% endcall %}
+{% endif %}
+{% endblock %}

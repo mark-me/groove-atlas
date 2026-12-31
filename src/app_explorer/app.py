@@ -22,6 +22,7 @@ from app_explorer.analytics import (
     PHONE,
     QTY_GALAXY,
     QTY_JUST_IN,
+    QTY_LISTED,
     QTY_NEARLY,
     QTY_NEW,
     QTY_PER_ARTIST,
@@ -40,6 +41,7 @@ from app_explorer.analytics import (
     Evening,
     Families,
     Figures,
+    Instruments,
     Labels,
     Network,
     People,
@@ -933,6 +935,27 @@ def person(id_artist: int):
         in_scenes=Scenes(file_db=file_db).of_person(id_artist),
         title=found["name_artist"],
     )
+
+
+@app.route("/instruments")
+def instruments():
+    """The instruments on the records, on a stage and as a list."""
+    return render_template(
+        "people/instruments.html", found=Instruments(file_db=file_db).on_stage(), qty_listed=QTY_LISTED, title="Who plays what",
+    )
+
+
+@app.route("/instrument/<key>")
+def instrument(key: str):
+    """Page of an instrument, with who plays it. With a `page` it has all players, and otherwise the first.
+
+    Args:
+        key (str): What the instrument is called in the address, such as "double-bass".
+    """
+    found = Instruments(file_db=file_db).instrument(key, request.args.get("page", type=int))
+    if found is None:
+        abort(404)
+    return render_template("people/instrument.html", instrument=found, title=found["name"])
 
 
 @app.route("/scenes")

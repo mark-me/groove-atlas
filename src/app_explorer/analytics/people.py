@@ -2,6 +2,7 @@
 
 from collections import Counter
 
+from app_explorer.instruments import key_of, parts_played
 from app_explorer.missing import SQL_PRESSINGS
 from app_explorer.names import NOBODY, name_without_page, plain_name
 from app_explorer.roles import is_producer, made, on_the_record, plays, work_order
@@ -326,11 +327,15 @@ class People(DBStorage):
             id_release (int): The id of the record.
 
         Returns:
-            list: Each person once, by name, with their `roles` and picture. Not who only produced it: that
-                is in `makers_of`.
+            list: Each person once, by name, with their `roles` and picture, and what they `play`: per role what it is
+                called (`name`) and the `key` of the instrument, None for what is none. Not who only produced it: that is
+                in `makers_of`.
         """
-        credits = self._credits("AND c.id_release = :id", per_pressing=True, id=id_release)
-        people = [self._who(credit) | {"roles": credit["roles"]} for credit in credits if any(map(plays, credit["roles"]))]
+        credits = self._credits("AND c.id_release = :id", per_pressing=True, counting=parts_played, id=id_release)
+        people = [
+            self._who(credit) | {"roles": list(dict.fromkeys(part for part, _ in credit["roles"])), "play": _named(credit["roles"])}
+            for credit in credits if any(plays(part) for part, _ in credit["roles"])
+        ]
         self._add_pictures(people)
         return sorted(people, key=lambda p: (p["name_artist"].casefold(), p["id_artist"]))
 
@@ -598,6 +603,17 @@ class People(DBStorage):
             if row["id_release"] in records:
                 records[row["id_release"]]["artists"].append(row)
         return records
+
+
+def _named(parts: list) -> list:
+    """What someone plays by the `parts` of their roles, each once: "Hammond Organ" for an "Organ [Hammond]"."""
+    names = {}
+    for part, instrument in parts:
+        known = instrument is not None
+        # Another word for it stays as it is on the sleeve, unless the remark says what it is
+        is_other = known and instrument not in dict(parts_played(part)).values()
+        names.setdefault(instrument if is_other else part, key_of(instrument) if known else None)
+    return [{"name": name, "key": key} for name, key in names.items()]
 
 
 def _roles_on(credits: list) -> dict:

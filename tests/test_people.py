@@ -312,8 +312,10 @@ def test_a_record_leads_to_its_people(load, client):
     part = page.partition('id="people"')[2].partition("</section>")[0]
 
     # Bob made the artwork
-    assert re.findall(r'<a href="([^"]+)">([^<]+)</a><span>([^<]+)</span>', part) == [
-        ("/person/3", "Ann O&#39;Neil", "Bass, Guitar")
+    assert re.findall(r'<a href="([^"]+)">([^<]+)</a>', part) == [
+        ("/person/3", "Ann O&#39;Neil"),
+        ("/instrument/bass", "Bass"),
+        ("/instrument/guitar", "Guitar"),
     ]
     assert client.get("/person/3").status_code == 200
 
