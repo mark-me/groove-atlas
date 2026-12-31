@@ -552,3 +552,61 @@ p .several { display: inline; }
         border-radius: 2.25rem .75rem 0 0;
     }
 }
+
+/* When there is nothing to show: macro_nothing.html. Next to each other, so a search field stays in sight on a phone */
+.nothing {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+    max-width: 36rem;
+    margin: 1.5rem auto;
+}
+
+.nothing svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.nothing p {
+    margin: 0 0 .75rem;
+    overflow-wrap: anywhere;
+}
+
+.nothing p:last-child {
+    margin: 0;
+}
+
+.nothing .is-yellow { fill: var(--groove-yellow); }
+.nothing .is-coral { fill: var(--groove-coral); }
+.nothing .is-cream { fill: var(--groove-cream); }
+.nothing .is-blue { fill: var(--groove-dusk); }
+.nothing .is-night { fill: var(--groove-night); }
+.nothing .is-sweep { fill: var(--groove-teal); opacity: .35; }
+
+.nothing .is-line,
+.nothing .is-dashed,
+.nothing .is-rope {
+    fill: none;
+    stroke: var(--groove-teal);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.nothing .is-dashed {
+    stroke: #5F8A91;
+    stroke-dasharray: 3 5;
+}
+
+.nothing .is-rope {
+    stroke: var(--groove-coral);
+    stroke-width: 3;
+}
+
+@media (min-width: 576px) {
+    .nothing {
+        grid-template-columns: 8.75rem minmax(0, 1fr);
+        gap: 2rem;
+    }
+}

@@ -30,7 +30,8 @@ def test_a_search_without_a_match_is_empty(load, client, page, text):
 
     assert answer.status_code == 200
     assert "in your collection has" in answer.text
-    assert "href=" not in answer.text
+    # Only the way back
+    assert re.findall(r'href="([^"]*)"', answer.text) == [page.removesuffix("_search")]
 
 
 def test_a_collection_of_one_has_all_its_pages(load, client):

@@ -67,7 +67,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.13.0](../roadmap.md#v0130) | [Where your music comes from](places.md) | Done | [#306](https://github.com/mark-me/groove-atlas/issues/306) |
 | [v0.13.0](../roadmap.md#v0130) | [The page of a label](label-page.md) | Done | [#307](https://github.com/mark-me/groove-atlas/issues/307) |
 | [v0.13.0](../roadmap.md#v0130) | [Help on the page itself](help-on-the-page.md) | Done | [#295](https://github.com/mark-me/groove-atlas/issues/295) |
-| [v0.13.0](../roadmap.md#v0130) | [When there is nothing to show](nothing-to-show.md) | Planned | [#308](https://github.com/mark-me/groove-atlas/issues/308) |
+| [v0.13.0](../roadmap.md#v0130) | [When there is nothing to show](nothing-to-show.md) | Done | [#308](https://github.com/mark-me/groove-atlas/issues/308) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |

@@ -65,7 +65,7 @@ async function show(link) {
 }
 
 document.addEventListener('click', event => {
-    const link = event.target.closest('.what');
+    const link = event.target.closest('[data-help]');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !get('help-panel').showPopover) return;
     event.preventDefault();
     show(link);

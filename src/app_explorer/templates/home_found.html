@@ -1,5 +1,6 @@
 {# What the search on the first page found. home.html has it too, for an address with a text #}
 {% from 'macro_cards.html' import albums, several %}
+{% from 'macro_nothing.html' import nothing, way_out -%}
 {% macro first_of(shown, qty) %}{% if qty > shown|length %}<p class="mt-3 small text-body-secondary">The first {{ shown|length }} of {{ '{:,}'.format(qty) }}. Type more to find fewer.</p>{% endif %}{% endmacro %}
 {% if found.artists %}
 <section id="found-artists" class="mb-4">
@@ -35,5 +36,8 @@
 </section>
 {% endif %}
 {% if not found.artists and not found.records and not found.labels %}
+{% call nothing('satellite') %}
 <p>No artist, record or label in your collection has “{{ found.text }}” in its name.</p>
+<p>{{ way_out(url_for('home'), 'Clear the search') }}</p>
+{% endcall %}
 {% endif %}

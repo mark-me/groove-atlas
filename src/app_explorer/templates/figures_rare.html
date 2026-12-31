@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% from 'macro_help.html' import what -%}
+{% from 'macro_nothing.html' import nothing, read_about, way_out with context -%}
 {# Your records that many want and few have. analytics/wanted.py says how long the queues are #}
 {% from 'macro_cards.html' import both_years, day, records -%}
 {% macro ratio(number) %}{{ '{:,.0f}'.format(number) if number >= 10 else ('%.1f'|format(number))|replace('.0', '') }}{% endmacro %}
@@ -47,12 +48,18 @@
     </details>
     <p class="small text-body-secondary mt-2 mb-0">This is about your pressing, not the album: a first pressing can be rare while the album is not.</p>
   {% else %}
+    {% call nothing('queue') %}
     <p>None of your records is wanted by {{ wanted.least }} people or more.</p>
+    <p>{{ read_about('rare', 'Read what counts') }}</p>
+    {% endcall %}
   {% endif %}
   {% if wanted.records and wanted.too_few %}<p class="small text-body-secondary mt-2 mb-0">{{ records(wanted.too_few) }} that fewer than {{ wanted.least }} people want {{ 'does' if wanted.too_few == 1 else 'do' }} not count, as a few people more or less would change the order too much.</p>{% endif %}
   {% if wanted.unknown %}<p class="small text-body-secondary mt-2 mb-0">Of {{ records(wanted.unknown) }} the last load has no numbers.</p>{% endif %}
 </section>
 {% else %}
-<p class="mt-3">Which of your records are rare and wanted comes with the next load.</p>
+{% call nothing('queue') %}
+<p>Which of your records are rare and wanted comes with the next load.</p>
+<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>
+{% endcall %}
 {% endif %}
 {% endblock %}

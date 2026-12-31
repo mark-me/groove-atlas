@@ -1,0 +1,28 @@
+{# When there is nothing to show: a small picture, one sentence that says why, and one button for what you can do.
+   The sentence is what is between the tags of the call. `picture` is one of those below; it says nothing that the
+   sentence does not #}
+{% macro nothing(picture) %}
+<div class="nothing">
+  <svg viewBox="0 0 120 90" width="120" height="90" aria-hidden="true">
+    {% if picture == 'satellite' %}
+    <g transform="rotate(-24 62 44)"><path class="is-blue" d="M4 34h34v20H4zM86 34h34v20H86z" /><path class="is-line" d="M15 34v20M27 34v20M97 34v20M109 34v20M38 44h10M76 44h10M62 60v8" /><rect class="is-cream" x="48" y="30" width="28" height="28" rx="6" /><circle class="is-night" cx="62" cy="44" r="7" /><path class="is-coral" d="M50 68a12 9 0 0 0 24 0z" /></g>
+    <path class="is-dashed" d="M66 80a16 16 0 0 0 14-9M69 88a25 25 0 0 0 20-13" />
+    {% elif picture == 'radar' %}
+    <circle class="is-night" cx="60" cy="45" r="42" /><circle class="is-line" cx="60" cy="45" r="42" /><circle class="is-line" cx="60" cy="45" r="28" /><circle class="is-line" cx="60" cy="45" r="14" /><path class="is-line" d="M60 3v84M18 45h84" /><path class="is-sweep" d="M60 45 89.700 15.300A42 42 0 0 1 102 45z" /><circle class="is-coral" cx="60" cy="45" r="3" />
+    {% elif picture == 'stars' %}
+    <path class="is-dashed" d="M22 26 52 58M52 58 96 30" /><path class="is-yellow" d="M22 14q2 10 12 12q-10 2-12 12q-2-10-12-12q10-2 12-12zM96 20q1.500 8.500 10 10q-8.500 1.500-10 10q-1.500-8.500-10-10q8.500-1.500 10-10z" /><path class="is-coral" d="M52 44q2.500 11.500 14 14q-11.500 2.500-14 14q-2.500-11.500-14-14q11.500-2.500 14-14z" /><circle class="is-cream" cx="64" cy="14" r="2" /><circle class="is-cream" cx="104" cy="70" r="2.500" /><circle class="is-cream" cx="16" cy="70" r="2" />
+    {% elif picture == 'queue' %}
+    <path class="is-line" d="M8 80h104" /><path class="is-cream" d="M27 30h4v46h-4zM85 30h4v46h-4zM20 76h18v4H20zM78 76h18v4H78z" /><circle class="is-yellow" cx="29" cy="26" r="6" /><circle class="is-yellow" cx="87" cy="26" r="6" /><path class="is-rope" d="M31 36q27 30 54 0" />
+    {% elif picture == 'globe' %}
+    <circle class="is-blue" cx="60" cy="38" r="32" /><path class="is-line" d="M28 38h64M33 22h54M33 54h54M60 6v64M60 6c-20 16-20 48 0 64M60 6c20 16 20 48 0 64" /><path class="is-rope" d="M36 8a40 40 0 1 0 54 56" /><path class="is-cream" d="M58 76h4v6h14v4H44v-4h14z" />
+    {% endif %}
+  </svg>
+  <div>{{ caller() }}</div>
+</div>
+{% endmacro %}
+
+{# The button: what you can do about it #}
+{% macro way_out(address, text) %}<a class="pill" href="{{ address }}">{{ text }}</a>{% endmacro %}
+
+{# The same for what the guide says about it. help.js shows that in the panel, as it does for a ? #}
+{% macro read_about(part, text) %}<a class="pill" href="{{ help_about(part).address }}" target="groove-atlas-help" data-help="{{ help_about(part).name }}">{{ text }}</a>{% endmacro %}
