@@ -4,7 +4,7 @@ icon: lucide/compass
 
 # Discover
 
-**What do I miss, what do I play tonight, and do I have this one already?** **Discover** has three tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have. **[In the shop](#shop)** is for on your phone, with a record in your other hand.
+**What do I miss, what do I play tonight, and do I have this one already?** **Discover** has four tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have. **[In the shop](#shop)** is for on your phone, with a record in your other hand. **[Songs](#songs)** has the songs you have by more than one artist.
 
 The first tab holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
 
@@ -125,6 +125,24 @@ There are no prices: what a shop asks depends on the pressing and its state.
 
 !!! note "It needs a connection"
     The page comes from your own server, as every page does. Without reception there is no list.
+
+## 🎵 Songs {#songs}
+
+The tab **Songs** has the songs you have by more than one artist, those by the most artists first. Type a part of a title to find one. On [the page of a record](collection.md#record), **on 19 more** behind a track says on how many of your albums by others that song is too, and leads to its page.
+
+It comes with a load: until the first one after an update to this version, the tab says so.
+
+### The page of a song {#song}
+
+Your versions from old to new, each with its artist, its place on the record and its video when there is one.
+
+![The page of My Funny Valentine: who wrote it, and below that your albums that have it from old to new, each with its year, artist and place on the record](../images/screens/song.webp){ .screenshot loading=lazy }
+
+- **The same song** has the same title and a writer in common. Two songs with one title have a page each.
+- **The title** leaves out what is in brackets, such as "(Live)". Capitals, accents and signs do not matter.
+- **The same title** has the versions of which Discogs does not say who wrote them.
+- **The year** is that of the album, which can be long after the recording.
+- **An album is there once**, whatever pressings you have. Records by various artists are not in it.
 
 ## 🎧 An album you miss {#album}
 

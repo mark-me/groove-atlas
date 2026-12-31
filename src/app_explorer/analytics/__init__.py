@@ -29,6 +29,7 @@ from .radar import QTY_PHONE, radar
 from .ring import PHONE, WIDE
 from .scenes import Scenes
 from .search import search
+from .songs import Songs
 from .shop import Shop
 from .styles import Styles
 from .today import Today

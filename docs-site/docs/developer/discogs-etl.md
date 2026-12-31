@@ -150,6 +150,7 @@ In this order:
 | `DeriveOpenStars` | `open_star` and `open_star_next`: [where the albums you miss belong](#open-stars) in those galaxies |
 | `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
 | `DeriveFamilies` | `family`, `family_artist`, `family_person` and `family_tie`: [the families](#families), artists tied by members who went between them |
+| `DeriveSongs` | `song` and `song_track`: [the songs](#songs) that are there by more than one artist |
 
 ### The network of artists {#network}
 
@@ -268,6 +269,15 @@ With 1,412 albums it takes 3 seconds, nearly all of it for reading the credits.
 3. **The map**: sixteen ways to draw it, each also turned on its side, with everyone moved apart until nobody is over another. The one with the fewest lines that cross or run behind someone stays. The size of a cover and of a letter are those of `static/css/families.css`.
 
 A family has the id of the artist with the most albums, and that of another artist in it leads there. With 1,412 albums it takes a second or two.
+
+### The songs {#songs}
+
+`songs.py` has the rules, without a database, and `DeriveSongs` reads and stores. The rules are in [the design](../project/features/same-song.md).
+
+1. **The title**: tracks go together by their title without brackets, as `compare.py` folds it. That is what the search of **In the shop** uses too. What is no song, such as "Intro", is left out.
+2. **The writers**: those of the track, or else those named with the whole record. They are compared by their last names, as Discogs has "Rodgers & Hart" as someone else than each of them.
+3. **The songs**: albums that share a writer are one song. With one song of that title, the albums without a writer go below it; with several, they are a page by themselves.
+4. **By others**: only a song that two albums by different artists have is kept.
 
 ## 🌍 Asking Wikidata {#places}
 

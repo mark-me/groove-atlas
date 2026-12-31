@@ -121,6 +121,7 @@
 
 .players-others {
     display: flex;
+    flex-wrap: wrap;
     grid-column: 1 / -1;
     gap: .5rem;
     align-items: center;
@@ -267,6 +268,15 @@
 
 .turntable-tracks .is-on b {
     color: var(--groove-yellow);
+}
+
+.turntable-song {
+    flex: none;
+    min-height: 2rem;
+    padding: .125rem .75rem;
+    border-color: var(--groove-coral);
+    color: var(--groove-coral);
+    font-size: .875rem;
 }
 
 .record-listen {

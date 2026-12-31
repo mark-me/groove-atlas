@@ -1,0 +1,20 @@
+{% from 'macro_cards.html' import albums, between -%}
+<p class="visually-hidden" role="status">{{ '{:,}'.format(found.qty) }} {{ 'song' if found.qty == 1 else 'songs' }}</p>
+{% if found.songs %}
+<ul class="songs">
+  {% for song in found.songs %}
+  <li>
+    <div>
+      <h2><a href="{{ url_for('song', key=song.key) }}">{{ song.title }}</a></h2>
+      {% if song.writers %}<p>{{ song.writers[:4]|join(', ') }}{% if song.writers|length > 4 %} and others{% endif %}</p>{% endif %}
+    </div>
+    <span>{{ albums(song.qty_albums) }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% if found.qty > found.songs|length %}<p class="text-body-secondary">And {{ '{:,}'.format(found.qty - found.songs|length) }} more. Type {{ 'more of' if found.text else 'a part of' }} the title to find one.</p>{% endif %}
+{% elif found.text %}
+<p><b>Nothing found.</b> You have no song with this in its title by more than one artist.</p>
+{% else %}
+<p>There are no songs in your collection that you have by more than one artist.</p>
+{% endif %}

@@ -52,6 +52,18 @@ def sides(tracks: list, videos: list) -> dict:
     }
 
 
+def to_track(titles: list, videos: list) -> dict:
+    """The videos of each track, by its place in the list.
+
+    Args:
+        titles (list): The titles of the tracks of a record.
+        videos (list): Its videos, each with a `title`.
+    """
+    tracks = [{"title": title, "videos": []} for title in titles]
+    _match(tracks, videos)
+    return {place: track["videos"] for place, track in enumerate(tracks) if track["videos"]}
+
+
 def to_play(turntable: dict) -> list:
     """The videos of a record in the order in which the television plays them.
 

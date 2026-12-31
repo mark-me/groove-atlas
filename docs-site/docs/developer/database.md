@@ -82,6 +82,8 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `family_artist` | The artists of a family, those with the most albums first, with their albums by year and their place on the map | [Families](../user/connections.md#families) |
 | `family_person` | Who ties artists of a family, and where they are on the map | [Families](../user/connections.md#families) |
 | `family_tie` | On which albums of an artist a person of the family plays | [Families](../user/connections.md#families) |
+| `song` | The songs by more than one artist, with who wrote them (a name on each line), and the title as it is compared. `key` is what their address has | [Songs](../user/discover.md#songs) |
+| `song_track` | The tracks that are one of those songs, on every pressing. `place` is that among the tracks of the release, `is_shown` the one that stands for its album | [Songs](../user/discover.md#songs) |
 
 How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
 

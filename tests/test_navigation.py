@@ -20,6 +20,7 @@ ADDRESSES = {
     "/discover?genre=Rock&all=1": ("Discover", "What you miss"),
     "/album/master/202": ("Discover", "What you miss"),
     "/in_the_shop?q=solo": ("Discover", "In the shop"),
+    "/songs?q=moon": ("Discover", "Songs"),
     "/connections": ("Connections", "Network"),
     "/connections?artist=1&steps=2": ("Connections", "Network"),
     "/people?q=a": ("Connections", "People"),
