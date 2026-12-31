@@ -39,10 +39,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Searching at Discogs.**
 - **Remembering what you searched for.**
 - **Text in notes and credits**, such as "recorded in one night".
-
-## Open questions
-
-- **Where is the search?** A field in the bar with the answers below it, or a button that opens a search over the page. The advice is the button: it has room for all eight kinds, it is the same on a phone, and the bar is full already.
+- **A field in the bar** with the answers below it. It was tried: the bar is full already, and on a phone there is no room for it.
 
 ## Done when
 

@@ -45,10 +45,7 @@ The picture is a mock-up. What it calls new has a new place in the menu.
 
 - **Other names for the tabs that stay**, or another order.
 - **Hiding parts you do not use.**
-
-## Open questions
-
-- **One part more, or two?** The other variant also splits **Connections**, with a part **Who and where** for **People**, **Instruments**, **Duos**, **Places** and **Studios and plants**. Then nothing is behind a choice on a page. The advice is one part more: with six parts and four buttons the bar is full, and on a phone the menu gets long.
+- **A sixth part**, **Who and where**, with **People**, **Instruments**, **Duos**, **Places** and **Studios and plants**. It was tried: nothing is behind a choice on a page then, but with six parts and four buttons the bar is full, and on a phone the menu gets long.
 
 ## Done when
 
