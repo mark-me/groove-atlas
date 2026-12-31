@@ -6,7 +6,7 @@ icon: lucide/globe
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Planned | [#306](https://github.com/mark-me/groove-atlas/issues/306) | [A map of styles](style-map.md) · [Settings in tabs](settings-tabs.md) · [D11](../decisions.md#d11) |
+| [v0.13.0](../roadmap.md#v0130) | Done | [#306](https://github.com/mark-me/groove-atlas/issues/306) | [A map of styles](style-map.md) · [Settings in tabs](settings-tabs.md) · [D11](../decisions.md#d11) |
 
 ## Why
 
@@ -60,14 +60,14 @@ Tried on 2026-12-31 with the 735 artists of a collection:
 - **It says who asks**: Wikidata refuses a program without a name. The app gives its own name, version and the address of its repository, and nothing about the owner.
 - **A last step of the load**, after everything of Discogs. When Wikidata does not answer, the load ends well and says so, and the next one asks again ([D6](../decisions.md#d6)).
 - **Kept in a table of its own**, with the day it was asked. Who has an answer is asked again after half a year, and a new artist with the next load.
-- **The outline** is that of Natural Earth, in the public domain, made into one file of the app: some 230 kB compressed, as detailed as in the sketch. Miller's projection keeps the shape of a country when you zoom in.
-- **Turning it off** removes the places.
+- **The outline** is that of Natural Earth, in the public domain, made into one file of the app: 258 kB, or 96 kB as it is sent when that is compressed. Miller's projection keeps the shape of a country when you zoom in.
+- **Turning it off** hides the places at once, and the next load removes them.
 
 ## Done when
 
-- [ ] Without the switch nothing is ever asked of Wikidata, checked by a test
-- [ ] What is sent is the numbers of the artists and the name of the app, checked by a test
-- [ ] A load ends well when Wikidata refuses, is slow or gives nonsense, checked by a test
-- [ ] Every artist is on the map or in one of the two lists, checked by a test
-- [ ] The map works with the keyboard, with a finger and on a screen of 360 pixels wide
-- [ ] The user guide says what Wikidata gets to know
+- [x] Without the switch nothing is ever asked of Wikidata, checked by a test
+- [x] What is sent is the numbers of the artists and the name of the app, checked by a test
+- [x] A load ends well when Wikidata refuses, is slow or gives nonsense, checked by a test
+- [x] Every artist is on the map or in one of the two lists, checked by a test
+- [x] The map works with the keyboard, with a finger and on a screen of 360 pixels wide
+- [x] The user guide says what Wikidata gets to know

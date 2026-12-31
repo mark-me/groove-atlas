@@ -1,5 +1,6 @@
 {# The parts of Discover. `chosen` is the choice as it is in the address #}
 {% from 'macro_cards.html' import albums as count_albums, by_artists, have_it, not_for_me, on_wantlist, to_missed %}
+{% from 'macro_help.html' import what -%}
 
 {% macro names(artists) %}{{ artists|map(attribute='name_artist')|map('plain_name')|join(' and ') }}{% endmacro %}
 
@@ -10,7 +11,7 @@
 <section class="opener" id="today" data-worth="{{ key }}" aria-label="Worth finding">
   <div class="opener-picture is-missed"><img src="{{ album.url_cover or '/static/icons/vinyl-record.svg' }}" width="260" height="260" alt="" /></div>
   <div class="opener-who">
-    <p class="opener-why">Worth finding{% if album.is_today %} today{% endif %}</p>
+    <p class="opener-why">Worth finding{% if album.is_today %} today{% endif %} {{ what('today') }}</p>
     <h2>{{ album.title }}</h2>
     <p>{{ by_artists(album.artists) }}{% if album.year %}, {{ album.year }}{% endif %}</p>
   </div>

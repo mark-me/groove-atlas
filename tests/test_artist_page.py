@@ -113,7 +113,7 @@ def test_a_part_without_anything_has_no_heading(load, client):
 
     page = client.get("/artist/5").text
 
-    assert re.findall(r"<h2>([^<]+)</h2>", page) == [
+    assert re.findall(r'<h2>([^<]+?)(?: <a class="what".*?</a>)?</h2>', page) == [
         "Everything they made", "Also appears on",
     ]
 
@@ -123,7 +123,7 @@ def test_the_parts_are_below_each_other(load, client):
 
     page = client.get("/artist/3").text
 
-    assert re.findall(r"<h[23][^>]*>([^<]+)</h[23]>", page) == [
+    assert re.findall(r'<h[23][^>]*>([^<]+?)(?: <a class="what".*?</a>)?</h[23]>', page) == [
         "Everything they made", "1990s", "Around Ann O&#39;Neil", "Member of groups", "Similar artists", "On your albums by others",
     ]
 
@@ -135,5 +135,5 @@ def test_an_artist_with_only_records_has_one_part(load, client, app_dir):
     DBStorage(str(app_dir / "collection.db")).execute_sql("DELETE FROM artist_masters")
     page = client.get("/artist/5").text
 
-    assert re.findall(r"<h2>([^<]+)</h2>", page) == ["Everything they made"]
+    assert re.findall(r'<h2>([^<]+?)(?: <a class="what".*?</a>)?</h2>', page) == ["Everything they made"]
     assert 'id="others"' not in page

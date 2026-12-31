@@ -10,9 +10,9 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 The app says where your music comes from: the places, the labels and the people behind them. And it explains itself where you are looking.
 
-- A map of where your artists come from, with a layer for where their records were pressed; the places come from Wikidata, when you turn it on · [Design](features/places.md) · [#306](https://github.com/mark-me/groove-atlas/issues/306)
+- ✅ A map of where your artists come from, with a layer for where their records were pressed; the places come from Wikidata, when you turn it on · [Design](features/places.md) · [#306](https://github.com/mark-me/groove-atlas/issues/306)
 - A label has a page: who made its sound and its look, who plays on it, and which labels are near · [Design](features/label-page.md) · [#307](https://github.com/mark-me/groove-atlas/issues/307)
-- A **?** at a part of a page opens what the user guide says about it, on the page itself · [Design](features/help-on-the-page.md) · [#295](https://github.com/mark-me/groove-atlas/issues/295)
+- ✅ A **?** at a part of a page opens what the user guide says about it, on the page itself · [Design](features/help-on-the-page.md) · [#295](https://github.com/mark-me/groove-atlas/issues/295)
 - A page with nothing to show says why, with a small picture and what you can do · [Design](features/nothing-to-show.md) · [#308](https://github.com/mark-me/groove-atlas/issues/308)
 
 ## Not planned yet {#not-planned}

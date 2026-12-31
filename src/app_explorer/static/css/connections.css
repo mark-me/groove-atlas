@@ -435,3 +435,8 @@
         animation: none !important;
     }
 }
+
+/* In the middle of the button before it, also when that opens */
+.net-buttons .what {
+    margin-top: .625rem;
+}

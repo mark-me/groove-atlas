@@ -29,6 +29,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
 | `/styles` | The map of styles. `style=` is the one that is chosen, with below the map what ties it to its family |
+| `/places` | The map of where the artists come from, when that is [turned on](../user/settings.md#places). The script `places.js` goes by `place=`, the number of a place at Wikidata, and by the layer in the address |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
 | `/figures/value` | What the collection is worth at each load, and what changed the prices. `since=` is the period, `by=` what to divide the change by, and `group=` the one of those to show the records of. `/figures` with one of these leads here |
@@ -93,6 +94,12 @@ Each form of the settings page is a template in `templates/settings/`, and a fun
 The help is the user guide, from `docs-site/docs/user/`. The image carries it in the folder `help`, built by `docs-site/build_help.py`, so it belongs to the version that runs and needs no internet. The script leaves out what would load something from outside, and fails when a page still does. `app_explorer/help.py` serves it.
 
 **Help** in the menu opens the guide at the screen you are on: `GUIDE` in `app_explorer/navigation.py` has the page and the heading for each. A new screen needs a line there; `tests/test_guide.py` checks that each has one, and that the heading exists.
+
+A **?** at a part of a page shows the text about that part on the page itself. `HELP` in the same module has them all, with the heading or the point of a list they are about, and `what` in `macro_help.html` puts one on a page. `static/help.js` fetches the page of the guide, takes out that text without its pictures, and shows it in the panel of `layout.html`. When that fails, the **?** opens the guide, as the link it is.
+
+- **Of a heading** the panel shows the text up to the next heading, whatever its level. So a long part has a heading further on, and what comes before it reads well by itself.
+- **A point of a list** gets its address on its first words: `**Close to it**{ #close }`.
+- **At most 150 words**, and each part is on a page: `tests/test_help_panel.py` checks both. `tests/test_docs.py` checks that the addresses are in the built help.
 
 Run from source, the app has no such folder, and sends the reader to this site. To see the help in the app, build it:
 

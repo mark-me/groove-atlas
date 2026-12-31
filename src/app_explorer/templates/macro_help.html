@@ -1,0 +1,6 @@
+{# A ? that opens what the guide says about a part of the page. help.js shows it in a panel on the page; without
+   that it is a link to the guide. `part` is one of HELP in navigation.py #}
+{% macro what(part) -%}
+  {% set about = help_about(part) -%}
+  <a class="what" href="{{ about.address }}" target="groove-atlas-help" aria-label="Help about {{ about.name }}" data-help="{{ about.name }}">?</a>
+{%- endmacro %}

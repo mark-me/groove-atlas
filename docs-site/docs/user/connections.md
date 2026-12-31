@@ -4,7 +4,7 @@ icon: lucide/waypoints
 
 # Connections
 
-**Who belongs with whom?** **Connections** has four tabs: **Network** has the ties between your artists, **People** those who play on several of your records, **Scenes** the groups who kept finding each other, and **Styles** how your styles belong together.
+**Who belongs with whom?** **Connections** has five tabs: **Network** has the ties between your artists, **People** those who play on several of your records, **Scenes** the groups who kept finding each other, **Styles** how your styles belong together, and **Places** where your artists come from.
 
 ## 🕸️ Network {#connections}
 
@@ -21,9 +21,13 @@ The first tab shows one artist in the middle, with who they are tied to in a rin
 
 The buttons above the picture switch each kind on and off, and have the line it is drawn with.
 
+### What the rings mean {#rings}
+
 - **A yellow ring** is an artist you have a record of. **A dashed one** is someone without, who ties your artists together: a member of two of your bands, or a musician on many of your records.
 - **The ring** has the twelve closest, on a phone six. The list next to it has everyone, with what ties them: open **On the record** or another tie to see on which records.
 - **The faded ones** come next: they are tied to someone in the ring. Point at one to see who it is.
+
+### Where the ties come from {#ties}
 
 The network is made when you load your collection. If yours was loaded before the app had this page, load it again.
 
@@ -37,7 +41,7 @@ How the app decides who belongs with whom, and what the pictures can and cannot 
     - **Back to …** is who was in the middle when you left the page the last time, in this browser.
 - **Look for an artist** in the field at the top, and choose **Show** to put that artist in the middle.
 - **Open the page** goes to the page of who is in the middle.
-- **Find the way to…** finds the shortest way to another artist, along the ties that are switched on. Between each two is the album of yours they are both on, with what they did on it, or how they belong together without one, such as a member and their band. Two people on one album are one step apart, also when it is by someone else. Of ways that are as short, you see the one along the albums with the fewest people.
+- **Find the way to…**{ #way } finds the shortest way to another artist, along the ties that are switched on. Between each two is the album of yours they are both on, with what they did on it, or how they belong together without one, such as a member and their band. Two people on one album are one step apart, also when it is by someone else. Of ways that are as short, you see the one along the albums with the fewest people.
 
     ![The way from one artist to another: a row of artists, with between them the cover of the album they are both on and what each did on it](../images/screens/way.webp){ .screenshot loading=lazy }
 
@@ -51,9 +55,15 @@ The same drummer or producer can be on ten of your records without you knowing i
 
 ![The page People: a track per musician with a block for each record, and one record chosen that two of them are on](../images/screens/people.webp){ .screenshot loading=lazy }
 
+In the picture an album of 1958 is lit, with a bass player, a drummer and a producer of whom there is a lot more.
+
+### The tape {#tape}
+
 Above the list, the first twelve are tracks on a tape. Each block is one of your albums, at the year of its music. An album is at the same place on every track, so blocks above each other are people who are on it together.
 
-**One album is lit as an example** when you open the page: the one that most of the twelve are on, with its cover, their names and what each did there. In the picture that is an album of 1958 with a bass player, a drummer and a producer of whom you have a lot more. Choose another block, and that one takes its place.
+**One album is lit as an example** when you open the page: the one that most of the twelve are on, with its cover, their names and what each did there. Choose another block, and that one takes its place.
+
+### Who is in the list {#people-list}
 
 **The search finds everyone** on your records while you type. Who is not in the list is below it, with the reason:
 
@@ -88,7 +98,7 @@ Of a long list you see the first covers, and **Show more** adds the next ones.
 
 ![The career of a person: a track for each galaxy, named after whom they played with there, with a block for each album at its year](../images/screens/career.webp){ .screenshot loading=lazy }
 
-A track is named after whom someone played with there, with the galaxy in small letters below it. Choose the name to open the galaxy with their albums lit up. Choose a block to see what they did on the album, and what ties it to the others in that galaxy: who is on many of those too, and which styles it shares, each with how many.
+A track is named after whom someone played with there, with the galaxy below it. Choose the name to open the galaxy with their albums lit up. Choose a block to see what they did on the album, and what ties it to the others in that galaxy: who is on many of those too, and which styles it shares.
 
 - **It is on the page** of a person or an artist who is on five or more of your albums, with two or more of them in each of two galaxies.
 - **The albums by one artist stay together**, in the galaxy that has most of them, as a band is one job. Someone's own albums are where they are, so you see their own music change.
@@ -108,12 +118,14 @@ A scene is called after the three people who are on the most of its albums. Choo
 
 The pages of its people and of its records lead back to it.
 
-What makes a scene:
+### What makes a scene {#scene}
 
 - **Two people belong together** when they are on two or more of your albums together, by two or more artists, within eight years. Playing and singing counts, producing alone does not.
 - **At least four of them**, on three or more albums by three or more artists.
 - **A band is no scene.** When most of the albums are by one artist, it is left out.
 - **Someone is in one scene at most.** A record can be in more than one.
+
+### When there is none {#no-scene}
 
 A small collection often has no scene, and then there is no tab. The app only knows who Discogs names on a record, so a scene can also be missing because its sleeves are not written out there. A load finds the scenes, so after an update they come with the next one. When a scene goes, its old address says so.
 
@@ -127,8 +139,28 @@ A record has two or three styles at Discogs, and nothing says that Hard Bop is n
 - **A line** goes from each style to the three it is the closest to. One without family is at the bottom.
 - **Left, right, above and below** mean nothing: only how close two styles are does.
 
+### Choose a style {#style}
+
 Choose a style to light up its family. Below the map are then, for each of those, the albums that have both, and the artists with albums of either one. **Its artists** and **Its records** open the station of the style on [the tuner](collection.md#tuner).
 
 **All of them as a list**, below the map, has every style with its family. On a phone the map moves sideways.
 
 After a load a style is where it was, and a new one comes next to its family, so you can learn your way around. With fewer than four styles on the map there is no tab. After an update, the map comes with the next load.
+
+## 🌍 Places {#places}
+
+Where was the music on your shelf born? The map has a dot where someone was born or a group was formed, larger with more of your artists. Dots that would overlap are one until you zoom in.
+
+![The map of the world with a dot for each place, one of them chosen, and next to it who comes from there and which of their albums you have](../images/screens/places.webp){ .screenshot loading=lazy }
+
+- **Choose a place** to see who comes from there, and which of their albums you have.
+- **Find** an artist or a place in the field above the map.
+- **Where they were pressed** lights up the countries your records were made in, with lines to them from the place you chose.
+- **Born there is not the same as from there**: Miles Davis was born in Alton, and lived in New York.
+- **Not on the map** is who has only a country, or no place at all. Those are in the lists below it.
+
+### Turn it on {#places-on}
+
+Discogs does not say where someone comes from. [Wikidata](https://www.wikidata.org), of the foundation behind Wikipedia, does. The app only asks there when you choose so in [the settings](settings.md#places); the next load then gets the places. The page of an artist says it from then on too.
+
+Of a group Wikidata often has the country only. Is something wrong or missing? Anyone can improve it there. A load asks again for an artist after half a year.

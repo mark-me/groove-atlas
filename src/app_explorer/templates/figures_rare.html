@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
 {# Your records that many want and few have. analytics/wanted.py says how long the queues are #}
 {% from 'macro_cards.html' import both_years, day, records -%}
 {% macro ratio(number) %}{{ '{:,.0f}'.format(number) if number >= 10 else ('%.1f'|format(number))|replace('.0', '') }}{% endmacro %}
@@ -11,7 +12,7 @@
 
 {% if wanted %}
 <section id="wanted" class="mt-3">
-  <h2 class="h4">Which are rare and wanted?</h2>
+  <h2 class="h4">Which are rare and wanted? {{ what('rare') }}</h2>
   {% if wanted.records %}
     {% set first = wanted.records[0] %}
     <p>For each one who has <b>{{ first.title }}</b>, {{ ratio(first.ratio) }} people want it. That is the most of all your records, by the load of {{ day(wanted.at) }}.</p>

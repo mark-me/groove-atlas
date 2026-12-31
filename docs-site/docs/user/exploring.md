@@ -6,6 +6,8 @@ icon: lucide/map
 
 The menu has a part for each question, and this guide follows it. A part with more than one page has tabs at the top. **Help** in the menu opens the guide at the screen you are on.
 
+A **?** next to a part of a page says what that part is, on the page itself: what the rings mean, or why an album is close to another. **Read on in the guide** opens this guide at that place. The cross, Escape or a click next to it closes it.
+
 | Menu | Question | What is there |
 | ---- | -------- | ------------- |
 | [**Home**](home.md) | Where do I start? | [Search](home.md#search), [the universe](home.md#universe){#sky} and [something of today](home.md#today) |

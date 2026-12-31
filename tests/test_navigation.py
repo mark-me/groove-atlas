@@ -26,6 +26,7 @@ ADDRESSES = {
     # And those that came after it
     "/figures/value": ("Collection", "Value"),
     "/figures/rare": ("Collection", "Rare and wanted"),
+    "/places": ("Connections", "Places"),
 }
 
 
@@ -70,7 +71,7 @@ def test_the_tabs_lead_to_the_pages_of_the_part(load, client):
     assert re.findall(r'href="([^"]*)"', _tabs(client.get("/artists").text)) == [
         "/artists", "/collection_items", "/figures", "/figures/value", "/figures/rare",
     ]
-    assert re.findall(r'href="([^"]*)"', _tabs(client.get("/people").text)) == ["/connections", "/people"]
+    assert re.findall(r'href="([^"]*)"', _tabs(client.get("/people").text)) == ["/connections", "/people", "/places"]
 
 
 def test_a_part_has_five_tabs_at_most(web):

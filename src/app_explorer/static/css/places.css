@@ -221,6 +221,12 @@ main .places-list section > h2.h5::before {
     background: var(--groove-coral);
 }
 
+.places-card .places-rest {
+    margin: .25rem 0 .75rem;
+    font-size: .875rem;
+    color: var(--bs-secondary-color);
+}
+
 .places-made b {
     font-weight: 400;
     text-align: right;

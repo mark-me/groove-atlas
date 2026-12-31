@@ -1,5 +1,5 @@
 {% extends 'layout.html' %}
-{% import 'macro_cards.html' as card_macro -%}
+{% from 'macro_help.html' import what -%}
 
 {% macro artist(one) %}<a href="{{ url_for('artist', id_artist=one.id) }}">{{ one.name }}</a>{% endmacro %}
 {% macro names(artists) %}{% for one in artists %}{{ artist(one) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
@@ -7,7 +7,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/places.css') }}" />
-<h1 class="h3">Where your music comes from</h1>
+<h1 class="h3">Where your music comes from {{ what('places') }}</h1>
 {% if not is_on %}
 <p class="places-about">Discogs does not say where an artist was born, or a group was formed. Wikidata does, for most of them. When you turn that on, Wikidata gets the numbers that your artists have at Discogs, and nothing about you.</p>
 <p><a class="pill is-main" href="{{ url_for('settings.page', tab='loading', _anchor='places') }}">Turn it on in the settings</a></p>

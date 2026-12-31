@@ -102,18 +102,24 @@ function draw() {
     drawPressed(unit);
 }
 
-// In which countries the records of the artists of some places were pressed, the most first
+// In which countries the records of the artists of some places were pressed, the most first, and how many
+// have no single country. A record by two of them counts once
 function pressedOf(some) {
     const found = {};
-    for (const place of some) for (const artist of place.artists) for (const [code, qty] of Object.entries(artist.pressed)) found[code] = (found[code] ?? 0) + qty;
-    return Object.entries(found).sort((one, other) => other[1] - one[1]);
+    for (const place of some) for (const artist of place.artists) for (const [code, records] of Object.entries(artist.pressed)) {
+        found[code] ??= new Set();
+        for (const record of records) found[code].add(record);
+    }
+    const { '': vague, ...countries } = found;
+    const made = Object.entries(countries).map(([code, records]) => [code, records.size]).sort((one, other) => other[1] - one[1]);
+    return { made, vague: vague?.size ?? 0 };
 }
 
 function drawPressed(unit) {
     ways.replaceChildren();
     if (!isPressedOn || !chosen.length) return;
     const [from] = chosen;
-    for (const [code, qty] of pressedOf(chosen).slice(0, SHOWN.countries)) {
+    for (const [code, qty] of pressedOf(chosen).made.slice(0, SHOWN.countries)) {
         const at = world[code]?.at;
         if (!at) continue;
         const [x, y] = at;
@@ -154,10 +160,14 @@ function tell() {
         make('h2', { class: 'h4', tabindex: -1 }, first.name),
         make('p', {}, `${first.country ? `${first.country}, ` : ''}${count(artistsOf(some), 'artist')}${nearby ? `, with ${count(nearby, 'place')} nearby. Zoom in to take them apart` : ''}.`),
     ];
-    const made = pressedOf(some).slice(0, SHOWN.countries);
-    if (made.length) {
+    const { made: all, vague } = pressedOf(some);
+    const made = all.slice(0, SHOWN.countries);
+    const elsewhere = all.slice(SHOWN.countries).reduce((sum, [, qty]) => sum + qty, 0);
+    if (made.length || vague) {
         const rows = made.map(([code, qty]) => make('li', {}, make('span', {}, world[code]?.name ?? code), make('i', { style: `width: ${(qty / made[0][1]) * 100}%`, 'aria-hidden': 'true' }), make('b', {}, String(qty))));
         parts.push(make('h3', {}, 'Their records were pressed in'), make('ul', { class: 'places-made' }, ...rows));
+        const rest = [elsewhere && `${elsewhere} in other countries`, vague && `${vague} without a single country, such as “Europe”`].filter(Boolean);
+        if (rest.length) parts.push(make('p', { class: 'places-rest' }, `${made.length ? 'And ' : ''}${rest.join(', and ')}.`));
     }
     for (const place of some.slice(0, SHOWN.places)) {
         if (nearby) parts.push(make('h3', {}, place.name));

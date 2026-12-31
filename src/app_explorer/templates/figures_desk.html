@@ -1,10 +1,11 @@
 {# Where the change of the prices comes from, a part of figures_changed.html. analytics/desk.py says where the sliders are #}
 {% from 'macro_cards.html' import both_years, day, records -%}
+{% from 'macro_help.html' import what -%}
 {% macro number(what) %}{% if what.now is none %}–{% else %}{{ '{:,}'.format(what.now) }}{% if what.change %} <span class="text-body-secondary">({{ '+' if what.change > 0 else '−' }}{{ '{:,}'.format(what.change|abs) }})</span>{% endif %}{% endif %}{% endmacro %}
 {% macro choose_slider(slider) %}{{ url_for('figures_value', since=changed.chosen, by=desk.by, group=slider.name) }}#desk-records{% endmacro %}
 
 <section id="desk" class="mt-5">
-  <h2 class="h4">Where does it come from?</h2>
+  <h2 class="h4">Where does it come from? {{ what('desk') }}</h2>
   <div class="d-flex flex-wrap gap-2 mb-3">
     {{ choose_period('desk') }}
     <div class="pills" role="group" aria-label="Divide by">

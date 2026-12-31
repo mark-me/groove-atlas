@@ -44,6 +44,8 @@ def read() -> dict:
         ("loading", {"every": "week", "day": "friday", "time": "22:30"}, {"load_at": "friday 22:30"}),
         ("loading", {"every": "month", "day": "friday", "date": "15", "time": "22:30"}, {"load_at": "day 15 22:30"}),
         ("loading", {"every": "", "day": "friday", "time": "22:30"}, {"load_at": None}),
+        ("places", {"places": "1"}, {"places": "wikidata"}),
+        ("places", {}, {"places": None}),
         ("messages", {"ntfy_url": "https://ntfy.sh/topic"}, {"ntfy_url": "https://ntfy.sh/topic"}),
         ("messages", {"ntfy_url": SECRETS["ntfy_url"]}, {"ntfy_url": SECRETS["ntfy_url"]}),
         ("messages", {"ntfy_url": "", "unset": "1"}, {"ntfy_url": None}),

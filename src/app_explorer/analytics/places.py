@@ -46,7 +46,8 @@ class Places(DBStorage):
                 no more is known, per country; `unknown`, those of whom nothing is; `pressed`, the number
                 of records per country that they were pressed in; and `qty_vague`, how many have no
                 single country. An artist has an `id`, a `name`, `how`, `qty` of albums, some of those
-                in `albums`, and per country how many records of theirs were `pressed` there.
+                in `albums`, and per country the ids of their records that were `pressed` there, with an
+                empty code for those without a single country.
         """
         artists = self._artists()
         places, only, unknown = {}, {}, []
@@ -97,12 +98,11 @@ class Places(DBStorage):
         """
         found, albums = {}, {}
         for id_artist, name, id_album, id_release, title, _, country in self.read_sql(sql).iter_rows():
-            artist = found.setdefault(id_artist, {"id": id_artist, "name": plain_name(name), "pressed": Counter()})
+            artist = found.setdefault(id_artist, {"id": id_artist, "name": plain_name(name), "pressed": {}})
             albums.setdefault(id_artist, {}).setdefault(id_album, {"id": id_release, "title": title})
-            if code := country_of(country):
-                artist["pressed"][code] += 1
+            artist["pressed"].setdefault(country_of(country) or "", []).append(id_release)
         return {
-            id_artist: artist | {"qty": len(albums[id_artist]), "albums": list(albums[id_artist].values())[:ALBUMS_NAMED], "pressed": dict(artist["pressed"])}
+            id_artist: artist | {"qty": len(albums[id_artist]), "albums": list(albums[id_artist].values())[:ALBUMS_NAMED]}
             for id_artist, artist in found.items()
         }
 

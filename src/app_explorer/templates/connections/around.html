@@ -1,6 +1,7 @@
 {% extends 'layout.html' %}
 {% import 'connections/macro_connections.html' as net with context -%}
 {% from 'macro_cards.html' import albums -%}
+{% from 'macro_help.html' import what -%}
 
 {% macro one_tied(artist, link) %}
   <li>
@@ -53,7 +54,7 @@
         {{ net.face(centre, 76, is_centre=true) }}
         <div>
           <h1 id="network-who" tabindex="-1">{{ centre.name_artist }}</h1>
-          <p>{% if centre.in_collection %}{{ albums(centre.qty_albums) }}{% else %}no albums of their own{% endif %}, tied to {{ '{:,}'.format(around|length) }}</p>
+          <p>{% if centre.in_collection %}{{ albums(centre.qty_albums) }}{% else %}no albums of their own{% endif %}, tied to {{ '{:,}'.format(around|length) }} {{ what('rings') }}</p>
         </div>
       </header>
       {% set first = 6 %}

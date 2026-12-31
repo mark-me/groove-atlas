@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
 {% import 'macro_cards.html' as card_macro -%}
 {% import 'scenes/macro_scenes.html' as scene_macro -%}
 {% import 'collection_items/macro_record.html' as record_macro -%}
@@ -48,7 +49,7 @@
 
 {% if people %}
 <section id="people" class="record-part">
-  <h2>Who plays on it, and where else you hear them</h2>
+  <h2>Who plays on it, and where else you hear them {{ what('who-plays') }}</h2>
   <ul class="players">
     {% for person in people %}
     {{ record_macro.player(person, person.roles|join(', ')) }}
@@ -63,7 +64,7 @@
 
 {% if close %}
 <section id="close" class="record-part">
-  <h2>Close to it</h2>
+  <h2>Close to it {{ what('close') }}</h2>
   <ul class="covers record-close">
     {% for one in close %}
     <li><a href="{{ url_for('collection_item', id_release=one.id_release) }}"><img src="{{ one.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ one.title }}</a><span>{{ one.artists|map(attribute='name')|join(', ') }}</span><span>{{ one.reasons|join(' · ') }}</span></li>
@@ -74,7 +75,7 @@
 
 {% if alike %}
 <section id="alike" class="record-part">
-  <h2 class="is-teal">Sounds like it, from your collection</h2>
+  <h2 class="is-teal">Sounds like it, from your collection {{ what('alike') }}</h2>
   <ul class="covers record-alike">
     {% for one in alike %}
     <li><a href="{{ url_for('collection_item', id_release=one.id_release) }}"><img src="{{ one.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ one.title }}</a><span>{{ one.artists|map(attribute='name')|join(', ') }}{% if one.year %}, {{ one.year }}{% endif %}</span></li>

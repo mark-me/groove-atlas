@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
 {% import 'people/macro_people.html' as people_macro with context -%}
 {% import 'macro_paging.html' as paging_macro -%}
 
@@ -16,7 +17,7 @@
   </div>
   <div class="card-body" id="results">
     {% if found.people %}
-      <p>{{ '{:,}'.format(found.qty) }} {{ 'person who is' if found.qty == 1 else 'people who are' }} on {{ qty_records }} or more of your albums by others, not counting those of their own groups.</p>
+      <p>{{ '{:,}'.format(found.qty) }} {{ 'person who is' if found.qty == 1 else 'people who are' }} on {{ qty_records }} or more of your albums by others, not counting those of their own groups.{% if found.tape %} {{ what('tape') }}{% endif %}</p>
       {% if found.tape %}
         {% set tape = found.tape %}
         {% if found.example %}<p>Each block is one of your albums, at the year of its music. Blocks above each other are the same album, with these people on it together. One is lit as an example; choose another to see who is on that.</p>{% endif %}

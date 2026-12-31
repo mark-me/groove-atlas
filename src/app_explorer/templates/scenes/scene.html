@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
 {% import 'macro_cards.html' as card_macro -%}
 {% import 'people/macro_people.html' as people_macro with context -%}
 {% import 'scenes/macro_scenes.html' as scene_macro -%}
@@ -16,7 +17,7 @@
 </header>
 
 <section id="tape" class="record-part">
-  <h2>Who was there when</h2>
+  <h2>Who was there when {{ what('scene') }}</h2>
   {% if scene.people|length > scene.tape.tracks|length %}<p>The {{ scene.tape.tracks|length }} who are on the most of these albums. The others are below.</p>{% endif %}
   {{ people_macro.on_tape(scene.tape) }}
 </section>
