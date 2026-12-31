@@ -12,6 +12,7 @@ from .figures import Figures, rays
 from .home import first_page
 from .labels import Labels
 from .look import names_like
+from .nearly import QTY_NEARLY, nearly_complete
 from .network import QTY_STARTS, TIES, Network
 from .paging import QTY_PER_STEP, last_step
 from .people import QTY_RECORDS, People

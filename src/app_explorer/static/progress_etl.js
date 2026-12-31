@@ -137,12 +137,12 @@ function showProgress(load) {
     });
 }
 
-function showDone({ records, artists, seconds, places_missing: placesMissing }) {
+function showDone({ records, artists, seconds, wikidata_missing: wikidataMissing }) {
     show({
         title: 'Your collection is ready',
         share: 1,
         percentage: 100,
-        time: `${plural(records, 'record')} by ${plural(artists, 'artist')}${seconds === null ? '' : `, in ${duration(seconds)}`}${placesMissing ? '. Wikidata did not answer, so some artists have no place yet: the next load asks again' : ''}`,
+        time: `${plural(records, 'record')} by ${plural(artists, 'artist')}${seconds === null ? '' : `, in ${duration(seconds)}`}${wikidataMissing ? '. Wikidata did not answer everything: the next load asks again' : ''}`,
         step: 'done',
         connected: true,
         ended: 'done',

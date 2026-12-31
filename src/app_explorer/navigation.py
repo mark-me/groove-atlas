@@ -119,6 +119,7 @@ HELP = {
     "desk": ("Where does it come from?", "figures/#desk"),
     "rare": ("Rare and wanted", "figures/#rare"),
     "today": ("Worth finding", "discover/#today"),
+    "nearly": ("Nearly complete", "discover/#nearly"),
     "radar": ("The radar", "discover/#radar"),
     "rings": ("What the rings mean", "connections/#rings"),
     "way": ("Find the way", "connections/#way"),

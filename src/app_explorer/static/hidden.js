@@ -69,7 +69,7 @@ document.addEventListener('click', async event => {
     if (button.dataset.hide) {
         const address = button.dataset.hide;
         const title = button.dataset.title;
-        const now = { part: button.closest('#today, #radar, #covers')?.id, isFirst: worth() === keyOf(address) };
+        const now = { part: button.closest('#today, #radar, #covers, #nearly')?.id, isFirst: worth() === keyOf(address) };
         if (await change(address, 'hide')) {
             from = now;
             say(`${title} is hidden.`, address);

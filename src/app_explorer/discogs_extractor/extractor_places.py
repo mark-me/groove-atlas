@@ -1,31 +1,13 @@
 """Asks Wikidata where the artists come from, when the owner has turned that on."""
 
 import datetime as dt
-import os
 import re
-import time
 
 import polars as pl
-import requests
 
 from app_explorer.names import NOBODY
-from log_config import logging
 
-from .extractor import DiscogsETL
-
-logger = logging.getLogger(__name__)
-
-ADDRESS = "https://query.wikidata.org/sparql"
-# Wikidata wants to know which program asks, and refuses one that does not say. Nothing about the owner
-AGENT = f"GrooveAtlas/{os.environ.get('APP_VERSION') or 'dev'} (https://github.com/mark-me/groove-atlas)"
-# So many artists in one question
-ARTISTS = 150
-# In seconds: to make a connection, and for an answer. Wikidata itself stops after a minute
-TIMEOUT = (10, 70)
-# In seconds, before the one new try, and between two questions
-WAIT, BETWEEN = 10, 1
-# After this long a place is asked for again, as people keep adding to Wikidata
-ASK_AGAIN = dt.timedelta(days=182)
+from .extractor_wikidata import ETLWikidata
 
 # By their number at Discogs (P1953): where a group was formed (P740) or a person was born (P19), with where
 # that is (P625), its code if it is a country itself (P297), and the country it is in (P17). And the
@@ -46,44 +28,15 @@ SELECT ?discogs ?item ?how ?place ?placeLabel ?at ?own ?country WHERE {
 ORDER = ("formed", "born", "origin", "citizen")
 
 
-class ETLPlaces(DiscogsETL):
-    """Fetches the places of the artists that have a record in the collection.
+class ETLPlaces(ETLWikidata):
+    """Fetches the places of the artists that have a record in the collection."""
 
-    It comes after everything of Discogs. When Wikidata does not answer, the load goes on without it,
-    and the next one asks for what is missing.
-    """
+    TABLE = "artist_place"
+    QUERY = QUERY
+    ARTISTS = 150
+    ABOUT = "where your artists come from"
 
-    def process(self) -> bool:
-        """Asks for the artists without an answer, and for those whose answer is old.
-
-        Returns:
-            bool: Whether Wikidata answered everything.
-        """
-        artists = self._to_ask()
-        if not artists:
-            return True
-        logger.info(f"Ask Wikidata where {len(artists)} artists come from")
-        self.progress.now("where your artists come from")
-        for start in range(0, len(artists), ARTISTS):
-            some = artists[start : start + ARTISTS]
-            if start:
-                time.sleep(BETWEEN)
-            try:
-                found = self._ask(some)
-            except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as e:
-                # Not the text of the error: it can have the whole question in it
-                logger.warning(f"Wikidata did not give the places, the next load asks again: {type(e).__name__}")
-                return False
-            self._store(some, found)
-        return True
-
-    def forget(self) -> None:
-        """Removes the places, for an owner who has turned them off."""
-        self.db.execute_sql("DELETE FROM artist_place")
-
-    def _to_ask(self) -> list:
-        """The ids of the artists to ask for."""
-        since = dt.datetime.now() - ASK_AGAIN
+    def _to_ask(self, since: dt.datetime) -> list:
         sql = f"""
             SELECT DISTINCT ra.id_artist FROM release_artists ra
             WHERE ra.id_artist NOT IN {NOBODY}
@@ -93,28 +46,8 @@ class ETLPlaces(DiscogsETL):
         """
         return self.db.read_sql(sql, since=since)["id_artist"].to_list()
 
-    def _ask(self, artists: list) -> dict:
-        """What Wikidata says of some artists, by their id. Who is not in it is not known there."""
-        question = QUERY % " ".join(f'"{int(id_artist)}"' for id_artist in artists)
-        for is_last in (False, True):
-            try:
-                answer = requests.post(
-                    ADDRESS,
-                    data={"query": question},
-                    headers={"User-Agent": AGENT, "Accept": "application/sparql-results+json"},
-                    timeout=TIMEOUT,
-                )
-                answer.raise_for_status()
-                break
-            except requests.RequestException:
-                if is_last:
-                    raise
-                time.sleep(WAIT)
-        rows = [{name: one["value"] for name, one in row.items()} for row in answer.json()["results"]["bindings"]]
-        by_artist = {}
-        for row in rows:
-            by_artist.setdefault(int(row["discogs"]), []).append(row)
-        return {id_artist: place_of(by_artist[id_artist]) for id_artist in artists if id_artist in by_artist}
+    def _read(self, by_artist: dict) -> dict:
+        return {id_artist: place_of(rows) for id_artist, rows in by_artist.items()}
 
     def _store(self, artists: list, found: dict) -> None:
         now = dt.datetime.now()

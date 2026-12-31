@@ -36,13 +36,13 @@ The time is that of the time zone in `docker-compose.yml`: change `TZ` when you 
 
 With [a message](#message) you hear when it has worked, and when it has not.
 
-### 🌍 Where your artists come from {#places}
+### 🌍 What Wikidata knows of your artists {#places}
 
-With **Ask Wikidata where my artists come from**, the next load gets the places for [the map](connections.md#places). It is off until you turn it on, as it is the only thing about your collection that the app asks of anyone but Discogs.
+With **Ask Wikidata about my artists**, the next load gets the places for [the map](connections.md#places), and which albums are studio albums, for [Nearly complete](discover.md#nearly). It is off until you turn it on, as it is the only thing about your collection that the app asks of anyone but Discogs.
 
-- **What Wikidata gets to know**: the numbers that your artists have at Discogs, and the name and version of this app. Not your name, your account or your records. As with every website, it also sees the internet address the question comes from.
+- **What Wikidata gets to know**: the numbers that your artists have at Discogs, and the name and version of this app. It asks for the albums only of artists of whom you have three or more. Not your name, your account or which records you have. As with every website, it also sees the internet address the question comes from.
 - **When Wikidata does not answer**, the load is done all the same, and the next one asks again.
-- **When you turn it off**, the places are gone from the pages at once. The next load removes them from your collection.
+- **When you turn it off**, both are gone from the pages at once. The next load removes them from your collection.
 
 ### 💬 Get a message when it is done {#message}
 
@@ -91,7 +91,7 @@ The page keeps your settings in `/data/groove-atlas/settings.yml`, next to your 
 | `currency` | [The currency](#currency) for the prices |
 | `load_at` | When a load [starts by itself](#schedule) |
 | `ntfy_url` | Where [a message](#message) about a load goes |
-| `places` | `wikidata` to look up [where your artists come from](#places) |
+| `places` | `wikidata` to look up [where your artists come from, and which albums are studio albums](#places) |
 
 To change one, open the file as the user `root`, and put the value after the name, a colon and a space:
 

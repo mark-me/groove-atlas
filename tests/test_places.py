@@ -38,7 +38,7 @@ class Answer:
 @pytest.fixture
 def wikidata(app_dir, monkeypatch):
     """A Wikidata of its own, that keeps what it was asked. `answers` can be changed to let it fail."""
-    from app_explorer.discogs_extractor import extractor_places
+    from app_explorer.discogs_extractor import extractor_wikidata
 
     class Wikidata:
         asked = []
@@ -54,13 +54,13 @@ def wikidata(app_dir, monkeypatch):
     made_up.asked = []
 
     def post(address, **sent):
-        if address != extractor_places.ADDRESS:
+        if address != extractor_wikidata.ADDRESS:
             return Answer({})  # The message that a load is done
         made_up.asked.append({"address": address} | sent)
         return made_up.answers(_numbers(sent["data"]["query"]))
 
-    monkeypatch.setattr(extractor_places.requests, "post", post)
-    monkeypatch.setattr(extractor_places.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(extractor_wikidata.requests, "post", post)
+    monkeypatch.setattr(extractor_wikidata.time, "sleep", lambda seconds: None)
     return made_up
 
 
@@ -92,7 +92,8 @@ def test_only_the_numbers_of_the_artists_and_the_name_of_the_app_are_sent(load, 
     # 17 is by Various, 18 by No Artist: nobody to look up
     load(11, 13, 14, 17, 18)
 
-    from app_explorer.discogs_extractor.extractor_places import ADDRESS, AGENT, QUERY
+    from app_explorer.discogs_extractor.extractor_places import QUERY
+    from app_explorer.discogs_extractor.extractor_wikidata import ADDRESS, AGENT
 
     (sent,) = wikidata.asked
     assert sent["address"] == ADDRESS
@@ -103,7 +104,7 @@ def test_only_the_numbers_of_the_artists_and_the_name_of_the_app_are_sent(load, 
 
 
 def test_many_artists_are_asked_in_parts(load, wikidata, turned_on, monkeypatch):
-    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ARTISTS", 3)
+    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.ARTISTS", 3)
 
     load(11, 13, 14)
 
@@ -153,7 +154,7 @@ def test_a_load_ends_well_without_wikidata(load, client, wikidata, turned_on, qu
     monkeypatch.setattr(wikidata, "answers", answers)
     load(11, 13, 14)
 
-    assert results[0]["places_missing"] is True
+    assert results[0]["wikidata_missing"] is True
     assert results[0]["records"] == 3
     assert query("SELECT * FROM artist_place") == []
     assert "The next load asks Wikidata" in client.get("/places").text
@@ -172,7 +173,7 @@ def test_the_load_after_a_silence_asks_again(load, wikidata, turned_on, query, m
 
 
 def test_what_came_before_a_silence_is_kept(load, wikidata, turned_on, query, monkeypatch):
-    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ARTISTS", 2)
+    monkeypatch.setattr("app_explorer.discogs_extractor.extractor_places.ETLPlaces.ARTISTS", 2)
     answers = wikidata.answers
     monkeypatch.setattr(wikidata, "answers", lambda numbers: answers(numbers) if 1 in numbers else _is_gone(numbers))
 

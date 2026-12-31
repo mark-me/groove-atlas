@@ -206,7 +206,7 @@ def _load(task, config: dict, db: ManageDB) -> dict:
     progress.step("start")
 
     try:
-        result = _discogs(config, db.path_load).start_ETL(progress, with_places=has_places(config))
+        result = _discogs(config, db.path_load).start_ETL(progress, with_wikidata=has_places(config))
     except RedisError:
         # Redis is gone when all containers stop at once: that is an interruption, not a failure
         raise

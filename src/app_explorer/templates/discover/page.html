@@ -2,7 +2,7 @@
 {% from 'macro_cards.html' import to_missed %}
 {% from 'macro_help.html' import what -%}
 {% from 'macro_nothing.html' import nothing, way_out -%}
-{% from 'discover/macro_discover.html' import about, below, choose, circles, covers, one, screen, worth_finding with context -%}
+{% from 'discover/macro_discover.html' import about, below, choose, circles, covers, nearly_complete, one, screen, worth_finding with context -%}
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
@@ -20,6 +20,9 @@
   {% endif %}
   {% if not choices.has_numbers %}
     <div class="alert">Some of your artists were loaded before the app kept how many people have a release, so the best known are not all first. Each load refreshes a part of them.</div>
+  {% endif %}
+  {% if nearly and nearly.artists %}
+    <p class="nearly-way"><a class="pill" href="#nearly">Nearly complete: {{ nearly.artists|length }} {{ 'artist' if nearly.artists|length == 1 else 'artists' }}</a></p>
   {% endif %}
   <div id="found">
     {% if worth or found.best %}{{ choose(choices, qty_per_artist) }}{% endif %}
@@ -86,6 +89,7 @@
       {% endcall %}
     {% endif %}
   </div>
+  {% if nearly %}{{ nearly_complete(nearly, qty_nearly) }}{% endif %}
   {% if hidden %}
     <details id="hidden" class="mt-4">
       <summary>You chose Not for me for {{ '{:,}'.format(hidden|length) }}</summary>

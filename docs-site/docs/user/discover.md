@@ -53,6 +53,14 @@ The best known two hundred of what you chose.
 
 Below the radar are the covers of everything you chose, the best known first. **Show more** adds the next ones.
 
+## 🏁 Nearly complete {#nearly}
+
+Of whom do you miss only one to three studio albums, while you have at least twice as many? What you have is small, and what you miss is large, at its place in the years. The button at the top of the page leads here. The choices above do not change this part.
+
+- **Only with Wikidata on**: Discogs does not say which albums are studio albums. Turn it on in [the settings](settings.md#places), and start a load.
+- **It goes by what Wikidata knows.** An album it does not know is left out, so nobody is sure to be complete. Now and then it takes a live album for a studio album: choose **Not for me** for that one.
+- **Who is in it**: artists with three albums or more in your collection. When it is nobody, this part is not there.
+
 ## 🔖 Your wantlist {#wantlist}
 
 What is on your wantlist at Discogs says **On your wantlist**: here, on the page of an artist and on [the page of an album](#album). In the radar it is a square.

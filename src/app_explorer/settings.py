@@ -32,8 +32,8 @@ REMARKS = {
     "# Nothing here: only when you start one",
     "ntfy_url": "The address of your topic at ntfy, for a message when a load is done or has stopped.\n"
     "# Nothing here: no messages",
-    "places": "Where the app finds where your artists come from: wikidata, which then gets their numbers at\n"
-    "# Discogs. Nothing here: they are not looked up",
+    "places": "Where the app finds where your artists come from, and which of their albums are studio albums:\n"
+    "# wikidata, which then gets their numbers at Discogs. Nothing here: neither is looked up",
 }
 
 # The one source of places there is
@@ -97,7 +97,7 @@ def load_settings() -> dict:
 
 
 def has_places(settings: Mapping) -> bool:
-    """Whether the owner lets the app ask Wikidata where the artists come from, and show it."""
+    """Whether the owner lets the app ask Wikidata, where the artists come from and what kind their albums are, and show it."""
     return settings["places"] == WIKIDATA
 
 

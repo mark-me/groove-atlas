@@ -19,6 +19,7 @@ from flask import (
 from app_explorer.analytics import (
     Around,
     PHONE,
+    QTY_NEARLY,
     QTY_PER_ARTIST,
     QTY_PHONE,
     QTY_PER_STEP,
@@ -53,6 +54,7 @@ from app_explorer.analytics import (
     look_for,
     money,
     names_like,
+    nearly_complete,
     queues,
     radars,
     rays,
@@ -439,7 +441,8 @@ def discover():
     This route renders an album worth finding, and what the artists in the collection made that is
     not in it, the best known first. For what the query can have, see `asked_of_discover`. The album
     does not follow it: that is the one of today, the one in `worth` (such as `master-202`) as long as
-    it is missing, or with `another` one at random that is not this one.
+    it is missing, or with `another` one at random that is not this one. Who is nearly complete does not
+    follow it either.
     """
     def album_in(name: str) -> tuple | None:
         type_album, _, id_album = request.args.get(name, "").partition("-")
@@ -456,6 +459,8 @@ def discover():
         **asked,
         worth=worth_finding(file_db, today(), this=album_in("worth"), not_this=album_in("another")),
         radars=radars(file_db, asked),
+        nearly=nearly_complete(file_db, is_on=has_places(load_settings())),
+        qty_nearly=QTY_NEARLY,
         hidden=hidden,
         hidden_wrong=hidden_wrong,
         qty_per_artist=QTY_PER_ARTIST,

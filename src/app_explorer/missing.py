@@ -6,6 +6,8 @@ from db_operations import DBStorage
 
 # Of each artist, a load gets the details of so many of the best known that are missing
 ALBUMS_PER_ARTIST = 10
+# Of whom the collection has so many albums, it is worth to know which of their albums are studio albums
+ALBUMS_SOME = 3
 
 # Which releases of the collection are the same album: the master, or minus the release without one
 SQL_ALBUM = """(
@@ -43,6 +45,18 @@ SQL_OWNED = f"""
         GROUP BY owned.type, owned.id
     )
 """
+
+
+def sql_with_albums() -> str:
+    """A part of a query, with `with_albums`: the artists of whom the collection has some albums, `ALBUMS_SOME` at least."""
+    return f"""
+        with_albums AS (
+            SELECT ra.id_artist FROM release_artists ra
+            INNER JOIN {SQL_ALBUM} album ON album.id_release = ra.id_release
+            WHERE ra.id_artist NOT IN {NOBODY}
+            GROUP BY ra.id_artist HAVING COUNT(DISTINCT album.id_album) >= {ALBUMS_SOME}
+        )
+    """
 
 
 def sql_missing(db: DBStorage, with_hidden: bool = False) -> str:

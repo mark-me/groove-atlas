@@ -183,6 +183,8 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `look_for` in `analytics/discover.py` takes what the buttons of **Discover** ask for. `Discover.missing` gives the parts of the page in one go: the covers, and the first two hundred (`best`) for the radar and the stack, with why each would suit the owner. `People.on_albums` finds who is on them, for all albums at once. `worth_finding` in `analytics/worth_finding.py` chooses the one of today out of the `best` without any choice. `reasons` says which reasons are true, in their order: another reason needs a line there, and one in `worth_finding` of `templates/discover/macro_discover.html`.
 
+`nearly_complete` in `analytics/nearly.py` gives the artists of whom only a few studio albums are missing. It reads `album_kind`, so it needs [Wikidata](discogs-etl.md#kinds). Without the switch, or before the load that asks, it only says that. The page has all of them, those after the first ten (`QTY_NEARLY`) in a `details`.
+
 `radar` in `analytics/radar.py` places those releases. How far one is from the middle goes by its place in the list, and within its sector it gets the place with the most room. A phone has a radar of its own with the first fifty: the circles are the same links, at another place.
 
 The album next to the radar and the one on top of the stack are the same HTML, one item per release, of which `static/discover.js` shows one. The buttons below it get the address of that one. Without the script the first is there, and a circle opens its album.
