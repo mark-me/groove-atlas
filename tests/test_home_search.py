@@ -39,7 +39,7 @@ def test_a_text_that_nothing_has_says_so(load, client, text):
 
     page = client.get("/home_search", query_string={"q": text}).text
 
-    assert "No artist, record or label in your collection has" in page
+    assert "No artist, record, person or label in your collection has" in page
     assert "<b>" not in page
 
 

@@ -1,13 +1,14 @@
-"""The queries behind the people on the records: who plays, sings, arranges, conducts or produces."""
+"""The queries behind the people on the records: who plays, sings, arranges, conducts or produces, and who made the sound and the look."""
 
 from collections import Counter
 
 from app_explorer.missing import SQL_PRESSINGS
 from app_explorer.names import NOBODY, name_without_page, plain_name
-from app_explorer.roles import on_the_record
+from app_explorer.roles import is_producer, made, on_the_record, plays, work_order
 from db_operations import DBStorage
 
 from .artists import SQL_ALBUMS, SQL_MEMBERS, SQL_PICTURE
+from .label_names import labels_of
 from .paging import divide
 from .tape import TRACKS, on_most, tape
 
@@ -26,6 +27,8 @@ QTY_ROLES = 3
 QTY_TOGETHER = 6
 # Of who a search finds besides those in the list
 QTY_OTHERS = 10
+# So many labels someone mostly worked for
+QTY_LABELS = 6
 
 
 class People(DBStorage):
@@ -85,8 +88,9 @@ class People(DBStorage):
         Returns:
             tuple[list, int]: Those on the most albums first, and how many there are in all. Each has on
                 how many albums they are (`qty_records`), how many of those are their own or of a group of
-                theirs (`qty_own`), how many are by others (`qty_by_others`), without what does not count,
-                their picture, and `has_page`. With no album in either, only such work is known of them.
+                theirs (`qty_own`), how many are by others (`qty_by_others`), without what does not count, on
+                how many they made the sound or the look (`qty_made`), their picture, and `has_page`. With no
+                album in any of these, only other work is known of them.
         """
         sql = f"""
             WITH named AS (
@@ -115,12 +119,17 @@ class People(DBStorage):
             if not credit["is_own"]:
                 by_others.setdefault(credit["id_artist"], set()).add(credit["id_release"])
         known, records = self._known([person["id_artist"] for person in shown])
+        # Also work on albums of their own gives someone a page
+        worked = self._worked(f"AND c.id_artist IN ({ids})")
+        made_on = Counter(credit["id_artist"] for credit in worked if credit["is_made"])
+        with_work = {credit["id_artist"] for credit in worked}
         for person in shown:
             id_ = person["id_artist"]
             theirs = by_others.get(id_, set())
+            person["qty_made"] = made_on[id_]
             person["qty_by_others"] = len(theirs)
             person["qty_own"] = len(records.get(id_, set()) - theirs)
-            person["has_page"] = id_ in known
+            person["has_page"] = id_ in known or id_ in with_work
             person["has_artist_page"] = id_ in known and known[id_]["has_artist_page"]
         self._add_pictures(shown)
         return shown, len(found)
@@ -168,29 +177,89 @@ class People(DBStorage):
         )
 
     def person(self, id_artist: int) -> dict | None:
-        """Someone on the records, with what they did on each.
+        """Someone on the records, or behind their sound and look, with what they did on each.
 
         Args:
             id_artist (int): The id of the person at Discogs.
 
         Returns:
-            dict | None: The `records` of others, by the year of the music, and `own_records`: those under their own
-                name, or of a group they are in. None when they are on no record.
+            dict | None: Each album is in one of three, by the year of the music: the `records` of others that
+                they play on, the `made` ones of others that they only worked on, and `own_records`: those under
+                their own name, or of a group they are in. `on_record` has the ids of those they are on by the
+                rules of the network, and `plays` tells whether they play on any. None for who did nothing of this.
         """
-        credits = self._credits("AND c.id_artist = :id", id=id_artist)
+        credits = self._worked("AND c.id_artist = :id", id=id_artist)
         if not credits:
             return None
         records = self._records({credit["id_release"] for credit in credits})
-        found = {True: [], False: []}
+        found = {"records": [], "made": [], "own_records": []}
         for credit in credits:
-            found[credit["is_own"]].append(
-                records[credit["id_release"]] | {"roles": credit["roles"]}
-            )
+            part = "own_records" if credit["is_own"] else "made" if credit["is_made"] else "records"
+            found[part].append(records[credit["id_release"]] | {"roles": credit["does"] if part == "made" else credit["all"]})
         for part in found.values():
             part.sort(key=_by_year)
-        person = self._who(credits[0]) | {"records": found[False], "own_records": found[True]}
+        person = self._who(credits[0]) | found | {
+            "on_record": [credit["id_release"] for credit in credits if credit["roles"]],
+            "plays": any(credit["plays"] for credit in credits),
+        }
         self._add_pictures([person])
         return person
+
+    def labels_of_maker(self, id_artist: int) -> list:
+        """The labels that someone made the sound or the look of the most albums for, without playing on them.
+
+        Returns:
+            list: Those with the most first, each with its `id_label`, its `name` and its `qty_albums`.
+                Empty for who did so on one album.
+        """
+        pressings = [credit for credit in self._worked("AND c.id_artist = :id", id=id_artist) if credit["is_made"]]
+        if len(pressings) < QTY_RECORDS:
+            return []
+        ids = ", ".join(str(credit["id_release"]) for credit in pressings)
+        sql = f"""
+            SELECT DISTINCT c.id_release FROM {SQL_CREDITS} c
+            INNER JOIN {SQL_PRESSINGS} pressing ON pressing.id_release = c.id_release
+            WHERE c.id_artist = :id AND pressing.id_first IN ({ids})
+        """
+        return labels_of(self, self.read_sql(sql, id=id_artist)["id_release"].to_list())[:QTY_LABELS]
+
+    def makers_of(self, id_release: int) -> list:
+        """Who made the sound and the look of this pressing, also those who play on it.
+
+        Args:
+            id_release (int): The id of the record.
+
+        Returns:
+            list: In the order of the work, from producing to the artwork, each with what they did (`does`).
+        """
+        found = [credit for credit in self._worked("AND c.id_release = :id", per_pressing=True, id=id_release) if credit["does"]]
+        found.sort(key=lambda credit: (work_order(credit["does"]), credit["name_artist"].casefold(), credit["id_artist"]))
+        return [self._who(credit) | {"does": credit["does"]} for credit in found]
+
+    def named(self, text: str) -> list:
+        """The people with a text in their name who are on several albums, whether they play or worked on them.
+
+        Args:
+            text (str): The text.
+
+        Returns:
+            list: Those without a page as an artist, on the most albums first, each with `qty_records`.
+        """
+        text = text.casefold()
+        sql = f"""
+            SELECT DISTINCT c.id_artist, COALESCE(a.name_artist, c.name_artist) AS name FROM {SQL_CREDITS} c
+            LEFT JOIN artist a ON a.id_artist = c.id_artist
+            WHERE c.id_artist NOT IN {NOBODY}
+        """
+        ids = {id_ for id_, name in self.read_sql(sql).iter_rows() if text in plain_name(name).casefold()}
+        if not ids:
+            return []
+        people = {}
+        for credit in self._worked(f"AND c.id_artist IN ({', '.join(map(str, ids))})"):
+            person = people.setdefault(credit["id_artist"], self._who(credit) | {"qty_records": 0})
+            person["qty_records"] += 1
+        found = [person for person in people.values() if person["qty_records"] >= QTY_RECORDS and not person["has_artist_page"]]
+        return sorted(found, key=lambda p: (-p["qty_records"], p["name_artist"].casefold(), p["id_artist"]))
 
     def about(self, person: dict) -> dict:
         """What the records of someone say about them, for the top of their page and its end.
@@ -205,18 +274,22 @@ class People(DBStorage):
                 (`only_groups`), and who they are on several records with (`together`), each with
                 `qty_records` and their picture.
         """
-        records = person["records"] + person["own_records"]
+        records = person["records"] + person["made"] + person["own_records"]
         years = [record["year"] for record in records if record["year"]]
         groups = self._groups_with_records(person["id_artist"])
         by_groups = {id_ for group in groups for id_ in group["records"]}
         return {
-            "roles": _mostly(records),
+            # Next to other work, that of a producer has the same name everywhere
+            "roles": _mostly(
+                [{"roles": dict.fromkeys("Production" if is_producer(role) else role for role in record["roles"])} for record in records]
+                if person["made"] else records
+            ),
             "first": min(years, default=None),
             "last": max(years, default=None),
             "groups": groups,
             "qty_groups": len(by_groups),
             "only_groups": all(record["id_release"] in by_groups for record in person["own_records"]),
-            "together": self._together(person["id_artist"], [record["id_release"] for record in records]),
+            "together": self._together(person["id_artist"], person["on_record"]),
         }
 
     def _groups_with_records(self, id_artist: int) -> list:
@@ -236,6 +309,8 @@ class People(DBStorage):
 
     def _together(self, id_artist: int, ids: list) -> list:
         """Who else is on several of these records, those on the most first."""
+        if not ids:
+            return []
         credits = self._credits(f"AND c.id_artist <> :id AND pressing.id_first IN ({', '.join(map(str, ids))})", id=id_artist)
         qty = Counter(credit["id_artist"] for credit in credits)
         people = {credit["id_artist"]: self._who(credit) for credit in credits}
@@ -252,10 +327,11 @@ class People(DBStorage):
             id_release (int): The id of the record.
 
         Returns:
-            list: Each person once, by name, with their `roles` and picture.
+            list: Each person once, by name, with their `roles` and picture. Not who only produced it: that
+                is in `makers_of`.
         """
         credits = self._credits("AND c.id_release = :id", per_pressing=True, id=id_release)
-        people = [self._who(credit) | {"roles": credit["roles"]} for credit in credits]
+        people = [self._who(credit) | {"roles": credit["roles"]} for credit in credits if any(map(plays, credit["roles"]))]
         self._add_pictures(people)
         return sorted(people, key=lambda p: (p["name_artist"].casefold(), p["id_artist"]))
 
@@ -472,6 +548,30 @@ class People(DBStorage):
             credit["name_artist"] = plain_name(credit["name_artist"])
         return list(found.values())
 
+    def _worked(self, condition: str = "", per_pressing: bool = False, **parameters) -> list:
+        """Who is on which record, or made its sound or its look, once per person and record.
+
+        The arguments are those of `_credits`.
+
+        Returns:
+            list: As `_credits` gives it. `roles` are those that count for the network, `does` is what they did
+                for the sound and the look, as `made` names it, and `all` has both. `plays` tells whether they
+                play on it, and `is_made` is for a record of others that they do not play on.
+        """
+        found = self._credits(condition, per_pressing, counting=_both, **parameters)
+        for credit in found:
+            both = credit["roles"]
+            credit["roles"] = [role for is_made, role in both if not is_made]
+            credit["does"] = [role for is_made, role in both if is_made]
+            has_producer = any(map(is_producer, credit["roles"]))
+            credit["all"] = credit["roles"] + [role for role in credit["does"] if role != "Production" or not has_producer]
+            credit["plays"] = any(map(plays, credit["roles"]))
+            if not credit["does"] and not credit["plays"]:
+                # A producer whose role is not in `made`, such as an assistant
+                credit["does"] = credit["roles"]
+            credit["is_made"] = not credit["is_own"] and not credit["plays"]
+        return found
+
     def _records(self, ids: set) -> dict:
         """What the pages show of albums in the collection.
 
@@ -533,3 +633,8 @@ def _mostly(credits: list) -> list:
     """The roles that are on the most of these records, each of which has its `roles`."""
     roles = Counter(role for credit in credits for role in credit["roles"])
     return [role for role, _ in roles.most_common(QTY_ROLES)]
+
+
+def _both(role: str) -> tuple:
+    """The parts of a role that count for the network, and what it is for the sound and the look, each with which of the two."""
+    return tuple((False, part) for part in on_the_record(role)) + tuple((True, work) for work in made(role))

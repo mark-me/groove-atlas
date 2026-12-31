@@ -9,6 +9,14 @@
     max-width: none;
 }
 
+.opener.has-no-picture { grid-template-columns: minmax(0, 1fr); }
+
+/* The name of a label can be wider than a phone */
+.pills .pill {
+    max-width: 100%;
+    white-space: normal;
+}
+
 .person-role {
     display: block;
     color: var(--groove-yellow);
@@ -40,6 +48,7 @@
 @media (min-width: 992px) {
     /* There is little to say next to the picture, so it is halfway */
     .opener.is-person { grid-template-rows: 3fr 2fr; }
+    .opener.has-no-picture { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
 
     .person-covers { gap: 1.5rem 1.25rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }

@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
 {% import 'macro_cards.html' as card_macro -%}
 {% import 'scenes/macro_scenes.html' as scene_macro -%}
 {% import 'people/macro_people.html' as people_macro with context -%}
@@ -28,11 +29,17 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/person.css') }}" />
 <script type="module" src="{{ url_for('static', filename='person.js') }}"></script>
 {# With one role, or one record, it is not most of it but all #}
-{% set is_mostly = about.roles|length > 1 and person.records|length + person.own_records|length > 1 %}
-<header class="opener is-face is-person">
-  <div class="opener-picture"><img src="{{ person.url_image or '/static/images/default_artist.png' }}" class="img-fluid" width="400" height="300" alt="" /></div>
+{% set is_mostly = about.roles|length > 1 and person.records|length + person.made|length + person.own_records|length > 1 %}
+{# A load fetches no picture of who only worked on records, so an empty face would say nothing #}
+<header class="opener is-face is-person{% if not person.plays and not person.url_image %} has-no-picture{% endif %}">
+  {% if person.url_image or person.plays %}<div class="opener-picture"><img src="{{ person.url_image or '/static/images/default_artist.png' }}" class="img-fluid" width="400" height="300" alt="" /></div>{% endif %}
   <div class="opener-who">
-    <p class="opener-why">On {{ (person.records or person.own_records)|length }} of your albums{% if person.records %} by others{% endif %}</p>
+    <p class="opener-why">
+      {%- if person.records %}On {{ person.records|length }} of your albums by others
+        {%- if person.made %}, and behind the sound and the look of {{ person.made|length }} more{% endif %}
+      {%- elif person.made %}Behind the sound and the look of {{ person.made|length }} of your albums
+      {%- else %}{{ 'On' if person.plays else 'Behind the sound and the look of' }} {{ person.own_records|length }} of your albums{% endif -%}
+    </p>
     <h1>{{ person.name_artist }}</h1>
     <p>
       {%- if is_mostly %}Mostly {% endif %}
@@ -56,6 +63,20 @@
 <section id="by-others" class="record-part">
   <h2>On your albums by others</h2>
   {{ covers(person.records) }}
+</section>
+{% endif %}
+
+{% if person.made %}
+<section id="made" class="record-part">
+  <h2>Behind the sound and the look {{ what('made') }}</h2>
+  {{ covers(person.made) }}
+</section>
+{% endif %}
+
+{% if labels %}
+<section id="labels" class="record-part">
+  <h2>For which labels</h2>
+  <p class="pills">{% for label in labels %}<a class="pill" href="{{ url_for('label', id_label=label.id_label) }}">{{ label.name }} <span class="text-body-secondary">{{ card_macro.albums(label.qty_albums) }}</span></a>{% endfor %}</p>
 </section>
 {% endif %}
 

@@ -6,7 +6,7 @@ icon: lucide/sliders-horizontal
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.13.0](../roadmap.md#v0130) | Planned | [#314](https://github.com/mark-me/groove-atlas/issues/314) | [The page of a label](label-page.md) · [A new page for a person](person-page.md) · [A new page for a record](record-page.md) · [D5](../decisions.md#d5) |
+| [v0.13.0](../roadmap.md#v0130) | Done | [#314](https://github.com/mark-me/groove-atlas/issues/314) | [The page of a label](label-page.md) · [A new page for a person](person-page.md) · [A new page for a record](record-page.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -50,10 +50,10 @@ You also get there from the page of a label, where every name is now a link, and
 
 ## Done when
 
-- [ ] A name on the page of a record and of a label leads to the page of that person, and from there to an album and a label
-- [ ] Someone who only did this work has a page, checked by a test
-- [ ] An album is in one part of the page of a person, and once with two pressings, checked by a test
-- [ ] The network, the scenes and **Often together with** stay the same, checked by a test
-- [ ] Searching on **Home** and **People** finds them, checked by a test
-- [ ] It works with the keyboard and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] A name on the page of a record and of a label leads to the page of that person, and from there to an album and a label
+- [x] Someone who only did this work has a page, checked by a test
+- [x] An album is in one part of the page of a person, and once with two pressings, checked by a test
+- [x] The network, the scenes and **Often together with** stay the same, checked by a test
+- [x] Searching on **Home** and **People** finds them, checked by a test
+- [x] It works with the keyboard and on a screen of 360 pixels wide
+- [x] The user guide describes it

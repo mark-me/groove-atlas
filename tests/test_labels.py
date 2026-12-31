@@ -60,8 +60,17 @@ def test_who_made_it_is_named_with_what_they_did(shelf):
     assert re.findall(r"(Rudy|Francis|Percy|Nat|Solo)", makers) == ["Rudy", "Francis"]
     assert "Rudy Recording, Mastering, Mixing · 3 albums" in _text(makers)
     assert "Photography, Design · 2 albums" in _text(makers)
-    # Who only did this has no page to go to
-    assert "/person/80" not in makers
+    assert re.findall(r'href="(/person/[^"]+)"', makers) == ["/person/80", "/person/81"]
+
+
+def test_who_made_it_leads_to_the_labels_they_worked_for(shelf, client):
+    page = client.get("/person/80").text
+    labels = _part(page, "labels")
+
+    # 31, 32 and 33, with one album for each of the others. Twice has two pressings of it
+    assert re.findall(r'href="/label/(\d+)">([^<]+?) <', labels) == [("70", "Blue Tone"), ("73", "Alone"), ("71", "Parent"), ("75", "Twice")]
+    assert "Blue Tone 3 albums" in _text(labels) and "Twice 1 album" in _text(labels)
+    assert client.get("/label/70").status_code == 200
 
 
 def test_who_plays_on_several_albums_by_others_is_a_house_player(shelf):

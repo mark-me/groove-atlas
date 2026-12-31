@@ -118,7 +118,7 @@
 
   {% include 'people/career.html' %}
 
-  {% if orbits or on_records or appears_on %}
+  {% if orbits or on_records or made or appears_on %}
   <div id="others" class="artist-anchor">
     {% if orbits %}
       <section id="around" class="artist-part">
@@ -155,6 +155,14 @@
       <section id="on-records" class="artist-part">
         <h2>On your albums by others</h2>
         {{ people_macro.list_records(on_records, shown=6) }}
+      </section>
+    {% endif %}
+
+    {% if made %}
+      <section id="made" class="artist-part">
+        <h2>Behind the sound and the look {{ what('made') }}</h2>
+        <p>Your albums by others that this artist worked on without playing.</p>
+        {{ people_macro.list_records(made, shown=6) }}
       </section>
     {% endif %}
 

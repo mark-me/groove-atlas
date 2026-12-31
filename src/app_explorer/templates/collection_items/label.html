@@ -1,7 +1,7 @@
 {% extends 'layout.html' %}
 {% from 'macro_help.html' import what -%}
 {% import 'macro_cards.html' as card_macro -%}
-{% import 'people/macro_people.html' as people_macro -%}
+{% import 'people/macro_people.html' as people_macro with context -%}
 {% import 'collection_items/macro_record.html' as record_macro -%}
 
 {% block content %}
@@ -22,11 +22,7 @@
 {% if label.makers %}
 <section id="makers" class="record-part">
   <h2>Who made its sound and its look {{ what('makers') }}</h2>
-  <ul class="label-makers">
-    {% for person in label.makers %}
-    <li>{% if person.has_page %}{{ people_macro.link_person(person) }}{% else %}<b>{{ person.name_artist }}</b>{% endif %}<span>{{ person.does|join(', ') }} · <span class="text-nowrap">{{ card_macro.albums(person.qty_records) }}</span></span></li>
-    {% endfor %}
-  </ul>
+  {{ people_macro.makers(label.makers, with_qty=true) }}
 </section>
 {% endif %}
 

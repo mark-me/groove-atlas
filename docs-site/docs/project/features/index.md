@@ -66,7 +66,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.12.0](../changelog.md#v0120) | [Watch on a television](television.md) | Released | [#289](https://github.com/mark-me/groove-atlas/issues/289) |
 | [v0.13.0](../roadmap.md#v0130) | [Where your music comes from](places.md) | Done | [#306](https://github.com/mark-me/groove-atlas/issues/306) |
 | [v0.13.0](../roadmap.md#v0130) | [The page of a label](label-page.md) | Done | [#307](https://github.com/mark-me/groove-atlas/issues/307) |
-| [v0.13.0](../roadmap.md#v0130) | [The people behind the sound and the look](makers.md) | Planned | [#314](https://github.com/mark-me/groove-atlas/issues/314) |
+| [v0.13.0](../roadmap.md#v0130) | [The people behind the sound and the look](makers.md) | Done | [#314](https://github.com/mark-me/groove-atlas/issues/314) |
 | [v0.13.0](../roadmap.md#v0130) | [Where the artists of a label come from](label-origins.md) | Planned | [#315](https://github.com/mark-me/groove-atlas/issues/315) |
 | [v0.13.0](../roadmap.md#v0130) | [Help on the page itself](help-on-the-page.md) | Done | [#295](https://github.com/mark-me/groove-atlas/issues/295) |
 | [v0.13.0](../roadmap.md#v0130) | [When there is nothing to show](nothing-to-show.md) | Done | [#308](https://github.com/mark-me/groove-atlas/issues/308) |
