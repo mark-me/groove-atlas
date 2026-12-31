@@ -6,11 +6,11 @@ icon: lucide/disc-3
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.14.0](../roadmap.md#v0140) | Done | [#318](https://github.com/mark-me/groove-atlas/issues/318) | [User guide](../../user/collection.md#label-missing) · [The page of a label](label-page.md) · [Nearly complete](nearly-complete.md) · [Details of the albums you miss](album-details.md) · [D4](../decisions.md#d4) · [D11](../decisions.md#d11) |
+| [v0.14.0](../changelog.md#v0140) | Released | [#318](https://github.com/mark-me/groove-atlas/issues/318) | [User guide](../../user/collection.md#label-missing) · [The page of a label](label-page.md) · [Nearly complete](nearly-complete.md) · [Details of the albums you miss](album-details.md) · [D4](../decisions.md#d4) · [D11](../decisions.md#d11) |
 
 ## Why
 
-The page of a label is about your own albums. What else it released can lead to artists you do not have yet, which **Discover** cannot: that goes by the artists you have.
+The page of a label was only about your own albums. What else it released can lead to artists you do not have yet, which **Discover** cannot: that goes by the artists you have.
 
 ## What you see
 
@@ -55,13 +55,3 @@ The picture is a mock-up, and its covers are blurred. The five without a cover a
 - **What it does not have**: Music On Vinyl, DOL and four other labels of the largest 36 have no album there.
 - **In the load it comes first**, before Discogs, so the covers come in the same load. When Wikidata does not answer, the load goes on.
 - **It comes after [Nearly complete](nearly-complete.md)**, and shares its rules for an album and its part of the load.
-
-## Done when
-
-- [x] A label can be turned on and off on its page, and an update or a load keeps that, checked by a test
-- [x] The two rows follow the rules above, with an album in any version not among them, checked by a test
-- [x] Nothing is asked for a label that is not turned on, or with Wikidata off, checked by a test
-- [x] A load goes on when Wikidata does not answer, checked by a test
-- [x] A label without anything at Wikidata says so
-- [x] It works with the keyboard and on a screen of 360 pixels wide
-- [x] The user guide describes it

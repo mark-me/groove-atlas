@@ -6,18 +6,26 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.14.0 {#v0140}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-31
+
+From what you have to what is next: which albums you are only a few short of, what else a label released, what to play after this record, and who of a band was there.
 
 ### ⚠️ Update notes
 
-- For **Nearly complete**, [turn Wikidata on](../user/settings.md#places) and [start a load](../user/connect-discogs.md#load). If you had it on for the places, only the load is needed: Wikidata then also gets the question which albums of your artists are studio albums.
+- For **Nearly complete** and for what you miss of a label, [turn Wikidata on](../user/settings.md#places) and [start a load](../user/connect-discogs.md#load). If you had it on for the places, only the load is needed: Wikidata then also gets the question which albums of your artists are studio albums. A label you turn on yourself, on its page.
+- **Keep playing** goes on with four records at most until your next load, and with eight after it.
+- The rest works at once.
 
 ### ✨ Added
 
 - [**Nearly complete**](../user/discover.md#nearly), a part of **Discover**, shows the artists of whom you miss only one to three studio albums, with those albums at their place between what you have ([#317](https://github.com/mark-me/groove-atlas/issues/317)).
 - The page of a label can show [what you miss of it](../user/collection.md#label-missing): the studio albums it released, first those by artists you do not have yet. You turn it on for each label ([#318](https://github.com/mark-me/groove-atlas/issues/318)).
 - The page of a band shows [who played when](../user/collection.md#who-played): the members, and on which of your albums each of them plays. No load is needed ([#320](https://github.com/mark-me/groove-atlas/issues/320)).
-- The television can [keep playing](../user/collection.md#keep-playing): the rest of the record, and then up to eight records that are close to it. **Up next** shows what follows and why. Before your next load it goes on with four at most ([#319](https://github.com/mark-me/groove-atlas/issues/319)).
+- The television can [keep playing](../user/collection.md#keep-playing): the rest of the record, and then up to eight records that are close to it. **Up next** shows what follows and why ([#319](https://github.com/mark-me/groove-atlas/issues/319)).
 - A load that asks Wikidata about your artists shows that as [a step of its own](../user/connect-discogs.md#load), the last one, with how far it is. When Wikidata does not answer, the step gets no check ([#329](https://github.com/mark-me/groove-atlas/issues/329)).
 
 ## 📦 v0.13.0 {#v0130}
