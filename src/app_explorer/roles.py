@@ -9,6 +9,8 @@ from functools import lru_cache
 
 _WRITER = re.compile(r"writ|compos|lyric|music by|words|songwriter", re.IGNORECASE)
 _LOOKED_BACK = re.compile(r"executive|reissue|re-issue|compilation", re.IGNORECASE)
+# Who arranges the work of others: a "Product Manager" makes no more of the music than the hairdresser
+_AROUND_IT = re.compile(r"manag|contractor|stylist|\bhair\b|make-?up", re.IGNORECASE)
 _MAKES_THE_MUSIC = re.compile(r"conduct|music(al)? direct|arrang|produc", re.IGNORECASE)
 _BEHIND_THE_RECORD = re.compile(
     r"design|photo|liner|master(ed|ing)|lacquer|engineer|\bart\b|artwork|layout|cover|\bmix|recorded"
@@ -43,7 +45,7 @@ def on_the_record(role: str) -> tuple[str, ...]:
     """
     found = []
     for part in _parts(role):
-        if not part or _WRITER.search(part) or _LOOKED_BACK.search(part):
+        if not part or _WRITER.search(part) or _LOOKED_BACK.search(part) or _AROUND_IT.search(part):
             continue
         if _MAKES_THE_MUSIC.search(part) or not _BEHIND_THE_RECORD.search(part):
             found.append(part)

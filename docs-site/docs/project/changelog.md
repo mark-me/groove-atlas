@@ -19,6 +19,7 @@ What changed for who uses the app, the newest first.
 
 ### 🩹 Fixed
 
+- A product, project or tour manager counted as someone who plays on a record or produced it, and so did who did the hair and the make-up. The pages of the people have it right at once, the network and the scenes after the next load.
 - Who plated a record, which is a step in making the vinyl, counted as someone who plays on it. The pages of the people have it right at once, the network and the scenes after the next load ([#307](https://github.com/mark-me/groove-atlas/issues/307)).
 
 ## 📦 v0.12.0 {#v0120}
