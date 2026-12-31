@@ -16,7 +16,7 @@ const links = [...document.querySelectorAll('.turntable [data-video]')];
 const inOrder = links.filter(link => link.hasAttribute('data-in-order'));
 const albums = JSON.parse(document.getElementById('goes-on')?.textContent ?? '[]');
 
-const asItem = link => ({ link, id: link.dataset.video, title: link.title || link.textContent, url: link.href });
+const asItem = link => ({ link, id: link.dataset.video, title: link.title || link.textContent });
 
 // What plays: an item of this page, which has a `link`, or one of an album that is close, with its place in that
 let playing = null;
@@ -71,7 +71,7 @@ function show(item) {
     turntable.classList.add('is-watching');
     part('.tv-screen').replaceChildren(player);
     part('.tv-now').textContent = item.title;
-    part('.tv-elsewhere a').href = item.url;
+    part('.tv-elsewhere a').href = `https://www.youtube.com/watch?v=${encodeURIComponent(item.id)}`;
     say('');
     showRecord();
     showNext();
@@ -91,7 +91,9 @@ function showRecord() {
     from.hidden = !album;
     if (!album) return;
     const link = document.createElement('a');
-    link.href = album.address;
+    // Only the path, so it always stays in the app
+    link.href = '/';
+    link.pathname = album.address;
     link.textContent = album.title;
     from.replaceChildren('From ', link, ` by ${album.by}. ${album.why}`);
 }

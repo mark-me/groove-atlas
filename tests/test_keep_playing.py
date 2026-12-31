@@ -113,7 +113,7 @@ def test_without_a_close_album_with_a_video_there_is_no_such_choice(close, clien
 def test_the_videos_of_a_record_as_the_television_asks_for_them(close, client):
     close({14: YOUTUBE})
 
-    assert client.get("/collection_item/14/videos").json == [{"id": "abcdefghijk", "title": "Two", "url": YOUTUBE}]
+    assert client.get("/collection_item/14/videos").json == [{"id": "abcdefghijk", "title": "Two"}]
     assert client.get("/collection_item/999/videos").json == []
 
 
