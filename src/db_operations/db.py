@@ -1,6 +1,8 @@
 """The connections to the DuckDB files, and the operations on them."""
 
+import gc
 import os
+import threading
 import warnings
 from collections import defaultdict
 import polars as pl
@@ -16,6 +18,8 @@ warnings.filterwarnings("ignore", message="Arrow output on a DB-API result", cat
 
 # The open databases: per file its engine, and which file on disk that was
 _engines: dict[str, tuple[Engine, int | None]] = {}
+# One at a time opens or closes a file
+_opening = threading.RLock()
 
 
 def _file_id(file_db: str) -> int | None:
@@ -25,7 +29,9 @@ def _file_id(file_db: str) -> int | None:
 def _get_engine(file_db: str) -> Engine:
     """Gives the engine for a database file, shared as opening a file for each query is slow.
 
-    When a load has put a new file in place, the old one is closed and the new one opened.
+    When a load has put a new file in place, the old one is closed and the new one opened. Not while something still
+    reads the old one: DuckDB has one database per path in a process, and would open that one again under the new name.
+    Until then everyone gets the old one.
 
     Args:
         file_db (str): The path to the DuckDB database file.
@@ -33,16 +39,35 @@ def _get_engine(file_db: str) -> Engine:
     Returns:
         Engine: The engine.
     """
-    if file_db in _engines:
-        engine, file_id = _engines[file_db]
-        if file_id == _file_id(file_db):
-            return engine
-        close_database(file_db)
-    engine = create_engine(f"duckdb:///{file_db}", connect_args={"config": CONFIG})
-    with engine.connect():  # Makes the file when it is not there yet
-        pass
-    _engines[file_db] = (engine, _file_id(file_db))
-    return engine
+    with _opening:
+        if file_db in _engines:
+            engine, file_id = _engines[file_db]
+            if file_id == _file_id(file_db) or engine.pool.checkedout():
+                return engine
+            close_database(file_db)
+        # Before it is opened: when another takes its place in between, the next one who asks sees that
+        file_id = _file_id(file_db)
+        engine = create_engine(f"duckdb:///{file_db}", connect_args={"config": CONFIG})
+        with engine.connect():  # Makes the file when it is not there yet
+            pass
+        _engines[file_db] = (engine, file_id or _file_id(file_db))
+        return engine
+
+
+def opened_file(file_db: str) -> int | None:
+    """Tells which file on disk is read under this name, which can be the one from before a load for a moment.
+
+    Args:
+        file_db (str): The path to the DuckDB database file.
+
+    Returns:
+        int | None: The number of the file, None when there is none.
+    """
+    if not os.path.exists(file_db):
+        return None
+    with _opening:
+        _get_engine(file_db)
+        return _engines[file_db][1]
 
 
 def close_database(file_db: str) -> None:
@@ -51,9 +76,13 @@ def close_database(file_db: str) -> None:
     Args:
         file_db (str): The path to the DuckDB database file.
     """
-    if file_db in _engines:
-        engine, _ = _engines.pop(file_db)
-        engine.dispose()
+    with _opening:
+        if file_db in _engines:
+            engine, _ = _engines.pop(file_db)
+            engine.dispose()
+            # A connection that nobody uses any more keeps the file open until Python clears it away
+            del engine
+            gc.collect()
 
 
 class DBStorage:
@@ -71,7 +100,12 @@ class DBStorage:
         """
         self.file_db = file_db
         self.schema = schema
-        self.engine = _get_engine(file_db)
+        _get_engine(file_db)
+
+    @property
+    def engine(self) -> Engine:
+        """The open database. Asked for each time, as one that is kept would hold on to the file from before a load."""
+        return _get_engine(self.file_db)
 
     def create_view(self, name_view: str, sql_definition: str) -> None:
         """Creates a database view.
