@@ -76,6 +76,20 @@ The button is there when thirty albums or more came after the start, over at lea
 
 How the app finds what belongs together is explained on the website, in [From Alike to Galaxies](https://mark-me.github.io/groove-atlas/graphs/galaxies/).
 
+## ✨ Just in {#just-in}
+
+Your three newest albums, each with what it brought to your collection.
+
+![Three covers next to each other, each with one sentence, such as Your first by, and the title and the artist](../images/screens/just-in.webp){ .screenshot loading=lazy }
+
+An album is new for thirty days after you added it at Discogs. It says the first of these that is true, compared with all you added before it:
+
+- **Your first** of a style, or by an artist.
+- **Who is on it** and plays on earlier albums of yours by others, and on how many.
+- **What it is closest to**, and since when you have that.
+
+**More of what came in** opens the others, twelve in all at most. Another pressing of an album you have is not new. A day with twenty records or more is left out too: that is entering a collection, not buying. Without a new album this part is not there.
+
 ## 🧭 Where to today? {#today}
 
 Four cards with something of your collection, another each day:

@@ -3,6 +3,7 @@
 import datetime as dt
 import random
 
+from .brought import just_in
 from .figures import Figures, rays
 from .forgotten import forgotten
 from .growth import growth
@@ -34,7 +35,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
 
     Returns:
         dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, the `cards`,
-            and the record that may be `forgotten`.
+            the newest albums (`just_in`), and the record that may be `forgotten`.
     """
     # Working it out takes a few times as long as the page. The picture is the same every day
     found = keep("universe", file_db, lambda: picture(file_db))
@@ -44,6 +45,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         "look": look(file_db, found, galaxy, album, artist, until, missed) if found else None,
         "needs_load": found is None and not Universe(file_db=file_db).is_there(),
         "cards": shown,
+        "just_in": just_in(file_db, _records(file_db), day),
         "forgotten": forgotten(file_db, _records(file_db), day, shown["record"]["id_release"] if shown["record"] else None, another),
     }
 

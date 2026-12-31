@@ -187,6 +187,8 @@ The name of an album is in that page once, in the list. `static/universe.js` giv
 
 `first_page` in `analytics/home.py` gives the universe and the cards below it. The day decides which release and which person a card has, and not where the stars are, so those are kept apart. `keep` in `analytics/keep.py` keeps the answer in memory, as working it out takes a few times as long as the page, until the database, `hidden.yml` or the day is another. **Discover** keeps what it found for the last choices in the same way.
 
+`just_in` in `analytics/brought.py` gives the newest albums, each with the first sentence that is true. `Brought` has the albums in the order in which they came, and answers what an album has that nothing below a number had: its own number for what it brought at that moment, or the first number of a year for what was new in that year.
+
 `forgotten` in `analytics/forgotten.py` chooses the record below the cards. `Forgotten.all` finds which can be it, with their reasons. A new reason needs a line there, and one in `home.html`.
 
 The colours of the pictures have a name in `static/css/style.css`, such as `--groove-yellow`; what each means is in [What the pictures share](../project/features/index.md#pictures).

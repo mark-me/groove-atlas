@@ -19,6 +19,7 @@ from flask import (
 from app_explorer.analytics import (
     Around,
     PHONE,
+    QTY_JUST_IN,
     QTY_NEARLY,
     QTY_PER_ARTIST,
     QTY_PHONE,
@@ -232,6 +233,7 @@ def home():
             missed=request.args.get("missed", ""),
             another=request.args.get("another", type=int),
         ),
+        qty_just_in=QTY_JUST_IN,
         found=search(file_db, request.args.get("q", "")),
     )
 

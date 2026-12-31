@@ -20,6 +20,31 @@
 </li>
 {% endmacro %}
 
+{# Names with a comma or "and" between them, each a link #}
+{% macro names(artists) %}{% for one in artists %}<a href="{{ url_for('artist', id_artist=one.id_artist) }}">{{ one.name }}</a>{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}{% endmacro %}
+
+{# Albums that came in, each with the one sentence about what it brought #}
+{% macro came_in(records) %}
+<ul>
+  {% for record in records %}
+  {% set brought = record.brought %}
+  <li>
+    {# The title is the same link, for who does not point #}
+    <a href="{{ url_for('collection_item', id_release=record.id_release) }}" tabindex="-1" aria-hidden="true"><img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="360" height="360" loading="lazy" alt="" /></a>
+    <div>
+      {% if brought.styles %}<p class="just-in-brought">Your first {% for style in brought.styles %}<a href="{{ url_for('collection_items', style=style) }}">{{ style }}</a>{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}</p>
+      {% elif brought.artists %}<p class="just-in-brought">Your first by {{ names(brought.artists) }}</p>
+      {% elif brought.player %}<p class="just-in-brought"><a href="{{ url_for('person', id_artist=brought.player.id_artist) }}">{{ brought.player.name }}</a> is on it, and on {{ brought.qty }} of your albums by others</p>
+      {% elif brought.close %}<p class="just-in-brought">Closest to <a href="{{ url_for('collection_item', id_release=brought.close.id_release) }}">{{ brought.close.title }}</a>{% if brought.since %}, which you have since {{ brought.since.year }}{% endif %}</p>
+      {% endif %}
+      <h3><a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a></h3>
+      <p>{{ record.artists|map(attribute='name')|join(', ') }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
 {% block above %}{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
@@ -95,6 +120,16 @@
       <ul class="universe-list">{% for id_release in universe.loose %}<li>{{ album(id_release) }}</li>{% endfor %}</ul>
     {% endif %}
   </details>
+</section>
+{% endif %}
+
+{% if just_in %}
+<section id="just-in" class="just-in mb-4">
+  <h2>Just in {{ what('just-in') }}</h2>
+  {{ came_in(just_in[:qty_just_in]) }}
+  {% if just_in|length > qty_just_in %}
+  <details><summary class="pill">More of what came in</summary>{{ came_in(just_in[qty_just_in:]) }}</details>
+  {% endif %}
 </section>
 {% endif %}
 
