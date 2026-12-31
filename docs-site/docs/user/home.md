@@ -88,3 +88,19 @@ Four cards with something of your collection, another each day:
 | **When your music is from** | The [year](figures.md#years) that most of your music is from |
 
 Choose a card to open it. The link at the foot of a card leads to more of the same. A card that has nothing to show is not there.
+
+## 💭 When did you last play this one? {#forgotten}
+
+One record that you may have forgotten, another each day.
+
+![One record with its cover, and next to it since when it is on the shelf and why it is this one](../images/screens/forgotten.webp){ .screenshot loading=lazy }
+
+**It is a guess.** The app does not know what you play, and Discogs does not either. So it looks for a record that stands alone, as nothing leads you to it. You have it for three years or more, and two of these are true:
+
+- **It is your only album** by its artists.
+- **No other is really close to it**: it is an outsider in [the universe](#universe).
+- **Hardly any other has its style**: at most two of your albums, this one among them.
+
+When fewer than seven records have two of these, one is enough.
+
+**Since when** is the day you added it at Discogs. If you entered your whole collection at once, that says nothing about when you bought it. **Another one** gives one at random. Without such a record, this part is not there.

@@ -76,6 +76,6 @@ So The Low End Theory belongs with the hip-hop, without any doubt. But it has th
 
 ## 🚪 From here {#from-here}
 
-- **In the app**: [**Close to it**](../user/collection.md#record), on the page of a record.
+- **In the app**: [**Close to it**](../user/collection.md#record), on the page of a record. [**An evening**](../user/discover.md#evening) goes along these lines, from one artist to another.
 - **In the code**: [Albums that are close](../developer/discogs-etl.md#alike), with the outcome of the trial.
 - **Next**: [From alike to galaxies](galaxies.md)
