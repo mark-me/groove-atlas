@@ -9,6 +9,7 @@ from .career import galaxies_of
 from .desk import Desk
 from .discover import QTY_PER_ARTIST, Discover, look_for, radars
 from .evening import Evening
+from .families import Families
 from .figures import Figures, rays
 from .home import first_page
 from .keep_playing import goes_on_with, videos_of

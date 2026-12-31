@@ -31,6 +31,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties, with other ways in. `another=<id_artist>` leads to a well connected one at random that is not this one. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
 | `/scenes`, `/scene/<id>` | The scenes, and one of them by the id of its first person. That of another one in it leads there; of someone who is in none it says that the scene is gone |
+| `/families`, `/family/<id>` | The same for the band families, by the id of the first artist. `who=` is who is chosen on the map. Without a scene, `/scenes` leads to `/families` |
 | `/styles` | The map of styles. `style=` is the one that is chosen, with below the map what ties it to its family |
 | `/places` | The map of where the artists come from, when that is [turned on](../user/settings.md#places). The script `places.js` goes by `place=`, the number of a place at Wikidata, and by the layer in the address |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
@@ -231,7 +232,7 @@ On 1,412 albums, 47 people and artists have a career, 22 of them with the page o
 
 ### The map of styles {#styles}
 
-`Styles.map` reads the places a load worked out, and the template draws them as one SVG. The size of the names in `static/css/styles.css` and the room in `style_map.py` belong together: 104 by 26 units for each name. Choosing a style puts the same page with that one chosen in its place, and `static/styles.js` keeps the map where it was scrolled to. With the keyboard, or from the list, the focus goes to what is chosen, below the map.
+`Styles.map` reads the places a load worked out, and the template draws them as one SVG. The size of the names in `static/css/styles.css` and the room in `style_map.py` belong together: 104 by 26 units for each name. Choosing a style puts the same page with that one chosen in its place, and `static/chosen_on_map.js` keeps the map where it was scrolled to, as it does for that of [a family](discogs-etl.md#families). With the keyboard, or from the list, the focus goes to what is chosen, below the map.
 
 ### The way from one artist to another {#way}
 

@@ -33,6 +33,7 @@ from app_explorer.analytics import (
     Desk,
     Discover,
     Evening,
+    Families,
     Figures,
     Labels,
     Network,
@@ -106,6 +107,7 @@ app.jinja_env.globals.update(
     name_without_page=name_without_page, is_label=is_label, number_at_label=number_at_label,
     menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
     has_scenes=lambda: Path(file_db).exists() and Scenes(file_db=file_db).are_there(),
+    has_families=lambda: Path(file_db).exists() and Families(file_db=file_db).are_there(),
     has_styles=lambda: Path(file_db).exists() and Styles(file_db=file_db).are_there(),
     has_evening=lambda: Path(file_db).exists() and Evening(file_db=file_db).are_there(),
 )
@@ -769,6 +771,8 @@ def person(id_artist: int):
 def scenes():
     """The scenes: groups of people who kept playing together, on records by several artists."""
     db = Scenes(file_db=file_db)
+    if not db.are_there() and Families(file_db=file_db).are_there():
+        return redirect(url_for("families"))
     return render_template("scenes/scenes.html", scenes=db.all(), has_looked=db.table_exists("scene"), title="Scenes")
 
 
@@ -822,6 +826,31 @@ def scene(id_artist: int):
         return redirect(url_for("scene", id_artist=id_scene))
     found = db.scene(id_scene)
     return render_template("scenes/scene.html", scene=found, title=" & ".join(found["names"]))
+
+
+@app.route("/families")
+def families():
+    """The band families: artists who belong together, as members went from one to another."""
+    db = Families(file_db=file_db)
+    return render_template("families/families.html", families=db.all(), has_looked=db.table_exists("family"), title="Families")
+
+
+@app.route("/family/<int:id_artist>")
+def family(id_artist: int):
+    """Page of a band family, as a map. With `who=` one of them is chosen, and next to the map is how they tie the others.
+
+    Args:
+        id_artist (int): The id of its first artist. That of another one leads to the family they are in.
+    """
+    db = Families(file_db=file_db)
+    id_family = db.id_of(id_artist)
+    if id_family is None:
+        return render_template("families/gone.html", are_there=db.are_there(), title="No family any more"), 404
+    who = request.args.get("who", type=int)
+    if id_family != id_artist:
+        return redirect(url_for("family", id_artist=id_family, who=who))
+    found = db.family(id_family, who)
+    return render_template("families/family.html", family=found, title="The family of " + " & ".join(found["names"]))
 
 
 @app.route("/styles")

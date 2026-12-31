@@ -4,7 +4,7 @@ icon: lucide/users
 
 # People and Time
 
-**The Low End Theory** is the bridge because Ron Carter is on it. So the next questions are about him, and people like him: how do you get from one to the other, who did they keep playing with, and where did it take them? Galaxies are about albums; these three are about people, and each uses the lines in another way.
+**The Low End Theory** is the bridge because Ron Carter is on it. So the next questions are about him, and people like him: how do you get from one to the other, who did they keep playing with, and where did it take them? Galaxies are about albums; these four are about people, and each uses the lines in another way.
 
 ## 🧭 The way between two artists {#way}
 
@@ -34,6 +34,14 @@ The same search for [more ties inside than out](galaxies.md#groups) then finds t
 
 What is left are the studio musicians, and the circles in which everyone played on everyone's record.
 
+## 🌳 Families {#families}
+
+A scene asks for people who stay together. Belly, Throwing Muses, The Breeders and Pixies have none: there, one person at a time packed a guitar and joined the next band. So the points are the bands this time, and a line between two of them is a person who was in both.
+
+Such a line has to be earned as well. Discogs lists members who left before the first record, and an orchestra has had hundreds. Only who also plays on an album of yours by that band counts.
+
+In rock that gives small, clear families. In jazz it gives one of 55 artists, as everyone led a group and played in that of the others. That is true, and it is a grey ball again. So what is larger than twelve is divided in the way of the scenes, where it hangs together the least.
+
 ## 🛤️ A career {#careers}
 
 Someone's albums can be in several galaxies. Set out by year, with a track for each galaxy, that shows a working life: who stayed in one corner, who left it, who had two jobs at once.
@@ -56,6 +64,6 @@ It is time to draw it. That is less innocent than it seems.
 
 ## 🚪 From here {#from-here}
 
-- **In the app**: [Connections](../user/connections.md#connections) finds the way between two artists, and has [the scenes](../user/connections.md#scenes). [Careers](../user/connections.md#career) are on the pages of a person and an artist.
-- **In the code**: [The way](../developer/web-app.md#way), [the scenes](../developer/discogs-etl.md#scenes) and [the careers](../developer/web-app.md#career), each with their tests.
+- **In the app**: [Connections](../user/connections.md#connections) finds the way between two artists, and has [the scenes](../user/connections.md#scenes) and [the families](../user/connections.md#families). [Careers](../user/connections.md#career) are on the pages of a person and an artist.
+- **In the code**: [The way](../developer/web-app.md#way), [the scenes](../developer/discogs-etl.md#scenes), [the families](../developer/discogs-etl.md#families) and [the careers](../developer/web-app.md#career), each with their tests.
 - **Next**: [Places on a map](maps.md)

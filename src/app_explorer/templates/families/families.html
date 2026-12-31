@@ -1,0 +1,34 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+{% from 'macro_nothing.html' import nothing, read_about, way_out with context -%}
+{% import 'macro_cards.html' as card_macro -%}
+{% import 'scenes/macro_scenes.html' as scene_macro -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
+{{ scene_macro.switch('families', has_scenes(), families) }}
+<h1 class="h3">Families {{ what('family') }}</h1>
+{% if families %}
+<p class="scenes-about">Artists on your shelf who belong together, as members went from one to another. Someone counts when Discogs has them as a member, and they play on one of your albums.</p>
+<ul class="scenes">
+  {% for family in families %}
+  <li>
+    <h2><a href="{{ url_for('family', id_artist=family.id_family) }}">The family of {{ scene_macro.names(family.names) }}</a></h2>
+    <p>{{ family.artists|length }} artists on {{ card_macro.albums(family.qty_albums) }} of yours, tied by {{ scene_macro.names(family.people[:3]) }}{% if family.people|length > 3 %}, and {{ family.people|length - 3 }} more{% endif %}</p>
+    {% if family.artists|length > family.names|length %}<p class="text-body-secondary">With {{ scene_macro.names(family.artists[family.names|length:]) }}</p>{% endif %}
+    <div class="scenes-covers" aria-hidden="true">{% for record in family.covers %}<img src="{{ record.url_cover or record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="120" height="120" loading="lazy" alt="" />{% endfor %}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% call nothing('stars') %}
+{% if has_looked %}
+<p>There are no families in your collection: no three of your artists are tied by members who play on your albums.</p>
+<p>{{ read_about('family', 'What makes a family') }}</p>
+{% else %}
+<p>Nobody has looked for the families in your collection yet. The next load does.</p>
+<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>
+{% endif %}
+{% endcall %}
+{% endif %}
+{% endblock %}
