@@ -29,6 +29,10 @@ Fixes for [known issues](known-issues.md):
 - ✅ Every page says that the data comes from Discogs · [#279](https://github.com/mark-me/groove-atlas/issues/279)
 - ✅ The covers of a year in **Figures** show the year they were chosen by · [#258](https://github.com/mark-me/groove-atlas/issues/258)
 
+## v0.13.0 · Theme to be chosen {#v0130}
+
+- A **?** at a part of a page opens what the user guide says about it, on the page itself · [Design](features/help-on-the-page.md) · [#295](https://github.com/mark-me/groove-atlas/issues/295)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
