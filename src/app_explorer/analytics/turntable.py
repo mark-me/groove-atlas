@@ -2,6 +2,7 @@
 
 import math
 import re
+from urllib.parse import parse_qs, urlsplit
 
 # "A1", "B", "AA2" or "C1a": a letter, or the same one twice, is a side
 _SIDE = re.compile(r"(([A-Z])\2?)-?(\d[\w.-]*|[a-z]|\.\d+)?")
@@ -19,6 +20,8 @@ SAME = 0.25
 # Where the arm hangs, and at which angle it reaches the record
 ARM, ANGLE = (540, 70), 0.42
 
+_YOUTUBE = re.compile(r"[\w-]{11}", re.ASCII)
+
 
 def sides(tracks: list, videos: list) -> dict:
     """Divides the tracks over the sides of a record.
@@ -31,10 +34,14 @@ def sides(tracks: list, videos: list) -> dict:
         dict: The `sides`, and the `videos` that belong to no track. A side has a `name`, None when
             there is only one, the `tracks`, its `length` as text, and whether it `has_rings` and
             the lengths are known (`has_lengths`). A track also has `is_heading`, its `videos`, and
-            on a side with rings the `ring` with its `radius`, `width` and the path of the `arm`.
+            on a side with rings the `ring` with its `radius`, `width` and the path of the `arm`. Each video
+            has its `id_youtube`, None for one that is elsewhere, and whether it `is_in_order`: one
+            that plays when the television goes on by itself.
     """
     tracks = [track | {"videos": [], "is_heading": False} for track in tracks]
+    videos = [video | {"id_youtube": youtube_id(video["url_video"]), "is_in_order": False} for video in videos]
     left = _match(tracks, videos)
+    _put_in_order(tracks, left)
     found = _divide(tracks)
     return {
         "sides": [
@@ -43,6 +50,40 @@ def sides(tracks: list, videos: list) -> dict:
         ],
         "videos": left,
     }
+
+
+def to_play(turntable: dict) -> list:
+    """The videos of a record in the order in which the television plays them.
+
+    Args:
+        turntable (dict): The record, as `sides` gives it.
+
+    Returns:
+        list: Those that are `is_in_order`: the first of each track over all sides, or the loose ones when no
+            track has any.
+    """
+    of_tracks = [video for side in turntable["sides"] for track in side["tracks"] for video in track["videos"]]
+    return [video for video in of_tracks + turntable["videos"] if video["is_in_order"]]
+
+
+def youtube_id(url: str | None) -> str | None:
+    """The id of a video at YouTube, None for an address of something else."""
+    try:
+        parts = urlsplit(url or "")
+        host = (parts.hostname or "").removeprefix("www.").removeprefix("m.")
+    except ValueError:
+        return None
+    if parts.scheme not in ("http", "https"):
+        return None
+    found = {"youtube.com": parse_qs(parts.query).get("v", [""])[0], "youtu.be": parts.path[1:]}.get(host, "")
+    return found if _YOUTUBE.fullmatch(found) else None
+
+
+def _put_in_order(tracks: list, loose: list) -> None:
+    """Marks the first video at YouTube of each track, or the loose ones when no track has any."""
+    first = [next((video for video in track["videos"] if video["id_youtube"]), None) for track in tracks]
+    for video in [video for video in first if video] or [video for video in loose if video["id_youtube"]]:
+        video["is_in_order"] = True
 
 
 def _side_of(position: str) -> str | None:

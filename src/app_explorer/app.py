@@ -51,6 +51,7 @@ from app_explorer.analytics import (
     first_of_station,
     first_page,
     galaxies_of,
+    goes_on_with,
     label_missing,
     last_step,
     line_up,
@@ -69,6 +70,7 @@ from app_explorer.analytics import (
     sounds_like,
     stairs,
     station_of,
+    videos_of,
     wave,
     way,
     works,
@@ -118,7 +120,7 @@ app.jinja_env.globals.update(
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
     "home_search", "artists_search", "artists_more", "collection_items_search", "collection_items_more", "discover_more",
-    "universe_artists",
+    "universe_artists", "record_videos",
 }
 
 # On the page of a record: how many that are like it, and that you miss by its artist
@@ -417,11 +419,22 @@ def collection_item(id_release: int):
         turntable=sides(release["tracks"], release["videos"]),
         pressings=record.pressings(),
         close=close,
+        goes_on=goes_on_with(file_db, record, pressings),
         alike=sounds_like(records, this["id_release"], QTY_ALIKE, without=tuple(one["id_release"] for one in close)),
         first=first,
         missing=Artists(file_db=file_db).not_in_collection(first["id_artist"])["missing"][:QTY_MISSING] if first else [],
         title=release["title"],
     )
+
+
+@app.route("/collection_item/<int:id_release>/videos")
+def record_videos(id_release: int):
+    """The videos of a record as JSON, in the order in which the television plays them.
+
+    Args:
+        id_release (int): The ID of the release.
+    """
+    return jsonify(videos_of(Release(id_release=id_release, file_db=file_db)))
 
 
 def asked_of_discover() -> dict:

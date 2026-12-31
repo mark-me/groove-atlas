@@ -155,6 +155,16 @@ Press **Listen**, and a television takes the place of the turntable. Choose anot
 - **YouTube only hears of you when you press Listen.** Until then the page asks nothing of it. From then on YouTube knows what you watch, as on its own site.
 - **In a new tab instead**: hold Ctrl, or Cmd on a Mac, when you choose **Listen**. A video that is not at YouTube always opens that way.
 
+##### Keep playing {#keep-playing}
+
+Below the screen you choose what happens when a video ends. Your browser remembers it.
+
+- **Off**: nothing more, until you choose something.
+- **This record**: the next track with a video, over all sides, until the last one.
+- **And what is close to it**: after that, up to eight of your records that are [close to](#close) the first one, the closest first. **Up next** has them, with why each is there. Choose one to go straight to it.
+
+A video that does not play here is skipped, and after five in a row it stops. **Next** always goes on. When a browser does not let the next video start by itself, press play in the player, or allow this app to play sound in the settings of the browser.
+
 ### A label's page {#label}
 
 A label is often why records belong together: the same studio, the same people behind the desk, the same hand in the covers. Choose the label on the page of a record, or [search](home.md#search) for it.

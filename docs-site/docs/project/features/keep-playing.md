@@ -6,7 +6,7 @@ icon: lucide/list-video
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.14.0](../roadmap.md#v0140) | Planned | [#319](https://github.com/mark-me/groove-atlas/issues/319) | [Watch on a television](television.md) · [Close to it](close-to-it.md) |
+| [v0.14.0](../roadmap.md#v0140) | Done | [#319](https://github.com/mark-me/groove-atlas/issues/319) | [User guide](../../user/collection.md#keep-playing) · [Watch on a television](television.md) · [Close to it](close-to-it.md) |
 
 ## Why
 
@@ -44,18 +44,19 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 - **No library of YouTube is needed.** With `enablejsapi=1` and `origin` in its address, the player sends messages to the page once that has sent `{"event": "listening"}`. In them `playerState` 0 is the end, and `onError` a video that does not play.
 - **Each video gets a new player**, as **Next** does now. Loading the next one into the same player failed after a video that may not play.
-- **It was tried** on 2026-12-31 in Chromium, with a row of short videos: after one press the next began within a second of the end, and two that may not play on another site were skipped, each in about two seconds. Firefox and Safari still have to be tried, as they have their own rules for what plays by itself.
+- **It was tried** on 2026-12-31 with real videos in Chromium and Firefox: when one ended, the next began within a second or two. In WebKit, the engine of Safari, everything worked with a made-up player, but a real video did not start on the Linux computer it was tried on. Safari itself was not tried, so the user guide says what to do when nothing starts by itself.
 - **These messages are not in the documentation of YouTube**, so they can change. That is why the page has to work without them.
 - **Only messages from the player** count: the address of YouTube, and the window of this iframe.
 - **`album_close` keeps ten albums** in the place of four, so there are enough with a video. **Close to it** goes on showing four. In the tried collection, 92 percent of the albums have at least five with a video among those ten. A database from before the next load plays the four it has.
 - **The videos of another record** are asked of the app when its turn comes near.
+- **Where it is**: `static/television.js` decides what plays, `static/player.js` is the player of YouTube, and `analytics/keep_playing.py` chooses the eight.
 
 ## Done when
 
-- [ ] The three positions do what the rules say, checked in a browser with a made-up player
-- [ ] The order of the records and their reasons are checked by a test, with one without a video skipped
-- [ ] A video that does not play is skipped, and five in a row stop it
-- [ ] Without messages from the player, the television works as it did
-- [ ] It was tried with real videos in Chromium, Firefox and Safari, or the user guide says where it does not go on by itself
-- [ ] It works with the keyboard, and says to a screen reader what plays
-- [ ] The user guide describes it
+- [x] The three positions do what the rules say, checked in a browser with a made-up player
+- [x] The order of the records and their reasons are checked by a test, with one without a video skipped
+- [x] A video that does not play is skipped, and five in a row stop it
+- [x] Without messages from the player, the television works as it did
+- [x] It was tried with real videos in Chromium, Firefox and Safari, or the user guide says where it does not go on by itself
+- [x] It works with the keyboard, and says to a screen reader what plays
+- [x] The user guide describes it

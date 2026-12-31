@@ -84,7 +84,7 @@ def test_every_reason_is_true_and_no_album_is_its_own_neighbour(records, derive,
     for id_release in by:
         others = [row["id_release_other"] for row in close if row["id_release"] == id_release]
         artists = [artist for other in others for artist in by[other]]
-        assert len(others) == len(set(others)) <= 4
+        assert len(others) == len(set(others)) <= 10
         assert max((artists.count(artist) for artist in artists), default=0) <= 2
 
     # The same collection, with its rows in another order

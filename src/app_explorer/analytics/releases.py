@@ -8,6 +8,9 @@ from db_operations import DBStorage
 
 from .artists import SQL_PICTURE, SQL_YEAR
 
+# So many albums are named as close to one
+QTY_CLOSE = 4
+
 
 class Release(DBStorage):
     """Provides methods for accessing data about a specific release.
@@ -116,14 +119,15 @@ class Release(DBStorage):
             return []
         return [{"id_release": row["id_release"], "name": name} for row, name in zip(found, names_of(found), strict=True)]
 
-    def close(self, records: dict) -> list:
+    def close(self, records: dict, qty: int | None = QTY_CLOSE) -> list:
         """The albums of the collection that are closest to this one, with why.
 
         Args:
             records (dict): The records of the collection, as `Tuner.records` gives them.
+            qty (int | None): How many at most. None for all that a load keeps: ten, and four from before v0.14.0.
 
         Returns:
-            list: Those of the records that are close, at most four and the closest first, each with
+            list: Those of the records that are close, the closest first, each with
                 its `reasons`. Empty in a database from before a load found them.
         """
         if not self.table_exists("album_close"):
@@ -133,7 +137,7 @@ class Release(DBStorage):
             records[other] | {"reasons": reasons(*why)}
             for other, *why in self.read_sql(sql, id=self.id_release).rows()
             if other in records
-        ]
+        ][:qty]
 
     def artists(self) -> list:
         """Retrieves artists associated with the release.
