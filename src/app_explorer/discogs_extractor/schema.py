@@ -66,6 +66,9 @@ TABLES = {
     # `formed`. Without a place there can be a `country`, by its code of two letters
     "artist_place": "id_artist BIGINT, dt_asked TIMESTAMP, how VARCHAR, id_place VARCHAR, name_place VARCHAR, "
     "country VARCHAR, longitude DOUBLE, latitude DOUBLE",
+    # What kind of album a master of Discogs is, by Wikidata: `studio`, `live`, `compilation` and so on. For the
+    # artists who were asked for, with one row without a master when it knows none of their albums
+    "album_kind": "id_artist BIGINT, dt_asked TIMESTAMP, id_master BIGINT, kind VARCHAR",
 }
 
 # What earlier versions made and no page reads

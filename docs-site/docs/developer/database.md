@@ -50,6 +50,8 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 
 `artist_place` has where an artist comes from, for [who turned that on](discogs-etl.md#places): `how` is `born` or `formed`, `id_place` the number of the place at Wikidata, and `country` a code of two letters. An artist of whom only the country is known has that alone, and one of whom nothing is known has a row with `dt_asked` only, so they are not asked for in each load.
 
+`album_kind` has what kind of album a master of an artist is, by [the same switch](discogs-etl.md#kinds): `studio`, `compilation`, `live`, `soundtrack`, `remix`, `video`, `single`, `ep` or `other`. An artist without an album at Wikidata has a row with `dt_asked` only.
+
 `artist_images` also has the images of people on the records who have no row in `artist`. `picture_asked` holds [who was asked for](discogs-etl.md#pictures), so someone without a picture is not asked for in every load.
 
 `wantlist` has the versions on the wantlist of the account at the last load. `id_master` is empty for one without an album at Discogs. `sql_wanted` in `app_explorer/missing.py` makes it the albums that are wanted.

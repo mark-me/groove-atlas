@@ -32,8 +32,8 @@
     {% include 'settings/loading.html' %}
   </section>
   <section id="places">
-    <h2 class="h4">Where your artists come from</h2>
-    <p>Discogs does not say where an artist was born, or a group was formed. Wikidata does, for most of them. The app can ask it, and then shows them on <a href="{{ url_for('places') }}">a map</a>.</p>
+    <h2 class="h4">What Wikidata knows of your artists</h2>
+    <p>Discogs does not say where an artist comes from, nor of every album whether it is a studio album. Wikidata does, for most of them. The app can ask it, and then shows the artists on <a href="{{ url_for('places') }}">a map</a>, and in <a href="{{ url_for('discover', _anchor='nearly') }}">Discover</a> of whom you miss only a few studio albums.</p>
     {% include 'settings/places.html' %}
   </section>
   <section id="messages">

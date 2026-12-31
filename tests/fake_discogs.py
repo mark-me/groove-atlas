@@ -33,6 +33,8 @@ RELEASES = {
     18: ("Test Tones", [NO_ARTIST], ["Non-Music"], None, []),
 }
 UNKNOWN_RELEASE = 99
+# What an artist released, by id, for a test that makes up its own
+LISTS = {}
 # The master of a release that is a pressing of the same album as another one, and when a release was added
 MASTERS, ADDED = {}, {}
 # The labels of a release, each an id, a name and a number, when they are not the usual one
@@ -203,6 +205,8 @@ def respond(url: str, collection: list) -> dict:
                 raise AssertionError("The releases of Various are never asked for")
             if int(id_artist) == 5:
                 return {"pagination": {"pages": 1, "items": len(DISCOGRAPHY)}, "releases": DISCOGRAPHY}
+            if (listed := LISTS.get(int(id_artist))) is not None:
+                return {"pagination": {"pages": 1, "items": len(listed)}, "releases": listed}
             pages = ARTISTS[int(id_artist)][4]
             row = {"id": int(id_artist) * 100 + page, "title": "R", "type": "release", "artist": "A", "role": "Main", "year": 1990, "thumb": ""}
             return {"pagination": {"pages": pages, "items": pages}, "releases": [row] if pages else []}

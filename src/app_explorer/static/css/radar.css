@@ -347,6 +347,91 @@
     from { opacity: 0; translate: 1.5rem 0; }
 }
 
+/* Who is nearly complete: what you have small, and what you miss large, at its place in the years */
+.nearly {
+    margin-top: 2.5rem;
+    /* Below the menu, when the button at the top leads here */
+    scroll-margin-top: 5rem;
+}
+
+.nearly-way { margin: 0 0 1rem; }
+
+.nearly-artists,
+.nearly-albums {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nearly-artists > li {
+    display: grid;
+    gap: .75rem 1.25rem;
+    padding: 1.125rem 0;
+    border-top: 1px solid var(--groove-line);
+}
+
+.nearly-artists h3 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.nearly-artists h3 a {
+    display: inline-block;
+    min-height: 1.5rem;
+    color: #F1F5F6;
+}
+
+.nearly-artists p { margin: .25rem 0 0; }
+
+.nearly-albums {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .375rem;
+    font-size: .875rem;
+    line-height: 1.3;
+}
+
+.nearly-albums a {
+    display: block;
+    min-height: 1.5rem;
+    color: #F1F5F6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nearly-albums a:hover { text-decoration: underline; }
+
+.nearly-albums img {
+    display: block;
+    width: 3.625rem;
+    height: 3.625rem;
+    border: 2px solid var(--groove-yellow);
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.nearly-albums .is-missed {
+    width: 7rem;
+    overflow-wrap: anywhere;
+}
+
+.nearly-albums .is-missed img {
+    width: 7rem;
+    height: 7rem;
+    margin-bottom: .5rem;
+    padding: 3px;
+    border: 3px dashed var(--groove-teal);
+}
+
+.nearly-albums .is-missed > span { display: block; }
+
+#nearly-more > summary { padding: .75rem 0; }
+
+@media (min-width: 768px) {
+    .nearly-artists > li { grid-template-columns: 13rem minmax(0, 1fr); }
+}
+
 /* With a mouse, only for the cover that is pointed at */
 @media (hover: hover) {
     #covers li:not(:hover, :focus-within) .not-for-me {

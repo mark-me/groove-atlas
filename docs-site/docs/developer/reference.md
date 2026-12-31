@@ -108,6 +108,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.nearly.nearly_complete
+    options:
+      heading_level: 3
+
 ::: app_explorer.hidden
     options:
       heading_level: 3
@@ -202,7 +206,15 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.discogs_extractor.extractor_wikidata.ETLWikidata
+    options:
+      heading_level: 3
+
 ::: app_explorer.discogs_extractor.extractor_places.ETLPlaces
+    options:
+      heading_level: 3
+
+::: app_explorer.discogs_extractor.extractor_kinds.ETLKinds
     options:
       heading_level: 3
 

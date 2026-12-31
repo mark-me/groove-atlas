@@ -6,6 +6,16 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ⚠️ Update notes
+
+- For **Nearly complete**, [turn Wikidata on](../user/settings.md#places) and [start a load](../user/connect-discogs.md#load). If you had it on for the places, only the load is needed: Wikidata then also gets the question which albums of your artists are studio albums.
+
+### ✨ Added
+
+- [**Nearly complete**](../user/discover.md#nearly), a part of **Discover**, shows the artists of whom you miss only one to three studio albums, with those albums at their place between what you have ([#317](https://github.com/mark-me/groove-atlas/issues/317)).
+
 ## 📦 v0.13.0 {#v0130}
 
 <span class="md-tag">Release</span>
