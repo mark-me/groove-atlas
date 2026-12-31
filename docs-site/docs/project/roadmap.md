@@ -17,6 +17,14 @@ Reasons to take a record off the shelf today.
 - ✅ Fewer files in the root of the repository, so that the README comes sooner · [#372](https://github.com/mark-me/groove-atlas/issues/372)
 - ✅ Someone with several names is one person, in the scenes and all else that says who plays with whom · [#377](https://github.com/mark-me/groove-atlas/issues/377)
 
+## v0.18.0 · Listen closer {#v0180}
+
+How your records sound, and who makes that sound.
+
+- **Who plays what**: your collection by instrument, and who plays it · [Design](features/instruments.md) · [#380](https://github.com/mark-me/groove-atlas/issues/380)
+- **Duos**: who played together for one artist after another · [Design](features/duos.md) · [#381](https://github.com/mark-me/groove-atlas/issues/381)
+- **How long do you have?** Records that fit the time you have · [Design](features/how-long.md) · [#382](https://github.com/mark-me/groove-atlas/issues/382)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
