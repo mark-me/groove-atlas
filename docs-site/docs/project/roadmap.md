@@ -17,6 +17,15 @@ The app says where your music comes from: the places, the labels and the people 
 - ✅ A **?** at a part of a page opens what the user guide says about it, on the page itself · [Design](features/help-on-the-page.md) · [#295](https://github.com/mark-me/groove-atlas/issues/295)
 - ✅ A page with nothing to show says why, with a small picture and what you can do · [Design](features/nothing-to-show.md) · [#308](https://github.com/mark-me/groove-atlas/issues/308)
 
+## v0.14.0 · Go on from here {#v0140}
+
+From what you have to what is next: what to look for, what to play, and who was there. These are still choices. Each first gets mock-ups and, where needed, a trial; what is chosen gets a design, and what is not leaves the release.
+
+- Of which artists your collection is nearly complete, counting studio albums · Design follows the choice · [#317](https://github.com/mark-me/groove-atlas/issues/317)
+- What a label released that you do not have · Design follows the choice · [#318](https://github.com/mark-me/groove-atlas/issues/318)
+- Records or videos that play one after the other · Design follows the choice · [#319](https://github.com/mark-me/groove-atlas/issues/319)
+- A band through the years, as a line-up or a family tree · Design follows the choice · [#320](https://github.com/mark-me/groove-atlas/issues/320)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
