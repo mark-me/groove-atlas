@@ -19,3 +19,4 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Pillow, the package the script for the user guide's screenshots uses, can crash on a crafted image in its `ImageMath` part ([CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). There is no Pillow release with a fix yet | Low | None for a running Groove Atlas: Pillow is not in the Docker image, and the script does not use `ImageMath` | [#144](https://github.com/mark-me/groove-atlas/issues/144) |
+| The log, `log.json` and ten older ones, is written in the folder the app is started in. From a checkout that is between the files of the project | Low | Untidy, nothing else: git and the Docker image leave them out | [#369](https://github.com/mark-me/groove-atlas/issues/369) |

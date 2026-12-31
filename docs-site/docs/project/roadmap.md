@@ -29,6 +29,7 @@ The [known issues](known-issues.md) without a release:
 
 - Data that is older than the terms of Discogs allow; waits for an answer of Discogs, and then a decision · [#361](https://github.com/mark-me/groove-atlas/issues/361)
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#144](https://github.com/mark-me/groove-atlas/issues/144)
+- A folder of its own for the log files · [#369](https://github.com/mark-me/groove-atlas/issues/369)
 
 ## Ruled out
 
