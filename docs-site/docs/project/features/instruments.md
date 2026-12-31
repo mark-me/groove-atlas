@@ -14,9 +14,15 @@ The credits of your records say who plays the vibraphone and on which record the
 
 ## What you see
 
-- **By instrument**, on **People**: all instruments on your records, in nine sections from voices to what is electric and strange, each with the number of your albums.
-- **The page of an instrument**: on how many of your albums it is, who plays it, and the albums.
+- **By instrument**, on **People**: a stage with nine sections, from voices to what is electric and strange. Each instrument is a circle, larger with more of your albums, with the number in it. Below the stage is a list of all instruments, by the same sections.
+- **The page of an instrument**: on how many of your albums it is, and a row for each player with the covers of the albums they play it on.
 - **On the page of a record**, what a musician plays leads to the page of that instrument.
+
+![A stage of four half circles with the instruments in sections. The largest circles are the drums with 720 albums, the bass with 648 and vocals with 589](../../images/sketches/instruments.webp){ loading=lazy }
+
+![The page of the vibraphone, on 83 albums by 69 players, with a row of covers for each of the first eight players](../../images/sketches/instrument-players.webp){ loading=lazy }
+
+The pictures are mock-ups with a real collection, and their covers and faces are blurred.
 
 ## Rules
 
@@ -27,6 +33,9 @@ The credits of your records say who plays the vibraphone and on which record the
 - **The voice is an instrument** here.
 - **An album counts once**, whichever pressings you have ([D4](../decisions.md#d4)), and records by various artists count too.
 - **Who plays the most comes first**: by the number of your albums on which they play this instrument. Each leads to their page. Someone Discogs has no number for is not in it.
+- **On the stage** are the instruments on the most albums, up to ten for each section and some fifty together. The list has all of them, with a button for more when a section has over seven.
+- **On a small screen** the list comes first, and the stage slides sideways by itself.
+- **The first eight players** are shown, each with up to nine covers and how many more there are. A button shows all players.
 - **It says what is missing.** For more than a third of the albums Discogs does not say who plays what. The page gives the number.
 - **It takes over the mistakes of Discogs.** Some who play the blues harp, a harmonica, are there with "Harp".
 - **It makes no new ties**: [D5](../decisions.md#d5) stays as it is.
@@ -35,19 +44,16 @@ The credits of your records say who plays the vibraphone and on which record the
 ## Not included
 
 - **What an album you do not have sounds like.** Only for some of those does the app have the credits.
+- **The albums of an instrument by decade.** It was tried: it shows when an instrument turns up, but not by whom.
 - **Who plays on which track.** The page of the record has that.
 - **Records without an instrument**, such as those without drums. Credits that are missing look the same.
-
-## Open questions
-
-- **How are all instruments shown?** As a list by section, or on a stage where a larger circle is more albums. The advice is the stage with the list below it: the stage holds some fifty of them.
-- **How does the page of an instrument show the albums?** By who plays, or by decade. The advice is by who plays, as that is mostly the question.
 
 ## Done when
 
 - [ ] Each role on the list gives the right instrument, also with a remark between brackets, checked by a test
 - [ ] What is no instrument is not there, checked by a test
 - [ ] An album with two pressings, or with an instrument on five tracks, counts once, checked by a test
+- [ ] The stage and the list have the same numbers, and the list has every instrument, checked by a test
 - [ ] The page of a record leads to its instruments, and each player to their page
 - [ ] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
 - [ ] The user guide describes it
