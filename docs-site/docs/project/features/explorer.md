@@ -23,7 +23,7 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 ![A star in the middle with nine album covers on their orbits around it and a belt of dots outside them, five numbered ways leading off, and a panel with the album and the ways to go](../../images/sketches/explorer.webp){ loading=lazy }
 
 - **You land on an album.** A panel says what it is, whether you have it, and who is on it.
-- **From there about five ways lead on**, each with its reason: "Harvey Brooks plays on Bitches Brew, and on In My Own Time". One of them is an **unknown signal**, far away, that does not say who it is.
+- **From there about five ways lead on**, each with its reason: "Harvey Brooks plays bass on records by Miles Davis and by Karen Dalton". One of them is an **unknown signal**, far away, that does not say who it is.
 - **You hear where you are.** On the way, the one track becomes the other.
 - **Every star you were at stays lit**, with a line along the way you came.
 - **Keep this record** is for what you want to have. It comes home with you.
@@ -32,7 +32,7 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 - **See it all** shows the whole universe, with your records in its middle.
 - **The road travelled** shows your whole journey from a distance: a red line through the universe, along every star you were at, and next to it the logbook with the same stops as a list. Look around in it, go back to one of them, or go on where you were.
 
-![During a flight: the star it goes to has a ring with its name, and above it is the reason for this way](../../images/sketches/explorer-flight.webp){ loading=lazy }
+![During a flight: the star it goes to has a ring with its name, and below it is the sentence with what ties the two records, and their titles](../../images/sketches/explorer-flight.webp){ loading=lazy }
 
 ![The whole universe from a distance: a cloud of small stars in the colours of their genres, with the names of a few of your own artists in the middle](../../images/sketches/explorer-all.webp){ loading=lazy }
 
@@ -83,8 +83,34 @@ The pictures are of the trial with a real collection, and the covers are blurred
 
 - **Which people come first**: who is on few records tells more than who is on thousands, who plays tells more than who is only named, and an album with several of your artists on it comes before one with a single one. A part of it is chance, or it would always be the same five.
 - **Not where you were lately**, and each way to another artist. **Other ways** gives another five.
-- **The reason is true.** "Plays on" is only there when Discogs says that someone plays or sings ([D5](../decisions.md#d5)). For albums you do not have it does not say, so there it is "is credited on": that can also be the writer of a song.
+- **The reason is true**, and says no more than Discogs does: see [The sentences](#sentences).
 - **You choose, and the ship does not learn.** It has no idea of your taste, and does not try to have one.
+
+### The sentences {#sentences}
+
+The sentence is what you read during the flight, and what ties the two records. It is there as well at the ways, in the panel after the landing, and in the logbook, so it has to be clear in each place by itself.
+
+- **It names people, not titles**: who it is about, what they do, and whose records they are. The titles are on a line of their own under it, in italics: "From *Bitches Brew* to *In My Own Time*". A long title in the middle of a sentence hides where it begins and ends.
+- **It says what someone does**, when Discogs says so: "plays bass on", "sings on", "produced", "has a track on".
+
+| What ties them | The sentence |
+| -------------- | ------------ |
+| The same on both | Harvey Brooks plays bass on records by Miles Davis and by Karen Dalton |
+| Something else on each | Bennie Maupin plays bass clarinet on a record by Miles Davis, and tenor saxophone on one by Lee Morgan |
+| The artist you are at, as a guest | Chet Baker plays trumpet on a record by Lee Konitz |
+| A guest, and now their own record | Lee Morgan plays trumpet on a record by Art Blakey & The Jazz Messengers, and made this one |
+| A song, with a writer in common | … and … both recorded the song "…" |
+| A title, with the writer of one not known | Guns N' Roses and Bob Dylan both have a track called "Knockin' On Heaven's Door" |
+| A studio | Mitski and Tom Waits both recorded at Sunset Sound |
+| A label | Lou Reed and Throwing Muses both have a record on the label Sire |
+| An unknown signal, until you are there | John Cale produced a record there |
+
+- **"Is in the credits of"** is for when Discogs does not say what someone did, as for most records you do not have. On your own records it can often be "wrote a song on".
+- **When it is known for one of the two only** that someone plays an instrument, it says "is on records by" both.
+- **The same title with other writers is another song**, and no way.
+- **When someone is on another record by the artist** than the one you are at, the line with the titles has that record, and says "also by" the artist.
+- **Of a record by more than three names** the sentence has the first "and others".
+- **It is in the lower half of the picture**, clear of the star you fly to and its name.
 
 ### The flight
 
@@ -170,6 +196,8 @@ A journey is a story of one record leading to the next, and so is an evening as 
 | Marking a star | It is a record that you want to have, not an artist |
 | Turning the old track down at departure, and the new one up on arrival | Two loose tracks with a gap. It has to be one movement, as the flight |
 | A crossing by the clock, that starts once the new track plays | It came too late: the old track was still loud halfway, and the two crossed around and after the arrival |
+| A reason with the titles of the albums in it, as "Gary Grant plays on All Maps Welcome, and on Random Access Memories" | It was right, but you had to know whose albums those are, and long titles ran through the sentence |
+| "Is credited on", "a guest on another album here", "Here is their own music" | Words of the data, not of a story |
 | A logbook apart from the map | Twice the same journey, and a button more |
 | Adding what you hear to a set at once | The title of a video is not always that of a track, so the wrong name went in and could not be changed |
 | Flying to a light as soon as it is chosen | You end up with someone you did not mean |
@@ -194,6 +222,8 @@ A journey is a story of one record leading to the next, and so is an evening as 
 ## Done when
 
 - [ ] Every way has a reason that is right, checked by a test
+- [ ] Each kind of way gives its sentence of [the table](#sentences), also when a role or a writer is not known, checked by a test
+- [ ] The sentence of an unknown signal does not give away its name, checked by a test
 - [ ] No artist is there twice under the ways, and none where you are, checked by a test
 - [ ] A star has the same place after a load that added others, checked by a test
 - [ ] The logbook and what you kept are there after a load, checked by a test
@@ -242,6 +272,24 @@ It belongs at the end of a load, with the rest that is derived.
 - **The trial numbers its stars in their order, and scatters them by chance.** Both change with a load. In the app the number and the scatter have to follow from the name, or the logbook leads to someone else.
 - **A place in the picture**: the direction is half that of the artist with the most ties and half the mean of all, or who knows many is always in the middle. The distance shrinks with the number of ties to the power 0.62.
 - **A course** goes along people and albums, where a person on many records costs more than one on few. Without that, each course goes by way of Bob Dylan. Albums with more than twelve of your artists do not count, other than the one of the goal.
+
+### The words
+
+- **What someone plays** is in the roles of `release_credits` and `release_track_artists`. `instruments.py` knows which are instruments; take the one that is there most often. In the trial it was known for nine in ten of those on your own records.
+- **Who wrote a song**: `wrote()` in `roles.py`, and the last names as in [The same song](same-song.md).
+- **Keep what ties them, not only the sentence**: the person, what they do on each record and both records. Then the wording can change without a journey that is stored being left with the old one. The trial stores the sentence.
+
+| Tried on 1,831 ways from 370 records | |
+| ------------------------------------ | --- |
+| Length of a sentence, in the middle | 78 characters |
+| 95 in 100 are shorter than | 116 characters |
+| With "is in the credits of" | 6 in 10 |
+
+| Pairs of records with a track of the same title | |
+| ----------------------------------------------- | --- |
+| The same song, by a writer in common | 772 |
+| A writer not known | 3,269 |
+| Another song | 13 |
 
 ### The picture
 
