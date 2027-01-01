@@ -26,6 +26,7 @@ from .network import QTY_STARTS, TIES, Network
 from .paging import QTY_PER_STEP, last_step
 from .people import QTY_RECORDS, People
 from .places import Places
+from .plants import Plants
 from .pressings import Pressings
 from .prices import Prices, stairs
 from .releases import Release

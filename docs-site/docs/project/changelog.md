@@ -12,6 +12,7 @@ What changed for who uses the app, the newest first.
 
 - [**Made in the same room**](../user/connections.md#studios), on **Places**: the studios and halls where your albums were recorded, each with a page, and on the page of a record where it was recorded and mixed. It comes with the next load ([#389](https://github.com/mark-me/groove-atlas/issues/389)).
 - [**Special pressings**](../user/figures.md#special), on **Rare and wanted**: your records on coloured vinyl, numbered, in mono, or special in another way. On the page of a record, **Your pressing** says what is special about it, and the record that comes out of the cover has its own colour. It comes with the next load ([#390](https://github.com/mark-me/groove-atlas/issues/390)).
+- [**The pressing plants**](../user/connections.md#plants), on **Places**: who pressed your records, through the years, each with a page. The page of a record leads to its plant. It comes with the next load ([#391](https://github.com/mark-me/groove-atlas/issues/391)).
 
 ## 📦 v0.18.0 {#v0180}
 

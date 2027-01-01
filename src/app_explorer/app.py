@@ -51,6 +51,7 @@ from app_explorer.analytics import (
     Network,
     People,
     Places,
+    Plants,
     Pressings,
     Prices,
     Release,
@@ -1104,10 +1105,10 @@ def styles():
 
 @app.route("/places")
 def places():
-    """The map of where the artists come from, and the studios where records were made.
+    """The map of where the artists come from, the studios where records were made, and the plants that pressed them.
 
     The script chooses the `place` and the layer in the address. With `studios=all` every studio with
-    several albums is there, and otherwise the first.
+    several albums is there, and with `plants=all` every plant; otherwise the first.
     """
     is_on = asks_wikidata(load_settings())
     db = Places(file_db=file_db)
@@ -1116,6 +1117,7 @@ def places():
         is_on=is_on,
         map=db.all() if is_on and db.are_there() else None,
         studios=Studios(file_db=file_db).most(with_all=request.args.get("studios") == "all"),
+        plants=Plants(file_db=file_db).most(with_all=request.args.get("plants") == "all"),
         title="Where your music comes from",
     )
 
@@ -1131,6 +1133,19 @@ def studio(id_studio: int):
     if found is None:
         abort(404)
     return render_template("studio.html", studio=found, title=found["name"])
+
+
+@app.route("/plant/<int:id_plant>")
+def plant(id_plant: int):
+    """Page of a pressing plant, with the records it made.
+
+    Args:
+        id_plant (int): The id of it at Discogs, where it is a label.
+    """
+    found = Plants(file_db=file_db).plant(id_plant)
+    if found is None:
+        abort(404)
+    return render_template("plant.html", plant=found, title=found["name"])
 
 
 if __name__ == "__main__":
