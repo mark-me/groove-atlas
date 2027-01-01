@@ -210,7 +210,7 @@ The name of an album is in that page once, in the list. `static/universe.js` giv
 
 `did_you_know` in `analytics/did_you_know.py` gives the sentence of the day. `Finds` has a method for each kind, which takes its numbers from the class of the page it leads to, such as `Studios.rooms`. `in_turn` puts all of them in an order without two of a kind next to each other, and the day is the place in it. A new kind needs such a method, a function for its sentence, and a line in `Finds.all`.
 
-`guess` in `analytics/guess.py` makes a question of **Guess the record** from the number of the game and of the question, and `Play` has what they are made of, kept until the next load. The template gets the `right` answer only after there is one, so the page cannot give it away.
+`guess` in `analytics/guess.py` makes a question of **Guess the record** from the number of the game and of the question, and `Play` has what they are made of, kept until the next load. The template gets the `right` answer only after there is one, so the page cannot give it away. The same goes for what each of the four `did` on the records, in words made from the instruments of their credits.
 
 `forgotten` in `analytics/forgotten.py` chooses the record below the cards. `Forgotten.all` finds which can be it, with their reasons. A new reason needs a line there, and one in `home.html`.
 

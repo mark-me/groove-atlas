@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### 🔄 Changed
+
+- [**Guess the record**](../user/play.md#guess): after an answer to **Who plays on both?** you see what each of the four plays, and on which of the two records ([#440](https://github.com/mark-me/groove-atlas/issues/440)).
+
 ## 📦 v0.20.0 {#v0200}
 
 <span class="md-tag">Release</span>

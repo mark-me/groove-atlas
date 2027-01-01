@@ -150,6 +150,8 @@ SECTIONS = {
     },
 }
 
+# Instruments that begin with a name keep its capital
+_NAMES = re.compile(r"Hammond|Fender Rhodes|Wurlitzer|Moog|Ondes Martenot|Jew's|French|English")
 # What a remark between brackets makes of an instrument: only what has a sound of its own, or is another one
 _REMARKS = (
     ("Organ", re.compile(r"hammond|\bb-?3\b", re.IGNORECASE), "Hammond Organ"),
@@ -201,3 +203,9 @@ def parts_played(role: str) -> tuple[tuple[str, str | None], ...]:
 def played(role: str) -> set:
     """The instruments in a role, by their names here."""
     return {name for _, name in parts_played(role) if name}
+
+
+def in_a_sentence(name: str) -> str:
+    """An instrument in small letters, besides the names in it: "tenor saxophone", "Hammond organ"."""
+    kept = _NAMES.match(name)
+    return name.lower() if not kept else kept[0] + name[kept.end():].lower()

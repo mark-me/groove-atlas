@@ -174,3 +174,10 @@ def test_without_instruments_the_page_says_so(credits, client):
     credits([3000], (3000, 601, "Performer"))
 
     assert "does not say for any of your albums who plays what" in client.get("/instruments").text
+
+
+def test_an_instrument_in_a_sentence_keeps_the_names_in_it(app_dir):
+    from app_explorer.instruments import in_a_sentence
+
+    names = ("Tenor Saxophone", "Hammond Organ", "French Horn", "Fender Rhodes", "Jew's Harp")
+    assert [in_a_sentence(name) for name in names] == ["tenor saxophone", "Hammond organ", "French horn", "Fender Rhodes", "Jew's harp"]
