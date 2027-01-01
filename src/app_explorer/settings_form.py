@@ -84,18 +84,37 @@ def password(form: Mapping, settings: dict) -> tuple[dict, dict]:
     if settings["password"] and not check_password_hash(settings["password"], form.get("current", "")):
         return {}, {"current": "That is not the password of now."}
     if form.get("unset"):
-        return {"password": None}, {}
+        # Nobody would be a guest any more
+        return {"password": None, "guest_password": None}, {}
     new = form.get("new", "")
     if not new.strip():
         return {}, {"new": "Fill in a password."}
     if new != form.get("again"):
         return {}, {"again": "This is not the same as the new password."}
+    if settings["guest_password"] and check_password_hash(settings["guest_password"], new):
+        return {}, {"new": "Guests have this one. Choose another for yourself."}
     return {"password": new}, {}
+
+
+def guests(form: Mapping, settings: dict) -> tuple[dict, dict]:
+    """The password for guests. Only who knows that of the owner sets it, and it means nothing without that one."""
+    if not settings["password"]:
+        return {}, {"guest_new": "First set a password of your own, above."}
+    if not check_password_hash(settings["password"], form.get("guest_current", "")):
+        return {}, {"guest_current": "That is not your own password."}
+    if form.get("unset"):
+        return {"guest_password": None}, {}
+    new = form.get("guest_new", "")
+    if not new.strip():
+        return {}, {"guest_new": "Fill in a password."}
+    if check_password_hash(settings["password"], new):
+        return {}, {"guest_new": "This is your own password. Choose another for guests."}
+    return {"guest_password": new}, {}
 
 
 # The forms of the page. Each gives what changes, and per field why it cannot be saved
 FORMS = {
-    "discogs": discogs, "loading": loading, "places": places, "backups": backups, "messages": messages, "address": address, "password": password,
+    "discogs": discogs, "loading": loading, "places": places, "backups": backups, "messages": messages, "address": address, "password": password, "guests": guests,
 }  # fmt: skip
 
 
@@ -111,6 +130,7 @@ def shown(settings: Mapping) -> dict:
     """
     page = {
         "has_password": bool(settings["password"]),
+        "has_guests": bool(settings["guest_password"]),
         "has_ntfy": bool(settings["ntfy_url"]),
         "asks_wikidata": asks_wikidata(settings),
         "url": settings["url"],

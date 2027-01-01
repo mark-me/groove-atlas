@@ -8,6 +8,7 @@ from app_explorer import sets
 from app_explorer.analytics import Sets
 from app_explorer.analytics.sets import as_heard, heard_track
 from app_explorer.asked_albums import album_at_discogs
+from app_explorer.login import is_guest
 from app_explorer.sets import GoneError, SetsError
 from app_explorer.settings import load_installation
 from log_config import logging
@@ -170,7 +171,7 @@ def _add_heard(record: dict) -> tuple[str, int | None]:
 def _page(id_set: int, template: str):
     file_db = _file_db()
     one = Sets(file_db=file_db).shown(sets.set_of(file_db, id_set))
-    return render_template(template, one=one, title=one["name"])
+    return render_template(template, one=one, can_change=not is_guest(), title=one["name"])
 
 
 def _number(name: str) -> int:

@@ -32,8 +32,8 @@ function show(wanted) {
         open.target = link.target;
         open.rel = link.rel;
         const hide = get('one-hide');
-        hide.dataset.hide = one.dataset.hideAddress;
-        hide.dataset.title = link.textContent;
+        // A guest has no such button
+        if (hide) Object.assign(hide.dataset, { hide: one.dataset.hideAddress, title: link.textContent });
         // So the cover is there when it is its turn
         ones[place]?.querySelector('img').setAttribute('loading', 'eager');
     }

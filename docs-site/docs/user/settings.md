@@ -12,7 +12,7 @@ icon: lucide/settings
 | ---- | ----------------- |
 | [**Loading**](#loading) | Load your collection now or let a load start by itself, choose whether it looks up where your artists come from, get a message when it is done, and choose how many backups stay |
 | [**Discogs**](#discogs) | Give access to your account, fill in the key and secret and the address of the app, and choose the currency |
-| [**Password**](#password) | Set the password, change it or remove it |
+| [**Password**](#password) | Set the password, change it or remove it, and let guests in with one of their own |
 
 The page opens on **Loading**, and on **Discogs** as long as the app has no access to your account. **A yellow dot** on a tab says that something on it needs your attention.
 
@@ -93,6 +93,28 @@ Here you set a password, change it or remove it. To change or remove it, fill in
 
 **Forgot it?** Write a new one after `password:` in [the file](#file), and open the app. The app then replaces it by a hash: a text from which nobody can read the password. With nothing after `password:` the app asks for none.
 
+### 👋 A password for guests {#guests}
+
+Do others want to look through your records? Set a second password under **A password for guests**, and give them that one. Who logs in with it sees **Guest** in the menu, next to **Log out**.
+
+| | You | A guest |
+| - | --- | ------- |
+| Look at everything, search, have an evening put together, play the quiz | ✓ | ✓ |
+| Go from star to star in the explorer | ✓ | ✓, without a logbook or a course |
+| Your sets | ✓ | To look at, also **At the turntable** |
+| A trip through time | ✓ | — |
+| **Not for me**, **Look for it** and **Found it**, and choosing what you miss of a label | ✓ | — |
+| What the collection is worth, and prices | ✓ | — |
+| Loads, settings, and the access to Discogs | ✓ | — |
+
+- **Your list to look for** is there for a guest to read, in [In the shop](discover.md#shop). That is handy for who wants to give you a record.
+- **First a password of your own.** Without that, everybody is the owner. Remove yours, and the one for guests goes too.
+- **The two cannot be the same.** To set, change or remove the one for guests, fill in your own.
+- **Another password for guests** logs out your guests, and not you. Another one of your own logs out you, and not them.
+- **All guests share it**, so the app does not know who of them is who.
+
+Forgot which one you gave them? Nobody can read it back, so set another one.
+
 ## 📄 The file with settings {#file}
 
 The page keeps your settings in `/data/groove-atlas/settings.yml`, next to your collection. An update of the app leaves the file alone. You can also change it by hand, which you need when you [forgot the password](#password).
@@ -101,6 +123,7 @@ The page keeps your settings in `/data/groove-atlas/settings.yml`, next to your 
 | ---- | ---------- |
 | `url` | The address at which you open the app. Discogs sends you back to it |
 | `password` | Asked for when you open the app. See [below](#password) |
+| `guest_password` | The one [for guests](#guests). It needs a `password` as well |
 | `discogs_consumer_key`, `discogs_consumer_secret` | The key and secret of the app, from step 3 of the [installation](installation.md#install-with-docker-compose) |
 | `currency` | [The currency](#currency) for the prices |
 | `load_at` | When a load [starts by itself](#schedule) |

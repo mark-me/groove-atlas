@@ -31,7 +31,7 @@
     <p><button class="pill{% if only_mine %} is-on{% endif %}" id="only-mine" form="shop-search" name="mine" value="{{ '' if only_mine else 1 }}" aria-pressed="{{ 'true' if only_mine else 'false' }}">Only mine</button></p>
     {% endif %}
     {% if to_look_for.qty %}
-    {% if to_look_for.qty_wanted and not only_mine %}<p class="shop-since">What is on your wantlist you take off at Discogs. After the next load it is gone here too.</p>{% endif %}
+    {% if to_look_for.qty_wanted and not only_mine and not is_guest() %}<p class="shop-since">What is on your wantlist you take off at Discogs. After the next load it is gone here too.</p>{% endif %}
     {% for bin in to_look_for.bins %}
     <h3 class="bin">{{ bin.card }}</h3>
     <ul class="bin-albums">
@@ -43,14 +43,14 @@
           {% if album.by or album.year %}<p>{{ [album.by, album.year]|select|join(', ') }}</p>{% endif %}
           {% if album.is_wanted %}<p class="is-teal">On your wantlist at Discogs</p>{% endif %}
         </div>
-        {% if album.is_mine %}<button type="button" class="pill look-for" data-found="{{ url_for('album', type_album=album.type, id_album=album.id) }}" data-title="{{ album.title }}"{% if album.is_wanted %} data-wanted{% endif %}>Found it<span class="visually-hidden">: {{ album.title }}</span></button>{% endif %}
+        {% if album.is_mine and not is_guest() %}<button type="button" class="pill look-for" data-found="{{ url_for('album', type_album=album.type, id_album=album.id) }}" data-title="{{ album.title }}"{% if album.is_wanted %} data-wanted{% endif %}>Found it<span class="visually-hidden">: {{ album.title }}</span></button>{% endif %}
       </li>
       {% endfor %}
     </ul>
     {% endfor %}
     {% elif not to_look_for.wrong %}
     {% call nothing('queue') %}
-    <p>There is nothing on your list. Choose <b>Look for it</b> with an album you miss, and it is here when you are in a shop.</p>
+    <p>There is nothing on your list.{% if not is_guest() %} Choose <b>Look for it</b> with an album you miss, and it is here when you are in a shop.{% endif %}</p>
     <p>{{ way_out(url_for('discover'), 'See what you miss') }}</p>
     {% endcall %}
     {% endif %}

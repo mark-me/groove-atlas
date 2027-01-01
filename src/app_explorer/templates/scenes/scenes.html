@@ -26,7 +26,7 @@
 <p>{{ read_about('scene', 'What makes a scene') }}</p>
 {% else %}
 <p>Nobody has looked for the scenes in your collection yet. The next load does.</p>
-<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>
+{% if not is_guest() %}<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>{% endif %}
 {% endif %}
 {% endcall %}
 {% endif %}

@@ -112,7 +112,7 @@
         <a {{ to_work('work-more', work.chosen, work.more) }} class="pill">Show more</a>
       </div>
     {% endif %}
-    {% if qty_hidden %}<p class="text-body-secondary mt-3">Without {{ '{:,}'.format(qty_hidden) }} that you chose <b>Not for me</b> for. <a href="{{ url_for('discover', _anchor='hidden') }}">Discover</a> has a list of them.</p>{% endif %}
+    {% if qty_hidden %}<p class="text-body-secondary mt-3">Without {{ '{:,}'.format(qty_hidden) }} that you chose <b>Not for me</b> for.{% if not is_guest() %} <a href="{{ url_for('discover', _anchor='hidden') }}">Discover</a> has a list of them.{% endif %}</p>{% endif %}
   </section>
 
   {% include 'people/career.html' %}

@@ -15,7 +15,7 @@
 {% else %}
 {% call nothing('queue') %}
 <p>Nobody has looked for the songs in your collection yet. The next load does.</p>
-<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>
+{% if not is_guest() %}<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>{% endif %}
 {% endcall %}
 {% endif %}
 {% endblock %}

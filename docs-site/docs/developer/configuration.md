@@ -26,6 +26,7 @@ In `settings.yml`, next to the database ([D9](../project/decisions.md#d9)). The 
 | ----------------- | --------- | ------- |
 | `url` | `GROOVE_ATLAS_URL` | The address of the app, to which Discogs sends the user back |
 | `password` | `GROOVE_ATLAS_PASSWORD` | The hash of the password for every page, asked for on the [login page](web-app.md#login). Without it, there is no login. |
+| `guest_password` | None | The hash of the password [for guests](web-app.md#guests). Without it, there are none. With it and without `password`, or with the same text as that, the file cannot be used: everybody would be the owner. |
 | `discogs_consumer_key`, `discogs_consumer_secret` | `DISCOGS_CONSUMER_KEY`, `DISCOGS_CONSUMER_SECRET` | The key and secret with which the app identifies itself to Discogs. Without them, the settings page says so. |
 | `currency` | `GROOVE_ATLAS_CURRENCY` | The [currency](../user/settings.md#currency) to ask the price of a record in, one of `CURRENCIES` in `currency.py`. Without it, or with another one, it is that of the account at Discogs. |
 | `load_at` | `GROOVE_ATLAS_LOAD_AT` | The day and time at which a load [starts by itself](discogs-etl.md#schedule), such as `sunday 03:00` for every week, or `day 15 03:00` for every month. Without it, none does. |
@@ -36,6 +37,6 @@ In `settings.yml`, next to the database ([D9](../project/decisions.md#d9)). The 
 - **Ask `load_settings()` each time** a setting is needed, and do not keep the answer: the owner can change the file at any moment. It only reads the file again when that has changed.
 - **`SettingsError`** means that the file cannot be used. `login.py` then shows nothing but what is wrong, and the worker starts no load. Its text has a line number, and never what is in the file.
 - **A new setting** needs a line in `REMARKS`, which is also what goes above it in the file, and a field on the [settings page](web-app.md#settings).
-- **A password that is no hash** was written there by the owner. `load_settings` replaces it by its hash, in the file too.
+- **A password that is no hash**, of the owner or for guests, was written there by the owner. `load_settings` replaces it by its hash, in the file too.
 
 The login of the user at Discogs is in `/data/secrets.yml`, a path that is fixed in `settings_page.py` and `tasks.py`.

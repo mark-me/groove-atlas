@@ -16,7 +16,7 @@
     {% if last_load %}
     <p>The last load was on {{ day(last_load.at) }} and found {{ records(last_load.qty) }}. What you see is how it was then.</p>
     {% else %}
-    <p>Nothing has been loaded yet. <a href="{{ url_for('settings.page') }}">Go to the settings</a> to load your collection.</p>
+    <p>Nothing has been loaded yet.{% if not is_guest() %} <a href="{{ url_for('settings.page') }}">Go to the settings</a> to load your collection.{% endif %}</p>
     {% endif %}
   </section>
 
@@ -26,7 +26,7 @@
       <dt>{{ outside(at_discogs, 'Discogs') }}</dt>
       <dd>The records, the artists, the covers and the prices. This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC.</dd>
       <dt>{{ outside('https://www.wikidata.org/', 'Wikidata') }}</dt>
-      <dd>Where artists come from, which of their albums are studio albums, and what a label released. This is {{ 'on' if asks_wikidata else 'off' }}: you choose that in <a href="{{ url_for('settings.page', tab='loading', _anchor='places') }}">the settings</a>.</dd>
+      <dd>Where artists come from, which of their albums are studio albums, and what a label released.{% if not is_guest() %} This is {{ 'on' if asks_wikidata else 'off' }}: you choose that in <a href="{{ url_for('settings.page', tab='loading', _anchor='places') }}">the settings</a>.{% endif %}</dd>
       <dt>{{ outside('https://www.naturalearthdata.com/', 'Natural Earth') }}</dt>
       <dd>The borders on the map of places.</dd>
     </dl>
@@ -40,12 +40,12 @@
       <dd>A load asks for your collection and your wantlist, with the access that you gave, and for the artists and albums around them. It changes nothing there.</dd>
       <dt>To Wikidata</dt>
       <dd>
-        {%- if asks_wikidata %}A load sends the numbers that your artists have at Discogs, and those of the labels of which you ask what you miss. Not your name, nor which records you have.
+        {%- if asks_wikidata or is_guest() %}{{ 'When the owner has it on, a' if is_guest() else 'A' }} load sends the numbers that your artists have at Discogs, and those of the labels of which you ask what you miss. Not your name, nor which records you have.
         {%- else %}Nothing, as it is off.{% endif -%}
       </dd>
       <dt>To ntfy</dt>
       <dd>
-        {%- if sends_messages %}A message when a load is done or has stopped, without names or titles from your collection.
+        {%- if sends_messages or is_guest() %}{{ 'When the owner wants it, a' if is_guest() else 'A' }} message when a load is done or has stopped, without names or titles from your collection.
         {%- else %}Nothing, as messages are off.{% endif -%}
       </dd>
       <dt>From your browser</dt>

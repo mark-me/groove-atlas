@@ -39,7 +39,7 @@
     {% if album.id_release %}<a class="pill" href="{{ url_for('collection_item', id_release=album.id_release) }}">Open the record</a>
     {% else %}{{ look_for_it(item) }} <a class="pill" href="{{ url_for('album', type_album=album.type, id_album=album.id_album) }}">About this album</a>{% endif %}
     {# Needs the script, which shows it #}
-    <button type="button" class="pill" id="add-album" hidden {{ set_macro.opens(album.type, album.id_album) }}>Add to a set</button>
+    {% if may_open('sets.track') %}<button type="button" class="pill" id="add-album" hidden {{ set_macro.opens(album.type, album.id_album) }}>Add to a set</button>{% endif %}
   </p>
 
   <section class="explorer-to" aria-labelledby="ways-of">
@@ -62,7 +62,7 @@
   <p>Nothing leads on from here. Choose another album of {{ star.name }}, or go back.</p>
   {% endif %}
   {# These need the script, which shows them #}
-  <p class="explorer-buttons" id="course-buttons" hidden><button type="button" class="pill" id="set-course">{{ 'Another course' if course and not course.wrong else 'Set a course' }}</button>{% if course and not course.wrong %} <button type="button" class="pill" id="drop-course">Drop the course</button>{% endif %}</p>
+  {% if may_open('explorer.course') %}<p class="explorer-buttons" id="course-buttons" hidden><button type="button" class="pill" id="set-course">{{ 'Another course' if course and not course.wrong else 'Set a course' }}</button>{% if course and not course.wrong %} <button type="button" class="pill" id="drop-course">Drop the course</button>{% endif %}</p>{% endif %}
   </section>
 
   {% if planets|length > 1 %}

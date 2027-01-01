@@ -119,7 +119,7 @@ from app_explorer.explorer_page import blueprint as explorer
 from app_explorer.help import blueprint as help_pages
 from app_explorer.hidden import HiddenError, bring_back, hide
 from app_explorer.label_choice import LabelsError, turn_off, turn_on
-from app_explorer.login import add_login
+from app_explorer.login import add_login, is_guest, may_open
 from app_explorer.names import is_label, name_without_page, number_at_label, plain_name
 from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
 from app_explorer.settings import asks_wikidata, load_installation, load_settings, make_settings_file
@@ -162,7 +162,7 @@ def tabs_of(part) -> list:
     """The tabs to show of a part of the menu. One alone is not shown, and a page outside the parts has none."""
     if part is None or len(part.tabs) < 2:
         return []
-    return [tab for tab in part.tabs if tab.endpoint not in TABS_WITH or any(_has(kind) for kind in TABS_WITH[tab.endpoint])]
+    return [tab for tab in part.tabs if may_open(tab.endpoint) and (tab.endpoint not in TABS_WITH or any(_has(kind) for kind in TABS_WITH[tab.endpoint]))]
 
 
 def is_looked_for(album: dict) -> bool:
@@ -272,19 +272,23 @@ def home():
     year `until` which to show how the collection grew, the record that may be forgotten to show
     `another` one than, or the key of what you may not know (`find`) to show another one than, empty to have it worked out.
     """
+    shown = first_page(
+        file_db,
+        today(),
+        galaxy=request.args.get("galaxy", type=int),
+        album=request.args.get("album", type=int),
+        artist=request.args.get("artist", ""),
+        until=request.args.get("until", type=int),
+        missed=request.args.get("missed", ""),
+        another=request.args.get("another", type=int),
+        find=request.args.get("find"),
+    )
+    if is_guest():
+        # Both are of the owner
+        shown |= {"trip": None, "journey": None}
     return render_template(
         "home.html",
-        **first_page(
-            file_db,
-            today(),
-            galaxy=request.args.get("galaxy", type=int),
-            album=request.args.get("album", type=int),
-            artist=request.args.get("artist", ""),
-            until=request.args.get("until", type=int),
-            missed=request.args.get("missed", ""),
-            another=request.args.get("another", type=int),
-            find=request.args.get("find"),
-        ),
+        **shown,
         qty_just_in=QTY_JUST_IN,
         found=search(file_db, request.args.get("q", ""), kind=request.args.get("kind")),
     )
@@ -877,7 +881,7 @@ def figures():
         years_with_page=years_with_page(file_db, today()),
         birthdays=birthdays(file_db, records_of(file_db), today().year),
         this_year=today().year,
-        trip=trip(file_db),
+        trip=trip(file_db) if may_open("trip_through_time") else None,
         title="Years",
     )
 

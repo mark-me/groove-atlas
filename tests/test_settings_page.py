@@ -368,7 +368,9 @@ def test_every_form_is_on_one_tab_and_what_it_saves_leads_back_there(settings_pa
     from app_explorer.settings_form import FORMS
 
     has_access(True)
-    settings(password=None)
+    # There is a form for guests once the owner has a password
+    settings(password=generate_password_hash("sesame"))
+    client.post("/login", data={"password": "sesame"})
     pages = {tab: client.get(f"/config/{tab}").text for tab in settings_page.TABS}
 
     for part in FORMS:

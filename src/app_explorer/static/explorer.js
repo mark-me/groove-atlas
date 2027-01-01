@@ -229,12 +229,12 @@ if (place) {
         if (sky?.isFlying) return;
         go(link.href, !isPart, 'again' in link.dataset ? 'other-ways' : 'log' in link.dataset ? 'log-title' : 'star', isPart ? null : tripOf(link));
     });
-    goals.addEventListener('click', event => {
+    goals?.addEventListener('click', event => {
         const goal = event.target.closest('[data-goal]');
         if (goal) steer(goal.dataset.goal);
         else if (event.target === goals || event.target.closest('[data-close]')) goals.close();
     });
-    goals.querySelector('form').addEventListener('submit', event => {
+    goals?.querySelector('form').addEventListener('submit', event => {
         event.preventDefault();
         goals.querySelector('[data-goal]')?.focus();
     });

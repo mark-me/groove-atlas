@@ -32,7 +32,7 @@
     <div class="opener-buttons">
       {% if item.videos %}<a class="pill is-main" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a>{% endif %}
       <span id="choice" data-missed>
-        {%- if is_hidden %}<button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=listed.type, id_album=listed.id) }}">Hidden. Bring it back</button>
+        {%- if is_hidden and not is_guest() %}<button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=listed.type, id_album=listed.id) }}">Hidden. Bring it back</button>
         {%- else %}{{ card_macro.look_for_it(listed) }} {{ card_macro.not_for_me(listed) }}{% endif -%}
       </span>
     </div>
@@ -53,5 +53,5 @@
 </section>
 {% endif %}
 
-{{ record_macro.tracks(turntable, to_set=(listed.type, listed.id)) }}
+{{ record_macro.tracks(turntable, to_set=(listed.type, listed.id) if may_open('sets.track') else none) }}
 {% endblock %}

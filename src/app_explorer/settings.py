@@ -24,6 +24,8 @@ REMARKS = {
     "url": "The address at which you open the app. Discogs sends you back to it",
     "password": "Asked for when you open the app. Nothing here: no login. Write a new one between quotes, and\n"
     "# the app replaces it by its hash, from which nobody can read it",
+    "guest_password": "Who logs in with this one looks around, and changes nothing of yours. It needs a password above.\n"
+    "# Nothing here: no guests. Write a new one between quotes, and the app replaces it by its hash",
     "discogs_consumer_key": "The key and secret of the app, from https://www.discogs.com/settings/developers",
     "discogs_consumer_secret": None,
     "currency": "The currency for the price of a record, such as EUR. Nothing here: the one of your Discogs account",
@@ -37,6 +39,9 @@ REMARKS = {
     "backups": "How many backups of the collection stay, one for each day there was a load: a number between quotes,\n"
     "# such as '10'. Nothing here: 5",
 }
+
+# The settings that the file has the hash of
+PASSWORDS = ("password", "guest_password")
 
 # How many backups stay when the owner has not chosen, and what the page has to choose from
 BACKUPS, BACKUPS_CHOICES = 5, (3, 5, 10, 20)
@@ -88,7 +93,7 @@ def load_settings() -> dict:
 
     Returns:
         dict: Those of the installation and those of the owner. One that is not filled in is None,
-            except the address of the app, and the password is a hash.
+            except the address of the app, and the passwords are hashes.
 
     Raises:
         SettingsError: If the file is not there, or something in it is wrong.
@@ -96,8 +101,8 @@ def load_settings() -> dict:
     installation = load_installation()
     file = settings_file(installation)
     settings = _read(file)
-    if settings["password"] and not HASH.fullmatch(settings["password"]):
-        settings = _hide_password(file, settings)
+    if any(settings[name] and not HASH.fullmatch(settings[name]) for name in PASSWORDS):
+        settings = _hide_passwords(file, settings)
     return installation | settings | {"url": settings["url"] or installation["url"]}
 
 
@@ -125,14 +130,13 @@ def save_settings(**changes) -> None:
 
     Args:
         **changes: The new values by name, None for a setting that is not used any more. The
-            password comes as it was typed, and is kept as a hash.
+            passwords come as they were typed, and are kept as a hash.
 
     Raises:
         SettingsError: If the file cannot be used.
         OSError: If it cannot be written. It is then as it was.
     """
-    if password := changes.get("password"):
-        changes["password"] = generate_password_hash(password)
+    changes |= {name: generate_password_hash(changes[name]) for name in PASSWORDS if changes.get(name)}
     with _saving:
         # Also makes a hash of a password that was written there
         load_settings()
@@ -224,21 +228,31 @@ def _parse(content: bytes) -> dict:
         if value.tag != "tag:yaml.org,2002:str":
             raise SettingsError(f"Line {line}: what comes after {key.value} has to be between quotes.")
         settings[key.value] = value.value or None
+    _check_passwords(settings)
     return settings
 
 
-def _hide_password(file: Path, settings: dict) -> dict:
-    """Replaces a password that was written in the file by its hash, there too."""
+def _check_passwords(settings: dict) -> None:
+    """Refuses a file with a password for guests that would make them the owner."""
+    if settings["guest_password"] and not settings["password"]:
+        # Without one of the owner everybody would be the owner
+        raise SettingsError("It has a guest_password and no password, so nobody would be a guest. Fill in both, or neither.")
+    if settings["password"] and settings["guest_password"] == settings["password"]:
+        raise SettingsError("password and guest_password are the same, so nobody would be a guest. Choose another for one of them.")
+
+
+def _hide_passwords(file: Path, settings: dict) -> dict:
+    """Replaces each password that was written in the file by its hash, there too."""
     global _last
     before = _last
-    settings = settings | {"password": generate_password_hash(settings["password"])}
+    settings = settings | {name: generate_password_hash(settings[name]) for name in PASSWORDS if settings[name] and not HASH.fullmatch(settings[name])}
     try:
         # Someone may have saved the file again meanwhile. Then the next look does it
         if before and _which(file) == before[0]:
             _write(file, settings)
             _last = _which(file), dict(settings)
     except OSError as e:
-        logger.warning(f"Cannot replace the password in the file with settings by its hash: {e}")
+        logger.warning(f"Cannot replace a password in the file with settings by its hash: {e}")
         # Or each look would give another hash, and end the logins
         _last = before and (before[0], dict(settings))
     return settings
