@@ -34,7 +34,7 @@ class Plants(DBStorage):
                 in percent.
         """
         has_looked = self.table_exists("release_companies")
-        found = self._plants()
+        found = self.plants()
         order = sorted(found, key=lambda id_: (-len(found[id_]["records"]), found[id_]["name"].casefold(), id_))
         shown = order if with_all else order[:QTY_SHOWN]
         by_year = {id_: Counter(year for year in found[id_]["records"].values() if year) for id_ in shown}
@@ -73,7 +73,7 @@ class Plants(DBStorage):
 
     def all(self) -> list:
         """All plants, each its `id_plant`, its `name`, and how many of the records it pressed (`qty`)."""
-        return [{"id_plant": id_, "name": plant["name"], "qty": len(plant["records"])} for id_, plant in self._plants().items()]
+        return [{"id_plant": id_, "name": plant["name"], "qty": len(plant["records"])} for id_, plant in self.plants().items()]
 
     def plant(self, id_plant: int) -> dict | None:
         """One plant with the records it pressed.
@@ -86,14 +86,14 @@ class Plants(DBStorage):
                 them, and the first and the last of the `years`, None when none is known. None when it pressed no record of
                 the collection.
         """
-        found = self._plants().get(id_plant)
+        found = self.plants().get(id_plant)
         if found is None:
             return None
         records = sorted(records_of(self, list(found["records"])), key=lambda one: (one["year"] or 9999, one["title"].casefold(), one["id_release"]))
         years = [record["year"] for record in records if record["year"]]
         return {"name": found["name"], "records": records, "years": (years[0], years[-1]) if years else None}
 
-    def _plants(self) -> dict:
+    def plants(self) -> dict:
         """Per plant its `name`, and its `records`: the year of each by its id, None when that is not known."""
         return keep("plants", self.file_db, self._read_plants)
 

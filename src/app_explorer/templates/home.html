@@ -151,6 +151,23 @@
 </section>
 {% endif %}
 
+{% if find %}
+<section id="did-you-know" class="find mb-4">
+  <div>
+    <h2>Did you know? {{ what('did-you-know') }}</h2>
+    <p class="find-says">{{ find.text }}</p>
+    <p class="find-buttons">
+      <a class="pill is-main" href="{{ url_for(find.endpoint, **find.asked) }}">Show me</a>
+      {% set address = url_for('home', find=find.key) %}<a class="pill" id="another-find" href="{{ address }}#did-you-know" hx-get="{{ address }}" hx-target="#did-you-know" hx-select="#did-you-know" hx-swap="outerHTML" hx-sync="this:drop">Another one</a>
+    </p>
+    <p class="find-of">From {{ find.of }}</p>
+  </div>
+  <ul>
+    {% for record in find.records %}<li><a href="{{ url_for('collection_item', id_release=record.id_release) }}" title="{{ record.title }}"><img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="{{ record.title }}" /></a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% if cards.record or cards.missing or cards.person or cards.year or birthday %}
 <section id="today" class="mb-4">
   <h2>Where to today?</h2>

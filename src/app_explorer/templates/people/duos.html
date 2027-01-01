@@ -17,7 +17,7 @@
 <ul class="duos">
   {% for duo in found.duos %}
   {% set one, other = duo.people %}
-  <li>
+  <li id="duo-{{ one.id_artist }}-{{ other.id_artist }}">
     <div class="duo-faces">{{ face(one) }}{{ face(other) }}</div>
     <h2>{{ people_macro.link_person(one) }} and {{ people_macro.link_person(other) }}</h2>
     <p class="duo-play"><a href="{{ url_for('instrument', key=one.play.key) }}">{{ one.play.name }}</a> and <a href="{{ url_for('instrument', key=other.play.key) }}">{{ other.play.name }}</a></p>

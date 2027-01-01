@@ -41,14 +41,14 @@ def duos(playing: dict, artists: dict, bands: dict) -> list:
                 if not any(members.issuperset(pair) for members in bands.get(album, ())):
                     together[pair].add(album)
     found = [
-        {"pair": pair, "albums": albums, "qty_artists": _one_after_another([artists[album] for album in sorted(albums)])}
+        {"pair": pair, "albums": albums, "qty_artists": one_after_another([artists[album] for album in sorted(albums)])}
         for pair, albums in together.items() if len(albums) >= QTY_ARTISTS
     ]
     found = [duo for duo in found if duo["qty_artists"] >= QTY_ARTISTS]
     return sorted(found, key=lambda duo: (-duo["qty_artists"], -len(duo["albums"]), duo["pair"]))
 
 
-def _one_after_another(by: list) -> int:
+def one_after_another(by: list) -> int:
     """For how many artists some albums are, when each album is for one of those it is by.
 
     Otherwise one session with five leaders would count as five artists. Which one an album is for is chosen so that there are
@@ -76,7 +76,7 @@ class Duos(Instruments):
 
     def has_any(self) -> bool:
         """Whether there are enough of them for a page."""
-        return len(self._duos()) >= QTY_LEAST
+        return len(self.pairs()) >= QTY_LEAST
 
     def all(self, page: int | None = None) -> dict:
         """The duos of the collection.
@@ -89,7 +89,7 @@ class Duos(Instruments):
                 each with two `people`, with their picture and what they mostly `play` together, for how many artists
                 (`qty_artists`) and on how many albums (`qty_records`) that is, and the first of those `records` by year.
         """
-        found, pages = self._duos(), 1
+        found, pages = self.pairs(), 1
         if page is None:
             shown = found[:QTY_DUOS]
         else:
@@ -112,7 +112,8 @@ class Duos(Instruments):
             ],
         }
 
-    def _duos(self) -> list:
+    def pairs(self) -> list:
+        """All duos in the order of their page, each as `duos` gives it, with the `names` of the two."""
         return keep("duos", self.file_db, self._read_duos)
 
     def _read_duos(self) -> list:
@@ -121,12 +122,14 @@ class Duos(Instruments):
         # Here an album goes by the pressing that was added first, as everywhere on the pages
         artists = {albums.first[album]: by for album, by in albums.leaders().items()}
         bands = {albums.first[album]: [members[one] for one in by if one in members] for album, by in albums.artists.items()}
-        return duos({album: who.keys() - groups for album, who in self._on_albums().items()}, artists, bands)
+        found = duos({album: who.keys() - groups for album, who in self._on_albums().items()}, artists, bands)
+        people, _ = self._known({id_ for duo in found for id_ in duo["pair"]})
+        return [duo | {"names": [people[id_]["name_artist"] for id_ in duo["pair"]]} for duo in found]
 
     def _on_albums(self) -> dict:
         """Per album who plays on it, each with their instruments."""
         found = defaultdict(lambda: defaultdict(set))
-        for name, who in self._players().items():
+        for name, who in self.players().items():
             for id_artist, albums in who.items():
                 for album in albums:
                     found[album][id_artist].add(name)
