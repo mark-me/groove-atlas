@@ -6,7 +6,7 @@ icon: lucide/scan-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.21.0](../roadmap.md#v0210) | Done | [#438](https://github.com/mark-me/groove-atlas/issues/438) | [One record, one chance](one-record.md) · [A map of styles](style-map.md) · [Close to it](close-to-it.md) · [A new page for Discover](discover-page.md) · [Details of the albums you miss](album-details.md) · [Not for me](not-for-me.md) |
+| [v0.21.0](../changelog.md#v0210) | Released | [#438](https://github.com/mark-me/groove-atlas/issues/438) | [User guide](../../user/discover.md#spots) · [One record, one chance](one-record.md) · [A map of styles](style-map.md) · [Close to it](close-to-it.md) · [A new page for Discover](discover-page.md) · [Details of the albums you miss](album-details.md) · [Not for me](not-for-me.md) |
 
 ## Why
 
@@ -51,17 +51,7 @@ The pictures are of a working trial with a real collection. The covers are blurr
 - **Styles nobody in your collection plays**: the app knows only what your artists made. Going further is for [Explore from your own records](explorer.md).
 - **Genres, countries and decades** as white spots.
 
-## Done when
-
-- [x] A style on two of your albums at most, next to one you have a lot of, is a white spot, and one on three is not, checked by a test
-- [x] What Discogs calls a style and is no sound, such as Interview, is left out, checked by a test
-- [x] An album is in one spot, and one artist does not fill a spot when there are others, checked by a test
-- [x] The white spots are on the map of styles without a name over another, and choosing one shows its albums and lights up what it is close to, checked by a test
-- [x] Without any details of missed albums the page says why it is empty, checked by a test
-- [x] It works with the keyboard, and fits a screen of 360 pixels wide
-- [x] The user guide and the developer guide describe it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 It is on the same page as [One record, one chance](one-record.md#how).
 

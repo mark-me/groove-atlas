@@ -6,7 +6,13 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.21.0 {#v0210}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2027-01-01
+
+Behind the turntable: an evening as a DJ with your own records, and where your collection could go next.
 
 ### ✨ Added
 

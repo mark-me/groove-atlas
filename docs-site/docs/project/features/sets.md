@@ -6,7 +6,7 @@ icon: lucide/list-music
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.21.0](../roadmap.md#v0210) | Done | [#428](https://github.com/mark-me/groove-atlas/issues/428) | [An evening of records](an-evening.md) · [The menu gets a part for playing](play.md) · [Explore from your own records](explorer.md) · [In the shop](in-the-shop.md) · [D1](../decisions.md#d1) · [D2](../decisions.md#d2) |
+| [v0.21.0](../changelog.md#v0210) | Released | [#428](https://github.com/mark-me/groove-atlas/issues/428) | [User guide](../../user/play.md#sets) · [An evening of records](an-evening.md) · [The menu gets a part for playing](play.md) · [Explore from your own records](explorer.md) · [In the shop](in-the-shop.md) · [D1](../decisions.md#d1) · [D2](../decisions.md#d2) |
 
 ## Why
 
@@ -108,21 +108,7 @@ It is a tie of their records, as Discogs seldom says who is on one track. The fi
 - **The map with the line of a set**, and adding from what you hear on a flight. Those come with [The road travelled](road-travelled.md#sets).
 - **Changing a set without JavaScript.** You can read one, and the turntable, without it.
 
-## Done when
-
-- [x] A first track makes a set, and the next one goes in the set that changed last, checked by a test
-- [x] The times add up, also past midnight and with lengths that are not known, checked by a test
-- [x] Each kind of tie gives its sentence of [the table](#what-ties-two-tracks), the first that fits, checked by a test
-- [x] Changing a track keeps its place, and the same track goes in once, checked by a test
-- [x] A record that is not yours goes in only after you allow it, checked by a test
-- [x] A set is there after a load, also when a record in it has left the collection, checked by a test
-- [x] A file that cannot be read is left as it is, and the page says why, checked by a test
-- [x] Every set and the turntable are reached from the menu, also with too few records for **An evening**, checked by a test
-- [x] Dragging works with the mouse and with a finger
-- [x] It works with the keyboard, the focus stays where you were after each change, and it fits a screen of 360 pixels wide
-- [x] The user guide and the developer guide describe it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 It has no new library.
 
