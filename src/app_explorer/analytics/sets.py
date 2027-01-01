@@ -1,6 +1,8 @@
 """The sets of the owner as the pages show them: the times, what ties two records, and what can be added."""
 
+import re
 from collections import Counter, defaultdict
+from collections.abc import Callable
 
 from db_operations import DBStorage
 
@@ -18,6 +20,8 @@ from .turntable import seconds_of, to_track
 USUAL = 240
 # A video of another length is of something else, such as the whole album
 SHORTEST, LONGEST = 50, 1500
+# A video with this in its title is of no single track
+_WHOLE = re.compile(r" full (album|lp|ep) ")
 # A label with more of your albums ties nothing: "Columbia" says little
 MOST_ON_LABEL = 12
 # How many the search shows of each, and how many go in between
@@ -63,12 +67,13 @@ class Sets(DBStorage):
             "qty_unknown": sum(not track["seconds"] for track in tracks),
         }
 
-    def record(self, type_album: str, id_album: int) -> dict | None:
+    def record(self, type_album: str, id_album: int, ask: Callable[[str, int], dict | None] | None = None) -> dict | None:
         """A record to choose a track of.
 
         Args:
             type_album (str): `master` or `release`.
             id_album (int): Its id among those of that type: for a record of yours the release.
+            ask (Callable | None): Gives the `tracks` that Discogs has of an album the last load knows no details of. None when it does not answer.
 
         Returns:
             dict | None: Its `type`, `id`, `title`, who it is `by`, `is_yours`, and its `tracks` in their order, each as
@@ -91,7 +96,15 @@ class Sets(DBStorage):
             "SELECT MAX(title), STRING_AGG(DISTINCT name_artist, ', ' ORDER BY name_artist) FROM artist_masters WHERE type = :type AND id_master = :id AND role = 'Main'",
             type=type_album, id=id_album,
         ).row(0)
-        if not rows or not listed[0]:
+        if not listed[0] and self.table_exists("star_album"):
+            # An album that one of yours is on, by someone of whom you have nothing
+            sql = "SELECT a.title, s.name FROM star_album a INNER JOIN star s USING (id_star) WHERE a.type = :type AND a.id_album = :id"
+            listed = next(iter(self.read_sql(sql, type=type_album, id=id_album).rows()), listed)
+        if not listed[0]:
+            return None
+        if not rows and ask:
+            rows = (ask(type_album, id_album) or {}).get("tracks")
+        if not rows:
             return None
         about = {"type": type_album, "id": id_album, "title": listed[0], "by": plain_name(listed[1]), "is_yours": False}
         return about | {"tracks": [_with_record(track, about) for track in _tracks(rows, [])]}
@@ -311,6 +324,45 @@ class _Shelf:
                 qty[id_label].add(self.album_of[id_release])
         small = {id_ for id_, albums in qty.items() if len(albums) <= MOST_ON_LABEL}
         return {album: {id_: name for id_, name in labels.items() if id_ in small} for album, labels in found.items()}, "Both on {}"
+
+
+def heard_track(title: str, tracks: list, by: str, record: str) -> int | None:
+    """Which track of a record a video is of, by the title of the video, as Discogs does not say it.
+
+    Args:
+        title (str): The title of the video.
+        tracks (list): The tracks of the record, each with a `title`.
+        by (str): Who the record is by. Taken out once, or "Black Sabbath - N.I.B." is the track "Black Sabbath".
+        record (str): The title of the record. The track with that name gives way to another one that is in the title too.
+
+    Returns:
+        int | None: The place of the track, None when the title names none or more than one.
+    """
+    titles = [track["title"] for track in tracks]
+    artists = [by, *by.split(", ")]
+    words = folded([title, record, *artists, *titles])
+    left = f" {words[title]} "
+    if _WHOLE.search(left):
+        return None
+    for artist in dict.fromkeys(f" {words[name]} " for name in artists):
+        if artist.strip() and left != artist:
+            left = left.replace(artist, "  ", 1)
+    found = []
+    # The longest first, and taken out: "Flamenco Sketches" is in "Flamenco Sketches (Alternate Take)" as well
+    for place in sorted(range(len(titles)), key=lambda place: -len(words[titles[place]])):
+        name = words[titles[place]]
+        if len(name) > 1 and (f" {name} " in left or any(words[titles[other]] == name for other in found)):
+            found.append(place)
+            left = left.replace(f" {name} ", " | ", 1)
+    if len(found) > 1:
+        found = [place for place in found if words[titles[place]] != words[record]]
+    return found[0] if len(found) == 1 else None
+
+
+def as_heard(title: str, seconds: int | None, record: dict) -> dict:
+    """A video as a track of a record, for one that the record does not list."""
+    seconds = seconds if seconds and SHORTEST <= seconds <= LONGEST else None
+    return _with_record({"position": "", "title": title, "seconds": seconds, "is_estimate": bool(seconds)}, record)
 
 
 def _tracks(rows: list, videos: list) -> list:

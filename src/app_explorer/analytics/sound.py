@@ -63,7 +63,7 @@ class Sound(DBStorage):
 
         Returns:
             list: Each with its `id` at YouTube, its `title`, the second to `start` at, the `album` it is on, whom that is `by`, `who` it is that you
-                hear, and whether the album `is_new` to you. Empty when there is nothing to hear.
+                hear, whether the album `is_new` to you, the `type` and `id_album` of that, and the `seconds` it lasts. Empty when there is nothing to hear.
         """
         is_yours = bool(self.read_sql("SELECT qty_own FROM star WHERE id_star = :id", id=album["id_star"]).item())
         if is_album and album["is_own"] and (found := self._of_albums([(album["type"], album["id_album"])])):
@@ -169,7 +169,7 @@ class Sound(DBStorage):
             return 2 * (name in f" {words[title]} ") - 2 * bool(_OTHER.search(title)) - 6 * _is_whole(video) - 2 * _is_short(video)
 
         ordered = sorted(videos, key=points, reverse=True)
-        return _tracks([video | {"album": album["title"], "by": album["name"]} for video in ordered], None, is_new=not album["is_own"])
+        return _tracks([video | {"album": album["title"], "by": album["name"], "type": album["type"], "id_album": album["id_album"]} for video in ordered], None, is_new=not album["is_own"])
 
 
 def _tracks(videos: list, who: str | None, is_new: bool) -> list:
@@ -184,6 +184,8 @@ def _tracks(videos: list, who: str | None, is_new: bool) -> list:
         found.append({
             "id": id_video, "title": video["title"] or "Video", "start": min(MOST, round(seconds * PART)) if seconds else UNKNOWN,
             "album": video["album"], "by": shown(video["by"]), "who": shown(who or video["by"]), "is_new": is_new,
+            # For a set: the record, and how long it is
+            "type": video["type"], "id_album": video["id_album"], "seconds": seconds or None,
         })
     return found[:QTY_TRACKS]
 

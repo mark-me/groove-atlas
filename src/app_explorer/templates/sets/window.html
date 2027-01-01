@@ -1,15 +1,16 @@
 {% import 'sets/macro_sets.html' as set_macro with context -%}
-{% set kept = {'before': before, 'instead_of': instead_of} %}
+{% set kept = {'before': before, 'instead_of': instead_of, 'heard': heard or none, 'seconds': seconds} %}
 <form hx-post="{{ url_for('sets.track') }}" hx-headers='{"X-Groove-Atlas": "1"}' hx-target="#set-window" hx-disabled-elt="find .is-main">
   <h2 id="set-window-title">{{ 'Change this track' if old else 'Add to a set' }}</h2>
   <p><b>{{ record.title }}</b>, {{ record.by }}</p>
   <input type="hidden" name="type" value="{{ record.type }}" /><input type="hidden" name="id" value="{{ record.id }}" />
   {% for name, value in kept.items() if value is not none %}<input type="hidden" name="{{ name }}" value="{{ value }}" />{% endfor %}
   {% if problem %}<p class="set-problem" role="alert">{{ problem }}</p>{% endif %}
+  {% if heard and found is none %}<p>You hear “{{ heard }}”. That does not say which track it is, so choose it here.</p>{% endif %}
   <fieldset class="set-choose">
     <legend class="visually-hidden">Which track?</legend>
     {% for track in record.tracks %}
-    <label><input type="radio" name="place" value="{{ loop.index0 }}" required{{ ' checked' if loop.index0 == place }} /><i>{{ track.position }}</i><b>{{ track.title }}</b><span>{{ '±' if track.is_estimate }}{{ track.length or '' }}</span></label>
+    <label><input type="radio" name="place" value="{{ loop.index0 }}" required{{ ' checked' if loop.index0 == place }} /><i>{{ track.position }}</i><b>{{ track.title }}{% if heard and loop.last %}<small>As the video is called, for what is not on this record</small>{% elif heard and loop.index0 == found %}<small>You hear this one</small>{% endif %}</b><span>{{ '±' if track.is_estimate }}{{ track.length or '' }}</span></label>
     {% else %}<p>Discogs has no tracks of this record.</p>{% endfor %}
   </fieldset>
   {% if others %}

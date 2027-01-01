@@ -78,9 +78,9 @@ A journey is a story of one record leading to the next, and so is an evening as 
 - [ ] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
 - [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
 - [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
-- [ ] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track or more than one, checked by a test
+- [x] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track or more than one, checked by a test
 - [x] A course leads to its goal when there is a way, and says so when there is none, checked by a test
-- [ ] A record that is not yours goes in a set only after you allow it, as in [Sets](sets.md), checked by a test
+- [x] A record that is not yours goes in a set only after you allow it, as in [Sets](sets.md), checked by a test
 - [ ] Everything can be done with the keyboard, and it works on a screen of 360 pixels wide
 - [ ] The user guide describes it
 

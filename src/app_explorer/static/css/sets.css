@@ -321,6 +321,11 @@
     font-weight: 400;
 }
 
+.set-choose small {
+    display: block;
+    color: var(--bs-secondary-color);
+}
+
 .set-window :is(details, .set-which, .set-leave) {
     display: block;
     margin: .75rem 0;

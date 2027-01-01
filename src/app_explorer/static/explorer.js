@@ -14,6 +14,11 @@ let keeping = Promise.resolve();
 let sky = null;
 let sheets = null;
 const sound = place && new Sound(document.getElementById('sound'), () => sky?.flight ?? null);
+// The window to choose a track in says which one you hear, when that is of the album where you are. Before sets.js opens it
+document.addEventListener('click', event => {
+    const button = event.target.closest?.('#add-album');
+    if (button) button.dataset.setWindow = sound?.windowOf(placeOf(place)) ?? button.dataset.setWindow.replace(/&heard=.*/, '');
+}, true);
 const goals = document.getElementById('course');
 const seeAll = document.getElementById('see-all');
 
@@ -157,6 +162,8 @@ function ready() {
     if (begin) begin.hidden = false;
     const course = document.getElementById('course-buttons');
     if (course) course.hidden = !goals?.showModal;
+    const add = document.getElementById('add-album');
+    if (add) add.hidden = !goals?.showModal;
 }
 
 // Sets a course to a star, or drops it. The ways are then others, and where you are is the same
