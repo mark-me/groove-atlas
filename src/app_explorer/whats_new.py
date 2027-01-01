@@ -23,7 +23,8 @@ blueprint = Blueprint("whats_new", __name__)
 ON_THE_WEB = "https://mark-me.github.io/groove-atlas/project/changelog/"
 REMARK = "# The version of the app of which the owner has seen what is new. Take the line out to see that of the newest again.\n"
 
-_VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+# Of at most six digits each, as the browser sends one too
+_VERSION = re.compile(r"([0-9]{1,6})\.([0-9]{1,6})\.([0-9]{1,6})")
 
 
 def number(version: object) -> tuple | None:
