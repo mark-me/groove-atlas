@@ -133,7 +133,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 - **Looking for it** goes by title, record or artist, through your own records only. Records come first, and open to their tracks. A record you do not have you travel to.
 - **Add to a set**, on the album you are at, shows its tracks with side and length. Choosing one puts it in the set, choosing it again takes it out. The one you hear says so.
 - **Add to set**, at the sound, starts from what you hear. That is often a track of another record than the one you are at, and it goes in with that record.
-- **Add to set asks which track it is**, as a video is only a hint: its title is free text, and Discogs does not say which track it belongs to. The window shows the tracks of the record, with the one that the title names chosen already. When none is recognised, nothing is chosen and the window says so. The last option is to use the name of the video, for a track that is not on your pressing.
+- **Add to set asks which track it is**, as a video is only a hint: its title is free text, and Discogs does not say which track it belongs to. The window shows the tracks of the record, with the one that the title names chosen already. When it is not clear which one that is, nothing is chosen and the window says so. The last option is to use the name of the video, for a track that is not on your pressing.
 - **Another record by the artist** is in the same window: first your own records by them, then those of yours they play on. Choosing one shows its tracks.
 - **Change**, at each track in a set, opens the same window later on, for another track or another record. The track keeps its place, and the ties and times around it are worked out again.
 - **The same track goes in a set once.** The window says when it is in there already.
@@ -205,7 +205,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 - [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
 - [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
 - [ ] A new set takes only your own records until you choose otherwise, checked by a test
-- [ ] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track, checked by a test
+- [ ] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track or more than one, checked by a test
 - [ ] Changing a track or its record keeps its place in the set, checked by a test
 - [ ] The times of a set add up, also past midnight and with lengths that are not known, checked by a test
 - [ ] A set is there after a load, also when a record in it has left the collection
@@ -265,7 +265,7 @@ WebGL without a library is enough: one buffer with all stars, one for the belt, 
 - **`release_tracks` has what is needed** of your own records. A line without a position is a heading, unless none has one.
 - **Of a record you do not have** the tracks are in the same answer of Discogs as its videos, so it is no question more.
 - **Store the track with its title, position and length in the set**, not only a number. A load can change what the collection has.
-- **Which track a video is**: compare both titles with `compare.py`, without capitals, accents and signs, and look for the title of the track as whole words in that of the video. Take the longest that fits, or "Flamenco Sketches" wins from "Flamenco Sketches (Alternate Take)". Leave out the option with the name of the video itself: it always fits best.
+- **Which track a video is**: compare both titles with `compare.py`, without capitals, accents and signs, and look for the title of the track as whole words in that of the video. Take the name of the artist out once before that, or "Black Sabbath - N.I.B." chooses the track "Black Sabbath". Look for the longest first and take out what was found, or "Flamenco Sketches" fits as well in "Flamenco Sketches (Alternate Take)". The track named after the record gives way to another that fits. Choose one only when exactly one is left, and none for a full album. Leave out the option with the name of the video itself: it always fits best.
 - **The window is a `<dialog>`** that holds the focus, closes with Escape and gives the focus back to the button it came from. The trial has a box of its own, which does not keep the Tab key inside.
 - **In between** compares all your records with both sides. In the trial that takes less than a tenth of a second.
 
