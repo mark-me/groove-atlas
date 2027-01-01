@@ -154,8 +154,8 @@ def test_a_guest_reaches_all_that_is_for_them_and_sees_nothing_else(web, univers
 
 def test_the_menu_says_who_it_is(guest, come_in):
     page, mine = guest.get("/about").text, come_in(OWNER).get("/about").text
-    assert ">Guest<" in page and "Log out" in page and "/config" not in page
-    assert ">Guest<" not in mine and "/config" in mine
+    assert "</i>Guest<" in page and "Log out" in page and "/config" not in page
+    assert "</i>Guest<" not in mine and "/config" in mine
 
 
 def test_there_is_no_price_for_a_guest(load, query, come_in, app_dir):
@@ -281,6 +281,6 @@ def test_one_that_is_written_in_the_file_becomes_a_hash(settings, app_dir, web):
     settings(password=HASHED[OWNER], guest_password=GUEST)
     browser = web.app.test_client()
     browser.post("/login", data={"password": GUEST})
-    assert ">Guest<" in browser.get("/about").text
+    assert "</i>Guest<" in browser.get("/about").text
     kept = yaml.safe_load((app_dir / "settings.yml").read_text())
     assert check_password_hash(kept["guest_password"], GUEST) and kept["password"] == HASHED[OWNER]
