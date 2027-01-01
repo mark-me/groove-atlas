@@ -173,6 +173,8 @@ function showFailure({ record = 0, total = 0, share = 0, no_answer: noAnswer = f
 function show({ title, share, percentage, time, now = '', step, connected = false, ended = '', withWikidata = false, wikidataMissing = false }) {
     const card = byId('load-card');
     byId('load-start').classList.add('d-none');
+    // What a new load brings is on its way, or there. One that stopped has not brought it
+    byId('load-brings')?.classList.toggle('d-none', ended !== 'stopped');
     card.classList.remove('d-none');
     card.classList.toggle('load-still', ended !== '');
     card.classList.toggle('load-stopped', ended === 'stopped');

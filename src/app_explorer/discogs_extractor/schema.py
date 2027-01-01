@@ -80,6 +80,8 @@ TABLES = {
     # that of Discogs. With one row without a master for a label of which it knows no album
     "label_album": "id_label BIGINT, dt_asked TIMESTAMP, id_master BIGINT, title VARCHAR, year BIGINT, "
     "qty_articles BIGINT, id_artist BIGINT, name_artist VARCHAR",
+    # The version of the app that began the last load, in one row
+    "load_version": "version VARCHAR",
 }
 
 # What earlier versions made and no page reads

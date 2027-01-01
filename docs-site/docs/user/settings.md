@@ -24,6 +24,8 @@ The page opens on **Loading**, and on **Discogs** as long as the app has no acce
 
 **Load now** fetches what is new in your collection, and shows how far it is. See [Load your collection](connect-discogs.md#load), and [how to go on](connect-discogs.md#resume) after an error.
 
+**A new load brings more** is above it when something came in with an update that needs [a new load](connect-discogs.md#load), with for what. It goes once a load of the version you run is done, and not when you close the window with [what is new](installation.md#update).
+
 ### ⏰ Let a load start by itself {#schedule}
 
 A load can start by itself, once a week or once a month. Set **Load by itself** to **Every week** or **Every month**, and choose the day and the time. The page then says when the next load is.

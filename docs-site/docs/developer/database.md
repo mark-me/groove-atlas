@@ -34,6 +34,8 @@ erDiagram
 
 `release_stats.currency` is the one of the price. It is empty for a record that is not for sale, and in rows from before it was kept: those are in the currency of the account at Discogs.
 
+`load_version` stands apart, with one row: the version of the app that began the last load. One that goes on after a stop keeps the version it began with.
+
 `load_done` stands apart too, with what the last load has finished: see [Going on after a stop](discogs-etl.md#resume).
 
 ## 🎤 Artists
