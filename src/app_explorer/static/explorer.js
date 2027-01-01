@@ -61,7 +61,9 @@ async function go(address, isStop, focus, trip = null) {
         if (nth !== chosen) return;
         if (isElsewhere) {
             const next = placeOf(new DOMParser().parseFromString(text, 'text/html'));
-            sound?.go({ ...next, person: new URL(answer.url).searchParams.get('person'), isAlbum: next.star === before.star, isSecret: !!flight && !!trip.isHidden });
+            // At the star where you were it is the album that you chose, and not the artist
+            const isAlbum = next.star === before.star && `${next.type}-${next.id}` !== `${before.type}-${before.id}`;
+            sound?.go({ ...next, person: new URL(answer.url).searchParams.get('person'), isAlbum, isSecret: !!flight && !!trip.isHidden });
         }
         await flight;
         if (nth !== chosen) return;
