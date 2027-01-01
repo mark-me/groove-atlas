@@ -32,7 +32,7 @@ Choosing a style lights it up with its family, and dims the rest. Below the map 
 
 ## Not included
 
-Styles that you have no album of, a map of all music, and genres: a style belongs to several.
+Styles that you have no album of (v0.21.0 adds those next to what you have a lot of, as [white spots](white-spots.md)), a map of all music, and genres: a style belongs to several.
 
 ## How it works {#how}
 
