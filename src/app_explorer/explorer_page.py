@@ -1,6 +1,6 @@
 """The explorer: from your own records to the artists around them, one way at a time."""
 
-from flask import Blueprint, Response, abort, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
 from app_explorer.analytics.reasons import shown
 from app_explorer.analytics.sky import Sky
@@ -118,7 +118,9 @@ def light(nth: int):
     """For the script: who a star is, by its place in the list (`nth`)."""
     stars = Stars(file_db)
     star = stars.light(nth) if stars.table_exists("star") else None
-    return {"nth": nth, "id": star["id_star"], "name": star["name"], "qty": star["qty_own"], "year": star["year"]} if star else abort(404)
+    if star is None:
+        abort(404)
+    return jsonify({"nth": star["nth"], "id": star["id_star"], "name": star["name"], "qty": star["qty_own"], "year": star["year"]})
 
 
 @blueprint.route("/sound/<any(master, release):type_album>/<int:id_album>")
@@ -130,7 +132,7 @@ def sound(type_album: str, id_album: int):
     album = Ways(file_db).album(type_album, id_album) if Stars(file_db).table_exists("star") else None
     if album is None:
         abort(404)
-    return {"tracks": Sound(file_db, _ask_videos).at(album, request.args.get("person", type=int), "album" in request.args)}
+    return jsonify({"tracks": Sound(file_db, _ask_videos).at(album, request.args.get("person", type=int), "album" in request.args)})
 
 
 def _ask_videos(type_album: str, id_album: int) -> list | None:
@@ -174,7 +176,8 @@ def begin():
     try:
         begin_again(file_db)
     except JourneyError as e:
-        return {"problem": f"The file journey.yml cannot be used, so nothing has changed. {e}"}, 409
+        logger.error(f"Cannot use journey.yml: {e}")
+        return {"problem": "The file journey.yml cannot be used, so nothing has changed. Load this page again to see what is wrong in it."}, 409
     except OSError as e:
         logger.error(f"Cannot write journey.yml: {e}")
         return {"problem": "The app cannot write journey.yml, so nothing has changed. The log says why."}, 500
