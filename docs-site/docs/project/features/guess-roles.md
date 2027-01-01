@@ -6,7 +6,7 @@ icon: lucide/drum
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.21.0](../roadmap.md#v0210) | Done | [#440](https://github.com/mark-me/groove-atlas/issues/440) | [Guess the record](guess-the-record.md) · [Sets, and the turntable](sets.md) · [Who plays what](instruments.md) · [D5](../decisions.md#d5) |
+| [v0.21.0](../changelog.md#v0210) | Released | [#440](https://github.com/mark-me/groove-atlas/issues/440) | [User guide](../../user/play.md#guess) · [Guess the record](guess-the-record.md) · [Sets, and the turntable](sets.md) · [Who plays what](instruments.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -35,16 +35,7 @@ The picture is of a working version with a real collection. The covers are blurr
 - **What they play as a hint** before the answer, for a point.
 - **Which record is this?** That question is about a cover and not about players.
 
-## Done when
-
-- [x] After an answer the sentence says what the right one plays on each record, once when it is the same on both, checked by a test
-- [x] The other three each have what they play, with the record they are on, checked by a test
-- [x] Without an instrument at Discogs it is only that they play, checked by a test
-- [x] Before the answer the page has none of it, checked by a test
-- [x] It fits a screen of 360 pixels wide
-- [x] The user guide and the developer guide describe it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 - **No new load is needed.** `Play` in `analytics/guess.py` reads the credits with the rest of the game, and keeps what someone plays per album.
 - **The words** are made on the server, and given to the template only when there is an answer.

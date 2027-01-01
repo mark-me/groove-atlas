@@ -6,7 +6,7 @@ icon: lucide/disc-2
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.21.0](../roadmap.md#v0210) | Done | [#437](https://github.com/mark-me/groove-atlas/issues/437) | [White spots](white-spots.md) · [A new page for Discover](discover-page.md) · [Nearly complete](nearly-complete.md) · [Details of the albums you miss](album-details.md) · [Your wantlist in Discover](wantlist.md) · [Not for me](not-for-me.md) |
+| [v0.21.0](../changelog.md#v0210) | Released | [#437](https://github.com/mark-me/groove-atlas/issues/437) | [User guide](../../user/discover.md#second) · [White spots](white-spots.md) · [A new page for Discover](discover-page.md) · [Nearly complete](nearly-complete.md) · [Details of the albums you miss](album-details.md) · [Your wantlist in Discover](wantlist.md) · [Not for me](not-for-me.md) |
 
 ## Why
 
@@ -52,17 +52,7 @@ The pictures are of a working trial with a real collection. The covers are blurr
 - **Studio albums only.** The app asks Wikidata about artists of whom you have three albums or more ([D11](../decisions.md#d11)). For these it would be some four hundred artists more in a load, so a live album can be suggested.
 - **Artists of whom you have no album**: that is for [Explore from your own records](explorer.md).
 
-## Done when
-
-- [x] An artist with one album under all their names is in it, and one with two is not, checked by a test
-- [x] The album is the one on the wantlist, or else the best known that is no single and no collection of old songs, checked by a test
-- [x] Each reason is there when it is true, and the most reasons go first, checked by a test
-- [x] **Not for me** gives the next album of the artist, checked by a test
-- [x] Without any details of missed albums the page says why it is empty, checked by a test
-- [x] It works with the keyboard, and fits a screen of 360 pixels wide
-- [x] The user guide and the developer guide describe it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 This and [White spots](white-spots.md) share the page.
 

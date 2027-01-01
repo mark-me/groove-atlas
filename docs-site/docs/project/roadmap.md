@@ -6,15 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.21.0 · Behind the turntable {#v0210}
-
-An evening as a DJ with your own records, and where your collection could go next. No new load is needed.
-
-- ✅ **Sets, and the turntable**: choose tracks for an evening, with what ties them and when each begins · [Design](features/sets.md) · [#428](https://github.com/mark-me/groove-atlas/issues/428)
-- ✅ **One record, one chance**: which artists of whom you have one album deserve a second, which one, and why · [Design](features/one-record.md) · [#437](https://github.com/mark-me/groove-atlas/issues/437)
-- ✅ **White spots**: styles you hardly have, next to what you have a lot of, with albums to begin with, also on the map of styles · [Design](features/white-spots.md) · [#438](https://github.com/mark-me/groove-atlas/issues/438)
-- ✅ **Guess the record: who plays what**: after an answer, what each of the four plays, and on which record · [Design](features/guess-roles.md) · [#440](https://github.com/mark-me/groove-atlas/issues/440)
-
 ## v0.22.0 · Into the universe {#v0220}
 
 A place to travel from your own records to music you do not have. It needs one load, which works out the universe at its end.
