@@ -80,14 +80,19 @@ The pictures are of the trial with a real collection, and the covers are blurred
 
 - **Before it leaves, the ship turns to where it goes**, and keeps that star in the middle. The star has a ring with its name.
 - **It is one movement**, without a stop or a jerk, also when the panel appears and the planets come. Only after that it turns slowly to where the ways lead.
-- **It takes four and a half to eight seconds**, longer for a farther star.
+- **It takes six and a half to ten and a half seconds**, longer for a farther star. That is also the time the ear needs to hear it happen.
+- **When the new track does not play yet, the ship slows down** in open space until it does, five seconds at most. Not with the sound on **Quiet**.
 - **Names are places to go.** Choosing the name of a star goes there. Choosing a light without a name first says who it is, with **Fly** to go: there are so many that a click is soon next to the one you meant.
 - **For who asked for less movement** there is no flight: you are there at once.
 
 ### The sound
 
 - **Every jump sounds different**, so your ear travels too.
-- **The two tracks cross during the flight.** The one goes down exactly as the other comes up, for as long as the flight still takes. The old one does not get softer before the new one really plays, or there is a gap.
+- **How loud a track is follows from where the ship is.** What you leave gets softer from the moment you go. What you come to gets louder as you come near, and is at its full strength on arrival, not later. Halfway both are far away.
+- **What you leave stays just audible** until the new track plays, also when the ship is there already. A slow track never gives a silence.
+- **When a track does not play at all**, the next one of that artist or album is tried, five at most. When none of them plays, or nothing has started after nine seconds, what you left fades out, and the screen says so. Then it is silent until you choose something: the music of a place you have left does not stay with you.
+- **Only the place you chose last is heard.** An answer that comes in late, for a place you have left again, is dropped.
+- **Without a flight**, to another planet of the same star or with **Next**, the two cross in about four seconds.
 - **A track starts about half a minute in**, and a short one a little earlier, so the crossing is into the music and not into a silent beginning.
 - **Of an artist you have, their best known track** among the videos of your own records. **Of an album you do not have, a track of that album.** When there is no video of it, you hear who you travel along with, on a record of your own.
 - **Which one is the best known** Discogs does not say. What tells it is whether a single or an album has that name and how many people have it, and how many others play it. Live versions, whole albums and covers go to the end. For about 140 artists the track is in a list that comes with the app.
@@ -114,6 +119,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 | Planets without orbits | They looked like loose covers. The orbits make them planets, and gave the years a place |
 | Marking a star | It is a record that you want to have, not an artist |
 | Turning the old track down at departure, and the new one up on arrival | Two loose tracks with a gap. It has to be one movement, as the flight |
+| A crossing by the clock, that starts once the new track plays | It came too late: the old track was still loud halfway, and the two crossed around and after the arrival |
 | Flying to a light as soon as it is chosen | You end up with someone you did not mean |
 
 ## Not included
@@ -138,6 +144,8 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - [ ] The logbook and what you kept are there after a load, checked by a test
 - [ ] A record you keep is on the list of **In the shop**, checked by a test
 - [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
+- [ ] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
+- [ ] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [ ] Without WebGL or JavaScript the panel is there, and the ways are links
@@ -188,5 +196,10 @@ WebGL without a library is enough: one buffer with all stars, one for the belt, 
 `player.js` has what is needed to talk to the player of YouTube. Here there are two at once.
 
 - **Start without sound**, and turn it up once it plays. That avoids a burst at full volume.
-- **Both follow a quarter of a sine**, so together they stay about as loud.
+- **In a flight, each step sets the loudness from how far the flight is** (`u`, from 0 to 1): the old track `(1 - u)^1.4`, the new one `u^1.4`. The old one does not go below 0.2 as long as the new one is expected and does not play, also at `u = 1`; only when the new one plays or is given up does it go to 0. A quarter of a sine keeps the old track too loud until halfway. Let the loudness change by at most half of the full strength a second, so a track that comes late does not burst in.
+- **The flight has a pace of its own**, which goes down gradually when the track is late. Loading took about two seconds in the trial, from the choice to the first sound.
+- **Give each question for a track a number**, and after every answer check that it is still the last one. A player that is replaced goes from the page, so it cannot report any more. Without this, an answer of Discogs for the first star took over the sound of the second flight in the trial.
+- **Count the tracks that fail.** Going on to the next one at each error went round for ever when a whole list could not be played: 68 players in 25 seconds.
+- **Test this with a player of your own** in place of YouTube, that plays, fails or stays silent as the test says.
+- **Without a flight both follow a quarter of a sine**, so together they stay about as loud.
 - **On an iPhone** a page may not be able to set the volume. That has not been tried. Without it, the one stops as the other begins.
