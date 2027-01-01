@@ -20,6 +20,10 @@ Most of these use what a load already stores, and no page shows. Where one needs
 
 - **The printed atlas**: your collection as a booklet, in a PDF: a chapter for each galaxy with its map, the band families, and an index of your records. With the drawings of the app itself, and without covers.
 
+## The explorer
+
+- **Your galaxies in the sky**: choose one of [the galaxies](features/galaxies-page.md) and its stars light up, so you see which of your worlds you have not been to. First see whether they are missed there.
+
 ## Loading {#loading}
 
 - **An even pace**: a load asks a few things fast and then waits, and gets about half of what Discogs allows. One question a second could make it up to twice as fast. It waits for the count of [Fewer questions to Discogs](features/fewer-questions.md#pace).
