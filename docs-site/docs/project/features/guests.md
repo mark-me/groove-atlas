@@ -6,7 +6,7 @@ icon: lucide/users
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | In progress | [#478](https://github.com/mark-me/groove-atlas/issues/478) | [Logging in](login.md) · [Settings in the app](settings.md) · [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) · [A trip through time](trip.md) · [D3](../decisions.md#d3) |
+| [v0.24.0](../roadmap.md#v0240) | Done | [#478](https://github.com/mark-me/groove-atlas/issues/478) | [Logging in](login.md) · [Settings in the app](settings.md) · [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) · [A trip through time](trip.md) · [D3](../decisions.md#d3) |
 
 ## Why
 
@@ -91,9 +91,9 @@ It keeps out who should not change things by accident or out of curiosity. It is
 - [x] Without a password for guests nothing changes, checked by a test
 - [x] A guest who flies, sets a course, begins a new log or travels through time changes nothing in the files of the owner, and the other way round, checked by a test
 - [x] The card on **Home** and the road in the sky are of who looks, checked by a test
-- [ ] A guest can make a set, and change and remove only sets of guests. The owner can do so with all, checked by a test
-- [ ] Sets from before are of the owner, checked by a test
-- [ ] The user guide and the developer guide describe all of it, with which files there are
+- [x] A guest can make a set, and change and remove only sets of guests. The owner can do so with all, checked by a test
+- [x] Sets from before are of the owner, checked by a test
+- [x] The user guide and the developer guide describe all of it, with which files there are
 
 ## How it could be built {#how}
 

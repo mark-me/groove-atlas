@@ -104,7 +104,7 @@ Everything is in `/data/groove-atlas` on the host.
 | `shopping.yml` | The albums you chose [Look for it](discover.md#look-for-it) for, a line for each. It is not in the backups. Without it, only your wantlist is on the list |
 | `labels.yml` | The labels of which you chose to see [what you miss](collection.md#label-missing), a line for each. It is not in the backups. Without it, none is turned on |
 | `trip.yml` | The year you are in on [the trip through time](play.md#trip). It is not in the backups. Without it, the trip begins at the first year |
-| `sets.yml` | [Your sets](play.md#sets), with their tracks. It is not in the backups. Without it, there are no sets |
+| `sets.yml` | [Your sets](play.md#sets) and [those of guests](settings.md#guest-sets), with their tracks. It is not in the backups. Without it, there are no sets |
 | `journey.yml` | [The logbook](explorer.md#logbook) of the explorer, a line for each stop. It is not in the backups. Without it, your journey begins anew |
 | `course.yml` | [The course](explorer.md#course) you have set in the explorer. It is not in the backups. Without it there is no course |
 | `journey-guests.yml`, `course-guests.yml`, `trip-guests.yml` | The same three [of your guests](settings.md#guest-journey), who share them. They are not in the backups |

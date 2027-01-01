@@ -9,7 +9,7 @@ from app_explorer.analytics import Sets
 from app_explorer.analytics.sets import as_heard, heard_track
 from app_explorer.asked_albums import album_at_discogs
 from app_explorer.login import is_guest
-from app_explorer.sets import GoneError, SetsError
+from app_explorer.sets import GoneError, NotYoursError, SetsError
 from app_explorer.settings import load_installation
 from log_config import logging
 
@@ -37,6 +37,12 @@ def is_gone(error: GoneError):
     return _answer(str(error), 404)
 
 
+@blueprint.errorhandler(NotYoursError)
+def is_not_yours(error: NotYoursError):
+    """Says to a guest that a set is of the owner. Nothing in it has changed."""
+    return _answer(str(error), 403)
+
+
 @blueprint.errorhandler(OSError)
 def cannot_be_written(error: OSError):
     """Says that the file is as it was."""
@@ -53,11 +59,11 @@ def _answer(text: str, code: int):
 
 @blueprint.route("/sets", methods=["GET", "POST"])
 def every():
-    """The sets, the one that changed last first. With POST a new one, which it opens."""
+    """The sets, the one that changed last first. With POST a new one, which it opens. A guest makes one of guests."""
     file_db = _file_db()
     if request.method == "POST":
         answer = make_response("", 204)
-        answer.headers["HX-Redirect"] = url_for("sets.one", id_set=sets.new_set(file_db, _name_of_today(file_db)))
+        answer.headers["HX-Redirect"] = url_for("sets.one", id_set=sets.new_set(file_db, is_guest(), _name_of_today(file_db)))
         return answer
     reader = Sets(file_db=file_db)
     return render_template("sets/all.html", sets=[reader.shown(one) for one in reversed(sets.load_sets(file_db))], title="Your sets")
@@ -84,17 +90,17 @@ def change(id_set: int, action: str):
     """
     file_db = _file_db()
     if action == "delete":
-        sets.delete_set(file_db, id_set)
+        sets.delete_set(file_db, is_guest(), id_set)
         return "", 204, {"HX-Redirect": url_for("sets.every")}
     if action == "about":
         changed = {name: request.form[name] for name in ("name", "starts") if name in request.form}
         if "others" in request.form:
             changed["others"] = request.form["others"] == "1"
-        sets.change_about(file_db, id_set, **changed)
+        sets.change_about(file_db, is_guest(), id_set, **changed)
     elif action == "take_out":
-        sets.take_out(file_db, id_set, _number("key"))
+        sets.take_out(file_db, is_guest(), id_set, _number("key"))
     else:
-        sets.move(file_db, id_set, _number("key"), _number("to"))
+        sets.move(file_db, is_guest(), id_set, _number("key"), _number("to"))
     return _page(id_set, "sets/set.html")
 
 
@@ -118,7 +124,7 @@ def track():
     Both have the record (`type` and `id`) and can have the `set`, and the track it goes `before` or the one it comes
     `instead_of`. The window can have the `place` of the track to start with, or the title of the video that was `heard` and how many
     `seconds` that is: it then starts with the track that the title names, and has the video itself as the last choice. POST has the `place` that was chosen, and
-    `allow` when a record that is not yours can be in this set from now on.
+    `allow` when a record that is not yours can be in this set from now on. A guest chooses from the sets of guests.
     """
     file_db, asked = _file_db(), request.values
     reader = Sets(file_db=file_db)
@@ -126,8 +132,8 @@ def track():
     if record is None:
         return _answer("The tracks of this record cannot be had now, as Discogs does not answer or has none.", 404)
     heard, found = _add_heard(record)
-    there, place = list(reversed(sets.load_sets(file_db))), asked.get("place", type=int)
-    id_set, instead_of = asked.get("set", type=int), asked.get("instead_of", type=int)
+    place, id_set, instead_of = (asked.get(name, type=int) for name in ("place", "set", "instead_of"))
+    there = _to_choose_from(file_db, id_set)
     if "set" not in asked:
         id_set = there[0]["id"] if there else None
     chosen = next((one for one in there if one["id"] == id_set), None)
@@ -142,9 +148,9 @@ def track():
         elif not record["is_yours"] and not (chosen and chosen["others"]) and "allow" not in asked:
             problem = "You do not have this record."
         else:
-            id_set = sets.add_track(file_db, id_set, new, name=_name_of_today(file_db), before=asked.get("before", type=int), instead_of=instead_of)
+            id_set = sets.add_track(file_db, is_guest(), id_set, new, name=_name_of_today(file_db), before=asked.get("before", type=int), instead_of=instead_of)
             if not record["is_yours"]:
-                sets.change_about(file_db, id_set, others=True)
+                sets.change_about(file_db, is_guest(), id_set, others=True)
             # A page with the set on it then asks for it again
             return render_template("sets/added.html", one=sets.set_of(file_db, id_set), track=new), 200, {"HX-Trigger": "set-changed"}
     if place is None and old:
@@ -171,7 +177,20 @@ def _add_heard(record: dict) -> tuple[str, int | None]:
 def _page(id_set: int, template: str):
     file_db = _file_db()
     one = Sets(file_db=file_db).shown(sets.set_of(file_db, id_set))
-    return render_template(template, one=one, can_change=not is_guest(), title=one["name"])
+    return render_template(template, one=one, can_change=_can_change(one), title=one["name"])
+
+
+def _to_choose_from(file_db: str, id_set: int | None) -> list:
+    """The sets that a track can go in, the one that changed last first. Says so when the one that was asked for (`id_set`) is not for a guest."""
+    there = sets.load_sets(file_db)
+    for one in there:
+        if one["id"] == id_set:
+            sets.check_whose(one, is_guest())
+    return [one for one in reversed(there) if _can_change(one)]
+
+
+def _can_change(one: dict) -> bool:
+    return one["guests"] or not is_guest()
 
 
 def _number(name: str) -> int:

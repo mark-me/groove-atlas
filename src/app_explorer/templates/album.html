@@ -53,5 +53,5 @@
 </section>
 {% endif %}
 
-{{ record_macro.tracks(turntable, to_set=(listed.type, listed.id) if may_open('sets.track') else none) }}
+{{ record_macro.tracks(turntable, to_set=(listed.type, listed.id)) }}
 {% endblock %}
