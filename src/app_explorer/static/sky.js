@@ -1,6 +1,6 @@
 // The sky of the explorer: the picture with the names, the planets and the ways over it, and looking around in it.
 // The panel has all of it in words, so the keyboard and a screen reader go there
-import { CLOSE, LOOKS_DOWN, Ship, matrixOf, projected } from './ship.js';
+import { CLOSE, LOOKS_DOWN, Ship, lineTo, matrixOf, projected } from './ship.js';
 import { angleAt, beltOf, onBelt, onOrbit, orbitsOf } from './orbits.js';
 import { legsOf, starsOf, viewOf } from './road_view.js';
 import { narrow } from './sheets.js';
@@ -377,21 +377,16 @@ export class Sky {
         return !!box?.width && x > box.left - aside && x < box.right + aside && y > box.top - above && y < box.bottom + above;
     }
 
-    // The name of a way is at its star, or at the edge on the side where that is
+    // The name of a way is at its star, or where its line leaves what is free
     _placeWays() {
         const { left: start, top: above, right, bottom } = this.free, used = [];
         const least = [start + 90, above + 25], most = [right - 90, bottom - 20];
-        const middle = isNarrow() ? [(start + right) / 2, (above + bottom) / 2] : [right / 2, bottom / 2];
+        // The lines begin at the star where you are
+        const middle = this.here ? this._in(this.star).slice(0, 2).map((value, axis) => between(least[axis], value, most[axis])) : least;
         this.ways.forEach((label, nth) => {
             label.hidden = this.isFlying || this.isFar || !!this.road;
             if (label.hidden) return;
-            const [x, y, deep] = this._in(this.at(this.here.ways[nth].star));
-            let to = [x - middle[0], y - middle[1]];
-            if (deep < 0) {
-                // Behind the ship it is mirrored
-                const far = Math.hypot(...to) || 1;
-                to = to.map(value => -value / far * 2000);
-            }
+            const to = lineTo(this.matrix, this.star, this.at(this.here.ways[nth].star), innerWidth, innerHeight).map((value, axis) => value - middle[axis]);
             const fits = Math.min(1, ...to.map((value, axis) => {
                 const room = value < 0 ? middle[axis] - least[axis] : most[axis] - middle[axis];
                 return Math.abs(value) > room ? room / Math.abs(value) : 1;

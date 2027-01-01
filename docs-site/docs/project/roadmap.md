@@ -15,6 +15,7 @@ Further with the explorer: where a line leads, which ones you want to see, and w
 - ✅ **What a journey brought**: the albums you found and do not have, also before a new log throws them away · [Design](features/journey-brought.md) · [#499](https://github.com/mark-me/groove-atlas/issues/499)
 - ✅ **A page for the galaxies**: next to Home, which then opens with what is new and where you are · [Design](features/galaxies-page.md) · [#500](https://github.com/mark-me/groove-atlas/issues/500)
 - ✅ **The explorer in the menu**: a tab next to Home, so guests find it too · [Design](features/explorer-tab.md) · [#503](https://github.com/mark-me/groove-atlas/issues/503)
+- ✅ The name of a way behind you is where its line goes, and not on the other side of the sky · [#502](https://github.com/mark-me/groove-atlas/issues/502)
 
 ## v0.26.0 · What is on the record {#v0260}
 
@@ -32,7 +33,6 @@ Back at your own shelf: the songs and the sides. And a load that asks less, and 
 
 The [known issues](known-issues.md) without a release:
 
-- The name of a way behind you is on the wrong side of the sky · [#502](https://github.com/mark-me/groove-atlas/issues/502)
 - Data that is older than the terms of Discogs allow; waits for an answer of Discogs, and then a decision · [#361](https://github.com/mark-me/groove-atlas/issues/361)
 - A Pillow version that does not crash on a crafted image, for the script that makes the screenshots; waits for a Pillow release with the fix · [#144](https://github.com/mark-me/groove-atlas/issues/144)
 

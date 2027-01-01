@@ -17,7 +17,7 @@ STATIC = Path(__file__).parents[1] / "src" / "app_explorer" / "static"
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(not NODE, reason="Node is not installed")
 START = """
-const { Ship, matrixOf, projected, CLOSE } = await import(process.argv[1] + '/ship.js');
+const { Ship, lineTo, matrixOf, projected, CLOSE } = await import(process.argv[1] + '/ship.js');
 const { orbitsOf, onOrbit, angleAt, beltOf, onBelt } = await import(process.argv[1] + '/orbits.js');
 const far = (one, other) => Math.hypot(...one.map((value, axis) => value - other[axis]));
 const say = what => console.log(JSON.stringify(what));
@@ -183,6 +183,35 @@ def test_a_way_to_who_you_have_is_broad_and_another_one_thin(node):
     assert found["colours"] == ["0.5,0.8,0.86", "1,0.4,0.35", "0.26,0.8,0.78"]
     assert found["labels"] == [["sky-way is-person is-yours", "Mine"], ["sky-way is-song", "Other"], ["sky-way is-signal", "?"], ["sky-way is-course", "Next"]]
     assert found["flying"] == [0, 0]
+
+
+@needs_node
+def test_the_name_of_a_way_behind_you_is_where_its_line_goes(node):
+    found = node("""
+        const ship = new Ship(), middle = [640, 400];
+        ship.hangAt([0, 0, 0]);
+        for (let n = 0; n < 60; n++) ship.step(FRAME);
+        const matrix = matrixOf(ship, 1280, 800), on = place => projected(matrix, place, 1280, 800);
+        let behind = 0, same = 0, before = 0, exact = 0;
+        for (let n = 0; n < 400; n++) {
+            const place = [Math.sin(n * 1.7) * 80, Math.cos(n * 2.3) * 40, Math.sin(n * 3.1 + 1) * 80], [x, y, deep] = on(place);
+            const [left, top] = lineTo(matrix, [0, 0, 0], place, 1280, 800);
+            if (deep > 1) {
+                before++;
+                exact += Math.hypot(left - x, top - y) < 1;
+            } else if (deep < -1) {
+                behind++;
+                // Another point of the line that is still in view, halfway to where it passes the ship
+                const start = on([0, 0, 0])[2], [near, high] = on(place.map(value => value * start / (start - deep) / 2));
+                const [a, b] = [[near - middle[0], high - middle[1]], [left - middle[0], top - middle[1]]];
+                same += (a[0] * b[0] + a[1] * b[1]) / Math.hypot(...a) / Math.hypot(...b) > .99;
+            }
+        }
+        say({ behind, same, before, exact });
+    """)
+
+    assert found["behind"] > 100 and found["same"] == found["behind"]
+    assert found["before"] > 100 and found["exact"] == found["before"]
 
 
 @needs_node
