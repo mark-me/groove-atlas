@@ -20,8 +20,8 @@ ADDRESSES = {
     "/discover?genre=Rock&all=1": ("Discover", "What you miss"),
     "/album/master/202": ("Discover", "What you miss"),
     "/in_the_shop?q=solo": ("Discover", "In the shop"),
-    "/songs?q=moon": ("Discover", "Songs"),
-    "/guess?kind=both": ("Discover", "Guess the record"),
+    "/songs?q=moon": ("Play", "Songs"),
+    "/guess?kind=both": ("Play", "Guess the record"),
     "/instruments": ("Connections", "People"),
     "/duos": ("Connections", "People"),
     "/places?studios=all": ("Connections", "Places"),
@@ -65,12 +65,12 @@ def test_every_address_leads_to_its_page_and_marks_where_that_is(load, client, a
     assert answer.text.partition("<main")[0].count('aria-current="page"') + _tabs(answer.text).count('aria-current="page"') == 1
 
 
-def test_the_menu_has_the_four_parts_and_opens_the_first_tab(load, client):
+def test_the_menu_has_the_five_parts_and_opens_the_first_tab(load, client):
     load(12)
 
     links = re.findall(r'<a class="nav-link[^"]*" href="([^"]*)"', _menu(client.get("/").text))
 
-    assert links == ["/home", "/artists", "/discover", "/connections"]
+    assert links == ["/home", "/artists", "/evening", "/discover", "/connections"]
 
 
 def test_the_tabs_lead_to_the_pages_of_the_part(load, client):

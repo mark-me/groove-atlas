@@ -85,6 +85,10 @@ def choose(records: dict, artists: dict) -> dict:
 class Trip(DBStorage):
     """Finds the records of the trip."""
 
+    def are_there(self) -> bool:
+        """Whether there are enough years of music for a trip."""
+        return len({record["year"] for record in records_of(self.file_db).values() if record["year"]}) >= YEARS
+
     def years(self) -> dict:
         """Per year of the music its records, the one that stands for it first."""
         records = records_of(self.file_db)

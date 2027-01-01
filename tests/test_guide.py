@@ -70,3 +70,9 @@ def test_a_link_to_the_one_page_of_before_leads_on(heading):
     page, target = next((page, target) for page, target, id_ in links if id_ == heading)
 
     assert not target or target in headings(page)
+
+
+@pytest.mark.parametrize(("page", "heading"), [("discover", "evening"), ("discover", "how-long"), ("discover", "songs"), ("discover", "song"), ("figures", "trip")])
+def test_a_link_to_what_moved_to_play_leads_on(page, heading):
+    assert re.search(rf"\]\(play\.md#{heading}\)\{{#{heading}\}}", (USER / f"{page}.md").read_text())
+    assert heading in headings("play")

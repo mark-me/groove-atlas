@@ -31,6 +31,7 @@ nav = [
         { "Artists and Records" = "user/collection.md" },
         { "Years, Value and Rare" = "user/figures.md" },
       ] },
+      { "Play" = "user/play.md" },
       { "Discover" = "user/discover.md" },
       { "Connections" = "user/connections.md" },
     ] },

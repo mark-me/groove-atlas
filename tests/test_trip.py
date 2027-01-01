@@ -157,6 +157,11 @@ def test_with_fewer_than_ten_years_there_is_no_trip(shelf, client):
 
     assert client.get("/trip").status_code == 404
     assert 'id="to-trip"' not in client.get("/figures").text
+    assert '<a href="/trip"' not in client.get("/songs").text
+
+
+def test_it_is_a_tab_of_play(ten, client):
+    assert '<a href="/trip"' in client.get("/songs").text
 
 
 def test_years_leads_to_the_trip(ten, client):

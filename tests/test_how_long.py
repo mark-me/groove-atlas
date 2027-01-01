@@ -123,19 +123,20 @@ def test_only_times_that_something_fits_are_there(shelf, client):
     assert shown(client.get("/how_long?time=30&without=3001-x").text) == {3001: "29 minutes"}
 
 
-def test_the_tab_is_there_for_either_and_the_choice_for_both(shelf, client):
+def test_each_has_a_tab_when_it_is_there(shelf, client):
     db = shelf({3000 + i: ([500 + i], [("1", "43:00")]) for i in range(5)})
     db.execute_sql("DELETE FROM album_close")
 
     # Too few records are close for an evening
     assert client.get("/evening").location == "/how_long"
     page = client.get("/how_long").text
-    assert re.search(r'<a href="/evening"[^>]*aria-current="(page|true)"', page) and "By the time you have" not in page
+    assert re.search(r'<a href="/how_long"[^>]*aria-current="page"', page) and '<a href="/evening"' not in page.partition('class="part-tabs"')[2]
 
     for i in range(4):
         db.execute_sql(f"INSERT INTO album_close VALUES ({3000 + i}, {3001 + i}, 1, [], ['Rock'], [])")
     for path in ("/evening", "/how_long"):
-        assert "By the time you have" in client.get(path).text
+        page = client.get(path).text.partition('class="part-tabs"')[2]
+        assert '<a href="/evening"' in page and '<a href="/how_long"' in page
 
 
 def test_without_any_length_the_page_says_so(shelf, client):

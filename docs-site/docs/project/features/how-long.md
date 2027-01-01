@@ -6,7 +6,7 @@ icon: lucide/timer
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.18.0](../changelog.md#v0180) | Released | [#382](https://github.com/mark-me/groove-atlas/issues/382) | [User guide](../../user/discover.md#how-long) · [An evening of records](an-evening.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) |
+| [v0.18.0](../changelog.md#v0180) | Released | [#382](https://github.com/mark-me/groove-atlas/issues/382) | [User guide](../../user/play.md#how-long) · [An evening of records](an-evening.md) · [A record you may have forgotten](forgotten-record.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) |
 
 ## Why
 

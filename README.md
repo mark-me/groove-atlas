@@ -5,7 +5,9 @@
 
 Groove Atlas starts from the records you own and shows you the music around them. It is a self-hosted web app for a collection on [Discogs](https://www.discogs.com).
 
-🎵 **What you do not have yet** – See what your artists also released, and what of it is not in your collection. **Discover** has the best known of all your artists in one list, and makes an evening of seven records you do have, from one artist to another, or finds three that fit the time you have.
+🎵 **What you do not have yet** – See what your artists also released, and what of it is not in your collection. **Discover** has the best known of all your artists in one list, and **In the shop** says on your phone whether you have a record already.
+
+🎲 **What to play** – Have an evening of seven records made, from one artist to another, or find three that fit the time you have. Go through time with one record a year, or let your guests guess the record behind a blurred cover.
 
 🕸️ **Connections** – See who played with whom, and find the way from one artist to another.
 
