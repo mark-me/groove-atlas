@@ -30,7 +30,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 
 ### The road {#the-road}
 
-- **It is the map and the logbook in one.** The list has every stop, the last one first, with why you went there and where you kept a record. Above it is how many stars you were at, how many of them outside your collection, and how many records you kept.
+- **It is the map and the logbook in one.** The list has every stop, the last one first, with why you went there and what you look for since. Above it is how many stars you were at, how many of them outside your collection, and how many records you kept.
 - **The list and the map go together.** Choosing a line shows its star on the map, and choosing a star marks its line in the list. The line to that stop and the one from it turn yellow.
 - **A star you were at more than once** stands for the last time: that line is marked, and the star says how often you were there. Each line in the list is its own visit, and **Earlier** and **Later** go on from that one.
 - **The whole road fits in view.** The ship moves back to the side from which it is largest, next to the panel.
@@ -39,7 +39,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **Choosing a star says why you went there** and on which album you were, with **Fly** to go back to it. You land on that same album, and it is a flight as any other.
 - **Earlier** and **Later** follow the road stop by stop.
 - **Go on** brings you back to what you left: the same star, album, ways and view. The button itself and Escape do the same. Looking at the road changes nothing in the journey, and the music plays on.
-- **Begin a new log** is at the end of the list, and asks first. What you kept stays.
+- **Begin a new log** is at the end of the list, and asks first. What you look for stays.
 - **On a phone** the map is above and the list below it.
 - **It is there from the second star on.**
 
