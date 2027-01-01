@@ -19,7 +19,7 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | -------------- | ------------ | ---- |
 | `app_explorer/app.py`, `navigation.py`, `templates/`, `static/` | The pages of the collection and the menu | `analytics`, `hidden`, `names`, `settings_page.py` |
 | `app_explorer/sets_page.py` | The pages of the sets, and the window to choose a track in | `analytics`, `sets.py` |
-| `app_explorer/explorer_page.py` | The explorer: a star, the ways on, the logbook, and what there is to hear, for which it asks Discogs | `analytics`, `journey.py`, `settings_page.py` |
+| `app_explorer/explorer_page.py` | The explorer: a star, the ways on, the logbook, a course, and what there is to hear, for which it asks Discogs | `analytics`, `course.py`, `journey.py`, `settings_page.py` |
 | `app_explorer/about.py` | The page About, and where at Discogs the data of a page is | `analytics`, `navigation.py`, `settings_page.py` |
 | `app_explorer/settings_page.py` | The settings page, the access to Discogs, and the start of a load | `discogs_extractor`, `message.py`, `tasks`, `utils` |
 | `app_explorer/analytics/` | Reads what the pages show | `compare.py`, `db_operations`, `hidden`, `instruments`, `journey.py`, `label_choice`, `missing`, `names`, `roles`, `shopping`, `trip.py`, `vinyl`, `world`, and `albums.py`, `alike.py`, `family_map.py` and `open_stars.py` of `discogs_extractor` |
@@ -32,7 +32,8 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | `app_explorer/trip.py` | The year the owner is in on the trip through time, in `trip.yml` | `choices.py` |
 | `app_explorer/sets.py` | The sets of the owner, tracks to play after each other, in `sets.yml` | `choices.py` |
 | `app_explorer/journey.py` | The logbook of the explorer, in `journey.yml` | `choices.py` |
-| `app_explorer/choices.py` | Reads and writes such a file with choices, for these six | `utils` |
+| `app_explorer/course.py` | The star that the owner has set a course to, in `course.yml` | `choices.py` |
+| `app_explorer/choices.py` | Reads and writes such a file with choices, for these seven | `utils` |
 | `app_explorer/world.py` | The countries, and where a place is on the map of them | nothing |
 | `app_explorer/compare.py` | Texts as they are compared, without capitals, accents and signs | nothing |
 | `app_explorer/names.py` | What the ids and names of artists at Discogs mean, such as "Various" | nothing |

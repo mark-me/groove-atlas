@@ -2,11 +2,13 @@
 
 from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
+from app_explorer.analytics.course import Course
 from app_explorer.analytics.reasons import shown
 from app_explorer.analytics.sky import Sky
 from app_explorer.analytics.sound import Sound
 from app_explorer.analytics.stars import Stars
-from app_explorer.analytics.ways import KINDS, Ways
+from app_explorer.analytics.ways import KINDS, QTY_WAYS, Ways
+from app_explorer.course import CourseError, follow, load_course, set_course
 from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
 from app_explorer.settings import load_installation, load_settings
 from app_explorer.settings_page import discogs, use_keys
@@ -74,19 +76,27 @@ def place(type_album: str, id_album: int):
         try:
             add_stop(file_db, _stop(found["album"], came))
             stops, wrong = _journey()
+            follow(file_db, found["star"]["id_star"], len(stops))
         except JourneyError as e:
             wrong = str(e)
+        except CourseError:
+            # `_course_from` says what is wrong
+            pass
         except OSError as e:
-            logger.error(f"Cannot write journey.yml: {e}")
+            logger.error(f"Cannot write the logbook or the course: {e}")
             wrong = "It cannot be written. The log says why."
     is_last = bool(stops) and stops[-1]["star"] == found["star"]["id_star"]
     shown = stars.logbook(stops, None if "log" in request.args else QTY_STOPS)
     again = request.args.get("again", 0, type=int)
     before = [stop["star"] for stop in (stops[:-1] if is_last else stops)]
     leads = ways.from_album(found["album"], before, again)
+    course, way = _course_from(found["album"], len(stops) + (not is_last))
+    if way:
+        # The next step of the course is one of the ways, and the first
+        leads = [way, *(one for one in leads if one["id_star"] != way["id_star"])][:QTY_WAYS]
     return render_template(
         "explorer/place_alone.html" if is_part() else "explorer/place.html",
-        **found, sky=_for_the_sky(found, leads, stars.road(stops)),
+        **found, sky=_for_the_sky(found, leads, stars.road(stops)) | {"course": course["places"] if course else []}, course=course,
         came=came or (shown[0] if is_last and shown[0]["why"] else None),
         ways=leads,
         again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
@@ -170,16 +180,47 @@ def record(id_release: int):
     return _lead_to(Stars(file_db).of_record(id_release), kind="start")
 
 
+@blueprint.route("/course", methods=["GET", "POST"])
+def course():
+    """For the script: artists to set a course to, with the words `q`. With POST it is set to the `star` in the form, or dropped without one."""
+    stars = Stars(file_db)
+    if not stars.are_there():
+        abort(404)
+    if request.method == "GET":
+        text = request.args.get("q", "").strip()
+        return render_template("explorer/goals.html", text=text, found=stars.find(text) if text else [])
+    star = None
+    if "star" in request.form:
+        star = stars.star(request.form.get("star", 0, type=int))
+        if star is None:
+            abort(404)
+    try:
+        set_course(file_db, star, len(_journey()[0]))
+    except CourseError as e:
+        logger.error(f"Cannot use course.yml: {e}")
+        return {"problem": "The file course.yml cannot be used, so nothing has changed. Ways says what is wrong in it."}, 409
+    except OSError as e:
+        logger.error(f"Cannot write course.yml: {e}")
+        return {"problem": "The app cannot write course.yml, so nothing has changed. The log says why."}, 500
+    return {"success": True}
+
+
 @blueprint.route("/begin", methods=["POST"])
 def begin():
     """Begins a new logbook. What you look for in a shop stays on that list."""
     try:
         begin_again(file_db)
+        # It belongs to the journey that is over
+        if load_course(file_db):
+            set_course(file_db, None)
     except JourneyError as e:
         logger.error(f"Cannot use journey.yml: {e}")
         return {"problem": "The file journey.yml cannot be used, so nothing has changed. Load this page again to see what is wrong in it."}, 409
+    except CourseError as e:
+        # The new logbook is there, and the page says what is wrong with the other file
+        logger.error(f"Cannot use course.yml: {e}")
     except OSError as e:
-        logger.error(f"Cannot write journey.yml: {e}")
+        logger.error(f"Cannot write journey.yml or course.yml: {e}")
         return {"problem": "The app cannot write journey.yml, so nothing has changed. The log says why."}, 500
     return {"success": True}
 
@@ -189,6 +230,26 @@ def _lead_to(album: tuple | None, **more):
         abort(404)
     # 307 leaves a POST what it is
     return redirect(url_for("explorer.place", type_album=album[0], id_album=album[1], **more), code=307 if request.method == "POST" else 302)
+
+
+def _course_from(album: dict, qty_stops: int) -> tuple[dict | None, dict | None]:
+    """The course as the page tells it, and its first step as a way on. This place counts among the stops (`qty_stops`) before it is one.
+
+    The first has the `name` of where it goes to, how many jumps that is from here (`qty`), None without a known way, the `places` of those stars for the
+    sky, and once you are there in how many `jumps` that was. Or only what is `wrong` with the file.
+    """
+    try:
+        goal = load_course(file_db)
+    except CourseError as e:
+        return {"wrong": str(e), "places": []}, None
+    # Who went on after they were there by an address, and not as a stop, still has it
+    if goal is None or ("jumps" in goal and goal["star"] != album["id_star"]):
+        return None, None
+    reader = Course(file_db)
+    steps = reader.steps(album["id_star"], goal["star"])
+    jumps = goal.get("jumps", max(0, qty_stops - goal["since"]) if steps == [] else None)
+    about = {"name": goal["name"], "jumps": jumps, "qty": None if steps is None else len(steps), "places": reader.places(steps or [])}
+    return about, reader.next_way(album, steps or [])
 
 
 def _way_here(ways: Ways, to: dict, last: dict | None) -> dict | None:

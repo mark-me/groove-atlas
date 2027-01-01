@@ -14,6 +14,7 @@ let keeping = Promise.resolve();
 let sky = null;
 let sheets = null;
 const sound = place && new Sound(document.getElementById('sound'), () => sky?.flight ?? null);
+const goals = document.getElementById('course');
 const seeAll = document.getElementById('see-all');
 
 // Back leads to the page someone came from, also after going from star to star
@@ -154,6 +155,32 @@ function tripOf(link) {
 function ready() {
     const begin = document.getElementById('begin-log');
     if (begin) begin.hidden = false;
+    const course = document.getElementById('course-buttons');
+    if (course) course.hidden = !goals?.showModal;
+}
+
+// Sets a course to a star, or drops it. The ways are then others, and where you are is the same
+async function steer(star) {
+    let problem = 'The app cannot be reached, so nothing has changed.';
+    try {
+        const answer = await fetch('/explore/course', { method: 'POST', headers: ASK, body: new URLSearchParams(star ? { star } : {}) });
+        if (answer.status === 401) return location.reload();
+        if (answer.ok) {
+            goals.close();
+            return await go(location.pathname, false, 'ways-of');
+        }
+        problem = answer.headers.get('Content-Type')?.startsWith('application/json') ? (await answer.json()).problem : 'That did not work. Nothing has changed.';
+    } catch { /* What it says already fits */ }
+    if (goals.open) document.getElementById('course-problem').textContent = problem;
+    else say(problem);
+}
+
+function openGoals() {
+    document.getElementById('goals').replaceChildren();
+    document.getElementById('course-problem').textContent = '';
+    goals.querySelector('form').reset();
+    goals.showModal();
+    goals.querySelector('input').focus();
 }
 
 async function beginAgain(button) {
@@ -175,6 +202,8 @@ if (place) {
     place.addEventListener('click', event => {
         const begin = event.target.closest('#begin-log');
         if (begin) return void beginAgain(begin);
+        if (event.target.closest('#set-course')) return openGoals();
+        if (event.target.closest('#drop-course')) return void steer(null);
         const link = event.target.closest('a');
         // In another tab, or a page of the app itself
         if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -184,6 +213,15 @@ if (place) {
         if (sky?.isFlying) return;
         go(link.href, !isPart, 'again' in link.dataset ? 'other-ways' : 'log' in link.dataset ? 'log-title' : 'star', isPart ? null : tripOf(link));
     });
+    goals.addEventListener('click', event => {
+        const goal = event.target.closest('[data-goal]');
+        if (goal) steer(goal.dataset.goal);
+        else if (event.target === goals || event.target.closest('[data-close]')) goals.close();
+    });
+    goals.querySelector('form').addEventListener('submit', event => {
+        event.preventDefault();
+        goals.querySelector('[data-goal]')?.focus();
+    });
     // Back and forward in the browser show a place again, and are no stop
     addEventListener('popstate', () => go(location.pathname + location.search, false, 'star'));
 }
@@ -191,6 +229,8 @@ if (place) {
 const isField = target => target.matches?.('input, textarea, select, [contenteditable]');
 document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    // A window over the page has the keys, and Escape closes it
+    if (document.querySelector('dialog[open]')) return;
     if (event.key === 'Escape') {
         // With something open it only closes that
         if (sky?.isFlying) return;
@@ -206,7 +246,7 @@ document.addEventListener('keydown', event => {
         if (open) {
             open.open = false;
             open.querySelector('summary').focus();
-        } else if (!document.querySelector('dialog[open], :popover-open')) location.assign(leave.href);
+        } else if (!document.querySelector(':popover-open')) location.assign(leave.href);
         return;
     }
     if (isField(event.target) || !place || place.hidden) return;

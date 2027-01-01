@@ -5,18 +5,7 @@ import pytest
 
 from db_operations import DBStorage
 
-
-@pytest.fixture(autouse=True)
-def apart(monkeypatch):
-    """The made-up records have a bass player, a label and the titles of their tracks in common. Here only what a test says."""
-    release = fake_discogs._release
-
-    def made(id_release: int) -> dict:
-        data = release(id_release)
-        data["tracklist"] = [{"position": "A1", "type_": "track", "title": f"Track of {id_release}", "duration": ""}]
-        return data | {"labels": data["labels"] if id_release in fake_discogs.LABELS else []}
-
-    monkeypatch.setattr(fake_discogs, "_release", made)
+pytestmark = pytest.mark.usefixtures("apart")
 
 
 @pytest.fixture

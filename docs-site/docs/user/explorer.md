@@ -61,13 +61,23 @@ About five ways lead on, each to another artist and each with its reason, such a
 
 The explorer does not learn your taste, and recommends nothing. You choose.
 
+## 🎯 Set a course {#course}
+
+Is there an artist you want to get to? **Set a course**, below the ways, finds a way there, also to someone you do not have. You do not need one: you can also just travel.
+
+- **The next step** is the first of the ways, marked **On your course**. In the sky the whole course is a green line.
+- **Take another way** whenever you like. The course is then worked out again from where you are.
+- **It goes along people and albums**, and rather by someone who is on a few records than by someone who is on hundreds.
+- **No known way** means that nobody Discogs knows of ties the two, from where you are.
+- **When you arrive** it says in how many jumps. Going on ends the course, and **Drop the course** does that at any time.
+
 ## 📱 On a phone {#phone}
 
 The sky fills the screen, with four buttons at the bottom.
 
 - **Sky** is the star with its albums. Choose the name of a way to fly there.
 - **Record** has the album where you are and the others of the artist.
-- **Ways** has the five ways, each with its reason.
+- **Ways** has the five ways, each with its reason, and your course.
 - **Menu** has the other buttons and the logbook.
 - **Close video** gives its room to the sky. It is then silent too, as YouTube allows no sound without its picture. **Show video** brings it back, and your choice is kept.
 
@@ -77,4 +87,4 @@ Below the ways, or on a phone under **Menu**, is every stop, the last one first,
 
 - **It stays**, also after a load, and is the same on each of your devices. It is in [`journey.yml`](installation.md#storage), next to your collection.
 - **Leave from somewhere else** chooses another artist, also one you do not have. Your logbook goes on.
-- **Begin a new log** empties it, and asks first. What you look for stays on your list.
+- **Begin a new log** empties it, and asks first. A course goes with it. What you look for stays on your list.

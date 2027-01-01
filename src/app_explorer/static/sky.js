@@ -7,10 +7,10 @@ import { Picture, line, unpacked } from './sky_picture.js';
 
 // The room the panel takes on a wide screen, in pixels
 const PANEL = 440;
-const WAY = [1, .82, .4], SIGNAL = [1, .4, .35], ROAD = [1, .5, .42];
+const WAY = [1, .82, .4], SIGNAL = [1, .4, .35], ROAD = [1, .5, .42], COURSE = [.26, .8, .78];
 const HERE = [1, .8, .35], YOURS = [.95, .88, .7], NOT_YOURS = [.38, .62, .66];
 const ALONG = {
-    person: 'Along a musician', signal: 'To an unknown signal', home: 'To a guest of this record', song: 'Along a song', studio: 'Along a studio', label: 'Along a label',
+    course: 'On your course', person: 'Along a musician', signal: 'To an unknown signal', home: 'To a guest of this record', song: 'Along a song', studio: 'Along a studio', label: 'Along a label',
 };
 const STEPS = 120;
 
@@ -168,7 +168,9 @@ export class Sky {
         const lines = [];
         const road = this.here?.road ?? [];
         road.forEach(([star, isJump], nth) => { if (nth && !isJump) lines.push(...line(this.at(road[nth - 1][0]), this.at(star), ROAD, .75)); });
-        if (this.here && !this.isFlying) for (const way of this.here.ways) lines.push(...line(this.star, this.at(way.star), way.isHidden ? SIGNAL : WAY, .8, .18));
+        if (this.here && !this.isFlying) for (const way of this.here.ways) lines.push(...line(this.star, this.at(way.star), way.isHidden ? SIGNAL : way.kind === 'course' ? COURSE : WAY, .8, .18));
+        // The way that you have set, from where you are or were when you left
+        if (this.here) [this.here.star.nth, ...this.here.course].forEach((star, nth, all) => { if (nth) lines.push(...line(this.at(all[nth - 1]), this.at(star), COURSE, .6)); });
         this.picture.setWays(lines);
     }
 
