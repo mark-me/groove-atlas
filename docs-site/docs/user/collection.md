@@ -154,6 +154,7 @@ What Discogs does not know of a record is left out.
 Press **Listen**, and a television takes the place of the turntable. Choose another track with a video, and it changes channel; **Next** goes to the next video of the record. You can turn the record while a video plays. **Off** brings the turntable back.
 
 - **Does it not play?** The owner of a video can forbid that it plays on another site; the player then says so. **Open it at YouTube**, below the television, opens it there.
+- **Does nothing play at all?** When a video has not started after ten seconds, the television says so. First press play on its screen, as some browsers wait for that. If the next one does not start either, YouTube may not trust your connection, which often happens with a VPN: turn it off and try again.
 - **YouTube only hears of you when you press Listen.** Until then the page asks nothing of it. From then on YouTube knows what you watch, as on its own site.
 - **In a new tab instead**: hold Ctrl, or Cmd on a Mac, when you choose **Listen**. A video that is not at YouTube always opens that way.
 

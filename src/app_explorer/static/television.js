@@ -1,6 +1,6 @@
 // The television in the place of the turntable: it plays the videos of the record, and goes on by itself when asked.
 // Nothing is asked of YouTube before someone chooses a video
-import { playerOf } from './player.js';
+import { playerOf, silence } from './player.js';
 
 const KEPT = 'keep-playing';
 // So many that do not play, one after the other, and it stops
@@ -29,6 +29,7 @@ let turned = 0;
 // Counts what is chosen, so an answer that comes too late is left alone
 let turn = 0;
 let showLink = () => {};
+const silent = silence(say);
 
 // Which position is chosen. A page without albums that are close does not have the last one
 function mode() {
@@ -56,12 +57,17 @@ function show(item) {
     const mine = turn;
     const ifMine = what => () => { if (mine === turn) what(); };
     const player = playerOf(item.id, item.title, {
-        onPlaying: ifMine(() => { failed = 0; }),
+        onPlaying: ifMine(() => {
+            failed = 0;
+            silent.plays();
+        }),
+        // It stays, as pressing play can be enough
+        onSilent: ifMine(silent.silent),
         onEnded: ifMine(goOn),
         onFailed: ifMine(() => {
             if (mode() === 'off') return;
             failed += 1;
-            if (failed >= FAILED) say(`${FAILED} videos in a row did not play here, so it stops.`);
+            if (failed >= FAILED) say(`${FAILED} videos in a row did not play here, so it stops. If you use a VPN, turning it off can help.`);
             else goOn();
         }),
     });

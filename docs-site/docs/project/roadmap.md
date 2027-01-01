@@ -14,6 +14,7 @@ Where your records come from: the room, the press and the vinyl itself. Needs a 
 - ✅ **What is special about your pressing**: its colour on the page of a record, and all special ones together · [Design](features/pressing.md) · [#390](https://github.com/mark-me/groove-atlas/issues/390)
 - ✅ **The pressing plants**: which factory made your records, and when · [Design](features/plants.md) · [#391](https://github.com/mark-me/groove-atlas/issues/391)
 - ✅ **How many backups to keep**: fewer than now, and you choose · [Design](features/backups.md) · [#392](https://github.com/mark-me/groove-atlas/issues/392)
+- ✅ **The television says it when YouTube refuses to play**, and what can help · [#419](https://github.com/mark-me/groove-atlas/issues/419)
 
 ## v0.20.0 · Find your way {#v0200}
 

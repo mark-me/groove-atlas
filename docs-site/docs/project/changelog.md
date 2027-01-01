@@ -19,6 +19,10 @@ What changed for who uses the app, the newest first.
 - [**The pressing plants**](../user/connections.md#plants), on **Places**: who pressed your records, through the years, each with a page. The page of a record leads to its plant. It comes with the next load ([#391](https://github.com/mark-me/groove-atlas/issues/391)).
 - [**Backups**](../user/settings.md#backups), in the settings under **Loading**: which there are, how much room they take and how many the app keeps. That was up to 21, and is five now unless you choose another number. Without room for a load it does not begin, and says how much it needs ([#392](https://github.com/mark-me/groove-atlas/issues/392)).
 
+### 🩹 Fixed
+
+- The television says it when a video does not start, and after two in a row that YouTube may not trust your connection, as often happens with a VPN. It stayed silent, and you had to guess why ([#419](https://github.com/mark-me/groove-atlas/issues/419)).
+
 ## 📦 v0.18.0 {#v0180}
 
 <span class="md-tag">Release</span>
