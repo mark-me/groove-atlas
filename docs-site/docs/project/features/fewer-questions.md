@@ -6,7 +6,7 @@ icon: lucide/gauge
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Planned | [#471](https://github.com/mark-me/groove-atlas/issues/471) | [Loading a collection](loading.md) · [The loading page](loading-page.md) · [What the collection is worth](collection-value.md) · [Keep the answers of Discogs](keep-the-answers.md) · [New after an update, without a load](new-without-a-load.md) |
+| [v0.25.0](../roadmap.md#v0250) | Planned | [#471](https://github.com/mark-me/groove-atlas/issues/471) | [Loading a collection](loading.md) · [The loading page](loading-page.md) · [What the collection is worth](collection-value.md) · [Keep the answers of Discogs](keep-the-answers.md) · [New after an update, without a load](new-without-a-load.md) |
 
 ## Why
 

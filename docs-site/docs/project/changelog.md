@@ -6,13 +6,15 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+**Do I have to load my collection again?** Only when a release says so, in a block at its top. Without [a load](../user/connect-discogs.md#load) you keep all you had, and only what the block names is not there yet. Did you skip releases? Then the blocks of those count too, and one load is enough for all of them.
+
 ## 📦 v0.23.0 {#v0230}
 
 <span class="md-tag">Release</span>
 
 **🗓️** 2027-01-01
 
-What comes of a journey: where you have been, a way to where you want to go, and tracks for an evening. No new load is needed after the one of v0.22.0.
+What comes of a journey: where you have been, a way to where you want to go, and tracks for an evening.
 
 ### ✨ Added
 
@@ -26,7 +28,11 @@ What comes of a journey: where you have been, a way to where you want to go, and
 
 **🗓️** 2027-01-01
 
-Into the universe: a place to travel from your own records to music you do not have. It needs one load, which works out the stars at its end.
+!!! warning "Load your collection again"
+
+    Needed for the explorer. The stars are made at the very end of the load, and until then there is no **Fly from here**. The rest works at once.
+
+Into the universe: a place to travel from your own records to music you do not have.
 
 ### ✨ Added
 
@@ -79,6 +85,10 @@ Find your way: everything in the app is easier to find, and to come across.
 
 **🗓️** 2027-01-01
 
+!!! warning "Load your collection again"
+
+    Needed for the studios, the special pressings and the pressing plants. The rest works at once.
+
 How it was made: the room, the press and the vinyl itself.
 
 ### ⚠️ Update notes
@@ -120,6 +130,10 @@ Listen closer: how your records sound, and who makes that sound.
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-31
+
+!!! warning "Load your collection again"
+
+    Needed for **Songs**, and to count several names as one person. The rest works at once.
 
 Worth celebrating: reasons to take a record off the shelf today.
 
@@ -169,6 +183,10 @@ New on the shelf: what to bring home from the shop, and what a year of that brou
 
 **🗓️** 2026-12-31
 
+!!! warning "Load your collection again"
+
+    Needed for the families, and for the band members in the network. The rest works at once.
+
 Off the shelf: what to play from what you have, and who ties it together.
 
 ### ⚠️ Update notes
@@ -208,6 +226,10 @@ For who turned Wikidata on.
 
 **🗓️** 2026-12-31
 
+!!! warning "Load your collection again"
+
+    Needed for **Nearly complete** and for what you miss of a label, with Wikidata turned on, and for more than four records in **Keep playing**. The rest works at once.
+
 From what you have to what is next: which albums you are only a few short of, what else a label released, what to play after this record, and who of a band was there.
 
 ### ⚠️ Update notes
@@ -229,6 +251,10 @@ From what you have to what is next: which albums you are only a few short of, wh
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-31
+
+!!! warning "Load your collection again"
+
+    Needed for the map of places, with Wikidata turned on, and to take who does not belong there out of the network and the scenes. The rest works at once.
 
 Where your music comes from: a map of the places of your artists, a page for every label, and one for the people who recorded, photographed and designed your records. And the app explains itself where you are looking.
 
@@ -257,7 +283,7 @@ Where your music comes from: a map of the places of your artists, a page for eve
 
 **🗓️** 2026-12-31
 
-A look of its own: the app looks like its pictures on every page, an album has one cover however many pressings you have, and pages say more clearly what they show and why. There is nothing to do after updating: no load is needed.
+A look of its own: the app looks like its pictures on every page, an album has one cover however many pressings you have, and pages say more clearly what they show and why.
 
 ### ✨ Added
 
@@ -291,6 +317,10 @@ A look of its own: the app looks like its pictures on every page, an album has o
 
 **🗓️** 2026-12-30
 
+!!! warning "Load your collection again"
+
+    Needed for the map of your styles, and for what you miss in a galaxy. The rest works at once.
+
 Further into the universe: a map of your styles, the galaxies that someone moved through, how your collection grew, and what you miss next to the albums it belongs with.
 
 ### ⚠️ Update notes
@@ -309,6 +339,10 @@ Further into the universe: a map of your styles, the galaxies that someone moved
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-30
+
+!!! warning "Load your collection again"
+
+    Needed for the universe, the scenes and the albums closest to a record, and to put the similar artists right. The rest works at once.
 
 What the people and the styles of your records say about them together: your collection is a universe of galaxies, **Connections** shows who kept finding each other, and a record leads to the albums closest to it.
 
@@ -341,6 +375,10 @@ What the people and the styles of your records say about them together: your col
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-30
+
+!!! warning "Load your collection again"
+
+    Needed for the marks of your wantlist, and for the pages of albums you miss. Each load adds 500 of those. The rest works at once.
 
 More about what you miss: **Discover** opens with an album worth finding and says why it would suit you, an album you miss has a page of its own, and you choose what stays in view.
 
@@ -441,6 +479,10 @@ For who updates from a version before v0.6.0.
 
 **🗓️** 2026-12-29
 
+!!! warning "Load your collection again"
+
+    Needed for what changed the value of your collection, which starts with the second load from this version on. The rest works at once.
+
 The collection in figures: what it is worth, what changed that and where the change comes from, and which of your records are rare. **Discover** has a radar. The value over time, the rare records and the radar work with what is loaded already. The pictures of what changed the value start with your second load from this version on.
 
 ### ✨ Added
@@ -463,6 +505,10 @@ The collection in figures: what it is worth, what changed that and where the cha
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-29
+
+!!! warning "Load your collection again"
+
+    Needed for the pictures of the people on your records. Each load adds those of 200. The rest works at once.
 
 Your collection in pictures: a starry sky on the first page, an artist as a solar system, and your musicians as tracks on a tape. The lists are still there. The pictures work with what is loaded already; only those of the people on your records come with the next loads.
 
@@ -511,7 +557,7 @@ A collection that keeps up: new records and new releases show up without you thi
 
 **🗓️** 2026-12-28
 
-Three ways to find more, from what a load fetched already: the best known releases you do not have, the people on your records, and where else an artist appears. It needs no new load.
+Three ways to find more, from what a load fetched already: the best known releases you do not have, the people on your records, and where else an artist appears.
 
 ### ✨ Added
 
