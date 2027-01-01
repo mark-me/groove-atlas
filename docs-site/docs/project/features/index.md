@@ -105,6 +105,8 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.24.0](../roadmap.md#v0240) | [Who wrote your music](writers.md) | Planned | [#455](https://github.com/mark-me/groove-atlas/issues/455) |
 | [v0.24.0](../roadmap.md#v0240) | [Which side?](which-side.md) | Planned | [#456](https://github.com/mark-me/groove-atlas/issues/456) |
 | [v0.24.0](../roadmap.md#v0240) | [Who plays on this side](on-this-side.md) | Planned | [#457](https://github.com/mark-me/groove-atlas/issues/457) |
+| [v0.24.0](../roadmap.md#v0240) | [New after an update, without a load](new-without-a-load.md) | Planned | [#470](https://github.com/mark-me/groove-atlas/issues/470) |
+| [v0.24.0](../roadmap.md#v0240) | [Fewer questions to Discogs](fewer-questions.md) | Planned | [#471](https://github.com/mark-me/groove-atlas/issues/471) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
