@@ -1,6 +1,7 @@
 // The sound of the explorer: what you hear where you are, on a screen of YouTube. How loud it is, is in crossing.js
 import { Crossing } from './crossing.js';
 import { NO_TRUST, PRESS_PLAY, playerOf, tell } from './player.js';
+import { narrow } from './sheets.js';
 
 const STEP = 60;
 const [QUIET, LOUD] = ['explorer-quiet', 'explorer-loud'];
@@ -19,11 +20,7 @@ function wordsOf({ title, album, by, who, is_new: isNew }, isQuiet) {
 }
 
 export class Sound {
-    // `flying` gives the flight that is under way. Null on a screen that has no room for the video next to the page
-    static on(root, flying) {
-        return root && innerWidth > 760 ? new Sound(root, flying) : null;
-    }
-
+    // `flying` gives the flight that is under way
     constructor(root, flying) {
         this.root = root;
         this.screen = root.querySelector('.sound-screen');
@@ -43,6 +40,7 @@ export class Sound {
             localStorage.setItem(QUIET, this.crossing.isQuiet ? '0' : '1');
             this.crossing.setQuiet(!this.crossing.isQuiet);
         });
+        narrow.addEventListener('change', () => this.state && this._show(this.state));
         let last = performance.now();
         setInterval(() => {
             const now = performance.now();
@@ -101,6 +99,9 @@ export class Sound {
         this.root.querySelector('.sound-track').replaceChildren(...words);
         this.root.querySelector('.sound-problem').textContent = PROBLEMS[problem] ?? '';
         this.root.querySelector('[data-next]').hidden = !hasNext;
-        this.root.querySelector('[data-quiet]').textContent = isQuiet ? 'Sound on' : 'Quiet';
+        this.root.classList.toggle('is-quiet', isQuiet);
+        // On a phone the video takes the room of the sky, so there it goes too. YouTube allows no sound without it
+        const [off, on] = narrow.matches ? ['Close video', 'Show video'] : ['Quiet', 'Sound on'];
+        this.root.querySelector('[data-quiet]').textContent = isQuiet ? on : off;
     }
 }

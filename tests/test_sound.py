@@ -224,6 +224,21 @@ def test_quiet_leaves_no_player_and_the_ship_does_not_wait(node):
 
 
 @needs_node
+def test_closing_a_video_that_does_not_play_yet_leaves_no_player(node):
+    found = node("""
+        plays.late = 3000;
+        sound.give(tracks('late')); wait(500);
+        sound.setQuiet(true);
+        const at_once = open();
+        made[0].hooks.onPlaying();
+        wait(5000);
+        say({ at_once, open: open(), made: made.length, isMuted: made[0].isMuted });
+    """)
+
+    assert found == {"at_once": [], "open": [], "made": 1, "isMuted": True}
+
+
+@needs_node
 def test_a_place_without_a_track_is_silent(node):
     found = node("begin(); sound.leave(); sound.give([]); wait(5000); say({ open: open(), track: shown.at(-1).track });")
 

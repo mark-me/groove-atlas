@@ -42,7 +42,7 @@ body:has(.explorer) {
     outline: none;
 }
 
-.explorer-panel > h2 {
+:is(.explorer-panel, .explorer-to) > h2 {
     margin: 1.75rem 0 .75rem;
     font-size: 1.25rem;
 }
@@ -445,7 +445,12 @@ main .sky-flight h2::before {
 }
 
 /* What you hear, at the bottom on the left */
+#ways-of:focus {
+    outline: none;
+}
+
 .explorer-sound {
+    margin-bottom: 1rem;
     padding: .75rem;
     border: 1px solid var(--groove-line);
     border-radius: 1rem;
@@ -518,6 +523,7 @@ main .sky-flight h2::before {
     left: 1rem;
     z-index: 1;
     width: 21rem;
+    margin: 0;
     background: var(--groove-panel);
 }
 
@@ -530,14 +536,185 @@ main .sky-flight h2::before {
     }
 }
 
-@media (max-width: 760px) {
-    .has-sky .explorer-place .explorer-panel {
+.explorer-tabs {
+    display: none;
+}
+
+/* On a phone: the sky, and over it one sheet at a time. The same width and height as in sheets.js */
+@media (max-width: 760px), (max-height: 480px) {
+    .explorer[data-sheet] {
+        --tabs: 3.75rem;
+    }
+
+    .explorer[data-sheet] .explorer-tabs {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 3;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        height: var(--tabs);
+        border-top: 1px solid var(--groove-line);
+        background: var(--groove-panel);
+    }
+
+    .explorer-tabs button {
+        border: 0;
+        border-top: 3px solid transparent;
+        background: none;
+        color: var(--bs-body-color);
+    }
+
+    .explorer-tabs [aria-pressed=true] {
+        border-color: var(--groove-yellow);
+        color: var(--groove-yellow);
+    }
+
+    /* While it flies there is only the sky */
+    .explorer[data-sheet]:has(.explorer-place[hidden]):not(:has(#see-all[aria-pressed=true])) .explorer-tabs {
+        display: none;
+    }
+
+    .has-sky [data-sheet] .explorer-panel {
+        top: calc(var(--below-video, 0px) + .5rem);
+        right: .5rem;
+        bottom: calc(var(--tabs) + .5rem);
+        left: .5rem;
+        z-index: 2;
+        width: auto;
+    }
+
+    [data-sheet=sky] .explorer-panel,
+    [data-sheet=record] :is(.explorer-to, .explorer-log),
+    [data-sheet=ways] .explorer-panel > :not(.explorer-to),
+    [data-sheet=menu] .explorer-panel > :not(.explorer-log),
+    [data-sheet=menu] .explorer-panel:not(:has(.explorer-log)),
+    .has-sky [data-sheet]:not([data-sheet=menu]) .explorer-bar {
+        display: none;
+    }
+
+    /* Close together, so all five are in view without the video */
+    [data-sheet=ways] .explorer-to > h2 {
+        margin: 0 0 .5rem;
+    }
+
+    [data-sheet=ways] .explorer-panel {
+        padding: .75rem;
+    }
+
+    [data-sheet=ways] .way {
+        padding: .375rem .75rem .375rem 2rem;
+        line-height: 1.35;
+    }
+
+    [data-sheet=ways] .way span {
+        font-size: .875rem;
+    }
+
+    [data-sheet=ways] .explorer-ways li::before {
+        top: .375rem;
+        left: .75rem;
+    }
+
+    [data-sheet=menu] .explorer-log {
+        margin: 0;
+        border: 0;
+    }
+
+    /* The other buttons, with the logbook above them */
+    .has-sky [data-sheet=menu] .explorer-bar {
         top: auto;
         right: .5rem;
-        bottom: .5rem;
+        bottom: var(--tabs);
         left: .5rem;
+        z-index: 3;
+        flex-wrap: wrap;
+    }
+
+    .has-sky [data-sheet=menu] .explorer-panel {
+        bottom: calc(var(--tabs) + 5rem);
+    }
+
+    .has-sky [data-sheet] .explorer-sound {
+        top: .5rem;
+        bottom: auto;
+        left: .5rem;
+        width: 212px;
+        padding: 5px;
+    }
+
+    .has-sky [data-sheet] .sound-buttons :is(label, [data-next]) {
+        display: none;
+    }
+
+    /* Closed, once the track has faded */
+    .has-sky [data-sheet] .explorer-sound.is-quiet:has(.sound-screen:empty) {
         width: auto;
-        height: 46dvh;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .has-sky [data-sheet] .explorer-sound.is-quiet:has(.sound-screen:empty) :is(.sound-track, .sound-problem) {
+        display: none;
+    }
+
+    .has-sky [data-sheet] .is-quiet:has(.sound-screen:empty) .sound-buttons {
+        margin: 0;
+    }
+
+    .has-sky [data-sheet] .sky-flight {
+        top: auto;
+        right: auto;
+        bottom: 1rem;
+        left: 50%;
+        width: min(30rem, 96vw);
+        translate: -50%;
+    }
+
+    .has-sky [data-sheet] + .explorer-problem,
+    .has-sky [data-sheet] .explorer-problem {
+        top: auto;
+        right: .5rem;
+        bottom: calc(var(--tabs) + .5rem);
+        left: .5rem;
+    }
+}
+
+/* On its side the sheets are next to the video */
+@media (max-height: 480px) and (orientation: landscape) {
+    .has-sky [data-sheet] :is(.explorer-panel, .explorer-bar) {
+        left: 14.5rem;
+    }
+
+    .has-sky [data-sheet] .explorer-panel {
+        top: .5rem;
+    }
+
+    /* One line below the video, or the button is behind the others */
+    .has-sky [data-sheet] .explorer-sound {
+        max-height: calc(100dvh - var(--tabs) - .75rem);
+        overflow: auto;
+    }
+
+    [data-sheet] .explorer-sound p {
+        margin-top: .25rem;
+    }
+
+    [data-sheet] .sound-track {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    [data-sheet] :is(.sound-track small, .sound-track:has(+ .sound-problem:not(:empty))) {
+        display: none;
+    }
+
+    .has-sky [data-sheet] .sky-flight {
+        left: calc(50% + 7rem);
+        width: calc(100vw - 15rem);
     }
 }
 

@@ -10,7 +10,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 A place to travel from your own records to music you do not have. It needs one load, which works out the universe at its end.
 
-- **Explore from your own records**: fly from star to star along the people on your records, and hear where you are · [Design](features/explorer.md) · [#432](https://github.com/mark-me/groove-atlas/issues/432)
+- ✅ **Explore from your own records**: fly from star to star along the people on your records, and hear where you are · [Design](features/explorer.md) · [#432](https://github.com/mark-me/groove-atlas/issues/432)
 
 ## v0.23.0 · The road travelled {#v0230}
 

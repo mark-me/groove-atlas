@@ -605,6 +605,8 @@ def shoot(base: str, names: list, own: bool = False) -> None:
         seen = {}
         page.route(f"{PICTURES}/**", picture)
         page.route(f"{DISCOGS_PICTURES}/**", blurred)
+        # Nothing of YouTube is played or shown
+        page.route("https://www.youtube-nocookie.com/**", lambda route: route.fulfill(body="<body style='background: #000'>", content_type="text/html"))
         # The settings are shown without a load that runs, which would take the place of the button
         page.route("**/task_etl_id", lambda route: route.fulfill(json={"task_id": None if name == "settings" else "demo"}))
         page.route("**/check_task**", lambda route: route.fulfill(json=PROGRESS))
