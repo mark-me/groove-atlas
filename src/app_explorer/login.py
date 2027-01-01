@@ -31,16 +31,17 @@ FOR_GUESTS = {
     "collection_items", "collection_items_all", "collection_items_search", "collection_items_more", "collection_item", "record_videos", "label",
     "figures", "year_in_records", "figures_rare",
     "evening", "how_long", "songs", "songs_search", "song", "trip_through_time", "guess_the_record",
-    "sets.every", "sets.one", "sets.turntable",
+    "sets.every", "sets.one", "sets.turntable", "sets.change", "sets.find", "sets.between", "sets.track",
     "discover", "discover_more", "album", "where_next", "in_the_shop", "in_the_shop_search",
     "connections", "people", "person", "instruments", "instrument", "duos", "scenes", "scene", "families", "family", "styles", "places", "studio", "plant",
     "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound", "explorer.road", "explorer.course", "explorer.begin",
 }
-# Of those, what they may also send something to. The others only show, such as the page of a label. What they change is of guests: none of it is in a file of the owner
-CHANGED_BY_GUESTS = {"login.logout", "trip_through_time", "explorer.place", "explorer.star", "explorer.course", "explorer.begin"}
+# Of those, what they may also send something to. The others only show, such as the page of a label. What they change is of guests: `sets.py` refuses the sets of the owner,
+# and the rest is in files of their own
+CHANGED_BY_GUESTS = {"login.logout", "trip_through_time", "sets.every", "sets.change", "sets.track", "explorer.place", "explorer.star", "explorer.course", "explorer.begin"}
 # What is for the owner alone. Nothing reads this but the test that wants every address to be on one of the lists
 FOR_THE_OWNER = {
-    "figures_value", "change_choice", "sets.change", "sets.find", "sets.between", "sets.track",
+    "figures_value", "change_choice",
     "settings.page", "settings.save", "settings.try_message", "settings.give_access", "settings.accept_user_token",
     "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task",
 }

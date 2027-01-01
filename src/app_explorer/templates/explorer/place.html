@@ -9,7 +9,7 @@
   <p class="sound-buttons">
     <button type="button" class="pill" data-quiet>Quiet</button>
     <button type="button" class="pill" data-next hidden>Next</button>
-    {% if may_open('sets.track') %}<button type="button" class="pill" data-add hidden aria-label="Add what you hear to a set">Add to set</button>{% endif %}
+    <button type="button" class="pill" data-add hidden aria-label="Add what you hear to a set">Add to set</button>
     <label>Loudness <input type="range" min="0" max="100" step="5" /></label>
   </p>
 </section>
@@ -33,4 +33,4 @@
   <p class="explorer-wrong" id="course-problem" role="alert"></p>
   <p class="explorer-buttons"><button type="button" class="pill" data-close>Close</button></p>
 </dialog>
-{% if may_open('sets.track') %}{{ set_macro.window() }}{% endif %}{% endblock %}
+{{ set_macro.window() }}{% endblock %}

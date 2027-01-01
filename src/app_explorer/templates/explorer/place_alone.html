@@ -39,7 +39,7 @@
     {% if album.id_release %}<a class="pill" href="{{ url_for('collection_item', id_release=album.id_release) }}">Open the record</a>
     {% else %}{{ look_for_it(item) }} <a class="pill" href="{{ url_for('album', type_album=album.type, id_album=album.id_album) }}">About this album</a>{% endif %}
     {# Needs the script, which shows it #}
-    {% if may_open('sets.track') %}<button type="button" class="pill" id="add-album" hidden {{ set_macro.opens(album.type, album.id_album) }}>Add to a set</button>{% endif %}
+    <button type="button" class="pill" id="add-album" hidden {{ set_macro.opens(album.type, album.id_album) }}>Add to a set</button>
   </p>
 
   <section class="explorer-to" aria-labelledby="ways-of">

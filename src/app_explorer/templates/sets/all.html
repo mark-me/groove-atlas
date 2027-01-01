@@ -8,15 +8,15 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
 {{ evening_macro.switch('sets.every') }}
 <h1 class="h3">Your sets {{ what('sets') }}</h1>
-<p>An evening behind your own turntable, track by track.{% if may_open('sets.track') %} Choose tracks here, or with <b>Add to a set</b> on the page of a record.{% endif %}</p>
-{% if not is_guest() %}<div data-sets><button type="button" class="pill{{ ' is-main' if not sets }}" hx-post="{{ url_for('sets.every') }}" hx-headers='{"X-Groove-Atlas": "1"}' hx-disabled-elt="this">New set</button></div>{% elif not sets %}<p>There are none yet.</p>{% endif %}
+<p>An evening behind your own turntable, track by track. Choose tracks here, or with <b>Add to a set</b> on the page of a record.</p>
+<div data-sets><button type="button" class="pill{{ ' is-main' if not sets }}" hx-post="{{ url_for('sets.every') }}" hx-headers='{"X-Groove-Atlas": "1"}' hx-disabled-elt="this">New set</button></div>
 <ul class="set-list">
   {% for one in sets %}
   <li>
     <div class="set-covers" aria-hidden="true">{% for record in one.shelf[:4] %}{{ set_macro.cover(record, 64) }}{% endfor %}</div>
     <div>
       <a href="{{ url_for('sets.one', id_set=one.id) }}">{{ one.name }}</a>
-      <span>{% if one.tracks %}{{ set_macro.about(one) }}{% else %}Nothing in it yet{% endif %}</span>
+      <span>{% if one.tracks %}{{ set_macro.about(one) }}{% else %}Nothing in it yet{% endif %}{% if one.guests %} · by a guest{% endif %}</span>
     </div>
   </li>
   {% endfor %}

@@ -104,7 +104,7 @@ def test_an_address_of_the_owner_leads_a_guest_on(guest):
     assert answer.status_code == 403
     assert "This is for the owner" in answer.text and 'href="/home"' in answer.text and 'action="/logout"' in answer.text
     # HTMX shows what it gets, where the button was
-    asked = guest.post("/sets", headers=ASK | {"HX-Request": "true"})
+    asked = guest.post("/label/1", headers=ASK | {"HX-Request": "true"})
     assert (asked.status_code, asked.text, asked.mimetype) == (403, "This is for the owner, so nothing has changed.", "text/plain")
     assert guest.get("/nowhere", headers=PAGE).status_code == 404
 
@@ -116,7 +116,9 @@ def test_a_guest_reaches_all_that_is_for_them_and_sees_nothing_else(web, univers
 
     load(11, 12, 13, 14, 15)
     track = {"type": "release", "id": 14, "title": "One", "by": "Solo", "record": "Fourth", "position": "A1", "seconds": 60, "is_estimate": False}
-    add_track(str(app_dir / "collection.db"), None, track, name="An evening")
+    db = str(app_dir / "collection.db")
+    for is_of_guests in (False, True):
+        add_track(db, is_of_guests, None, track, name=f"An evening {is_of_guests}")
     owner, guest = come_in(OWNER), come_in()
     assert owner.post("/album/master/301/look_for", headers=ASK).status_code in (200, 404)
     to, seen, visited = web.app.url_map.bind("localhost"), set(), Counter()
@@ -137,12 +139,12 @@ def test_a_guest_reaches_all_that_is_for_them_and_sees_nothing_else(web, univers
         if answer.mimetype != "text/html":
             continue
         page = answer.text
-        assert not re.search(r"data-(hide|bring-back|look-for|found|set-window)=", page) and "Lowest price" not in page, address
+        assert not re.search(r"data-(hide|bring-back|look-for|found)=", page) and "Lowest price" not in page, address
         for name, found in re.findall(r'\b(href|action|hx-get|hx-post|data-[\w-]+)="(/[^"#]*)', page):
             found = found.replace("&amp;", "&")
             if found.startswith(("/help", "//")):
                 continue
-            changes = name in ("hx-post", "data-begin") or found == "/logout"
+            changes = name in ("hx-post", "data-begin", "data-move") or found == "/logout"
             try:
                 leads_to, _ = to.match(found.partition("?")[0], method="POST" if changes else "GET")
             except (HTTPException, RequestRedirect):
@@ -240,6 +242,85 @@ def test_a_file_of_guests_that_cannot_be_used_is_named(universe, few_years, load
     assert "<code>journey-guests.yml</code>" in page and "<code>course-guests.yml</code>" in page and "<code>trip-guests.yml</code>" in trip
     assert "journey-guests.yml" in guest.post("/explore/begin", headers=ASK).json["problem"]
     assert "cannot be used" not in owner.get("/explore/master/114").text + owner.get("/trip").text
+
+
+@pytest.fixture
+def evenings(load, come_in):
+    """An owner and a guest, with a set of each: 1 of the owner and 2 of the guest. Both have the one track of record 14."""
+    load(14)
+    both = come_in(OWNER), come_in()
+    for number, browser in enumerate(both, start=1):
+        assert browser.post("/sets", headers=ASK).headers["HX-Redirect"] == f"/set/{number}"
+        assert add(browser, number).status_code == 200
+    return both
+
+
+def add(browser, id_set: int | str, **more):
+    return browser.post("/set_track", data={"type": "release", "id": 14, "set": id_set, "place": 0} | more, headers=ASK | {"HX-Request": "true"})
+
+
+def sets_in(app_dir) -> dict:
+    return {one["id"]: one for one in yaml.safe_load((app_dir / "sets.yml").read_text())}
+
+
+def change(browser, id_set: int, action: str, **form):
+    return browser.post(f"/set/{id_set}/{action}", data=form, headers=ASK | {"HX-Request": "true"}).status_code
+
+
+CHANGES = [("about", {"name": "Another"}), ("about", {"starts": "21:00"}), ("about", {"others": "1"}), ("move", {"key": 1, "to": 1}), ("take_out", {"key": 1}), ("delete", {})]
+
+
+@pytest.mark.parametrize(("action", "form"), CHANGES)
+def test_a_guest_changes_sets_of_guests_and_the_owner_all(evenings, app_dir, action, form):
+    owner, guest = evenings
+    before = sets_in(app_dir)
+    assert (before[1]["guests"], before[2]["guests"]) == (False, True)
+
+    assert change(guest, 1, action, **form) == 403
+    assert sets_in(app_dir) == before
+    assert change(guest, 2, action, **form) in (200, 204)
+    assert sets_in(app_dir)[1] == before[1] and (sets_in(app_dir).get(2) != before[2] or action == "move")
+    assert sets_in(app_dir).get(2, {"guests": True})["guests"] is True
+
+    add(guest, "")
+    last = max(sets_in(app_dir))
+    for id_set in (1, last):
+        assert change(owner, id_set, action, **form) in (200, 204)
+    # Also when the owner changed it, it stays one of guests
+    assert sets_in(app_dir).get(last, {"guests": True})["guests"] is True
+
+
+def test_a_guest_sees_a_set_of_the_owner_without_what_changes_it(evenings):
+    owner, guest = evenings
+    theirs, own, all_of_them = guest.get("/set/1").text, guest.get("/set/2").text, guest.get("/sets").text
+    assert "At the turntable" in theirs and 'class="set-track"' in theirs
+    assert not re.search(r"hx-post|Take out|Delete this set|Add a track|<input class=\"form-control\"", theirs.partition('id="set"')[2].partition("</main>")[0])
+    assert "Take out" in own and "Delete this set" in own and "by a guest" in own and "by a guest" not in theirs
+    assert all_of_them.count("by a guest") == 1 and "New set" in all_of_them
+    assert "Take out" in owner.get("/set/1").text and "Take out" in owner.get("/set/2").text
+
+
+def test_add_to_a_set_offers_a_guest_those_of_guests(evenings, app_dir):
+    owner, guest = evenings
+    window = "/set_track?type=release&id=14"
+    offered = [re.findall(r'<option value="(\d*)"', browser.get(window).text) for browser in evenings]
+    assert offered == [["2", "1", ""], ["2", ""]]
+    assert "(by a guest)" in owner.get(window).text and "(by a guest)" not in guest.get(window).text
+
+    before = sets_in(app_dir)
+    for answer in (add(guest, 1), add(guest, 1, instead_of=1), guest.get(f"{window}&set=1", headers={"HX-Request": "true"})):
+        assert (answer.status_code, answer.text) == (403, "This set is not of a guest, so nothing has changed.")
+    assert sets_in(app_dir) == before
+    # A set that is gone is said to be gone, as before
+    assert guest.post("/set/9/delete", headers=ASK).status_code == 404
+
+
+def test_sets_from_before_are_of_the_owner(evenings, app_dir):
+    owner, guest = evenings
+    file = app_dir / "sets.yml"
+    file.write_text(yaml.safe_dump([{name: value for name, value in one.items() if name != "guests"} for one in sets_in(app_dir).values()]))
+    assert [change(guest, id_set, "about", name="Mine") for id_set in (1, 2)] == [403, 403]
+    assert change(owner, 2, "about", name="Mine") == 200 and sets_in(app_dir)[2]["guests"] is False
 
 
 def test_another_password_ends_only_the_logins_with_that_one(settings, come_in):

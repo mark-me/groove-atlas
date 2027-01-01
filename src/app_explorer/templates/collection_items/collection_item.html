@@ -93,7 +93,7 @@
 </section>
 {% endif %}
 
-{{ record_macro.tracks(turntable, goes_on, ('release', item.id_release) if may_open('sets.track') else none) }}
+{{ record_macro.tracks(turntable, goes_on, ('release', item.id_release)) }}
 
 {% if close %}
 <section id="close" class="record-part">

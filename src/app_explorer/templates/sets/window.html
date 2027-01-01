@@ -27,7 +27,7 @@
   {% if old or before is not none %}<input type="hidden" name="set" value="{{ id_set }}" />
   {% else %}
   <label class="set-which">In <select class="form-select" name="set">
-    {% for one in sets %}<option value="{{ one.id }}"{{ ' selected' if one.id == id_set }}>{{ one.name }}</option>{% endfor %}
+    {% for one in sets %}<option value="{{ one.id }}"{{ ' selected' if one.id == id_set }}>{{ one.name }}{% if one.guests and not is_guest() %} (by a guest){% endif %}</option>{% endfor %}
     <option value=""{{ ' selected' if id_set is none }}>A new set</option>
   </select></label>
   {% endif %}
