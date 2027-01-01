@@ -613,12 +613,14 @@ p .several { display: inline; }
     outline: none;
 }
 
-.whats-new h3 {
+.whats-new h3,
+.whats-new-load h3 {
     margin: 1.25rem 0 .5rem;
     font-size: 1.125rem;
 }
 
-.whats-new h4 {
+.whats-new h4,
+.whats-new-load h4 {
     margin: .75rem 0 .25rem;
     font-size: 1rem;
 }

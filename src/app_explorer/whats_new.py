@@ -5,12 +5,13 @@ The text is that of the changelog, which the image carries with the user guide. 
 
 import functools
 import os
-import re
 from pathlib import Path
 
 import yaml
 from flask import Blueprint, abort, current_app, request, url_for
+from sqlalchemy.exc import SQLAlchemyError
 
+from app_explorer.load_version import number, version_of_load
 from app_explorer.login import is_guest
 from app_explorer.settings import load_installation
 from log_config import logging
@@ -22,19 +23,6 @@ blueprint = Blueprint("whats_new", __name__)
 
 ON_THE_WEB = "https://mark-me.github.io/groove-atlas/project/changelog/"
 REMARK = "# The version of the app of which the owner has seen what is new. Take the line out to see that of the newest again.\n"
-
-# Of at most six digits each, as the browser sends one too
-_VERSION = re.compile(r"([0-9]{1,6})\.([0-9]{1,6})\.([0-9]{1,6})")
-
-
-def number(version: object) -> tuple | None:
-    """The three numbers of a version, to compare it with. None for what is no release, such as `dev`.
-
-    Args:
-        version (object): The version, such as `0.9.0`, which comes before `0.10.0`.
-    """
-    found = _VERSION.fullmatch(version) if isinstance(version, str) else None
-    return found and tuple(int(part) for part in found.groups())
 
 
 def _file(file_db: str) -> Path:
@@ -124,6 +112,28 @@ def news(file_db: str, version: str) -> dict | None:
         _say_once("Nothing says what is new after an update, as the app cannot write seen.yml")
         return None
     return {"since": since}
+
+
+def of_load(file_db: str, version: str) -> dict | None:
+    """What the settings need to say what a new load brings, and the script finds in the changelog whether it brings anything.
+
+    Args:
+        file_db (str): The database.
+        version (str): The version that runs.
+
+    Returns:
+        dict | None: The `version` that runs, and the one that the last load was of (`since`). None without a collection, when this one did the
+            last load already, when it is no release, and when the database cannot be read.
+    """
+    if number(version) is None or not Path(file_db).exists():
+        return None
+    try:
+        since = version_of_load(file_db)
+    except SQLAlchemyError as e:
+        # The settings are also where a new load starts
+        _say_once(f"Nothing says what a new load brings, as the database cannot be read: {type(e).__name__}")
+        return None
+    return {"version": version, "since": since} if number(since) < number(version) else None
 
 
 def _can_have_window(endpoint: str | None) -> bool:

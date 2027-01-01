@@ -98,7 +98,7 @@ where = ["src"]
 # What the code reads next to itself. The image runs the installed package, which has only the Python
 # files without this; the templates and the other static files come from src
 [tool.setuptools.package-data]
-app_explorer = ["static/world.json"]
+app_explorer = ["best_known.json", "static/world.json"]
 
 [tool.uv]
 managed = true

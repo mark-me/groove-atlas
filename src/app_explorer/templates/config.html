@@ -20,6 +20,8 @@
 {% macro loading() %}
   <section id="loading">
     <h2 class="h4">Loading</h2>
+    {# load_brings.js fills it in from the changelog, and shows it when there is something #}
+    {% if load_brings %}<div id="load-brings" class="whats-new-load" hidden data-version="{{ load_brings.version }}" data-since="{{ load_brings.since }}" data-page="{{ url_for('help.page', path='project/changelog/') }}"></div>{% endif %}
     {% if config.credentials_ok %}
       <div id="load-start" class="mb-3">
         <p>Fetch what is new in your collection at Discogs.{% if load_unfinished %} <span class="d-none" id="load-unfinished">The last load did not finish. It goes on where it stopped.</span>{% endif %}</p>
@@ -88,6 +90,7 @@
     {% endif %}
   </div>
   <script type="module" src="{{ url_for('static', filename='settings.js') }}"></script>
+  {% if load_brings and open_tab == "loading" %}<script type="module" src="{{ url_for('static', filename='load_brings.js') }}"></script>{% endif %}
   {% if open_tab == 'loading' and config.credentials_ok %}
   <script type="module">
     import { showLoads } from "{{ url_for('static', filename='progress_etl.js') }}";

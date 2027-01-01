@@ -64,6 +64,7 @@ docker compose up -d
 
 - **Got it** closes the window, for all your devices. **What is new in it**, on [About](exploring.md#about), opens it again.
 - **Did you skip versions?** Then it has those as well, and says for all of them together what needs a load.
+- **No time for a load now?** **Loading**, in the settings, [keeps saying](settings.md#loading) what it brings.
 - **Guests** do not see it: it waits for you.
 - **After your first installation** there is none, as everything is new then. Nor after going back to an older version.
 
