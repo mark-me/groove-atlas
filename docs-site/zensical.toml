@@ -146,6 +146,7 @@ nav = [
         { "Guess the Record: Who Plays What" = "project/features/guess-roles.md" },
         { "Quiz: How Good Is Your Score" = "project/features/quiz.md" },
         { "Explore from Your Own Records" = "project/features/explorer.md" },
+        { "Galactic Groove, the Name of the Explorer" = "project/features/galactic-groove.md" },
         { "The Explorer in the Menu" = "project/features/explorer-tab.md" },
         { "Songs That Others Have Too" = "project/features/shared-songs.md" },
         { "Ways to Who You Have, and to Who You Do Not" = "project/features/whose-ways.md" },
