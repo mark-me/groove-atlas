@@ -114,7 +114,7 @@ def test_an_older_version_does_not_change_what_was_seen(client, runs, seen):
     assert close(client, "0.23.0").status_code == 200 and seen.read_text() == "version: 0.24.0\n"
 
 
-@pytest.mark.parametrize("version", [None, "", "dev", "0.25.0", "0.24", "../x"])
+@pytest.mark.parametrize("version", [None, "", "dev", "0.25.0", "0.24", "../x", pytest.param("0.0." + "9" * 5000, id="long")])
 def test_what_is_no_version_that_was_shown_is_refused(client, runs, seen, version):
     runs("0.24.0")
     assert client.post("/seen", data={"version": version} if version is not None else {}, headers=ASK).status_code == 400
