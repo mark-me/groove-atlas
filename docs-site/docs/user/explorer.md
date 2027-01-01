@@ -24,7 +24,7 @@ You land on an album. The page says what it is, whether you have it and who is o
 
 ## 🌌 The sky {#sky}
 
-![A star in the middle with its album covers on orbits around it, lines to the stars you can go to, and on the right the panel with the album and the ways](../images/screens/explorer.webp){ loading=lazy }
+![A star in the middle with its album covers on orbits around it, lines to the stars you can go to, and on the right the panel with the album and the ways](../images/screens/explorer.webp){ .screenshot loading=lazy }
 
 Around the page are all the stars. Yours are lit, in the colour of their genre. The newest music is at the top, and who shares records with many of your artists is close to home.
 
