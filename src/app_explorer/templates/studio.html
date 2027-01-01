@@ -1,0 +1,18 @@
+{% extends 'layout.html' %}
+{% from 'macro_cards.html' import albums, covers_by, years -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/studios.css') }}" />
+<p><a href="{{ url_for('places', _anchor='studios') }}">← All studios</a></p>
+<h1>{{ studio.name }}</h1>
+{% if studio.recorded %}
+<p>{{ albums(studio.recorded|length) }} of yours {{ 'was' if studio.recorded|length == 1 else 'were' }} recorded here{% if studio.years %}, {{ years(*studio.years) if studio.years[0] == studio.years[1] else 'from ' ~ years(*studio.years) }}{% endif %}.</p>
+{{ covers_by(studio.recorded) }}
+{% endif %}
+{% if studio.mixed %}
+<section id="mixed" class="studios">
+  <h2 class="h4">{{ 'Only mixed here' if studio.recorded else 'Mixed here' }}</h2>
+  {{ covers_by(studio.mixed) }}
+</section>
+{% endif %}
+{% endblock %}

@@ -66,6 +66,17 @@
 </section>
 {% endif %}
 
+{% if studios %}
+<section id="studios" class="record-part">
+  <h2>Where it was {{ 'recorded' if studios|selectattr('is_recorded')|list else 'mixed' }} {{ what('studios') }}</h2>
+  <ul class="makers">
+    {% for one in studios %}
+    <li><a href="{{ url_for('studio', id_studio=one.id_studio) }}">{{ one.name }}</a><span>{{ 'Recorded and mixed' if one.is_recorded and one.is_mixed else 'Recorded' if one.is_recorded else 'Mixed' }} here · {{ card_macro.albums(one.qty) }} of yours</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {{ record_macro.tracks(turntable, goes_on) }}
 
 {% if close %}

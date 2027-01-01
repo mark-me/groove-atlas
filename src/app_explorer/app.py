@@ -81,6 +81,7 @@ from app_explorer.analytics import (
     rays,
     records_of,
     Scenes,
+    Studios,
     Styles,
     search,
     sides,
@@ -472,6 +473,7 @@ def collection_item(id_release: int):
         ),
         people=People(file_db=file_db).with_others(id_release=id_release),
         makers=People(file_db=file_db).makers_of(id_release),
+        studios=Studios(file_db=file_db).of_record(id_release),
         in_scenes=Scenes(file_db=file_db).of_record(id_release),
         turntable=sides([track | {"song": songs.get(place)} for place, track in enumerate(release["tracks"])], release["videos"]),
         pressings=record.pressings(),
@@ -1096,12 +1098,33 @@ def styles():
 
 @app.route("/places")
 def places():
-    """The map of where the artists come from. The script chooses the `place` and the layer in the address."""
+    """The map of where the artists come from, and the studios where records were made.
+
+    The script chooses the `place` and the layer in the address. With `studios=all` every studio with
+    several albums is there, and otherwise the first.
+    """
     is_on = asks_wikidata(load_settings())
     db = Places(file_db=file_db)
     return render_template(
-        "places.html", is_on=is_on, map=db.all() if is_on and db.are_there() else None, title="Where your music comes from"
+        "places.html",
+        is_on=is_on,
+        map=db.all() if is_on and db.are_there() else None,
+        studios=Studios(file_db=file_db).most(with_all=request.args.get("studios") == "all"),
+        title="Where your music comes from",
     )
+
+
+@app.route("/studio/<int:id_studio>")
+def studio(id_studio: int):
+    """Page of a studio or a hall, with the albums that were recorded and mixed there.
+
+    Args:
+        id_studio (int): The id of it at Discogs, where it is a label.
+    """
+    found = Studios(file_db=file_db).studio(id_studio)
+    if found is None:
+        abort(404)
+    return render_template("studio.html", studio=found, title=found["name"])
 
 
 if __name__ == "__main__":

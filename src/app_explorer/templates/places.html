@@ -1,5 +1,6 @@
 {% extends 'layout.html' %}
 {% from 'macro_help.html' import what -%}
+{% from 'macro_cards.html' import albums -%}
 {% from 'macro_nothing.html' import nothing, way_out -%}
 
 {% macro artist(one) %}<a href="{{ url_for('artist', id_artist=one.id) }}">{{ one.name }}</a>{% endmacro %}
@@ -8,6 +9,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/places.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/studios.css') }}" />
 <h1 class="h3">Where your music comes from {{ what('places') }}</h1>
 {% if not is_on %}
 {% call nothing('globe') %}
@@ -83,5 +85,31 @@
 {% endif %}
 <p class="places-source">Places from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, borders from <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>. Something wrong or missing? Anyone can improve it at Wikidata.</p>
 {% endif %}
+
+<section id="studios" class="studios">
+  <h2 class="h4">Made in the same room {{ what('studios') }}</h2>
+  {% if not studios.has_looked %}
+  <p>The next load brings the studios and the halls where your records were recorded.</p>
+  {% elif not studios.qty %}
+  <p>Discogs does not say for any of your albums where it was recorded.</p>
+  {% else %}
+  <p class="places-about">{{ '{:,}'.format(studios.qty) }} {{ 'studio or hall' if studios.qty == 1 else 'studios and halls' }}, on {{ '{:,}'.format(studios.qty_albums) }} of your {{ albums(studios.qty_all) }}.{% if studios.qty_albums < studios.qty_all %} Of the others Discogs does not say where they were recorded.{% endif %}</p>
+  {% if studios.most %}
+  <ul class="studios-cards">
+    {% for one in studios.most %}
+    <li>
+      <h3><a href="{{ url_for('studio', id_studio=one.id_studio) }}">{{ one.name }}</a></h3>
+      <p>{{ albums(one.qty) }}{% if one.qty_mixed %}, {{ one.qty_mixed }} more mixed here{% endif %}</p>
+      {# The link above says it all, so these say nothing to who does not see them #}
+      <div aria-hidden="true">{% for record in one.records %}<img src="{{ record.url_thumb or '/static/icons/vinyl-record.svg' }}" width="54" height="54" loading="lazy" alt="" />{% endfor %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if studios.qty_several > studios.most|length %}<p><a class="pill" href="{{ url_for('places', studios='all', _anchor='studios') }}">Show all {{ studios.qty_several }} with two albums or more</a></p>{% endif %}
+  {% else %}
+  <p>None of them has two of your albums.</p>
+  {% endif %}
+  {% endif %}
+</section>
 {% endblock %}
-{% block provided %}{% if map %}{{ super() }}{% endif %}{% endblock %}
+{% block provided %}{% if map or studios.qty %}{{ super() }}{% endif %}{% endblock %}
