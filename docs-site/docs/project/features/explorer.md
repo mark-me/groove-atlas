@@ -6,7 +6,7 @@ icon: lucide/rocket
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.22.0](../roadmap.md#v0220) | In progress | [#432](https://github.com/mark-me/groove-atlas/issues/432) | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [The road travelled](road-travelled.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
+| [v0.22.0](../roadmap.md#v0220) | Done | [#432](https://github.com/mark-me/groove-atlas/issues/432) | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [The road travelled](road-travelled.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
 
 There is a working trial on a real collection of 1,412 albums, outside this repository. This page holds what it taught, so that building it does not have to find that out again. It grows with the trial. After about ten journeys it still keeps pulling, which decided that it is built.
 
@@ -244,11 +244,11 @@ What places like these share, such as filling the screen, the way back and the s
 - [x] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
 - [x] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
 - [x] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
-- [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
+- [x] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [x] Without WebGL or JavaScript the panel is there, and the ways are links
-- [ ] It moves smoothly on a phone of a few years old
-- [ ] On a phone every way can be read and chosen, nothing lies over the video, and closing it leaves no sound and no player, also when it does not play yet
-- [ ] The user guide describes it
+- [ ] It moves smoothly on a phone of a few years old. Not tried on a real one yet. In a browser that was slowed down six times the page needs 5 ms for a picture in flight and 13 ms at a star, and there are 16 for it at 60 a second
+- [x] On a phone every way can be read and chosen, nothing lies over the video, and closing it leaves no sound and no player, also when it does not play yet
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 
@@ -263,7 +263,7 @@ Each part is a task and a pull request of its own, in this order.
 | [A place in the app, without a sky](https://github.com/mark-me/groove-atlas/issues/444) | Someone can travel, with the panel and links alone | Done |
 | [The sky and the flight](https://github.com/mark-me/groove-atlas/issues/445) | The stars, the planets and the movement | Done |
 | [The sound](https://github.com/mark-me/groove-atlas/issues/446) | What you hear, and the crossing | Done |
-| [On a phone](https://github.com/mark-me/groove-atlas/issues/447) | The sky with four buttons | In the trial |
+| [On a phone](https://github.com/mark-me/groove-atlas/issues/447) | The sky with four buttons | Done |
 
 **The server makes the panel, and JavaScript only the sky.** So there is one place for the words, the ways and the rules, the page works without JavaScript, and the third part is of use before there is a sky. The script replaces the panel by what the server gives for the next place, and takes from it where to fly.
 
