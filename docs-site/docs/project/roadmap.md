@@ -22,6 +22,7 @@ Back at your own shelf: the songs and the sides. And a load that asks less, and 
 - **New after an update, without a load**: what the app works out itself is there half a minute after an update · [Design](features/new-without-a-load.md) · [#470](https://github.com/mark-me/groove-atlas/issues/470)
 - **Fewer questions to Discogs**: one for each record instead of two, and a count of those it refuses · [Design](features/fewer-questions.md) · [#471](https://github.com/mark-me/groove-atlas/issues/471)
 - **Help that knows where you are**: on the page itself, also in the explorer and the settings, and with why something is not there · [Design](features/help-where-you-are.md) · [#473](https://github.com/mark-me/groove-atlas/issues/473)
+- **Quiz**: the new name of **Guess the record**, with a score that says how good it is · [Design](features/quiz.md) · [#475](https://github.com/mark-me/groove-atlas/issues/475)
 
 ## Not planned yet {#not-planned}
 
