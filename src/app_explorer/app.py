@@ -193,7 +193,7 @@ app.jinja_env.globals.update(
 COLLECTION_PAGES = PAGES | {
     "home_search", "search_over", "artists_search", "artists_more", "in_the_shop_search", "songs_search", "collection_items_search", "collection_items_more", "discover_more",
     "universe_artists", "record_videos", "sets.find", "sets.between", "sets.track", "sets.change",
-    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light",
+    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound",
 }
 
 # On the page of a record: how many that are like it, and that you miss by its artist
