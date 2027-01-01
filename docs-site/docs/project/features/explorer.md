@@ -26,9 +26,9 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 - **From there about five ways lead on**, each with its reason: "Harvey Brooks plays bass on records by Miles Davis and by Karen Dalton". One of them is an **unknown signal**, far away, that does not say who it is.
 - **You hear where you are.** On the way, the one track becomes the other.
 - **Every star you were at stays lit**, with a line along the way you came.
-- **Keep this record** is for what you want to have. It comes home with you.
+- **Look for it** is for what you want to have, as with any album you miss. It is then on your list of [In the shop](in-the-shop.md).
 - **See it all** shows the whole universe, with your records in its middle.
-- **The logbook** has every stop, the last one first, with why you went there and where you kept a record. Choosing one flies back to it, and lands on that same album.
+- **The logbook** has every stop, the last one first, with why you went there and what you look for since. Choosing one flies back to it, and lands on that same album.
 
 ![During a flight: the star it goes to has a ring with its name, and below it is the sentence with what ties the two records, and their titles](../../images/sketches/explorer-flight.webp){ loading=lazy }
 
@@ -42,7 +42,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 
 - **Lit is what you have**, dark is what you do not. A dark star is an artist by whom you have nothing, with an album on which one of yours is.
 - **Where a star is means something**, in three ways:
-    - its direction is that of your artists it is tied to;
+    - its direction is that of your artists it is tied to. Those themselves are where their galaxy is on **Home**;
     - its distance is how few of those there are, so who shares records with many of yours is close to home;
     - its height is the time its music is from, with the newest on top.
 - **A star stays where it is.** A load may add stars, but moves none, so you get to know your universe. The place follows from the artist, never from the order in which they were read.
@@ -72,7 +72,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 | An unknown signal | to someone far from here, with a name that shows only on arrival |
 
 - **Which people come first**: who is on few records tells more than who is on thousands, who plays tells more than who is only named, and an album with several of your artists on it comes before one with a single one. A part of it is chance, or it would always be the same five.
-- **Not where you were lately**, and each way to another artist. **Other ways** gives another five.
+- **Not where you were lately**, and each way to another artist. **Other ways** gives another five. With few records that can leave nothing: then a place you were at can come back.
 - **The reason is true**, and says no more than Discogs does: see [The sentences](#sentences).
 - **An artist without any way** has no **Fly from here**, and is not among those to begin with. In the tried collection that is so for 7 of 735: small groups nobody of whom is on another record. When only the album you would land on has no way, it is another one of theirs.
 - **Of two ways by the same person the second waits** until nobody else has one. In a small collection most still go along one person.
@@ -128,6 +128,7 @@ In the trial this is so for about one way in thirteen. All others have only the 
 - **The same title with other writers is another song**, and no way.
 - **When someone is on another record by the artist** than the one you are at, the line with the titles has that record, and says "also by" the artist.
 - **Of a record by more than three names** the sentence has the first "and others".
+- **A name as "The Hollies" is of several people**: "The Hollies have", and "Throwing Muses has".
 - **It is in the lower half of the picture**, clear of the star you fly to most of the time. While the two meet, the name at the star goes away, as the sentence has it too.
 
 ### The flight
@@ -155,10 +156,10 @@ In the trial this is so for about one way in thirteen. All others have only the 
 
 ### What stays
 
-- **The logbook and what you kept** are in a file next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
+- **The logbook** is in `journey.yml` next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
 - **Each stop has the album too**, whether the way was chosen, and who ties the two records. [The road travelled](road-travelled.md) needs that, and a journey from before it has to be there as well.
-- **Begin a new log** is at the end of the logbook, and asks first. What you kept stays
-- **A record you keep** is on the list of [In the shop](in-the-shop.md), and nowhere else. Nothing changes at Discogs ([D2](../decisions.md#d2)).
+- **Begin a new log** is at the end of the logbook, and asks first. What you look for stays.
+- **A record you look for** is on the list of [In the shop](in-the-shop.md), and nowhere else. Nothing changes at Discogs ([D2](../decisions.md#d2)).
 - **An artist you buy a record of** is lit by the next load, and the logbook still knows them.
 
 ### What it asks of others
@@ -205,7 +206,7 @@ The pages of the app answer a question: you look something up, and go on. The ex
 
 - **It fills the screen**, without the menu. One button, and Escape when nothing is open, leads back to the page you came from. It remembers where you were.
 - **The doors are where you get curious**, more than in a menu: **Fly from here** on the page of an artist and of a record, at a star of [the universe](universe.md) on **Home**, and in [the search](search-everywhere.md). On **Home** there is also **Go on with your journey** once there is one.
-- **It leads back into the app as well**: from a star to the page of the artist, from a planet to that of the record, and **Keep this record** puts it on [In the shop](in-the-shop.md).
+- **It leads back into the app as well**: from a star to the page of the artist, from a planet to that of the record, and **Look for it** puts it on [In the shop](in-the-shop.md).
 - **The menu of v0.20.0 stays as it is.** [Play](play.md) has its five tabs, and that is the most.
 - **Two universes stay two.** On **Home** a star is an album of yours: that is home, seen from above. Here a star is an artist, and you leave. It needs a name of its own; "The explorer" will do until there is a better one.
 - **Sets do not belong to the explorer only.** Someone who never flies wants to put an evening together too, from the page of a record or from [An evening](an-evening.md). So they are a part of the app, and the explorer is one way to fill them.
@@ -237,8 +238,8 @@ What places like these share, such as filling the screen, the way back and the s
 - [ ] Two loads of the same collection give the same universe, checked by a test
 - [ ] An artist without a way has no **Fly from here**, checked by a test
 - [ ] With five records there is a journey to make, checked by a test
-- [ ] The logbook and what you kept are there after a load, checked by a test
-- [ ] A record you keep is on the list of **In the shop**, checked by a test
+- [ ] The logbook is there after a load, checked by a test
+- [ ] A record you look for is on the list of **In the shop**, checked by a test
 - [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
 - [ ] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
 - [ ] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
@@ -250,6 +251,21 @@ What places like these share, such as filling the screen, the way back and the s
 - [ ] The user guide describes it
 
 ## How it could be built {#how}
+
+### In parts {#parts}
+
+Each part is a task and a pull request of its own, in this order. The first two are ready with their tests and the developer guide, and of the third there is a draft. They are not in this repository: the owner has them, as patches. Start from those.
+
+| Part | What it gives | State |
+| ---- | ------------- | ----- |
+| [The stars in the load](https://github.com/mark-me/groove-atlas/issues/442) | The universe in the database | Ready |
+| [The ways and their sentences](https://github.com/mark-me/groove-atlas/issues/443) | Five ways from any album, in words | Ready |
+| [A place in the app, without a sky](https://github.com/mark-me/groove-atlas/issues/444) | Someone can travel, with the panel and links alone | A draft, not tested |
+| [The sky and the flight](https://github.com/mark-me/groove-atlas/issues/445) | The stars, the planets and the movement | In the trial |
+| [The sound](https://github.com/mark-me/groove-atlas/issues/446) | What you hear, and the crossing | In the trial |
+| [On a phone](https://github.com/mark-me/groove-atlas/issues/447) | The sky with four buttons | In the trial |
+
+**The server makes the panel, and JavaScript only the sky.** So there is one place for the words, the ways and the rules, the page works without JavaScript, and the third part is of use before there is a sky. The script replaces the panel by what the server gives for the next place, and takes from it where to fly.
 
 ### Where it comes from
 
@@ -266,17 +282,18 @@ No new load is needed. `artist_masters` has for each of your artists every album
 
 ### In the load {#load}
 
-It belongs at the end of a load, with the rest that is derived, and asks nothing of Discogs. Three tables are enough, next to what there is:
+It belongs at the end of a load, with the rest that is derived, and asks nothing of Discogs. Four tables are enough, next to what there is:
 
 | Table | One row for each | Rows |
 | ----- | ---------------- | ---- |
 | `star` | artist: its name, number of your records, ties, year, genre and place | 133,000 |
 | `star_album` | album: whose star it belongs to, title, year, cover, how many have it, and whether it is yours | 416,000 |
 | `star_tie` | person on an album by someone else, and as what | 441,000 |
+| `star_person` | artist you have or who plays on your records: their number at Discogs, and their star | |
 
 | Tried in DuckDB, on a database of 254 MB | |
 | ---------------------------------------- | --- |
-| Time to make them | 4 seconds, and 6 with at most 600 MB of memory for DuckDB |
+| Time to make them | 4 seconds, and 6 with at most 600 MB of memory for DuckDB. In the app about 6 |
 | Room | 53 MB |
 | The ways from an album, straight from the tables | 25 ms, 39 at most |
 | The albums of a star | 13 ms |
@@ -285,9 +302,11 @@ It belongs at the end of a load, with the rest that is derived, and asks nothing
 | All stars for the browser, 16 bits for each number and gzip | 0.8 MB |
 
 - **The app keeps none of it in memory.** The trial does, and takes half a gigabyte for it. Straight from the tables it is fast enough.
-- **The number of a star follows from its name**: the first 52 bits of the MD5 of it in small letters, which JavaScript can hold as a number. So the logbook finds an artist back after a load, also when you have bought a record of theirs since. Two artists you have with the same name use the full name of Discogs, such as "Nirvana (2)".
+- **The number of a star follows from its name**: the first 52 bits of the MD5 of it in small letters, which JavaScript can hold as a number. So the logbook finds an artist back after a load, also when you have bought a record of theirs since. Of two artists you have with the same name, the second gets the number of its name with its id behind it.
 - **Keep the place of each star that was there**, as `derive_universe.py` does for the universe on **Home**, and only work it out for new ones. Without that, 5 in 100 moved visibly after a load with 60 more records.
 - **A star can go**, 276 of them in that same load, mostly as its albums turn out to be those of someone you now have. The logbook keeps the name of each stop, and one that is gone has no **Fly**.
+- **Write many rows by way of an Arrow table**, registered in DuckDB. Row by row the 133,000 stars took 30 seconds.
+- **A load keeps no place of an artist on Home**, only of an album. The place of your own artist follows from the galaxy of their albums there.
 - **Choose by a fixed order, never just any row**, such as for the spelling of a name. `any_value` gave a few other stars each time. With `min` two loads of the same collection are exactly the same.
 - **The ways are chosen in the app**, not in the load, as chance has a part in them.
 
@@ -317,7 +336,7 @@ It belongs at the end of a load, with the rest that is derived, and asks nothing
 | A writer not known | 3,269 |
 | Another song | 13 |
 
-### The picture
+### The picture {#picture}
 
 WebGL without a library is enough: one buffer with all stars, one for the belt, and lines for the orbits and the ways. The names, the planets and the panel are ordinary elements of the page over it, so that they can be read and chosen.
 
@@ -328,7 +347,7 @@ WebGL without a library is enough: one buffer with all stars, one for the belt, 
 - **Of quick choices only the last counts**, as answers can come back in another order.
 - **A test with a clock of its own**, sixty steps a second, finds a jolt that you see and that a slow browser hides.
 
-### The sound
+### The sound {#sound}
 
 `player.js` has what is needed to talk to the player of YouTube. Here there are two at once.
 
