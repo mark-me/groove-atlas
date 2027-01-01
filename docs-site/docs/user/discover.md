@@ -65,6 +65,8 @@ Of whom do you miss only one to three studio albums, while you have at least twi
 
 The tab **Where next?** has two ways to go on from what you have. Both go by the albums you miss of which [a load](connect-discogs.md#albums) has fetched the details, so there is more in them after each load.
 
+![Artists in two columns, each with the record there is small, the one to look for large, and the reasons below its title](../images/screens/next.webp){ .screenshot loading=lazy }
+
 ### One record, one chance {#second}
 
 Of most artists in a collection there is just one album. Which of them deserve a second? Yours is small, and the one to look for is large, with the reasons next to it. Those with the most reasons are first.

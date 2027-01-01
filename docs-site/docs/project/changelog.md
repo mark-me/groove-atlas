@@ -8,6 +8,11 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- [**One record, one chance**](../user/discover.md#second), on the new tab **Where next?** of **Discover**: which artists of whom you have one album deserve a second, which one, and why ([#437](https://github.com/mark-me/groove-atlas/issues/437)).
+- [**White spots**](../user/discover.md#spots), on the same tab and on [the map of styles](../user/connections.md#styles): styles you hardly have, next to what you have a lot of, with albums to begin with ([#438](https://github.com/mark-me/groove-atlas/issues/438)). Both go by the albums you miss of which a load has the details, so there is more in them after each load.
+
 ### 🔄 Changed
 
 - [**Guess the record**](../user/play.md#guess): after an answer to **Who plays on both?** you see what each of the four plays, and on which of the two records ([#440](https://github.com/mark-me/groove-atlas/issues/440)).

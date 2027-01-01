@@ -6,7 +6,7 @@ icon: lucide/scan-search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.21.0](../roadmap.md#v0210) | Planned | [#438](https://github.com/mark-me/groove-atlas/issues/438) | [One record, one chance](one-record.md) · [A map of styles](style-map.md) · [Close to it](close-to-it.md) · [A new page for Discover](discover-page.md) · [Details of the albums you miss](album-details.md) · [Not for me](not-for-me.md) |
+| [v0.21.0](../roadmap.md#v0210) | Done | [#438](https://github.com/mark-me/groove-atlas/issues/438) | [One record, one chance](one-record.md) · [A map of styles](style-map.md) · [Close to it](close-to-it.md) · [A new page for Discover](discover-page.md) · [Details of the albums you miss](album-details.md) · [Not for me](not-for-me.md) |
 
 ## Why
 
@@ -53,17 +53,17 @@ The pictures are of a working trial with a real collection. The covers are blurr
 
 ## Done when
 
-- [ ] A style on two of your albums at most, next to one you have a lot of, is a white spot, and one on three is not, checked by a test
-- [ ] What Discogs calls a style and is no sound, such as Interview, is left out, checked by a test
-- [ ] An album is in one spot, and one artist does not fill a spot when there are others, checked by a test
-- [ ] The white spots are on the map of styles without a name over another, and choosing one shows its albums and lights up what it is close to, checked by a test
-- [ ] Without any details of missed albums the page says why it is empty, checked by a test
-- [ ] It works with the keyboard, and fits a screen of 360 pixels wide
-- [ ] The user guide and the developer guide describe it
+- [x] A style on two of your albums at most, next to one you have a lot of, is a white spot, and one on three is not, checked by a test
+- [x] What Discogs calls a style and is no sound, such as Interview, is left out, checked by a test
+- [x] An album is in one spot, and one artist does not fill a spot when there are others, checked by a test
+- [x] The white spots are on the map of styles without a name over another, and choosing one shows its albums and lights up what it is close to, checked by a test
+- [x] Without any details of missed albums the page says why it is empty, checked by a test
+- [x] It works with the keyboard, and fits a screen of 360 pixels wide
+- [x] The user guide and the developer guide describe it
 
 ## How it could be built {#how}
 
-It is in the working version of [One record, one chance](one-record.md#how), and in the same pull request.
+It is on the same page as [One record, one chance](one-record.md#how).
 
 - **Not by the kinship of the map of styles.** That goes by your own albums alone, and a style on one of them is then close to whatever else is on that one: Smooth Jazz came out next to Big Band, and Klezmer next to Lo-Fi. With the missed albums in the count that is gone.
 - **The place on the map** is found when the page is asked for, by `spots_on_map` in `analytics/styles.py`. The load knows nothing of the white spots.
