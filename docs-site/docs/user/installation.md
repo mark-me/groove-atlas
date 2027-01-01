@@ -60,7 +60,7 @@ docker compose pull
 docker compose up -d
 ```
 
-**Do you have to load again?** The [changelog](https://mark-me.github.io/groove-atlas/project/changelog/) says so for each release, after **📥 New load**. You can always look at your collection as it was.
+**Do you have to load again?** The [changelog](https://mark-me.github.io/groove-atlas/project/changelog/) says so at the top of a release that needs it. You can always look at your collection as it was.
 
 `latest` is the newest release. To stay on one, put its version in `docker-compose.yml`, such as `ghcr.io/mark-me/groove-atlas:0.22.0`; the [versions](https://github.com/mark-me/groove-atlas/pkgs/container/groove-atlas) are on GitHub. A restart interrupts a load that is running; it [goes on](connect-discogs.md#resume) by itself afterwards.
 
