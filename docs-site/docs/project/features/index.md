@@ -103,6 +103,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.22.0](../changelog.md#v0220) | [Explore from your own records](explorer.md) | Released | [#432](https://github.com/mark-me/groove-atlas/issues/432) |
 | [v0.23.0](../changelog.md#v0230) | [The road travelled](road-travelled.md) | Released | [#433](https://github.com/mark-me/groove-atlas/issues/433) |
 | [v0.24.0](../roadmap.md#v0240) | [A password for guests](guests.md) | Planned | [#478](https://github.com/mark-me/groove-atlas/issues/478) |
+| [v0.24.0](../roadmap.md#v0240) | [What is new, after an update](whats-new.md) | Planned | [#486](https://github.com/mark-me/groove-atlas/issues/486) |
 | [v0.25.0](../roadmap.md#v0250) | [Who wrote your music](writers.md) | Planned | [#455](https://github.com/mark-me/groove-atlas/issues/455) |
 | [v0.25.0](../roadmap.md#v0250) | [Which side?](which-side.md) | Planned | [#456](https://github.com/mark-me/groove-atlas/issues/456) |
 | [v0.25.0](../roadmap.md#v0250) | [Who plays on this side](on-this-side.md) | Planned | [#457](https://github.com/mark-me/groove-atlas/issues/457) |
