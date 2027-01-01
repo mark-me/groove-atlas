@@ -6,16 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.19.0 · How it was made {#v0190}
-
-Where your records come from: the room, the press and the vinyl itself. Needs a new load.
-
-- ✅ **Where a record was recorded**: the studios and halls, and which of your records come from the same room · [Design](features/studios.md) · [#389](https://github.com/mark-me/groove-atlas/issues/389)
-- ✅ **What is special about your pressing**: its colour on the page of a record, and all special ones together · [Design](features/pressing.md) · [#390](https://github.com/mark-me/groove-atlas/issues/390)
-- ✅ **The pressing plants**: which factory made your records, and when · [Design](features/plants.md) · [#391](https://github.com/mark-me/groove-atlas/issues/391)
-- ✅ **How many backups to keep**: fewer than now, and you choose · [Design](features/backups.md) · [#392](https://github.com/mark-me/groove-atlas/issues/392)
-- ✅ **The television says it when YouTube refuses to play**, and what can help · [#419](https://github.com/mark-me/groove-atlas/issues/419)
-
 ## v0.20.0 · Find your way {#v0200}
 
 The app has grown. This makes what is in it easy to find, and to come across. No new load is needed.

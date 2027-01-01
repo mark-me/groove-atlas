@@ -6,11 +6,18 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.19.0 {#v0190}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2027-01-01
+
+How it was made: the room, the press and the vinyl itself.
 
 ### ⚠️ Update notes
 
 - **The first load after this update removes older backups**: it keeps those of the last five days on which there was a load. To keep others, put them in another folder first, or choose [a higher number](../user/settings.md#backups) before you load ([#392](https://github.com/mark-me/groove-atlas/issues/392)).
+- The studios, the special pressings and the pressing plants need [a load](../user/connect-discogs.md#load). Until then their places in the app say so, and all else works at once.
 
 ### ✨ Added
 

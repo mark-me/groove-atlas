@@ -6,11 +6,11 @@ icon: lucide/archive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.19.0](../roadmap.md#v0190) | Done | [#392](https://github.com/mark-me/groove-atlas/issues/392) | [Loading a collection](loading.md) · [Settings in tabs](settings-tabs.md) · [Load by itself](scheduled-load.md) · [D6](../decisions.md#d6) · [D9](../decisions.md#d9) |
+| [v0.19.0](../changelog.md#v0190) | Released | [#392](https://github.com/mark-me/groove-atlas/issues/392) | [User guide](../../user/settings.md#backups) · [Loading a collection](loading.md) · [Settings in tabs](settings-tabs.md) · [Load by itself](scheduled-load.md) · [D6](../decisions.md#d6) · [D9](../decisions.md#d9) |
 
 ## Why
 
-Before each load the app copies the whole database. It removes old copies already, but keeps many: the last days, and one for each week, month and year. With a load each week that grows to 19 copies. For a collection of 1,483 records that is 5 GB, and it grows with the database. The owner cannot change it, nor see it in the app.
+Before each load the app copies the whole database. It removed old copies already, but kept many: the last days, and one for each week, month and year. With a load each week that grew to 19 copies. For a collection of 1,483 records that is 5 GB, and it grows with the database. The owner could not change it, nor see it in the app.
 
 ## What you see
 
@@ -41,18 +41,7 @@ The picture is a mock-up, and its dates are made up.
 - **Backups in another place**, and of `settings.yml`, `hidden.yml` and the like.
 - **Removing one by hand** on the page.
 
-## Done when
-
-- [x] After many loads, daily, weekly and monthly, the right backups are left, checked by a test
-- [x] A file that is not a backup of the app stays, checked by a test
-- [x] When making a backup fails, all others are still there, checked by a test
-- [x] Too little room stops a load before it begins, and says why, checked by a test
-- [x] The settings show the backups and the room, also when there are none
-- [x] The installation page and **Go back to a backup** say what is kept
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 The rule is in `utils/backups.py`, and the room that a load needs in `utils/manage_db.py`: 2.1 times the database, for the backup and the copy with what a load adds. What is left of an earlier copy counts as free, as it is written over.
 

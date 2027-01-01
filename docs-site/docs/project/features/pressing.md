@@ -6,11 +6,11 @@ icon: lucide/disc-3
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.19.0](../roadmap.md#v0190) | Done | [#390](https://github.com/mark-me/groove-atlas/issues/390) | [A new page for a record](record-page.md) · [Rare and wanted](rare-and-wanted.md) · [The year of the music and of the pressing](two-years.md) · [One cover for an album](one-cover.md) · [D1](../decisions.md#d1) |
+| [v0.19.0](../changelog.md#v0190) | Released | [#390](https://github.com/mark-me/groove-atlas/issues/390) | [User guide](../../user/figures.md#special) · [A new page for a record](record-page.md) · [Rare and wanted](rare-and-wanted.md) · [The year of the music and of the pressing](two-years.md) · [One cover for an album](one-cover.md) · [D1](../decisions.md#d1) |
 
 ## Why
 
-The record that comes out of the sleeve in the app is always black. Yours may be blue, numbered, or pressed with the wrong label. Discogs knows it, and it is often why someone bought that one.
+The record that comes out of the sleeve in the app was always black. Yours may be blue, numbered, or pressed with the wrong label. Discogs knows it, and it is often why someone bought that one.
 
 ## What you see
 
@@ -46,17 +46,7 @@ The pictures are mock-ups with a real collection, and their covers are blurred.
 - **What is scratched in the run-out.** Discogs has it for many records, but it takes the record in your hand to know which one is yours.
 - **Pressings you do not have.**
 
-## Done when
-
-- [x] A load stores the terms and the text of the format, checked by a test
-- [x] The texts of the tried collection give the right colours, and those about a label or a sleeve none, checked by a test
-- [x] Each kind has the right records, and a box with several formats counts once, checked by a test
-- [x] With a database from before this load, the pages work and say what to do, checked by a test
-- [x] A name of a colour from Discogs cannot get into the style of the page by itself: only colours of the list do, checked by a test
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 Discogs gives it with each release, under `formats`, with `descriptions` and `text`. The load keeps both in `release_formats`, also for a record that it has already. It takes no request more. `vinyl.py` reads the colour and the weight from the text, and has the list of colours.
 
