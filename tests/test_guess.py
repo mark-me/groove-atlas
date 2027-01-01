@@ -137,6 +137,10 @@ def test_who_plays_something_else_on_the_other_record(shelf, ask, execute):
     parts = set(did().split(", and "))
     assert "plays piano on Record 11" in parts and len(parts) == 2 and any(part.startswith("plays drums on Record 1") for part in parts)
 
+    # Some titles at Discogs end in a space, which would be before the full stop
+    execute("UPDATE collection_items SET title = title || ' '")
+    assert parts == set(did().split(", and "))
+
     # Two records by one title are told apart by their artist
     execute("UPDATE collection_items SET title = 'Live' WHERE id_release IN (10, 11, 15)")
     assert "plays piano on the one by Player 502" in did()

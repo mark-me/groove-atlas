@@ -44,8 +44,9 @@ def guess(file_db: str, kind: str, game: int, number: int = 0, step: int = 0, an
 
     Returns:
         dict | None: The `kinds` there are and the `kind` of this one, the `game`, `number` and `step`, what it is `worth`, the
-            `records` in it, and the `options`, each a `name`, who it is `by`, and what they `did` on the
-            records. The `answer`, the `right` one and what they did are None as long as there is no answer, and `points` has those of the answer in it. None when there is no game.
+            `records` in it, and the `options`, each a `name`, who it is `by`, and what they `did` on the records. The `answer`,
+            the `right` one and what they did are None as long as there is no answer, and `points` has those of the answer in it.
+            None when there is no game.
     """
     play = keep("guess", file_db, lambda: Play(file_db))
     questions = {COVER: play.covers, BOTH: play.people}
@@ -182,7 +183,7 @@ class Play:
         one, *more = [_doing(self.did.get((id_, id_artist), set())) for id_ in on]
         if more == [one]:
             return f"{one} on both"
-        titles = [self.records[id_]["title"] for id_ in on]
+        titles = [(self.records[id_]["title"] or "").strip() for id_ in on]
         if _title(self.records[pair[0]]) == _title(self.records[pair[1]]):
             titles = [f"the one by {_by(self.records[id_])}" for id_ in on]
         return ", and ".join(f"{doing} on {title}" for doing, title in zip((one, *more), titles, strict=True))
