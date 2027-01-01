@@ -300,8 +300,8 @@ def _for_the_sky(found: dict, ways: list, road: list) -> dict:
         "ways": [
             {
                 "star": way["nth"], "kind": way["kind"], "from": way["at"]["title"], "also_by": None if is_here(way["at"]) else shown(album["name"]),
-                # Who an unknown signal is shows only on arrival
-                **({"isHidden": True, "why": way["hint"]} if way["is_hidden"] else {"name": way["name"], "why": way["why"], "also": way["also"], "to": way["title"]}),
+                # Who an unknown signal is, and whether you have it, shows only on arrival
+                **({"isHidden": True, "why": way["hint"]} if way["is_hidden"] else {"name": way["name"], "isYours": way["is_yours"], "why": way["why"], "also": way["also"], "to": way["title"]}),
             }
             for way in ways
         ],

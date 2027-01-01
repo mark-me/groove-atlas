@@ -8,6 +8,12 @@ What changed for who uses the app, the newest first.
 
 **Do I have to load my collection again?** Only when a release says so, in a block at its top. Without [a load](../user/connect-discogs.md#load) you keep all you had, and only what the block names is not there yet. Did you skip releases? Then the blocks of those count too, and one load is enough for all of them.
 
+## 🚧 Unreleased
+
+### 🔄 Changed
+
+- In [the sky of the explorer](../user/explorer.md#sky) you see where a way goes: a broad cream line leads to an artist you have, and a thin blue-grey one to an artist you do not have. The names there have no number any more. The number is a key of your keyboard, and is now only in the panel, drawn as a key ([#497](https://github.com/mark-me/groove-atlas/issues/497)).
+
 ## 📦 v0.24.0 {#v0240}
 
 <span class="md-tag">Release</span>

@@ -6,7 +6,7 @@ icon: lucide/spline
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#497](https://github.com/mark-me/groove-atlas/issues/497) | [Explore from your own records](explorer.md) · [Which ways?](which-ways.md) |
+| [v0.25.0](../roadmap.md#v0250) | Done | [#497](https://github.com/mark-me/groove-atlas/issues/497) | [Explore from your own records](explorer.md) · [Which ways?](which-ways.md) |
 
 ## Why
 
@@ -39,12 +39,12 @@ The names in the sky have no number any more. In the panel the number is drawn a
 
 ## Done when
 
-- [ ] A way to an artist you have is broad and cream with a filled name, and another one thin and blue-grey, checked by a test
-- [ ] What the sky gets of an unknown signal does not say whether you have it, checked by a test
-- [ ] The names in the sky have no number, the panel shows it as a key, and the keys still work
-- [ ] On a device without a mouse or a keyboard the panel has no numbers
-- [ ] The names can be read on the sky, at 360 pixels wide too, with enough contrast
-- [ ] The guide has the lines and the keys, and the screenshot is new
+- [x] A way to an artist you have is broad and cream with a filled name, and another one thin and blue-grey, checked by a test
+- [x] What the sky gets of an unknown signal does not say whether you have it, checked by a test
+- [x] The names in the sky have no number, the panel shows it as a key, and the keys still work
+- [x] On a device without a mouse or a keyboard the panel has no numbers
+- [x] The names can be read on the sky, at 360 pixels wide too, with enough contrast
+- [x] The guide has the lines and the keys, and the screenshot is new
 
 ## How it could be built {#how}
 

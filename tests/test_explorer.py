@@ -117,6 +117,22 @@ def test_a_signal_does_not_say_who_it_is(universe, client):
     assert "An unknown signal" in signal[2] and "Dark" not in signal[2] and "Album" not in signal[2]
 
 
+def test_the_panel_marks_the_ways_to_who_you_have(universe, client, monkeypatch):
+    def marked() -> list:
+        page = client.get("/explore/master/301").text
+        return [("is-yours" in kind, "You have this one" in text, "An unknown signal" in text) for kind, text in re.findall(r'<a class="(way [^"]*)"[^>]*>(.*?)</a>', page, re.S)]
+
+    shown = marked()
+    assert (True, True, False) in shown and all(edge == says for edge, says, _ in shown)
+    # Nor does it say so of a signal, when that is one of yours
+    from app_explorer.analytics.ways import Ways
+
+    found = Ways.from_album
+    monkeypatch.setattr(Ways, "from_album", lambda *asked: [way | {"is_yours": True} for way in found(*asked)])
+    signals = [one for one in marked() if one[2]]
+    assert signals and not any(edge or says for edge, says, _ in signals)
+
+
 def test_other_ways_are_no_stop(universe, client, fly, log):
     fly(START)
     page = client.get("/explore/master/114?again=1", headers=ASK).text

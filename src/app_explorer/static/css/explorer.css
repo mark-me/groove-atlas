@@ -133,9 +133,15 @@ main .explorer-album h2::before {
 .explorer-ways li::before {
     position: absolute;
     top: .625rem;
-    left: 1rem;
-    color: var(--groove-yellow);
-    font-weight: 700;
+    left: .75rem;
+    width: 1.375rem;
+    border: 1px solid var(--groove-cream-edge);
+    border-bottom-width: 3px;
+    border-radius: .375rem;
+    color: var(--groove-cream);
+    font-size: .8125rem;
+    line-height: 1.25rem;
+    text-align: center;
     content: counter(way);
     pointer-events: none;
 }
@@ -159,6 +165,21 @@ main .explorer-album h2::before {
 
 .way {
     padding-left: 2.5rem;
+}
+
+/* Without a keyboard there is no key to choose it with */
+@media (hover: none) {
+    .explorer-ways li::before {
+        content: none;
+    }
+
+    .explorer-ways li .way {
+        padding-left: 1rem;
+    }
+}
+
+.way.is-yours {
+    box-shadow: inset 4px 0 var(--groove-cream);
 }
 
 .way.is-signal {
@@ -325,23 +346,30 @@ main .explorer-album h2::before {
     z-index: 1200;
     max-width: 15rem;
     padding: .25rem .75rem;
-    border: 2px solid var(--groove-yellow);
+    border: 1px solid #7FB3BD;
     border-radius: 1rem;
     background: #06161CCC;
-    color: var(--groove-yellow);
+    color: #BFE0E6;
     font-size: .875rem;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+/* An artist you have, as the edge of your planets */
+.sky-way.is-yours {
+    border-color: var(--groove-cream);
+    background: var(--groove-cream);
+    color: #06161C;
+    font-weight: 700;
+}
+
 .sky-way.is-signal {
-    border-style: dashed;
-    border-color: var(--groove-coral);
+    border: 2px dashed var(--groove-coral);
     color: var(--groove-coral);
 }
 
 .sky-way.is-course {
-    border-color: var(--groove-teal);
+    border: 2px solid var(--groove-teal);
     color: var(--groove-teal);
 }
 
@@ -721,7 +749,7 @@ main .sky-flight h2::before {
 
     [data-sheet=ways] .explorer-ways li::before {
         top: .375rem;
-        left: .75rem;
+        left: .375rem;
     }
 
     [data-sheet=menu] .explorer-log {

@@ -31,6 +31,10 @@ Around the page are all the stars. Yours are lit, in the colour of their genre. 
 - **The planets** are the albums, the oldest closest to the star. The cream orbits are of albums you have, and the yellow one is where you are.
 - **The dots around them** are the other albums. Choose one to land on it.
 - **The lines** are the ways. Choose a name to fly there.
+    - **Cream and broad**, with the name on cream: an artist you have.
+    - **Blue-grey and thin**: an artist you do not have.
+    - **Coral**: [an unknown signal](#ways). It does not say whether you have it.
+    - **Green**: the next step of [your course](#course).
 - **Look around** by dragging, and scroll or pinch to come closer.
 - **Another light** first says who it is. **Fly** takes you there.
 - **See it all** shows the whole universe, with the way you came.
@@ -58,7 +62,8 @@ About five ways lead on, each to another artist and each with its reason, such a
 - **An unknown signal** is far away, and does not say who it is until you are there.
 - **Other ways** gives another five. Where you were lately is not among them.
 - **"Is in the credits of"** means that Discogs does not say what someone did.
-- **With the keyboard**, ++1++ to ++5++ choose a way, and ++o++ gives other ways.
+- **A cream edge** is on the ways to an artist you have.
+- **With the keyboard**, ++1++ to ++5++ choose a way: the key is next to it. ++o++ gives other ways.
 
 The explorer does not learn your taste, and recommends nothing. You choose.
 
