@@ -1,14 +1,17 @@
 // The sky of the explorer: the picture with the names, the planets and the ways over it, and looking around in it.
 // The panel has all of it in words, so the keyboard and a screen reader go there
-import { Ship, matrixOf, projected } from './ship.js';
+import { CLOSE, LOOKS_DOWN, Ship, matrixOf, projected } from './ship.js';
 import { angleAt, beltOf, onBelt, onOrbit, orbitsOf } from './orbits.js';
+import { legsOf, starsOf, viewOf } from './road_view.js';
 import { narrow } from './sheets.js';
-import { Picture, line, unpacked } from './sky_picture.js';
+import { Picture, line, strip, unpacked } from './sky_picture.js';
 
 // The room the panel takes on a wide screen, in pixels
 const PANEL = 440;
 const WAY = [1, .82, .4], SIGNAL = [1, .4, .35], ROAD = [1, .5, .42], COURSE = [.26, .8, .78];
 const HERE = [1, .8, .35], YOURS = [.95, .88, .7], NOT_YOURS = [.38, .62, .66];
+// The line of a journey and of a set, and what was chosen of it
+const [TRAVELLED, SET, CHOSEN] = [[1, .42, .34], [.68, .58, 1], [1, .8, .3]];
 const ALONG = {
     course: 'On your course', person: 'Along a musician', signal: 'To an unknown signal', home: 'To a guest of this record', song: 'Along a song', studio: 'Along a studio', label: 'Along a label',
 };
@@ -49,6 +52,7 @@ export class Sky {
         this.words = root.querySelector('.sky-flight');
         this.aside = [0, 0];
         this.here = null;
+        this.road = null;
         this.planets = [];
         this.ways = [];
         this.names = Array.from({ length: 24 }, () => {
@@ -114,9 +118,53 @@ export class Sky {
         this._turnToWays();
     }
 
+    // Shows a road from a distance, with its stops as the server gives them. `room` is the panel next to or below it, and `choose` hears which stop
+    // was chosen. Where the ship was is kept
+    showRoad(stops, isSet, room, choose) {
+        if (this.isFlying || !this.here) return;
+        // From afar there is no view to keep. On the way back from a road it is the view that the ship goes to
+        const back = this.road ? this.road.back : this.isFar ? null : { ...(this.ship.glide?.to ?? this.ship.view), focus: this.star };
+        this.chosen = null;
+        this.isFar = false;
+        this.road = { stops, isSet, room, choose, back, stars: starsOf(stops), at: null };
+        this.picture.setVisited(this.road.stars.map(star => star.place));
+        this._lines();
+        const places = this.road.stars.map(star => this.at(star.place));
+        if (places.length) this.ship.glideTo(this._viewOf(places), 2200);
+    }
+
+    _viewOf(places) {
+        const { left, top, right, bottom } = this.free, high = Math.tan(.5) * .82 * (bottom - top) / innerHeight;
+        return viewOf(places, this.ship.yaw, Math.tan(.5) * .82 * (right - left) / innerHeight, high);
+    }
+
+    // A stop of the road: its star in the middle, and the lines to it and from it stand out
+    chooseStop(at, words) {
+        const stop = this.road.stops[at];
+        this.road.at = at;
+        this.chosen = stop.place === null ? null : { nth: stop.place };
+        if (this.chosen) {
+            this.tag.replaceChildren(...words);
+            this.ship.glideTo({ ...this.ship.view, focus: this.at(stop.place), distance: Math.min(this.ship.wanted, 260) }, 1100);
+        }
+        this._lines();
+    }
+
+    // No road any more. The ship goes back to what it left, unless a flight or another place follows
+    endRoad(isBack) {
+        if (!this.road) return;
+        const { back } = this.road;
+        this.road = this.chosen = null;
+        this.picture.setVisited([...this.here.road.map(([star]) => star), this.here.star.nth]);
+        this._lines();
+        this.ship.rest = null;
+        if (isBack) this.ship.glideTo(back ?? { focus: this.star, yaw: this.ship.yaw, pitch: LOOKS_DOWN, distance: CLOSE }, 1900, true);
+    }
+
     // Flies to a star. Says on the way what ties the two, and gives a promise for when it is there
     fly({ star, name, kind, why, also, from, also_by: alsoBy, to, isHidden }) {
         this.chosen = null;
+        this.endRoad(false);
         this.seeAll(false);
         const words = [element('p', 'explorer-kind', ALONG[kind] ?? 'On your way'), element('h2', '', why)];
         if (also) words.push(element('p', '', `Also: ${also}`));
@@ -166,6 +214,13 @@ export class Sky {
     // The ways, and the road that you came along
     _lines() {
         const lines = [];
+        if (this.road) {
+            const { stops, at, isSet } = this.road;
+            this.picture.setRoad(legsOf(stops, at, star => this.at(star)).flatMap(({ from, to, strong, isChosen }) => strip(from, to, isChosen ? CHOSEN : isSet ? SET : TRAVELLED, strong)));
+            this.picture.setWays([]);
+            return;
+        }
+        this.picture.setRoad([]);
         const road = this.here?.road ?? [];
         road.forEach(([star, isJump], nth) => { if (nth && !isJump) lines.push(...line(this.at(road[nth - 1][0]), this.at(star), ROAD, .75)); });
         if (this.here && !this.isFlying) for (const way of this.here.ways) lines.push(...line(this.star, this.at(way.star), way.isHidden ? SIGNAL : way.kind === 'course' ? COURSE : WAY, .8, .18));
@@ -196,10 +251,12 @@ export class Sky {
     _frame(now) {
         // A slow frame is a slow picture, and no jump
         const time = Math.min(50, now - this.last);
-        // But a flight takes as long as it takes
-        this.ship.step(this.isFlying ? now - this.last : time);
+        // But a flight takes as long as it takes, and so does the way to the road and back
+        this.ship.step(this.isFlying || this.ship.glide ? now - this.last : time);
         this.last = now;
         this.picture.fit();
+        // All others step back, but stay
+        this.picture.dim += ((this.road ? .3 : 1) - this.picture.dim) * (isCalm ? 1 : Math.min(1, time * .004));
         this._makeRoom(time);
         const { width, height } = this.canvas;
         this.matrix = matrixOf(this.ship, width, height, this.aside);
@@ -214,10 +271,10 @@ export class Sky {
 
     // The room for the panel is made during the flight, and not when it appears
     _makeRoom(time) {
-        const hasPanel = !this.isFar && (this.here || this.isFlying), slow = isCalm ? 1 : Math.min(1, time * .0022);
+        const hasPanel = !this.isFar && !this.road && (this.here || this.isFlying), slow = isCalm ? 1 : Math.min(1, time * .0022);
         const { left, top, right, bottom } = this.free;
         // On a phone the star is in the middle of what the video leaves
-        const wanted = !hasPanel ? [0, 0] : isNarrow() ? [(left + right) / innerWidth - 1, 1 - (top + bottom) / innerHeight] : [-126 / innerWidth, 0];
+        const wanted = this.road ? [(left + right) / innerWidth - 1, 1 - (top + bottom) / innerHeight] : !hasPanel ? [0, 0] : isNarrow() ? [(left + right) / innerWidth - 1, 1 - (top + bottom) / innerHeight] : [-126 / innerWidth, 0];
         this.aside = this.aside.map((value, axis) => value + (wanted[axis] - value) * slow);
     }
 
@@ -235,7 +292,7 @@ export class Sky {
     // The orbits and the belt. From afar there is only the star
     _around(now) {
         const distance = this.ship.distance, time = isCalm ? 0 : now;
-        const isNear = this.here && !this.isFlying && this.orbits?.length;
+        const isNear = this.here && !this.isFlying && !this.road && this.orbits?.length;
         const shows = (until, slow) => isNear ? Math.min(1, (now - this.landed) / slow) * between(0, (until - distance) / 20, 1) : 0;
         const orbits = [], dots = [];
         const strong = shows(45, 900), dotted = shows(60, 1400), size = this.size;
@@ -274,7 +331,7 @@ export class Sky {
 
     _placePlanets(now) {
         this.planets.forEach((planet, nth) => {
-            const orbit = this.orbits[nth], isShown = this.here && !this.isFlying && this.ship.distance <= 40;
+            const orbit = this.orbits[nth], isShown = this.here && !this.isFlying && !this.road && this.ship.distance <= 40;
             const [x, y, deep] = isShown ? this._in(onOrbit(orbit, angleAt(orbit, isCalm ? 0 : now), this.star, this.size)) : [0, 0, 0];
             planet.hidden = deep < .3;
             if (planet.hidden) return;
@@ -287,12 +344,26 @@ export class Sky {
     // What is free of the panel, and on a phone of the video and the buttons
     get free() {
         const hasPanel = this.here && !this.isFar;
+        if (this.road) return this._freeOfRoad;
         if (!isNarrow()) return { left: 0, top: 70, right: hasPanel ? innerWidth - PANEL : innerWidth - 20, bottom: innerHeight - 30 };
         const video = this.screen?.getBoundingClientRect(), isWide = innerWidth > innerHeight;
         return {
             left: isWide && video?.width ? video.right : 0, top: !isWide && video?.width ? video.bottom : 8,
             right: innerWidth, bottom: innerHeight - (hasPanel || this.isFar ? TABS : 0),
         };
+    }
+
+    // Here the whole line has to be in view, so the video does not lie over it
+    get _freeOfRoad() {
+        // The list is next to the map, or below it on a phone that is upright
+        const list = this.road.room.getBoundingClientRect(), video = this.screen?.getBoundingClientRect(), isBelow = list.left < innerWidth / 4;
+        const all = { left: 0, top: isNarrow() ? 0 : 70, right: isBelow ? innerWidth : list.left, bottom: isBelow ? list.top : innerHeight };
+        if (!video?.width) return all;
+        if (isBelow) return { ...all, top: video.bottom };
+        // What is next to the video, or above it where that is more
+        const next = { ...all, left: video.right }, above = { ...all, bottom: video.top };
+        const size = room => Math.max(0, room.right - room.left) * Math.max(0, room.bottom - room.top);
+        return size(next) >= size(above) ? next : above;
     }
 
     // The video lies over the sky, and nothing over the video
@@ -307,7 +378,7 @@ export class Sky {
         const least = [start + 90, above + 25], most = [right - 90, bottom - 20];
         const middle = isNarrow() ? [(start + right) / 2, (above + bottom) / 2] : [right / 2, bottom / 2];
         this.ways.forEach((label, nth) => {
-            label.hidden = this.isFlying || this.isFar;
+            label.hidden = this.isFlying || this.isFar || !!this.road;
             if (label.hidden) return;
             const [x, y, deep] = this._in(this.at(this.here.ways[nth].star));
             let to = [x - middle[0], y - middle[1]];
@@ -346,8 +417,16 @@ export class Sky {
 
     _chooseNames() {
         const { left, top, right, bottom } = this.free, found = [], kept = [];
-        // On a phone they would run into those of the ways
-        if (!this.isFlying && !(isNarrow() && this.here && !this.isFar)) {
+        const fits = ([x, y, deep], edge) => deep > 0 && x > left + edge && x < right - edge && y > top && y < bottom && !this._isCovered(x, y, [60, 24]);
+        if (this.road) {
+            // All it is about are the stars you were at: where you are first, and then the last ones
+            for (const star of this.road.stars) {
+                const place = this._in(this.at(star.place)), isHere = star.place === this.here.star.nth;
+                star.label ??= { nth: star.place, name: star.name, isHere, at: star.at };
+                if (fits(place, 10)) found.push({ star: star.label, x: place[0], y: place[1], weight: isHere ? Infinity : star.at });
+            }
+        } else if (!this.isFlying && !(isNarrow() && this.here && !this.isFar)) {
+            // On a phone they would run into those of the ways
             for (const star of this.about.own) {
                 if (star.nth === this.here?.star.nth) continue;
                 const [x, y, deep] = this._in(this.at(star.nth));
@@ -355,8 +434,9 @@ export class Sky {
             }
         }
         found.sort((one, other) => other.weight - one.weight);
+        const most = this.road ? isNarrow() ? 8 : 24 : isNarrow() ? 6 : 15;
         for (const one of found) {
-            if (kept.length >= (isNarrow() ? 6 : 15)) break;
+            if (kept.length >= most) break;
             if (!kept.some(other => Math.abs(other.x - one.x) < 120 && Math.abs(other.y - one.y) < 20)) kept.push(one);
         }
         // Who has a name already keeps it
@@ -369,6 +449,7 @@ export class Sky {
                 name.textContent = name.star.name;
             }
             name.hidden = !name.star;
+            name.classList.toggle('is-here', !!name.star?.isHere);
         }
     }
 
@@ -392,12 +473,16 @@ export class Sky {
         const [x, y, deep] = this.chosen && !this.isFlying ? this._in(this.at(this.chosen.nth)) : [0, 0, -1];
         this.tag.hidden = deep < 0;
         if (this.tag.hidden) return;
-        const half = this.tag.offsetHeight / 2, { left, top } = this.free;
-        this._put(this.tag, between(left + 150, x, innerWidth - 150), Math.max(top + half, y - 16 - half));
+        const { left, top, right } = this.free, most = this.road ? right : innerWidth;
+        this.tag.style.maxWidth = `min(19rem, ${Math.round(most - left - 8)}px)`;
+        const half = this.tag.offsetHeight / 2, side = this.tag.offsetWidth / 2 + 4;
+        this._put(this.tag, between(left + side, x, most - side), Math.max(top + half, y - 16 - half));
     }
 
     _choose(star) {
-        if (star && !this.isFlying) this.travel({ star });
+        if (!star || this.isFlying) return;
+        if (this.road) this.road.choose(star.at);
+        else this.travel({ star });
     }
 
     _listen() {
@@ -449,7 +534,7 @@ export class Sky {
 
     // The dot of the belt at a place on the screen
     _dotAt([x, y]) {
-        if (!this.here || this.isFlying || this.ship.distance > 60 || !this.belt) return null;
+        if (!this.here || this.isFlying || this.road || this.ship.distance > 60 || !this.belt) return null;
         const time = isCalm ? 0 : performance.now();
         let best = null, near = 11;
         for (const dot of this.belt.dots) {
@@ -467,6 +552,14 @@ export class Sky {
 
     _pick(at) {
         if (this.isFlying) return;
+        if (this.road) {
+            const near = this.road.stars.map(star => {
+                const [x, y, deep] = this._in(this.at(star.place));
+                return { star, far: deep > 0 ? Math.hypot(x - at[0], y - at[1]) : Infinity };
+            }).sort((one, other) => one.far - other.far)[0];
+            if (near?.far < 24) this.road.choose(near.star.at);
+            return;
+        }
         const dot = this._dotAt(at);
         if (dot) {
             this.travel({ album: dot });

@@ -13,7 +13,7 @@
   {% if way.at and way.to %}<span class="way-titles">From <cite>{{ way.at.title }}</cite>{% if way.at.also_by %}, also by {{ way.at.also_by }},{% endif %} to <cite>{{ way.to.title }}</cite></span>{% endif %}
 {%- endmacro %}
 
-<section class="explorer-panel" aria-labelledby="star" data-star="{{ star.id_star }}" data-type="{{ album.type }}" data-id="{{ album.id_album }}" data-name="{{ star.name }}">
+<section class="explorer-panel" aria-labelledby="star" data-star="{{ star.id_star }}" data-type="{{ album.type }}" data-id="{{ album.id_album }}" data-name="{{ star.name }}"{% if has_road %} data-road{% endif %}>
   {% if wrong %}{% include 'explorer/wrong.html' %}{% endif %}
   <p class="explorer-kind">{{ 'One of yours' if star.qty_own else 'Not in your collection' }}</p>
   <h1 id="star" tabindex="-1">{{ star.name }}</h1>

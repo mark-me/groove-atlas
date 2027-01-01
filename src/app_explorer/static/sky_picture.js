@@ -12,7 +12,7 @@ layout(location=1) in vec4 colour;
 layout(location=2) in float radius;
 layout(location=3) in float visited;
 uniform mat4 matrix;
-uniform float size, bright;
+uniform float size, bright, dim;
 out vec3 tint;
 out float strength, middle;
 void main() {
@@ -21,7 +21,7 @@ void main() {
     float wide = radius * size / deep;
     gl_PointSize = wide < 14. ? max(wide, 1.9) : 14. + (min(wide, 200.) - 14.) * .32;
     tint = colour.rgb;
-    strength = min(1., (visited > .5 ? 1. : colour.a) * bright) * clamp(wide / 1.6, .55, 1.) * smoothstep(.4, 3., deep);
+    strength = (visited > .5 ? 1. : dim) * min(1., (visited > .5 ? 1. : colour.a) * bright) * clamp(wide / 1.6, .55, 1.) * smoothstep(.4, 3., deep);
     middle = visited > .5 ? 1. : colour.a;
 }`, `#version 300 es
 precision highp float;
@@ -47,6 +47,35 @@ precision highp float;
 in vec4 tint;
 out vec4 light;
 void main() { light = vec4(tint.rgb * tint.a, tint.a); }`];
+
+// A line of more than a pixel, which WebGL has not: two triangles along it. Each corner knows both ends, and on which side it is
+const ROAD = [`#version 300 es
+layout(location=0) in vec3 place;
+layout(location=1) in vec3 other;
+layout(location=2) in vec4 colour;
+layout(location=3) in float side;
+uniform mat4 matrix;
+uniform vec2 screen;
+uniform float wide;
+out vec4 tint;
+// What is behind the eye would be mirrored, so such an end moves along the line to just before it
+vec4 before(vec4 one, vec4 two) { return one.w < .1 && two.w > .1 ? mix(one, two, (.1 - one.w) / (two.w - one.w)) : one; }
+void main() {
+    vec4 far = matrix * vec4(other, 1.), near = matrix * vec4(place, 1.);
+    vec4 here = before(near, far), there = before(far, near);
+    vec2 along = (there.xy / there.w - here.xy / here.w) * screen;
+    vec2 across = length(along) > .001 ? normalize(vec2(-along.y, along.x)) : vec2(0.);
+    gl_Position = here + vec4(across * side * wide / screen * here.w, 0., 0.);
+    tint = colour;
+}`, LINE[1]];
+
+// The corners of such a line, for `setRoad`
+export function strip(from, to, colour, strong) {
+    const corner = (one, other, side) => [...one, ...other, ...colour, strong, side];
+    // Seen from the other end, the same side is the other one
+    const [a, b, c, d] = [corner(from, to, 1), corner(from, to, -1), corner(to, from, -1), corner(to, from, 1)];
+    return [...a, ...b, ...c, ...b, ...c, ...d];
+}
 
 // The places of the stars, and how each looks, from what the server sends: analytics/sky.py says what is in it
 export function unpacked(bytes, { qty, step, genres }) {
@@ -82,10 +111,14 @@ export class Picture {
         this.gl = gl;
         this.star = this._program(STAR);
         this.lineOf = this._program(LINE);
+        this.roadOf = this._program(ROAD);
+        // How bright the stars are where you were not, from 0 to 1
+        this.dim = 1;
         this.qty = 0;
         this.ways = this._kept([[0, 3], [1, 4]]);
         this.orbits = this._kept([[0, 3], [1, 4]]);
         this.belt = this._kept([[0, 3], [1, 4], [2, 1]]);
+        this.road = this._kept([[0, 3], [1, 3], [2, 4], [3, 1]]);
     }
 
     _program(sources) {
@@ -99,7 +132,7 @@ export class Picture {
         });
         gl.linkProgram(program);
         const at = name => gl.getUniformLocation(program, name);
-        return { program, matrix: at('matrix'), size: at('size'), bright: at('bright') };
+        return { program, matrix: at('matrix'), size: at('size'), bright: at('bright'), dim: at('dim'), screen: at('screen'), wide: at('wide') };
     }
 
     // Room for numbers that change, with how many of them each part of a point takes
@@ -148,6 +181,7 @@ export class Picture {
 
     setWays(lines) { this._fill(this.ways, lines); }
     setOrbits(lines) { this._fill(this.orbits, lines); }
+    setRoad(strips) { this._fill(this.road, strips); }
     setBelt(dots) { this._fill(this.belt, dots); }
 
     // As many pixels as the screen has, two for each of the page at most
@@ -167,10 +201,16 @@ export class Picture {
         gl.useProgram(this.lineOf.program);
         gl.uniformMatrix4fv(this.lineOf.matrix, false, matrix);
         for (const kept of [this.ways, this.orbits]) this._show(kept, gl.LINES);
+        gl.useProgram(this.roadOf.program);
+        gl.uniformMatrix4fv(this.roadOf.matrix, false, matrix);
+        gl.uniform2f(this.roadOf.screen, this.canvas.width, this.canvas.height);
+        gl.uniform1f(this.roadOf.wide, 2.5 * this.canvas.width / innerWidth);
+        this._show(this.road, gl.TRIANGLES);
         gl.useProgram(this.star.program);
         gl.uniformMatrix4fv(this.star.matrix, false, matrix);
         gl.uniform1f(this.star.size, this.canvas.height * 1.05);
         gl.uniform1f(this.star.bright, 1 + Math.min(2.6, distance / 260));
+        gl.uniform1f(this.star.dim, this.dim);
         gl.vertexAttrib1f(3, 0);
         this._show(this.belt, gl.POINTS);
         if (this.stars) this._show(this.stars, gl.POINTS);

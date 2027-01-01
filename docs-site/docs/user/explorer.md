@@ -34,6 +34,7 @@ Around the page are all the stars. Yours are lit, in the colour of their genre. 
 - **Look around** by dragging, and scroll or pinch to come closer.
 - **Another light** first says who it is. **Fly** takes you there.
 - **See it all** shows the whole universe, with the way you came.
+- **The road travelled** shows [where you have been](#road).
 
 If your device asks for less movement, you are there without a flight. When the browser cannot draw the sky, the page has everything too.
 
@@ -80,6 +81,19 @@ A journey is one record leading to the next, and so is an evening behind the tur
 - **Which track is it?** The title of a video is free text, so the window asks. The track it names is chosen already, and when that is not clear, none is. The last choice is the name of the video, for a track that is not on your pressing.
 - **A record you do not have** goes in once you allow that for the set, as one to find.
 
+## 🛤️ The road travelled {#road}
+
+From the second star on, **The road travelled** shows your whole journey: a red line through the universe along every star you were at, next to your [logbook](#logbook).
+
+- **Choose a stop** in the list, or its star. It says why you went there, and the lines to it and from it turn yellow. **Fly** takes you back to it, on the same album.
+- **Earlier** and **Later** follow the road stop by stop.
+- **A whole line** is a way you took, and a dotted one is where you chose the star yourself. The last flights are the brightest.
+- **A star where you were more than once** says how often, and stands for the last time.
+- **Go on** brings you back to what you left, and so does ++escape++. Looking at the road changes nothing in your journey, and the music plays on.
+- **Your sets** are there too: choose one above the list, and a violet line goes along its artists in the order you play them. It is whole where something ties two tracks, and dotted where nothing is known.
+
+On a phone the map is above and the list below it.
+
 ## 📱 On a phone {#phone}
 
 The sky fills the screen, with four buttons at the bottom.
@@ -87,13 +101,13 @@ The sky fills the screen, with four buttons at the bottom.
 - **Sky** is the star with its albums. Choose the name of a way to fly there.
 - **Record** has the album where you are and the others of the artist.
 - **Ways** has the five ways, each with its reason, and your course.
-- **Menu** has the other buttons and the logbook.
+- **Menu** has the other buttons, and the logbook as [the road travelled](#road).
 - **To a set** is for what you hear.
 - **Close video** gives its room to the sky. It is then silent too, as YouTube allows no sound without its picture. **Show video** brings it back, and your choice is kept.
 
 ## 📓 The logbook {#logbook}
 
-Below the ways, or on a phone under **Menu**, is every stop, the last one first, with why you went there. Choose one to go back to it, on the same album.
+Every stop is in it, the last one first, with why you went there. Choose one to go back to it, on the same album. It is next to the map of [the road travelled](#road), and below the ways at your first star, or when your browser cannot draw the sky.
 
 - **It stays**, also after a load, and is the same on each of your devices. It is in [`journey.yml`](installation.md#storage), next to your collection.
 - **Leave from somewhere else** chooses another artist, also one you do not have. Your logbook goes on.

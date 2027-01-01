@@ -6,7 +6,7 @@ icon: lucide/route
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.23.0](../roadmap.md#v0230) | In progress | [#433](https://github.com/mark-me/groove-atlas/issues/433) | [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) |
+| [v0.23.0](../roadmap.md#v0230) | Done | [#433](https://github.com/mark-me/groove-atlas/issues/433) | [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) |
 
 ## Why
 
@@ -75,22 +75,24 @@ A journey is a story of one record leading to the next, and so is an evening as 
 
 ## Done when
 
-- [ ] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
-- [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
-- [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
+- [x] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
+- [x] The whole road is in view, on a wide screen and on a phone, also with 300 stops
+- [x] Choosing a stop in the list and on the map gives the same, and its line is in view
 - [x] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track or more than one, checked by a test
 - [x] A course leads to its goal when there is a way, and says so when there is none, checked by a test
 - [x] A record that is not yours goes in a set only after you allow it, as in [Sets](sets.md), checked by a test
-- [ ] Everything can be done with the keyboard, and it works on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] Everything can be done with the keyboard, and it works on a screen of 360 pixels wide
+- [x] The user guide describes it
 
-## How it could be built {#how}
+## How it is built {#how}
 
 ### The road on the map
 
-- **Store the album with each stop**, and whether the way was chosen or set as a course. The line and the way back both need it.
-- **A line in WebGL is one pixel wide.** The trial draws the road five times, a pixel apart. A strip of triangles is better.
-- **The side to look from**: try 48 directions, work out for each how far the ship has to go back for all stops to fit, and take the nearest.
+- **Each stop has its album**, and whether the way was chosen or not. The line and the way back both need it.
+- **A line in WebGL is one pixel wide.** The trial drew the road five times, a pixel apart. In the app each line is two triangles, so it is as wide at each distance.
+- **The side to look from**: of 48 directions the app works out how far the ship has to go back for all stops to fit, and takes the nearest. It turns only for one that is clearly better.
+- **Nothing lies over the line.** It gets the room between the sound and the list, or that above the sound when that is more.
+- **With the sky the logbook is next to the map alone**, from the second star on. Without it, it is below the ways as before.
 
 ### Finding a course
 

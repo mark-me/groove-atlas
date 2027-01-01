@@ -1,6 +1,7 @@
 // The explorer: each place you choose comes on the page without loading it anew, and is a stop of the logbook.
 // Without this the links work too, and the logbook stays as it is. Behind it is the sky, when the browser can draw it
 import { Sky } from './sky.js';
+import { Road } from './road.js';
 import { Sheets, narrow } from './sheets.js';
 import { Sound } from './sound.js';
 
@@ -13,6 +14,7 @@ let chosen = 0;
 let keeping = Promise.resolve();
 let sky = null;
 let sheets = null;
+let road = null;
 const sound = place && new Sound(document.getElementById('sound'), () => sky?.flight ?? null);
 // The window to choose a track in says which one you hear, when that is of the album where you are. Before sets.js opens it
 document.addEventListener('click', event => {
@@ -21,6 +23,7 @@ document.addEventListener('click', event => {
 }, true);
 const goals = document.getElementById('course');
 const seeAll = document.getElementById('see-all');
+const seeRoad = document.getElementById('see-road');
 
 // Back leads to the page someone came from, also after going from star to star
 const from = document.referrer && new URL(document.referrer);
@@ -42,6 +45,8 @@ function say(text) {
 // choices the first is none. With a `trip` the ship flies there, and the page is asked for meanwhile
 async function go(address, isStop, focus, trip = null) {
     const nth = ++chosen;
+    // It makes room for where you go: a flight leaves from there
+    road?.close(!trip);
     const hadLog = document.getElementById('log')?.open;
     place.setAttribute('aria-busy', 'true');
     let problem = 'The app cannot be reached. You are still where you were.';
@@ -123,6 +128,7 @@ async function keep(address, nth) {
         const hasFocus = before?.contains(document.activeElement);
         if (before) before.replaceWith(log);
         else place.querySelector('.provided').before(log);
+        place.querySelector('[data-star]').toggleAttribute('data-road', !!now.querySelector('[data-road]'));
         ready();
         if (hasFocus) document.getElementById('log-title').focus();
     } catch {
@@ -164,6 +170,9 @@ function ready() {
     if (course) course.hidden = !goals?.showModal;
     const add = document.getElementById('add-album');
     if (add) add.hidden = !goals?.showModal;
+    // The road is the logbook too, from the second star on
+    seeRoad.hidden = !road || !place.querySelector('[data-road]');
+    document.getElementById('explorer').classList.toggle('has-road', !seeRoad.hidden);
 }
 
 // Sets a course to a star, or drops it. The ways are then others, and where you are is the same
@@ -241,6 +250,10 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         // With something open it only closes that
         if (sky?.isFlying) return;
+        if (road?.isOpen) {
+            road.close(true);
+            return;
+        }
         if (seeAll.getAttribute('aria-pressed') === 'true') {
             seeAll.click();
             return;
@@ -261,6 +274,38 @@ document.addEventListener('keydown', event => {
     else if (event.key.toLowerCase() === 'o') document.getElementById('other-ways')?.click();
 });
 
+function addRoad() {
+    const root = document.getElementById('road');
+    let scrolled = 0;
+    road = new Road(root, sky, {
+        say,
+        fly: (stop, isSet) => go(`/explore/${stop.type}/${stop.id}?kind=back`, true, 'star', { star: stop.place, name: stop.name, why: `${isSet ? 'For your set: ' : 'Back to '}${stop.name}` }),
+        onOpen() {
+            scrolled = place.querySelector('.explorer-panel').scrollTop;
+            seeAll.setAttribute('aria-pressed', false);
+            seeRoad.setAttribute('aria-pressed', true);
+            place.hidden = true;
+            sheets.show('road');
+        },
+        onClose(isBack) {
+            seeRoad.setAttribute('aria-pressed', false);
+            sheets.show('sky');
+            place.hidden = false;
+            place.querySelector('.explorer-panel').scrollTop = scrolled;
+            if (isBack) (narrow.matches ? sheets.buttons[0] : seeRoad).focus({ preventScroll: true });
+        },
+    });
+    seeRoad.addEventListener('click', () => {
+        if (sky.isFlying) return;
+        if (road.isOpen) road.close(true);
+        else road.open();
+    });
+    root.addEventListener('click', event => {
+        const begin = event.target.closest('[data-begin]');
+        if (begin) beginAgain(begin);
+    });
+}
+
 // The panel is there at once, and the sky when all stars are
 const root = document.getElementById('sky');
 Sky.on(root, travel).then(found => {
@@ -272,9 +317,12 @@ Sky.on(root, travel).then(found => {
     if (!place) return;
     sheets = new Sheets(document.getElementById('explorer'), document.getElementById('sound'), () => { if (!sky.isFlying) lookAround(false); });
     sky.show(here());
+    addRoad();
+    ready();
     seeAll.hidden = false;
     seeAll.addEventListener('click', () => {
         if (sky.isFlying) return;
+        road.close(false);
         lookAround(seeAll.getAttribute('aria-pressed') !== 'true');
         sheets.show('sky');
     });

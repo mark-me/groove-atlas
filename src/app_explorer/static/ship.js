@@ -5,7 +5,7 @@ export const CLOSE = 11, FAR = 900;
 // It waits at most so many milliseconds for the sound, in open space: from this part of the flight it goes down to this pace
 const [WAITS, SLOWS, LEAST] = [5000, .25, .06];
 // The height from which it looks at a star, in radians
-const LOOKS_DOWN = .52;
+export const LOOKS_DOWN = .52;
 
 const mix = (one, other, part) => one + (other - one) * part;
 const between = (least, value, most) => Math.min(most, Math.max(least, value));
@@ -34,6 +34,9 @@ export class Ship {
         this.at = null;
         this.flight = null;
         this.isHeld = false;
+        // A movement to another view of the same sky, and what it then looks at, when that is not the star
+        this.glide = null;
+        this.rest = null;
         // How far it still has to turn, and how fast it does
         this.toTurn = 0;
         this.turning = 0;
@@ -49,8 +52,23 @@ export class Ship {
         return this.flight?.part ?? null;
     }
 
+    // What is in view now, to come back to
+    get view() {
+        return { focus: [...this.focus], yaw: this.yaw, pitch: this.pitch, distance: this.wanted };
+    }
+
+    // Goes to another view in so many milliseconds. `isBack` is for one at the star, and any other stays what it looks at
+    glideTo(view, time, isBack = false) {
+        if (this.flight) return;
+        this.toTurn = this.turning = 0;
+        this.isFar = false;
+        this.rest = isBack ? null : [...view.focus];
+        this.wanted = view.distance;
+        this.glide = { from: { ...this.view, distance: this.distance }, to: { ...view, yaw: this.yaw + turned(view.yaw - this.yaw) }, passed: 0, time: this.isCalm ? 1 : time };
+    }
+
     hangAt(star) {
-        this.flight = null;
+        this.flight = this.glide = this.rest = null;
         this.at = [...star];
         this.focus = [...star];
         this.distance = this.wanted = CLOSE;
@@ -66,6 +84,7 @@ export class Ship {
         const side = Math.atan2(from[0] - star[0], from[2] - star[2]);
         const back = backwards(side, LOOKS_DOWN);
         this.toTurn = this.turning = 0;
+        this.glide = this.rest = null;
         this.flight = {
             from, to: star.map((value, axis) => value + back[axis] * CLOSE), star: [...star], onArrival, part: 0, pace: 1, waited: 0, isWaiting: false,
             time: this.isCalm ? 1 : 6500 + Math.min(4000, far * 10), up: Math.min(45, far * .1),
@@ -82,18 +101,23 @@ export class Ship {
 
     drag(right, down) {
         if (this.flight) return;
+        this.glide = null;
         this.toTurn = 0;
         this.yaw -= right * .005;
         this.pitch = between(-1.45, this.pitch + down * .005, 1.45);
     }
 
     zoom(times) {
-        if (!this.flight) this.wanted = between(5, this.wanted * times, 1500);
+        if (this.flight) return;
+        this.glide = null;
+        // A long road can be seen from farther away
+        this.wanted = between(5, this.wanted * times, Math.max(1500, this.wanted));
     }
 
     // To all there is, and back
     seeAll(isAll) {
         if (this.flight) return;
+        this.glide = this.rest = null;
         this.isFar = isAll;
         this.wanted = isAll ? FAR : CLOSE;
         this.pitch = isAll ? .75 : LOOKS_DOWN;
@@ -102,6 +126,7 @@ export class Ship {
     // So many milliseconds later
     step(time) {
         if (this.flight) this._fly(time);
+        else if (this.glide) this._glide(time);
         else this._hang(time);
     }
 
@@ -133,10 +158,19 @@ export class Ship {
         flight.onArrival?.();
     }
 
+    _glide(time) {
+        const { from, to } = this.glide;
+        this.glide.passed += Math.min(250, time);
+        const part = Math.min(1, this.glide.passed / this.glide.time), way = eased(part);
+        for (const name of ['yaw', 'pitch', 'distance']) this[name] = mix(from[name], to[name], way);
+        this.focus = from.focus.map((value, axis) => mix(value, to.focus[axis], way));
+        if (part === 1) this.glide = null;
+    }
+
     _hang(time) {
         const near = this.isCalm ? 1 : Math.min(1, time * .006), calm = this.isCalm ? 1 : Math.min(1, time * .004);
         this.distance += (this.wanted - this.distance) * near;
-        const target = this.isFar || !this.at ? [0, 0, 0] : this.at;
+        const target = this.rest ?? (this.isFar || !this.at ? [0, 0, 0] : this.at);
         this.focus = this.focus.map((value, axis) => value + (target[axis] - value) * calm);
         if (this.isHeld) {
             this.toTurn = this.turning = 0;

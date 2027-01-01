@@ -10,7 +10,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 
 What comes of a journey. No new load is needed.
 
-- **The road travelled**: your journey as a line through the universe, a course to an artist you name, and tracks for a set on your way · [Design](features/road-travelled.md) · [#433](https://github.com/mark-me/groove-atlas/issues/433)
+- ✅ **The road travelled**: your journey as a line through the universe, a course to an artist you name, and tracks for a set on your way · [Design](features/road-travelled.md) · [#433](https://github.com/mark-me/groove-atlas/issues/433)
 
 ## v0.24.0 · With guests {#v0240}
 
