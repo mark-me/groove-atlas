@@ -315,6 +315,12 @@ main .explorer-album h2::before {
     opacity: 1;
 }
 
+.sky-name.is-here {
+    color: var(--groove-yellow);
+    font-weight: 700;
+    opacity: 1;
+}
+
 .sky-way {
     z-index: 1200;
     max-width: 15rem;
@@ -480,6 +486,73 @@ main .sky-flight h2::before {
     margin: auto;
 }
 
+/* The road travelled: the list next to the map */
+.has-sky .has-road .explorer-place .explorer-log {
+    display: none;
+}
+
+/* Earlier and Later stay, however far down the list */
+.road-steps {
+    position: sticky;
+    top: -1.25rem;
+    z-index: 1;
+    margin: 0 -.25rem;
+    padding: .5rem .25rem;
+    background: var(--groove-panel);
+}
+
+.explorer-road {
+    scroll-padding: 7.5rem 0 1rem;
+}
+
+.road-of {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    margin: .75rem 0;
+    white-space: nowrap;
+}
+
+.road-list {
+    margin: 1rem 0;
+    padding-left: 2.25rem;
+}
+
+.road-list li {
+    margin-bottom: .25rem;
+}
+
+.road-list button {
+    /* Or its number is at its last line */
+    vertical-align: top;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .375rem .75rem;
+    border: 1px solid transparent;
+    border-radius: .75rem;
+    background: none;
+    color: inherit;
+    text-align: left;
+}
+
+.road-list button:hover {
+    border-color: var(--groove-line);
+}
+
+.road-list button[aria-current] {
+    border-color: var(--groove-yellow);
+}
+
+.road-list span {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.road-list button:focus-visible {
+    outline: 3px solid #FFFFFF;
+}
+
 /* What you hear, at the bottom on the left */
 .explorer-sound {
     margin-bottom: 1rem;
@@ -623,6 +696,7 @@ main .sky-flight h2::before {
     [data-sheet=ways] .explorer-panel > :not(.explorer-to),
     [data-sheet=menu] .explorer-panel > :not(.explorer-log),
     [data-sheet=menu] .explorer-panel:not(:has(.explorer-log)),
+    .has-road[data-sheet=menu] .explorer-panel,
     .has-sky [data-sheet]:not([data-sheet=menu]) .explorer-bar {
         display: none;
     }
@@ -653,6 +727,16 @@ main .sky-flight h2::before {
     [data-sheet=menu] .explorer-log {
         margin: 0;
         border: 0;
+    }
+
+    /* The map above and the list below it. The video stays, with nothing but its picture */
+    .has-sky .explorer[data-sheet=road] .explorer-road {
+        top: 60dvh;
+        bottom: .5rem;
+    }
+
+    .has-sky .explorer[data-sheet=road] .explorer-sound > :not(.sound-screen) {
+        display: none;
     }
 
     /* The other buttons, with the logbook above them */
@@ -734,6 +818,16 @@ main .sky-flight h2::before {
 
     .has-sky [data-sheet] .explorer-panel {
         top: .5rem;
+    }
+
+    .has-sky .explorer[data-sheet=road] .explorer-road {
+        top: .5rem;
+        left: 60vw;
+    }
+
+    /* There is no room for more, and the list has the rest */
+    .explorer[data-sheet=road] .sky-tag small {
+        display: none;
     }
 
     /* One line below the video, or the button is behind the others */

@@ -1,0 +1,25 @@
+{# The road travelled, for road.js: the list next to the line through the stars. Of a journey the last stop is first, and a set goes as it is played #}
+{% macro line(stop, nth) %}
+<li value="{{ stop.nth }}"><button type="button" data-stop="{{ nth }}"{% if stop.is_kept %} class="is-kept"{% endif %}>
+  <b>{{ stop.title if is_set else stop.name }}</b>{% if is_set %} <small>{{ 'around ' if stop.is_about }}{{ stop.begins }}</small>{% elif stop.place is none %} <small>No longer a star</small>{% elif stop.is_kept %} <small class="is-lit">On your list</small>{% endif %}
+  <span>{% if is_set %}{{ stop.name }}, {{ stop.record }}{% else %}{{ stop.why }}{% endif %}</span>
+  {% if is_set %}{% if nth %}<span>{{ stop.why or 'No known tie' }}</span>{% endif %}{% else %}<span class="way-titles"><cite>{{ stop.title }}</cite></span>{% endif %}
+</button></li>
+{% endmacro %}
+<h1 id="road-title">{{ road.name if is_set else 'The road travelled' }}</h1>
+{% if sets %}
+<label class="road-of">Show <select class="form-select" data-road-of>
+  <option value="">The road travelled</option>
+  {% for one in sets|reverse %}<option value="{{ one.id }}"{{ ' selected' if is_set and one.id == road.id }}>{{ one.name }}</option>{% endfor %}
+</select></label>
+{% endif %}
+{% if is_set %}<p>{{ road.stops|length }} track{{ 's' if road.stops|length != 1 }}. <a href="{{ url_for('sets.one', id_set=road.id) }}">Open the set</a></p>
+{% else %}<p>{{ road.qty_stars }} {{ 'star' if road.qty_stars == 1 else 'stars' }} in {{ road.flights }} {{ 'flight' if road.flights == 1 else 'flights' }}, {{ road.qty_others }} outside your collection. {{ road.qty_kept or 'No' }} {{ 'record' if road.qty_kept == 1 else 'records' }} on your list.</p>{% endif %}
+<p class="explorer-buttons road-steps"><button type="button" class="pill is-main" data-go-on>Go on</button> <button type="button" class="pill" data-step="-1">Earlier</button> <button type="button" class="pill" data-step="1">Later</button> <button type="button" class="pill" data-fly hidden>Fly</button></p>
+<p class="visually-hidden" role="status" data-said></p>
+<ol class="road-list">
+  {% for stop in road.stops if is_set %}{{ line(stop, loop.index0) }}{% endfor %}
+  {% if not is_set %}{% for stop in road.stops|reverse %}{{ line(stop, loop.revindex0) }}{% endfor %}{% endif %}
+</ol>
+{% if not is_set %}<p class="explorer-buttons"><a class="pill" href="{{ url_for('explorer.page', begin=1) }}">Leave from somewhere else</a> <button type="button" class="pill" data-begin="{{ url_for('explorer.begin') }}">Begin a new log</button></p>{% endif %}
+<script type="application/json" id="road-stops">{{ {'stops': road.stops, 'isSet': is_set}|tojson }}</script>

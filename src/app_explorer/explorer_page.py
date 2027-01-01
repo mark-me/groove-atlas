@@ -4,6 +4,7 @@ from flask import Blueprint, Response, abort, jsonify, redirect, render_template
 
 from app_explorer.analytics.course import Course
 from app_explorer.analytics.reasons import shown
+from app_explorer.analytics.road import Road
 from app_explorer.analytics.sky import Sky
 from app_explorer.analytics.sound import Sound
 from app_explorer.analytics.stars import Stars
@@ -11,6 +12,7 @@ from app_explorer.analytics.ways import KINDS, QTY_WAYS, Ways
 from app_explorer.asked_albums import album_at_discogs
 from app_explorer.course import CourseError, follow, load_course, set_course
 from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
+from app_explorer.sets import SetsError, load_sets
 from app_explorer.settings import load_installation
 from log_config import logging
 
@@ -96,9 +98,26 @@ def place(type_album: str, id_album: int):
         **found, sky=_for_the_sky(found, leads, stars.road(stops)) | {"course": course["places"] if course else []}, course=course,
         came=came or (shown[0] if is_last and shown[0]["why"] else None),
         ways=leads,
-        again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
+        has_road=len({stop["star"] for stop in stops}) > 1, again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
         title=f"{found['star']['name']} - The explorer",
     )
+
+
+@blueprint.route("/road")
+def road():
+    """For the script: the road travelled, with the stops as a list and as what the sky needs to draw them. With `set` it is the line of that set."""
+    stars = Stars(file_db)
+    if not stars.are_there():
+        abort(404)
+    try:
+        sets = [one for one in load_sets(file_db) if one["tracks"]]
+    except SetsError:
+        # The page of the sets says what is wrong
+        sets = []
+    asked, reader = request.args.get("set", type=int), Road(file_db)
+    one = next((one for one in sets if one["id"] == asked), None)
+    found = reader.of_set(one) if one else reader.of_journey(_journey()[0])
+    return render_template("explorer/road.html", road=found, is_set=one is not None, sets=sets)
 
 
 @blueprint.route("/sky")

@@ -105,7 +105,7 @@ It is a tie of their records, as Discogs seldom says who is on one track. The fi
 - **A tie by style.** "Both Jazz" says nothing in a collection of jazz.
 - **Turning [an evening](an-evening.md) into a set**: that is of whole records.
 - **Putting what is to find on the list of [In the shop](in-the-shop.md) by itself.** The page of the album has a button for that.
-- **The map with the line of a set**, and adding from what you hear on a flight. Those come with [The road travelled](road-travelled.md#sets).
+- **The map with the line of a set**, and adding from what you hear on a flight. Those came with [The road travelled](road-travelled.md#sets).
 - **Changing a set without JavaScript.** You can read one, and the turntable, without it.
 
 ## How it is built {#how}

@@ -18,6 +18,7 @@
   <header class="explorer-bar">
     <a class="pill" id="leave" href="{{ url_for('home') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Groove Atlas</a>
     <button type="button" class="pill" id="see-all" aria-pressed="false" hidden>See it all</button>
+    <button type="button" class="pill" id="see-road" aria-pressed="false" hidden>The road travelled</button>
     <a class="pill explorer-help" href="{{ guide(request.endpoint) }}" target="groove-atlas-help">Help</a>
   </header>
   {% block inside %}{% endblock %}
