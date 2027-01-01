@@ -99,6 +99,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **How loud a track is follows from where the ship is.** What you leave gets softer from the moment you go. What you come to gets louder as you come near, and is at its full strength on arrival, not later. Halfway both are far away.
 - **What you leave stays just audible** until the new track plays, also when the ship is there already. A slow track never gives a silence.
 - **When a track does not play at all**, the next one of that artist or album is tried, five at most. When none of them plays, or nothing has started after nine seconds, what you left fades out, and the screen says so. Then it is silent until you choose something: the music of a place you have left does not stay with you.
+- **When YouTube plays nothing at two places in a row**, the screen says so, and that a VPN can be why. The ship no longer waits for sound then. As soon as a track plays, all is as before.
 - **Only the place you chose last is heard.** An answer that comes in late, for a place you have left again, is dropped.
 - **Without a flight**, to another planet of the same star or with **Next**, the two cross in about four seconds.
 - **A track starts about half a minute in**, and a short one a little earlier, so the crossing is into the music and not into a silent beginning.
@@ -271,6 +272,7 @@ Records you come by on one journey are closer to each other than two at random, 
 - **In a flight, each step sets the loudness from how far the flight is** (`u`, from 0 to 1): the old track `(1 - u)^1.4`, the new one `u^1.4`. The old one does not go below 0.2 as long as the new one is expected and does not play, also at `u = 1`; only when the new one plays or is given up does it go to 0. A quarter of a sine keeps the old track too loud until halfway. Let the loudness change by at most half of the full strength a second, so a track that comes late does not burst in.
 - **The flight has a pace of its own**, which goes down gradually when the track is late. Loading took about two seconds in the trial, from the choice to the first sound.
 - **Give each question for a track a number**, and after every answer check that it is still the last one. A player that is replaced goes from the page, so it cannot report any more. Without this, an answer of Discogs for the first star took over the sound of the second flight in the trial.
+- **YouTube can refuse a whole connection**, and asks to log in "to confirm you are not a bot". It happened in the trial with a VPN on, and was over with it off. The player in the page only shows "not available", and the trial got no error for it. So go by what does not start, and not by errors alone.
 - **Count the tracks that fail.** Going on to the next one at each error went round for ever when a whole list could not be played: 68 players in 25 seconds.
 - **Test this with a player of your own** in place of YouTube, that plays, fails or stays silent as the test says.
 - **Without a flight both follow a quarter of a sine**, so together they stay about as loud.
