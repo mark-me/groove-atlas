@@ -99,6 +99,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.21.0](../roadmap.md#v0210) | [Sets, and the turntable](sets.md) | Planned | [#428](https://github.com/mark-me/groove-atlas/issues/428) |
 | [v0.21.0](../roadmap.md#v0210) | [One record, one chance](one-record.md) | Planned | [#437](https://github.com/mark-me/groove-atlas/issues/437) |
 | [v0.21.0](../roadmap.md#v0210) | [White spots](white-spots.md) | Planned | [#438](https://github.com/mark-me/groove-atlas/issues/438) |
+| [v0.21.0](../roadmap.md#v0210) | [Guess the record: who plays what](guess-roles.md) | Planned | [#440](https://github.com/mark-me/groove-atlas/issues/440) |
 | [v0.22.0](../roadmap.md#v0220) | [Explore from your own records](explorer.md) | Planned | [#432](https://github.com/mark-me/groove-atlas/issues/432) |
 | [v0.23.0](../roadmap.md#v0230) | [The road travelled](road-travelled.md) | Planned | [#433](https://github.com/mark-me/groove-atlas/issues/433) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
