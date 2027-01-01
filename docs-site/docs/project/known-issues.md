@@ -14,6 +14,12 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 | ----- | ---- | ------ | ---- |
 | The terms of the Discogs API do not allow showing data that is more than six hours older than what Discogs has. The app shows what the last load found, and everything cannot be fetched again in that time. Waits for a decision, after asking Discogs | Medium | Discogs could ask to change the app, or withdraw the access of who uses it. Nothing in the app goes wrong by it | [#361](https://github.com/mark-me/groove-atlas/issues/361) |
 
+## 🌌 The explorer {#explorer}
+
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| The name of a way to a star behind you is on the wrong side of the sky: its line goes to the right, and its name is on the left | High | A line seems to go to someone else. Choosing the name flies to the right star | [#502](https://github.com/mark-me/groove-atlas/issues/502) |
+
 ## 🧰 Development {#development}
 
 | Issue | Risk | Impact | More |

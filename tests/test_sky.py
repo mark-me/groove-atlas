@@ -153,6 +153,39 @@ def test_back_during_a_flight_breaks_it_off(node, back_to):
 
 
 @needs_node
+def test_a_way_to_who_you_have_is_broad_and_another_one_thin(node):
+    found = node("""
+        globalThis.matchMedia = () => ({ matches: false });
+        const { Sky } = await import(process.argv[1] + '/sky.js');
+        const nothing = () => {}, part = () => ({ hidden: false, append: nothing, replaceChildren: nothing, remove: nothing, lastChild: {} });
+        globalThis.document = { createElement: part };
+        const drawn = {};
+        const sky = Object.assign(Object.create(Sky.prototype), {
+            ship: new Ship(), places: new Float32Array([0, 0, 0, 90, 5, 40, -60, 0, 20, 30, 30, 30, -9, -50, 7]),
+            picture: { setWays: lines => { drawn.thin = lines; }, setRoad: strips => { drawn.broad = strips; }, setVisited: nothing },
+            planets: [], ways: [], words: part(), goal: part(), labels: part(),
+        });
+        const ways = [
+            { star: 1, kind: 'person', name: 'Mine', isYours: true }, { star: 2, kind: 'song', name: 'Other', isYours: false },
+            { star: 3, kind: 'signal', isHidden: true }, { star: 4, kind: 'course', name: 'Next', isYours: true },
+        ];
+        sky.show({ star: { nth: 0, id: 0 }, album: 'master-1', planets: [], belt: [], ways, road: [], course: [] });
+        // A corner of a broad line has both ends first, and one of a thin line its place
+        const ends = (numbers, step, from) => [...new Set(Array.from({ length: numbers.length / step }, (_, nth) => numbers.slice(nth * step + from, nth * step + from + 3).join()))];
+        const there = { broad: ends(drawn.broad, 11, 3), thin: ends(drawn.thin, 7, 0), colours: ends(drawn.thin, 7, 3) };
+        const labels = sky.ways.map(({ className, textContent }) => [className, textContent]);
+        sky.fly({ star: 1, name: 'Mine', why: 'A reason' });
+        say({ ...there, labels, flying: [drawn.broad.length, drawn.thin.length] });
+    """)
+
+    assert found["broad"] == ["90,5,40", "0,0,0"] and found["thin"] == ["0,0,0", "-60,0,20", "30,30,30", "-9,-50,7"]
+    # Blue-grey, coral and green
+    assert found["colours"] == ["0.5,0.8,0.86", "1,0.4,0.35", "0.26,0.8,0.78"]
+    assert found["labels"] == [["sky-way is-person is-yours", "Mine"], ["sky-way is-song", "Other"], ["sky-way is-signal", "?"], ["sky-way is-course", "Next"]]
+    assert found["flying"] == [0, 0]
+
+
+@needs_node
 def test_without_movement_you_are_there_at_once_and_nothing_turns(node):
     found = node("""
         const ship = new Ship(true);
@@ -260,9 +293,9 @@ def test_the_page_says_where_to_fly_and_not_who_the_signal_is(universe, client, 
     for way in here["ways"]:
         assert way["from"] == "Fourth"
         if way.get("isHidden"):
-            assert "Dark" not in json.dumps(way) and "Album" not in json.dumps(way)
+            assert "Dark" not in json.dumps(way) and "Album" not in json.dumps(way) and "isYours" not in way
         else:
-            assert way["name"] == names[way["star"]] and way["to"].startswith("Album")
+            assert way["isYours"] is (way["name"] == "Solo") and way["name"] == names[way["star"]] and way["to"].startswith("Album")
     assert any(way.get("isHidden") for way in here["ways"])
 
 

@@ -50,7 +50,7 @@
   {% if ways %}
   <ol class="explorer-ways" aria-labelledby="ways-of">
     {% for way in ways %}
-    <li><a class="way is-{{ way.kind }}" href="{{ to(way) }}">
+    <li><a class="way is-{{ way.kind }}{% if way.is_yours and not way.is_hidden %} is-yours{% endif %}" href="{{ to(way) }}">
       <b>{{ 'An unknown signal' if way.is_hidden else way.name }}</b>{% if way.kind == 'course' %} <small class="is-course">On your course</small>{% endif %}{% if way.is_yours and not way.is_hidden %} <small class="is-lit">You have this one</small>{% endif %}
       <span>{% if way.is_hidden %}{{ way.hint }}{% if way.year %}, from around {{ way.year }}{% endif %}{% else %}{{ way.why }}{% if way.also %}. Also: {{ way.also }}{% endif %}{% endif %}</span>
       {% if not way.is_hidden %}<span class="way-titles"><cite>{{ way.title }}</cite>{% if way.year %}, {{ way.year }}{% endif %}</span>{% endif %}

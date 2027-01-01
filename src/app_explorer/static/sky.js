@@ -8,13 +8,17 @@ import { Picture, line, strip, unpacked } from './sky_picture.js';
 
 // The room the panel takes on a wide screen, in pixels
 const PANEL = 440;
-const WAY = [1, .82, .4], SIGNAL = [1, .4, .35], ROAD = [1, .5, .42], COURSE = [.26, .8, .78];
+const POINTED = [1, .82, .4], SIGNAL = [1, .4, .35], ROAD = [1, .5, .42], COURSE = [.26, .8, .78];
 const HERE = [1, .8, .35], YOURS = [.95, .88, .7], NOT_YOURS = [.38, .62, .66];
+// The way to someone you do not have: as their orbits, but lighter, or a line this thin is hard to see
+const TO_OTHERS = [.5, .8, .86];
 // The line of a journey and of a set, and what was chosen of it
 const [TRAVELLED, SET, CHOSEN] = [[1, .42, .34], [.68, .58, 1], [1, .8, .3]];
 const ALONG = {
     course: 'On your course', person: 'Along a musician', signal: 'To an unknown signal', home: 'To a guest of this record', song: 'Along a song', studio: 'Along a studio', label: 'Along a label',
 };
+// A way to an artist you have. The next step of a course has its own line, whoever it goes to
+const isBroad = way => !!way.isYours && way.kind !== 'course';
 const STEPS = 120;
 
 const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,7 +113,7 @@ export class Sky {
         }
         this.ways.forEach(way => way.remove());
         this.ways = here.ways.map((way, nth) => {
-            const label = button(`sky-way is-${way.kind}`, `${nth + 1} ${way.name ?? '?'}`, () => this.travel({ way: nth }));
+            const label = button(`sky-way is-${way.kind}${isBroad(way) ? ' is-yours' : ''}`, way.name ?? '?', () => this.travel({ way: nth }));
             this.labels.append(label);
             return label;
         });
@@ -220,10 +224,11 @@ export class Sky {
             this.picture.setWays([]);
             return;
         }
-        this.picture.setRoad([]);
+        const ways = this.here && !this.isFlying ? this.here.ways : [];
+        this.picture.setRoad(ways.filter(isBroad).flatMap(way => strip(this.star, this.at(way.star), YOURS, .62)));
         const road = this.here?.road ?? [];
         road.forEach(([star, isJump], nth) => { if (nth && !isJump) lines.push(...line(this.at(road[nth - 1][0]), this.at(star), ROAD, .75)); });
-        if (this.here && !this.isFlying) for (const way of this.here.ways) lines.push(...line(this.star, this.at(way.star), way.isHidden ? SIGNAL : way.kind === 'course' ? COURSE : WAY, .8, .18));
+        for (const way of ways) if (!isBroad(way)) lines.push(...line(this.star, this.at(way.star), way.isHidden ? SIGNAL : way.kind === 'course' ? COURSE : TO_OTHERS, .8, .18));
         // The way that you have set, from where you are or were when you left
         if (this.here) [this.here.star.nth, ...this.here.course].forEach((star, nth, all) => { if (nth) lines.push(...line(this.at(all[nth - 1]), this.at(star), COURSE, .6)); });
         this.picture.setWays(lines);
@@ -316,7 +321,7 @@ export class Sky {
             for (const dot of this.belt.dots) {
                 const isPointed = dot === this.pointed;
                 dots.push(
-                    ...onBelt(dot, time, this.star, size, this.lean), ...(isPointed ? WAY : dot.own ? [1, .94, .78] : [.5, .72, .74]),
+                    ...onBelt(dot, time, this.star, size, this.lean), ...(isPointed ? POINTED : dot.own ? [1, .94, .78] : [.5, .72, .74]),
                     (isPointed ? 1 : dot.own ? .95 : .46 * thin) * dotted, isPointed ? .13 : dot.own ? .05 : .03,
                 );
             }
