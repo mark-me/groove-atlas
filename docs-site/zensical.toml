@@ -133,6 +133,7 @@ nav = [
         { "Sets, and the Turntable" = "project/features/sets.md" },
         { "Guess the Record" = "project/features/guess-the-record.md" },
         { "Explore from Your Own Records" = "project/features/explorer.md" },
+        { "The Road Travelled" = "project/features/road-travelled.md" },
         { "The Same Song by Others" = "project/features/same-song.md" },
         { "In the Shop" = "project/features/in-the-shop.md" },
       ] },

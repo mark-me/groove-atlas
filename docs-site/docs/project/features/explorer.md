@@ -6,9 +6,9 @@ icon: lucide/rocket
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [Not planned yet](../ideas.md#explorer) | Trial | — | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
+| [v0.22.0](../roadmap.md#v0220) | Planned | [#432](https://github.com/mark-me/groove-atlas/issues/432) | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [The road travelled](road-travelled.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
 
-There is a working trial on a real collection of 1,412 albums, outside this repository. This page holds what it taught, so that building it does not have to find that out again. It grows with the trial.
+There is a working trial on a real collection of 1,412 albums, outside this repository. This page holds what it taught, so that building it does not have to find that out again. It grows with the trial. After about ten journeys it still keeps pulling, which decided that it is built.
 
 ## Why
 
@@ -27,20 +27,12 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 - **You hear where you are.** On the way, the one track becomes the other.
 - **Every star you were at stays lit**, with a line along the way you came.
 - **Keep this record** is for what you want to have. It comes home with you.
-- **Sets** are evenings behind the turntable, which you put together track by track on your way.
-- **Set a course** finds a way to an artist you name. You do not need one: you can also just travel.
 - **See it all** shows the whole universe, with your records in its middle.
-- **The road travelled** shows your whole journey from a distance: a red line through the universe, along every star you were at, and next to it the logbook with the same stops as a list. Look around in it, go back to one of them, or go on where you were.
+- **The logbook** has every stop, the last one first, with why you went there and where you kept a record. Choosing one flies back to it, and lands on that same album.
 
 ![During a flight: the star it goes to has a ring with its name, and below it is the sentence with what ties the two records, and their titles](../../images/sketches/explorer-flight.webp){ loading=lazy }
 
 ![The whole universe from a distance: a cloud of small stars in the colours of their genres, with the names of a few of your own artists in the middle](../../images/sketches/explorer-all.webp){ loading=lazy }
-
-![The road travelled: a red line through the dimmed universe along the sixteen stars of a journey, with their names, the present star in yellow, and a panel with Go on, Earlier and Later above the logbook](../../images/sketches/explorer-road.webp){ loading=lazy }
-
-![A set: six tracks in a list with what ties them, the time it starts and ends, and a violet line through the universe along their artists](../../images/sketches/explorer-set.webp){ loading=lazy }
-
-![The window of Add to set: Which track is it, the tracks of Kind Of Blue with So What chosen, and a link to another record by Miles Davis](../../images/sketches/explorer-track.webp){ loading=lazy }
 
 The pictures are of the trial with a real collection, and the covers are blurred.
 
@@ -146,35 +138,11 @@ In the trial this is so for about one way in thirteen. All others have only the 
 - **Which one is the best known** Discogs does not say. What tells it is whether a single or an album has that name and how many people have it, and how many others play it. Live versions, whole albums and covers go to the end. For about 140 artists the track is in a list that comes with the app.
 - **The video stays in view**, as YouTube asks. **Quiet** turns the sound off, and that is kept.
 
-### The road travelled
-
-- **It is the map and the logbook in one.** The list has every stop, the last one first, with why you went there and where you kept a record. Above it is how many stars you were at, how many of them outside your collection, and how many records you kept.
-- **The list and the map go together.** Choosing a line shows its star on the map, and choosing a star marks its line in the list. The line to that stop and the one from it turn yellow.
-- **A star you were at more than once** stands for the last time: that line is marked, and the star says how often you were there. Each line in the list is its own visit, and **Earlier** and **Later** go on from that one.
-- **The whole road fits in view.** The ship moves back to the side from which it is largest, next to the panel.
-- **Only where you were is bright**, with its name; the star you are at now is yellow. All others step back, but stay: you see where in the universe you were, and where not yet.
-- **A whole line is a way you took, a dotted one a course you set yourself**, also when you went back. The last 25 flights are the brightest. On a long journey the older ones are only a trace, or the middle becomes one white spot. Where you began anew, there is no line.
-- **Choosing a star says why you went there** and on which album you were, with **Fly** to go back to it. You land on that same album, and it is a flight as any other.
-- **Earlier** and **Later** follow the road stop by stop.
-- **Go on** brings you back to what you left: the same star, album, ways and view. The button itself and Escape do the same. Looking at the road changes nothing in the journey, and the music plays on.
-- **Begin a new log** is at the end of the list, and asks first. What you kept stays.
-- **On a phone** the map is above and the list below it.
-- **It is there from the second star on.**
-
-### Sets {#sets}
-
-A journey is a story of one record leading to the next, and so is an evening as a DJ. [Sets, and the turntable](sets.md) are a part of the app by themselves, planned before the explorer. That page has the rules: what goes in a set, the order, the times, the ties, and the list at the turntable. On your way this comes with it:
-
-- **Add to a set**, on the album you are at, shows its tracks with side and length. The one you hear says so.
-- **Add to set**, at the sound, starts from what you hear. That is often a track of another record than the one you are at, and it goes in with that record.
-- **Add to set asks which track it is**, as a video is only a hint: its title is free text, and Discogs does not say which track it belongs to. The window shows the tracks of the record, with the one that the title names chosen already. When it is not clear which one that is, nothing is chosen and the window says so. The last option is to use the name of the video, for a track that is not on your pressing.
-- **A record you do not have** you travel to, and add there.
-- **The map shows the set as a violet line**, whole where there is a tie and dotted where there is none. Everything of [the road travelled](#the-road-travelled) works there too, also going on where you were.
-- **Sets stay** when you begin a new log.
-
 ### What stays
 
-- **The logbook and what you kept** are in a file next to the database, as with [Not for me](not-for-me.md), and your sets in [the one they have already](sets.md#what-stays). A load and an update leave both alone, and they are the same on each device.
+- **The logbook and what you kept** are in a file next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
+- **Each stop has the album too**, whether the way was chosen, and who ties the two records. [The road travelled](road-travelled.md) needs that, and a journey from before it has to be there as well.
+- **Begin a new log** is at the end of the logbook, and asks first. What you kept stays
 - **A record you keep** is on the list of [In the shop](in-the-shop.md), and nowhere else. Nothing changes at Discogs ([D2](../decisions.md#d2)).
 - **An artist you buy a record of** is lit by the next load, and the logbook still knows them.
 
@@ -182,6 +150,22 @@ A journey is a story of one record leading to the next, and so is an evening as 
 
 - **The stars and the ways need nothing more** than what a load already stores.
 - **Landing on an album you do not have** asks Discogs once for its videos, when a load has not stored them. Not for the other ways, only for where you are. When Discogs does not answer, you hear your fellow traveller.
+
+### On a phone {#phone}
+
+What holds for each variant:
+
+- **The ways are in view on arrival**, as choosing one is what it is about.
+- **The video is at least 200 by 200 pixels**, as YouTube asks, and nothing lies over it.
+- **On the map only the way in front has its name**, and the others their number. Names of other stars show when you look further.
+- **Swiping to another way turns the ship to it**, within about two seconds.
+- **The other buttons are behind one: Menu.**
+
+| Tried | The sky has, of a screen of 390 by 844 |
+| ----- | -------------- |
+| A: all below the sky, in one block: the video, the record and the ways | 52% |
+| B: the video on top over the whole width, the sky, and below it the record and the ways | 46% |
+| C: the sky, with the video in a corner, and the record and the ways each on a sheet of their own | 75% |
 
 ## What was tried, and did not stay {#tried}
 
@@ -197,13 +181,9 @@ A journey is a story of one record leading to the next, and so is an evening as 
 | A reason with the titles of the albums in it, as "Gary Grant plays on All Maps Welcome, and on Random Access Memories" | It was right, but you had to know whose albums those are, and long titles ran through the sentence |
 | "Is credited on", "a guest on another album here", "Here is their own music" | Words of the data, not of a story |
 | Any tie as the reason, by chance | From Gil Evans to his own orchestra it said that Milt Hinton plays bass with both. True, and not why they belong together |
-| A logbook apart from the map | Twice the same journey, and a button more |
-| Adding what you hear to a set at once | The title of a video is not always that of a track, so the wrong name went in and could not be changed |
 | Flying to a light as soon as it is chosen | You end up with someone you did not mean |
 
 ## Its place in the app {#place}
-
-This is advice, not decided yet, besides that [sets](sets.md) come first.
 
 The pages of the app answer a question: you look something up, and go on. The explorer is somewhere you are for a while. [A trip through time](trip.md), [Guess the record](guess-the-record.md) and the turntable are like that too. So it is no page between the others, but a place with a door.
 
@@ -214,28 +194,22 @@ The pages of the app answer a question: you look something up, and go on. The ex
 - **Two universes stay two.** On **Home** a star is an album of yours: that is home, seen from above. Here a star is an artist, and you leave. It needs a name of its own; "The explorer" will do until there is a better one.
 - **Sets do not belong to the explorer only.** Someone who never flies wants to put an evening together too, from the page of a record or from [An evening](an-evening.md). So they are a part of the app, and the explorer is one way to fill them.
 
-It is too much for one release. In this order each is of use by itself:
-
-1. **[Sets and the turntable](sets.md)**, planned for v0.21.0, with **Add to a set** on the page of a record. It needs no universe, and nothing of Discogs.
-2. **The explorer**: the flight, the ways with their sentences, the sound, the logbook and **Keep this record**.
-3. **The road travelled**, a course, and adding to a set on your way.
+It is too much for one release. [Sets and the turntable](sets.md) come first, in v0.21.0, as they are of use without a universe. Then this. [The road travelled](road-travelled.md), a course, and adding to a set on your way come in v0.23.0.
 
 What places like these share, such as filling the screen, the way back and the sound that goes on, is best made once, with the first of them that needs it.
 
 ## Not included
 
 - **All artists of Discogs.** Only who shares a record with one of yours. In the trial that is 132,000 artists, and further out there is nothing yet: see [How it could be built](#how).
-- **Mixing.** Discogs has no tempo and no key, so a set says why two tracks belong together and not whether they fit in the mix. That ear is yours.
-- **Playing a set** in the app, blocks such as warming up and dancing, and marking what you have played during the evening.
+- **The map of your journey, setting a course, and sets on your way**: those come with [The road travelled](road-travelled.md).
 - **Recommendations**, and a ship that knows your taste.
 - **Travelling together**, or sending a journey to someone.
 
 ## Open questions
 
-- **Does it keep pulling?** The first journeys felt like travelling and led to music worth keeping. Whether that is still so after ten of them decides if it is built.
 - **Does it ask too much of Discogs?** Landing on an album you do not have is one question. Whether that fits the terms belongs with [#361](https://github.com/mark-me/groove-atlas/issues/361).
 - **A small collection**: from how many records is there enough around it?
-- **On a phone** the panel and the video leave little of the sky.
+- **On a phone** the panel and the video leave little of the sky, and the ways are out of view. Three variants are being tried, see [On a phone](#phone).
 
 ## Done when
 
@@ -251,10 +225,6 @@ What places like these share, such as filling the screen, the way back and the s
 - [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
 - [ ] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
 - [ ] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
-- [ ] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
-- [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
-- [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
-- [ ] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track or more than one, checked by a test
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [ ] Without WebGL or JavaScript the panel is there, and the ways are links
@@ -277,7 +247,6 @@ No new load is needed. `artist_masters` has for each of your artists every album
 | Time to work it all out | half a minute |
 | The file with all stars, for the browser | 2 MB |
 | Finding the ways from an album | at most a quarter of a second |
-| Finding a course | up to two seconds |
 | Dark albums with a video at Discogs | 24 of 35 |
 
 It belongs at the end of a load, with the rest that is derived.
@@ -287,7 +256,6 @@ It belongs at the end of a load, with the rest that is derived.
 - **A dark star has no number.** `artist_masters` only has the name of whose album it is, so a star is a name. Discogs writes some names in more than one way, with a `*` behind a variation: those are two stars now and then, and two namesakes are one. The number comes when you land on it, with the answer of Discogs.
 - **The trial numbers its stars in their order, and scatters them by chance.** Both change with a load. In the app the number and the scatter have to follow from the name, or the logbook leads to someone else.
 - **A place in the picture**: the direction is half that of the artist with the most ties and half the mean of all, or who knows many is always in the middle. The distance shrinks with the number of ties to the power 0.62.
-- **A course** goes along people and albums, where a person on many records costs more than one on few. Without that, each course goes by way of Bob Dylan. Albums with more than twelve of your artists do not count, other than the one of the goal.
 
 ### The words
 
@@ -319,19 +287,6 @@ WebGL without a library is enough: one buffer with all stars, one for the belt, 
 - **The eye goes in a straight line to where it will hang**, on the side it comes from. The direction it looks in turns separately, so it never flies through the star.
 - **Of quick choices only the last counts**, as answers can come back in another order.
 - **A test with a clock of its own**, sixty steps a second, finds a jolt that you see and that a slow browser hides.
-
-### The road
-
-- **Store the album with each stop**, and whether the way was chosen or set as a course. The line and the way back both need it.
-- **A line in WebGL is one pixel wide.** The trial draws the road five times, a pixel apart. A strip of triangles is better.
-- **The side to look from**: try 48 directions, work out for each how far the ship has to go back for all stops to fit, and take the nearest.
-
-### The sets
-
-[Sets](sets.md#how) has how they are built. What the explorer adds:
-
-- **Of a record you do not have** the tracks are in the same answer of Discogs as its videos, so it is no question more.
-- **Which track a video is**: compare both titles with `compare.py`, without capitals, accents and signs, and look for the title of the track as whole words in that of the video. Take the name of the artist out once before that, or "Black Sabbath - N.I.B." chooses the track "Black Sabbath". Look for the longest first and take out what was found, or "Flamenco Sketches" fits as well in "Flamenco Sketches (Alternate Take)". The track named after the record gives way to another that fits. Choose one only when exactly one is left, and none for a full album. Leave out the option with the name of the video itself: it always fits best.
 
 ### The sound
 

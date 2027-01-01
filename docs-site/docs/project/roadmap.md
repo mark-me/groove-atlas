@@ -21,6 +21,18 @@ An evening as a DJ, with your own records. No new load is needed.
 
 - **Sets, and the turntable**: choose tracks for an evening, with what ties them and when each begins · [Design](features/sets.md) · [#428](https://github.com/mark-me/groove-atlas/issues/428)
 
+## v0.22.0 · Into the universe {#v0220}
+
+A place to travel from your own records to music you do not have. It needs one load, which works out the universe at its end.
+
+- **Explore from your own records**: fly from star to star along the people on your records, and hear where you are · [Design](features/explorer.md) · [#432](https://github.com/mark-me/groove-atlas/issues/432)
+
+## v0.23.0 · The road travelled {#v0230}
+
+What comes of a journey. No new load is needed.
+
+- **The road travelled**: your journey as a line through the universe, a course to an artist you name, and tracks for a set on your way · [Design](features/road-travelled.md) · [#433](https://github.com/mark-me/groove-atlas/issues/433)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:

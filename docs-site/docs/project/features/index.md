@@ -97,7 +97,8 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.20.0](../roadmap.md#v0200) | [The menu gets a part for playing](play.md) | Done | [#399](https://github.com/mark-me/groove-atlas/issues/399) |
 | [v0.20.0](../roadmap.md#v0200) | [Guess the record](guess-the-record.md) | Done | [#400](https://github.com/mark-me/groove-atlas/issues/400) |
 | [v0.21.0](../roadmap.md#v0210) | [Sets, and the turntable](sets.md) | Planned | [#428](https://github.com/mark-me/groove-atlas/issues/428) |
-| [Not planned yet](../ideas.md#explorer) | [Explore from your own records](explorer.md) | Trial | — |
+| [v0.22.0](../roadmap.md#v0220) | [Explore from your own records](explorer.md) | Planned | [#432](https://github.com/mark-me/groove-atlas/issues/432) |
+| [v0.23.0](../roadmap.md#v0230) | [The road travelled](road-travelled.md) | Planned | [#433](https://github.com/mark-me/groove-atlas/issues/433) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
