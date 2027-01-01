@@ -75,6 +75,9 @@ export class Sky {
 
     get isFlying() { return !!this.ship.flight; }
 
+    // The flight that is under way, for the sound. Without movement there is none
+    get flight() { return isCalm ? null : this.ship.flight; }
+
     // Shows a place, as the server gives it in `place_alone.html`. Without a flight the ship is there at once
     show(here) {
         const isNew = this.here?.star.nth !== here.star.nth;
@@ -274,6 +277,12 @@ export class Sky {
         return { right: hasPanel && !isNarrow() ? innerWidth - PANEL : innerWidth - 20, bottom: hasPanel && isNarrow() ? innerHeight * .5 : innerHeight - 30 };
     }
 
+    // The video lies over the sky, and nothing over the video
+    _isCovered(x, y, [aside, above]) {
+        const box = this.screen?.getBoundingClientRect();
+        return !!box?.width && x > box.left - aside && x < box.right + aside && y > box.top - above && y < box.bottom + above;
+    }
+
     // The name of a way is at its star, or at the edge on the side where that is
     _placeWays() {
         const { right, bottom } = this.free, used = [];
@@ -296,6 +305,7 @@ export class Sky {
             for (let tries = 0; tries < 8 && used.some(([otherLeft, otherTop]) => Math.abs(otherLeft - left) < 150 && Math.abs(otherTop - top) < 34); tries++) {
                 top += top + 36 > most[1] ? -72 : 36;
             }
+            if (this._isCovered(left, top, [90, 20])) left = this.screen.getBoundingClientRect().right + 100;
             used.push([left, top]);
             this._put(label, left, top);
         });
@@ -319,7 +329,7 @@ export class Sky {
             for (const star of this.about.own) {
                 if (star.nth === this.here?.star.nth) continue;
                 const [x, y, deep] = this._in(this.at(star.nth));
-                if (deep > 1 && deep < 900 && x > 30 && x < right && y > 70 && y < bottom) found.push({ star, x, y, weight: (2 + Math.sqrt(star.qty)) / deep });
+                if (deep > 1 && deep < 900 && x > 30 && x < right && y > 70 && y < bottom && !this._isCovered(x, y, [60, 24])) found.push({ star, x, y, weight: (2 + Math.sqrt(star.qty)) / deep });
             }
         }
         found.sort((one, other) => other.weight - one.weight);

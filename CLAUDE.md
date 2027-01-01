@@ -19,7 +19,7 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | -------------- | ------------ | ---- |
 | `app_explorer/app.py`, `navigation.py`, `templates/`, `static/` | The pages of the collection and the menu | `analytics`, `hidden`, `names`, `settings_page.py` |
 | `app_explorer/sets_page.py` | The pages of the sets, and the window to choose a track in | `analytics`, `sets.py` |
-| `app_explorer/explorer_page.py` | The explorer: a star, the ways on, and the logbook | `analytics`, `journey.py` |
+| `app_explorer/explorer_page.py` | The explorer: a star, the ways on, the logbook, and what there is to hear, for which it asks Discogs | `analytics`, `journey.py`, `settings_page.py` |
 | `app_explorer/about.py` | The page About, and where at Discogs the data of a page is | `analytics`, `navigation.py`, `settings_page.py` |
 | `app_explorer/settings_page.py` | The settings page, the access to Discogs, and the start of a load | `discogs_extractor`, `message.py`, `tasks`, `utils` |
 | `app_explorer/analytics/` | Reads what the pages show | `compare.py`, `db_operations`, `hidden`, `instruments`, `journey.py`, `label_choice`, `missing`, `names`, `roles`, `shopping`, `trip.py`, `vinyl`, `world`, and `albums.py`, `alike.py`, `family_map.py` and `open_stars.py` of `discogs_extractor` |

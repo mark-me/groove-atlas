@@ -37,6 +37,18 @@ Around the page are all the stars. Yours are lit, in the colour of their genre. 
 
 If your device asks for less movement, you are there without a flight. When the browser cannot draw the sky, the page has everything too.
 
+## 🎧 What you hear {#sound}
+
+Every place has its own music. On the way the one track gets softer and the next one louder, and it is at its full strength when you are there.
+
+- **Of an artist you have**, it is their best known track on your records. Of another one it is a track of the album where you are, and when there is none, you hear who you travel along with.
+- **Next** plays another track from here. **Quiet** turns the sound off, and that is kept in this browser.
+- **Does it not play?** First press play on the screen. Does the next place stay silent too, then YouTube may not trust your connection, which often happens with a VPN.
+- **YouTube** plays the tracks, so it knows what you hear. With **Quiet** the explorer asks nothing of it.
+- **Discogs** is asked once for the videos of an album that you do not have, when you land on it.
+
+On a screen as narrow as that of a phone there is no sound yet.
+
 ## 🧭 Where to? {#ways}
 
 About five ways lead on, each to another artist and each with its reason, such as "Harvey Brooks plays bass on records by Miles Davis and by Karen Dalton".

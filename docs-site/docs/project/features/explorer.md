@@ -231,7 +231,7 @@ What places like these share, such as filling the screen, the way back and the s
 - [x] Every way has a reason that is right, checked by a test
 - [x] Each kind of way gives its sentence of [the table](#sentences), also when a role or a writer is not known, checked by a test
 - [x] When the artists themselves are tied, that is the first line, and the tie of the records the second, checked by a test
-- [ ] At an artist you have, a track of a record of yours plays when there is one, also when theirs is the second name on it, checked by a test
+- [x] At an artist you have, a track of a record of yours plays when there is one, also when theirs is the second name on it, checked by a test
 - [x] The sentence of an unknown signal does not give away its name, checked by a test
 - [x] No artist is there twice under the ways, and none where you are, checked by a test
 - [x] A star has the same place after a load that added others, checked by a test
@@ -240,9 +240,9 @@ What places like these share, such as filling the screen, the way back and the s
 - [x] With five records there is a journey to make, checked by a test
 - [x] The logbook is there after a load, checked by a test
 - [x] A record you look for is on the list of **In the shop**, checked by a test
-- [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
-- [ ] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
-- [ ] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
+- [x] Without an answer of Discogs or YouTube you can travel on, checked by a test
+- [x] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
+- [x] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
 - [x] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [x] Without WebGL or JavaScript the panel is there, and the ways are links
@@ -262,7 +262,7 @@ Each part is a task and a pull request of its own, in this order.
 | [The ways and their sentences](https://github.com/mark-me/groove-atlas/issues/443) | Five ways from any album, in words | Done |
 | [A place in the app, without a sky](https://github.com/mark-me/groove-atlas/issues/444) | Someone can travel, with the panel and links alone | Done |
 | [The sky and the flight](https://github.com/mark-me/groove-atlas/issues/445) | The stars, the planets and the movement | Done |
-| [The sound](https://github.com/mark-me/groove-atlas/issues/446) | What you hear, and the crossing | In the trial |
+| [The sound](https://github.com/mark-me/groove-atlas/issues/446) | What you hear, and the crossing | Done |
 | [On a phone](https://github.com/mark-me/groove-atlas/issues/447) | The sky with four buttons | In the trial |
 
 **The server makes the panel, and JavaScript only the sky.** So there is one place for the words, the ways and the rules, the page works without JavaScript, and the third part is of use before there is a sky. The script replaces the panel by what the server gives for the next place, and takes from it where to fly.

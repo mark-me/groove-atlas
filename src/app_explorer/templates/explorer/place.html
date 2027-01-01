@@ -1,2 +1,14 @@
 {% extends 'explorer/full.html' %}
-{% block inside %}<div id="place" class="explorer-place">{% include 'explorer/place_alone.html' %}</div>{% endblock %}
+{% block inside %}
+{# What you hear, for sound.js. The video stays in view, as YouTube asks #}
+<section class="explorer-sound" id="sound" aria-label="What you hear" hidden>
+  <div class="sound-screen"></div>
+  <p class="sound-track" role="status"></p>
+  <p class="sound-problem" role="status"></p>
+  <p class="sound-buttons">
+    <button type="button" class="pill" data-quiet>Quiet</button>
+    <button type="button" class="pill" data-next hidden>Next</button>
+    <label>Loudness <input type="range" min="0" max="100" step="5" /></label>
+  </p>
+</section>
+<div id="place" class="explorer-place">{% include 'explorer/place_alone.html' %}</div>{% endblock %}

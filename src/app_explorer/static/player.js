@@ -11,10 +11,11 @@ const PLAYING = 1;
 
 // Gives an iframe that plays the video. `onPlaying`, `onEnded` and `onFailed` are called when it says so. `onSilent` is
 // called once when it has not started after a while and gave no error. It can still start then: a browser that does not
-// let a video start by itself looks the same as YouTube refusing to play for the whole connection
-export function playerOf(id, title, { onPlaying, onEnded, onFailed, onSilent = () => {} }) {
+// let a video start by itself looks the same as YouTube refusing to play for the whole connection. `more` is what else the
+// player gets to know, such as the second to start at
+export function playerOf(id, title, { onPlaying, onEnded, onFailed, onSilent = () => {} }, more = {}) {
     const player = document.createElement('iframe');
-    player.src = `${PLAYER}/embed/${encodeURIComponent(id)}?autoplay=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    player.src = `${PLAYER}/embed/${encodeURIComponent(id)}?${new URLSearchParams({ autoplay: 1, enablejsapi: 1, origin: location.origin, ...more })}`;
     player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
     // YouTube refuses to play for a page that does not say which site it is on
     player.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -70,15 +71,21 @@ export function playerOf(id, title, { onPlaying, onEnded, onFailed, onSilent = (
     return player;
 }
 
+// Gives the player an order, such as `setVolume`
+export function tell(player, order, ...values) {
+    player.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: order, args: values }), PLAYER);
+}
+
+export const PRESS_PLAY = 'Does it not start by itself? Then press play on the screen.';
+export const NO_TRUST = 'Does nothing play? YouTube may not trust your connection. Turning a VPN off can help.';
+
 // What to say of videos that stay silent, one after the other. `say` gets the text, and nothing once one plays
 export function silence(say) {
     let qty = 0;
     return {
         silent() {
             qty += 1;
-            say(qty === 1
-                ? 'Does it not start by itself? Then press play on the screen.'
-                : 'Does nothing play? YouTube may not trust your connection. Turning a VPN off can help.');
+            say(qty === 1 ? PRESS_PLAY : NO_TRUST);
         },
         plays() {
             if (qty) say('');

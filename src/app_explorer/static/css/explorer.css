@@ -223,12 +223,7 @@ main .explorer-album h2::before {
     margin: 1rem 0;
 }
 
-/* The sky, when the browser can draw it: the panel is then over it. What is over it lets a little through: where something
-   opaque is, Chrome can leave out the stars on the other half of the screen */
-.explorer {
-    --over-sky: color-mix(in srgb, var(--groove-panel) 95%, transparent);
-}
-
+/* The sky, when the browser can draw it: the panel is then over it */
 .sky,
 .sky canvas,
 .sky-labels {
@@ -236,6 +231,12 @@ main .explorer-album h2::before {
     inset: 0;
     width: 100%;
     height: 100%;
+}
+
+/* Of what is opaque over the sky, such as the video, Chrome can leave out the stars at the same place from the other side:
+   as if the picture was upside down. What is not quite opaque has not got that */
+.has-sky :is(.explorer-panel, .explorer-sound, .explorer-tabs, .sky-tag) {
+    opacity: .999;
 }
 
 .sky {
@@ -359,7 +360,7 @@ main .explorer-album h2::before {
     padding: .375rem .5rem .375rem .875rem;
     border: 2px solid var(--groove-cream);
     border-radius: 1rem;
-    background: var(--over-sky);
+    background: var(--groove-panel);
     pointer-events: auto;
     white-space: normal !important;
 }
@@ -419,11 +420,11 @@ main .sky-flight h2::before {
     left: 1rem;
     z-index: 3;
     max-width: 24rem;
-    background: var(--over-sky);
+    background: var(--groove-panel);
 }
 
 .has-sky .explorer-panel {
-    background: var(--over-sky);
+    background: var(--groove-panel);
     position: fixed;
     top: 4.5rem;
     right: 1rem;
@@ -441,6 +442,92 @@ main .sky-flight h2::before {
     height: fit-content;
     max-height: calc(100dvh - 5.5rem);
     margin: auto;
+}
+
+/* What you hear, at the bottom on the left */
+.explorer-sound {
+    padding: .75rem;
+    border: 1px solid var(--groove-line);
+    border-radius: 1rem;
+    background: var(--groove-panel);
+    font-size: .875rem;
+}
+
+.explorer-sound p {
+    margin: .5rem 0 0;
+}
+
+.explorer-sound p:empty {
+    display: none;
+}
+
+/* YouTube asks for at least 200 by 200 pixels */
+.sound-screen {
+    position: relative;
+    height: 200px;
+    border-radius: .5rem;
+    background: #000;
+    overflow: hidden;
+}
+
+.sound-screen:empty {
+    display: none;
+}
+
+.sound-screen iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.sound-track small {
+    display: block;
+    color: var(--bs-secondary-color);
+}
+
+.sound-problem {
+    color: var(--groove-coral);
+}
+
+.sound-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+}
+
+.sound-buttons label {
+    display: flex;
+    flex: 1;
+    gap: .5rem;
+    align-items: center;
+}
+
+.sound-buttons input {
+    flex: 1;
+    width: 4rem;
+    min-width: 0;
+    accent-color: var(--groove-yellow);
+}
+
+.has-sky .explorer-sound {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 1;
+    width: 21rem;
+    background: var(--groove-panel);
+}
+
+@media (min-width: 761px) and (max-width: 1200px) {
+    .sky-flight {
+        right: 1rem;
+        left: auto;
+        width: calc(100vw - 25rem);
+        translate: 0;
+    }
 }
 
 @media (max-width: 760px) {
