@@ -132,7 +132,7 @@ def sound(type_album: str, id_album: int):
     album = Ways(file_db).album(type_album, id_album) if Stars(file_db).table_exists("star") else None
     if album is None:
         abort(404)
-    return {"tracks": Sound(file_db, _ask_videos).at(album, request.args.get("person", type=int), "album" in request.args)}
+    return jsonify({"tracks": Sound(file_db, _ask_videos).at(album, request.args.get("person", type=int), "album" in request.args)})
 
 
 def _ask_videos(type_album: str, id_album: int) -> list | None:
