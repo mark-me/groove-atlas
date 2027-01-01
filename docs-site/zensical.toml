@@ -84,6 +84,7 @@ nav = [
         { "About, and a Smaller Foot" = "project/features/about.md" },
         { "Settings in the App" = "project/features/settings.md" },
         { "Logging In" = "project/features/login.md" },
+        { "A Password for Guests" = "project/features/guests.md" },
         { "A Guide That Follows the App" = "project/features/guide-that-follows.md" },
         { "The User Guide in the App" = "project/features/help.md" },
         { "Help on the Page Itself" = "project/features/help-on-the-page.md" },

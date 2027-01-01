@@ -6,7 +6,7 @@ icon: lucide/refresh-cw
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Planned | [#470](https://github.com/mark-me/groove-atlas/issues/470) | [Loading a collection](loading.md) · [Explore from your own records](explorer.md) · [Who wrote your music](writers.md) · [Fewer questions to Discogs](fewer-questions.md) · [D6](../decisions.md#d6) |
+| [v0.25.0](../roadmap.md#v0250) | Planned | [#470](https://github.com/mark-me/groove-atlas/issues/470) | [Loading a collection](loading.md) · [Explore from your own records](explorer.md) · [Who wrote your music](writers.md) · [Fewer questions to Discogs](fewer-questions.md) · [D6](../decisions.md#d6) |
 
 ## Why
 

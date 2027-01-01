@@ -6,7 +6,7 @@ icon: lucide/percent
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Planned | [#475](https://github.com/mark-me/groove-atlas/issues/475) | [Guess the record](guess-the-record.md) · [Guess the record: who plays what](guess-roles.md) · [The menu gets a part for playing](play.md) |
+| [v0.25.0](../roadmap.md#v0250) | Planned | [#475](https://github.com/mark-me/groove-atlas/issues/475) | [Guess the record](guess-the-record.md) · [Guess the record: who plays what](guess-roles.md) · [The menu gets a part for playing](play.md) |
 
 ## Why
 
