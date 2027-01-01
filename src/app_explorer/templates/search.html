@@ -1,0 +1,22 @@
+{# What the search over a page found, for search.js to put below the field #}
+{% import 'macro_search.html' as search with context %}
+{% if found %}
+<div data-text="{{ found.text }}" data-said="{{ '{:,}'.format(found.qty) ~ ' found' if found.qty else 'Nothing found' }}">
+  {% for kind in found.kinds %}
+  <section aria-labelledby="search-{{ kind.key }}">
+    <h2 id="search-{{ kind.key }}"><a href="{{ url_for('home', q=found.text, kind=kind.key) }}">{{ kind.name }} <span>{{ '{:,}'.format(kind.qty) }}</span></a></h2>
+    <ul>
+      {% for one in kind.found %}
+      <li><a href="{{ search.address(kind.key, one) }}" data-found>
+        {% if kind.key in ('artists', 'records') %}<img src="{{ one.picture or ('/static/images/default_artist.png' if kind.key == 'artists' else '/static/icons/vinyl-record.svg') }}"{% if kind.key == 'artists' %} class="is-face"{% endif %} width="48" height="48" loading="lazy" alt="" />{% endif %}
+        <span><b>{{ search.marked(one) }}</b>{% if one.about %}<small>{{ one.about }}</small>{% endif %}</span>
+        <small>{{ search.how_many(kind.key, one) }}</small>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% else %}
+  {{ search.nothing_has(found.text) }}
+  {% endfor %}
+</div>
+{% endif %}

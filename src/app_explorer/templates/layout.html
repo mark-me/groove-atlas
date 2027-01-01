@@ -27,6 +27,7 @@
     <!-- Worker -->
     <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
     <script type="module" src="{{ url_for('static', filename='help.js') }}"></script>
+    {% if has_collection() %}<script type="module" src="{{ url_for('static', filename='search.js') }}"></script>{% endif %}
 
     <!-- Custom styles for the home screen -->
     <style type="text/css">
@@ -55,6 +56,8 @@
       <nav class="navbar navbar-expand-xl navbar-dark" aria-label="Main">
         <div class="container-fluid">
           <a class="navbar-brand" href="/"><img src="/static/images/logo-on-dark.svg" alt="Groove Atlas" width="220" height="40"></a>
+          {# In the bar itself, so it is there on a phone too #}
+          {% if has_collection() %}<a class="search-open" href="{{ url_for('home') }}#search-home"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span><kbd aria-hidden="true">/</kbd></a>{% endif %}
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarToggle" aria-controls="navbarToggle" aria-expanded="false" aria-label="Open or close the menu">
             <span class="navbar-toggler-icon"></span>
           </button>
@@ -113,6 +116,19 @@
     <svg class="waiting" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
       <g fill="none" stroke="#3FA9B5" stroke-width="2"><ellipse cx="32" cy="32" rx="28" ry="10"/><ellipse cx="32" cy="32" rx="28" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="28" ry="10" transform="rotate(120 32 32)"/><circle cx="60" cy="32" r="4" fill="#FFD166" stroke="none"/></g><circle cx="32" cy="32" r="6" fill="#FF7A59"/>
     </svg>
+    {# The search over the page, which search.js opens #}
+    {% if has_collection() %}
+    <dialog id="search" class="search" aria-label="Search">
+      <form action="{{ url_for('home') }}" role="search">
+        <input class="form-control" type="search" name="q" placeholder="Artists, records, songs, people and more" aria-label="Search your collection" autocomplete="off" autocapitalize="off" spellcheck="false"
+               hx-get="{{ url_for('search_over') }}" hx-trigger="input changed delay:250ms" hx-target="#search-found" hx-sync="this:replace">
+        <button type="submit" class="visually-hidden" tabindex="-1">Open the first</button>
+        <button type="button" class="btn-close" aria-label="Close"></button>
+      </form>
+      <p id="search-said" class="visually-hidden" role="status"></p>
+      <div id="search-found"></div>
+    </dialog>
+    {% endif %}
     {# What the guide says about a part of the page: help.js fills it in, for the ? that was chosen #}
     <div id="help-panel" class="help-panel" popover role="dialog" aria-labelledby="help-title" tabindex="-1">
       <header>

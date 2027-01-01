@@ -1,50 +1,30 @@
 {# What the search on the first page found. home.html has it too, for an address with a text #}
-{% from 'macro_cards.html' import albums, several %}
+{% import 'macro_search.html' as search with context %}
 {% from 'macro_nothing.html' import nothing, way_out -%}
-{% macro first_of(shown, qty) %}{% if qty > shown|length %}<p class="mt-3 small text-body-secondary">The first {{ shown|length }} of {{ '{:,}'.format(qty) }}. Type more to find fewer.</p>{% endif %}{% endmacro %}
-{% if found.artists %}
-<section id="found-artists" class="mb-4">
-  <h2 class="h5">Artists</h2>
-  <ul class="covers is-faces">
-    {% for artist in found.artists %}
-      <li><a href="{{ url_for('artist', id_artist=artist.id_artist) }}"><img src="{{ artist.url_image or '/static/images/default_artist.png' }}" width="176" height="176" loading="lazy" alt="" />{{ artist.name_artist|plain_name }}</a></li>
+{% if found.kind %}<p><a href="{{ url_for('home', q=found.text) }}">← All that has “{{ found.text }}”</a></p>{% endif %}
+{% for kind in found.kinds %}
+<section id="found-{{ kind.key }}" class="mb-4">
+  <h2 class="h5">{{ kind.name }} <span class="text-body-secondary">{{ '{:,}'.format(kind.qty) }}</span></h2>
+  {% if kind.key in ('artists', 'records') %}
+  <ul class="covers{% if kind.key == 'artists' %} is-faces{% endif %}">
+    {% for one in kind.found %}
+    <li>
+      <a href="{{ search.address(kind.key, one) }}"><img src="{{ one.picture or ('/static/images/default_artist.png' if kind.key == 'artists' else '/static/icons/vinyl-record.svg') }}" width="176" height="176" loading="lazy" alt="" />{{ one.name }}</a>
+      {% if one.about %}<span>{{ one.about }}</span>{% endif %}
+    </li>
     {% endfor %}
   </ul>
-  {{ first_of(found.artists, found.qty_artists) }}
+  {% else %}
+  <p class="pills">{% for one in kind.found %}<a class="pill" href="{{ search.address(kind.key, one) }}">{{ one.name }} <span class="text-body-secondary">{{ [one.about, search.how_many(kind.key, one)]|select|join(' · ') }}</span></a>{% endfor %}</p>
+  {% endif %}
+  {% if kind.qty > kind.found|length %}
+  {% if found.kind %}<p class="mt-3 small text-body-secondary">The first {{ kind.found|length }} of {{ '{:,}'.format(kind.qty) }}. Type more to find fewer.</p>
+  {% else %}<p class="mt-3"><a class="pill" href="{{ url_for('home', q=found.text, kind=kind.key) }}">Show all {{ '{:,}'.format(kind.qty) }}</a></p>{% endif %}
+  {% endif %}
 </section>
-{% endif %}
-{% if found.records %}
-<section id="found-records" class="mb-4">
-  <h2 class="h5">Records</h2>
-  <ul class="covers">
-    {% for item in found.records %}
-      <li>
-        <a href="{{ url_for('collection_item', id_release=item.id_release) }}"><img src="{{ item.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ item.title }}</a>
-        <span>{{ item.artists|map(attribute='name')|join(', ') }}</span>
-        {{ several(item) }}
-      </li>
-    {% endfor %}
-  </ul>
-  {{ first_of(found.records, found.qty_records) }}
-</section>
-{% endif %}
-{% if found.people %}
-<section id="found-people" class="mb-4">
-  <h2 class="h5">People on your albums</h2>
-  <p class="pills">{% for person in found.people %}<a class="pill" href="{{ url_for('person', id_artist=person.id_artist) }}">{{ person.name_artist }} <span class="text-body-secondary">{{ albums(person.qty_records) }}</span></a>{% endfor %}</p>
-  {{ first_of(found.people, found.qty_people) }}
-</section>
-{% endif %}
-{% if found.labels %}
-<section id="found-labels" class="mb-4">
-  <h2 class="h5">Labels</h2>
-  <p class="pills">{% for label in found.labels %}<a class="pill" href="{{ url_for('label', id_label=label.id_label) }}">{{ label.name }} <span class="text-body-secondary">{{ albums(label.qty_albums) }}</span></a>{% endfor %}</p>
-  {{ first_of(found.labels, found.qty_labels) }}
-</section>
-{% endif %}
-{% if not found.artists and not found.records and not found.people and not found.labels %}
+{% else %}
 {% call nothing('satellite') %}
-<p>No artist, record, person or label in your collection has “{{ found.text }}” in its name.</p>
+{{ search.nothing_has(found.text) }}
 <p>{{ way_out(url_for('home'), 'Clear the search') }}</p>
 {% endcall %}
-{% endif %}
+{% endfor %}

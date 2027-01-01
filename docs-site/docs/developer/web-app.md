@@ -12,9 +12,10 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `missed=` shows the card of an album you miss, such as `master-123`. `until=` shows how the collection grew, by that year. `another=<id_release>` gives another record that may be forgotten than this one |
+| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest, and with `kind=` all of one kind, such as `songs`. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `missed=` shows the card of an album you miss, such as `master-123`. `until=` shows how the collection grew, by that year. `another=<id_release>` gives another record that may be forgotten than this one |
 | `/universe_artists` | HTMX: the names to choose from while you type who to light up |
-| `/home_search` | HTMX: the artists and records with `q=` in their name, for the home page. Nothing without a text |
+| `/home_search` | HTMX: what has `q=` in its name, twelve of each kind, for the home page. Nothing without a text |
+| `/search` | HTMX: the same, four of each kind, for the search over every page |
 | `/artists` | One artist of today, the tuner, and the artists of the station. `genre=` and `style=` choose the station, `q=` searches in its place, `shown=` is how many to show, and `another=<id_artist>` opens with one at random that is not this one |
 | `/artists_search`, `/artists_more` | HTMX: what `q=` finds; the last 24 of `shown=`, to add to the list |
 | `/artist/<id_artist>` | One artist. `work=have` or `work=miss` chooses what to show of their work, and `shown=` how many that are missed. `genre=` and `style=` are the station they were chosen on, for the way back. The page still has the ids of the parts and tabs from before v0.8.0, for old links |
@@ -235,6 +236,8 @@ The album next to the radar and the one on top of the stack are the same HTML, o
 `readBelow` in `static/one_stop.js` writes what you point at below a picture of **Value**.
 
 `Tuner.records` in `analytics/tuner.py` reads the whole collection for **Artists** and **Records**, with the genres, styles and artists of each album. `Tuner.by_pressing` finds an album by any of its pressings. `tune` then works out in Python what is on, how large every genre and style is, and where the stations are on the dial, in percent. For 1,500 records a page takes less than half a second.
+
+`search` in `analytics/search.py` finds by name what the app has a page for. `_names` makes one list of all names, with each text as `fold` in `compare.py` gives it, once for each load, and takes them from the classes of the pages themselves. The window is a `<dialog>` in `layout.html`, which `static/search.js` opens. Without that the button leads to the search on **Home**.
 
 `Today` in `analytics/today.py` goes through the collection in an order that the date decides, up to the first one with a way to go on. `browse` in `analytics/browse.py` finds what the two pages list, of a station or a search; their templates are in `templates/browse/`. `static/css/opener.css` has the blue band at the top, for other pages to use too. `.covers` in `static/css/style.css` is how a grid of covers looks on every page, and with `.is-faces` one of artists; a page only sets other columns and gaps where it needs them. `static/sleeve.js` moves the record when **Another one** is chosen: it holds back the swap of htmx until the record is in its sleeve. How long that takes is in `static/css/opener.css` only.
 

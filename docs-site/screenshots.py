@@ -48,6 +48,7 @@ SCREENS = {
     "growth": ("/?until=2021", "#universe"),
     "just-in": ("/", "#just-in"),
     "forgotten": ("/", "#forgotten"),
+    "search": ("/people", None),
     "artists": ("/artists?genre=Rock", None),
     "records": ("/collection_items?genre=Rock&style=Folk+Rock", None),
     "artist": ("/artist/1", None),
@@ -95,12 +96,14 @@ SCREENS = {
 }
 
 # What to choose on a screen first
-CHOSEN = {"stack": "#look-through"}
+CHOSEN = {"stack": "#look-through", "search": ".search-open"}
+# And what to type then
+TYPED = {"search": "night"}
 
 # The screens that show a real collection when there is one, and where they are in it. Not those with
 # what it is worth, nor the settings
 OWN = {
-    "universe": "/", "galaxy": "/?album=1993722", "growth": "/?until=2021", "just-in": "/", "forgotten": "/",
+    "universe": "/", "galaxy": "/?album=1993722", "growth": "/?until=2021", "just-in": "/", "forgotten": "/", "search": "/people",
     "artists": "/artists?genre=Rock",
     "records": "/collection_items?genre=Rock&style=Folk+Rock", "artist": "/artist/36665", "around": "/artist/36665#around",
     "work": "/artist/36665", "discover": "/discover", "radar": "/discover", "stack": "/discover",
@@ -111,7 +114,7 @@ OWN = {
     "places": "/places?place=Q1297&pressed=1", "studios": "/places", "plants": "/places", "figures": "/figures",
     "reissues": "/figures", "year": "/figures/year/2026", "trip": "/trip?year=1973",
 }
-OWN_CHOSEN = {"stack": "#look-through"}
+OWN_CHOSEN = {"stack": "#look-through", "search": ".search-open"}
 # A part that is as long as the work of an artist shows its beginning only
 CUT_OFF = {"work": HEIGHT, "studios": 478}
 # Where the covers and faces of a real collection come from. Discogs gives them for personal use, so of each
@@ -594,6 +597,11 @@ def shoot(base: str, names: list, own: bool = False) -> None:
             if chosen:
                 page.locator(chosen).first.click()
                 page.mouse.move(0, 0)
+            if name in TYPED:
+                page.keyboard.type(TYPED[name])
+                page.wait_for_selector("[data-found]")
+                page.wait_for_load_state("networkidle")
+                page.wait_for_timeout(500)
             if part:
                 # The menu stays at the top of the window, so it would be in front of a part
                 page.add_style_tag(content=".sticky-top, .universe-growth { position: static !important }")

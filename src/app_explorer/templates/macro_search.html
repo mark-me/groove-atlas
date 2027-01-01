@@ -1,0 +1,18 @@
+{% from 'macro_cards.html' import albums, records %}
+{# What the search finds: search.html shows it over a page, and home_found.html on the first page #}
+{% set PAGES = {
+  'artists': ('artist', 'id_artist'), 'records': ('collection_item', 'id_release'), 'people': ('person', 'id_artist'), 'songs': ('song', 'key'),
+  'labels': ('label', 'id_label'), 'instruments': ('instrument', 'key'), 'studios': ('studio', 'id_studio'), 'plants': ('plant', 'id_plant'),
+} %}
+{% macro address(kind, one) %}{{ url_for(PAGES[kind][0], **{PAGES[kind][1]: one.id}) }}{% endmacro %}
+
+{# The name, with what was searched for in it #}
+{% macro marked(one) %}{% for text, is_found in one.parts %}{% if is_found %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}{% endmacro %}
+
+{# On how many albums it is. A record is one itself, and a plant pressed records #}
+{% macro how_many(kind, one) %}{% if kind == 'plants' %}{{ records(one.qty) }}{% elif kind != 'records' %}{{ albums(one.qty) }}{% endif %}{% endmacro %}
+
+{% macro nothing_has(text) %}
+<p>Nothing in your collection has “{{ text }}” in its name.</p>
+<p><a href="{{ url_for('in_the_shop', q=text) }}">Look for it under In the shop</a>, which knows the albums you miss too.</p>
+{% endmacro %}

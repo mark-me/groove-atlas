@@ -6,6 +6,16 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**Search from every page**](../user/home.md#search): **Search** in the bar, or the key ++slash++, finds your artists, records, people, songs, labels, instruments, studios and pressing plants. No load is needed, except for the studios and the plants if your last one was before v0.19.0 ([#397](https://github.com/mark-me/groove-atlas/issues/397)).
+
+### 🔄 Changed
+
+- The search on [**Home**](../user/home.md#search) finds songs, instruments, studios and pressing plants too. It looks at the start of each word, and no longer in the middle of one ([#397](https://github.com/mark-me/groove-atlas/issues/397)).
+
 ## 📦 v0.19.0 {#v0190}
 
 <span class="md-tag">Release</span>

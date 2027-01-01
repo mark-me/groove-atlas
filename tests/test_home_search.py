@@ -33,14 +33,14 @@ def test_an_empty_field_finds_nothing_so_the_sky_comes_back(load, client, text):
     assert '<div id="found"></div>' in client.get("/", query_string={"q": text}).text
 
 
-@pytest.mark.parametrize("text", ["nothing", "%", "' OR 1=1 --", ":x", "<b>"])
+@pytest.mark.parametrize("text", ["nothing", "%", "' OR 1=1 --", ":x", "<b>x"])
 def test_a_text_that_nothing_has_says_so(load, client, text):
     load(12)
 
     page = client.get("/home_search", query_string={"q": text}).text
 
-    assert "No artist, record, person or label in your collection has" in page
-    assert "<b>" not in page
+    assert "Nothing in your collection has" in page
+    assert "<b>x" not in page
 
 
 def test_the_address_brings_back_what_was_found(load, client):
@@ -63,15 +63,20 @@ def test_the_best_match_comes_first():
     assert [item["name"] for item in ordered] == ["Can", "Tin Can", "African Head", "American", "Vatican"]
 
 
-def test_only_the_first_are_shown_with_how_many_there_are(load, client, app_dir):
+def test_the_first_are_shown_with_a_way_to_all_of_that_kind(load, client, app_dir):
     load(12)
     DBStorage(str(app_dir / "collection.db")).execute_sql(
         "INSERT INTO collection_items SELECT collection_items.* REPLACE (1000 + n AS id_release, 1000 + n AS id_instance, 'Volume ' || n AS title)"
-        " FROM collection_items, range(30) AS more(n)"
+        " FROM collection_items, range(300) AS more(n)"
     )
 
     assert len(found(client, "volume")[1]) == 12
-    assert "The first 12 of 30. Type more to find fewer." in client.get("/home_search?q=volume").text
+    assert 'href="/home?q=volume&amp;kind=records">Show all 300<' in client.get("/home_search?q=volume").text
+    page = client.get("/home?q=volume&kind=records").text
+    assert len(re.findall(r'href="/collection_item/1\d{3}"><img', page)) == 240
+    assert "The first 240 of 300. Type more to find fewer." in page
+    # What is no kind counts for none
+    assert "Show all 300" in client.get("/home?q=volume&kind=else").text
 
 
 def test_a_record_that_is_there_twice_is_found_once(load, client, app_dir):
