@@ -78,6 +78,7 @@ SCREENS = {
     "styles": ("/styles?style=Folk+Rock", None),
     "places": ("/places?place=Q2&pressed=1", None),
     "studios": ("/places", "#studios"),
+    "special": ("/figures/rare", "#special"),
     "figures": ("/figures", "#music .figures-sky"),
     "reissues": ("/figures", "#reissues .figures-sky"),
     "year": ("/figures/year/2026", "#came-in"),
@@ -218,6 +219,13 @@ def artist(id_: int) -> dict:
     return data
 
 
+# What is special about a record: the terms of Discogs, and its text. Each has one of these
+PRESSED = (
+    (["Limited Edition"], "Olive Green & Bone Mix, 180g"), (["Mono"], ""), (["Numbered", "Limited Edition"], "Blue Translucent"),
+    (["Record Store Day"], "Gold With White & Red Splatter"), ([], "Gatefold"), (["Misprint"], "Orange"), (["Promo"], "Black & White Split"),
+)
+
+
 def release(id_: int) -> dict:
     """What Discogs answers for a record."""
     title, by, year, genres, styles, guests = RECORDS[id_]
@@ -232,7 +240,7 @@ def release(id_: int) -> dict:
             for name in (f"Under the {title.split()[-1]}", f"{title}, live at the Boathouse")
         ],
         "labels": [{"id": 1, "name": "Tidemark", "catno": f"TM {id_ % 1000}", "resource_url": ""}],
-        "formats": [{"name": "CD" if year > 1988 else "Vinyl", "qty": "1", "descriptions": ["Album"]}],
+        "formats": [{"name": "CD" if year > 1988 else "Vinyl", "qty": "1", "descriptions": ["Album", *PRESSED[id_ % len(PRESSED)][0]], "text": PRESSED[id_ % len(PRESSED)][1]}],
         "tracklist": [
             {"position": f"{side}{number}", "type_": "track", "title": f"{word} {title.split()[-1]}", "duration": f"{2 + (number * 5 + place) % 4}:{10 + number * 7}"}
             for place, (side, words) in enumerate({"A": ("Before the", "Under the", "Beyond the", "Far from the"), "B": ("Back at the", "Song for the", "Last night at the")}.items())

@@ -19,6 +19,7 @@ TABLES_RELEASE = (
     "release_artists",
     "release_labels",
     "release_formats",
+    "release_companies",
     "release_genres",
     "release_styles",
     "release_credits",
@@ -61,7 +62,7 @@ class ETLRelease(DiscogsETL):
         including release details, artists, labels, formats, genres, styles, credits,
         tracks, track artists and videos, only if the release has not been processed before.
         It also triggers the artist extraction process, which skips the artists that are there,
-        stores the companies, and adds the marketplace stats of this moment.
+        stores the companies and the formats again, and adds the marketplace stats of this moment.
         """
         logger.info(f"Extracting info from release {self.obj_discogs.title}")
         exists = self.db.is_value_present(
@@ -71,6 +72,7 @@ class ETLRelease(DiscogsETL):
             self._clear(TABLES_RELEASE, name_column="id_release", value=self.obj_discogs.id)
             self.extract_artists(target_table="release_artists")
             self.extract_labels(target_table="release_labels")
+            self.extract_companies(target_table="release_companies")
             self.extract_formats(target_table="release_formats")
             self.extract_genres(target_table="release_genres")
             self.extract_styles(target_table="release_styles")
@@ -81,9 +83,12 @@ class ETLRelease(DiscogsETL):
             # Last, as this row says that the release is complete
             self.extract_release(target_table="release")
         self.artist_etl.process()
-        # Also of a release that was there: the stats below ask Discogs for it anyway, and one from before
-        # this was kept would otherwise never get it
-        self.extract_companies(target_table="release_companies")
+        if exists:
+            # The stats below ask Discogs for it anyway, and a release from before all of this was kept would
+            # otherwise never get it. The companies first: those are never in the list of the collection, so
+            # the formats come from the whole answer too
+            self.extract_companies(target_table="release_companies")
+            self.extract_formats(target_table="release_formats")
         self.extract_stats(target_table="release_stats")
 
     def extract_release(self, target_table: str) -> None:
@@ -173,23 +178,25 @@ class ETLRelease(DiscogsETL):
             self.db.store_append(df=df_labels, name_table=target_table)
 
     def extract_formats(self, target_table: str) -> None:
-        """Extracts and stores release formats.
+        """Extracts and stores release formats, in the place of those of an earlier load.
 
-        This method retrieves the formats (e.g., vinyl, CD) in which the release
-        was issued, adds release ID and load timestamp, and stores them in the specified table.
+        This method retrieves the formats (e.g., vinyl, CD) in which the release was issued, with what
+        is special about them, adds release ID and load timestamp, and stores them in the specified table.
 
         Args:
             target_table (str): The name of the table to store the data in.
         """
-        lst_formats = []
-        for format in self.obj_discogs.formats:
-            format.update({"id_release": self.obj_discogs.id, "dt_loaded": dt.datetime.now()})
-            lst_formats.append(format)
-        if lst_formats:
-            df_formats = pl.DataFrame(lst_formats)
-            df_formats = df_formats[["id_release", "name", "qty", "dt_loaded"]]
-            df_formats = df_formats.rename({"name": "name_format", "qty": "qty_format"})
-            self.db.store_append(df=df_formats, name_table=target_table)
+        formats = self.obj_discogs.formats or []
+        self._clear((target_table,), name_column="id_release", value=self.obj_discogs.id)
+        if formats:
+            rows = [
+                one | {"id_release": self.obj_discogs.id, "dt_loaded": dt.datetime.now(), "terms": ", ".join(one.get("descriptions") or [])}
+                for one in formats
+            ]
+            columns = {
+                "id_release": "id_release", "name": "name_format", "qty": "qty_format", "dt_loaded": "dt_loaded", "terms": "terms", "text": "about",
+            }
+            self.db.store_append(df=self._to_frame(rows, columns), name_table=target_table)
 
     def extract_companies(self, target_table: str) -> None:
         """Stores the companies of the release, such as its studios, in the place of those of an earlier load.

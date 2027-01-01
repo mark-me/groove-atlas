@@ -41,6 +41,8 @@ MASTERS, ADDED = {}, {}
 LABELS = {}
 # Who did something for a release and is no artist, each an id, a name and what it did
 COMPANIES = {}
+# The formats of a release, each a name, its fixed terms and its free text, when it is not the usual one
+FORMATS = {}
 
 
 def _by_solo(id_: int, title: str, kind: str = "master", role: str = "Main", has: int | None = None, artist: str = "Solo") -> dict:
@@ -117,7 +119,11 @@ def _release(id_release: int) -> dict:
             {"id": id_, "name": name, "catno": "", "entity_type": "23", "entity_type_name": role, "resource_url": ""}
             for id_, name, role in COMPANIES.get(id_release, [])
         ],
-        "formats": [{"name": "Vinyl", "qty": "1", "descriptions": ["LP"]}],
+        "formats": [
+            # As at Discogs: without a text, the field is not there
+            {"name": name, "qty": "1", "descriptions": terms} | ({"text": text} if text else {})
+            for name, terms, text in FORMATS.get(id_release, [("Vinyl", ["LP"], None)])
+        ],
         "tracklist": [
             {"position": "A1", "type_": "track", "title": "One", "duration": "", "extraartists": [_artist_ref(3, role="Bass")]},
             {"position": "A2", "type_": "track", "title": "Two", "duration": "3:10"},

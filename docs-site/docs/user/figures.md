@@ -103,3 +103,15 @@ Good to know:
 - **The numbers** are those of Discogs at your last load, with how many are for sale and the lowest price. Choose a record to open it. The table below has the first hundred.
 - **A record counts** from 20 people who want it.
 - **It is about your pressing**: a first pressing can be rare while the album is not.
+
+### Special pressings {#special}
+
+Blue, numbered, or pressed with the wrong label: below the queues are your records that are special in that way. Choose a kind to see them, each with the record coming out of its cover.
+
+![Buttons for the kinds of special pressings, and below them covers with a record in colour coming out](../images/screens/special.webp){ .screenshot loading=lazy }
+
+- **The kinds** are coloured vinyl, picture discs, numbered and limited editions, Record Store Day, mono, etched or one-sided records, mistakes and promos. One without a record of yours has no button.
+- **The colour is an approximation** of what Discogs says, and the words are always below it. What the app does not know as a colour, such as "Mulberry", is on the page of the record as text only.
+- **Each pressing counts**, also when you have the album twice.
+
+After an update, they come with the next load.

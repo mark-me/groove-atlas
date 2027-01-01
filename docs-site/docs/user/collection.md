@@ -133,6 +133,7 @@ It opens with the cover, the artists, the year, the format and [the label](#labe
 
 ![The page of a record: the cover with the record coming out of it, and below it the people who play on it with the covers of your other records they are on](../images/screens/record.webp){ .screenshot loading=lazy }
 
+- **Your pressing**{ #your-pressing } says what is special about this one, such as that it is numbered or in mono, how heavy it is, and when, where and by whom it was pressed. Is it on coloured vinyl, then the record that comes out of the cover has about that colour. All special ones together are on [Rare and wanted](figures.md#special).
 - **Your pressings**, such as **Vinyl 1994** and **CD 2010**, are next to each other below the title when you have the album [more than once](#pressings). Choose one to see that one: its label, its tracks, who is on it and since when you have it. Two from the same year in the same format have what differs too: their label, or their catalogue number.
 - **In the scene of**, at the top, leads to [the scene](connections.md#scenes) the record is in, if any: people who kept playing together. A record can be in more than one.
 - **Who plays on it, and where else you hear them**{ #who-plays }: the [people](connections.md#people) on the record and what they do, with the covers of your other albums they are on. Those by the same artist are left out. Choose what someone plays for [everyone who plays that](connections.md#instrument).

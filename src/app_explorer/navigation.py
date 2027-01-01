@@ -139,6 +139,8 @@ HELP = {
     "purchases": ("Do your purchases gain or lose?", "figures/#purchases"),
     "desk": ("Where does it come from?", "figures/#desk"),
     "rare": ("Rare and wanted", "figures/#rare"),
+    "special": ("Special pressings", "figures/#special"),
+    "your-pressing": ("Your pressing", "collection/#your-pressing"),
     "today": ("Worth finding", "discover/#today"),
     "nearly": ("Nearly complete", "discover/#nearly"),
     "radar": ("The radar", "discover/#radar"),

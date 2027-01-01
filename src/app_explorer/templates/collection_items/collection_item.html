@@ -9,11 +9,12 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/television.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pressing.css') }}" />
 <script type="module" src="{{ url_for('static', filename='record.js') }}"></script>
 {% if station %}<p class="opener-back"><a href="{{ url_for('collection_items', genre=station.genre, style=station.style) }}">‹ Back to {{ station.name }}</a></p>{% endif %}
 
 <header class="opener is-large">
-  <div class="opener-picture is-record"><img class="img-fluid" src="{{ item.url_cover or item.url_thumbnail or '/static/icons/vinyl-record.svg' }}" width="400" height="400" alt="" /></div>
+  <div class="opener-picture is-record"{% if pressed.drawn %} style="--vinyl: {{ pressed.drawn }}"{% endif %}><img class="img-fluid" src="{{ item.url_cover or item.url_thumbnail or '/static/icons/vinyl-record.svg' }}" width="400" height="400" alt="" /></div>
   <div class="opener-who">
     <h1>{{ item.title }}</h1>
     {% if item.artists %}<p class="record-by">{{ card_macro.by_artists(item.artists) }}</p>{% endif %}
@@ -41,6 +42,19 @@
       {%- if item.copies %}In your collection{% if item.added %} since {{ item.added.strftime('%B %Y') }}{% endif %}{% if item.copies > 1 %}, {{ item.copies }} copies{% endif %}.{% endif %}
       {%- if item.qty_has %} {{ card_macro.have_it(item.qty_has) }}{% if item.qty_want %}, {{ '{:,}'.format(item.qty_want) }} {{ 'wants' if item.qty_want == 1 else 'want' }} it{% endif %}.{% endif -%}
     </p>
+    {% if pressed.in_words or pressed.is_from_then or pressed.colour or pressed.weight or pressed.others or pressed.country or pressed.by %}
+    <section id="your-pressing" class="your-pressing">
+      <h2 class="h6">Your pressing {{ what('your-pressing') }}</h2>
+      {% if pressed.in_words or pressed.is_from_then %}<p>{{ [pressed.in_words, 'It was pressed in the year the music came out.' if pressed.is_from_then]|select|join(' ') }}</p>{% endif %}
+      <dl>
+        {% if pressed.colour %}<dt>Colour</dt><dd>{{ pressed.colour }}</dd>{% endif %}
+        {% if pressed.weight %}<dt>Weight</dt><dd>{{ pressed.weight }} grams{% if pressed.weight >= 180 %}, which is heavy vinyl{% endif %}</dd>{% endif %}
+        {% if pressed.year or pressed.country %}<dt>Pressed</dt><dd>{{ [pressed.year, pressed.country]|select|join(', ') }}</dd>{% endif %}
+        {% if pressed.by %}<dt>By</dt><dd>{{ pressed.by|join(', ') }}</dd>{% endif %}
+        {% if pressed.others %}<dt>Discogs says</dt><dd>{{ pressed.others }}</dd>{% endif %}
+      </dl>
+    </section>
+    {% endif %}
     {% if item.videos %}<div class="opener-buttons"><a class="pill is-main" href="#tracks">Listen to {{ item.videos|length }} {{ 'video' if item.videos|length == 1 else 'videos' }}</a></div>{% endif %}
     {{ card_macro.provided('https://www.discogs.com/release/%s'|format(item.id_release)) }}
   </div>

@@ -19,8 +19,10 @@ TABLES = {
     "release_artists": "id_artist BIGINT, id_release BIGINT, dt_loaded TIMESTAMP",
     "release_labels": "id_release BIGINT, id_label BIGINT, name_label VARCHAR, catno VARCHAR, "
     "dt_loaded TIMESTAMP",
+    # `terms`: the fixed terms of Discogs, such as "LP, Numbered", and `about` its free text, such as "Blue, 180g".
+    # Each load stores it again
     "release_formats": "id_release BIGINT, name_format VARCHAR, qty_format VARCHAR, "
-    "dt_loaded TIMESTAMP",
+    "dt_loaded TIMESTAMP, terms VARCHAR, about VARCHAR",
     # Who did something for the record that is no artist: a studio, a pressing plant. `role` is what Discogs calls
     # it, such as "Recorded At". Each load stores it again
     "release_companies": "id_release BIGINT, id_company BIGINT, name_company VARCHAR, role VARCHAR, dt_loaded TIMESTAMP",

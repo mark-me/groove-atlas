@@ -245,6 +245,10 @@ def test_a_part_without_anything_is_left_out(load, client, execute):
     for table in ("release_tracks", "release_videos", "release_styles", "release_genres", "release_labels", "release_formats", "release_credits", "release_track_artists", "release_stats"):
         execute(f"DELETE FROM {table} WHERE id_release = 17")
     execute("UPDATE collection_items SET date_added = NULL WHERE id_release = 17")
+    # That it is from the year of the music says nothing without its format: it can be a reissue of that year
+    assert "the year the music came out" not in client.get("/collection_item/17").text
+    execute("DELETE FROM release_companies WHERE id_release = 17")
+    execute("UPDATE release SET country = NULL WHERE id_release = 17")
 
     answer = client.get("/collection_item/17")
 
