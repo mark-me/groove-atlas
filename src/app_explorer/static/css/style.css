@@ -642,3 +642,202 @@ p .several { display: inline; }
         gap: 2rem;
     }
 }
+
+/* The search over every page: search.js */
+.search-open {
+    display: inline-flex;
+    gap: .5rem;
+    align-items: center;
+    min-height: 2.5rem;
+    margin-left: auto;
+    padding: .25rem .875rem;
+    border: 1px solid var(--groove-teal);
+    border-radius: 2rem;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.search-open:hover {
+    border-color: var(--groove-yellow);
+    color: var(--groove-yellow);
+}
+
+.search-open:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.search-open kbd {
+    border: 1px solid var(--groove-teal);
+    background: none;
+    color: inherit;
+}
+
+.site-header .navbar-toggler {
+    margin-left: .5rem;
+}
+
+@media (min-width: 1200px) {
+    .search-open {
+        order: 2;
+        margin-left: .75rem;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .search-open kbd {
+        display: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    /* The picture says it, and a screen reader still has the word */
+    .search-open span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .site-header .navbar-brand {
+        margin-right: 0;
+    }
+
+    .site-header .navbar-brand img {
+        width: 180px;
+    }
+}
+
+.search {
+    width: min(42rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 2rem);
+    margin: 1rem auto auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bs-body-color);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.search::backdrop {
+    background: #020D10CC;
+}
+
+.search form {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    padding: .5rem 1rem .5rem .5rem;
+    border: 2px solid var(--groove-teal);
+    border-radius: 2rem;
+    background: var(--groove-ground);
+}
+
+.search form:focus-within {
+    border-color: #FFFFFF;
+}
+
+.search input,
+.search input:focus {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 1.25rem;
+}
+
+/* The button next to it closes, and this one looks the same */
+.search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+#search-found > div {
+    margin-top: .75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--groove-teal);
+    border-radius: 1.25rem;
+    background: var(--groove-night);
+    overflow-wrap: anywhere;
+}
+
+#search-found h2 {
+    margin: 0 0 .25rem;
+    font-size: 1.125rem;
+}
+
+#search-found section + section h2 {
+    margin-top: 1rem;
+}
+
+#search-found h2 a {
+    display: inline-block;
+    padding: .25rem 0;
+}
+
+#search-found h2 span {
+    color: var(--bs-body-color);
+}
+
+#search-found ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#search-found li a {
+    display: flex;
+    gap: .875rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: .25rem .625rem;
+    border-radius: .625rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+#search-found li a:hover,
+#search-found li a:focus-visible {
+    outline: 2px solid var(--groove-yellow);
+    outline-offset: -2px;
+    background: var(--groove-dusk);
+}
+
+#search-found img {
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+#search-found img.is-face {
+    border-radius: 50%;
+}
+
+#search-found li span {
+    flex: 1;
+    min-width: 0;
+}
+
+#search-found b {
+    font-weight: 500;
+}
+
+#search-found small {
+    color: var(--bs-secondary-color);
+}
+
+#search-found span small {
+    display: block;
+}
+
+#search-found li a > small {
+    white-space: nowrap;
+}
+
+#search-found mark {
+    padding: 0;
+    background: none;
+    color: var(--groove-yellow);
+}

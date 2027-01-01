@@ -53,6 +53,10 @@ class Studios(People):
             ],
         }
 
+    def all(self) -> list:
+        """All studios and halls, each its `id_studio`, its `name`, and how many albums were recorded or mixed there (`qty`)."""
+        return [{"id_studio": id_, "name": room["name"], "qty": len(room["recorded"] | room["mixed"])} for id_, room in self._rooms().items()]
+
     def studio(self, id_studio: int) -> dict | None:
         """One studio with its albums.
 

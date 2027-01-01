@@ -8,9 +8,19 @@ icon: lucide/house
 
 ## 🔎 Search {#search}
 
-The field at the top finds the artists, records, people and [labels](collection.md#label) with a text in their name, while you type. It shows the first twelve of each, the best match first, in place of the rest of the page. Empty the field and the universe is back. On a phone, **In the shop** next to it also finds [what you do not have](discover.md#shop).
+**Search** is in the bar of every page, and the key ++slash++ opens it too. Type a few letters, and below the field is everything in your collection with that in its name: artists, records, people, songs, [labels](collection.md#label), [instruments](connections.md#instruments), [studios](connections.md#studios) and [pressing plants](connections.md#plants). Choose one and you are there.
 
-**People** are those on two or more of your albums who are not among your artists, also when they [only made the sound or the look](connections.md#made). Who is on one album is found by the search of [People](connections.md#people-list).
+![The search over the page with "night" in it, and below it the records, songs and labels with that word, each kind under its own heading with how many there are](../images/screens/search.webp){ .screenshot loading=lazy }
+
+- **Type the start of a word, or of several**, in any order: "gelder hack" finds the studio of Van Gelder in Hackensack. Capitals, accents and signs do not matter.
+- **The best match comes first**: what has exactly that name, then what starts with it, then what is on the most of your albums.
+- **You see four of each kind.** Choose the heading for all of them.
+- **With the keyboard**: the arrows go through the list, ++enter++ opens the first or the chosen one, and ++escape++ closes the search.
+- **Nothing found?** Then you can look for the same text under [In the shop](discover.md#shop), which also knows the albums you miss.
+
+**On Home** the field at the top does the same while you type, in place of the rest of the page, with twelve of each kind. Empty the field and the universe is back. On a phone, **In the shop** is next to it.
+
+**People** are those on two or more of your albums who are not among your artists, also when they [only made the sound or the look](connections.md#made). Who is on one album is found by the search of [People](connections.md#people-list). Studios and plants are there after [a load](connect-discogs.md#load) with v0.19.0 or later.
 
 ## 🌌 The universe {#universe}
 

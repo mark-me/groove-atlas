@@ -21,6 +21,7 @@ from app_explorer.analytics import (
     Around,
     FIRST,
     PHONE,
+    QTY_OVER,
     QTY_GALAXY,
     QTY_JUST_IN,
     QTY_ARTISTS,
@@ -160,6 +161,7 @@ app.jinja_env.globals.update(
     is_looked_for=is_looked_for,
     name_without_page=name_without_page, is_label=is_label, number_at_label=number_at_label,
     menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
+    has_collection=lambda: Path(file_db).exists(),
     data_at=data_at, tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families),
     has_evening=lambda: _has(Evening), has_how_long=lambda: _has(HowLong),
 )
@@ -175,7 +177,7 @@ app.jinja_env.globals.update(
 
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
-    "home_search", "artists_search", "artists_more", "in_the_shop_search", "songs_search", "collection_items_search", "collection_items_more", "discover_more",
+    "home_search", "search_over", "artists_search", "artists_more", "in_the_shop_search", "songs_search", "collection_items_search", "collection_items_more", "discover_more",
     "universe_artists", "record_videos",
 }
 
@@ -248,7 +250,8 @@ def home():
     """Home page.
 
     This route renders the collection as a universe, and below it a card for each part of the app
-    with something of today. With a text to search for (`q`), what was found takes their place.
+    with something of today. With a text to search for (`q`), what was found takes their place, or all
+    of one kind (`kind`, such as `songs`).
     The query can also have the `galaxy` to open, the `album` to show a card of, the name of an
     `artist` to light up, the album you miss (`missed`, such as `master-123`) to show a card of, the
     year `until` which to show how the collection grew, or the record that may be forgotten to show
@@ -267,7 +270,7 @@ def home():
             another=request.args.get("another", type=int),
         ),
         qty_just_in=QTY_JUST_IN,
-        found=search(file_db, request.args.get("q", "")),
+        found=search(file_db, request.args.get("q", ""), kind=request.args.get("kind")),
     )
 
 
@@ -282,6 +285,12 @@ def home_search():
     # So the way back from an artist or a record leads to what was found
     answer.headers["HX-Replace-Url"] = url_for("home", q=found["text"] if found else None)
     return answer
+
+
+@app.route("/search")
+def search_over():
+    """HTMX: the first of each kind with what you type (`q`) in its name, for the search over every page. Empty without a text."""
+    return render_template("search.html", found=search(file_db, request.args.get("q", ""), qty=QTY_OVER))
 
 
 @app.route("/universe_artists")

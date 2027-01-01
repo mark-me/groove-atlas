@@ -54,7 +54,7 @@
   {# Filters while you type, and with Enter #}
   <form action="{{ url_for('home') }}" role="search">
     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-    <input class="form-control" type="search" name="q" placeholder="Search artists, records, people and labels" aria-label="Search artists, records, people and labels" autocomplete="off" value="{{ found.text if found }}"
+    <input class="form-control" type="search" name="q" id="search-home" placeholder="Artists, records, songs, people and more" aria-label="Search your collection" autocomplete="off" value="{{ found.text if found }}"
            hx-get="{{ url_for('home_search') }}" hx-trigger="input changed delay:500ms" hx-target="#found" hx-sync="this:replace">
     {# On a phone, as there you are in a shop #}
     <a class="pill to-shop" href="{{ url_for('in_the_shop') }}">In the shop</a>

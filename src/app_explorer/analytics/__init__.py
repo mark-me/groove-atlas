@@ -33,7 +33,7 @@ from .releases import Release
 from .radar import QTY_PHONE, radar
 from .ring import PHONE, WIDE
 from .scenes import Scenes
-from .search import search
+from .search import QTY_OVER, search
 from .songs import Songs
 from .shop import Shop
 from .studios import Studios

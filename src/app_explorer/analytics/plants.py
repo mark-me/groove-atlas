@@ -71,6 +71,10 @@ class Plants(DBStorage):
             "plants": plants,
         }
 
+    def all(self) -> list:
+        """All plants, each its `id_plant`, its `name`, and how many of the records it pressed (`qty`)."""
+        return [{"id_plant": id_, "name": plant["name"], "qty": len(plant["records"])} for id_, plant in self._plants().items()]
+
     def plant(self, id_plant: int) -> dict | None:
         """One plant with the records it pressed.
 

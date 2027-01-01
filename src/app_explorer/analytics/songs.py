@@ -19,6 +19,10 @@ class Songs(DBStorage):
         """Whether a load has looked for songs. One of a version before this did not."""
         return self.table_exists("song")
 
+    def all(self) -> list:
+        """All songs, each as `find` gives them. None when no load has looked for them."""
+        return [_song(row) for row in self.read_sql("SELECT * FROM song").to_dicts()] if self.has_looked() else []
+
     def find(self, text: str = "") -> dict:
         """The songs, or those with a text in their title.
 
@@ -31,7 +35,7 @@ class Songs(DBStorage):
                 `qty_albums` and `qty_artists`.
         """
         text = text.strip()
-        found = [_song(row) for row in self.read_sql("SELECT * FROM song").to_dicts()] if self.has_looked() else []
+        found = self.all()
         asked = folded([text])[text]
         if text:
             found = [song for song in found if all(word in song["words"] for word in asked.split())]
