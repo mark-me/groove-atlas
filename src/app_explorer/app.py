@@ -158,8 +158,9 @@ def _has(kind) -> bool:
 
 
 # The tabs that are only there with something to show: without a scene or a family there is none for them, with few
-# styles none for the map, with few records none for a time or for a trip, and without albums or before a load with them no galaxies
-TABS_WITH = {"galaxies": (Universe,), "scenes": (Scenes, Families), "styles": (Styles,), "how_long": (HowLong,), "trip_through_time": (Trip,)}
+# styles none for the map, with few records none for a time or for a trip, and without albums or before
+# a load with them no galaxies and no stars to fly to
+TABS_WITH = {"galaxies": (Universe,), "explorer.page": (Stars,), "scenes": (Scenes, Families), "styles": (Styles,), "how_long": (HowLong,), "trip_through_time": (Trip,)}
 
 
 def tabs_of(part) -> list:
@@ -199,7 +200,7 @@ remember_first(file_db, app.jinja_env.globals["app_version"])
 COLLECTION_PAGES = PAGES | {
     "home_search", "search_over", "artists_search", "artists_more", "in_the_shop_search", "songs_search", "collection_items_search", "collection_items_more", "discover_more",
     "universe_artists", "record_videos", "sets.find", "sets.between", "sets.track", "sets.change",
-    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound", "explorer.course", "explorer.road",
+    "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound", "explorer.course", "explorer.road",
 }
 
 # On the page of a record: how many that are like it, and that you miss by its artist

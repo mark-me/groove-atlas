@@ -10,10 +10,10 @@ Each **star** is an artist. Those you have are lit. Around them is everyone who 
 
 ## 🚪 Leaving {#leave}
 
-Choose **Fly from here** on the page of an artist or of a record, at an album in [the galaxies](galaxies.md), or next to an artist in [the search](home.md#search). Once you are on your way, **Home** has **Go on with your journey**.
+**Explorer** is the last tab of **Home**, for you and for [guests](settings.md#guest-journey). The first time you choose there who to leave from, and after that you are where you left off. Or choose **Fly from here** on the page of an artist or of a record, at an album in [the galaxies](galaxies.md), or next to an artist in [the search](home.md#search). Once you are on your way, **Home** has **Go on with your journey** too.
 
-- **No button?** Then nobody on that artist's records is on an album by someone else, as far as Discogs says.
-- **After an update** the stars are there after the next load.
+- **No Fly from here?** Then nobody on that artist's records is on an album by someone else, as far as Discogs says.
+- **No tab?** Then there are no stars yet. After an update they come with the next load.
 - **One button leads back** to the page you came from, and so does ++escape++.
 
 ## 🛬 Where you are {#star}

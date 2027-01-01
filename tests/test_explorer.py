@@ -308,3 +308,42 @@ def test_it_fills_the_screen_with_one_way_back(universe, client):
     page = client.get("/explore/master/114").text
 
     assert "site-header" not in page and "foot-link" not in page and 'id="leave" href="/home"' in page
+
+
+def _tabs(page: str) -> list:
+    return re.findall(r'<a href="([^"]*)"[^>]*>([^<]*)</a>', page.partition('<nav class="part-tabs"')[2].partition("</nav>")[0])
+
+
+def test_the_explorer_is_the_last_tab_of_home(universe, client, app_dir):
+    for address in ("/", "/galaxies"):
+        assert _tabs(client.get(address).text) == [("/home", "Home"), ("/galaxies", "Galaxies"), ("/explore/", "Explorer")]
+    page = client.get("/explore/").text
+
+    # It still fills the screen, without the menu and the tabs
+    assert "Where do you leave from?" in page and "part-tabs" not in page and "navbar" not in page
+    assert not (app_dir / "journey.yml").exists()
+
+
+def test_the_tab_goes_on_where_you_are_and_is_no_stop(universe, client, fly, log):
+    fly("/explore/master/301?kind=start")
+    before = log()
+
+    answer = client.get("/explore/", follow_redirects=True)
+
+    assert answer.request.path == "/explore/master/301" and log() == before
+
+
+def test_without_stars_there_is_no_tab(universe, client, query, app_dir):
+    from db_operations import DBStorage
+
+    DBStorage(str(app_dir / "collection.db")).execute_sql("DROP TABLE star")
+
+    assert _tabs(client.get("/").text) == [("/home", "Home"), ("/galaxies", "Galaxies")]
+
+
+def test_when_nobody_leads_to_another_artist_there_is_no_tab(load, client, monkeypatch):
+    monkeypatch.setattr(fake_discogs, "LISTS", {5: [fake_discogs._by_solo(114, "Fourth")]})
+    monkeypatch.setattr(fake_discogs, "DISCOGRAPHY", [fake_discogs._by_solo(114, "Fourth")])
+    load(14)
+
+    assert ("/explore/", "Explorer") not in _tabs(client.get("/").text)

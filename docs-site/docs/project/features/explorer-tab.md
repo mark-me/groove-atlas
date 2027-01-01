@@ -6,7 +6,7 @@ icon: lucide/rocket
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#503](https://github.com/mark-me/groove-atlas/issues/503) | [Explore from your own records](explorer.md) · [A page of their own for the galaxies](galaxies-page.md) · [A password for guests](guests.md) |
+| [v0.25.0](../roadmap.md#v0250) | Done | [#503](https://github.com/mark-me/groove-atlas/issues/503) | [Explore from your own records](explorer.md) · [A page of their own for the galaxies](galaxies-page.md) · [A password for guests](guests.md) |
 
 ## Why
 
@@ -34,12 +34,12 @@ Home has the tabs **Home**, **Galaxies** and **Explorer**. The last one opens th
 
 ## Done when
 
-- [ ] **Explorer** is the last tab of Home, for the owner and for guests, checked by a test
-- [ ] Without stars there is no tab, checked by a test
-- [ ] Without a journey it opens where you choose who to leave from, and with one where you are, each with their own journey, checked by a test
-- [ ] **Groove Atlas** and ++escape++ lead back to the page where you chose the tab
-- [ ] The tabs fit a screen of 360 pixels wide, and work with the keyboard
-- [ ] The guide says how to get there from the menu, also for guests
+- [x] **Explorer** is the last tab of Home, for the owner and for guests, checked by a test
+- [x] Without stars there is no tab, checked by a test
+- [x] Without a journey it opens where you choose who to leave from, and with one where you are, each with their own journey, checked by a test
+- [x] **Groove Atlas** and ++escape++ lead back to the page where you chose the tab
+- [x] The tabs fit a screen of 360 pixels wide, and work with the keyboard
+- [x] The guide says how to get there from the menu, also for guests
 
 ## How it could be built {#how}
 

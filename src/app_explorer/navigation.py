@@ -34,7 +34,7 @@ class Part:
 
 
 PARTS = (
-    Part("Home", "house", (Tab("Home", "home"), Tab("Galaxies", "galaxies"))),
+    Part("Home", "house", (Tab("Home", "home"), Tab("Galaxies", "galaxies"), Tab("Explorer", "explorer.page"))),
     Part(
         "Collection",
         "record-vinyl",

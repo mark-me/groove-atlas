@@ -106,11 +106,11 @@
               {% endfor%}
             {% endif %}
           {% endwith %}
-          {% if part_tabs|length > 1 %}
+          {% block tabs %}{% if part_tabs|length > 1 %}
           <nav class="part-tabs" aria-label="{{ part.label }}">
             {% for item in part_tabs %}<a href="{{ url_for(item.endpoint) }}"{% if item == tab %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
           </nav>
-          {% endif %}
+          {% endif %}{% endblock %}
           {% block content %}{% endblock %}
           {# Empty for what has no data, such as a page that says that something is not there #}
           {% block provided %}{% set address = data_at(request.endpoint) %}{% if address %}{{ provided(address) }}{% endif %}{% endblock %}
