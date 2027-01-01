@@ -1,0 +1,192 @@
+---
+icon: lucide/rocket
+---
+
+# Explore from your own records
+
+| Release | Status | Issue | Related |
+| ------- | ------ | ----- | ------- |
+| [Not planned yet](../ideas.md#explorer) | Trial | — | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
+
+There is a working trial on a real collection of 1,412 albums, outside this repository. This page holds what it taught, so that building it does not have to find that out again. It grows with the trial.
+
+## Why
+
+The app shows what you have, and lists what you miss. Neither takes you anywhere. Someone who wants new music needs a way out of their own shelf that is not a list of recommendations: one where you see how everything hangs together, and can always tell how you got there.
+
+The picture behind it is a space explorer, not a map. A map shows everything at once. An explorer does not know what is out there, picks a direction, and comes home with something.
+
+## What you see
+
+You leave from an artist you have. Every **star is an artist**, and every **planet an album**. Your own stars are lit. Around them are the dark ones: everyone who shares a record with an artist of yours.
+
+![A star in the middle with nine album covers on their orbits around it and a belt of dots outside them, five numbered ways leading off, and a panel with the album and the ways to go](../../images/sketches/explorer.webp){ loading=lazy }
+
+- **You land on an album.** A panel says what it is, whether you have it, and who is on it.
+- **From there about five ways lead on**, each with its reason: "Harvey Brooks plays on Bitches Brew, and on In My Own Time". One of them is an **unknown signal**, far away, that does not say who it is.
+- **You hear where you are.** On the way, the one track becomes the other.
+- **Every star you were at stays lit**, with a line along the way you came. The **logbook** has the whole journey.
+- **Keep this record** is for what you want to have. It comes home with you.
+- **Set a course** finds a way to an artist you name. You do not need one: you can also just travel.
+- **See it all** shows the whole universe, with your records in its middle.
+
+![During a flight: the star it goes to has a ring with its name, and above it is the reason for this way](../../images/sketches/explorer-flight.webp){ loading=lazy }
+
+![The whole universe from a distance: a cloud of small stars in the colours of their genres, with the names of a few of your own artists in the middle](../../images/sketches/explorer-all.webp){ loading=lazy }
+
+The pictures are of the trial with a real collection, and the covers are blurred.
+
+## Rules
+
+### The stars
+
+- **Lit is what you have**, dark is what you do not. A dark star is an artist by whom you have nothing, with an album on which one of yours is.
+- **Where a star is means something**, in three ways:
+    - its direction is that of your artists it is tied to;
+    - its distance is how few of those there are, so who shares records with many of yours is close to home;
+    - its height is the time its music is from, with the newest on top.
+- **A star stays where it is.** A load may add stars, but moves none, so you get to know your universe. The place follows from the artist, never from the order in which they were read.
+- **The colour is the genre.** Of a dark star that is the genre of your artists it is tied to, and the panel says "by its neighbours".
+- **The time of an artist** is the early quarter of the years of their albums, not the middle. Reissues are always later: by the middle, Miles Davis was from 1995. For an artist you have, only your own albums count.
+- **"Various", "Unknown Artist" and "No Artist" are nobody.** A compilation under the name of who chose it is no star to travel to either: an album with more than eight others on it, each with a track, does not count as a way.
+
+### The planets
+
+- **Each album has an orbit of its own, the oldest closest to the star.** So a career is there at a glance, from the inside out. The inner ones go faster.
+- **At most nine albums are planets**: those you have first, then those most of your artists are on, or that most people at Discogs have.
+- **All others are the belt**: a dot for each, the oldest inside. A dot of an album you have is lighter. Choosing a dot lands on it, and it becomes a planet. **One from the belt** picks one for you.
+- **The orbit you are on is yellow**, of what you have cream, and of what you do not have blue-green.
+
+### The ways
+
+- **They leave from the album**, not from the artist, as people play on albums.
+- **A way is one of these**:
+
+| Way | Where it leads |
+| --- | -------------- |
+| Someone on it | to another artist's album that they are on too |
+| The same song | to someone else who plays it, from [the songs](same-song.md) |
+| The same room | to an album recorded in the same [studio](studios.md) |
+| The same label | only of labels with at most twelve of your albums: "Columbia" says nothing |
+| Home | to the own music of someone who is on it and whom you have |
+| An unknown signal | to someone far from here, with a name that shows only on arrival |
+
+- **Which people come first**: who is on few records tells more than who is on thousands, who plays tells more than who is only named, and an album with several of your artists on it comes before one with a single one. A part of it is chance, or it would always be the same five.
+- **Not where you were lately**, and each way to another artist. **Other ways** gives another five.
+- **The reason is true.** "Plays on" is only there when Discogs says that someone plays or sings ([D5](../decisions.md#d5)). For albums you do not have it does not say, so there it is "is credited on": that can also be the writer of a song.
+- **You choose, and the ship does not learn.** It has no idea of your taste, and does not try to have one.
+
+### The flight
+
+- **Before it leaves, the ship turns to where it goes**, and keeps that star in the middle. The star has a ring with its name.
+- **It is one movement**, without a stop or a jerk, also when the panel appears and the planets come. Only after that it turns slowly to where the ways lead.
+- **It takes four and a half to eight seconds**, longer for a farther star.
+- **Names are places to go.** Choosing the name of a star goes there. Choosing a light without a name first says who it is, with **Fly** to go: there are so many that a click is soon next to the one you meant.
+- **For who asked for less movement** there is no flight: you are there at once.
+
+### The sound
+
+- **Every jump sounds different**, so your ear travels too.
+- **The two tracks cross during the flight.** The one goes down exactly as the other comes up, for as long as the flight still takes. The old one does not get softer before the new one really plays, or there is a gap.
+- **A track starts about half a minute in**, and a short one a little earlier, so the crossing is into the music and not into a silent beginning.
+- **Of an artist you have, their best known track** among the videos of your own records. **Of an album you do not have, a track of that album.** When there is no video of it, you hear who you travel along with, on a record of your own.
+- **Which one is the best known** Discogs does not say. What tells it is whether a single or an album has that name and how many people have it, and how many others play it. Live versions, whole albums and covers go to the end. For about 140 artists the track is in a list that comes with the app.
+- **The video stays in view**, as YouTube asks. **Quiet** turns the sound off, and that is kept.
+
+### What stays
+
+- **The logbook and what you kept** are in a file next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
+- **A record you keep** is on the list of [In the shop](in-the-shop.md), and nowhere else. Nothing changes at Discogs ([D2](../decisions.md#d2)).
+- **An artist you buy a record of** is lit by the next load, and the logbook still knows them.
+
+### What it asks of others
+
+- **The stars and the ways need nothing more** than what a load already stores.
+- **Landing on an album you do not have** asks Discogs once for its videos, when a load has not stored them. Not for the other ways, only for where you are. When Discogs does not answer, you hear your fellow traveller.
+
+## What was tried, and did not stay {#tried}
+
+| Tried | Why not |
+| ----- | ------- |
+| Flying freely with a rudder | A minute of fun, and then you are lost. Choosing a way gives each flight a story |
+| Showing all ways | A well known artist has hundreds. That is a tangle, not a choice |
+| A drawn look of the fifties and sixties: a saucer, starbursts, a city of towers, a wooden television | Far too busy. The calm of deep space is what makes the music and the covers stand out |
+| Planets without orbits | They looked like loose covers. The orbits make them planets, and gave the years a place |
+| Marking a star | It is a record that you want to have, not an artist |
+| Turning the old track down at departure, and the new one up on arrival | Two loose tracks with a gap. It has to be one movement, as the flight |
+| Flying to a light as soon as it is chosen | You end up with someone you did not mean |
+
+## Not included
+
+- **All artists of Discogs.** Only who shares a record with one of yours. In the trial that is 132,000 artists, and further out there is nothing yet: see [How it could be built](#how).
+- **Recommendations**, and a ship that knows your taste.
+- **Travelling together**, or sending a journey to someone.
+
+## Open questions
+
+- **Does it keep pulling?** The first journeys felt like travelling and led to music worth keeping. Whether that is still so after ten of them decides if it is built.
+- **Where is it in the menu?** [Play](play.md) has its five tabs, which is the most. The advice is no tab: a way out from the universe on **Home**, and from the page of an artist, to a page that fills the screen.
+- **Two universes?** On **Home** a star is an album, and here an artist. The advice is to let the one lead to the other, and to give this one a name of its own.
+- **A small collection**: from how many records is there enough around it?
+- **On a phone** the panel and the video leave little of the sky.
+
+## Done when
+
+- [ ] Every way has a reason that is right, checked by a test
+- [ ] No artist is there twice under the ways, and none where you are, checked by a test
+- [ ] A star has the same place after a load that added others, checked by a test
+- [ ] The logbook and what you kept are there after a load, checked by a test
+- [ ] A record you keep is on the list of **In the shop**, checked by a test
+- [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
+- [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
+- [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
+- [ ] Without WebGL or JavaScript the panel is there, and the ways are links
+- [ ] It moves smoothly on a phone of a few years old
+- [ ] The user guide describes it
+
+## How it could be built {#how}
+
+### Where it comes from
+
+No new load is needed. `artist_masters` has for each of your artists every album they are on, with the name of whose album it is: 1.5 million rows in the tried collection. The roles `Appearance`, `TrackAppearance`, `Producer`, `Remix` and `Mixed by` make the ties, `UnofficialRelease` does not. Who plays on your own albums is in `release_credits` and `release_track_artists`, by `roles.plays`.
+
+| In the trial | |
+| ------------ | --- |
+| Artists you have | 735 |
+| Dark stars | about 132,000 |
+| Dark stars with a single tie | about 82,700 |
+| Albums | 416,349 |
+| Ties of a person to an album | about 442,000 |
+| Time to work it all out | half a minute |
+| The file with all stars, for the browser | 2 MB |
+| Finding the ways from an album | at most a quarter of a second |
+| Finding a course | up to two seconds |
+| Dark albums with a video at Discogs | 24 of 35 |
+
+It belongs at the end of a load, with the rest that is derived.
+
+### What to look out for
+
+- **A dark star has no number.** `artist_masters` only has the name of whose album it is, so a star is a name. Discogs writes some names in more than one way, with a `*` behind a variation: those are two stars now and then, and two namesakes are one. The number comes when you land on it, with the answer of Discogs.
+- **The trial numbers its stars in their order, and scatters them by chance.** Both change with a load. In the app the number and the scatter have to follow from the name, or the logbook leads to someone else.
+- **A place in the picture**: the direction is half that of the artist with the most ties and half the mean of all, or who knows many is always in the middle. The distance shrinks with the number of ties to the power 0.62.
+- **A course** goes along people and albums, where a person on many records costs more than one on few. Without that, each course goes by way of Bob Dylan. Albums with more than twelve of your artists do not count, other than the one of the goal.
+
+### The picture
+
+WebGL without a library is enough: one buffer with all stars, one for the belt, and lines for the orbits and the ways. The names, the planets and the panel are ordinary elements of the page over it, so that they can be read and chosen.
+
+- **The arrival has to be known in the same frame** as the end of the flight. The trial waited for the answer of the server, and in between the ship was pulled back to the star it came from: a jolt that was larger for a longer flight.
+- **The room for the panel is made during the flight**, not when it appears.
+- **The ways are asked for at departure**, so that everything is there on arrival.
+- **The eye goes in a straight line to where it will hang**, on the side it comes from. The direction it looks in turns separately, so it never flies through the star.
+- **Of quick choices only the last counts**, as answers can come back in another order.
+- **A test with a clock of its own**, sixty steps a second, finds a jolt that you see and that a slow browser hides.
+
+### The sound
+
+`player.js` has what is needed to talk to the player of YouTube. Here there are two at once.
+
+- **Start without sound**, and turn it up once it plays. That avoids a burst at full volume.
+- **Both follow a quarter of a sine**, so together they stay about as loud.
+- **On an iPhone** a page may not be able to set the volume. That has not been tried. Without it, the one stops as the other begins.
