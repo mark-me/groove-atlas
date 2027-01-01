@@ -29,7 +29,9 @@ export class Sheets {
         this.root.dataset.sheet = name;
         for (const button of this.buttons) button.setAttribute('aria-pressed', button.dataset.sheet === name);
         if (!hasFocus || !narrow.matches) return;
-        const panel = this.root.querySelector('.explorer-panel');
+        const panel = this.root.querySelector('.explorer-panel'), log = document.getElementById('log');
+        // There is nothing else on that sheet
+        if (log && name === 'menu') log.open = true;
         if (panel) panel.scrollTop = 0;
         document.getElementById(FIRST[name])?.focus({ preventScroll: true });
     }

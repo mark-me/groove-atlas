@@ -317,6 +317,8 @@ export class Sky {
                 top += top + 36 > most[1] ? -72 : 36;
             }
             if (!isNarrow() && this._isCovered(left, top, [90, 20])) left = this.screen.getBoundingClientRect().right + 100;
+            // A long name stays on the screen of a phone
+            if (isNarrow()) left = between(start + label.offsetWidth / 2 + 6, left, right - label.offsetWidth / 2 - 6);
             used.push([left, top]);
             this._put(label, left, top);
         });

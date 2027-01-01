@@ -36,7 +36,7 @@
     {% else %}{{ look_for_it(item) }} <a class="pill" href="{{ url_for('album', type_album=album.type, id_album=album.id_album) }}">About this album</a>{% endif %}
   </p>
 
-  <div class="explorer-to">
+  <section class="explorer-to" aria-labelledby="ways-of">
   <h2 id="ways-of" tabindex="-1">Where to?</h2>
   {% if ways %}
   <ol class="explorer-ways" aria-labelledby="ways-of">
@@ -52,7 +52,7 @@
   {% else %}
   <p>Nothing leads on from here. Choose another album of {{ star.name }}, or go back.</p>
   {% endif %}
-  </div>
+  </section>
 
   {% if planets|length > 1 %}
   <h2 id="planets-of">Albums here</h2>

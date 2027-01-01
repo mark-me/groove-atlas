@@ -223,12 +223,7 @@ main .explorer-album h2::before {
     margin: 1rem 0;
 }
 
-/* The sky, when the browser can draw it: the panel is then over it. What is over it lets a little through: where something
-   opaque is, Chrome can leave out the stars on the other half of the screen */
-.explorer {
-    --over-sky: color-mix(in srgb, var(--groove-panel) 95%, transparent);
-}
-
+/* The sky, when the browser can draw it: the panel is then over it */
 .sky,
 .sky canvas,
 .sky-labels {
@@ -359,7 +354,7 @@ main .explorer-album h2::before {
     padding: .375rem .5rem .375rem .875rem;
     border: 2px solid var(--groove-cream);
     border-radius: 1rem;
-    background: var(--over-sky);
+    background: var(--groove-panel);
     pointer-events: auto;
     white-space: normal !important;
 }
@@ -419,11 +414,11 @@ main .sky-flight h2::before {
     left: 1rem;
     z-index: 3;
     max-width: 24rem;
-    background: var(--over-sky);
+    background: var(--groove-panel);
 }
 
 .has-sky .explorer-panel {
-    background: var(--over-sky);
+    background: var(--groove-panel);
     position: fixed;
     top: 4.5rem;
     right: 1rem;
@@ -523,7 +518,7 @@ main .sky-flight h2::before {
     z-index: 1;
     width: 21rem;
     margin: 0;
-    background: var(--over-sky);
+    background: var(--groove-panel);
 }
 
 @media (min-width: 761px) and (max-width: 1200px) {
@@ -555,7 +550,7 @@ main .sky-flight h2::before {
         grid-template-columns: repeat(4, 1fr);
         height: var(--tabs);
         border-top: 1px solid var(--groove-line);
-        background: var(--over-sky);
+        background: var(--groove-panel);
     }
 
     .explorer-tabs button {
@@ -593,12 +588,32 @@ main .sky-flight h2::before {
         display: none;
     }
 
+    /* Close together, so all five are in view without the video */
     [data-sheet=ways] .explorer-to > h2 {
-        margin-top: 0;
+        margin: 0 0 .5rem;
+    }
+
+    [data-sheet=ways] .explorer-panel {
+        padding: .75rem;
+    }
+
+    [data-sheet=ways] .way {
+        padding: .375rem .75rem;
+        line-height: 1.35;
+    }
+
+    [data-sheet=ways] .way span {
+        font-size: .875rem;
+    }
+
+    [data-sheet=ways] .explorer-ways li::before {
+        top: .375rem;
+        left: .75rem;
     }
 
     [data-sheet=menu] .explorer-log {
         margin: 0;
+        border: 0;
     }
 
     /* The other buttons, with the logbook above them */
