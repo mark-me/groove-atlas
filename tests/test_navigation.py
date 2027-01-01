@@ -96,7 +96,7 @@ def test_every_page_of_the_collection_has_one_place(web):
     others = {
         "static", "serve_manifest", "serve_sw", "offline", "about.page", "help.page", "login.page", "login.logout",
         "settings.page", "settings.save", "settings.try_message", "settings.give_access", "settings.accept_user_token",
-        "change_choice", "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task", "explorer.begin",
+        "change_choice", "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task", "explorer.begin", "whats_new.close",
     }
 
     assert sorted(placed) == sorted(PAGES)
