@@ -121,6 +121,7 @@ from app_explorer.login import add_login
 from app_explorer.names import is_label, name_without_page, number_at_label, plain_name
 from app_explorer.navigation import PAGES, PARTS, guide, help_about, place
 from app_explorer.settings import asks_wikidata, load_installation, load_settings, make_settings_file
+from app_explorer.sets_page import blueprint as sets_page
 from app_explorer.settings_page import blueprint as settings_page
 from app_explorer.shopping import found_album, look_for_album, shopping_keys
 from app_explorer.trip import TripError, go_to_year
@@ -140,6 +141,7 @@ app = Flask(
 add_login(app, file_db)
 app.register_blueprint(about_page)
 app.register_blueprint(help_pages)
+app.register_blueprint(sets_page)
 app.register_blueprint(settings_page)
 
 
@@ -149,8 +151,8 @@ def _has(kind) -> bool:
 
 
 # The tabs that are only there with something to show: without a scene or a family there is none for them, with few
-# styles none for the map, and with few records none for an evening, for a time or for a trip
-TABS_WITH = {"scenes": (Scenes, Families), "styles": (Styles,), "evening": (Evening,), "how_long": (HowLong,), "trip_through_time": (Trip,)}
+# styles none for the map, and with few records none for a time or for a trip
+TABS_WITH = {"scenes": (Scenes, Families), "styles": (Styles,), "how_long": (HowLong,), "trip_through_time": (Trip,)}
 
 
 def tabs_of(part) -> list:
@@ -172,7 +174,7 @@ app.jinja_env.globals.update(
     name_without_page=name_without_page, is_label=is_label, number_at_label=number_at_label,
     menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
     has_collection=lambda: Path(file_db).exists(),
-    data_at=data_at, tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families),
+    data_at=data_at, tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families), has_evening=lambda: _has(Evening),
 )
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
@@ -187,7 +189,7 @@ app.jinja_env.globals.update(
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
     "home_search", "search_over", "artists_search", "artists_more", "in_the_shop_search", "songs_search", "collection_items_search", "collection_items_more", "discover_more",
-    "universe_artists", "record_videos",
+    "universe_artists", "record_videos", "sets.find", "sets.between", "sets.track", "sets.change",
 }
 
 # On the page of a record: how many that are like it, and that you miss by its artist
@@ -587,9 +589,8 @@ def evening():
     """
     db = Evening(file_db=file_db)
     if not db.are_there():
-        if HowLong(file_db=file_db).are_there():
-            return redirect(url_for("how_long"))
-        return render_template("discover/evening_none.html", title="An evening")
+        # With few records nothing ties them. The tab then has the sets, which can always be made
+        return redirect(url_for("sets.every"))
     artists = db.artists()
 
     def chosen(key: str) -> tuple:

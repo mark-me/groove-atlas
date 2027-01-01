@@ -37,7 +37,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **A record opens its page**, with its television.
 - **On a phone** the records are below each other.
 - **The tabs of Discover** are **What you miss**, with what **Discover** had before, at the same address, and **An evening**. The menu opens the first.
-- **Too few records**, or a collection from before **Close to it**: the tab is not there.
+- **Too few records**, or a collection from before **Close to it**: the tab has only [your sets](sets.md), since v0.21.0. Before, it was not there.
 
 ## Not included
 

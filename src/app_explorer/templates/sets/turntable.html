@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}
+{% import 'sets/macro_sets.html' as set_macro with context -%}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sets.css') }}" />
+<div class="set-stage">
+  <p class="set-buttons"><a class="pill" href="{{ url_for('sets.one', id_set=one.id) }}">Back to the set</a> <button type="button" class="pill" data-copy hidden>Copy</button> <button type="button" class="pill" data-print hidden>Print</button></p>
+  <h1>{{ one.name }}</h1>
+  <p>{{ one.starts }} to {{ 'around ' if one.is_about }}{{ one.ends }}</p>
+  <ol>
+    {% for track in one.tracks %}
+    <li><label><input type="checkbox" data-played="{{ track.key }}" /><time>{{ track.begins }}</time><span><b>{{ track.title }}</b><span>{{ track.by }}</span></span><span><b>{{ track.position }}</b><span>{{ track.record }}{{ '' if track.id_release else ' (to find)' }}</span></span></label></li>
+    {% endfor %}
+  </ol>
+  {% set mine, to_find = one.shelf|selectattr('id_release')|list, one.shelf|rejectattr('id_release')|list %}
+  {% for name, records in (('From your shelf', mine), ('To find first', to_find)) if records %}
+  <section>
+    <h2>{{ name }}</h2>
+    <ul>{% for record in records %}<li>{{ record.by }}, <b>{{ record.record }}</b>{% if record.qty > 1 %} ({{ record.qty }} tracks){% endif %}</li>{% endfor %}</ul>
+  </section>
+  {% endfor %}
+</div>
+<script type="module" src="{{ url_for('static', filename='sets.js') }}"></script>
+{% endblock %}
+{% block provided %}{% endblock %}

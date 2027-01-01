@@ -1,0 +1,15 @@
+{# What a change needs: the header without which the app refuses it, and where a problem is said #}
+{% macro change(action, id_set, vals={}) %}hx-post="{{ url_for('sets.change', id_set=id_set, action=action) }}" hx-headers='{"X-Groove-Atlas": "1"}' hx-target="#set" hx-select="#set" hx-swap="outerHTML" hx-sync="#set:drop"{% if vals %} hx-vals='{{ vals|tojson }}'{% endif %}{% endmacro %}
+
+{# The address of the window, for a button that opens it #}
+{% macro opens(type, id) %}data-set-window="{{ url_for('sets.track', type=type, id=id, **kwargs) }}"{% endmacro %}
+
+{# The window itself, once on each page with such a button. sets.js fills it in #}
+{% macro window() %}
+<dialog id="set-window" class="set-window" aria-labelledby="set-window-title"></dialog>
+<script type="module" src="{{ url_for('static', filename='sets.js') }}"></script>
+{% endmacro %}
+
+{% macro about(one) %}{{ one.tracks|length }} track{{ 's' if one.tracks|length != 1 }} from {{ one.qty_records }} record{{ 's' if one.qty_records != 1 }}, {% if one.minutes >= 60 %}{{ one.minutes // 60 }} hour{{ 's' if one.minutes >= 120 }}{% if one.minutes % 60 %} and {{ one.minutes % 60 }} minutes{% endif %}{% else %}{{ one.minutes }} minute{{ 's' if one.minutes != 1 }}{% endif %}{% endmacro %}
+
+{% macro cover(track, size) %}<img src="{{ track.url_cover or '/static/icons/vinyl-record.svg' }}" width="{{ size }}" height="{{ size }}" loading="lazy" alt="" />{% endmacro %}

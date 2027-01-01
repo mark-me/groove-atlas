@@ -141,16 +141,18 @@ def test_without_a_choice_it_is_the_evening_of_today(shelf, client, web, monkeyp
     assert "The evening of today" not in client.get("/evening?from=501&to=507").text
 
 
-def test_the_tab_is_there_when_there_can_be_an_evening(shelf, app_dir, client):
+def test_the_tab_is_there_also_without_an_evening(shelf, app_dir, client):
     shelf(*line(7))
     assert '<a href="/evening"' in client.get("/songs").text.partition('class="part-tabs"')[2].partition("</nav>")[0]
 
     db = DBStorage(str(app_dir / "collection.db"))
     db.execute_sql("DELETE FROM album_close WHERE id_release > 1003")
     page = client.get("/songs").text.partition('class="part-tabs"')[2].partition("</nav>")[0]
-    assert "/evening" not in page and '<a href="/guess"' in page
-    assert "too few records" in client.get("/evening").text
+    assert '<a href="/evening"' in page
+    # Then it has your own sets
+    assert client.get("/evening").location == "/sets"
+    assert "From one to another" not in client.get("/sets").text
 
     # As before v0.12.0
     db.execute_sql("DROP TABLE album_close")
-    assert client.get("/discover").status_code == client.get("/evening").status_code == 200
+    assert client.get("/discover").status_code == client.get("/evening", follow_redirects=True).status_code == 200

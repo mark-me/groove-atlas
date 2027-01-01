@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 
 from app_explorer.discogs_extractor.albums import Albums
-from app_explorer.instruments import SECTION_OF, in_a_sentence, played
+from app_explorer.instruments import SECTION_OF, VOICES, in_a_sentence, played
 
 from .keep import keep
 from .tuner import records_of
@@ -26,8 +26,6 @@ POINTS, POINTS_BOTH = (4, 3, 2, 1), 1
 QTY_INSTRUMENTS = 3
 # These say nothing next to one of their kind, such as "Tenor Saxophone"
 GENERAL = {"Saxophone", "Guitar", "Bass", "Organ"}
-# What is said of a voice. Of any other it is that they sing
-VOICES = {"Backing Vocals": "sings backing vocals", "Rap": "raps", "Whistling": "whistles", "Human Beatbox": "does the beatbox"}
 
 
 def guess(file_db: str, kind: str, game: int, number: int = 0, step: int = 0, answer: int | None = None, points: int = 0) -> dict | None:

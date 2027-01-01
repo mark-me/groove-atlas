@@ -30,7 +30,8 @@ import sys
 import tempfile
 import threading
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.request import Request, urlopen
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -61,6 +62,7 @@ SCREENS = {
     "stack": ("/discover", "#radar"),
     "next": ("/where_next", None),
     "evening": ("/evening", ".evening"),
+    "set": ("/set/1", None),
     "how-long": ("/how_long", ".how-long"),
     "guess": ("/guess?game=5", ".guess"),
     "shop": ("/in_the_shop?q=lanterns", None),
@@ -110,13 +112,16 @@ OWN = {
     "artists": "/artists?genre=Rock",
     "records": "/collection_items?genre=Rock&style=Folk+Rock", "artist": "/artist/36665", "around": "/artist/36665#around",
     "work": "/artist/36665", "discover": "/discover", "radar": "/discover", "stack": "/discover", "next": "/where_next",
-    "evening": "/evening?from_q=Miles+Davis&to_q=Portishead", "how-long": "/how_long?time=45", "guess": "/guess?game=5", "shop": "/in_the_shop?q=Tom+Waits", "song": "/song/my-funny-valentine", "record": "/collection_item/380464", "close": "/collection_item/380464", "label": "/label/281", "connections": "/connections?artist=36665",
+    "evening": "/evening?from_q=Miles+Davis&to_q=Portishead", "set": "/set/1", "how-long": "/how_long?time=45", "guess": "/guess?game=5", "shop": "/in_the_shop?q=Tom+Waits", "song": "/song/my-funny-valentine", "record": "/collection_item/380464", "close": "/collection_item/380464", "label": "/label/281", "connections": "/connections?artist=36665",
     "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "instruments": "/instruments",
     "instrument": "/instrument/vibraphone", "duos": "/duos", "person": "/person/20661",
     "career": "/person/20661", "scenes": "/scenes", "family": "/family/231577", "styles": "/styles?style=Hard+Bop",
     "places": "/places?place=Q1297&pressed=1", "studios": "/places", "plants": "/places", "figures": "/figures",
     "reissues": "/figures", "year": "/figures/year/2026", "trip": "/trip?year=1973",
 }
+# The records of the set, each with its first track, in the made-up collection and in the real one
+IN_SET = 1001, 1002, 1003, 1004, 1005
+OWN_IN_SET = 2506823, 18097726, 22635017, 2079432, 13602821
 OWN_CHOSEN = {"stack": "#look-through", "search": ".search-open"}
 # A part that is as long as the work of an artist shows its beginning only
 CUT_OFF = {"work": HEIGHT, "studios": 478}
@@ -548,6 +553,22 @@ def blur(data: bytes) -> bytes:
     return result.getvalue()
 
 
+def make_set(base: str, releases: tuple) -> None:
+    """Puts the first track of some records in a set, as the page does it.
+
+    Args:
+        base (str): The address of the app.
+        releases (tuple): The records.
+    """
+    def post(address: str, **form) -> None:
+        urlopen(Request(base + address, urlencode(form).encode(), {"X-Groove-Atlas": "1", "HX-Request": "true"})).close()
+
+    post("/sets")
+    post("/set/1/about", name="A Friday in January", starts="20:30")
+    for id_release in releases:
+        post("/set_track", type="release", id=id_release, place=0, set=1)
+
+
 def shoot(base: str, names: list, own: bool = False) -> None:
     """Saves the screenshots.
 
@@ -633,5 +654,8 @@ if __name__ == "__main__":
     if own and (others := set(names) - set(OWN)):
         parser.error(f"not from a real collection: {', '.join(sorted(others))}")
     with tempfile.TemporaryDirectory() as folder:
-        shoot(start_app(Path(folder), arguments.collection and arguments.collection.resolve()), names, own)
+        base = start_app(Path(folder), arguments.collection and arguments.collection.resolve())
+        if "set" in names:
+            make_set(base, OWN_IN_SET if own else IN_SET)
+        shoot(base, names, own)
         os.chdir(ROOT)

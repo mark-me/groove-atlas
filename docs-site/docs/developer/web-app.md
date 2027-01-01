@@ -31,6 +31,12 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/evening` | An evening of records, `from=<id_artist>` and `to=<id_artist>`, or the one of today. `from_q=` and `to_q=` are names, and lead to the address with the ids |
 | `/how_long` | Three records at random that fit the `time=`: `side`, `30`, `45`, `60` or `75`. `without=` has the releases to leave out, with a `-` between them |
 | `/guess` | Guess the record. `kind=cover` or `both`, `game=` the number of the game, `number=` the question, `step=` how many times the cover was made sharper, `answer=` the place of the answer, and `points=` those before it. Without `game=` a new one begins |
+| `/sets` | The sets, the one that changed last first. With POST a new one |
+| `/set/<id_set>`, `/set/<id_set>/turntable` | One set, and the same for next to the turntable |
+| `/set/<id_set>/about`, `move`, `take_out`, `delete` | A POST that changes a set, and answers with its page as it is then. `about` takes `name`, `starts` or `others`, the others the `key` of a track, and `move` the place to go `to` |
+| `/set/<id_set>/between/<key>` | HTMX: records that are tied to this track and to the one before |
+| `/set_find` | HTMX: your tracks and records with `q=`, for `set=` |
+| `/set_track` | HTMX: the window to choose a track of a record, by `type=` and `id=`, for a `set=`, `before=` a track or `instead_of=` one. With POST it puts the track at `place=` in the set, and `allow=1` lets in one that is not yours |
 | `/in_the_shop` | Whether you have a record, `q=`, and the albums to look for. `mine=1` leaves out what is only on the wantlist |
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties, with other ways in. `another=<id_artist>` leads to a well connected one at random that is not this one. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
@@ -240,6 +246,8 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 `Evening.between` in `analytics/evening.py` finds [an evening of records](../project/features/an-evening.md#how). `_Shelf` has the albums and what ties them, out of `album_close`, and is kept until the database changes. `_Shelf.way` goes on from the best 1,500 beginnings at each step, and drops one from where the end is too far. The constants at the top say how many records are tried, and what a step costs.
 
 `HowLong` in `analytics/how_long.py` finds [the records that fit a time](../project/features/how-long.md). It adds up the lengths in `release_tracks`, for each album those of the first pressing that has them all, and keeps the result until the database changes.
+
+The [sets](../project/features/sets.md) are in `sets.yml`, by `app_explorer/sets.py`, which knows nothing of the collection. `Sets` in `analytics/sets.py` adds what the pages show: the times, what ties two records, the search, and what fits in between. Its `_Shelf` has all tracks and ties in memory, and is kept until the database changes; `_Shelf.tie` says which tie comes first. `sets_page.py` has the routes. `static/sets.js` fills the window, a `<dialog>` that each page with a button **Add to a set** has once, by the macro `window`. A change answers with the whole page, of which HTMX takes `#set`; the event `set-changed` makes that part ask for itself again after the window has added a track.
 
 The album next to the radar and the one on top of the stack are the same HTML, one item per release, of which `static/discover.js` shows one. The buttons below it get the address of that one. Without the script the first is there, and a circle opens its album.
 

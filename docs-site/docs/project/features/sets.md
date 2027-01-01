@@ -6,7 +6,7 @@ icon: lucide/list-music
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.21.0](../roadmap.md#v0210) | Planned | [#428](https://github.com/mark-me/groove-atlas/issues/428) | [An evening of records](an-evening.md) · [The menu gets a part for playing](play.md) · [Explore from your own records](explorer.md) · [In the shop](in-the-shop.md) · [D1](../decisions.md#d1) · [D2](../decisions.md#d2) |
+| [v0.21.0](../roadmap.md#v0210) | Done | [#428](https://github.com/mark-me/groove-atlas/issues/428) | [An evening of records](an-evening.md) · [The menu gets a part for playing](play.md) · [Explore from your own records](explorer.md) · [In the shop](in-the-shop.md) · [D1](../decisions.md#d1) · [D2](../decisions.md#d2) |
 
 ## Why
 
@@ -34,7 +34,7 @@ On a phone:
 
 ![A set on a phone, with the buttons Earlier, Later, Change and Take out below each track](../../images/sketches/sets-phone.webp){ loading=lazy width=300 }
 
-The pictures are of a working trial with a real collection, before the menu of v0.20.0. The covers are blurred.
+The pictures are of a working trial with a real collection. The covers are blurred.
 
 ## Rules
 
@@ -110,21 +110,21 @@ It is a tie of their records, as Discogs seldom says who is on one track. The fi
 
 ## Done when
 
-- [ ] A first track makes a set, and the next one goes in the set that changed last, checked by a test
-- [ ] The times add up, also past midnight and with lengths that are not known, checked by a test
-- [ ] Each kind of tie gives its sentence of [the table](#what-ties-two-tracks), the first that fits, checked by a test
-- [ ] Changing a track keeps its place, and the same track goes in once, checked by a test
-- [ ] A record that is not yours goes in only after you allow it, checked by a test
-- [ ] A set is there after a load, also when a record in it has left the collection, checked by a test
-- [ ] A file that cannot be read is left as it is, and the page says why, checked by a test
-- [ ] Every set and the turntable are reached from the menu, also with too few records for **An evening**, checked by a test
-- [ ] Dragging works with the mouse and with a finger
-- [ ] It works with the keyboard, the focus stays where you were after each change, and it fits a screen of 360 pixels wide
-- [ ] The user guide and the developer guide describe it
+- [x] A first track makes a set, and the next one goes in the set that changed last, checked by a test
+- [x] The times add up, also past midnight and with lengths that are not known, checked by a test
+- [x] Each kind of tie gives its sentence of [the table](#what-ties-two-tracks), the first that fits, checked by a test
+- [x] Changing a track keeps its place, and the same track goes in once, checked by a test
+- [x] A record that is not yours goes in only after you allow it, checked by a test
+- [x] A set is there after a load, also when a record in it has left the collection, checked by a test
+- [x] A file that cannot be read is left as it is, and the page says why, checked by a test
+- [x] Every set and the turntable are reached from the menu, also with too few records for **An evening**, checked by a test
+- [x] Dragging works with the mouse and with a finger
+- [x] It works with the keyboard, the focus stays where you were after each change, and it fits a screen of 360 pixels wide
+- [x] The user guide and the developer guide describe it
 
 ## How it could be built {#how}
 
-There is a working version of all of this, with tests, both guides and no new library, made on the main branch of 1 January 2027. It is not in this repository: the owner has it, as a patch. Start from that, as what is left is to fit it to what v0.20.0 changed. Without it, this section says how it is made. It is one pull request, as the parts are of little use without each other.
+It has no new library.
 
 ### The parts
 

@@ -1,0 +1,35 @@
+{% import 'sets/macro_sets.html' as set_macro with context -%}
+{% set kept = {'before': before, 'instead_of': instead_of} %}
+<form hx-post="{{ url_for('sets.track') }}" hx-headers='{"X-Groove-Atlas": "1"}' hx-target="#set-window" hx-disabled-elt="find .is-main">
+  <h2 id="set-window-title">{{ 'Change this track' if old else 'Add to a set' }}</h2>
+  <p><b>{{ record.title }}</b>, {{ record.by }}</p>
+  <input type="hidden" name="type" value="{{ record.type }}" /><input type="hidden" name="id" value="{{ record.id }}" />
+  {% for name, value in kept.items() if value is not none %}<input type="hidden" name="{{ name }}" value="{{ value }}" />{% endfor %}
+  {% if problem %}<p class="set-problem" role="alert">{{ problem }}</p>{% endif %}
+  <fieldset class="set-choose">
+    <legend class="visually-hidden">Which track?</legend>
+    {% for track in record.tracks %}
+    <label><input type="radio" name="place" value="{{ loop.index0 }}" required{{ ' checked' if loop.index0 == place }} /><i>{{ track.position }}</i><b>{{ track.title }}</b><span>{{ '±' if track.is_estimate }}{{ track.length or '' }}</span></label>
+    {% else %}<p>Discogs has no tracks of this record.</p>{% endfor %}
+  </fieldset>
+  {% if others %}
+  <details>
+    <summary>Another record with {{ record.by }}</summary>
+    <ul class="set-found">
+      {% for one in others %}
+      {% if not one.is_by and (loop.first or loop.previtem.is_by) %}<li><h3>They play on these</h3></li>{% endif %}
+      <li><button type="button" {{ set_macro.opens('release', one.id_release, set=id_set, **kept) }}><b>{{ one.title }}</b><span>{{ one.by }}{% if one.year %}, {{ one.year }}{% endif %}</span></button></li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  {% if old or before is not none %}<input type="hidden" name="set" value="{{ id_set }}" />
+  {% else %}
+  <label class="set-which">In <select class="form-select" name="set">
+    {% for one in sets %}<option value="{{ one.id }}"{{ ' selected' if one.id == id_set }}>{{ one.name }}</option>{% endfor %}
+    <option value=""{{ ' selected' if id_set is none }}>A new set</option>
+  </select></label>
+  {% endif %}
+  {% if needs_leave %}<label class="set-leave"><input type="checkbox" name="allow" value="1" /> You do not have this record. Put it in all the same, as one to find</label>{% endif %}
+  <p class="set-buttons"><button class="pill is-main"{{ ' disabled' if not record.tracks }}>{{ 'Change' if old else 'Add' }}</button> <button type="button" class="pill" data-close>Cancel</button></p>
+</form>
