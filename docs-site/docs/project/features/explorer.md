@@ -153,19 +153,18 @@ In the trial this is so for about one way in thirteen. All others have only the 
 
 ### On a phone {#phone}
 
-What holds for each variant:
+![Three times a phone: the sky with the video in a corner, the same with the video closed, and the sheet with the five ways](../../images/sketches/explorer-phone.webp){ loading=lazy }
 
-- **The ways are in view on arrival**, as choosing one is what it is about.
-- **The video is at least 200 by 200 pixels**, as YouTube asks, and nothing lies over it.
-- **On the map only the way in front has its name**, and the others their number. Names of other stars show when you look further.
-- **Swiping to another way turns the ship to it**, within about two seconds.
-- **The other buttons are behind one: Menu.**
+One thing at a time: the sky fills the screen, and the rest is behind the four buttons at the bottom.
 
-| Tried | The sky has, of a screen of 390 by 844 |
-| ----- | -------------- |
-| A: all below the sky, in one block: the video, the record and the ways | 52% |
-| B: the video on top over the whole width, the sky, and below it the record and the ways | 46% |
-| C: the sky, with the video in a corner, and the record and the ways each on a sheet of their own | 75% |
+- **Sky** is the star with its planets. The ways have their names there, and choosing one flies to it.
+- **Record** is a sheet with the album you are at, and **Ways** one with the ways and their reasons. Both stay clear of the video.
+- **Menu** has the other buttons.
+- **The video is in a corner**, at least 200 by 200 pixels, as YouTube asks. No name or button lies over it.
+- **Close video** takes it away, and **Show video** brings it back with the track of where you are then. Closing it is silence too: YouTube does not allow sound without its picture. So it is the same choice as **Quiet** on a wide screen, and is kept as well.
+- **The track fades out before the video goes.** One that does not play yet goes at once, or it would begin later by itself.
+- **With the video closed** the sky has 93% of a screen of 390 by 844, and the five ways fit on their sheet. With it open that is 75%.
+- **Of the other stars there is no name** while you are at one, or they run into those of the ways.
 
 ## What was tried, and did not stay {#tried}
 
@@ -182,6 +181,8 @@ What holds for each variant:
 | "Is credited on", "a guest on another album here", "Here is their own music" | Words of the data, not of a story |
 | Any tie as the reason, by chance | From Gil Evans to his own orchestra it said that Milt Hinton plays bass with both. True, and not why they belong together |
 | Flying to a light as soon as it is chosen | You end up with someone you did not mean |
+| On a phone, all below the sky in one block: the video, the record and the ways, to swipe through | It works, and leaves half of the screen for the sky |
+| On a phone, the video on top over the whole width, with the ways at the bottom | The same: 46% for the sky |
 
 ## Its place in the app {#place}
 
@@ -209,7 +210,6 @@ What places like these share, such as filling the screen, the way back and the s
 
 - **Does it ask too much of Discogs?** Landing on an album you do not have is one question. Whether that fits the terms belongs with [#361](https://github.com/mark-me/groove-atlas/issues/361).
 - **A small collection**: from how many records is there enough around it?
-- **On a phone** the panel and the video leave little of the sky, and the ways are out of view. Three variants are being tried, see [On a phone](#phone).
 
 ## Done when
 
@@ -229,6 +229,7 @@ What places like these share, such as filling the screen, the way back and the s
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [ ] Without WebGL or JavaScript the panel is there, and the ways are links
 - [ ] It moves smoothly on a phone of a few years old
+- [ ] On a phone every way can be read and chosen, nothing lies over the video, and closing it leaves no sound and no player, also when it does not play yet
 - [ ] The user guide describes it
 
 ## How it could be built {#how}
