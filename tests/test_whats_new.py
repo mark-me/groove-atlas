@@ -167,9 +167,9 @@ def test_the_changelog_in_the_help_has_only_releases_and_links_that_work():
 
 
 def test_each_release_has_what_the_window_reads():
-    """`whats_new.js` goes by the heading of a release, the line with its date, and the title of the block about a load."""
+    """`changelog.js` goes by the heading of a release, the line with its date, and the title of the block about a load."""
     text = (ROOT / "docs-site" / "docs" / "project" / "changelog.md").read_text()
-    script = (ROOT / "src" / "app_explorer" / "static" / "whats_new.js").read_text()
+    script = (ROOT / "src" / "app_explorer" / "static" / "changelog.js").read_text()
     releases = re.split(r"^## ", text, flags=re.MULTILINE)[1:]
 
     for release in releases:
@@ -181,3 +181,75 @@ def test_each_release_has_what_the_window_reads():
         assert '\n<span class="md-tag">Release</span>\n\n**🗓️** ' in release, head
         assert set(re.findall(r'^!!! .*?"(.*)"$', release, re.MULTILINE)) <= {re.search(r"const LOAD = '(.*)'", script)[1]}, head
         assert re.search(r"^### .*(Added|Changed|Fixed|Security|Removed)", release, re.MULTILINE), head
+
+
+def brings(browser) -> dict:
+    """What the tab for loading knows of what a new load brings, empty without it."""
+    found = re.search(r'<div id="load-brings"([^>]*)>', browser.get("/config/loading").text)
+    return dict(re.findall(r'data-(version|since)="([^"]*)"', found[1])) if found else {}
+
+
+def test_a_new_load_brings_something_until_one_of_this_version_is_done(load, client, runs, monkeypatch):
+    runs("0.26.0")
+    assert brings(client) == {}
+    monkeypatch.setenv("APP_VERSION", "0.25.0")
+    load(12)
+    assert brings(client) == {"version": "0.26.0", "since": "0.25.0"}
+    monkeypatch.setenv("APP_VERSION", "0.26.0")
+    load(12)
+    assert brings(client) == {}
+    # An older version brings nothing
+    runs("0.25.0")
+    assert brings(client) == {}
+    runs("dev")
+    assert brings(client) == {}
+
+
+def test_a_load_that_goes_on_counts_for_the_version_it_began_with(load, app_dir, client, runs, monkeypatch):
+    monkeypatch.setenv("APP_VERSION", "0.24.0")
+    load(12)
+    runs("0.26.0")
+
+    def stop(url):
+        if "/releases/" in url:
+            raise OSError("stopped")
+
+    for file in app_dir.glob("answers*"):
+        file.unlink()
+    monkeypatch.setenv("APP_VERSION", "0.25.0")
+    with pytest.raises(OSError):
+        load(12, 14, before=stop)
+    assert brings(client) == {"version": "0.26.0", "since": "0.24.0"}
+    monkeypatch.setenv("APP_VERSION", "0.26.0")
+    load(12, 14)
+    assert brings(client) == {"version": "0.26.0", "since": "0.25.0"}
+
+
+@pytest.mark.parametrize(("gone", "since"), [([], "0.22.0"), (["star"], "0.19.0"), (["star", "release_companies", "song"], "0.15.0")])
+def test_a_load_from_before_says_by_its_tables_how_old_it_is(load, db, client, runs, gone, since):
+    from db_operations import DBStorage
+
+    load(12)
+    for name_table in ("load_version", *gone):
+        DBStorage(db).drop_table(name_table)
+    runs("0.26.0")
+
+    assert brings(client) == {"version": "0.26.0", "since": since}
+
+
+def test_the_settings_open_with_a_database_that_cannot_be_read(load, db, client, runs):
+    load(12)
+    Path(db).write_bytes(b"no database")
+    runs("0.26.0")
+
+    assert client.get("/config/loading").status_code == 200 and brings(client) == {}
+
+
+def test_each_release_that_needs_a_load_has_a_table_that_tells_it():
+    """Only those from before the version of a load was kept."""
+    from app_explorer.load_version import _CAME_WITH, number
+
+    text = (ROOT / "docs-site" / "docs" / "project" / "changelog.md").read_text()
+    need = {re.search(r"v(\d+\.\d+\.\d+)", release)[1] for release in re.split(r"^## 📦 ", text, flags=re.MULTILINE)[1:] if '!!! warning "Load your collection again"' in release}
+
+    assert {version for version in need if number(version) < (0, 24, 0)} == set(_CAME_WITH.values())

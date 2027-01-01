@@ -1,43 +1,13 @@
 // What is new, after an update: a window with what the changelog in the app says of the version that runs, and of those
 // since the one that was seen. Closing it is kept for all devices. On About it opens when it is asked for
-import { copyOf, fetchPage } from './guide.js';
+import { LOAD, element, order, releasesOf } from './changelog.js';
+import { fetchPage } from './guide.js';
 
 const panel = document.getElementById('whats-new');
 const text = document.getElementById('whats-new-text');
 const { version, since, page, seen } = panel.dataset;
-const TARGET = 'groove-atlas-help';
-const LOAD = 'Load your collection again';
 let isNew = 'isNew' in panel.dataset;
 let isFilled = false;
-
-const numbers = of => of.split('.').map(Number);
-const order = (one, other) => numbers(one).map((part, place) => part - numbers(other)[place]).find(Boolean) ?? 0;
-const element = (tag, words, ...inside) => {
-    const made = document.createElement(tag);
-    made.append(words, ...inside);
-    return made;
-};
-
-// The releases in the changelog, the newest first, each divided into what the window has a place for
-function releasesOf(changelog, address) {
-    const found = [];
-    for (const head of changelog.querySelectorAll('h2')) {
-        const name = head.textContent.match(/v(\d+\.\d+\.\d+)/)?.[1];
-        if (!name) continue;
-        const release = { version: name, load: [], about: [], parts: [] };
-        let part = null;
-        for (let next = head.nextElementSibling; next && next.tagName !== 'H2'; next = next.nextElementSibling) {
-            if (next.tagName === 'H3') release.parts.push(part = { name: next.firstChild.textContent.trim(), text: [] });
-            else if (part) part.text.push(next);
-            else if (next.matches('.admonition') && next.querySelector('.admonition-title')?.textContent === LOAD) release.load = [...next.children].slice(1);
-            // The line that says it is a release, and the date
-            else if (!/^\s*(Release$|🗓)/u.test(next.textContent.trim())) release.about.push(next);
-        }
-        found.push(release);
-    }
-    const copy = parts => [...copyOf(parts, address, TARGET).childNodes];
-    return found.map(one => ({ ...one, load: copy(one.load), about: copy(one.about), parts: one.parts.map(part => ({ ...part, text: copy(part.text) })) }));
-}
 
 const isNote = part => part.name.includes('Update notes');
 const isMain = part => /Added|Changed/.test(part.name);

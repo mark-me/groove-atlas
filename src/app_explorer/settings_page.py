@@ -1,7 +1,7 @@
 """The settings page, the access to the account at Discogs, and the start of a load."""
 
 from discogs_client.exceptions import DiscogsAPIError
-from flask import Blueprint, abort, flash, jsonify, make_response, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, make_response, redirect, render_template, request, url_for
 from markupsafe import escape
 from requests.exceptions import RequestException
 
@@ -11,6 +11,7 @@ from app_explorer.message import say_test
 from app_explorer.settings import load_installation, load_settings, save_settings, unused_variables
 from app_explorer.settings_form import FORMS, shown
 from app_explorer.tasks import discogs_etl, simulate_etl
+from app_explorer.whats_new import of_load
 from log_config import logging
 from utils import ManageDB
 from utils.manage_db import in_words, no_room
@@ -93,6 +94,7 @@ def page(tab: str | None = None):
         help_for=f"settings.{tab}",
         load_unfinished=db.has_unfinished_load(),
         load_failure=db.failure(),
+        load_brings=of_load(file_db, current_app.jinja_env.globals["app_version"]),
         unused_variables=unused_variables(),
         errors={},
         title="Settings",

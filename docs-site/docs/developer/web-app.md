@@ -166,7 +166,8 @@ After an update the first page shows a window with what is new, from the changel
 
 - **`app_explorer/whats_new.py`** says whether there is something new: when the version that runs is a release, and newer than the one in `seen.yml`, next to the database. `for_page` leaves the window out for a guest, in the explorer and at the turntable. `POST /seen` keeps that it was closed.
 - **A first installation** is one without a database when the app starts. It gets its version in `seen.yml` at once.
-- **`static/whats_new.js`** fills the window, and opens it. It goes by the form of the changelog: a heading of level 2 with the version, the line **Release** with the date below it, the block with the title "Load your collection again", and the headings **Update notes**, **Added** and **Changed**. `tests/test_whats_new.py` checks that each release has that form.
+- **`static/whats_new.js`** fills the window, and opens it. `static/changelog.js` reads the changelog for it, by the form of the changelog: a heading of level 2 with the version, the line **Release** with the date below it, the block with the title "Load your collection again", and the headings **Update notes**, **Added** and **Changed**. `tests/test_whats_new.py` checks that each release has that form.
+- **What a new load brings**, on the tab **Loading**, comes from the same changelog: `static/load_brings.js` shows the blocks about a load of the versions after that of the last load. `app_explorer/load_version.py` knows that one: a load keeps it in `load_version`, and for a load from before v0.24.0 the tables tell it.
 - **When `seen.yml` cannot be read or written**, there is no window, as it would come back on every page. The log says so once.
 
 To see it run from source, build the help, and start the app with a version in `APP_VERSION` that the changelog has.

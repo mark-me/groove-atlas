@@ -6,6 +6,7 @@ from discogs_client import Client, models
 from discogs_client.exceptions import DiscogsAPIError, HTTPError
 from requests.exceptions import RequestException
 
+from app_explorer.load_version import keep_version
 from db_operations import DBStorage
 from log_config import logging
 from utils import SecretsYAML
@@ -235,6 +236,9 @@ class Discogs:
         )
         # What the labels released is asked for first, so that this load gets the covers of it from Discogs
         create_tables(DBStorage(self.file_db))
+        # One that goes on keeps the version it began with, as that fetched a part of it
+        if not progress.state["continued"]:
+            keep_version(self.file_db)
         has_labels = labels.process() if with_wikidata else True
         be_patient(self.client_discogs, on_wait=progress.wait)
         with keep_answers(self.client_discogs, Path(self.file_db).parent):
