@@ -102,6 +102,26 @@ An album is new for thirty days after you added it at Discogs. It says the first
 
 **More of what came in** opens the others, twelve in all at most. Another pressing of an album you have is not new. A day with twenty records or more is left out too: that is entering a collection, not buying. Without a new album this part is not there.
 
+## ✨ Did you know? {#did-you-know}
+
+One sentence about your own collection that you may not know, another each day.
+
+![A sentence about the collection, with the buttons Show me and Another one, and next to it four covers](../images/screens/did-you-know.webp){ .screenshot loading=lazy }
+
+It is about something that stands out:
+
+- a song that you have by six artists or more
+- a studio where four of your albums or more were recorded
+- an instrument on only a few of your albums
+- two people who [played together](connections.md#duos) for several of your artists
+- someone on many of your albums of whom you have none
+- a plant that pressed six of your records or more, all before 2000
+- records that are special in the same way, such as picture discs
+
+**Show me** opens the page it comes from, which has the same number. **Another one** gives one at random.
+
+It is the same all day, on every device. With fewer than ten of these it is not there.
+
 ## 🧭 Where to today? {#today}
 
 Four cards with something of your collection, another each day:

@@ -32,7 +32,7 @@ class Instruments(People):
         return keep("instruments on stage", self.file_db, self._on_stage)
 
     def _on_stage(self) -> dict:
-        players = self._players()
+        players = self.players()
         sections = {name: [] for name in SECTIONS}
         for name, who in players.items():
             sections[SECTION_OF[name]].append({"name": name, "key": key_of(name), "qty": len(set().union(*who.values()))})
@@ -62,7 +62,7 @@ class Instruments(People):
                 album has it.
         """
         name = BY_KEY.get(key)
-        who = self._players().get(name)
+        who = self.players().get(name)
         if not who:
             return None
         people, _ = self._known(who)
@@ -84,7 +84,7 @@ class Instruments(People):
             "players": players,
         }
 
-    def _players(self) -> dict:
+    def players(self) -> dict:
         """Per instrument who plays it, each with the albums on which they do. Without who has no number at Discogs."""
         return keep("instruments", self.file_db, self._read_players)
 

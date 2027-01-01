@@ -4,7 +4,7 @@ icon: lucide/compass
 
 # Discover
 
-**What do I miss, what do I play tonight, and do I have this one already?** **Discover** has four tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have, or finds one for [the time you have](#how-long). **[In the shop](#shop)** is for on your phone, with a record in your other hand. **[Songs](#songs)** has the songs you have by more than one artist.
+**What do I miss, what do I play tonight, and do I have this one already?** **Discover** has five tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[An evening](#evening)** makes a row of records you do have, or finds one for [the time you have](#how-long). **[In the shop](#shop)** is for on your phone, with a record in your other hand. **[Songs](#songs)** has the songs you have by more than one artist, and **[Guess the record](#guess)** is a game for when there are guests.
 
 The first tab holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
 
@@ -155,6 +155,19 @@ Your versions from old to new, each with its artist, its place on the record and
 - **The same title** has the versions of which Discogs does not say who wrote them.
 - **The year** is that of the album, which can be long after the recording.
 - **An album is there once**, whatever pressings you have. Records by various artists are not in it.
+
+## 🎲 Guess the record {#guess}
+
+A game with your own records, for when there are guests. It can be read from the couch too, on a television.
+
+![A blurred cover, and next to it four records to choose from, with the buttons Make it sharper and Next one](../images/screens/guess.webp){ .screenshot loading=lazy }
+
+- **Which record is this?** shows a blurred cover and four records. You get four points when you know it at once, and one less for each **Make it sharper**. The covers are of the 300 of your albums that the most people at Discogs have.
+- **Who plays on both?** shows two records and four people. One plays on both, the others on one. It is never the artist or a member of the band. A right answer is one point.
+
+**Next one** goes on, and no question comes back until you have had them all. The score begins again when you leave the page or choose the other kind.
+
+With records by fewer than four artists there is no game.
 
 ## 🎧 An album you miss {#album}
 

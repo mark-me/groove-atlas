@@ -5,6 +5,7 @@ import random
 
 from .birthdays import birthday_of
 from .brought import just_in
+from .did_you_know import did_you_know
 from .figures import Figures, rays
 from .forgotten import forgotten
 from .growth import growth
@@ -23,7 +24,7 @@ from .year_in_records import year_of_card
 MOST = 12
 
 
-def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int | None = None, artist: str = "", until: int | None = None, missed: str = "", another: int | None = None) -> dict:
+def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int | None = None, artist: str = "", until: int | None = None, missed: str = "", another: int | None = None, find: str | None = None) -> dict:
     """What the first page shows on a day.
 
     Args:
@@ -35,11 +36,12 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         until (int | None): The step of `growth` to show.
         missed (str): The `key` of the missed album to show a card of.
         another (int | None): The record that may be forgotten to show another one than.
+        find (str | None): The `key` of the find to show another one than.
 
     Returns:
         dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, the `cards`,
             the album with a `birthday` that takes the place of the card `year` each other day, the year to look back on
-            (`year_card`), the `trip` through time for who is on it, the newest albums (`just_in`), and the record that may be `forgotten`.
+            (`year_card`), the `trip` through time for who is on it, the newest albums (`just_in`), what you may not know (`find`), and the record that may be `forgotten`.
     """
     # Working it out takes a few times as long as the page. The picture is the same every day
     found = keep("universe", file_db, lambda: picture(file_db))
@@ -60,6 +62,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         "trip": on_the_way(file_db),
         "year_card": keep("year_card", file_db, lambda: year_of_card(file_db, day), day),
         "just_in": new,
+        "find": did_you_know(file_db, day, find),
         "forgotten": forgotten(file_db, records, day, taken, another),
     }
 

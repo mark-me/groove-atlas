@@ -21,6 +21,7 @@ ADDRESSES = {
     "/album/master/202": ("Discover", "What you miss"),
     "/in_the_shop?q=solo": ("Discover", "In the shop"),
     "/songs?q=moon": ("Discover", "Songs"),
+    "/guess?kind=both": ("Discover", "Guess the record"),
     "/instruments": ("Connections", "People"),
     "/duos": ("Connections", "People"),
     "/places?studios=all": ("Connections", "Places"),

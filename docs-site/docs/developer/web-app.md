@@ -12,7 +12,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest, and with `kind=` all of one kind, such as `songs`. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `missed=` shows the card of an album you miss, such as `master-123`. `until=` shows how the collection grew, by that year. `another=<id_release>` gives another record that may be forgotten than this one |
+| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest, and with `kind=` all of one kind, such as `songs`. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `missed=` shows the card of an album you miss, such as `master-123`. `until=` shows how the collection grew, by that year. `another=<id_release>` gives another record that may be forgotten than this one, and `find=<key>` another sentence under **Did you know?** |
 | `/universe_artists` | HTMX: the names to choose from while you type who to light up |
 | `/home_search` | HTMX: what has `q=` in its name, twelve of each kind, for the home page. Nothing without a text |
 | `/search` | HTMX: the same, four of each kind, for the search over every page |
@@ -30,6 +30,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/discover_more` | The last step of the covers of `/discover`, with the same query, for HTMX to add to them |
 | `/evening` | An evening of records, `from=<id_artist>` and `to=<id_artist>`, or the one of today. `from_q=` and `to_q=` are names, and lead to the address with the ids |
 | `/how_long` | Three records at random that fit the `time=`: `side`, `30`, `45`, `60` or `75`. `without=` has the releases to leave out, with a `-` between them |
+| `/guess` | Guess the record. `kind=cover` or `both`, `game=` the number of the game, `number=` the question, `step=` how many times the cover was made sharper, `answer=` the place of the answer, and `points=` those before it. Without `game=` a new one begins |
 | `/in_the_shop` | Whether you have a record, `q=`, and the albums to look for. `mine=1` leaves out what is only on the wantlist |
 | `/connections` | The network around `artist=<id_artist>`, or around the artist with the most ties, with other ways in. `another=<id_artist>` leads to a well connected one at random that is not this one. `to=<id_artist>` asks for the way to another artist, and `ties=` limits the kinds of tie, with commas between them. `q=` and `to_q=` take a name instead of an id |
 | `/people` | Who is on several records by others. `q=` narrows it to a text in the name, `page=` gives the next ones |
@@ -206,6 +207,10 @@ The name of an album is in that page once, in the list. `static/universe.js` giv
 `just_in` in `analytics/brought.py` gives the newest albums, each with the first sentence that is true. `Brought` has the albums in the order in which they came, and answers what an album has that nothing below a number had: its own number for what it brought at that moment, or the first number of a year for what was new in that year.
 
 `year_in_records` in `analytics/year_in_records.py` is the page of a year, with a method of `Year` for each part. A part without an answer is None or empty, and then the page leaves it out. `years_with_page` says which years have one, by `entered_until`, and `year_of_card` which one the first page leads to.
+
+`did_you_know` in `analytics/did_you_know.py` gives the sentence of the day. `Finds` has a method for each kind, which takes its numbers from the class of the page it leads to, such as `Studios.rooms`. `in_turn` puts all of them in an order without two of a kind next to each other, and the day is the place in it. A new kind needs such a method, a function for its sentence, and a line in `Finds.all`.
+
+`guess` in `analytics/guess.py` makes a question of **Guess the record** from the number of the game and of the question, and `Play` has what they are made of, kept until the next load. The template gets the `right` answer only after there is one, so the page cannot give it away.
 
 `forgotten` in `analytics/forgotten.py` chooses the record below the cards. `Forgotten.all` finds which can be it, with their reasons. A new reason needs a line there, and one in `home.html`.
 

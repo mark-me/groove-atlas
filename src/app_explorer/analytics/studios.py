@@ -30,7 +30,7 @@ class Studios(People):
                 `records` by year.
         """
         has_looked = self.table_exists("release_companies")
-        rooms = {id_: room for id_, room in self._rooms().items() if room["recorded"]} if has_looked else {}
+        rooms = {id_: room for id_, room in self.rooms().items() if room["recorded"]} if has_looked else {}
         several = [id_ for id_, room in rooms.items() if len(room["recorded"]) >= QTY_SEVERAL]
         several.sort(key=lambda id_: (-len(rooms[id_]["recorded"]), rooms[id_]["name"].casefold(), id_))
         shown = several if with_all else several[:QTY_SHOWN]
@@ -55,7 +55,7 @@ class Studios(People):
 
     def all(self) -> list:
         """All studios and halls, each its `id_studio`, its `name`, and how many albums were recorded or mixed there (`qty`)."""
-        return [{"id_studio": id_, "name": room["name"], "qty": len(room["recorded"] | room["mixed"])} for id_, room in self._rooms().items()]
+        return [{"id_studio": id_, "name": room["name"], "qty": len(room["recorded"] | room["mixed"])} for id_, room in self.rooms().items()]
 
     def studio(self, id_studio: int) -> dict | None:
         """One studio with its albums.
@@ -68,7 +68,7 @@ class Studios(People):
                 of the music, and the first and the last of the `years` of those recorded, None when no year is known. None
                 when no album was made there.
         """
-        room = self._rooms().get(id_studio)
+        room = self.rooms().get(id_studio)
         if room is None:
             return None
         records = self._records(room["recorded"] | room["mixed"])
@@ -101,12 +101,12 @@ class Studios(People):
                 "is_mixed": first in room["mixed"],
                 "qty": len(room["recorded"] | room["mixed"]),
             }
-            for id_, room in self._rooms().items()
+            for id_, room in self.rooms().items()
             if first in room["recorded"] or first in room["mixed"]
         ]
         return sorted(found, key=lambda one: (not one["is_recorded"], one["name"].casefold(), one["id_studio"]))
 
-    def _rooms(self) -> dict:
+    def rooms(self) -> dict:
         """Per studio its `name`, and the albums that were `recorded` and `mixed` there, each by the pressing added first."""
         return keep("studios", self.file_db, self._read_rooms)
 

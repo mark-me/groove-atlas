@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+{% from 'macro_help.html' import what -%}
+{% from 'macro_cards.html' import between, by_names -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
+
+{# Each step is an address, so it works without JavaScript. With it only the game is replaced, and leaving the page ends it #}
+{% macro to(text, id, class, other=false) %}{% set address = url_for('guess_the_record', **kwargs) %}<a class="{{ class }}" id="{{ id }}" href="{{ address }}#guess" hx-get="{{ address }}" hx-target="#guess" hx-select="#guess" hx-swap="outerHTML{% if id == 'guess-next' %} show:top{% endif %}" hx-sync="#guess:drop"{% if other %} autofocus aria-describedby="guess-says"{% endif %}>{{ text }}</a>{% endmacro %}
+
+{% macro points(qty) %}{{ qty }} {{ 'point' if qty == 1 else 'points' }}{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/guess.css') }}" />
+<h1 class="h3">Guess the record {{ what('guess') }}</h1>
+{% if question %}
+{% set names = {'cover': 'Which record is this?', 'both': 'Who plays on both?'} %}
+{% set q = question %}
+{% set is_cover = q.kind == 'cover' %}
+{% set is_answered = q.answer is not none %}
+{% set is_right = is_answered and q.answer == q.right %}
+<div id="guess">
+  {% if q.kinds|length > 1 %}
+  <nav class="guess-kinds" aria-label="Kinds of questions">
+    {% for kind in q.kinds %}<a class="pill{{ ' is-on' if kind == q.kind }}" href="{{ url_for('guess_the_record', kind=kind) }}"{% if kind == q.kind %} aria-current="page"{% endif %}>{{ names[kind] }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+  <section class="guess" aria-labelledby="guess-title">
+    <div class="guess-records{{ ' is-two' if not is_cover }}">
+      {% for record in q.records %}
+      {% if is_cover %}
+      {# The picture has an id of its own question, or the next one would be sharp for a moment #}
+      <div class="guess-cover"><img id="guess-cover-{{ q.game }}-{{ q.number }}" class="{{ 'is-sharp' if is_answered else 'is-step-%d'|format(q.step) }}" src="{{ record.url_cover }}" width="500" height="500" alt="{{ 'The cover of ' ~ record.title if is_answered else 'A blurred cover' }}" /></div>
+      {% else %}
+      <div>
+        <img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="500" height="500" alt="" />
+        <b>{{ record.title }}</b>
+        <span>{{ record.artists|map(attribute='name')|join(', ') }}</span>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    <div class="guess-question">
+      <h2 id="guess-title" tabindex="-1"{% if q.number and not is_answered and not q.step %} autofocus{% endif %}>{{ names[q.kind] }}</h2>
+      {% if is_cover and not is_answered %}<p class="visually-hidden">This question is about a picture that you have to see.{% if 'both' in q.kinds %} <a href="{{ url_for('guess_the_record', kind='both') }}">Who plays on both</a> is a question in words.{% endif %}</p>{% endif %}
+      {% if is_answered %}
+      {% set right = q.options[q.right] %}
+      <p id="guess-says" class="guess-says">{{ 'Right' if is_right else 'No' }}{% if is_right %}, {{ points(q.worth) }}{% endif %}.
+        {% if is_cover %}{% set record = q.records[0] %}It is <a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a> by {{ by_names(record.artists) }}{% if record.year %}, from {{ record.year }}{% endif %}.
+        {% else %}<a href="{{ url_for('person', id_artist=right.id_artist) }}">{{ right.name }}</a> plays on both.{% endif %}</p>
+      {% elif is_cover %}
+      <p id="guess-says" class="guess-says">Now worth {{ points(q.worth) }}.</p>
+      {% else %}
+      <p id="guess-says" class="guess-says">The others play on one of them.</p>
+      {% endif %}
+      <ul class="guess-options">
+        {% for option in q.options %}
+        {% set place = loop.index0 %}
+        {% set text %}<b>{{ option.name }}</b>{% if option.by %}<span>{{ option.by }}</span>{% endif %}{% endset %}
+        <li>
+          {% if is_answered %}
+          <div class="guess-option{{ ' is-right' if place == q.right else ' is-wrong' if place == q.answer }}">{{ text }}{% if place == q.right %}<i>{{ 'Your answer, and right' if is_right else 'This is the one' }}</i>{% elif place == q.answer %}<i>Your answer</i>{% endif %}</div>
+          {% else %}
+          {{ to(text, 'guess-option-%d'|format(place), 'guess-option', kind=q.kind, game=q.game, number=q.number, step=q.step or none, points=q.points or none, answer=place) }}
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="guess-buttons">
+        {% if not is_answered and q.has_sharper %}{{ to('Make it sharper', 'guess-sharper', 'pill', kind=q.kind, game=q.game, number=q.number, step=q.step + 1, points=q.points or none) }}{% endif %}
+        {{ to('Next one', 'guess-next', 'pill' ~ (' is-main' if is_answered), other=is_answered, kind=q.kind, game=q.game, number=q.number + 1, points=q.points or none) }}
+      </p>
+      {% set asked = q.number + (1 if is_answered else 0) %}
+      <p class="guess-score">{% if asked %}{{ points(q.points) }} after {{ asked }} {{ 'question' if asked == 1 else 'questions' }}.{% else %}The first question of this game.{% endif %}</p>
+    </div>
+  </section>
+</div>
+{% else %}
+{% call nothing('stars') %}
+<p>The game needs records by four artists or more.</p>
+<p>{{ way_out(url_for('collection_items'), 'To your records') }}</p>
+{% endcall %}
+{% endif %}
+{% endblock %}
