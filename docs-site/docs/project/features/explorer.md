@@ -40,6 +40,8 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 
 ![A set: six tracks in a list with what ties them, the time it starts and ends, and a violet line through the universe along their artists](../../images/sketches/explorer-set.webp){ loading=lazy }
 
+![The window of Add to set: Which track is it, the tracks of Kind Of Blue with So What chosen, and a link to another record by Miles Davis](../../images/sketches/explorer-track.webp){ loading=lazy }
+
 ![The same set at the turntable: large, with the time each track starts, the artist, the record, the side and the track](../../images/sketches/explorer-turntable.webp){ loading=lazy }
 
 The pictures are of the trial with a real collection, and the covers are blurred.
@@ -130,7 +132,11 @@ A journey is a story of one record leading to the next, and so is an evening as 
 - **There are three ways to choose a track**: look for it in the set, or on your way at the album or at the sound.
 - **Looking for it** goes by title, record or artist, through your own records only. Records come first, and open to their tracks. A record you do not have you travel to.
 - **Add to a set**, on the album you are at, shows its tracks with side and length. Choosing one puts it in the set, choosing it again takes it out. The one you hear says so.
-- **Add to set**, at the sound, takes what you hear. That is often a track of another record than the one you are at, and it goes in with that record.
+- **Add to set**, at the sound, starts from what you hear. That is often a track of another record than the one you are at, and it goes in with that record.
+- **Add to set asks which track it is**, as a video is only a hint: its title is free text, and Discogs does not say which track it belongs to. The window shows the tracks of the record, with the one that the title names chosen already. When none is recognised, nothing is chosen and the window says so. The last option is to use the name of the video, for a track that is not on your pressing.
+- **Another record by the artist** is in the same window: first your own records by them, then those of yours they play on. Choosing one shows its tracks.
+- **Change**, at each track in a set, opens the same window later on, for another track or another record. The track keeps its place, and the ties and times around it are worked out again.
+- **The same track goes in a set once.** The window says when it is in there already.
 - **You have as many sets as you like, each with a name.** The first begins as "Evening of" and the day. What you add goes to the set you had open last. Deleting a set with tracks asks first.
 - **The order is yours**: drag a track, or choose it and move it **Earlier** or **Later**.
 - **When it ends** follows from when it starts and how long the tracks are. A length with "±" is that of the video of that track, for when Discogs has none. Without either, a track counts as four minutes. The set says how many those are, and then "ends around".
@@ -165,6 +171,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 | Turning the old track down at departure, and the new one up on arrival | Two loose tracks with a gap. It has to be one movement, as the flight |
 | A crossing by the clock, that starts once the new track plays | It came too late: the old track was still loud halfway, and the two crossed around and after the arrival |
 | A logbook apart from the map | Twice the same journey, and a button more |
+| Adding what you hear to a set at once | The title of a video is not always that of a track, so the wrong name went in and could not be changed |
 | Flying to a light as soon as it is chosen | You end up with someone you did not mean |
 
 ## Not included
@@ -198,6 +205,8 @@ A journey is a story of one record leading to the next, and so is an evening as 
 - [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
 - [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
 - [ ] A new set takes only your own records until you choose otherwise, checked by a test
+- [ ] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track, checked by a test
+- [ ] Changing a track or its record keeps its place in the set, checked by a test
 - [ ] The times of a set add up, also past midnight and with lengths that are not known, checked by a test
 - [ ] A set is there after a load, also when a record in it has left the collection
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
@@ -256,6 +265,8 @@ WebGL without a library is enough: one buffer with all stars, one for the belt, 
 - **`release_tracks` has what is needed** of your own records. A line without a position is a heading, unless none has one.
 - **Of a record you do not have** the tracks are in the same answer of Discogs as its videos, so it is no question more.
 - **Store the track with its title, position and length in the set**, not only a number. A load can change what the collection has.
+- **Which track a video is**: compare both titles with `compare.py`, without capitals, accents and signs, and look for the title of the track as whole words in that of the video. Take the longest that fits, or "Flamenco Sketches" wins from "Flamenco Sketches (Alternate Take)". Leave out the option with the name of the video itself: it always fits best.
+- **The window is a `<dialog>`** that holds the focus, closes with Escape and gives the focus back to the button it came from. The trial has a box of its own, which does not keep the Tab key inside.
 - **In between** compares all your records with both sides. In the trial that takes less than a tenth of a second.
 
 | Tried on 1,372 albums | |
@@ -276,7 +287,7 @@ Records you come by on one journey are closer to each other than two at random, 
 - **In a flight, each step sets the loudness from how far the flight is** (`u`, from 0 to 1): the old track `(1 - u)^1.4`, the new one `u^1.4`. The old one does not go below 0.2 as long as the new one is expected and does not play, also at `u = 1`; only when the new one plays or is given up does it go to 0. A quarter of a sine keeps the old track too loud until halfway. Let the loudness change by at most half of the full strength a second, so a track that comes late does not burst in.
 - **The flight has a pace of its own**, which goes down gradually when the track is late. Loading took about two seconds in the trial, from the choice to the first sound.
 - **Give each question for a track a number**, and after every answer check that it is still the last one. A player that is replaced goes from the page, so it cannot report any more. Without this, an answer of Discogs for the first star took over the sound of the second flight in the trial.
-- **YouTube can refuse a whole connection**, and asks to log in "to confirm you are not a bot". It happened in the trial with a VPN on, and was over with it off. The player in the page only shows "not available", and the trial got no error for it. So go by what does not start, and not by errors alone.
+- **YouTube can refuse a whole connection**, and asks to log in "to confirm you are not a bot". It happened in the trial with a VPN on, and was over with it off. The player in the page only shows "not available", and the trial got no error for it. So go by what does not start, and not by errors alone. The television gets a message for this with [#419](https://github.com/mark-me/groove-atlas/issues/419): use the same one here.
 - **Count the tracks that fail.** Going on to the next one at each error went round for ever when a whole list could not be played: 68 players in 25 seconds.
 - **Test this with a player of your own** in place of YouTube, that plays, fails or stays silent as the test says.
 - **Without a flight both follow a quarter of a sine**, so together they stay about as loud.
