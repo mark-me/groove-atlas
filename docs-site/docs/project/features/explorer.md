@@ -6,7 +6,7 @@ icon: lucide/rocket
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [Not planned yet](../ideas.md#explorer) | Trial | — | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
+| [Not planned yet](../ideas.md#explorer) | Trial | — | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
 
 There is a working trial on a real collection of 1,412 albums, outside this repository. This page holds what it taught, so that building it does not have to find that out again. It grows with the trial.
 
@@ -41,8 +41,6 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 ![A set: six tracks in a list with what ties them, the time it starts and ends, and a violet line through the universe along their artists](../../images/sketches/explorer-set.webp){ loading=lazy }
 
 ![The window of Add to set: Which track is it, the tracks of Kind Of Blue with So What chosen, and a link to another record by Miles Davis](../../images/sketches/explorer-track.webp){ loading=lazy }
-
-![The same set at the turntable: large, with the time each track starts, the artist, the record, the side and the track](../../images/sketches/explorer-turntable.webp){ loading=lazy }
 
 The pictures are of the trial with a real collection, and the covers are blurred.
 
@@ -165,31 +163,18 @@ In the trial this is so for about one way in thirteen. All others have only the 
 
 ### Sets {#sets}
 
-A journey is a story of one record leading to the next, and so is an evening as a DJ. The owner plays from records, so the app makes the list and plays nothing. [An evening](an-evening.md) is something else: there the app chooses seven whole records between two artists.
+A journey is a story of one record leading to the next, and so is an evening as a DJ. [Sets, and the turntable](sets.md) are a part of the app by themselves, planned before the explorer. That page has the rules: what goes in a set, the order, the times, the ties, and the list at the turntable. On your way this comes with it:
 
-- **A set is for your own records.** For each set you can choose **Also records I do not have**. Without that, a record you do not have says so and offers to allow it there and then. What is in a set already stays when you turn it off.
-- **There are three ways to choose a track**: look for it in the set, or on your way at the album or at the sound.
-- **Looking for it** goes by title, record or artist, through your own records only. Records come first, and open to their tracks. A record you do not have you travel to.
-- **Add to a set**, on the album you are at, shows its tracks with side and length. Choosing one puts it in the set, choosing it again takes it out. The one you hear says so.
+- **Add to a set**, on the album you are at, shows its tracks with side and length. The one you hear says so.
 - **Add to set**, at the sound, starts from what you hear. That is often a track of another record than the one you are at, and it goes in with that record.
 - **Add to set asks which track it is**, as a video is only a hint: its title is free text, and Discogs does not say which track it belongs to. The window shows the tracks of the record, with the one that the title names chosen already. When it is not clear which one that is, nothing is chosen and the window says so. The last option is to use the name of the video, for a track that is not on your pressing.
-- **Another record by the artist** is in the same window: first your own records by them, then those of yours they play on. Choosing one shows its tracks.
-- **Change**, at each track in a set, opens the same window later on, for another track or another record. The track keeps its place, and the ties and times around it are worked out again.
-- **The same track goes in a set once.** The window says when it is in there already.
-- **You have as many sets as you like, each with a name.** The first begins as "Evening of" and the day. What you add goes to the set you had open last. Deleting a set with tracks asks first.
-- **The order is yours**: drag a track, or choose it and move it **Earlier** or **Later**.
-- **When it ends** follows from when it starts and how long the tracks are. A length with "±" is that of the video of that track, for when Discogs has none. Without either, a track counts as four minutes. The set says how many those are, and then "ends around".
-- **Between two tracks is what ties their records**: someone who is on both, the same song, room or small label. It is a tie of the records, as Discogs seldom says who is on one track. Without one it says "No known tie", and nothing more: a leap can be good.
-- **Something in between** looks for up to four records of yours that are tied to both sides, each by another artist. You choose a track, and it goes there. Only yours, so it asks nothing of Discogs.
-- **Records you do not have** are marked **to find**.
+- **A record you do not have** you travel to, and add there.
 - **The map shows the set as a violet line**, whole where there is a tie and dotted where there is none. Everything of [the road travelled](#the-road-travelled) works there too, also going on where you were.
-- **At the turntable** is the list for the evening itself, large enough to read from a distance: when each track starts, what it is, and the record, side and track. Below it are the records to take from your shelf, and those to find first. You can print and copy it.
-- **Your own pressing counts**: vinyl first, then the one with every length, then the one you had first.
 - **Sets stay** when you begin a new log.
 
 ### What stays
 
-- **The logbook, what you kept and your sets** are in a file next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
+- **The logbook and what you kept** are in a file next to the database, as with [Not for me](not-for-me.md), and your sets in [the one they have already](sets.md#what-stays). A load and an update leave both alone, and they are the same on each device.
 - **A record you keep** is on the list of [In the shop](in-the-shop.md), and nowhere else. Nothing changes at Discogs ([D2](../decisions.md#d2)).
 - **An artist you buy a record of** is lit by the next load, and the logbook still knows them.
 
@@ -218,7 +203,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 
 ## Its place in the app {#place}
 
-This is advice, not decided yet.
+This is advice, not decided yet, besides that [sets](sets.md) come first.
 
 The pages of the app answer a question: you look something up, and go on. The explorer is somewhere you are for a while. [A trip through time](trip.md), [Guess the record](guess-the-record.md) and the turntable are like that too. So it is no page between the others, but a place with a door.
 
@@ -231,7 +216,7 @@ The pages of the app answer a question: you look something up, and go on. The ex
 
 It is too much for one release. In this order each is of use by itself:
 
-1. **Sets and the turntable**, with **Add to a set** on the page of a record. It needs no universe, and nothing of Discogs.
+1. **[Sets and the turntable](sets.md)**, planned for v0.21.0, with **Add to a set** on the page of a record. It needs no universe, and nothing of Discogs.
 2. **The explorer**: the flight, the ways with their sentences, the sound, the logbook and **Keep this record**.
 3. **The road travelled**, a course, and adding to a set on your way.
 
@@ -250,7 +235,6 @@ What places like these share, such as filling the screen, the way back and the s
 - **Does it keep pulling?** The first journeys felt like travelling and led to music worth keeping. Whether that is still so after ten of them decides if it is built.
 - **Does it ask too much of Discogs?** Landing on an album you do not have is one question. Whether that fits the terms belongs with [#361](https://github.com/mark-me/groove-atlas/issues/361).
 - **A small collection**: from how many records is there enough around it?
-- **Records to find in a set**: should they go on the list of [In the shop](in-the-shop.md) by themselves? Advice: no, offer it with one button.
 - **On a phone** the panel and the video leave little of the sky.
 
 ## Done when
@@ -270,11 +254,7 @@ What places like these share, such as filling the screen, the way back and the s
 - [ ] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
 - [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
 - [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
-- [ ] A new set takes only your own records until you choose otherwise, checked by a test
 - [ ] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track or more than one, checked by a test
-- [ ] Changing a track or its record keeps its place in the set, checked by a test
-- [ ] The times of a set add up, also past midnight and with lengths that are not known, checked by a test
-- [ ] A set is there after a load, also when a record in it has left the collection
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [ ] Without WebGL or JavaScript the panel is there, and the ways are links
@@ -348,22 +328,10 @@ WebGL without a library is enough: one buffer with all stars, one for the belt, 
 
 ### The sets
 
-- **`release_tracks` has what is needed** of your own records. A line without a position is a heading, unless none has one.
+[Sets](sets.md#how) has how they are built. What the explorer adds:
+
 - **Of a record you do not have** the tracks are in the same answer of Discogs as its videos, so it is no question more.
-- **Store the track with its title, position and length in the set**, not only a number. A load can change what the collection has.
 - **Which track a video is**: compare both titles with `compare.py`, without capitals, accents and signs, and look for the title of the track as whole words in that of the video. Take the name of the artist out once before that, or "Black Sabbath - N.I.B." chooses the track "Black Sabbath". Look for the longest first and take out what was found, or "Flamenco Sketches" fits as well in "Flamenco Sketches (Alternate Take)". The track named after the record gives way to another that fits. Choose one only when exactly one is left, and none for a full album. Leave out the option with the name of the video itself: it always fits best.
-- **The window is a `<dialog>`** that holds the focus, closes with Escape and gives the focus back to the button it came from. The trial has a box of its own, which does not keep the Tab key inside.
-- **In between** compares all your records with both sides. In the trial that takes less than a tenth of a second.
-
-| Tried on 1,372 albums | |
-| --------------------- | --- |
-| On vinyl | 1,173 |
-| Tracks | 16,698 |
-| Without a length at Discogs | 6,139 |
-| Still without one after looking at the videos | 3,355 |
-| Something in between, for 60 pairs of records at random | 14 |
-
-Records you come by on one journey are closer to each other than two at random, so there it should find more often. That has not been measured.
 
 ### The sound
 
