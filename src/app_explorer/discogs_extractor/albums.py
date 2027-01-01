@@ -4,6 +4,7 @@ from collections import defaultdict
 
 from db_operations import DBStorage
 
+from app_explorer.instruments import played
 from app_explorer.missing import SQL_ALBUM
 from app_explorer.names import NOBODY, plain_name
 from app_explorer.roles import on_the_record, plays
@@ -69,6 +70,14 @@ class Albums(DBStorage):
             if id_artist not in groups and plays(role):
                 found.setdefault(self.album_of[id_release], set()).add(id_artist)
         return self.as_one(found)
+
+    def instruments(self) -> dict[tuple, set]:
+        """What someone plays or sings on an album, by the album and the person, as far as the credits say it."""
+        found = {}
+        for id_release, id_artist, _, role in self._credits():
+            if names := played(role):
+                found.setdefault((self.album_of[id_release], self.one.get(id_artist, id_artist)), set()).update(names)
+        return found
 
     def leaders(self, artists: dict | None = None) -> dict[int, set]:
         """The artists of each album, where a group named after a member counts as that member, and all names of an artist as one.

@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 
 from app_explorer.discogs_extractor.albums import Albums
-from app_explorer.instruments import SECTION_OF, VOICES, in_a_sentence, played
+from app_explorer.instruments import SECTION_OF, VOICES, in_a_sentence
 
 from .keep import keep
 from .tuner import records_of
@@ -91,9 +91,7 @@ class Play:
         self.near = {albums.first[album]: band[album] | leaders[album] for album in band}
         self.players = {albums.first[album]: who for album, who in albums.players().items() if albums.first[album] in self.by}
         # What each of them plays, by the record and the person
-        self.did = defaultdict(set)
-        for id_release, id_artist, _, role in albums._credits():
-            self.did[albums.first[albums.album_of[id_release]], albums.one.get(id_artist, id_artist)] |= played(role)
+        self.did = {(albums.first[album], id_artist): names for (album, id_artist), names in albums.instruments().items()}
         self.on = defaultdict(set)
         for id_release, who in self.players.items():
             for id_artist in who - self.near[id_release]:

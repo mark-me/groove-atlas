@@ -6,7 +6,7 @@ from db_operations import DBStorage
 
 from app_explorer.compare import folded
 from app_explorer.discogs_extractor.albums import Albums
-from app_explorer.instruments import SECTION_OF, VOICES, in_a_sentence, played
+from app_explorer.instruments import SECTION_OF, VOICES, in_a_sentence
 from app_explorer.names import is_label, plain_name
 
 from .keep import keep
@@ -206,7 +206,7 @@ class _Shelf:
         words = folded([*names.values(), *(title for title, _, _ in titles)])
         self.names = {album: words[name] for album, name in names.items()}
         self.titles = [(words[title], album, place) for title, album, place in titles]
-        self.plays = self._plays(albums)
+        self.plays = albums.instruments()
         self.on = Counter(id_ for found in self.people.values() for id_ in found)
         self.shared = [self._songs(db), self._rooms(db), self._labels(db)]
 
@@ -285,14 +285,6 @@ class _Shelf:
             if duration and SHORTEST <= int(duration) <= LONGEST:
                 videos[id_release].append({"title": title, "duration": int(duration)})
         return {id_release: _tracks(found, videos[id_release]) for id_release, found in rows.items()}
-
-    def _plays(self, albums: Albums) -> dict:
-        """The instruments of someone on an album, by both."""
-        found = defaultdict(set)
-        for id_release, id_artist, _, role in albums._credits():
-            if names := played(role):
-                found[self.album_of[id_release], albums.one.get(id_artist, id_artist)] |= names
-        return dict(found)
 
     def _songs(self, db: DBStorage) -> tuple[dict, str]:
         """The songs on each album that are on others too. Only those with a known writer, as a title alone can be two songs."""
