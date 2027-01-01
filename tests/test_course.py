@@ -107,6 +107,12 @@ def test_the_next_step_is_the_first_of_the_ways(chain, client, post, kept):
     assert "You have arrived" not in page and "On your course" not in page and kept() == []
 
 
+def test_a_course_to_where_you_are_says_that_you_are_there(chain, client, post):
+    post(client.get(f"/explore/star/{chain['Player 21']}?kind=start").headers["Location"])
+    post("/explore/course", star=chain["Player 21"])
+    assert "You are at <b>Player 21</b> already" in client.get("/explore/", follow_redirects=True).text
+
+
 def test_another_way_works_the_course_out_again(chain, post):
     post(f"/explore/star/{chain['Player 21']}?kind=start")
     post("/explore/course", star=chain["Player 25"])
