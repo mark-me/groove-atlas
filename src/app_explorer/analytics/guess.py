@@ -17,6 +17,8 @@ COVER, BOTH = "cover", "both"
 QTY_OPTIONS = 4
 # The covers are of so many albums that the most people have, and the others from so many years before or after
 QTY_COVERS, YEARS = 300, 8
+# So many others are tried at least before a cover counts as one without enough of them
+QTY_TRIES = 5000
 # What a cover is worth for each time it was made sharper, and who plays on both
 POINTS, POINTS_BOTH = (4, 3, 2, 1), 1
 
@@ -100,20 +102,28 @@ class Play:
         Returns:
             list: As many as it takes, empty when there are too few.
         """
-        # Of albums by the same artists one is chosen at most, so a few of them will do
-        some, qty = [], Counter()
+        # Of albums by the same artists one is chosen at most, so a few with other titles will do
+        some, qty, seen = [], Counter(), set()
         for id_ in order:
             by = frozenset(self.by[id_])
-            if qty[by] < QTY_OPTIONS:
+            one = by, _title(self.records[id_])
+            if qty[by] < QTY_OPTIONS and one not in seen:
                 qty[by] += 1
+                seen.add(one)
                 some.append(id_)
+        # Where nearly all artists share records there can be very many ways that lead to nothing
+        left = max(QTY_TRIES, 5 * len(some))
 
         def add(chosen: list, start: int) -> list:
+            nonlocal left
             if len(chosen) == QTY_OPTIONS:
                 return chosen
             taken = set().union(*(self.by[id_] for id_ in chosen))
             titles = {_title(self.records[id_]) for id_ in chosen}
             for place in range(start, len(some)):
+                left -= 1
+                if left < 0:
+                    break
                 if taken.isdisjoint(self.by[some[place]]) and _title(self.records[some[place]]) not in titles:
                     found = add([*chosen, some[place]], place + 1)
                     if found:
@@ -141,7 +151,8 @@ class Play:
         chance.shuffle(others)
         # Those of about that time first
         others.sort(key=lambda id_: not (year and records[id_]["year"] and abs(records[id_]["year"] - year) <= YEARS))
-        chosen = [id_release, *self._others(id_release, others)]
+        # In the order of `_covers` they are there for sure
+        chosen = [id_release, *(self._others(id_release, others) or self._others(id_release, self.by))]
         chance.shuffle(chosen)
         options = [{"name": records[id_]["title"], "by": _by(records[id_])} for id_ in chosen]
         return [records[id_release]], options, chosen.index(id_release)

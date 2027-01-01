@@ -208,9 +208,41 @@ def test_two_records_by_one_title_are_not_both_in_it(shelf, ask, execute):
         assert len(names) == 4 == len(set(names))
 
 
+def test_more_records_by_one_title_than_there_are_answers(shelf, ask, execute):
+    shelf(*[(10 + i, [501], 1970, []) for i in range(6)], (20, [502], 1970, []), (21, [503], 1970, []), (22, [504], 1970, []))
+    execute("UPDATE collection_items SET title = 'Greatest Hits' WHERE id_release IN (10, 11, 12, 13, 14, 20)")
+
+    # Only the last one by 501 can be with 20, which has the title of the others
+    twenty = [question for number in range(20) if (question := ask("cover", number))["records"][0]["id_release"] == 20]
+    assert twenty
+    assert all(len(question["options"]) == 4 for question in twenty)
+
+
+def test_artists_who_nearly_all_share_records_do_not_keep_a_page_waiting(shelf, ask, monkeypatch):
+    shelf(*ROWS)
+    assert ask("cover")
+    guess = sys.modules["app_explorer.analytics.guess"]
+    play = guess.Play.__new__(guess.Play)
+    # Each album is by one of three and someone else, so there are never four without one in common
+    play.by = {i: {i % 3, 1000 + i} for i in range(900)}
+    play.records = {i: {"title": str(i)} for i in play.by}
+    tried = []
+    monkeypatch.setattr(guess, "_title", lambda record: tried.append(1) or record["title"])
+
+    assert play._others(0, play.by) == []
+    assert len(tried) < 20_000
+
+
 def test_a_game_goes_on_while_a_load_puts_others_in_place(shelf, ask, monkeypatch):
     shelf(*ROWS)
     assert ask("cover")
-    monkeypatch.setattr(sys.modules["app_explorer.analytics.guess"], "records_of", lambda file_db: {})
+    # A question comes from what was read with the game, and not from what is there by then
+    with monkeypatch.context() as patch:
+        patch.setattr(sys.modules["app_explorer.analytics.guess"], "records_of", lambda file_db: {})
+        assert ask("cover") and ask("both")
 
-    assert ask("cover") and ask("both")
+    shelf(*[(30 + i, [501 + i], 1970, []) for i in range(5)])
+    for number in range(10):
+        question = ask("cover", number)
+        assert question["records"][0]["id_release"] >= 30
+        assert len(question["options"]) == 4
