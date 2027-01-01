@@ -6,7 +6,7 @@ from db_operations import DBStorage
 
 from app_explorer.compare import folded
 from app_explorer.discogs_extractor.albums import Albums
-from app_explorer.instruments import in_a_sentence, played
+from app_explorer.instruments import SECTION_OF, VOICES, in_a_sentence, played
 from app_explorer.names import is_label, plain_name
 
 from .keep import keep
@@ -250,8 +250,8 @@ class _Shelf:
         if not both:
             return f"{self.who[person]} is on both"
         name = min(both)
-        if "Vocals" in name or name in ("Choir", "Rap"):
-            return f"{self.who[person]} sings on both" if name != "Rap" else f"{self.who[person]} raps on both"
+        if SECTION_OF[name] == "Voices":
+            return f"{self.who[person]} {'sings' if 'Vocals' in name else VOICES.get(name, 'sings')} on both"
         return f"{self.who[person]} plays {in_a_sentence(name)} on both"
 
     def _was_in(self, who: set, others: set) -> set:
@@ -336,7 +336,6 @@ def _tracks(rows: list, videos: list) -> list:
 
 def _with_record(track: dict, about: dict) -> dict:
     return {"type": about["type"], "id": about["id"]} | track | {"length": _as_length(track["seconds"]), "record": about["title"], "by": about["by"]}
-
 
 
 

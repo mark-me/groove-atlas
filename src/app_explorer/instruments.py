@@ -150,6 +150,8 @@ SECTIONS = {
     },
 }
 
+# What is said of a voice. Of any other it is that they sing
+VOICES = {"Backing Vocals": "sings backing vocals", "Rap": "raps", "Whistling": "whistles", "Human Beatbox": "does the beatbox"}
 # Instruments that begin with a name keep its capital
 _NAMES = re.compile(r"Hammond|Fender Rhodes|Wurlitzer|Moog|Ondes Martenot|Jew's|French|English")
 # What a remark between brackets makes of an instrument: only what has a sound of its own, or is another one

@@ -266,7 +266,14 @@ def test_each_kind_of_tie_has_its_sentence_and_the_closest_comes_first(tie):
 
 
 def test_the_artist_of_one_of_the_two_comes_before_a_guest_of_both(tie):
-    assert tie(players=({1, 4}, {1, 2, 4}), plays={(0, 1): {"Lead Vocals"}, (1, 1): {"Lead Vocals"}}) == "Ann sings on both"
+    assert tie(players=({1, 4}, {1, 2, 4}), plays={(0, 1): {"Vocals"}, (1, 1): {"Vocals"}}) == "Ann sings on both"
+
+
+@pytest.mark.parametrize(
+    "name, words", [("Backing Vocals", "sings"), ("Choir", "sings"), ("Rap", "raps"), ("Whistling", "whistles"), ("Piano", "plays piano"), ("French Horn", "plays French horn")]
+)
+def test_a_voice_is_not_played(tie, name, words):
+    assert tie(players=({3}, {3}), plays={(0, 3): {name}, (1, 3): {name}}) == f"Cat {words} on both"
 
 
 def test_with_too_few_records_for_an_evening_the_tab_has_your_sets(client, monkeypatch):

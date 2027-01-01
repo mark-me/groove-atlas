@@ -10,11 +10,13 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
+- [**Your sets**](../user/play.md#sets), on **An evening**: put tracks together for an evening behind your own turntable, from the page of a record or by looking for them. It says when each begins and what ties it to the one before, and **At the turntable** is the list to read from a few steps away ([#428](https://github.com/mark-me/groove-atlas/issues/428)).
 - [**One record, one chance**](../user/discover.md#second), on the new tab **Where next?** of **Discover**: which artists of whom you have one album deserve a second, which one, and why ([#437](https://github.com/mark-me/groove-atlas/issues/437)).
 - [**White spots**](../user/discover.md#spots), on the same tab and on [the map of styles](../user/connections.md#styles): styles you hardly have, next to what you have a lot of, with albums to begin with ([#438](https://github.com/mark-me/groove-atlas/issues/438)). Both go by the albums you miss of which a load has the details, so there is more in them after each load.
 
 ### 🔄 Changed
 
+- The tab [**An evening**](../user/play.md#evening) is always there. With too few records for an evening from one artist to another it has only your sets ([#428](https://github.com/mark-me/groove-atlas/issues/428)).
 - [**Guess the record**](../user/play.md#guess): after an answer to **Who plays on both?** you see what each of the four plays, and on which of the two records ([#440](https://github.com/mark-me/groove-atlas/issues/440)).
 
 ## 📦 v0.20.0 {#v0200}

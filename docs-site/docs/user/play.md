@@ -31,6 +31,8 @@ Choose the artist to start with and the one to end with, and the tab **An evenin
 
 **Your sets**, at the top of **An evening**, are evenings behind your own turntable, track by track. The app makes the list; you play the records.
 
+![A set of five tracks, each with its cover and when it begins, and between them what ties their records. Next to it is the search for a track](../images/screens/set.webp){ .screenshot loading=lazy }
+
 - **Add a track** by looking for it in the set, or with **Add to a set** on the page of a record.
 - **The order is yours**: drag a track by the dots in front of it, or choose **Earlier** or **Later**. **Change** puts another track in its place.
 - **Records you do not have** can be in it when you turn on **Also records I do not have**. They are marked **to find**.
