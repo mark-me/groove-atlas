@@ -158,16 +158,16 @@ Your versions from old to new, each with its artist, its place on the record and
 
 ## 🎲 Guess the record {#guess}
 
-A game with your own records, for when there are guests. It is made to be read from the couch too, on a television.
+A game with your own records, for when there are guests. It can be read from the couch too, on a television.
 
 ![A blurred cover, and next to it four records to choose from, with the buttons Make it sharper and Next one](../images/screens/guess.webp){ .screenshot loading=lazy }
 
-- **Which record is this?** shows a blurred cover and four records. You get four points when you know it at once. **Make it sharper** helps, and costs a point each time. The covers are of the 300 of your albums that the most people at Discogs have, so guests have a chance.
-- **Who plays on both?** shows two records and four people. One of them plays on both, the others on one. It is never the artist or a member of the band. A right answer is one point.
+- **Which record is this?** shows a blurred cover and four records. You get four points when you know it at once, and one less for each **Make it sharper**. The covers are of the 300 of your albums that the most people at Discogs have.
+- **Who plays on both?** shows two records and four people. One plays on both, the others on one. It is never the artist or a member of the band. A right answer is one point.
 
-After your answer you see which one it is, with the way to its page. **Next one** goes on for as long as you like: no question comes back until you have had them all.
+**Next one** goes on, and no question comes back until you have had them all. The score begins again when you leave the page or choose the other kind.
 
-The score is of this game only, and nothing is kept. It begins again when you leave the page or choose the other kind. With records by fewer than four artists there is no game.
+With records by fewer than four artists there is no game.
 
 ## 🎧 An album you miss {#album}
 
