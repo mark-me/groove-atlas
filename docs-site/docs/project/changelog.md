@@ -8,6 +8,12 @@ What changed for who uses the app, the newest first.
 
 **Do I have to load my collection again?** Only when a release says so, in a block at its top. Without [a load](../user/connect-discogs.md#load) you keep all you had, and only what the block names is not there yet. Did you skip releases? Then the blocks of those count too, and one load is enough for all of them.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**A password for guests**](../user/settings.md#guests): who logs in with it looks through your collection, and changes nothing. They see no prices and no settings. Set it on the tab **Password** of the settings ([#479](https://github.com/mark-me/groove-atlas/issues/479)). When you go back to an older version after that, take the line `guest_password` out of `settings.yml` first: that version does not know it, and opens nothing.
+
 ## 📦 v0.23.0 {#v0230}
 
 <span class="md-tag">Release</span>

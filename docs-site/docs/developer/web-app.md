@@ -109,7 +109,24 @@ Something new that a page gets from elsewhere, or that a load asks of others, be
 
 When `settings.yml` [cannot be used](configuration.md#owner), nobody knows whether there is a password. Every address then gives a 503 that says what is wrong with the file, and nothing else.
 
-A login is a signed cookie, `groove_atlas`, that stays for 30 days after the last visit. It is made from the hash of the password in `settings.yml`, so another password ends every login. The key that signs it is in `session.key`, next to the database; without that file everyone has to log in again, and a new one is made. With HTTPS, also in front of a proxy that sends `X-Forwarded-Proto`, the browser sends the cookie only that way.
+A login is a signed cookie, `groove_atlas`, that stays for 30 days after the last visit. It is made from the hash of the password in `settings.yml`, so another password ends every login with the one before. The key that signs it is in `session.key`, next to the database; without that file everyone has to log in again, and a new one is made. With HTTPS, also in front of a proxy that sends `X-Forwarded-Proto`, the browser sends the cookie only that way.
+
+### 👋 Guests {#guests}
+
+With a `guest_password` in the settings there is a second password, on the same login page. Which of the two someone gave decides what they can do. `is_guest()` says who asks, also in the templates. Without any password everybody is the owner.
+
+`login.py` has the lists, by the name of the function of each address:
+
+| List | What is on it |
+| ---- | ------------- |
+| `FOR_GUESTS` | What a guest may open |
+| `CHANGED_BY_GUESTS` | Of those, what they may also send something to with POST |
+| `FOR_THE_OWNER` | What is for the owner alone. The app does not read it: it is there so that each address is on a list |
+
+- **A new address needs a place on a list.** On none it is closed to guests, and `tests/test_guests.py` fails.
+- **What is refused** gives a page that says so, or for a script a 403 with a `problem`. It is no 401, as the script would then load its page again, without end.
+- **Leave out of a page what a guest would be refused**: `may_open("name")` for a link or a button to an address, and `is_guest()` for the rest, such as a price. The same test follows the links of all pages as a guest, and fails at one that leads to what is closed.
+- **No page is kept by the browser** as soon as there is a password for guests. Each answer then has `Cache-Control: no-store`, and HTMX keeps no pages either. Otherwise going back could show a guest a page of the owner.
 
 ## ⚙️ The settings {#settings}
 
@@ -117,7 +134,7 @@ Each form of the settings page is a template in `templates/settings/`, and a fun
 
 - **`problems`** in `settings_page.py` gives what needs attention, for the dot on a tab. An answer to a form has the row of tabs too, so the dot goes when the problem is solved.
 - **A secret never goes to the page**, not even one that was typed and refused. `shown` in `settings_form.py` says what the page gets.
-- **`save_settings`** in `settings.py` writes the file. Another password ends every login, and another key asks for access again, so after those the page opens anew.
+- **`save_settings`** in `settings.py` writes the file. Another password of the owner ends their logins, and another key asks for access again, so after those the page opens anew.
 - **`static/settings.js`** says so when a form got no answer, or an error: HTMX by itself then leaves the page as it is.
 - **A field or button never has the name of something a form has**, such as `remove`: the browser would then give the field instead, and HTMX cannot replace the form.
 
