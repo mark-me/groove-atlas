@@ -27,6 +27,7 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 - **You hear where you are.** On the way, the one track becomes the other.
 - **Every star you were at stays lit**, with a line along the way you came.
 - **Keep this record** is for what you want to have. It comes home with you.
+- **Sets** are evenings behind the turntable, which you put together track by track on your way.
 - **Set a course** finds a way to an artist you name. You do not need one: you can also just travel.
 - **See it all** shows the whole universe, with your records in its middle.
 - **The road travelled** shows your whole journey from a distance: a red line through the universe, along every star you were at, and next to it the logbook with the same stops as a list. Look around in it, go back to one of them, or go on where you were.
@@ -36,6 +37,10 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 ![The whole universe from a distance: a cloud of small stars in the colours of their genres, with the names of a few of your own artists in the middle](../../images/sketches/explorer-all.webp){ loading=lazy }
 
 ![The road travelled: a red line through the dimmed universe along the sixteen stars of a journey, with their names, the present star in yellow, and a panel with Go on, Earlier and Later above the logbook](../../images/sketches/explorer-road.webp){ loading=lazy }
+
+![A set: six tracks in a list with what ties them, the time it starts and ends, and a violet line through the universe along their artists](../../images/sketches/explorer-set.webp){ loading=lazy }
+
+![The same set at the turntable: large, with the time each track starts, the artist, the record, the side and the track](../../images/sketches/explorer-turntable.webp){ loading=lazy }
 
 The pictures are of the trial with a real collection, and the covers are blurred.
 
@@ -116,9 +121,26 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **On a phone** the map is above and the list below it.
 - **It is there from the second star on.**
 
+### Sets {#sets}
+
+A journey is a story of one record leading to the next, and so is an evening as a DJ. The owner plays from records, so the app makes the list and plays nothing. [An evening](an-evening.md) is something else: there the app chooses seven whole records between two artists.
+
+- **Add to a set**, on the album you are at, shows its tracks with side and length. Choosing one puts it in the set, choosing it again takes it out. The one you hear says so.
+- **Add to set**, at the sound, takes what you hear. That is often a track of another record than the one you are at, and it goes in with that record.
+- **You have as many sets as you like, each with a name.** The first begins as "Evening of" and the day. What you add goes to the set you had open last. Deleting a set with tracks asks first.
+- **The order is yours**: drag a track, or choose it and move it **Earlier** or **Later**.
+- **When it ends** follows from when it starts and how long the tracks are. A length with "±" is that of the video of that track, for when Discogs has none. Without either, a track counts as four minutes. The set says how many those are, and then "ends around".
+- **Between two tracks is what ties their records**: someone who is on both, the same song, room or small label. It is a tie of the records, as Discogs seldom says who is on one track. Without one it says "No known tie", and nothing more: a leap can be good.
+- **Something in between** looks for up to four records of yours that are tied to both sides, each by another artist. You choose a track, and it goes there. Only yours, so it asks nothing of Discogs.
+- **Records you do not have can be in it.** They are marked **to find**.
+- **The map shows the set as a violet line**, whole where there is a tie and dotted where there is none. Everything of [the road travelled](#the-road-travelled) works there too, also going on where you were.
+- **At the turntable** is the list for the evening itself, large enough to read from a distance: when each track starts, what it is, and the record, side and track. Below it are the records to take from your shelf, and those to find first. You can print and copy it.
+- **Your own pressing counts**: vinyl first, then the one with every length, then the one you had first.
+- **Sets stay** when you begin a new log.
+
 ### What stays
 
-- **The logbook and what you kept** are in a file next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
+- **The logbook, what you kept and your sets** are in a file next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
 - **A record you keep** is on the list of [In the shop](in-the-shop.md), and nowhere else. Nothing changes at Discogs ([D2](../decisions.md#d2)).
 - **An artist you buy a record of** is lit by the next load, and the logbook still knows them.
 
@@ -144,6 +166,8 @@ The pictures are of the trial with a real collection, and the covers are blurred
 ## Not included
 
 - **All artists of Discogs.** Only who shares a record with one of yours. In the trial that is 132,000 artists, and further out there is nothing yet: see [How it could be built](#how).
+- **Mixing.** Discogs has no tempo and no key, so a set says why two tracks belong together and not whether they fit in the mix. That ear is yours.
+- **Playing a set** in the app, blocks such as warming up and dancing, and marking what you have played during the evening.
 - **Recommendations**, and a ship that knows your taste.
 - **Travelling together**, or sending a journey to someone.
 
@@ -153,6 +177,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **Where is it in the menu?** [Play](play.md) has its five tabs, which is the most. The advice is no tab: a way out from the universe on **Home**, and from the page of an artist, to a page that fills the screen.
 - **Two universes?** On **Home** a star is an album, and here an artist. The advice is to let the one lead to the other, and to give this one a name of its own.
 - **A small collection**: from how many records is there enough around it?
+- **Records to find in a set**: should they go on the list of [In the shop](in-the-shop.md) by themselves? Advice: no, offer it with one button.
 - **On a phone** the panel and the video leave little of the sky.
 
 ## Done when
@@ -168,6 +193,8 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - [ ] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
 - [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
 - [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
+- [ ] The times of a set add up, also past midnight and with lengths that are not known, checked by a test
+- [ ] A set is there after a load, also when a record in it has left the collection
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [ ] Without WebGL or JavaScript the panel is there, and the ways are links
@@ -218,6 +245,23 @@ WebGL without a library is enough: one buffer with all stars, one for the belt, 
 - **Store the album with each stop**, and whether the way was chosen or set as a course. The line and the way back both need it.
 - **A line in WebGL is one pixel wide.** The trial draws the road five times, a pixel apart. A strip of triangles is better.
 - **The side to look from**: try 48 directions, work out for each how far the ship has to go back for all stops to fit, and take the nearest.
+
+### The sets
+
+- **`release_tracks` has what is needed** of your own records. A line without a position is a heading, unless none has one.
+- **Of a record you do not have** the tracks are in the same answer of Discogs as its videos, so it is no question more.
+- **Store the track with its title, position and length in the set**, not only a number. A load can change what the collection has.
+- **In between** compares all your records with both sides. In the trial that takes less than a tenth of a second.
+
+| Tried on 1,372 albums | |
+| --------------------- | --- |
+| On vinyl | 1,173 |
+| Tracks | 16,698 |
+| Without a length at Discogs | 6,139 |
+| Still without one after looking at the videos | 3,355 |
+| Something in between, for 60 pairs of records at random | 14 |
+
+Records you come by on one journey are closer to each other than two at random, so there it should find more often. That has not been measured.
 
 ### The sound
 
