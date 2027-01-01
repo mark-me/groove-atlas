@@ -6,7 +6,7 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#509](https://github.com/mark-me/groove-atlas/issues/509) | [Explore from your own records](explorer.md) · [The explorer in the menu](explorer-tab.md) · [The look of the app](look.md) |
+| [v0.25.0](../roadmap.md#v0250) | Done | [#509](https://github.com/mark-me/groove-atlas/issues/509) | [Explore from your own records](explorer.md) · [The explorer in the menu](explorer-tab.md) · [The look of the app](look.md) |
 
 ## Why
 
@@ -35,12 +35,12 @@ The app is an atlas: you look things up in it. The explorer is something else, a
 
 ## Done when
 
-- [ ] The page where you choose who to leave from has **Galactic Groove** above its question, for the owner and for guests, checked by a test
-- [ ] The name is in the bar on a wide screen, and the bar still fits at 360 pixels wide
-- [ ] The title of each page of the explorer ends with the name, also after a flight, checked by a test
-- [ ] The page without stars has the name, checked by a test
-- [ ] The tab is still called **Explorer**, and every address is as it was, checked by a test
-- [ ] The guide says at once that Galactic Groove is the explorer, and its old links still work
+- [x] The page where you choose who to leave from has **Galactic Groove** above its question, for the owner and for guests, checked by a test
+- [x] The name is in the bar on a wide screen, and the bar still fits at 360 pixels wide
+- [x] The title of each page of the explorer ends with the name, also after a flight, checked by a test
+- [x] The page without stars has the name, checked by a test
+- [x] The tab is still called **Explorer**, and every address is as it was, checked by a test
+- [x] The guide says at once that Galactic Groove is the explorer, and its old links still work
 
 ## How it could be built {#how}
 

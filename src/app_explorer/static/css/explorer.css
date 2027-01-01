@@ -490,6 +490,18 @@ main .sky-flight h2::before {
     overflow: hidden;
 }
 
+.explorer-title {
+    color: var(--groove-cream);
+    font-size: clamp(2rem, 9vw, 3rem);
+}
+
+.explorer-name {
+    align-self: center;
+    color: var(--groove-cream);
+    font: 400 1.25rem Righteous, system-ui, sans-serif;
+    white-space: nowrap;
+}
+
 .has-sky .explorer-bar {
     position: fixed;
     right: 1rem;
@@ -502,6 +514,13 @@ main .sky-flight h2::before {
 .has-sky .explorer-bar > * {
     background: #0B2129CC;
     pointer-events: auto;
+}
+
+.has-sky .explorer-bar .explorer-name {
+    padding: 0 .5rem;
+    background: none;
+    text-shadow: 0 0 8px #000, 0 0 3px #000;
+    pointer-events: none;
 }
 
 .has-sky .explorer-bar [aria-pressed=true] {
@@ -752,6 +771,11 @@ button.brought-album:focus-visible {
 
 /* On a phone: the sky, and over it one sheet at a time. The same width and height as in sheets.js */
 @media (max-width: 760px), (max-height: 480px) {
+    /* No room for it next to the buttons */
+    .explorer-name {
+        display: none;
+    }
+
     .explorer[data-sheet] {
         --tabs: 3.75rem;
     }

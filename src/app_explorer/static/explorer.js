@@ -88,7 +88,7 @@ async function go(address, isStop, focus, trip = null) {
         const plain = `/explore/${type}/${id}`;
         if (plain !== location.pathname) history.pushState(null, '', plain);
         else if (location.search) history.replaceState(null, '', plain);
-        document.title = `Groove Atlas - ${name} - The explorer`;
+        document.title = `Groove Atlas - ${name} - Galactic Groove`;
         ready();
         sky?.show(here());
         sound?.land();

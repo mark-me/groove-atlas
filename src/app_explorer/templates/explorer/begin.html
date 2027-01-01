@@ -2,7 +2,8 @@
 {% from 'macro_cards.html' import provided -%}
 {% block inside %}
 <section class="explorer-panel is-alone" aria-labelledby="begin">
-  <h1 id="begin">Where do you leave from?</h1>
+  <h1 class="explorer-title">Galactic Groove</h1>
+  <h2 id="begin">Where do you leave from?</h2>
   <p>Each star is an artist. Those you have are lit. Around them are all who made an album with one of them on it.</p>
   {% if wrong %}{% include 'explorer/wrong.html' %}{% endif %}
   <form action="{{ url_for('explorer.page') }}" role="search">

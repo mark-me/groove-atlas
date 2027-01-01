@@ -2,9 +2,9 @@
 icon: lucide/rocket
 ---
 
-# The Explorer
+# Galactic Groove, the Explorer
 
-Where do your records lead? The explorer starts at an artist you have, and goes on from there along the people on the records, also to music you do not know yet. You always see why you are where you are.
+**Galactic Groove** is the name of the explorer in Groove Atlas. Where do your records lead? The explorer starts at an artist you have, and goes on from there along the people on the records, also to music you do not know yet. You always see why you are where you are.
 
 Each **star** is an artist. Those you have are lit. Around them is everyone who made an album with one of your artists on it.
 

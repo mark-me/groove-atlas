@@ -164,7 +164,8 @@ def test_the_tab_of_the_explorer_leads_each_to_their_own_journey(universe, load,
 
     assert owner.get("/explore/", headers=PAGE).location == "/explore/master/301"
     # Who has no journey yet chooses who to leave from
-    assert "Where do you leave from?" in guest.get("/explore/", headers=PAGE).text
+    page = guest.get("/explore/", headers=PAGE).text
+    assert "Where do you leave from?" in page and "<h1 class=\"explorer-title\">Galactic Groove</h1>" in page
 
 
 def test_the_menu_says_who_it_is(guest, come_in):
