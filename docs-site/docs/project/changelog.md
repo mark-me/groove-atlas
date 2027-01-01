@@ -12,7 +12,7 @@ What changed for who uses the app, the newest first.
 
 ### ✨ Added
 
-- [**A password for guests**](../user/settings.md#guests): who logs in with it looks through your collection, and changes nothing. They see no prices and no settings. Set it on the tab **Password** of the settings ([#479](https://github.com/mark-me/groove-atlas/issues/479)). When you go back to an older version after that, take the line `guest_password` out of `settings.yml` first: that version does not know it, and opens nothing.
+- [**A password for guests**](../user/settings.md#guests): who logs in with it looks through your collection, and changes nothing of yours. They see no prices and no settings. Set it on the tab **Password** of the settings ([#479](https://github.com/mark-me/groove-atlas/issues/479)). Guests have [a journey of their own](../user/settings.md#guest-journey) in the explorer and through time, so yours stays where it was ([#480](https://github.com/mark-me/groove-atlas/issues/480)). When you go back to an older version after that, take the line `guest_password` out of `settings.yml` first: that version does not know it, and opens nothing.
 
 ## 📦 v0.23.0 {#v0230}
 
