@@ -69,7 +69,7 @@
       {% for stop in log %}
       <li{% if stop.is_kept %} class="is-kept"{% endif %} value="{{ stop.nth }}">
         {% if stop.nth == qty_stops and is_last %}<b>{{ stop.name }}</b> <small class="is-lit">You are here</small>
-        {% elif stop.is_there %}<a href="{{ url_for('explorer.place', type_album=stop.type, id_album=stop.id, kind='back') }}">{{ stop.name }}</a>
+        {% elif stop.is_there %}<a href="{{ url_for('explorer.place', type_album=stop.type, id_album=stop.id, kind='back') }}" data-back="{{ stop.place }}">{{ stop.name }}</a>
         {% else %}<b>{{ stop.name }}</b> <small>No longer a star</small>{% endif %}
         <span>{{ stop.why or ('You left from here' if stop.kind == 'start' else 'You came back here' if stop.kind == 'back' else 'You chose this one yourself') }}</span>
         <span class="way-titles"><cite>{{ stop.title }}</cite>{% if stop.is_kept %} · on your list{% endif %}</span>
@@ -82,4 +82,5 @@
   {% endif %}
   <noscript><p>Without JavaScript the logbook does not keep where you go. The address of this page has it.</p></noscript>
   {{ provided('https://www.discogs.com/%s/%s'|format(album.type, album.id_album)) }}
+  <script type="application/json" id="sky-here">{{ sky|tojson }}</script>
 </section>

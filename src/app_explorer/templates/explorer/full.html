@@ -8,9 +8,15 @@
 <script type="module" src="{{ url_for('static', filename='explorer.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
 <div class="explorer" id="explorer">
+  {# The sky behind the panel, for explorer.js. All that is in it is in the panel too, in words #}
+  <div class="sky" id="sky" hidden>
+    <canvas></canvas>
+    <div class="sky-labels" aria-hidden="true"></div>
+    <div class="sky-flight" role="status" hidden></div>
+  </div>
   <header class="explorer-bar">
     <a class="pill" id="leave" href="{{ url_for('home') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Groove Atlas</a>
-    {% block buttons %}{% endblock %}
+    <button type="button" class="pill" id="see-all" aria-pressed="false" hidden>See it all</button>
     <a class="pill explorer-help" href="{{ guide(request.endpoint) }}" target="groove-atlas-help">Help</a>
   </header>
   {% block inside %}{% endblock %}

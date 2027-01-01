@@ -27,6 +27,26 @@ class Stars(DBStorage):
         """A star by itself, None when it is not there, or not any more."""
         return next(iter(self.read_sql("SELECT * FROM star WHERE id_star = :id", id=id_star).to_dicts()), None)
 
+    def light(self, nth: int) -> dict | None:
+        """The star that is at a place in the list of all."""
+        return next(iter(self.read_sql("SELECT * FROM star WHERE nth = :nth", nth=nth).to_dicts()), None)
+
+    def road(self, stops: list) -> list:
+        """The way that someone came, for the sky: for each stop that is still a star its place in the list, and whether no way led there.
+
+        Args:
+            stops (list): The stops, as `journey.py` has them.
+        """
+        ids = ", ".join({str(int(stop["star"])) for stop in stops}) or "NULL"
+        places = dict(self.read_sql(f"SELECT id_star, nth FROM star WHERE id_star IN ({ids})").rows())
+        found, is_cut = [], False
+        for stop in stops:
+            # After one that is gone there is no line to the next
+            if stop["star"] in places:
+                found.append([places[stop["star"]], is_cut or "tie" not in stop])
+            is_cut = stop["star"] not in places
+        return found
+
     def first_album(self, id_star: int) -> tuple | None:
         """The album to land on at a star, when none was chosen: the type and the id. None without a star.
 
@@ -135,16 +155,17 @@ class Stars(DBStorage):
             qty (int | None): How many to give, counted from the last. None for all.
 
         Returns:
-            list: Each stop with its number (`nth`), the sentences `why` and `also`, whether you have the artist by now (`is_yours`), whether
+            list: Each stop with its number (`nth`), the `place` of its star in the list of all, the sentences `why` and `also`, whether you have the artist by now (`is_yours`), whether
                 the star is still there (`is_there`), and whether the album is on your list (`is_kept`).
         """
         shown = list(enumerate(stops, start=1))[-(qty or len(stops)) :]
         ids = ", ".join({str(int(stop["star"])) for _, stop in shown}) or "NULL"
-        stars = {row["id_star"]: row["qty_own"] > 0 for row in self.read_sql(f"SELECT id_star, qty_own FROM star WHERE id_star IN ({ids})").to_dicts()}
+        rows = self.read_sql(f"SELECT id_star, qty_own > 0 AS is_yours, nth FROM star WHERE id_star IN ({ids})").rows()
+        stars, places = {id_star: is_yours for id_star, is_yours, _ in rows}, {id_star: nth for id_star, _, nth in rows}
         kept = shopping_keys(self.file_db)
         return [
             stop | reasons(stop.get("near"), stop.get("tie")) | {
-                "nth": nth, "is_yours": stars.get(stop["star"], False), "is_there": stop["star"] in stars, "is_kept": (stop["type"], stop["id"]) in kept,
+                "nth": nth, "place": places.get(stop["star"]), "is_yours": stars.get(stop["star"], False), "is_there": stop["star"] in stars, "is_kept": (stop["type"], stop["id"]) in kept,
             }
             for nth, stop in reversed(shown)
         ]
