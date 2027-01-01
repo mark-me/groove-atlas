@@ -13,6 +13,7 @@ from app_explorer.settings_form import FORMS, shown
 from app_explorer.tasks import discogs_etl, simulate_etl
 from log_config import logging
 from utils import ManageDB
+from utils.manage_db import in_words, no_room
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +25,7 @@ discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db, consumer_ke
 
 
 # The tabs of the page, and the forms on each
-TABS = {"loading": ("loading", "places", "messages"), "discogs": ("discogs", "address"), "password": ("password",)}
+TABS = {"loading": ("loading", "places", "messages", "backups"), "discogs": ("discogs", "address"), "password": ("password",)}
 
 
 def use_keys(settings: dict) -> None:
@@ -33,10 +34,19 @@ def use_keys(settings: dict) -> None:
 
 
 def settings_shown() -> dict:
-    """What the settings page shows, with whether the app can get to Discogs."""
+    """What the settings page shows, with the backups, and whether the app can get to Discogs and has room for a load."""
     settings = load_settings()
     use_keys(settings)
-    return shown(settings) | {"keys_ok": discogs.has_keys(), "credentials_ok": discogs.check_user_tokens()}
+    db = ManageDB(file_db=file_db)
+    backups, room = db.backups.all(), db.room()
+    about = {
+        "backups": [{"at": one.at, "size": in_words(one.size)} for one in backups],
+        "backups_size": in_words(sum(one.size for one in backups)),
+        "free": in_words(room["free"]),
+        # A load that goes on has its copy already
+        "no_room": None if room["is_enough"] or db.has_unfinished_load() else no_room(room),
+    }
+    return shown(settings) | about | {"keys_ok": discogs.has_keys(), "credentials_ok": discogs.check_user_tokens()}
 
 
 def problems(config: dict) -> dict:
@@ -51,6 +61,10 @@ def problems(config: dict) -> dict:
     found = {}
     if config.get("load_at_wrong"):
         found["loading"] = "no load starts by itself"
+    elif config["no_room"]:
+        found["loading"] = "there is too little room for a load"
+    elif config.get("backups_wrong"):
+        found["loading"] = "no backup is removed"
     if not config["credentials_ok"]:
         found["discogs"] = "the app has no access"
     elif config.get("currency_wrong"):
@@ -191,11 +205,14 @@ def start_ETL():
     """Starts the Discogs ETL task.
 
     This route triggers the Discogs ETL process using Celery.
-    If a task is already running, it returns the existing task ID.
+    If a task is already running, it returns the existing task ID. Without room for a new load
+    none starts, and `problem` says so.
     """
     id_task_etl = celery_tasks_running()
     if not id_task_etl:
         db = ManageDB(file_db=file_db)
+        if not db.has_unfinished_load() and not (room := db.room())["is_enough"]:
+            return jsonify({"success": False, "task_id": None, "problem": no_room(room)})
         # Its owner decides, so a load that was cut off gets all its chances again
         db.set_times_continued(0)
         # A worker that is starting does not tell what waits. With the state, a load that was asked
@@ -245,6 +262,9 @@ def check_task(task_id):
         # it a failure when the worker was stopped, but then the load goes on by itself
         db = ManageDB(file_db=file_db)
         answer = {"interrupted": True} if db.was_interrupted() else {"failure": db.failure() or {}}
+        if not db.has_unfinished_load() and not (room := db.room())["is_enough"]:
+            # It never began
+            answer = {"failure": {"problem": no_room(room)}}
     else:
         answer = task["result"] if isinstance(task["result"], dict) else {}
     return jsonify(answer | {"status": task["status"]})

@@ -1,0 +1,14 @@
+{% import 'settings/macros.html' as form with context %}
+{{ form.form_tag("backups") }}
+  <div class="settings-keep">
+    <label for="keep" class="form-label">Keep the last</label>
+    <select id="keep" name="keep" class="form-select{% if errors.keep %} is-invalid{% endif %}" aria-describedby="keep-about"{{ form.marks(errors, "keep") }}>
+      {% for number in config.keep_choices %}<option{% if number == config.keep %} selected{% endif %}>{{ number }}</option>{% endfor %}
+    </select>
+    <span>{{ "backup" if config.keep == 1 else "backups" }}</span>
+  </div>
+  {{ form.problem(errors, "keep") }}
+  <div id="keep-about" class="form-text mt-0">One for each day with a load. A lower number counts from the next load on: the oldest then go.</div>
+  {% if config.backups_wrong and not errors %}<p class="text-warning mb-0">No backup is removed: <code>backups</code> in <code>settings.yml</code> has to be a number between quotes, such as <code>'5'</code>.</p>{% endif %}
+  {{ form.save(errors, saved, "backups") }}
+</form>

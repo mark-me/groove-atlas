@@ -64,3 +64,41 @@
     border-color: var(--groove-teal);
     background-color: #1C6570;
 }
+
+.settings-keep {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .75rem;
+}
+
+.settings-keep .form-label {
+    margin: 0;
+}
+
+.settings-keep .form-select {
+    width: 5.5rem;
+}
+
+.settings-backups {
+    max-width: 32rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.settings-backups li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .5rem 0;
+    border-top: 1px solid var(--groove-line);
+}
+
+.settings-backups small {
+    color: var(--bs-secondary-color);
+}
+
+.settings-backups li > :last-child {
+    white-space: nowrap;
+}

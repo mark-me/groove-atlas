@@ -18,10 +18,8 @@ export function showLoads(failure) {
             button.disabled = true;
             // The app refuses a POST without this header: a page elsewhere cannot send it
             ask('/discogs_etl', { method: 'POST', headers: { 'X-Groove-Atlas': '1' } })
-                .then(({ task_id: id }) => follow(id))
-                .catch(() => {
-                    for (const id of ['start-problem', 'load-time']) byId(id).textContent = 'The app does not answer. Try again in a moment.';
-                })
+                .then(({ task_id: id, problem }) => problem ? sayAtStart(problem) : follow(id))
+                .catch(() => sayAtStart('The app does not answer. Try again in a moment.'))
                 .finally(() => { button.disabled = false; });
         });
     }
@@ -33,6 +31,11 @@ export function showLoads(failure) {
         if (id) follow(id);
         else byId('load-unfinished')?.classList.remove('d-none');
     });
+}
+
+// Next to the button, which is above the card, or in it after a load that stopped
+function sayAtStart(text) {
+    for (const id of ['start-problem', 'load-time']) byId(id).textContent = text;
 }
 
 async function ask(address, options) {
@@ -154,13 +157,13 @@ function showDone({ records, artists, seconds, with_wikidata: withWikidata, wiki
     });
 }
 
-function showFailure({ record = 0, total = 0, share = 0, no_answer: noAnswer = false, with_wikidata: withWikidata } = {}) {
+function showFailure({ record = 0, total = 0, share = 0, no_answer: noAnswer = false, with_wikidata: withWikidata, problem } = {}) {
     const why = noAnswer ? 'Discogs did not answer, also not after trying again.' : 'Something went wrong. The log of the worker says what.';
     show({
-        title: total ? `Stopped at record ${count(record)} of ${count(total)}` : 'The load has stopped',
+        title: problem ? 'The load did not begin' : total ? `Stopped at record ${count(record)} of ${count(total)}` : 'The load has stopped',
         share,
         percentage: Math.floor(share * 100),
-        time: `${why} What was loaded is kept, and Continue goes on from there.`,
+        time: problem ?? `${why} What was loaded is kept, and Continue goes on from there.`,
         step: total ? 'records' : 'value',
         ended: 'stopped',
         withWikidata,
