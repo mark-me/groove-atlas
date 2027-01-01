@@ -1,6 +1,7 @@
 // The explorer: each place you choose comes on the page without loading it anew, and is a stop of the logbook.
 // Without this the links work too, and the logbook stays as it is. Behind it is the sky, when the browser can draw it
 import { Sky } from './sky.js';
+import { Sheets, narrow } from './sheets.js';
 import { Sound } from './sound.js';
 
 const place = document.getElementById('place');
@@ -11,7 +12,8 @@ let chosen = 0;
 // The stops are kept one after the other
 let keeping = Promise.resolve();
 let sky = null;
-const sound = place && Sound.on(document.getElementById('sound'), () => sky?.flight ?? null);
+let sheets = null;
+const sound = place && new Sound(document.getElementById('sound'), () => sky?.flight ?? null);
 const seeAll = document.getElementById('see-all');
 
 // Back leads to the page someone came from, also after going from star to star
@@ -42,7 +44,10 @@ async function go(address, isStop, focus, trip = null) {
     // Other ways and all stops of the logbook are on the same place
     const isElsewhere = focus === 'star';
     if (isElsewhere) sound?.leave();
-    if (flight) place.hidden = true;
+    if (flight) {
+        place.hidden = true;
+        sheets.show('sky');
+    }
     try {
         const answer = await fetch(address, { headers: ASK });
         if (nth !== chosen) return;
@@ -77,6 +82,11 @@ async function go(address, isStop, focus, trip = null) {
         if (hadLog && focus !== 'star' && document.getElementById('log')) document.getElementById('log').open = true;
         const target = document.getElementById(focus);
         target?.focus({ preventScroll: focus === 'star' });
+        // Behind the sky it cannot have the focus, so what is there is said
+        if (sheets && narrow.matches && !sheets.isOpen) {
+            sheets.buttons[0].focus();
+            document.getElementById('where').textContent = `You are at ${name}, with ${place.querySelector('.explorer-album h2').textContent}`;
+        }
         if (focus === 'star') scrollTo(0, 0);
         if (isStop) keeping = keeping.then(() => nth === chosen && keep(answer.url, nth));
     } catch {
@@ -185,6 +195,10 @@ document.addEventListener('keydown', event => {
             seeAll.click();
             return;
         }
+        if (sheets?.isOpen) {
+            sheets.close();
+            return;
+        }
         const open = document.querySelector('.explorer-log[open]');
         if (open) {
             open.open = false;
@@ -206,7 +220,12 @@ Sky.on(root, travel).then(found => {
     root.hidden = false;
     document.documentElement.classList.add('has-sky');
     if (!place) return;
+    sheets = new Sheets(document.getElementById('explorer'), document.getElementById('sound'), () => { if (!sky.isFlying) lookAround(false); });
     sky.show(here());
     seeAll.hidden = false;
-    seeAll.addEventListener('click', () => { if (!sky.isFlying) lookAround(seeAll.getAttribute('aria-pressed') !== 'true'); });
+    seeAll.addEventListener('click', () => {
+        if (sky.isFlying) return;
+        lookAround(seeAll.getAttribute('aria-pressed') !== 'true');
+        sheets.show('sky');
+    });
 }).catch(error => console.warn('The sky cannot be drawn', error));

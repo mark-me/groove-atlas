@@ -2,9 +2,9 @@
 // The panel has all of it in words, so the keyboard and a screen reader go there
 import { Ship, matrixOf, projected } from './ship.js';
 import { angleAt, beltOf, onBelt, onOrbit, orbitsOf } from './orbits.js';
+import { narrow } from './sheets.js';
 import { Picture, line, unpacked } from './sky_picture.js';
 
-const NARROW = 760;
 // The room the panel takes on a wide screen, in pixels
 const PANEL = 440;
 const WAY = [1, .82, .4], SIGNAL = [1, .4, .35], ROAD = [1, .5, .42];
@@ -15,7 +15,9 @@ const ALONG = {
 const STEPS = 120;
 
 const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isNarrow = () => innerWidth <= NARROW;
+const isNarrow = () => narrow.matches;
+// The height of the four buttons on a phone, in pixels
+const TABS = 62;
 const between = (least, value, most) => Math.min(most, Math.max(least, value));
 
 function element(kind, className, text = '', more = {}) {
@@ -205,13 +207,16 @@ export class Sky {
     // The room for the panel is made during the flight, and not when it appears
     _makeRoom(time) {
         const hasPanel = !this.isFar && (this.here || this.isFlying), slow = isCalm ? 1 : Math.min(1, time * .0022);
-        const wanted = !hasPanel ? [0, 0] : isNarrow() ? [0, .42] : [-126 / innerWidth, 0];
+        const { left, top, right, bottom } = this.free;
+        // On a phone the star is in the middle of what the video leaves
+        const wanted = !hasPanel ? [0, 0] : isNarrow() ? [(left + right) / innerWidth - 1, 1 - (top + bottom) / innerHeight] : [-126 / innerWidth, 0];
         this.aside = this.aside.map((value, axis) => value + (wanted[axis] - value) * slow);
     }
 
     // How large the orbits can be, for all of it to fit next to the panel
     get size() {
-        const wide = isNarrow() ? innerWidth / 2 : (innerWidth / 2 - 353) * 1.25;
+        const { left, right } = this.free;
+        const wide = isNarrow() ? (right - left) / 2 : (innerWidth / 2 - 353) * 1.25;
         return between(.4, wide / (innerHeight * .915 / 11) / Math.max(6.1, this.belt?.outside ?? 0), 1);
     }
 
@@ -271,10 +276,15 @@ export class Sky {
         });
     }
 
-    // What is free of the panel
+    // What is free of the panel, and on a phone of the video and the buttons
     get free() {
         const hasPanel = this.here && !this.isFar;
-        return { right: hasPanel && !isNarrow() ? innerWidth - PANEL : innerWidth - 20, bottom: hasPanel && isNarrow() ? innerHeight * .5 : innerHeight - 30 };
+        if (!isNarrow()) return { left: 0, top: 70, right: hasPanel ? innerWidth - PANEL : innerWidth - 20, bottom: innerHeight - 30 };
+        const video = this.screen?.getBoundingClientRect(), isWide = innerWidth > innerHeight;
+        return {
+            left: isWide && video?.width ? video.right : 0, top: !isWide && video?.width ? video.bottom : 8,
+            right: innerWidth, bottom: innerHeight - (hasPanel || this.isFar ? TABS : 0),
+        };
     }
 
     // The video lies over the sky, and nothing over the video
@@ -285,8 +295,9 @@ export class Sky {
 
     // The name of a way is at its star, or at the edge on the side where that is
     _placeWays() {
-        const { right, bottom } = this.free, used = [];
-        const middle = [right / 2, bottom / 2], least = [90, 95], most = [right - 90, bottom - 20];
+        const { left: start, top: above, right, bottom } = this.free, used = [];
+        const least = [start + 90, above + 25], most = [right - 90, bottom - 20];
+        const middle = isNarrow() ? [(start + right) / 2, (above + bottom) / 2] : [right / 2, bottom / 2];
         this.ways.forEach((label, nth) => {
             label.hidden = this.isFlying || this.isFar;
             if (label.hidden) return;
@@ -305,7 +316,7 @@ export class Sky {
             for (let tries = 0; tries < 8 && used.some(([otherLeft, otherTop]) => Math.abs(otherLeft - left) < 150 && Math.abs(otherTop - top) < 34); tries++) {
                 top += top + 36 > most[1] ? -72 : 36;
             }
-            if (this._isCovered(left, top, [90, 20])) left = this.screen.getBoundingClientRect().right + 100;
+            if (!isNarrow() && this._isCovered(left, top, [90, 20])) left = this.screen.getBoundingClientRect().right + 100;
             used.push([left, top]);
             this._put(label, left, top);
         });
@@ -324,12 +335,13 @@ export class Sky {
     }
 
     _chooseNames() {
-        const { right, bottom } = this.free, found = [], kept = [];
-        if (!this.isFlying) {
+        const { left, top, right, bottom } = this.free, found = [], kept = [];
+        // On a phone they would run into those of the ways
+        if (!this.isFlying && !(isNarrow() && this.here && !this.isFar)) {
             for (const star of this.about.own) {
                 if (star.nth === this.here?.star.nth) continue;
                 const [x, y, deep] = this._in(this.at(star.nth));
-                if (deep > 1 && deep < 900 && x > 30 && x < right && y > 70 && y < bottom && !this._isCovered(x, y, [60, 24])) found.push({ star, x, y, weight: (2 + Math.sqrt(star.qty)) / deep });
+                if (deep > 1 && deep < 900 && x > left + 30 && x < right && y > top && y < bottom && !this._isCovered(x, y, [60, 24])) found.push({ star, x, y, weight: (2 + Math.sqrt(star.qty)) / deep });
             }
         }
         found.sort((one, other) => other.weight - one.weight);
@@ -370,8 +382,8 @@ export class Sky {
         const [x, y, deep] = this.chosen && !this.isFlying ? this._in(this.at(this.chosen.nth)) : [0, 0, -1];
         this.tag.hidden = deep < 0;
         if (this.tag.hidden) return;
-        const half = this.tag.offsetHeight / 2;
-        this._put(this.tag, between(150, x, innerWidth - 150), Math.max(70 + half, y - 16 - half));
+        const half = this.tag.offsetHeight / 2, { left, top } = this.free;
+        this._put(this.tag, between(left + 150, x, innerWidth - 150), Math.max(top + half, y - 16 - half));
     }
 
     _choose(star) {

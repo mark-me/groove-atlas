@@ -47,7 +47,7 @@ Every place has its own music. On the way the one track gets softer and the next
 - **YouTube** plays the tracks, so it knows what you hear. With **Quiet** the explorer asks nothing of it.
 - **Discogs** is asked once for the videos of an album that you do not have, when you land on it.
 
-On a screen as narrow as that of a phone there is no sound yet.
+On a phone this is another button: see [below](#phone).
 
 ## 🧭 Where to? {#ways}
 
@@ -61,9 +61,19 @@ About five ways lead on, each to another artist and each with its reason, such a
 
 The explorer does not learn your taste, and recommends nothing. You choose.
 
+## 📱 On a phone {#phone}
+
+The sky fills the screen, with four buttons at the bottom.
+
+- **Sky** is the star with its albums. Choose the name of a way to fly there.
+- **Record** has the album where you are and the others of the artist.
+- **Ways** has the five ways, each with its reason.
+- **Menu** has the other buttons and the logbook.
+- **Close video** gives its room to the sky. It is then silent too, as YouTube allows no sound without its picture. **Show video** brings it back, and your choice is kept.
+
 ## 📓 The logbook {#logbook}
 
-Below the ways is every stop, the last one first, with why you went there. Choose one to go back to it, on the same album.
+Below the ways, or on a phone under **Menu**, is every stop, the last one first, with why you went there. Choose one to go back to it, on the same album.
 
 - **It stays**, also after a load, and is the same on each of your devices. It is in [`journey.yml`](installation.md#storage), next to your collection.
 - **Leave from somewhere else** chooses another artist, also one you do not have. Your logbook goes on.

@@ -11,4 +11,12 @@
     <label>Loudness <input type="range" min="0" max="100" step="5" /></label>
   </p>
 </section>
-<div id="place" class="explorer-place">{% include 'explorer/place_alone.html' %}</div>{% endblock %}
+<div id="place" class="explorer-place">{% include 'explorer/place_alone.html' %}</div>
+{# On a phone with a sky there is one thing at a time #}
+<p class="visually-hidden" id="where" role="status"></p>
+<nav class="explorer-tabs" aria-label="What to see">
+  <button type="button" data-sheet="sky" aria-pressed="true">Sky</button>
+  <button type="button" data-sheet="record" aria-pressed="false">Record</button>
+  <button type="button" data-sheet="ways" aria-pressed="false">Ways</button>
+  <button type="button" data-sheet="menu" aria-pressed="false">Menu</button>
+</nav>{% endblock %}
