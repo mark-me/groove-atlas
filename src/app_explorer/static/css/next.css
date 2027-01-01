@@ -1,0 +1,81 @@
+/* Where next?: one record, one chance, and the white spots. The rows are those of Nearly complete, in radar.css */
+#next > .nearly:first-child { margin-top: 0; }
+
+.next-more > summary { padding: .75rem 0; }
+
+/* One record, one chance: what there is small, what to look for large, and why */
+#next .second-one {
+    grid-template-columns: 3.625rem 6rem minmax(0, 1fr);
+    align-content: start;
+    gap: .75rem;
+}
+
+.second-one img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border: 2px solid var(--groove-yellow);
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.second-one .is-missed img {
+    padding: 3px;
+    border: 3px dashed var(--groove-teal);
+}
+
+/* A link in the text is high enough for a finger */
+#next .second-one div a,
+#spots :is(.is-missed > span, .nearly-artists p) a {
+    display: inline;
+    padding-block: .1875rem;
+}
+
+.second-title a {
+    color: #F1F5F6;
+    font-weight: 600;
+}
+
+.second-why {
+    margin: .25rem 0 0;
+    padding: 0;
+    font-size: .875rem;
+    list-style: none;
+}
+
+#next .second-buttons { margin-top: .5rem; }
+
+/* White spots: who an album is by can take two lines, so it is a little wider */
+#spots .nearly-albums { gap: .75rem; }
+
+#spots .is-missed { width: 8.5rem; }
+
+#spots .is-missed img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+#spots .is-missed > span a {
+    color: inherit;
+    font-weight: 400;
+}
+
+@media (max-width: 479px) {
+    #spots .is-missed { width: calc((100% - .75rem) / 2); }
+}
+
+@media (min-width: 768px) {
+    #spots .nearly-artists > li { grid-template-columns: 18rem minmax(0, 1fr); }
+
+    #next .second-one { grid-template-columns: 3.625rem 8rem minmax(0, 1fr); }
+}
+
+@media (min-width: 992px) {
+    #second .nearly-artists {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 2rem;
+    }
+}

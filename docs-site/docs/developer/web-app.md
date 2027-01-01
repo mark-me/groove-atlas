@@ -230,6 +230,11 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `nearly_complete` in `analytics/nearly.py` gives the artists of whom only a few studio albums are missing. It reads `album_kind`, so it needs [Wikidata](discogs-etl.md#kinds). Without the switch, or before the load that asks, it only says that. The page has all of them, those after the first ten (`QTY_NEARLY`) in a `details`.
 
+**Where next?** has two parts, each kept by `keep` until a load or **Not for me** changes something:
+
+- `second_record` in `analytics/second_record.py` gives the artists with [one album](../project/features/one-record.md), counted by `Albums.leaders`, so under all their names. Of each it takes what is on the wantlist, or else the best known album with its details, and only then asks `People.on_albums` who is on those. `_reasons` says what is true of it, and `_order` who goes first. Another reason needs a line in `_reasons` and one in `second_one` of `templates/discover/next.html`.
+- `white_spots` in `analytics/white_spots.py` finds [the styles that are hardly there](../project/features/white-spots.md). It counts how often a style is on one album with another, over the albums there are and those that are missed: one or two albums of a style say too little. So it does not use the kinship of [the map of styles](discogs-etl.md#styles). The constants at the top say what is hardly, close and a lot, and `NO_SOUND` which names are no style to hear.
+
 `radar` in `analytics/radar.py` places those releases. How far one is from the middle goes by its place in the list, and within its sector it gets the place with the most room. A phone has a radar of its own with the first fifty: the circles are the same links, at another place.
 
 `Evening.between` in `analytics/evening.py` finds [an evening of records](../project/features/an-evening.md#how). `_Shelf` has the albums and what ties them, out of `album_close`, and is kept until the database changes. `_Shelf.way` goes on from the best 1,500 beginnings at each step, and drops one from where the end is too far. The constants at the top say how many records are tried, and what a step costs.
@@ -275,6 +280,8 @@ On 1,412 albums, 47 people and artists have a career, 22 of them with the page o
 ### The map of styles {#styles}
 
 `Styles.map` reads the places a load worked out, and the template draws them as one SVG. The size of the names in `static/css/styles.css` and the room in `style_map.py` belong together: 104 by 26 units for each name. Choosing a style puts the same page with that one chosen in its place, and `static/chosen_on_map.js` keeps the map where it was scrolled to, as it does for that of [a family](discogs-etl.md#families). With the keyboard, or from the list, the focus goes to what is chosen, below the map.
+
+`spots_on_map` puts the [white spots](../project/features/white-spots.md) on it, when the page is asked for: each goes to the free place nearest to the middle of what it is close to. The load knows nothing of them, and no style moves for them.
 
 ### The way from one artist to another {#way}
 

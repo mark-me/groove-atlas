@@ -1,0 +1,72 @@
+{% extends 'layout.html' %}
+{% from 'macro_cards.html' import have_it, look_for_it, not_for_me, on_wantlist, to_missed %}
+{% from 'discover/macro_spot.html' import spot_one with context -%}
+{% from 'macro_help.html' import what -%}
+{% from 'macro_nothing.html' import nothing, way_out -%}
+
+{# What there is small, what to look for large, and why next to it #}
+{% macro second_one(artist) %}
+{% set album = artist.album %}
+<li class="second-one">
+  <a href="{{ url_for('collection_item', id_release=artist.have.id_release) }}" title="{{ artist.have.title }}"><img src="{{ artist.have.url_thumb or '/static/icons/vinyl-record.svg' }}" width="58" height="58" loading="lazy" alt="{{ artist.have.title }}, which you have" /></a>
+  <a class="is-missed" {{ to_missed(album) }} tabindex="-1" aria-hidden="true"><img src="{{ album.url_cover or '/static/icons/vinyl-record.svg' }}" width="128" height="128" loading="lazy" alt="" /></a>
+  <div>
+    <h3><a href="{{ url_for('artist', id_artist=artist.id_artist) }}">{{ artist.name_artist }}</a></h3>
+    <p class="second-title"><a {{ to_missed(album) }}>{{ album.title }}</a>{% if album.year %}, {{ album.year }}{% endif %}</p>
+    <ul class="second-why">
+      {% for reason in artist.reasons %}
+      <li>
+        {%- if reason == 'wanted' %}{{ on_wantlist() }}
+        {%- elif reason == 'liked' %}You gave yours {{ artist.have.rating }} stars
+        {%- elif reason == 'old_songs' %}Yours is a collection of their songs
+        {%- elif reason == 'person' %}You know {% for person in album.people[:3] %}<a href="{{ url_for('person', id_artist=person.id_artist) }}">{{ person.name_artist }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if album.people|length > 3 %} and {{ album.people|length - 3 }} more{% endif %} on it
+        {%- else %}{{ have_it(album.qty_has) }}, and {{ '{:,}'.format(artist.have.qty_has) }} {{ 'has' if artist.have.qty_has == 1 else 'have' }} yours
+        {%- endif %}</li>
+      {% endfor %}
+    </ul>
+    <p class="second-buttons">{{ look_for_it(album) }} {{ not_for_me(album) }}</p>
+  </div>
+</li>
+{% endmacro %}
+
+{# The first few, and a line that opens the others #}
+{% macro rows(some, shown, id, one) %}
+<ul class="nearly-artists">{% for item in some[:shown] %}{{ one(item, **kwargs) }}{% endfor %}</ul>
+{% if some|length > shown %}
+<details id="{{ id }}-more" class="next-more">
+  <summary>Show {{ some|length - shown }} more</summary>
+  <ul class="nearly-artists">{% for item in some[shown:] %}{{ one(item, **kwargs) }}{% endfor %}</ul>
+</details>
+{% endif %}
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/radar.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/next.css') }}" />
+<script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
+<h1 class="visually-hidden">Where next?</h1>
+{# Going back asks the server again, as something can be hidden since #}
+<div id="next" data-missed hx-history="false">
+  {% if second.artists %}
+  <section id="second" class="nearly" aria-labelledby="second-head">
+    <h2 id="second-head">One record, one chance {{ what('second') }}</h2>
+    <p>You have one album by {{ '{:,}'.format(second.qty) }} {{ 'artist' if second.qty == 1 else 'artists' }}. These deserve a second.
+      {%- if second.qty_unknown %} Of {{ '{:,}'.format(second.qty_unknown) }} of them no other album has its details yet: each load fetches some.{% endif %}</p>
+    {{ rows(second.artists, qty_second, 'second', second_one) }}
+  </section>
+  {% endif %}
+  {% if spots %}
+  <section id="spots" class="nearly" aria-labelledby="spots-head">
+    <h2 id="spots-head">White spots {{ what('spots') }}</h2>
+    <p>Styles you hardly have, while you have a lot of what is close to them, and where you could begin.</p>
+    {{ rows(spots, qty_spots, 'spots', spot_one, on_map=has_map) }}
+  </section>
+  {% endif %}
+  {% if not second.artists and not spots %}
+  {% call nothing('radar') %}
+  <p>There is nothing to point to yet. It needs the details of the albums you miss, and each load fetches some.</p>
+  <p>{{ way_out(url_for('discover'), 'See what you miss') }}</p>
+  {% endcall %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -4,7 +4,7 @@ icon: lucide/compass
 
 # Discover
 
-**What do I miss, and do I have this one already?** **Discover** has two tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[In the shop](#shop)** is for on your phone, with a record in your other hand.
+**What do I miss, and do I have this one already?** **Discover** has three tabs. **What you miss** has everything you do not have by any of your artists: one album to start with, the best known in a picture, and all of it as covers. **[Where next?](#next)** points to where your collection could go on. **[In the shop](#shop)** is for on your phone, with a record in your other hand.
 
 The first tab holds the same releases as **You miss** on [the pages of the artists](collection.md#work). A release by two of your artists is there once, with both names.
 
@@ -60,6 +60,31 @@ Of whom do you miss only one to three studio albums, while you have at least twi
 - **Only with Wikidata on**: Discogs does not say which albums are studio albums. Turn it on in [the settings](settings.md#places), and start a load.
 - **It goes by what Wikidata knows.** An album it does not know is left out, so nobody is sure to be complete. Now and then it takes a live album for a studio album: choose **Not for me** for that one.
 - **Who is in it**: artists with three albums or more in your collection. When it is nobody, this part is not there.
+
+## 🧭 Where next? {#next}
+
+The tab **Where next?** has two ways to go on from what you have. Both go by the albums you miss of which [a load](connect-discogs.md#albums) has fetched the details, so there is more in them after each load.
+
+### One record, one chance {#second}
+
+Of most artists in a collection there is just one album. Which of them deserve a second? Yours is small, and the one to look for is large, with the reasons next to it. Those with the most reasons are first.
+
+- **On your wantlist**: you want it already. Otherwise it is the album that most people have.
+- **You gave yours stars**: four or five, at Discogs.
+- **Yours is a collection of their songs**: a best of, and no album they made as one.
+- **You know someone on it**, from your records by others.
+- **More people have it** than the one you have.
+
+Names of one artist count together, and a group counts as who it is named after. A single, and an album that is called a best of or a collection, is not suggested, unless it is on your wantlist.
+
+### White spots {#spots}
+
+A style that is on none of your albums, or on one or two, while you have a lot of what is close to it: Free Jazz for who has shelves of Hard Bop. Next to it are albums by artists you have, to begin with.
+
+- **Close** is a style that is often on the same album as it: on two at least, and on a third of all that have it. It looks at your albums and at those you miss.
+- **A lot** is one in a hundred of your albums, and five at least. The number is behind each.
+- **Choose a style** to see your records of it. **See it on the map** shows where it is on [the map of styles](connections.md#styles), as an open circle.
+- **Not everything is a style to hear**: Interview, Soundtrack and Ballad, for example, are left out.
 
 ## 🔖 Your wantlist {#wantlist}
 

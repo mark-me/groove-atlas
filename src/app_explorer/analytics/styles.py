@@ -15,6 +15,9 @@ DOT = (2, 9, 0.55)
 SMALL = 10
 # The room around the styles on the outside, for their names
 EDGE = (60, 25)
+# The room a name takes, as `style_map.py` keeps it free, and how a place for a white spot is looked for: in so many
+# directions, and so much further each time
+ROOM, AROUND, FURTHER = (104, 26), 24, 6
 # A map of a few styles is not drawn larger, but has this much room
 WIDTH = 1100
 
@@ -140,3 +143,35 @@ def between(one: set, other: set, made_by: dict) -> tuple[set, set]:
     both = one & other
     of = [{artist for album in some for artist in made_by.get(album, ())} for some in (one, other, both)]
     return both, (of[0] & of[1]) - of[2]
+
+
+def spots_on_map(found: dict, spots: list) -> list:
+    """Where the white spots are on the map: as near to what they are close to as there is room.
+
+    Args:
+        found (dict): The map, as `Styles.map` gives it. Nothing on it moves.
+        spots (list): The white spots, as `white_spots` gives them. The first get the best places.
+
+    Returns:
+        list: Those with a place, each with its `x` and `y` too, and `to`, the styles on the map it is close to.
+    """
+    at = {style["name"]: style for style in found["styles"]}
+    left, top, width, height = found["box"]
+    taken, placed = [(style["x"], style["y"]) for style in found["styles"]], []
+    for spot in spots:
+        to = [at[style["name"]] for style in spot["near"] if style["name"] in at]
+        if not to:
+            continue
+        middle = [sum(style[side] for style in to) / len(to) for side in ("x", "y")]
+        place = next((
+            (x, y)
+            for far in range(0, int(width), FURTHER) for turn in range(AROUND)
+            # Names are wide, so further to the side is as near as a little up or down
+            for x, y in [(middle[0] + 1.6 * far * math.cos(2 * math.pi * turn / AROUND), middle[1] + far * math.sin(2 * math.pi * turn / AROUND))]
+            if left + ROOM[0] / 2 <= x <= left + width - ROOM[0] / 2 and top + EDGE[1] / 2 <= y <= top + height - EDGE[1]
+            and all(abs(x - other_x) >= ROOM[0] or abs(y - other_y) >= ROOM[1] for other_x, other_y in taken)
+        ), None)  # fmt: skip
+        if place:
+            taken.append(place)
+            placed.append(spot | {"x": round(place[0], 1), "y": round(place[1], 1), "to": to})
+    return placed

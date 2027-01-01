@@ -96,7 +96,7 @@ document.addEventListener('click', async event => {
         await list(button.dataset.undo, title, action === 'look_for');
     } else if (button.dataset.hide) {
         const address = button.dataset.hide;
-        const now = { part: button.closest('#today, #radar, #covers, #nearly, #missing')?.id, isFirst: worth() === keyOf(address) };
+        const now = { part: button.closest('#today, #radar, #covers, #nearly, #second, #spots, #missing')?.id, isFirst: worth() === keyOf(address) };
         if (await change(address, 'hide')) {
             from = now;
             say(`${title} is hidden.`, address);

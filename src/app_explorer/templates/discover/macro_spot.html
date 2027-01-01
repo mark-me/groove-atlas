@@ -1,0 +1,23 @@
+{# A style that is hardly there, for Where next? and for the map of styles #}
+{% from 'macro_cards.html' import albums as count_albums, by_artists, look_for_it, not_for_me, on_wantlist, to_missed %}
+
+{# An album to begin with, large, with its buttons #}
+{% macro missed(album) %}
+<li class="is-missed"><a {{ to_missed(album) }}><img src="{{ album.url_cover or '/static/icons/vinyl-record.svg' }}" width="112" height="112" loading="lazy" alt="" />{{ album.title }}</a>
+  <span>{{ by_artists(album.artists) }}{% if album.year %}, {{ album.year }}{% endif %}</span>
+  {% if album.is_wanted %}{{ on_wantlist() }}{% endif %}
+  {{ look_for_it(album) }} {{ not_for_me(album) }}</li>
+{% endmacro %}
+
+{# A white spot. On the map of styles it is the one that is chosen, so its name is above it there #}
+{% macro spot_one(spot, on_map=none) %}
+<li>
+  <div>
+    {% if on_map is not none %}<h3>{% if spot.qty %}<a href="{{ url_for('collection_items', style=spot.name) }}">{{ spot.name }}</a>{% else %}{{ spot.name }}{% endif %}</h3>{% endif %}
+    <p>{% if spot.qty %}Only on {{ count_albums(spot.qty) }} of yours{% else %}On no album of yours{% endif %}</p>
+    <p>Close to {% for style in spot.near %}<a href="{{ url_for('collection_items', style=style.name) }}">{{ style.name }}</a> ({{ '{:,}'.format(style.qty) }}){% if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} and {% endif %}{% endfor %}</p>
+    {% if on_map %}<p><a href="{{ url_for('styles', style=spot.name) }}">See it on the map<span class="visually-hidden">: {{ spot.name }}</span></a></p>{% endif %}
+  </div>
+  <ul class="nearly-albums">{% for album in spot.albums %}{{ missed(album) }}{% endfor %}</ul>
+</li>
+{% endmacro %}
