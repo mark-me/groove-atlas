@@ -68,6 +68,15 @@ About five ways lead on, each to another artist and each with its reason, such a
 
 The explorer does not learn your taste, and recommends nothing. You choose.
 
+### Songs that others have too {#songs}
+
+At an album of yours, **Songs here that others have too** is below the ways when it has any. Open it for each of those songs, in the order of the record, with the artists of yours who have it. Choose an artist to fly there: you land on their album with that song.
+
+- **Of an artist with more albums with it**, it is the one that most people at Discogs have.
+- **And 5 more** leads to [the page of the song](play.md#songs), with all of them.
+- **The choice of ways** changes nothing here: these are always artists you have.
+- **Not there?** Then nobody else in your collection has a song of this album, or you do not have the album. Of those the app does not know the songs.
+
 ## 🎯 Set a course {#course}
 
 Is there an artist you want to get to? **Set a course**, below the ways, finds a way there, also to someone you do not have. You do not need one: you can also just travel.

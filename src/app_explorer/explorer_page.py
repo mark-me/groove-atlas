@@ -97,10 +97,10 @@ def place(type_album: str, id_album: int):
     shown = stars.logbook(stops, None if "log" in request.args else QTY_STOPS)
     again = request.args.get("again", 0, type=int)
     before = [stop["star"] for stop in (stops[:-1] if is_last else stops)]
-    only = _only()
-    leads = ways.from_album(found["album"], before, again, only)
+    only, shared = _only(), ways.shared(found["album"])
+    leads = ways.from_album(found["album"], before, again, only, shared)
     # When there is nothing else either, another choice is no way out
-    has_others = bool(only and not leads and ways.from_album(found["album"], before))
+    has_others = bool(only and not leads and ways.from_album(found["album"], before, 0, None, shared))
     course, way = _course_from(found["album"], len(stops) + (not is_last))
     if way:
         # The next step of the course is one of the ways, and the first
@@ -109,7 +109,7 @@ def place(type_album: str, id_album: int):
         "explorer/place_alone.html" if is_part() else "explorer/place.html",
         **found, sky=_for_the_sky(found, leads, stars.road(stops)) | {"course": course["places"] if course else []}, course=course,
         came=came or (shown[0] if is_last and shown[0]["why"] else None),
-        ways=leads, only=only, has_others=has_others,
+        ways=leads, only=only, has_others=has_others, songs=ways.songs(found["album"], shared),
         has_road=len({stop["star"] for stop in stops}) > 1, again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
         title=f"{found['star']['name']} - The explorer",
     ))

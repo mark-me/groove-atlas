@@ -47,7 +47,7 @@ async function go(address, isStop, focus, trip = null) {
     const nth = ++chosen;
     // It makes room for where you go: a flight leaves from there
     road?.close(!trip);
-    const hadLog = document.getElementById('log')?.open;
+    const wasOpen = ['log', 'songs'].filter(part => document.getElementById(part)?.open);
     place.setAttribute('aria-busy', 'true');
     let problem = 'The app cannot be reached. You are still where you were.';
     const before = placeOf(place);
@@ -92,7 +92,10 @@ async function go(address, isStop, focus, trip = null) {
         ready();
         sky?.show(here());
         sound?.land();
-        if (hadLog && focus !== 'star' && document.getElementById('log')) document.getElementById('log').open = true;
+        for (const part of focus === 'star' ? [] : wasOpen) {
+            const list = document.getElementById(part);
+            if (list) list.open = true;
+        }
         const target = document.getElementById(focus);
         target?.focus({ preventScroll: focus === 'star' });
         // Behind the sky it cannot have the focus, so what is there is said
@@ -160,6 +163,8 @@ function travel({ way, album, star }) {
 // Where a link in the panel leads, for the flight. None for another album of the same star
 function tripOf(link) {
     if (link.classList.contains('way')) return here().ways[[...place.querySelectorAll('.way')].indexOf(link)];
+    // A song that they have too
+    if (link.dataset.fly) return { star: Number(link.dataset.fly), kind: 'song', name: link.textContent, why: link.dataset.why, from: place.querySelector('.explorer-album h2').textContent, to: link.dataset.to };
     return link.dataset.back ? { star: Number(link.dataset.back), name: link.textContent, why: `Back to ${link.textContent}` } : null;
 }
 
@@ -296,7 +301,7 @@ document.addEventListener('keydown', event => {
             sheets.close();
             return;
         }
-        const open = document.querySelector('.explorer-log[open]');
+        const open = document.querySelector('.explorer-songs[open], .explorer-log[open]');
         if (open) {
             open.open = false;
             open.querySelector('summary').focus();

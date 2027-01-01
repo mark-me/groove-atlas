@@ -65,6 +65,17 @@
   {% else %}
   <p>Nothing leads on from here. Choose another album of {{ star.name }}, or go back.</p>
   {% endif %}
+  {% if songs %}
+  <details class="explorer-songs" id="songs">
+    <summary id="songs-title">Songs here that others have too <small>{{ songs|length }}</small></summary>
+    <ul>
+      {% for song in songs %}
+      <li><b>{{ song.name }}</b>
+        <span class="explorer-buttons">{% for one in song.artists %}<a class="pill" data-fly="{{ one.nth }}" data-why="{{ one.why }}" data-to="{{ one.title }}" href="{{ to(one) }}">{{ one.name }}</a> {% endfor %}{% if song.qty_more %}<a href="{{ url_for('song', key=song.key) }}">and {{ song.qty_more }} more</a>{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
   {# These need the script, which shows them #}
   <p class="explorer-buttons" id="course-buttons" hidden><button type="button" class="pill" id="set-course">{{ 'Another course' if course and not course.wrong else 'Set a course' }}</button>{% if course and not course.wrong %} <button type="button" class="pill" id="drop-course">Drop the course</button>{% endif %}</p>
   </section>

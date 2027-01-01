@@ -187,7 +187,7 @@ def test_a_song_a_studio_and_a_label_lead_to_another_record(records, ways, monke
     here = ways.album("master", 121)
     DBStorage(str(app_dir / "collection.db")).execute_sql("DELETE FROM song_track")
 
-    shared = {(row["kind"], row["name_shared"], row["id_album"]) for row in ways._shared(here, {})}
+    shared = {(row["kind"], row["name_shared"], row["id_album"]) for row in ways.shared(here)}
     found = {way["kind"]: way["also"] or way["why"] for again in range(20) for way in ways.from_album(here, again=again) if way["kind"] in ("studio", "label")}
 
     assert shared == {("studio", "Sunset Sound", 125), ("label", "Sire", 123)}
@@ -208,6 +208,71 @@ def test_a_title_is_only_the_same_song_when_the_writer_is(records, ways, app_dir
         db.execute_sql(f"INSERT INTO song_track (id_song, id_release, place, is_known, is_shown) VALUES (1, {id_release}, 0, {known}, true)")
 
     assert [way["why"] for way in by_kind(ways("master", 121), "song")] == [sentence]
+
+
+@pytest.fixture
+def sing(records, app_dir):
+    """Loads records, each of an artist with these songs, in the order of the record: by the release, the artist and the songs."""
+
+    def say(given: dict) -> None:
+        records(*((id_release, [artist], ["Rock"], []) for id_release, (artist, _) in given.items()))
+        db = DBStorage(str(app_dir / "collection.db"))
+        for table in ("song", "song_track"):
+            db.execute_sql(f"DELETE FROM {table}")
+        names = sorted({name for _, songs in given.values() for name in songs})
+        for nth, name in enumerate(names):
+            db.execute_sql(f"INSERT INTO song (id_song, key, words, title) VALUES ({nth}, 'key-{name.lower()}', '{name.lower()}', '{name}')")
+        for id_release, (_, songs) in given.items():
+            for place, name in enumerate(songs):
+                db.execute_sql(f"INSERT INTO song_track (id_song, id_release, place, is_known, is_shown) VALUES ({names.index(name)}, {id_release}, {place}, true, true)")
+
+    return say
+
+
+def test_all_songs_that_others_have_too_are_there_in_the_order_of_the_record(sing, ways):
+    sing({21: (1, ["Zebra", "Alone", "Apple"]), 22: (5, ["Apple", "Zebra"]), 23: (4, ["Zebra"]), 24: (1, ["Alone"])})
+    here = ways.album("master", 121)
+
+    songs = ways.songs(here, ways.shared(here))
+
+    # "Alone" is on another album by the same artist only
+    assert [(song["name"], song["key"], [one["name"] for one in song["artists"]], song["qty_more"]) for song in songs] == [
+        ("Zebra", "key-zebra", ["Bob", "Solo"], 0), ("Apple", "key-apple", ["Solo"], 0),
+    ]
+    assert songs[0]["artists"][1]["why"] == "The Duo and Solo both recorded the song “Zebra”"
+
+
+def test_an_artist_with_more_albums_with_a_song_is_there_once(sing, ways, app_dir):
+    sing({21: (1, ["Zebra"]), 22: (5, ["Zebra"]), 23: (5, ["Zebra"])})
+    db = DBStorage(str(app_dir / "collection.db"))
+    here = ways.album("master", 121)
+
+    for most, other in ((122, 123), (123, 122)):
+        db.execute_sql(f"UPDATE star_album SET qty_has = IF(id_album = {most}, 90, 10) WHERE id_album IN ({most}, {other})")
+        assert [[one["id_album"] for one in song["artists"]] for song in ways.songs(here, ways.shared(here))] == [[most]]
+
+
+def test_of_a_song_by_many_the_first_six_are_there(sing, ways):
+    sing({21: (1, ["Zebra"])} | {30 + n: (40 + n, ["Zebra"]) for n in range(8)})
+    here = ways.album("master", 121)
+
+    (song,) = ways.songs(here, ways.shared(here))
+
+    assert [one["name"] for one in song["artists"]] == [f"Player {40 + n}" for n in range(6)] and song["qty_more"] == 2
+
+
+def test_the_five_ways_stay_as_they_are_with_all_songs_next_to_them(sing, ways):
+    sing({21: (1, ["Zebra", "Apple"])} | {30 + n: (40 + n, ["Zebra", "Apple"]) for n in range(8)})
+    here = ways.album("master", 121)
+    shared = ways.shared(here)
+    ways.songs(here, shared)
+
+    for again in range(10):
+        found = ways.from_album(here, [], again)
+        assert ways.from_album(here, [], again, None, shared) == found
+        # Still one by a song, and not where you were
+        assert len(by_kind(found, "song")) == 1
+        assert by_kind(ways.from_album(here, [found[0]["id_star"]], again), "song")[0]["id_star"] != found[0]["id_star"]
 
 
 def test_an_unknown_signal_does_not_give_away_its_name(load, ways, lists):

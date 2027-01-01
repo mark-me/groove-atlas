@@ -6,7 +6,7 @@ icon: lucide/music
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#507](https://github.com/mark-me/groove-atlas/issues/507) | [Explore from your own records](explorer.md) · [The same song by others](same-song.md) · [Which ways?](which-ways.md) |
+| [v0.25.0](../roadmap.md#v0250) | Done | [#507](https://github.com/mark-me/groove-atlas/issues/507) | [Explore from your own records](explorer.md) · [The same song by others](same-song.md) · [Which ways?](which-ways.md) |
 
 ## Why
 
@@ -49,14 +49,14 @@ In that collection half of the albums with a shared song have two or fewer, one 
 
 ## Done when
 
-- [ ] At an album of yours each song that is on an album by another artist is there, with those artists, checked by a test
-- [ ] Choosing an artist flies there by that song, and the logbook says so, checked by a test
-- [ ] An artist with more albums with the song is there once, checked by a test
-- [ ] Without a shared song, or at an album you do not have, the line is not there, checked by a test
-- [ ] The five ways are the same as before, checked by a test
-- [ ] An album with more than thirty of these songs stays easy to read, also at 360 pixels wide
-- [ ] It works without JavaScript, with the keyboard and with a screen reader
-- [ ] The guide has it
+- [x] At an album of yours each song that is on an album by another artist is there, with those artists, checked by a test
+- [x] Choosing an artist flies there by that song, and the logbook says so, checked by a test
+- [x] An artist with more albums with the song is there once, checked by a test
+- [x] Without a shared song, or at an album you do not have, the line is not there, checked by a test
+- [x] The five ways are the same as before, checked by a test
+- [x] An album with more than thirty of these songs stays easy to read, also at 360 pixels wide
+- [x] It works without JavaScript, with the keyboard and with a screen reader
+- [x] The guide has it
 
 ## How it could be built {#how}
 
