@@ -112,7 +112,8 @@ def begin():
     try:
         begin_again(file_db)
     except JourneyError as e:
-        return {"problem": f"The file journey.yml cannot be used, so nothing has changed. {e}"}, 409
+        logger.error(f"Cannot use journey.yml: {e}")
+        return {"problem": "The file journey.yml cannot be used, so nothing has changed. Load this page again to see what is wrong in it."}, 409
     except OSError as e:
         logger.error(f"Cannot write journey.yml: {e}")
         return {"problem": "The app cannot write journey.yml, so nothing has changed. The log says why."}, 500
