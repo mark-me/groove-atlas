@@ -692,6 +692,26 @@ main .sky-flight h2::before {
         top: .5rem;
     }
 
+    /* One line below the video, or the button is behind the others */
+    .has-sky [data-sheet] .explorer-sound {
+        max-height: calc(100dvh - var(--tabs) - .75rem);
+        overflow: auto;
+    }
+
+    [data-sheet] .explorer-sound p {
+        margin-top: .25rem;
+    }
+
+    [data-sheet] .sound-track {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    [data-sheet] :is(.sound-track small, .sound-track:has(+ .sound-problem:not(:empty))) {
+        display: none;
+    }
+
     .has-sky [data-sheet] .sky-flight {
         left: calc(50% + 7rem);
         width: calc(100vw - 15rem);
