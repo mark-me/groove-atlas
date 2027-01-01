@@ -1,6 +1,5 @@
 """The page **About**, and the link to the data at Discogs that the terms of its API ask for."""
 
-import re
 from pathlib import Path
 from urllib.parse import quote
 
@@ -10,6 +9,7 @@ from app_explorer.analytics import Value
 from app_explorer.navigation import place
 from app_explorer.settings import asks_wikidata, load_installation, load_settings
 from app_explorer.settings_page import discogs
+from app_explorer.whats_new import address
 
 blueprint = Blueprint("about", __name__)
 
@@ -17,7 +17,6 @@ file_db = load_installation()["db_file"]
 
 DISCOGS = "https://www.discogs.com/"
 SOURCE = "https://github.com/mark-me/groove-atlas"
-CHANGELOG = "https://mark-me.github.io/groove-atlas/project/changelog/"
 
 # The pages about one thing. They say themselves, near the top, which page at Discogs has it
 OF_ONE_THING = {"artist", "person", "label", "album", "collection_item"}
@@ -45,11 +44,6 @@ def collection_at_discogs() -> str:
     return f"{DISCOGS}user/{quote(name, safe='')}/collection" if name else DISCOGS
 
 
-def whats_new(version: str) -> str:
-    """Where the changelog is about a version. One that is not released has no place in it."""
-    return f"{CHANGELOG}#v{version.replace('.', '')}" if re.fullmatch(r"\d+\.\d+\.\d+", version) else CHANGELOG
-
-
 @blueprint.route("/about")
 def page():
     """What the app is, where its data is from, and what leaves the computer. It asks nothing of anyone."""
@@ -60,7 +54,7 @@ def page():
         at_discogs=collection_at_discogs(),
         asks_wikidata=asks_wikidata(settings),
         sends_messages=bool(settings["ntfy_url"]),
-        whats_new=whats_new(current_app.jinja_env.globals["app_version"]),
+        whats_new=address(current_app.jinja_env.globals["app_version"]),
         source=SOURCE,
         title="About",
     )

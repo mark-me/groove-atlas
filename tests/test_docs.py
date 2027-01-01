@@ -48,7 +48,7 @@ def test_every_environment_variable_is_described(app_dir):
     assert [name for name in used if f"`{name}`" not in page] == []
 
 
-def test_the_help_is_the_user_guide_alone_with_its_version(tmp_path):
+def test_the_help_is_the_user_guide_and_the_changelog_with_its_version(tmp_path):
     spec = importlib.util.spec_from_file_location("build_help", DOCS.parent / "build_help.py")
     build_help = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(build_help)
@@ -68,7 +68,10 @@ def test_the_help_is_the_user_guide_alone_with_its_version(tmp_path):
     assert len(places) > 20
     assert [place for page, place in places if f'id="{place}"' not in (tmp_path / "help" / "user" / page / "index.html").read_text()] == []
     assert not (tmp_path / "help" / "developer").exists()
-    assert not (tmp_path / "help" / "project").exists()
+    # Of the project there is only the changelog, for the window with what is new after an update
+    assert [page.parent.name for page in (tmp_path / "help" / "project").rglob("*.html")] == ["changelog"]
+    changelog = (tmp_path / "help" / "project" / "changelog" / "index.html").read_text()
+    assert "Unreleased" not in changelog and 'id="v0230"' in changelog and 'class="admonition warning"' in changelog
 
 
 def test_the_help_needs_nothing_from_outside():

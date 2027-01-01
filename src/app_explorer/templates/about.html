@@ -9,7 +9,7 @@
   <h1 class="visually-hidden">About Groove Atlas</h1>
   <img src="/static/images/logo-on-dark.svg" class="img-fluid" alt="Groove Atlas" width="330" height="60">
   <p class="mt-3">Groove Atlas starts from the records you own and shows you the music around them.</p>
-  <p>Version {{ app_version }} · {{ outside(whats_new, "What is new in it") }}</p>
+  <p>Version {{ app_version }} · {% if whats_new.startswith("/") %}<a href="{{ whats_new }}" target="groove-atlas-help" data-whats-new>What is new in it</a>{% else %}{{ outside(whats_new, "What is new in it") }}{% endif %}</p>
 
   <section id="collection">
     <h2>Your collection</h2>

@@ -8,6 +8,10 @@ import pytest
 from db_operations import DBStorage
 
 
+# A version that is not released has no place in the changelog of the app
+ON_THE_WEB = "https://mark-me.github.io/groove-atlas/project/changelog/"
+
+
 def _part(page: str, id_: str) -> str:
     """The text of one part of the page."""
     html = page.partition(f'<section id="{id_}">')[2].partition("</section>")[0]
@@ -65,13 +69,13 @@ def test_about_says_what_is_on_and_what_is_off(client, settings):
     assert "not-to-be-told" not in page
 
 
-@pytest.mark.parametrize(("version", "place"), [("0.16.0", "#v0160"), ("test", ""), ("dev", "")])
+@pytest.mark.parametrize(("version", "place"), [("0.16.0", "/help/project/changelog/#v0160"), ("test", ON_THE_WEB), ("dev", ON_THE_WEB)])
 def test_the_version_leads_to_what_is_new_in_it(web, client, monkeypatch, version, place):
     monkeypatch.setitem(web.app.jinja_env.globals, "app_version", version)
     page = client.get("/about").text
 
     assert f"Version {version}" in page
-    assert f'href="https://mark-me.github.io/groove-atlas/project/changelog/{place}"' in page
+    assert f'href="{place}"' in page
 
 
 def test_the_password_closes_about(client, settings):

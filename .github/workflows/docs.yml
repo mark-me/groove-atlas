@@ -40,7 +40,7 @@ jobs:
         working-directory: docs-site
         run: uv run --locked --only-group docs python -m zensical build --strict
 
-      # The help that the image carries: the user guide alone
+      # The help that the image carries: the user guide and the changelog
       - name: Build the help
         working-directory: docs-site
         run: uv run --locked --only-group docs python build_help.py --strict "$RUNNER_TEMP/help"

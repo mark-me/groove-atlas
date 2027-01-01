@@ -31,7 +31,7 @@ The universe, the radar and the pictures of **Years** and **Value** work in the 
 
 ## ℹ️ About the app, and where its data is from {#about}
 
-**About**, at the foot of every page, says which version you run and what is new in it, when the last load was, where everything comes from, and what leaves your computer. It is also where you find how to report a problem.
+**About**, at the foot of every page, says which version you run and [what is new in it](installation.md#update), when the last load was, where everything comes from, and what leaves your computer. It is also where you find how to report a problem.
 
 ![The page About: the logo, the version, when the last load was and where the data comes from](../images/screens/about.webp){ .screenshot loading=lazy }
 

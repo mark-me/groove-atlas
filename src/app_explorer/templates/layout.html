@@ -135,6 +135,22 @@
       <div id="search-found"></div>
     </dialog>
     {% endif %}
+    {# What is new, after an update. whats_new.js fills it in from the changelog, and opens it #}
+    {% set news = news_for(request.endpoint) %}
+    {% if news %}
+    <dialog id="whats-new" class="whats-new" aria-labelledby="whats-new-title" data-version="{{ news.version }}"{% if news.since %} data-since="{{ news.since }}"{% endif %}{% if news.is_new %} data-is-new{% endif %} data-page="{{ url_for('help.page', path='project/changelog/') }}" data-seen="{{ url_for('whats_new.close') }}" data-load="{{ url_for('settings.page', tab='loading') }}">
+      <header>
+        <h2 id="whats-new-title" tabindex="-1">New in v{{ news.version }}</h2>
+        <button type="button" class="btn-close" data-close aria-label="Close"></button>
+      </header>
+      <div id="whats-new-text"></div>
+      <div class="whats-new-buttons">
+        <button type="button" class="pill is-main" data-close>Got it</button>
+        <a href="{{ news_address(news.version) }}" target="groove-atlas-help">Everything that changed</a>
+      </div>
+    </dialog>
+    <script type="module" src="{{ url_for('static', filename='whats_new.js') }}"></script>
+    {% endif %}
     {# What the guide says about a part of the page: help.js fills it in, for the ? that was chosen #}
     <div id="help-panel" class="help-panel" popover role="dialog" aria-labelledby="help-title" tabindex="-1">
       <header>

@@ -1,24 +1,12 @@
 // The ? at a part of a page: a panel with what the user guide says about that part. The text comes from
 // the guide that is in the app. The ? stays a link to it, for when there is none or it cannot be fetched
-const pages = new Map();
+import { copyOf, fetchPage } from './guide.js';
+
 // The ? whose text is there, or on its way
 let asked = null;
 
 const get = id => document.getElementById(id);
 const isOpen = () => get('help-panel')?.matches(':popover-open');
-
-function fetchPage(address) {
-    if (!pages.has(address)) {
-        // Run from source the app leads to the guide on the web, and without a login to the page for that
-        const page = fetch(address, { redirect: 'error' }).then(async answer => {
-            if (!answer.ok) throw new Error(`The guide answers ${answer.status}`);
-            return new DOMParser().parseFromString(await answer.text(), 'text/html');
-        });
-        page.catch(() => pages.delete(address));
-        pages.set(address, page);
-    }
-    return pages.get(address);
-}
 
 // Of a heading the text up to the next one, and of a point in a list that point
 function textOf(place) {
@@ -32,16 +20,9 @@ function fill(link, page) {
     const address = new URL(link.href);
     const place = page.getElementById(address.hash.slice(1));
     if (!place) throw new Error(`The guide has no ${address.hash}`);
-    const text = document.createElement('div');
-    text.append(...textOf(place).map(part => document.importNode(part, true)));
+    const text = copyOf(textOf(place), address, link.target);
     // The pictures show the page that is behind the panel
     text.querySelectorAll('img').forEach(picture => (picture.closest('p') ?? picture).remove());
-    text.querySelectorAll('[id]').forEach(part => part.removeAttribute('id'));
-    text.querySelectorAll('a').forEach(to => {
-        // In the guide they are relative to its page
-        to.href = new URL(to.getAttribute('href'), address).href;
-        to.target = link.target;
-    });
     get('help-title').textContent = link.dataset.help;
     get('help-text').replaceChildren(...text.childNodes);
     get('help-more').href = link.href;

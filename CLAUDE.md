@@ -23,6 +23,7 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | `app_explorer/asked_albums.py` | What Discogs has of an album that the explorer comes by, asked for once | `settings_page.py` |
 | `app_explorer/explorer_page.py` | The explorer: a star, the ways on, the logbook, a course, and what there is to hear | `analytics`, `asked_albums.py`, `course.py`, `journey.py` |
 | `app_explorer/about.py` | The page About, and where at Discogs the data of a page is | `analytics`, `navigation.py`, `settings_page.py` |
+| `app_explorer/whats_new.py` | The window with what is new after an update, and which version the owner has seen, in `seen.yml` | `login.py`, `utils` |
 | `app_explorer/settings_page.py` | The settings page, the access to Discogs, and the start of a load | `discogs_extractor`, `message.py`, `tasks`, `utils` |
 | `app_explorer/analytics/` | Reads what the pages show | `compare.py`, `db_operations`, `hidden`, `instruments`, `journey.py`, `label_choice`, `missing`, `names`, `roles`, `shopping`, `trip.py`, `vinyl`, `world`, and `albums.py`, `alike.py`, `family_map.py` and `open_stars.py` of `discogs_extractor` |
 | `app_explorer/tasks.py`, `celery_config.py`, `message.py`, `schedule.py` | The load as a task of the worker, when it starts by itself, and the message about how it ended | `discogs_extractor`, `utils` |
