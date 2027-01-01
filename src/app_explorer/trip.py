@@ -1,6 +1,6 @@
-"""Where the owner is on the trip through time, in trip.yml next to the database."""
+"""Where the owner is on the trip through time, in trip.yml next to the database, and where the guests are in trip-guests.yml."""
 
-from app_explorer.choices import Choices, ChoicesError
+from app_explorer.choices import ChoicesError, of_each
 
 REMARK = "# The year you are at on the trip through time. Take the line out to begin again.\n"
 
@@ -15,31 +15,33 @@ def _check(years: list) -> list:
     return years
 
 
-_file = Choices("trip.yml", REMARK, _check, TripError)
+_files = of_each("trip", REMARK, _check, TripError)
 
 
-def year_of_trip(file_db: str) -> int | None:
-    """The year the owner has gone on to, None for who has not.
+def year_of_trip(file_db: str, guests: bool) -> int | None:
+    """The year someone has gone on to, None for who has not.
 
     Args:
         file_db (str): The database that the file is next to.
+        guests (bool): Whether it is that of the guests, and not that of the owner.
 
     Raises:
         TripError: If the file cannot be used.
     """
-    return next((one["year"] for one in _file.load(file_db)), None)
+    return next((one["year"] for one in _files[guests].load(file_db)), None)
 
 
-def go_to_year(file_db: str, year: int) -> None:
-    """Keeps the year the owner goes to, in the place of the one before. Not when that was.
+def go_to_year(file_db: str, guests: bool, year: int) -> None:
+    """Keeps the year someone goes to, in the place of the one before. Not when that was.
 
     Args:
         file_db (str): The database that the file is next to.
+        guests (bool): Whether it is that of the guests, and not that of the owner.
         year (int): The year.
 
     Raises:
         TripError: If the file cannot be used. It is then as it was.
         OSError: If it cannot be written. It is then as it was.
     """
-    with _file.changing(file_db) as years:
+    with _files[guests].changing(file_db) as years:
         years[:] = [{"year": year}]

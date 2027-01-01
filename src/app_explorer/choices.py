@@ -1,4 +1,4 @@
-"""A file with choices of the owner next to the database, such as hidden.yml.
+"""A file with choices next to the database, such as hidden.yml. They are of the owner, or of all guests together.
 
 A load replaces the database and an update replaces the app, and neither touches such a file.
 """
@@ -97,6 +97,24 @@ class Choices:
             mark = getattr(e, "problem_mark", None)
             raise self._error(f"{f'Line {mark.line + 1}' if mark else 'The file'} is not YAML.") from None
         return [] if choices is None else self._check(choices)
+
+
+def of_each(name: str, remark: str, check: Callable[[list], list], error: type[ChoicesError]) -> dict[bool, Choices]:
+    """A file of the owner, and one next to it that all guests share, such as `trip.yml` and `trip-guests.yml`.
+
+    Args:
+        name (str): The name of that of the owner, without `.yml`.
+        remark (str): What both files say about themselves, at the top.
+        check (Callable[[list], list]): As for `Choices`.
+        error (type[ChoicesError]): As for `Choices`.
+
+    Returns:
+        dict[bool, Choices]: Both, by whether it is that of the guests.
+    """
+    return {
+        False: Choices(f"{name}.yml", remark, check, error),
+        True: Choices(f"{name}-guests.yml", f"# This one is of your guests.\n{remark}", check, error),
+    }
 
 
 TYPES = ("master", "release")

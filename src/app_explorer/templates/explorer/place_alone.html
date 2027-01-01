@@ -44,7 +44,7 @@
 
   <section class="explorer-to" aria-labelledby="ways-of">
   <h2 id="ways-of" tabindex="-1">Where to?</h2>
-  {% if course and course.wrong %}<div class="alert alert-warning" role="alert">There is no course, as the file <code>course.yml</code> cannot be used. {{ course.wrong }} The app leaves the file as it is.</div>
+  {% if course and course.wrong %}<div class="alert alert-warning" role="alert">There is no course, as the file <code>course{{ '-guests' if is_guest() }}.yml</code> cannot be used. {{ course.wrong }} The app leaves the file as it is.</div>
   {% elif course and course.qty %}<p class="explorer-course">On your course to <b>{{ course.name }}</b>: {{ course.qty }} {{ 'jump' if course.qty == 1 else 'jumps' }} to go.</p>
   {% elif course and course.qty is none %}<p class="explorer-course">No known way leads from here to <b>{{ course.name }}</b>.</p>{% endif %}
   {% if ways %}
@@ -62,7 +62,7 @@
   <p>Nothing leads on from here. Choose another album of {{ star.name }}, or go back.</p>
   {% endif %}
   {# These need the script, which shows them #}
-  {% if may_open('explorer.course') %}<p class="explorer-buttons" id="course-buttons" hidden><button type="button" class="pill" id="set-course">{{ 'Another course' if course and not course.wrong else 'Set a course' }}</button>{% if course and not course.wrong %} <button type="button" class="pill" id="drop-course">Drop the course</button>{% endif %}</p>{% endif %}
+  <p class="explorer-buttons" id="course-buttons" hidden><button type="button" class="pill" id="set-course">{{ 'Another course' if course and not course.wrong else 'Set a course' }}</button>{% if course and not course.wrong %} <button type="button" class="pill" id="drop-course">Drop the course</button>{% endif %}</p>
   </section>
 
   {% if planets|length > 1 %}

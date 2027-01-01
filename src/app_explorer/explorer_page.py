@@ -32,12 +32,15 @@ def is_part() -> bool:
     return "X-Groove-Atlas" in request.headers
 
 
+def _name(of: str) -> str:
+    """The file with the `journey` or the `course` of who asks."""
+    return f"{of}-guests.yml" if is_guest() else f"{of}.yml"
+
+
 def _journey() -> tuple[list, str | None]:
-    """The stops so far, and what is wrong with the file. A guest has none."""
-    if is_guest():
-        return [], None
+    """The stops so far, those of the owner or those of the guests, and what is wrong with the file."""
     try:
-        return load_journey(file_db), None
+        return load_journey(file_db, is_guest()), None
     except JourneyError as e:
         return [], str(e)
 
@@ -74,11 +77,11 @@ def place(type_album: str, id_album: int):
         abort(404)
     stops, wrong = _journey()
     came = _way_here(ways, found["album"], stops[-1] if stops else None)
-    if request.method == "POST" and not is_guest():
+    if request.method == "POST":
         try:
-            add_stop(file_db, _stop(found["album"], came))
+            add_stop(file_db, is_guest(), _stop(found["album"], came))
             stops, wrong = _journey()
-            follow(file_db, found["star"]["id_star"], len(stops))
+            follow(file_db, is_guest(), found["star"]["id_star"], len(stops))
         except JourneyError as e:
             wrong = str(e)
         except CourseError:
@@ -204,13 +207,13 @@ def course():
         if star is None:
             abort(404)
     try:
-        set_course(file_db, star, len(_journey()[0]))
+        set_course(file_db, is_guest(), star, len(_journey()[0]))
     except CourseError as e:
-        logger.error(f"Cannot use course.yml: {e}")
-        return {"problem": "The file course.yml cannot be used, so nothing has changed. Ways says what is wrong in it."}, 409
+        logger.error(f"Cannot use {_name('course')}: {e}")
+        return {"problem": f"The file {_name('course')} cannot be used, so nothing has changed. Ways says what is wrong in it."}, 409
     except OSError as e:
-        logger.error(f"Cannot write course.yml: {e}")
-        return {"problem": "The app cannot write course.yml, so nothing has changed. The log says why."}, 500
+        logger.error(f"Cannot write {_name('course')}: {e}")
+        return {"problem": f"The app cannot write {_name('course')}, so nothing has changed. The log says why."}, 500
     return {"success": True}
 
 
@@ -218,19 +221,19 @@ def course():
 def begin():
     """Begins a new logbook. What you look for in a shop stays on that list."""
     try:
-        begin_again(file_db)
+        begin_again(file_db, is_guest())
         # It belongs to the journey that is over
-        if load_course(file_db):
-            set_course(file_db, None)
+        if load_course(file_db, is_guest()):
+            set_course(file_db, is_guest(), None)
     except JourneyError as e:
-        logger.error(f"Cannot use journey.yml: {e}")
-        return {"problem": "The file journey.yml cannot be used, so nothing has changed. Load this page again to see what is wrong in it."}, 409
+        logger.error(f"Cannot use {_name('journey')}: {e}")
+        return {"problem": f"The file {_name('journey')} cannot be used, so nothing has changed. Load this page again to see what is wrong in it."}, 409
     except CourseError as e:
         # The new logbook is there, and the page says what is wrong with the other file
-        logger.error(f"Cannot use course.yml: {e}")
+        logger.error(f"Cannot use {_name('course')}: {e}")
     except OSError as e:
-        logger.error(f"Cannot write journey.yml or course.yml: {e}")
-        return {"problem": "The app cannot write journey.yml, so nothing has changed. The log says why."}, 500
+        logger.error(f"Cannot write {_name('journey')} or {_name('course')}: {e}")
+        return {"problem": f"The app cannot write {_name('journey')}, so nothing has changed. The log says why."}, 500
     return {"success": True}
 
 
@@ -247,10 +250,8 @@ def _course_from(album: dict, qty_stops: int) -> tuple[dict | None, dict | None]
     The first has the `name` of where it goes to, how many jumps that is from here (`qty`), None without a known way, the `places` of those stars for the
     sky, and once you are there in how many `jumps` that was. Or only what is `wrong` with the file.
     """
-    if is_guest():
-        return None, None
     try:
-        goal = load_course(file_db)
+        goal = load_course(file_db, is_guest())
     except CourseError as e:
         return {"wrong": str(e), "places": []}, None
     # Who went on after they were there by an address, and not as a stop, still has it

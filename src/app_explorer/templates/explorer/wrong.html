@@ -1,1 +1,1 @@
-<div class="alert alert-warning" role="alert">The logbook does not keep where you go, as the file <code>journey.yml</code> cannot be used. {{ wrong }} The app leaves the file as it is.</div>
+<div class="alert alert-warning" role="alert">The logbook does not keep where you go, as the file <code>journey{{ '-guests' if is_guest() }}.yml</code> cannot be used. {{ wrong }} The app leaves the file as it is.</div>
