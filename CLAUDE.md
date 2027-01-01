@@ -9,6 +9,7 @@ Follows the playbook, version 2.10 ([PLAYBOOK.md](https://github.com/mark-me/.gi
 - Decisions: [docs-site/docs/project/decisions.md](docs-site/docs/project/decisions.md). A decision names the test that checks it, where there is one.
 - Tests: `uv run python -m pytest -n auto --dist worksteal` (on every core, about four minutes; leave out the options for a few tests) and `uv run python -m ruff check src tests`. They need no Redis, Discogs or `/data`; the fixtures `app_dir`, `load` and `client` in `tests/conftest.py` see to that. A test that imports `app_explorer` without `app_dir` waits for Redis and hangs.
 - Docs: `docs-site/docs`, built with Zensical. Check a change with `uv run --only-group docs python -m zensical build --strict` from `docs-site`, in a copy without `docs-site/.cache`.
+- Changelog: each release, and **Unreleased**, has a line **📥 New load:** below the date, before the text: **Not needed.**, or **Needed** for what, in the words of the pages. Change it in the pull request that changes what a load fetches or works out. It goes along to the release on GitHub.
 - Its own issue forms are in [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE). The pull request template comes from `mark-me/.github`.
 
 ## The code
