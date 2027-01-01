@@ -18,7 +18,7 @@ Problems found in the app that are not fixed yet. A fixed issue leaves this page
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The name of a way to a star behind you is on the wrong side of the sky: its line goes to the right, and its name is on the left | High | A line seems to go to someone else. Choosing the name flies to the right star | [#502](https://github.com/mark-me/groove-atlas/issues/502) |
+| The name of a way to a star behind you is on the wrong side of the sky: its line goes to the right, and its name is on the left | Medium | A line seems to go to someone else. Choosing the name flies to the right star | [#502](https://github.com/mark-me/groove-atlas/issues/502) |
 
 ## 🧰 Development {#development}
 

@@ -47,6 +47,8 @@
   {% if course and course.wrong %}<div class="alert alert-warning" role="alert">There is no course, as the file <code>course{{ '-guests' if is_guest() }}.yml</code> cannot be used. {{ course.wrong }} The app leaves the file as it is.</div>
   {% elif course and course.qty %}<p class="explorer-course">On your course to <b>{{ course.name }}</b>: {{ course.qty }} {{ 'jump' if course.qty == 1 else 'jumps' }} to go.</p>
   {% elif course and course.qty is none %}<p class="explorer-course">No known way leads from here to <b>{{ course.name }}</b>.</p>{% endif %}
+  {% set here = url_for('explorer.place', type_album=album.type, id_album=album.id_album) %}
+  <p class="explorer-buttons which-ways" role="group" aria-label="Which ways">{% for key, name in (('all', 'All ways'), ('new', 'New to me'), ('mine', 'To my own')) %}<a class="pill{% if key == (only or 'all') %} is-on" aria-current="true{% endif %}" data-only href="{{ here }}?only={{ key }}">{{ name }}</a>{% endfor %}</p>
   {% if ways %}
   <ol class="explorer-ways" aria-labelledby="ways-of">
     {% for way in ways %}
@@ -58,6 +60,8 @@
     {% endfor %}
   </ol>
   <p class="explorer-buttons"><a class="pill" id="other-ways" data-again href="{{ url_for('explorer.place', type_album=album.type, id_album=album.id_album, again=again + 1) }}">Other ways</a></p>
+  {% elif has_others %}
+  <p>Nobody here leads to {{ 'another artist you have' if only == 'mine' else 'an artist you do not have' }}. <b>All ways</b> has the others.</p>
   {% else %}
   <p>Nothing leads on from here. Choose another album of {{ star.name }}, or go back.</p>
   {% endif %}

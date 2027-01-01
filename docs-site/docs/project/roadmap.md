@@ -11,7 +11,7 @@ What comes next, per release. Each line links to its design and its issue; ✅ m
 Further with the explorer: where a line leads, which ones you want to see, and what it brought. No new load is needed.
 
 - ✅ **Ways to who you have**: broad and cream, or thin and blue-grey, and the numbers only where the keys are · [Design](features/whose-ways.md) · [#497](https://github.com/mark-me/groove-atlas/issues/497)
-- **Which ways?**: all of them, only what is new to you, or only to your own artists · [Design](features/which-ways.md) · [#498](https://github.com/mark-me/groove-atlas/issues/498)
+- ✅ **Which ways?**: all of them, only what is new to you, or only to your own artists · [Design](features/which-ways.md) · [#498](https://github.com/mark-me/groove-atlas/issues/498)
 - **Songs that others have too**: at an album, each song that leads to another artist of yours, and not one by chance · [Design](features/shared-songs.md) · [#507](https://github.com/mark-me/groove-atlas/issues/507)
 - **What a journey brought**: the albums you found and do not have, also before a new log throws them away · [Design](features/journey-brought.md) · [#499](https://github.com/mark-me/groove-atlas/issues/499)
 - **A page for the galaxies**: next to Home, which then opens with what is new and where you are · [Design](features/galaxies-page.md) · [#500](https://github.com/mark-me/groove-atlas/issues/500)

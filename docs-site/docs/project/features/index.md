@@ -106,7 +106,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.24.0](../changelog.md#v0240) | [What is new, after an update](whats-new.md) | Released | [#486](https://github.com/mark-me/groove-atlas/issues/486) |
 | [v0.24.0](../changelog.md#v0240) | [What a new load brings](load-brings.md) | Released | [#495](https://github.com/mark-me/groove-atlas/issues/495) |
 | [v0.25.0](../roadmap.md#v0250) | [Ways to who you have, and to who you do not](whose-ways.md) | Done | [#497](https://github.com/mark-me/groove-atlas/issues/497) |
-| [v0.25.0](../roadmap.md#v0250) | [Which ways?](which-ways.md) | Planned | [#498](https://github.com/mark-me/groove-atlas/issues/498) |
+| [v0.25.0](../roadmap.md#v0250) | [Which ways?](which-ways.md) | Done | [#498](https://github.com/mark-me/groove-atlas/issues/498) |
 | [v0.25.0](../roadmap.md#v0250) | [Songs that others have too](shared-songs.md) | Planned | [#507](https://github.com/mark-me/groove-atlas/issues/507) |
 | [v0.25.0](../roadmap.md#v0250) | [What a journey brought](journey-brought.md) | Planned | [#499](https://github.com/mark-me/groove-atlas/issues/499) |
 | [v0.25.0](../roadmap.md#v0250) | [A page of their own for the galaxies](galaxies-page.md) | Planned | [#500](https://github.com/mark-me/groove-atlas/issues/500) |

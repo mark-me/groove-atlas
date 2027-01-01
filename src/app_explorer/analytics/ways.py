@@ -29,6 +29,8 @@ SIGNALS, SIGNAL_HAS = 12, 8
 # In which order the ways are told
 ORDER = {"course": -1, "person": 0, "song": 1, "studio": 1, "label": 1, "home": 2, "signal": 3}
 KINDS = tuple(ORDER)
+# Which stars the ways may lead to: those of artists you have, or the others
+ONLY = {"mine": True, "new": False}
 
 # What a way has of where it leads
 SQL_TO = """a.type, a.id_album, a.id_star, a.title, a.year, a.url_thumb, a.qty_has, a.is_own, s.name, s.qty_own > 0 AS is_yours, s.nth, s.x, s.y, s.z"""
@@ -42,7 +44,7 @@ class Ways(DBStorage):
         sql = f"SELECT {SQL_TO} FROM star_album a INNER JOIN star s USING (id_star) WHERE a.type = :type AND a.id_album = :id"
         return next(iter(self.read_sql(sql, type=type_album, id=id_album).to_dicts()), None)
 
-    def from_album(self, here: dict, before: list = (), again: int = 0) -> list:
+    def from_album(self, here: dict, before: list = (), again: int = 0, only: str | None = None) -> list:
         """The ways on from an album.
 
         Chance has a part in it, or it would always be the same five. That of one album is the same until `again` changes,
@@ -52,6 +54,7 @@ class Ways(DBStorage):
             here (dict): The album, as `album` gives it.
             before (list): The stars of the journey so far, the last one at the end.
             again (int): How many times other ways were asked for.
+            only (str | None): A key of `ONLY`, for ways to those stars alone.
 
         Returns:
             list: The ways, each to another artist: where it leads to, as `album` gives it, its `kind`, a key of `ORDER`,
@@ -62,7 +65,7 @@ class Ways(DBStorage):
         # In a small universe everyone can have been there lately, and then back is a way too
         for lately in (before[-LATELY:], []):
             chance = random.Random(f"{here['type']}/{here['id_album']}/{again}")
-            found = found or _Search(self, here, chance, {here["id_star"], *lately}, set(before)).run()
+            found = found or _Search(self, here, chance, {here["id_star"], *lately}, set(before), ONLY.get(only)).run()
         self._add_reasons(here, found)
         found = [way for way in found if way["why"]]
         return sorted(found, key=lambda way: ORDER[way["kind"]])
@@ -236,9 +239,11 @@ class Ways(DBStorage):
 class _Search:
     """One search for ways. It keeps which artists have one, as each way leads to another."""
 
-    def __init__(self, ways: Ways, here: dict, chance: random.Random, used: set, lately: set) -> None:
+    def __init__(self, ways: Ways, here: dict, chance: random.Random, used: set, lately: set, is_yours: bool | None) -> None:
         self.ways, self.here, self.chance, self.used, self.lately = ways, here, chance, used, lately
         self.found, self.told = [], set()
+        # For SQL, before it takes a few of many: those could all be of the other kind
+        self.is_yours, self.fits = is_yours, "true" if is_yours is None else f"s.qty_own {'>' if is_yours else '='} 0"
 
     def run(self) -> list:
         people = self._people()
@@ -287,9 +292,11 @@ class _Search:
         some = list(people)[:QTY_PEOPLE]
         sql = f"""
             WITH numbered AS (
-                SELECT t.*, COUNT(*) OVER (PARTITION BY t.id_artist) AS qty_albums, ROW_NUMBER() OVER (PARTITION BY t.id_artist ORDER BY HASH(t.id_album, :by)) AS nth_tie
-                FROM star_tie t WHERE t.id_artist IN ({_ids(some)})
-            ), few AS (SELECT * FROM numbered WHERE nth_tie <= {QTY_EACH}),
+                SELECT t.*, COUNT(*) OVER (PARTITION BY t.id_artist) AS qty_albums FROM star_tie t WHERE t.id_artist IN ({_ids(some)})
+            ), few AS (
+                SELECT numbered.* FROM numbered INNER JOIN star_album a USING (type, id_album) INNER JOIN star s USING (id_star) WHERE {self.fits}
+                QUALIFY ROW_NUMBER() OVER (PARTITION BY numbered.id_artist ORDER BY HASH(numbered.id_album, :by)) <= {QTY_EACH}
+            ),
             qty AS (SELECT type, id_album, COUNT(*) AS qty_people FROM star_tie WHERE (type, id_album) IN (SELECT (type, id_album) FROM few) GROUP BY ALL)
             SELECT few.id_artist AS person, few.kind AS did_there, few.qty_albums, qty.qty_people, {SQL_TO}
             FROM few INNER JOIN qty USING (type, id_album) INNER JOIN star_album a USING (type, id_album) INNER JOIN star s USING (id_star)
@@ -322,7 +329,8 @@ class _Search:
         """One way by a song, a studio or a label."""
         by = defaultdict(list)
         for row in self.ways._shared(self.here, self.used):
-            by[row["kind"], row["name_shared"]].append(row)
+            if self.is_yours in (None, row["is_yours"]):
+                by[row["kind"], row["name_shared"]].append(row)
         if by:
             row = self.chance.choice(by[self.chance.choice(list(by))])
             self._add(row["kind"], row, tie=_shared_tie(row, self.here, row))
@@ -332,7 +340,7 @@ class _Search:
         guests = [person for person, (_, did) in people.items() if did != "made"]
         sql = f"""
             SELECT p.id_artist, {SQL_TO} FROM star_person p INNER JOIN star s USING (id_star) INNER JOIN star_album a USING (id_star)
-            WHERE p.id_artist IN ({_ids(guests)})
+            WHERE p.id_artist IN ({_ids(guests)}) AND {self.fits}
             QUALIFY ROW_NUMBER() OVER (PARTITION BY p.id_artist ORDER BY a.is_own DESC, a.qty_has DESC, a.type, a.id_album) <= 6 ORDER BY a.type, a.id_album
         """
         of = defaultdict(list)

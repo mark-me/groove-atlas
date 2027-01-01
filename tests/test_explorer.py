@@ -133,6 +133,60 @@ def test_the_panel_marks_the_ways_to_who_you_have(universe, client, monkeypatch)
     assert signals and not any(edge or says for edge, says, _ in signals)
 
 
+def _names(page: str) -> list:
+    return re.findall(r'<a class="way [^"]*"[^>]*>\s*<b>(.*?)</b>', page)
+
+
+def test_the_choice_of_ways_stays_in_this_browser(universe, client, log, app_dir):
+    page = client.get("/explore/master/301?only=mine")
+    cookie = client.get_cookie("explorer-only", path="/explore")
+
+    assert _names(page.text) == ["Solo"] and 'is-on" aria-current="true" data-only href="/explore/master/301?only=mine"' in page.text
+    assert cookie.value == "mine" and cookie.max_age > 300 * 24 * 3600 and cookie.http_only
+    # Also at another place, and when other ways are asked for
+    for address in ("/explore/master/302", "/explore/master/301?again=1"):
+        assert _names(client.get(address, headers=ASK).text) == ["Solo"]
+    # It is no stop
+    assert not (app_dir / "journey.yml").exists()
+    assert len(_names(client.get("/explore/master/301?only=all").text)) > 1 and len(_names(client.get("/explore/master/301").text)) > 1
+
+
+def test_what_is_no_choice_is_all_ways(universe, client):
+    client.set_cookie("explorer-only", "nonsense", path="/explore")
+
+    for address in ("/explore/master/301", "/explore/master/301?only=<b>"):
+        page = client.get(address).text
+        assert len(_names(page)) > 1 and 'is-on" aria-current="true" data-only href="/explore/master/301?only=all"' in page
+    assert client.get_cookie("explorer-only", path="/explore").value == "all"
+
+
+def test_without_a_way_of_that_kind_it_says_how_to_go_on(universe, client):
+    page = client.get("/explore/master/114?only=mine").text
+
+    assert not _names(page) and "Nobody here leads to another artist you have. <b>All ways</b> has the others." in page
+    # The choice is still there
+    assert page.count("data-only") == 3
+
+
+def test_when_nothing_leads_on_another_choice_is_no_way_out(universe, client, monkeypatch):
+    from app_explorer.analytics.ways import Ways
+
+    monkeypatch.setattr(Ways, "from_album", lambda *_: [])
+
+    assert "Nothing leads on from here." in client.get("/explore/master/114?only=new").text
+
+
+@pytest.mark.parametrize("only", ["all", "new", "mine"])
+def test_the_step_of_a_course_is_there_with_each_choice(universe, client, query, only):
+    [(goal,)] = query("SELECT id_star FROM star WHERE name = 'Dark 3'")
+    client.post("/explore/course", data={"star": goal}, headers=ASK)
+
+    page = client.get(f"/explore/master/114?only={only}").text
+
+    assert _names(page)[0] == "Dark 3" and "On your course" in page
+    assert len(_names(page)) == (1 if only == "mine" else 5)
+
+
 def test_other_ways_are_no_stop(universe, client, fly, log):
     fly(START)
     page = client.get("/explore/master/114?again=1", headers=ASK).text
