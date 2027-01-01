@@ -4,11 +4,15 @@
 const PLAYER = 'https://www.youtube-nocookie.com';
 // In milliseconds: how often the page says that it listens, until the player answers, and for how long
 const [ASK, ASKING] = [250, 15000];
+// And how long a video may take to start, before it counts as silent
+const SILENT = 10000;
 const ENDED = 0;
 const PLAYING = 1;
 
-// Gives an iframe that plays the video. `onPlaying`, `onEnded` and `onFailed` are called when it says so
-export function playerOf(id, title, { onPlaying, onEnded, onFailed }) {
+// Gives an iframe that plays the video. `onPlaying`, `onEnded` and `onFailed` are called when it says so. `onSilent` is
+// called once when it has not started after a while and gave no error. It can still start then: a browser that does not
+// let a video start by itself looks the same as YouTube refusing to play for the whole connection
+export function playerOf(id, title, { onPlaying, onEnded, onFailed, onSilent = () => {} }) {
     const player = document.createElement('iframe');
     player.src = `${PLAYER}/embed/${encodeURIComponent(id)}?autoplay=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
@@ -17,9 +21,12 @@ export function playerOf(id, title, { onPlaying, onEnded, onFailed }) {
     player.title = title;
 
     let isOver = false;
+    let hasStarted = false;
     let asking;
+    let waiting;
     const stop = () => {
         clearInterval(asking);
+        clearTimeout(waiting);
         removeEventListener('message', hear);
     };
     // It says each thing several times, and the end counts once
@@ -43,7 +50,11 @@ export function playerOf(id, title, { onPlaying, onEnded, onFailed }) {
         const state = said?.event === 'onStateChange' ? said.info : said?.info?.playerState;
         if (said?.event === 'onError') over(onFailed);
         else if (state === ENDED) over(onEnded);
-        else if (state === PLAYING) onPlaying();
+        else if (state === PLAYING) {
+            hasStarted = true;
+            clearTimeout(waiting);
+            onPlaying();
+        }
     }
     addEventListener('message', hear);
     player.addEventListener('load', () => {
@@ -53,6 +64,25 @@ export function playerOf(id, title, { onPlaying, onEnded, onFailed }) {
             if (!player.isConnected || Date.now() > until) clearInterval(asking);
             else player.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), PLAYER);
         }, ASK);
+        clearTimeout(waiting);
+        if (!hasStarted && !isOver) waiting = setTimeout(() => { if (player.isConnected) onSilent(); }, SILENT);
     });
     return player;
+}
+
+// What to say of videos that stay silent, one after the other. `say` gets the text, and nothing once one plays
+export function silence(say) {
+    let qty = 0;
+    return {
+        silent() {
+            qty += 1;
+            say(qty === 1
+                ? 'Does it not start by itself? Then press play on the screen.'
+                : 'Does nothing play? YouTube may not trust your connection. Turning a VPN off can help.');
+        },
+        plays() {
+            if (qty) say('');
+            qty = 0;
+        },
+    };
 }
