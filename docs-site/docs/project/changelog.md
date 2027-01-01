@@ -6,7 +6,13 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.20.0 {#v0200}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2027-01-01
+
+Find your way: everything in the app is easier to find, and to come across.
 
 ### ✨ Added
 

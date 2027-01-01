@@ -6,11 +6,11 @@ icon: lucide/menu
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.20.0](../roadmap.md#v0200) | Done | [#399](https://github.com/mark-me/groove-atlas/issues/399) | [One place for your collection](collection-menu.md) · [A menu that follows your questions](find-your-way.md) · [How long do you have?](how-long.md) · [A trip through time](trip.md) · [Guess the record](guess-the-record.md) |
+| [v0.20.0](../changelog.md#v0200) | Released | [#399](https://github.com/mark-me/groove-atlas/issues/399) | [User guide](../../user/play.md) · [One place for your collection](collection-menu.md) · [A menu that follows your questions](find-your-way.md) · [How long do you have?](how-long.md) · [A trip through time](trip.md) · [Guess the record](guess-the-record.md) |
 
 ## Why
 
-"What shall I play?" is the question an owner has most often, and its answers are in three places: an evening and the songs in **Discover**, the trip through time behind **Years**, and how long you have behind **An evening**. **Discover** is for "What do I miss?", and songs you have are not an answer to that.
+"What shall I play?" is the question an owner has most often, and its answers were in three places: an evening and the songs in **Discover**, the trip through time behind **Years**, and how long you have behind **An evening**. **Discover** is for "What do I miss?", and songs you have are no answer to that.
 
 ## What you see
 
@@ -47,17 +47,7 @@ The picture is a mock-up. What it calls new has a new place in the menu.
 - **Hiding parts you do not use.**
 - **A sixth part**, **Who and where**, with **People**, **Instruments**, **Duos**, **Places** and **Studios and plants**. It was tried: nothing is behind a choice on a page then, but with six parts and four buttons the bar is full, and on a phone the menu gets long.
 
-## Done when
-
-- [x] Each page is in the part of the table, and the menu and the tab show where you are, checked by a test
-- [x] Every address that worked still works, checked by a test
-- [x] No part has more than five tabs, checked by a test
-- [x] Help on each page leads to the right place of the guide, checked by a test
-- [x] The bar fits, or folds away, at every width from 360 pixels
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 `navigation.py` holds the menu, the tabs and where the guide describes each page. `TABS_WITH` in `app.py` leaves out **An evening**, **How long?** and **A trip through time** when the collection has too little for them. The menu keeps leading to `/evening`, which goes on to **How long?** when there is no evening.
 
