@@ -45,7 +45,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
 | `/figures/year/<year>` | What a year brought. Not found for a year in which the collection was being entered, or one that is still to come |
 | `/figures/value` | What the collection is worth at each load, and what changed the prices. `since=` is the period, `by=` what to divide the change by, and `group=` the one of those to show the records of. `/figures` with one of these leads here |
-| `/figures/rare` | The records that many people want and few have |
+| `/figures/rare` | The records that many people want and few have, and the special pressings: those of the kind in `pressing=`, the first or with `all=1` all of them |
 | `/config/loading`, `/config/discogs`, `/config/password` | A tab of the [settings](#settings); the first also starts a load and shows how far it is. `/config` opens the one for Discogs as long as the app has no access, and else the one for loading |
 | `/config/<part>` | POST: saves one form of the settings |
 | `/config/try_message` | POST: sends a test message |

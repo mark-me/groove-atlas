@@ -1,0 +1,116 @@
+/* A record in its own colour, and the special pressings. vinyl.py makes --vinyl, from colours of its own */
+.opener-picture.is-record[style*="--vinyl"]::before,
+.special-cover.is-record::before {
+    background: radial-gradient(circle, var(--groove-night) 2%, var(--groove-coral) 2.5% 17%, transparent 17.5%),
+        repeating-radial-gradient(circle, transparent 0 3px, rgba(0, 0, 0, .18) 4px 5px),
+        var(--vinyl, linear-gradient(#101518, #101518));
+}
+
+.your-pressing {
+    margin-bottom: 1rem;
+}
+
+.your-pressing h2 {
+    margin-bottom: .25rem;
+    font-size: 1.125rem;
+}
+
+.your-pressing p {
+    margin-bottom: .375rem;
+}
+
+.your-pressing dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .125rem 1rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.your-pressing dt {
+    color: #C6D3D8;
+    font-weight: 400;
+}
+
+.your-pressing dd {
+    margin: 0;
+}
+
+.special {
+    margin-top: 2.5rem;
+    /* Below the menu, which stays at the top */
+    scroll-margin-top: 5rem;
+}
+
+.special .pills {
+    margin-bottom: 1.25rem;
+}
+
+.special-records {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 46%), 1fr));
+    gap: 1.25rem 1rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+/* The whole of it is the link of its title */
+.special-records li {
+    position: relative;
+    overflow-wrap: anywhere;
+}
+
+.special-records a {
+    color: #F1F5F6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.special-records a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.special-records a:hover {
+    text-decoration: underline;
+}
+
+.special-records li > span {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.special-cover {
+    position: relative;
+    width: 70%;
+    margin-bottom: .5rem;
+}
+
+.special-cover img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: .1875rem;
+    object-fit: cover;
+}
+
+.special-cover.is-record::before {
+    position: absolute;
+    top: 3%;
+    left: 46%;
+    width: 94%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    content: "";
+}
+
+@media (min-width: 992px) {
+    .special-records {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}

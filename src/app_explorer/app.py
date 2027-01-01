@@ -51,6 +51,7 @@ from app_explorer.analytics import (
     Network,
     People,
     Places,
+    Pressings,
     Prices,
     Release,
     Shop,
@@ -477,6 +478,7 @@ def collection_item(id_release: int):
         in_scenes=Scenes(file_db=file_db).of_record(id_release),
         turntable=sides([track | {"song": songs.get(place)} for place, track in enumerate(release["tracks"])], release["videos"]),
         pressings=record.pressings(),
+        pressed=Pressings(file_db=file_db).of_record(id_release, release["year_music"]),
         close=close,
         goes_on=goes_on_with(file_db, record, pressings),
         alike=sounds_like(records, this["id_release"], QTY_ALIKE, without=tuple(one["id_release"] for one in close)),
@@ -906,12 +908,16 @@ def figures_value():
 
 @app.route("/figures/rare")
 def figures_rare():
-    """The records that many people want and few have."""
+    """The records that many people want and few have, and the special pressings: those of the kind in `pressing=`.
+
+    With `all=1` every record of that kind is there, and otherwise the first.
+    """
     wanted = Wanted(file_db=file_db).records()
     return render_template(
         "figures_rare.html",
         wanted=wanted,
         queues=queues(wanted["records"]) if wanted else None,
+        special=Pressings(file_db=file_db).special(request.args.get("pressing"), with_all="all" in request.args),
         currency=Value(file_db=file_db).loads()["currency"],
         title="Rare and wanted",
     )

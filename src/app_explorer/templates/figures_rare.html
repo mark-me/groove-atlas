@@ -8,6 +8,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/figures.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pressing.css') }}" />
 <script type="module" src="{{ url_for('static', filename='figures.js') }}"></script>
 <h1 class="h3">Rare and wanted</h1>
 
@@ -62,4 +63,27 @@
 <p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>
 {% endcall %}
 {% endif %}
+
+<section id="special" class="special">
+  <h2 class="h4">Special pressings {{ what('special') }}</h2>
+  {% if not special.has_looked %}
+  <p>The next load brings which of your records are in colour, numbered, or special in another way.</p>
+  {% elif not special.chosen %}
+  <p>Discogs has nothing special about any of your pressings.</p>
+  {% else %}
+  <nav class="pills" aria-label="Kinds of special pressings">
+    {% for kind in special.kinds %}<a class="pill{% if kind == special.chosen %} is-on" aria-current="true{% endif %}" href="{{ url_for('figures_rare', pressing=kind.key, _anchor='special') }}">{{ kind.name }} <span>{{ '{:,}'.format(kind.qty) }}</span></a>{% endfor %}
+  </nav>
+  <ul class="special-records">
+    {% for record in special.records %}
+    <li>
+      <div class="special-cover{% if record.is_vinyl %} is-record{% endif %}"{% if record.drawn %} style="--vinyl: {{ record.drawn }}"{% endif %}><img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" /></div>
+      <a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a>
+      <span>{{ [record.by, record.colour]|select|join(' · ') }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if special.chosen.qty > special.records|length %}<p><a class="pill" href="{{ url_for('figures_rare', pressing=special.chosen.key, all=1, _anchor='special') }}">Show all {{ '{:,}'.format(special.chosen.qty) }}</a></p>{% endif %}
+  {% endif %}
+</section>
 {% endblock %}

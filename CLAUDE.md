@@ -20,7 +20,7 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | `app_explorer/app.py`, `navigation.py`, `templates/`, `static/` | The pages of the collection and the menu | `analytics`, `hidden`, `names`, `settings_page.py` |
 | `app_explorer/about.py` | The page About, and where at Discogs the data of a page is | `analytics`, `navigation.py`, `settings_page.py` |
 | `app_explorer/settings_page.py` | The settings page, the access to Discogs, and the start of a load | `discogs_extractor`, `message.py`, `tasks`, `utils` |
-| `app_explorer/analytics/` | Reads what the pages show | `compare.py`, `db_operations`, `hidden`, `instruments`, `label_choice`, `missing`, `names`, `roles`, `shopping`, `trip.py`, `world`, and `albums.py`, `alike.py`, `family_map.py` and `open_stars.py` of `discogs_extractor` |
+| `app_explorer/analytics/` | Reads what the pages show | `compare.py`, `db_operations`, `hidden`, `instruments`, `label_choice`, `missing`, `names`, `roles`, `shopping`, `trip.py`, `vinyl`, `world`, and `albums.py`, `alike.py`, `family_map.py` and `open_stars.py` of `discogs_extractor` |
 | `app_explorer/tasks.py`, `celery_config.py`, `message.py`, `schedule.py` | The load as a task of the worker, when it starts by itself, and the message about how it ended | `discogs_extractor`, `utils` |
 | `app_explorer/discogs_extractor/` | Fetches from Discogs, stores it, and derives the rest. And asks Wikidata where the artists come from and which albums are studio albums, and what the chosen labels released, when that is on ([D11](docs-site/docs/project/decisions.md#d11)) | `compare.py`, `db_operations`, `label_choice`, `missing`, `names`, `roles`, `utils` |
 | `app_explorer/missing.py` | Which releases are the same album, and which albums count as missing ([D4](docs-site/docs/project/decisions.md#d4)), for the pages and the load | `db_operations`, `hidden`, `names` |
@@ -33,6 +33,7 @@ For the review before a release. How it works is in the [developer guide](docs-s
 | `app_explorer/compare.py` | Texts as they are compared, without capitals, accents and signs | nothing |
 | `app_explorer/names.py` | What the ids and names of artists at Discogs mean, such as "Various" | nothing |
 | `app_explorer/roles.py` | Which credits put someone on a record ([D5](docs-site/docs/project/decisions.md#d5)) | nothing |
+| `app_explorer/vinyl.py` | What the formats of Discogs say of a pressing: its colour, how heavy it is, and what else is special | nothing |
 | `app_explorer/instruments.py` | Which instruments there are, and what else Discogs calls them | `roles` |
 | `db_operations/`, `utils/`, `log_config/` | The database; its copies and backups, the secrets file, and writing a file as a whole; the log | nothing of `app_explorer`; `utils` uses `db_operations` |
 

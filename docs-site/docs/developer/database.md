@@ -28,6 +28,8 @@ erDiagram
 
 `collection_copies` keeps which copies there were at each load, with the moment each was added, as `collection_items` only has those of the last one. Its `dt_loaded` is that of the same load in `collection_value`.
 
+`release_formats` has what is special about a pressing: `terms` are the fixed terms of Discogs, in one text, and `about` its free text, in which the colour and the weight are. `app_explorer/vinyl.py` reads both. They are empty in a row from before they were kept.
+
 `release_companies` has who did something for a record and is no artist, such as a studio. `role` is what Discogs calls it, for example "Recorded At" or "Pressed By", and `id_company` is a number among the labels of Discogs.
 
 `release_stats.currency` is the one of the price. It is empty for a record that is not for sale, and in rows from before it was kept: those are in the currency of the account at Discogs.
