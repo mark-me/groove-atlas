@@ -45,7 +45,7 @@
       {% set right = q.options[q.right] %}
       <p id="guess-says" class="guess-says">{{ 'Right' if is_right else 'No' }}{% if is_right %}, {{ points(q.worth) }}{% endif %}.
         {% if is_cover %}{% set record = q.records[0] %}It is <a href="{{ url_for('collection_item', id_release=record.id_release) }}">{{ record.title }}</a> by {{ by_names(record.artists) }}{% if record.year %}, from {{ record.year }}{% endif %}.
-        {% else %}<a href="{{ url_for('person', id_artist=right.id_artist) }}">{{ right.name }}</a> plays on both.{% endif %}</p>
+        {% else %}<a href="{{ url_for('person', id_artist=right.id_artist) }}">{{ right.name }}</a> {{ right.did }}{{ '.' if right.did[-1] not in '.?!' }}{% endif %}</p>
       {% elif is_cover %}
       <p id="guess-says" class="guess-says">Now worth {{ points(q.worth) }}.</p>
       {% else %}
@@ -54,7 +54,7 @@
       <ul class="guess-options">
         {% for option in q.options %}
         {% set place = loop.index0 %}
-        {% set text %}<b>{{ option.name }}</b>{% if option.by %}<span>{{ option.by }}</span>{% endif %}{% endset %}
+        {% set text %}<b>{{ option.name }}</b>{% if option.by %}<span>{{ option.by }}</span>{% elif option.did and place != q.right %}<span>{{ option.did[0]|upper }}{{ option.did[1:] }}</span>{% endif %}{% endset %}
         <li>
           {% if is_answered %}
           <div class="guess-option{{ ' is-right' if place == q.right else ' is-wrong' if place == q.answer }}">{{ text }}{% if place == q.right %}<i>{{ 'Your answer, and right' if is_right else 'This is the one' }}</i>{% elif place == q.answer %}<i>Your answer</i>{% endif %}</div>

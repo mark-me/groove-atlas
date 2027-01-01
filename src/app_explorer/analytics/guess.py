@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 
 from app_explorer.discogs_extractor.albums import Albums
+from app_explorer.instruments import SECTION_OF, in_a_sentence, played
 
 from .keep import keep
 from .tuner import records_of
@@ -21,6 +22,12 @@ QTY_COVERS, YEARS = 300, 8
 QTY_TRIES = 5000
 # What a cover is worth for each time it was made sharper, and who plays on both
 POINTS, POINTS_BOTH = (4, 3, 2, 1), 1
+# Of someone who plays more on one record only so many instruments are named
+QTY_INSTRUMENTS = 3
+# These say nothing next to one of their kind, such as "Tenor Saxophone"
+GENERAL = {"Saxophone", "Guitar", "Bass", "Organ"}
+# What is said of a voice. Of any other it is that they sing
+VOICES = {"Backing Vocals": "sings backing vocals", "Rap": "raps", "Whistling": "whistles", "Human Beatbox": "does the beatbox"}
 
 
 def guess(file_db: str, kind: str, game: int, number: int = 0, step: int = 0, answer: int | None = None, points: int = 0) -> dict | None:
@@ -37,8 +44,8 @@ def guess(file_db: str, kind: str, game: int, number: int = 0, step: int = 0, an
 
     Returns:
         dict | None: The `kinds` there are and the `kind` of this one, the `game`, `number` and `step`, what it is `worth`, the
-            `records` in it, and the `options`, each a `name` and who it is `by`. The `answer` and the `right` one are None
-            as long as there is no answer, and `points` has those of the answer in it. None when there is no game.
+            `records` in it, and the `options`, each a `name`, who it is `by`, and what they `did` on the
+            records. The `answer`, the `right` one and what they did are None as long as there is no answer, and `points` has those of the answer in it. None when there is no game.
     """
     play = keep("guess", file_db, lambda: Play(file_db))
     questions = {COVER: play.covers, BOTH: play.people}
@@ -54,6 +61,7 @@ def guess(file_db: str, kind: str, game: int, number: int = 0, step: int = 0, an
     shown, options, right = (play.which if kind == COVER else play.who)(some[number % len(some)], chance)
     if answer not in range(len(options)):
         answer = None
+        options = [option | {"did": None} for option in options]
     worth = POINTS[step] if kind == COVER else POINTS_BOTH
     return {
         "kinds": kinds, "kind": kind, "game": game, "number": number, "step": step, "worth": worth,
@@ -83,6 +91,10 @@ class Play:
         band = albums.as_one({album: by.union(*(members.get(id_, ()) for id_ in by)) for album, by in albums.artists.items()})
         self.near = {albums.first[album]: band[album] | leaders[album] for album in band}
         self.players = {albums.first[album]: who for album, who in albums.players().items() if albums.first[album] in self.by}
+        # What each of them plays, by the record and the person
+        self.did = defaultdict(set)
+        for id_release, id_artist, _, role in albums._credits():
+            self.did[albums.first[albums.album_of[id_release]], albums.one.get(id_artist, id_artist)] |= played(role)
         self.on = defaultdict(set)
         for id_release, who in self.players.items():
             for id_artist in who - self.near[id_release]:
@@ -154,7 +166,7 @@ class Play:
         # In the order of `_covers` they are there for sure
         chosen = [id_release, *(self._others(id_release, others) or self._others(id_release, self.by))]
         chance.shuffle(chosen)
-        options = [{"name": records[id_]["title"], "by": _by(records[id_])} for id_ in chosen]
+        options = [{"name": records[id_]["title"], "by": _by(records[id_]), "did": None} for id_ in chosen]
         return [records[id_release]], options, chosen.index(id_release)
 
     def who(self, id_artist: int, chance: random.Random) -> tuple:
@@ -162,7 +174,18 @@ class Play:
         pair, others = self._pair(id_artist, chance)
         chosen = [id_artist, *others]
         chance.shuffle(chosen)
-        return [self.records[id_] for id_ in pair], [{"name": self.names[id_], "by": None, "id_artist": id_} for id_ in chosen], chosen.index(id_artist)
+        return [self.records[id_] for id_ in pair], [{"name": self.names[id_], "by": None, "id_artist": id_, "did": self._does(id_, pair)} for id_ in chosen], chosen.index(id_artist)
+
+    def _does(self, id_artist: int, pair: tuple) -> str:
+        """What someone does on the two records: "plays piano on both", or "sings on" the one they are on, by its title."""
+        on = [id_ for id_ in pair if id_artist in self.players[id_]]
+        one, *more = [_doing(self.did.get((id_, id_artist), set())) for id_ in on]
+        if more == [one]:
+            return f"{one} on both"
+        titles = [self.records[id_]["title"] for id_ in on]
+        if _title(self.records[pair[0]]) == _title(self.records[pair[1]]):
+            titles = [f"the one by {_by(self.records[id_])}" for id_ in on]
+        return ", and ".join(f"{doing} on {title}" for doing, title in zip((one, *more), titles, strict=True))
 
     def _pair(self, id_artist: int, chance: random.Random) -> tuple | None:
         """Two albums by others that someone plays on, and three who play on just one of them. None without."""
@@ -183,6 +206,20 @@ class Play:
             if len(found) >= QTY_OPTIONS:
                 return (one, other), list(found.values())[1:QTY_OPTIONS]
         return None
+
+
+def _doing(names: set) -> str:
+    """What someone does on a record, from the instruments of their credits: "sings and plays guitar", or only "plays" without any."""
+    names = sorted(name for name in names if name not in GENERAL or not any(other.endswith(f" {name}") for other in names))
+    voices = [VOICES.get(name, "sings") for name in names if SECTION_OF[name] == "Voices"]
+    instruments = [in_a_sentence(name) for name in names if SECTION_OF[name] != "Voices"]
+    if len(instruments) > QTY_INSTRUMENTS:
+        instruments[QTY_INSTRUMENTS:] = ["more"]
+    *first, last = instruments or [""]
+    playing = f"plays {', '.join(first)} and {last}" if first else f"plays {last}".strip()
+    # Who sings with the others sings
+    voices = ["sings"] if "sings" in voices else voices
+    return " and ".join([*voices, *([playing] if instruments or not voices else [])])
 
 
 def _title(record: dict) -> str:

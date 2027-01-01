@@ -77,7 +77,7 @@ A game with your own records, for when there are guests. It can be read from the
 ![A blurred cover, and next to it four records to choose from, with the buttons Make it sharper and Next one](../images/screens/guess.webp){ .screenshot loading=lazy }
 
 - **Which record is this?** shows a blurred cover and four records. You get four points when you know it at once, and one less for each **Make it sharper**. The covers are of the 300 of your albums that the most people at Discogs have.
-- **Who plays on both?** shows two records and four people. One plays on both, the others on one. It is never the artist or a member of the band. A right answer is one point.
+- **Who plays on both?** shows two records and four people. One plays on both, the others on one. It is never the artist or a member of the band. A right answer is one point. After it you see what each of the four plays, and on which of the two. Where Discogs does not say, it is only that they play.
 
 **Next one** goes on, and no question comes back until you have had them all. The score begins again when you leave the page or choose the other kind.
 

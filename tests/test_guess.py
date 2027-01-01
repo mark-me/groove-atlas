@@ -105,6 +105,61 @@ def test_only_the_right_one_plays_on_both(shelf, ask):
         assert {one, other} != {10, 15}
 
 
+def test_the_answer_says_what_each_of_the_four_plays(shelf, client, ask, execute):
+    shelf(*ROWS)
+    execute("UPDATE release_credits SET role = 'Tenor Saxophone, Saxophone' WHERE id_artist = 601")
+    execute("UPDATE release_credits SET role = 'Lead Vocals, Organ [Hammond B-3]' WHERE id_artist IN (611, 617)")
+    # Of this it is not known what it is
+    execute("UPDATE release_credits SET role = 'Performer' WHERE id_artist IN (613, 614)")
+
+    question = ask("both", answer=0)
+    titles = {record["id_release"]: record["title"] for record in question["records"]}
+    plays = {601: "plays tenor saxophone on both", 612: "plays drums on Record 10"}
+    plays |= {611: "sings and plays Hammond organ on Record 10", 617: "sings and plays Hammond organ on Record 15", 613: "plays on Record 11", 614: "plays on Record 11"}
+    assert len(titles) == 2
+    assert all(option["did"] == plays[option["id_artist"]] for option in question["options"])
+
+    page = " ".join(client.get("/guess?kind=both&game=5&answer=0").text.split())
+    assert "</a> plays tenor saxophone on both." in page and "<span>Plays on Record 11</span>" in page
+    # Before the answer it would give it away
+    assert {option["did"] for option in ask("both")["options"]} == {None}
+    assert "on both." not in client.get("/guess?kind=both&game=5").text
+
+
+def test_who_plays_something_else_on_the_other_record(shelf, ask, execute):
+    shelf(*ROWS)
+    execute("UPDATE release_credits SET role = 'Piano' WHERE id_artist = 601 AND id_release = 11")
+
+    def did() -> str:
+        question = ask("both", answer=0)
+        return question["options"][question["right"]]["did"]
+
+    parts = set(did().split(", and "))
+    assert "plays piano on Record 11" in parts and len(parts) == 2 and any(part.startswith("plays drums on Record 1") for part in parts)
+
+    # Two records by one title are told apart by their artist
+    execute("UPDATE collection_items SET title = 'Live' WHERE id_release IN (10, 11, 15)")
+    assert "plays piano on the one by Player 502" in did()
+
+
+@pytest.mark.parametrize(
+    "names, words",
+    [
+        ((), "plays"),
+        (("Vocals",), "sings"),
+        (("Backing Vocals", "Vocals"), "sings"),
+        (("Backing Vocals", "Piano"), "sings backing vocals and plays piano"),
+        (("Saxophone", "Alto Saxophone", "Flute"), "plays alto saxophone and flute"),
+        (("Piano", "Electric Piano"), "plays electric piano and piano"),
+        (("Drums", "Piano", "Flute", "Tuba", "Guitar"), "plays drums, flute, guitar and more"),
+    ],
+)
+def test_what_someone_does_in_words(app_dir, names, words):
+    import app_explorer  # noqa: F401
+
+    assert sys.modules["app_explorer.analytics.guess"]._doing(set(names)) == words
+
+
 def test_an_artist_or_a_member_is_no_answer(shelf, ask, execute):
     shelf(*ROWS)
     # 601 is in the band 502, so plays on no two records by others
