@@ -87,6 +87,7 @@ nav = [
         { "A Guide That Follows the App" = "project/features/guide-that-follows.md" },
         { "The User Guide in the App" = "project/features/help.md" },
         { "Help on the Page Itself" = "project/features/help-on-the-page.md" },
+        { "Help That Knows Where You Are" = "project/features/help-where-you-are.md" },
         { "When There Is Nothing to Show" = "project/features/nothing-to-show.md" },
       ] },
       { "Collection" = [

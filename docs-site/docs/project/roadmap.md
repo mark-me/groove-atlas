@@ -21,6 +21,7 @@ Back at your own shelf: the songs and the sides. And a load that asks less, and 
 - **Who plays on this side**: below the tracks of a side, for the records of which Discogs says so · [Design](features/on-this-side.md) · [#457](https://github.com/mark-me/groove-atlas/issues/457)
 - **New after an update, without a load**: what the app works out itself is there half a minute after an update · [Design](features/new-without-a-load.md) · [#470](https://github.com/mark-me/groove-atlas/issues/470)
 - **Fewer questions to Discogs**: one for each record instead of two, and a count of those it refuses · [Design](features/fewer-questions.md) · [#471](https://github.com/mark-me/groove-atlas/issues/471)
+- **Help that knows where you are**: on the page itself, also in the explorer and the settings, and with why something is not there · [Design](features/help-where-you-are.md) · [#473](https://github.com/mark-me/groove-atlas/issues/473)
 
 ## Not planned yet {#not-planned}
 
