@@ -6,7 +6,7 @@ icon: lucide/package-open
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#499](https://github.com/mark-me/groove-atlas/issues/499) | [The road travelled](road-travelled.md) · [In the shop](in-the-shop.md) · [Explore from your own records](explorer.md) |
+| [v0.25.0](../roadmap.md#v0250) | Done | [#499](https://github.com/mark-me/groove-atlas/issues/499) | [The road travelled](road-travelled.md) · [In the shop](in-the-shop.md) · [Explore from your own records](explorer.md) |
 
 ## Why
 
@@ -41,12 +41,12 @@ With **Show them** you see them first.
 
 ## Done when
 
-- [ ] **New to you** has each album of the logbook that you do not have once, the last one first, checked by a test
-- [ ] An album you have is not in it, and one that is no longer among the stars does no harm, checked by a test
-- [ ] **Begin a new log** says how many are not on your list, and shows them when asked, checked by a test
-- [ ] Guests see theirs, without the button, checked by a test
-- [ ] With the keyboard and a screen reader you can change between the two lists, and it fits 360 pixels wide
-- [ ] The guide has it, with a blurred screenshot
+- [x] **New to you** has each album of the logbook that you do not have once, the last one first, checked by a test
+- [x] An album you have is not in it, and one that is no longer among the stars does no harm, checked by a test
+- [x] **Begin a new log** says how many are not on your list, and shows them when asked, checked by a test
+- [x] Guests see theirs, without the button, checked by a test
+- [x] With the keyboard and a screen reader you can change between the two lists, and it fits 360 pixels wide
+- [x] The guide has it, with a blurred screenshot
 
 ## How it could be built {#how}
 

@@ -21,7 +21,7 @@ document.addEventListener('click', event => {
     const button = event.target.closest?.('#add-album');
     if (button) button.dataset.setWindow = sound?.windowOf(placeOf(place)) ?? button.dataset.setWindow.replace(/&heard=.*/, '');
 }, true);
-const goals = document.getElementById('course');
+const goals = document.getElementById('course'), again = document.getElementById('begin-again');
 const seeAll = document.getElementById('see-all');
 const seeRoad = document.getElementById('see-road');
 
@@ -165,7 +165,7 @@ function tripOf(link) {
 
 function ready() {
     const begin = document.getElementById('begin-log');
-    if (begin) begin.hidden = false;
+    if (begin) begin.hidden = !again?.showModal;
     const course = document.getElementById('course-buttons');
     if (course) course.hidden = !goals?.showModal;
     const add = document.getElementById('add-album');
@@ -199,15 +199,44 @@ function openGoals() {
     goals.querySelector('input').focus();
 }
 
-async function beginAgain(button) {
-    if (!confirm('Begin a new log? The stops of this journey go. What you look for stays on your list.')) return;
+// Asks it in a window, with what you found and would lose
+async function askToBegin(address) {
+    const what = again.querySelector('[data-what]'), problem = again.querySelector('[data-problem]'), see = again.querySelector('[data-see]');
+    what.textContent = 'The stops of this journey go.';
+    problem.textContent = '';
+    see.hidden = true;
+    try {
+        const answer = await fetch('/explore/brought', { headers: ASK });
+        if (answer.status === 401) return location.reload();
+        if (answer.ok) what.innerHTML = await answer.text();
+    } catch { /* Beginning anew says it too */ }
+    see.hidden = !what.querySelector('[data-brought]');
+    again.dataset.begin = address;
+    again.showModal();
+    again.querySelector('[data-close]').focus();
+}
+
+async function beginAgain() {
     let problem = 'The app cannot be reached, so nothing has changed.';
     try {
-        const answer = await fetch(button.dataset.begin, { method: 'POST', headers: ASK });
+        const answer = await fetch(again.dataset.begin, { method: 'POST', headers: ASK });
         if (answer.ok) return location.assign('/explore/');
         problem = (await answer.json()).problem;
     } catch { /* What it says already fits */ }
-    say(problem);
+    again.querySelector('[data-problem]').textContent = problem;
+}
+
+// On the road, where each leads to its stop. Without a sky there is none, and they are in the window
+function showBrought() {
+    if (!road || sky.isFlying) {
+        again.querySelector('[data-brought]').hidden = false;
+        again.querySelector('[data-see]').hidden = true;
+        again.querySelector('[data-close]').focus();
+        return;
+    }
+    again.close();
+    if (road.isOpen) road.show('brought');
+    else road.open('', false, 'brought');
 }
 
 if (place) {
@@ -217,7 +246,7 @@ if (place) {
     else sound?.go(placeOf(place));
     place.addEventListener('click', event => {
         const begin = event.target.closest('#begin-log');
-        if (begin) return void beginAgain(begin);
+        if (begin) return void askToBegin(begin.dataset.begin);
         if (event.target.closest('#set-course')) return openGoals();
         if (event.target.closest('#drop-course')) return void steer(null);
         const link = event.target.closest('a');
@@ -233,6 +262,11 @@ if (place) {
         const goal = event.target.closest('[data-goal]');
         if (goal) steer(goal.dataset.goal);
         else if (event.target === goals || event.target.closest('[data-close]')) goals.close();
+    });
+    again.addEventListener('click', event => {
+        if (event.target.closest('[data-yes]')) beginAgain();
+        else if (event.target.closest('[data-see]')) showBrought();
+        else if (event.target === again || event.target.closest('[data-close]')) again.close();
     });
     goals.querySelector('form').addEventListener('submit', event => {
         event.preventDefault();
@@ -302,7 +336,7 @@ function addRoad() {
     });
     root.addEventListener('click', event => {
         const begin = event.target.closest('[data-begin]');
-        if (begin) beginAgain(begin);
+        if (begin) askToBegin(begin.dataset.begin);
     });
 }
 

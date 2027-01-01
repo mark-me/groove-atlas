@@ -33,4 +33,10 @@
   <p class="explorer-wrong" id="course-problem" role="alert"></p>
   <p class="explorer-buttons"><button type="button" class="pill" data-close>Close</button></p>
 </dialog>
+<dialog id="begin-again" class="explorer-window" aria-labelledby="begin-title">
+  <h2 id="begin-title">Begin a new log?</h2>
+  <div data-what></div>
+  <p class="explorer-wrong" role="alert" data-problem></p>
+  <p class="explorer-buttons"><button type="button" class="pill is-main" data-yes>Begin a new log</button> <button type="button" class="pill" data-see hidden>Show them</button> <button type="button" class="pill" data-close>Keep this one</button></p>
+</dialog>
 {{ set_macro.window() }}{% endblock %}

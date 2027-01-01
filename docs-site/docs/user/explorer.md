@@ -100,6 +100,17 @@ From the second star on, **The road travelled** shows your whole journey: a red 
 
 On a phone the map is above and the list below it.
 
+### What it brought {#brought}
+
+![The list New to you next to the map: albums with their cover, the artist, the year and the stop, each with the button Look for it](../images/screens/brought.webp){ .screenshot loading=lazy }
+
+**New to you**, above the list, shows the albums where you landed and that you do not have, the last one first.
+
+- **Look for it** puts one on your list of [In the shop](discover.md#to-look-for).
+- **Choose an album** to see its stop on the map.
+- **Of each time at a star** it has one album, the last one you looked at there. The logbook keeps no more.
+- **Is the button not there?** Then you have all albums of this journey. What you bought since leaves the list after your next [load](connect-discogs.md#load).
+
 ## 📱 On a phone {#phone}
 
 The sky fills the screen, with four buttons at the bottom.
@@ -117,4 +128,4 @@ Every stop is in it, the last one first, with why you went there. Choose one to 
 
 - **It stays**, also after a load, and is the same on each of your devices. It is in [`journey.yml`](installation.md#storage), next to your collection.
 - **Leave from somewhere else** chooses another artist, also one you do not have. Your logbook goes on.
-- **Begin a new log** empties it, and asks first. A course goes with it. What you look for stays on your list.
+- **Begin a new log** empties it, and asks first. It says how many albums you found that are not on your list, as those go too. **Show them** lets you look first. A course goes with it. What you look for stays on your list.

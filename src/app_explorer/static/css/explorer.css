@@ -581,6 +581,58 @@ main .sky-flight h2::before {
     outline: 3px solid #FFFFFF;
 }
 
+/* What you came by and do not have */
+.brought {
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.brought li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .5rem;
+    align-items: center;
+    margin-bottom: .5rem;
+}
+
+.brought-album {
+    display: flex;
+    flex: 1 1 12rem;
+    gap: .75rem;
+    align-items: center;
+    min-width: 0;
+    padding: .375rem;
+    border: 1px solid transparent;
+    border-radius: .75rem;
+    background: none;
+    color: inherit;
+    text-align: left;
+}
+
+button.brought-album:hover {
+    border-color: var(--groove-line);
+}
+
+button.brought-album[aria-current] {
+    border-color: var(--groove-yellow);
+}
+
+button.brought-album:focus-visible {
+    outline: 3px solid #FFFFFF;
+}
+
+.brought-album img {
+    flex-shrink: 0;
+    border-radius: .375rem;
+    object-fit: cover;
+}
+
+.brought-album small {
+    display: block;
+    color: var(--bs-secondary-color);
+}
+
 /* What you hear, at the bottom on the left */
 .explorer-sound {
     margin-bottom: 1rem;

@@ -21,10 +21,12 @@ the internet, as they always do.
 import argparse
 import datetime
 import hashlib
+import html
 import io
 import logging
 import math
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -64,6 +66,8 @@ SCREENS = {
     "evening": ("/evening", ".evening"),
     "set": ("/set/1", None),
     "explorer": ("/explore/artist/1", None),
+    # After the explorer, as it makes a journey first
+    "brought": ("/explore/", None),
     "how-long": ("/how_long", ".how-long"),
     "guess": ("/guess?game=5", ".guess"),
     "shop": ("/in_the_shop?q=lanterns", None),
@@ -113,7 +117,7 @@ OWN = {
     "artists": "/artists?genre=Rock",
     "records": "/collection_items?genre=Rock&style=Folk+Rock", "artist": "/artist/36665", "around": "/artist/36665#around",
     "work": "/artist/36665", "discover": "/discover", "radar": "/discover", "stack": "/discover", "next": "/where_next",
-    "evening": "/evening?from_q=Miles+Davis&to_q=Portishead", "set": "/set/1", "explorer": "/explore/artist/36665", "how-long": "/how_long?time=45", "guess": "/guess?game=5", "shop": "/in_the_shop?q=Tom+Waits", "song": "/song/my-funny-valentine", "record": "/collection_item/380464", "close": "/collection_item/380464", "label": "/label/281", "connections": "/connections?artist=36665",
+    "evening": "/evening?from_q=Miles+Davis&to_q=Portishead", "set": "/set/1", "explorer": "/explore/artist/36665", "brought": "/explore/", "how-long": "/how_long?time=45", "guess": "/guess?game=5", "shop": "/in_the_shop?q=Tom+Waits", "song": "/song/my-funny-valentine", "record": "/collection_item/380464", "close": "/collection_item/380464", "label": "/label/281", "connections": "/connections?artist=36665",
     "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "instruments": "/instruments",
     "instrument": "/instrument/vibraphone", "duos": "/duos", "person": "/person/20661",
     "career": "/person/20661", "scenes": "/scenes", "family": "/family/231577", "styles": "/styles?style=Hard+Bop",
@@ -123,6 +127,8 @@ OWN = {
 # The records of the set, each with its first track, in the made-up collection and in the real one
 IN_SET = 1001, 1002, 1003, 1004, 1005
 OWN_IN_SET = 2506823, 18097726, 22635017, 2079432, 13602821
+# Where the journey leaves from, and after how many flights the screen with what it brought is made
+FROM, FLIGHTS = "/explore/artist/36665?kind=start", 6
 OWN_CHOSEN = {"stack": "#look-through", "search": ".search-open"}
 # A part that is as long as the work of an artist shows its beginning only
 CUT_OFF = {"work": HEIGHT, "studios": 478}
@@ -570,6 +576,21 @@ def make_set(base: str, releases: tuple) -> None:
         post("/set_track", type="release", id=id_release, place=0, set=1)
 
 
+def make_journey(base: str) -> None:
+    """Goes from star to star in the explorer, each time by the first way to an artist who is not in the collection.
+
+    Args:
+        base (str): The address of the app.
+    """
+    asks = {"X-Groove-Atlas": "1", "Cookie": "explorer-only=new"}
+    with urlopen(Request(base + FROM, headers=asks)) as answer:
+        address = answer.geturl()
+    for _ in range(FLIGHTS):
+        with urlopen(Request(address, b"", asks)) as answer:
+            way = re.search(r'class="way [^"]*" href="([^"]*)"', answer.read().decode())
+        address = base + html.unescape(way[1])
+
+
 def shoot(base: str, names: list, own: bool = False) -> None:
     """Saves the screenshots.
 
@@ -615,15 +636,22 @@ def shoot(base: str, names: list, own: bool = False) -> None:
             if own:
                 address = OWN[name]
             chosen = (OWN_CHOSEN if own else CHOSEN).get(name)
+            if name == "brought":
+                make_journey(base)
             # Another part of the page that is open would not be loaded again
             page.goto("about:blank")
             answer = page.goto(base + address, wait_until="networkidle" if name != "load" else "load")
             page.wait_for_timeout(2500 if name == "load" else 300)
             if not answer.ok or errors:
                 raise SystemExit(f"{name}: {address} answers {answer.status}. {' '.join(errors)}")
-            if name == "explorer":
+            if name in ("explorer", "brought"):
                 # The stars come after the page, and the planets grow after that
                 page.wait_for_selector("#sky:not([hidden])")
+                page.wait_for_timeout(3000)
+            if name == "brought":
+                page.locator("#see-road").click()
+                page.locator("[data-show=brought]").click()
+                page.mouse.move(0, 0)
                 page.wait_for_timeout(3000)
             if chosen:
                 page.locator(chosen).first.click()

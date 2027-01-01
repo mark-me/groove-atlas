@@ -1,3 +1,4 @@
+{% from 'explorer/macro_brought.html' import albums with context -%}
 {# The road travelled, for road.js: the list next to the line through the stars. Of a journey the last stop is first, and a set goes as it is played #}
 {% macro line(stop, nth) %}
 <li value="{{ stop.nth }}"><button type="button" data-stop="{{ nth }}"{% if stop.is_kept %} class="is-kept"{% endif %}>
@@ -17,7 +18,14 @@
 {% else %}<p>{{ road.qty_stars }} {{ 'star' if road.qty_stars == 1 else 'stars' }} in {{ road.flights }} {{ 'flight' if road.flights == 1 else 'flights' }}, {{ road.qty_others }} outside your collection. {{ road.qty_kept or 'No' }} {{ 'record' if road.qty_kept == 1 else 'records' }} on your list.</p>{% endif %}
 <p class="explorer-buttons road-steps"><button type="button" class="pill is-main" data-go-on>Go on</button> <button type="button" class="pill" data-step="-1">Earlier</button> <button type="button" class="pill" data-step="1">Later</button> <button type="button" class="pill" data-fly hidden>Fly</button></p>
 <p class="visually-hidden" role="status" data-said></p>
-<ol class="road-list">
+{% if brought %}
+<p class="explorer-buttons" role="group" aria-label="What to see of it"><button type="button" class="pill is-on" data-show="stops" aria-pressed="true">Stops</button> <button type="button" class="pill" data-show="brought" aria-pressed="false">New to you <small>{{ '{:,}'.format(brought|length) }}</small></button></p>
+<div data-part="brought" hidden>
+  <p>The albums where you landed and that you do not have, the last one first.</p>
+  {{ albums(brought, true) }}
+</div>
+{% endif %}
+<ol class="road-list" data-part="stops">
   {% for stop in road.stops if is_set %}{{ line(stop, loop.index0) }}{% endfor %}
   {% if not is_set %}{% for stop in road.stops|reverse %}{{ line(stop, loop.revindex0) }}{% endfor %}{% endif %}
 </ol>
