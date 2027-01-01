@@ -82,6 +82,12 @@ export class Sky {
 
     // Shows a place, as the server gives it in `place_alone.html`. Without a flight the ship is there at once
     show(here) {
+        // Back in the browser shows a place during a flight to another, which is then broken off
+        if (this.isFlying) {
+            this._land();
+            this.ship.hangAt(this.at(here.star.nth));
+            this.here = null;
+        }
         const isNew = this.here?.star.nth !== here.star.nth;
         const isOther = this.here?.album !== here.album || isNew;
         this.here = here;

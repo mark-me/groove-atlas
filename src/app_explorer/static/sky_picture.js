@@ -71,6 +71,9 @@ export class Picture {
     // Null when the browser cannot draw it
     static on(canvas) {
         const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+        // A phone can take it away from a page in the background. Loading the page again draws all of it anew
+        canvas.addEventListener('webglcontextlost', event => event.preventDefault());
+        canvas.addEventListener('webglcontextrestored', () => location.reload());
         return gl && new Picture(canvas, gl);
     }
 
