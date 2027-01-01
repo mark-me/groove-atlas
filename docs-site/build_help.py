@@ -1,9 +1,11 @@
-"""Build the user guide alone, as the help the app serves under /help/.
+"""Build the user guide and the changelog, as the help the app serves under /help/.
 
 The image carries this build, so the help describes the version that runs and works offline.
-It is the site of zensical.toml with only the user guide: its pages, the pictures, scripts and
+It is the site of zensical.toml with only the user guide and the changelog: the pages, the pictures, scripts and
 stylesheets they use, and its part of the navigation, without tabs; the foot of each page says
-which version of the app it belongs to. The project and developer pages stay on GitHub Pages.
+which version of the app it belongs to. The changelog is not in the
+navigation: the app shows what is new from it. The other pages about the project and those for
+developers stay on GitHub Pages.
 The build fails when a page would load something from outside the app.
 
     uv run python build_help.py [--strict] [--version <version>] [<site_dir>]
@@ -14,6 +16,7 @@ The site goes to <site_dir>, ../help by default. Run from this folder.
 import argparse
 import html
 import json
+import posixpath
 import re
 import shutil
 import subprocess
@@ -27,6 +30,7 @@ DOCS = HERE / "docs"
 # What the help holds: the user guide's pages, and the pictures, scripts and stylesheets.
 PARTS = ("user", "images", "javascripts", "stylesheets")
 GUIDE = "User Guide"
+CHANGELOG = Path("project") / "changelog.md"
 
 
 def help_config(config: dict, docs_dir: Path, site_dir: Path, version: str) -> dict:
@@ -66,6 +70,26 @@ def help_config(config: dict, docs_dir: Path, site_dir: Path, version: str) -> d
     theme["features"] = [f for f in theme.get("features", []) if not f.startswith(left_out)]
     project["theme"] = theme
     return {**config, "project": project}
+
+
+def released(changelog: str, site_url: str) -> str:
+    """The changelog for the help: without what is not released yet, and with links that work there.
+
+    Args:
+        changelog: The text of the page.
+        site_url: The address of the site on the web, for the links to pages that the help does not have.
+
+    Returns:
+        The text.
+    """
+
+    def on_the_web(link: re.Match) -> str:
+        page, place = link[1].removesuffix(".md"), link[2] or ""
+        folder = posixpath.normpath(posixpath.join(CHANGELOG.parent.as_posix(), page)).removesuffix("index").strip("/")
+        return f"]({site_url}{folder}/{place})"
+
+    changelog = re.sub(r"^## [^\n]*Unreleased.*?(?=^## )", "", changelog, flags=re.MULTILINE | re.DOTALL)
+    return re.sub(r"\]\((?!https?:|#|\.\./user/)([^)#\s]+\.md)(#[^)\s]*)?\)", on_the_web, changelog)
 
 
 def to_toml(config: dict) -> str:
@@ -114,7 +138,7 @@ def outside_resources(site_dir: Path) -> list[str]:
 
 
 def build(site_dir: Path, version: str = "dev", strict: bool = False) -> None:
-    """Build the help into a folder, from a copy of the user guide's pages.
+    """Build the help into a folder, from a copy of the pages.
 
     Args:
         site_dir: Where the help goes; what is there is replaced.
@@ -127,6 +151,8 @@ def build(site_dir: Path, version: str = "dev", strict: bool = False) -> None:
         for part in PARTS:
             if (DOCS / part).is_dir():
                 shutil.copytree(DOCS / part, docs_dir / part)
+        (docs_dir / CHANGELOG).parent.mkdir()
+        (docs_dir / CHANGELOG).write_text(released((DOCS / CHANGELOG).read_text(encoding="utf-8"), config["project"]["site_url"]), encoding="utf-8")
         # Zensical builds only into a folder within its project: here, then moved.
         built = Path(tmp) / "site"
         config_file = Path(tmp) / "zensical.toml"

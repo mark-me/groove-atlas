@@ -32,7 +32,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 
 
-# Docs stage: the user guide alone, which the app serves as its help. The version that the image is
+# Docs stage: the user guide and the changelog, which the app serves as its help. The version that the image is
 # built as goes at the foot of each page.
 FROM python:3.13-slim-trixie AS docs
 

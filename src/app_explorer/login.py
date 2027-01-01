@@ -41,7 +41,7 @@ FOR_GUESTS = {
 CHANGED_BY_GUESTS = {"login.logout", "trip_through_time", "sets.every", "sets.change", "sets.track", "explorer.place", "explorer.star", "explorer.course", "explorer.begin"}
 # What is for the owner alone. Nothing reads this but the test that wants every address to be on one of the lists
 FOR_THE_OWNER = {
-    "figures_value", "change_choice",
+    "figures_value", "change_choice", "whats_new.close",
     "settings.page", "settings.save", "settings.try_message", "settings.give_access", "settings.accept_user_token",
     "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task",
 }

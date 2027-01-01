@@ -60,7 +60,12 @@ docker compose pull
 docker compose up -d
 ```
 
-**Do you have to load again?** The [changelog](https://mark-me.github.io/groove-atlas/project/changelog/) says so at the top of a release that needs it. You can always look at your collection as it was.
+**What is new?** The first page you open on the new version tells it, in a window. At the top it says whether you have to load your collection again, and for what. You can always look at your collection as it was.
+
+- **Got it** closes the window, for all your devices. **What is new in it**, on [About](exploring.md#about), opens it again.
+- **Did you skip versions?** Then it has those as well, and says for all of them together what needs a load.
+- **Guests** do not see it: it waits for you.
+- **After your first installation** there is none, as everything is new then. Nor after going back to an older version.
 
 `latest` is the newest release. To stay on one, put its version in `docker-compose.yml`, such as `ghcr.io/mark-me/groove-atlas:0.23.0`; the [versions](https://github.com/mark-me/groove-atlas/pkgs/container/groove-atlas) are on GitHub. A restart interrupts a load that is running; it [goes on](connect-discogs.md#resume) by itself afterwards.
 
@@ -108,6 +113,7 @@ Everything is in `/data/groove-atlas` on the host.
 | `journey.yml` | [The logbook](explorer.md#logbook) of the explorer, a line for each stop. It is not in the backups. Without it, your journey begins anew |
 | `course.yml` | [The course](explorer.md#course) you have set in the explorer. It is not in the backups. Without it there is no course |
 | `journey-guests.yml`, `course-guests.yml`, `trip-guests.yml` | The same three [of your guests](settings.md#guest-journey), who share them. They are not in the backups |
+| `seen.yml` | The version of which you have seen [what is new](#update). Without it, the window with that comes once more |
 | `settings.yml` | [Your settings](settings.md#file). The passwords are hashes; the key of Discogs and the address for messages are plain text |
 | `secrets.yml` | The access token for your Discogs account, as plain text |
 | `session.key` | The key that keeps you logged in, when there is a password |

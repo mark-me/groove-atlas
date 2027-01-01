@@ -67,6 +67,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
 | `/about` | What the app is, when the last load was, where the data is from and what leaves the computer. It works without a collection |
 | `/help/`, and what is under it | The [help](#help) |
+| `/seen` | With POST: keeps that the owner has closed the window with [what is new](#whats-new) |
 | `/login`, `/logout` | Logging in with the password, and with POST out again |
 
 Before each request, the app checks the [login](#login) when there is a password, and sends the pages of the collection to `/config` as long as there is no database.
@@ -142,11 +143,11 @@ Each form of the settings page is a template in `templates/settings/`, and a fun
 
 ## ❓ The help {#help}
 
-The help is the user guide, from `docs-site/docs/user/`. The image carries it in the folder `help`, built by `docs-site/build_help.py`, so it belongs to the version that runs and needs no internet. The script leaves out what would load something from outside, and fails when a page still does. `app_explorer/help.py` serves it.
+The help is the user guide, from `docs-site/docs/user/`, and the [changelog](#whats-new). The image carries it in the folder `help`, built by `docs-site/build_help.py`, so it belongs to the version that runs and needs no internet. The script leaves out what would load something from outside, and fails when a page still does. `app_explorer/help.py` serves it.
 
 **Help** in the menu opens the guide at the screen you are on: `GUIDE` in `app_explorer/navigation.py` has the page and the heading for each. A new screen needs a line there; `tests/test_guide.py` checks that each has one, and that the heading exists.
 
-A **?** at a part of a page shows the text about that part on the page itself. `HELP` in the same module has them all, with the heading or the point of a list they are about, and `what` in `macro_help.html` puts one on a page. `static/help.js` fetches the page of the guide, takes out that text without its pictures, and shows it in the panel of `layout.html`. When that fails, the **?** opens the guide, as the link it is.
+A **?** at a part of a page shows the text about that part on the page itself. `HELP` in the same module has them all, with the heading or the point of a list they are about, and `what` in `macro_help.html` puts one on a page. `static/help.js` fetches the page of the guide with `guide.js`, takes out that text without its pictures, and shows it in the panel of `layout.html`. When that fails, the **?** opens the guide, as the link it is.
 
 - **Of a heading** the panel shows the text up to the next heading, whatever its level. So a long part has a heading further on, and what comes before it reads well by itself.
 - **A point of a list** gets its address on its first words: `**Close to it**{ #close }`.
@@ -158,6 +159,17 @@ Run from source, the app has no such folder, and sends the reader to this site. 
 cd docs-site
 uv run python build_help.py --strict
 ```
+
+### 🎁 What is new {#whats-new}
+
+After an update the first page shows a window with what is new, from the changelog in the help. `build_help.py` leaves out what is under **Unreleased** there, and has links to pages that the help does not have lead to the web.
+
+- **`app_explorer/whats_new.py`** says whether there is something new: when the version that runs is a release, and newer than the one in `seen.yml`, next to the database. `for_page` leaves the window out for a guest, in the explorer and at the turntable. `POST /seen` keeps that it was closed.
+- **A first installation** is one without a database when the app starts. It gets its version in `seen.yml` at once.
+- **`static/whats_new.js`** fills the window, and opens it. It goes by the form of the changelog: a heading of level 2 with the version, the line **Release** with the date below it, the block with the title "Load your collection again", and the headings **Update notes**, **Added** and **Changed**. `tests/test_whats_new.py` checks that each release has that form.
+- **When `seen.yml` cannot be read or written**, there is no window, as it would come back on every page. The log says so once.
+
+To see it run from source, build the help, and start the app with a version in `APP_VERSION` that the changelog has.
 
 ### Pictures that play {#pictures}
 

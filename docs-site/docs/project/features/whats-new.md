@@ -6,7 +6,7 @@ icon: lucide/gift
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Planned | [#486](https://github.com/mark-me/groove-atlas/issues/486) | [A password for guests](guests.md) · [About, and a smaller foot](about.md) · [The user guide in the app](help.md) · [Help on the page itself](help-on-the-page.md) · [New after an update, without a load](new-without-a-load.md) |
+| [v0.24.0](../roadmap.md#v0240) | Done | [#486](https://github.com/mark-me/groove-atlas/issues/486) | [A password for guests](guests.md) · [About, and a smaller foot](about.md) · [The user guide in the app](help.md) · [Help on the page itself](help-on-the-page.md) · [New after an update, without a load](new-without-a-load.md) |
 
 ## Why
 
@@ -71,21 +71,21 @@ From v0.20.0 to v0.22.0, for instance:
 
 ## Done when
 
-- [ ] The first page that the owner opens on a new version shows what is new in it, and after closing it no page does, also in another browser, checked by a test
-- [ ] A guest never sees it, and cannot close it for the owner, checked by a test
-- [ ] A first installation does not show it, and neither does an older version or one without a number, checked by a test
-- [ ] With releases in between, each of them is there, and what needs a load is together at the top, checked in a browser
-- [ ] The explorer and the list for at the turntable do not show it, and the next page does, checked by a test
-- [ ] It loads nothing from outside, and **About** opens the same text, checked by a test
-- [ ] Without scripts every page works as now, and **About** leads to the changelog in the app
-- [ ] It can be done with the keyboard and a screen reader, and fits a screen of 360 pixels wide
-- [ ] The user guide and the developer guide describe it
+- [x] The first page that the owner opens on a new version shows what is new in it, and after closing it no page does, also in another browser, checked by a test
+- [x] A guest never sees it, and cannot close it for the owner, checked by a test
+- [x] A first installation does not show it, and neither does an older version or one without a number, checked by a test
+- [x] With releases in between, each of them is there, and what needs a load is together at the top, checked in a browser
+- [x] The explorer and the list for at the turntable do not show it, and the next page does, checked by a test
+- [x] It loads nothing from outside, and **About** opens the same text, checked by a test
+- [x] Without scripts every page works as now, and **About** leads to the changelog in the app
+- [x] It can be done with the keyboard and a screen reader, and fits a screen of 360 pixels wide
+- [x] The user guide and the developer guide describe it
 
 ## How it could be built {#how}
 
 No new load is needed. Best after the first task of [A password for guests](guests.md) ([#479](https://github.com/mark-me/groove-atlas/issues/479)), as that says who is the owner.
 
-- **The changelog in the image**: `build_help.py` copies `project/changelog.md` along, next to `user`, and without **Unreleased**. Its links to `../user/` then work as they are. Those to other pages of the project and to the graphs become addresses of the site on the web. It need not be in the menu of the help. `test_the_help_is_the_user_guide_alone_with_its_version` and the design of [the help](help.md) say that there is nothing but the guide, so they change along.
+- **The changelog in the image**: `build_help.py` copies `project/changelog.md` along, next to `user`, and without **Unreleased**. Its links to `../user/` then work as they are. Those to other pages of the project and to the graphs become addresses of the site on the web. It need not be in the menu of the help. `test_the_help_is_the_user_guide_and_the_changelog_with_its_version` and the design of [the help](help.md) said that there is nothing but the guide, so they change along.
 - **The text in the window** comes from that page, as in the panel of a **?**. `help.js` has what is needed: fetching, taking a part out, and making the links whole. Here the part runs to the next heading of level 2, and not to the next one of any level. Move what the two share to a file of its own.
 - **Which releases** there are between two versions follows from the headings of level 2 in that page. So the server only gives the version that was seen and the one that runs.
 - **What was seen** is in a file of its own next to the database, such as `seen.yml`, written with `write_whole`. Not in `settings.yml`: it is no choice of the owner ([D9](../decisions.md#d9)). Not in the database: a load puts another one in its place.

@@ -585,6 +585,93 @@ p .several { display: inline; }
     }
 }
 
+/* What is new, after an update. whats_new.js fills it in */
+.whats-new {
+    width: min(44rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 1.5rem;
+    border: 2px solid var(--groove-teal);
+    border-radius: var(--panel-corners);
+    background: var(--groove-panel);
+    color: var(--bs-body-color);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.whats-new::backdrop {
+    background: rgb(6 25 28 / 75%);
+}
+
+.whats-new > header {
+    display: flex;
+    gap: 1rem;
+    align-items: start;
+    justify-content: space-between;
+}
+
+.whats-new h2:focus {
+    outline: none;
+}
+
+.whats-new h3 {
+    margin: 1.25rem 0 .5rem;
+    font-size: 1.125rem;
+}
+
+.whats-new h4 {
+    margin: .75rem 0 .25rem;
+    font-size: 1rem;
+}
+
+.whats-new ul {
+    padding-left: 1.25rem;
+}
+
+.whats-new li {
+    margin-bottom: .5rem;
+}
+
+.whats-new details {
+    margin-bottom: .5rem;
+    padding: .5rem .875rem;
+    border: 1px solid var(--groove-line);
+    border-radius: .75rem;
+}
+
+.whats-new summary {
+    min-height: 1.75rem;
+    font-weight: 600;
+}
+
+.whats-new-load {
+    margin: .75rem 0 1rem;
+    padding: 1rem;
+    border: 2px solid var(--groove-yellow);
+    border-radius: .75rem;
+}
+
+.whats-new-load h3 {
+    margin-top: 0;
+}
+
+.whats-new-load > p:last-child {
+    margin: 0;
+}
+
+/* In sight, however long the text is */
+.whats-new-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+    align-items: center;
+    position: sticky;
+    bottom: -1.5rem;
+    margin: 1rem -1.5rem -1.5rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--groove-line);
+    background: var(--groove-panel);
+}
+
 /* When there is nothing to show: macro_nothing.html. Next to each other, so a search field stays in sight on a phone */
 .nothing {
     display: grid;

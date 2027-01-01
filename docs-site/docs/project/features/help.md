@@ -18,7 +18,7 @@ The guide on the web describes the newest state of the app, not the version you 
 
 ## Rules
 
-- **The help is the user guide alone**, without the pages for developers and about the project.
+- **The help is the user guide**, without the pages for developers and about the project. Since v0.24.0 it has the changelog too, for [what is new after an update](whats-new.md).
 - **It belongs to the version that runs**, as the Docker image brings it along.
 - **It loads nothing from outside.**
 - **With a password set**, the help asks for it too, as every page does.

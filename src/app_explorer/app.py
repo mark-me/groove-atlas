@@ -127,6 +127,7 @@ from app_explorer.sets_page import blueprint as sets_page
 from app_explorer.settings_page import blueprint as settings_page
 from app_explorer.shopping import found_album, look_for_album, shopping_keys
 from app_explorer.trip import TripError, go_to_year
+from app_explorer.whats_new import address as news_address, blueprint as whats_new, for_page as news_for, remember_first
 from log_config import logging
 
 logger = logging.getLogger(__name__)
@@ -146,6 +147,7 @@ app.register_blueprint(explorer)
 app.register_blueprint(help_pages)
 app.register_blueprint(sets_page)
 app.register_blueprint(settings_page)
+app.register_blueprint(whats_new)
 
 
 def _has(kind) -> bool:
@@ -186,8 +188,9 @@ app.jinja_env.filters["symbol"] = symbol
 app.jinja_env.filters["way"] = way
 # For the foot of each page. The image knows its version; the app run from source does not.
 app.jinja_env.globals.update(
-    app_version=os.environ.get("APP_VERSION") or "dev", year=lambda: datetime.date.today().year
+    app_version=os.environ.get("APP_VERSION") or "dev", year=lambda: datetime.date.today().year, news_for=news_for, news_address=news_address,
 )
+remember_first(file_db, app.jinja_env.globals["app_version"])
 
 # What shows the collection: the pages, and what their scripts ask for
 COLLECTION_PAGES = PAGES | {
