@@ -70,8 +70,7 @@ export const line = (from, to, colour, strong, end = strong) => [...from, ...col
 export class Picture {
     // Null when the browser cannot draw it
     static on(canvas) {
-        // Without alpha Chrome leaves a part of it out: as large as what lies over the sky, such as the video, and mirrored
-        const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
+        const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
         return gl && new Picture(canvas, gl);
     }
 

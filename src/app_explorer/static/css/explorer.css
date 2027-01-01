@@ -233,6 +233,12 @@ main .explorer-album h2::before {
     height: 100%;
 }
 
+/* Of what is opaque over the sky, such as the video, Chrome can leave out the stars at the same place from the other side:
+   as if the picture was upside down. What is not quite opaque has not got that */
+.has-sky :is(.explorer-panel, .explorer-sound, .explorer-tabs, .sky-tag) {
+    opacity: .999;
+}
+
 .sky {
     z-index: 0;
     overflow: hidden;
