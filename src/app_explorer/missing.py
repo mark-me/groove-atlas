@@ -18,7 +18,12 @@ SQL_ALBUM = """(
     GROUP BY ci.id_release
 )"""
 
-# The same, with the pressing of the album that was added first (`id_first`): the one that the pages show
+# The same with the type and the id of the album, as the lists of Discogs have them
+SQL_STAR_ALBUM = f"""(
+    SELECT id_release, IF(id_album > 0, 'master', 'release') AS type, ABS(id_album) AS id_album FROM {SQL_ALBUM}
+)"""
+
+# As `SQL_ALBUM`, with the pressing of the album that was added first (`id_first`): the one that the pages show
 SQL_PRESSINGS = f"""(
     SELECT one.id_release, one.id_album,
         FIRST_VALUE(one.id_release) OVER (
