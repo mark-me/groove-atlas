@@ -223,7 +223,12 @@ main .explorer-album h2::before {
     margin: 1rem 0;
 }
 
-/* The sky, when the browser can draw it: the panel is then over it */
+/* The sky, when the browser can draw it: the panel is then over it. What is over it lets a little through: where something
+   opaque is, Chrome can leave out the stars on the other half of the screen */
+.explorer {
+    --over-sky: color-mix(in srgb, var(--groove-panel) 95%, transparent);
+}
+
 .sky,
 .sky canvas,
 .sky-labels {
@@ -354,7 +359,7 @@ main .explorer-album h2::before {
     padding: .375rem .5rem .375rem .875rem;
     border: 2px solid var(--groove-cream);
     border-radius: 1rem;
-    background: var(--groove-panel);
+    background: var(--over-sky);
     pointer-events: auto;
     white-space: normal !important;
 }
@@ -414,10 +419,11 @@ main .sky-flight h2::before {
     left: 1rem;
     z-index: 3;
     max-width: 24rem;
-    background: var(--groove-panel);
+    background: var(--over-sky);
 }
 
 .has-sky .explorer-panel {
+    background: var(--over-sky);
     position: fixed;
     top: 4.5rem;
     right: 1rem;
