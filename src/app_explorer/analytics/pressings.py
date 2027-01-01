@@ -34,14 +34,19 @@ class Pressings(DBStorage):
         """
         if not self._has_looked():
             return {"has_looked": False, "kinds": [], "chosen": None, "records": []}
-        by_kind = defaultdict(list)
-        for id_release, found in self._pressings().items():
-            for key in found["kinds"]:
-                by_kind[key].append(id_release)
+        by_kind = self.by_kind()
         kinds = [{"key": key, "name": name, "qty": len(by_kind[key])} for key, (name, _) in KINDS.items() if by_kind[key]]
         chosen = next((one for one in kinds if one["key"] == kind), kinds[0] if kinds else None)
         records = self._records(by_kind[chosen["key"]]) if chosen else []
         return {"has_looked": True, "kinds": kinds, "chosen": chosen, "records": records if with_all else records[:QTY_SHOWN]}
+
+    def by_kind(self) -> dict:
+        """The ids of the records of each kind of `KINDS`, empty for one without any."""
+        found = {key: [] for key in KINDS}
+        for id_release, one in self._pressings().items():
+            for key in one["kinds"]:
+                found[key].append(id_release)
+        return found
 
     def of_record(self, id_release: int, year_music: int | None) -> dict:
         """What is known of how a record was pressed.

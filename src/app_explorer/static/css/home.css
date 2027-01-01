@@ -191,6 +191,67 @@
     }
 }
 
+/* What you may not know of your collection: a sentence, and the covers it is about */
+.find {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-dusk);
+}
+
+.find h2 {
+    margin: 0 0 .5rem;
+    font-size: 1.125rem;
+}
+
+.find-says {
+    margin: 0 0 1rem;
+    font-family: Righteous, sans-serif;
+    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.find-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin: 0 0 .75rem;
+}
+
+.find-of {
+    margin: 0;
+    color: #C6D3D8;
+    font-size: .875rem;
+}
+
+.find ul {
+    display: grid;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.find img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: .375rem;
+    object-fit: cover;
+}
+
+@media (min-width: 768px) {
+    .find {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
 /* A record that may be forgotten: its cover, and next to it why this one */
 .forgotten {
     position: relative;

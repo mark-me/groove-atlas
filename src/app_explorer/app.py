@@ -254,8 +254,8 @@ def home():
     of one kind (`kind`, such as `songs`).
     The query can also have the `galaxy` to open, the `album` to show a card of, the name of an
     `artist` to light up, the album you miss (`missed`, such as `master-123`) to show a card of, the
-    year `until` which to show how the collection grew, or the record that may be forgotten to show
-    `another` one than.
+    year `until` which to show how the collection grew, the record that may be forgotten to show
+    `another` one than, or the key of what you may not know (`find`) to show another one than.
     """
     return render_template(
         "home.html",
@@ -268,6 +268,7 @@ def home():
             until=request.args.get("until", type=int),
             missed=request.args.get("missed", ""),
             another=request.args.get("another", type=int),
+            find=request.args.get("find"),
         ),
         qty_just_in=QTY_JUST_IN,
         found=search(file_db, request.args.get("q", ""), kind=request.args.get("kind")),

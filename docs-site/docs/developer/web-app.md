@@ -12,7 +12,7 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 
 | Route | Does |
 | ----- | ---- |
-| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest, and with `kind=` all of one kind, such as `songs`. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `missed=` shows the card of an album you miss, such as `master-123`. `until=` shows how the collection grew, by that year. `another=<id_release>` gives another record that may be forgotten than this one |
+| `/`, `/home` | Home page with the search, the universe and the cards of today, or `/config` when there is no database. `q=` shows what has that text in its name, in place of the rest, and with `kind=` all of one kind, such as `songs`. `galaxy=` opens a galaxy, `album=` shows the card of one, `artist=` lights up a name. `missed=` shows the card of an album you miss, such as `master-123`. `until=` shows how the collection grew, by that year. `another=<id_release>` gives another record that may be forgotten than this one, and `find=<key>` another sentence under **Did you know?** |
 | `/universe_artists` | HTMX: the names to choose from while you type who to light up |
 | `/home_search` | HTMX: what has `q=` in its name, twelve of each kind, for the home page. Nothing without a text |
 | `/search` | HTMX: the same, four of each kind, for the search over every page |
@@ -206,6 +206,8 @@ The name of an album is in that page once, in the list. `static/universe.js` giv
 `just_in` in `analytics/brought.py` gives the newest albums, each with the first sentence that is true. `Brought` has the albums in the order in which they came, and answers what an album has that nothing below a number had: its own number for what it brought at that moment, or the first number of a year for what was new in that year.
 
 `year_in_records` in `analytics/year_in_records.py` is the page of a year, with a method of `Year` for each part. A part without an answer is None or empty, and then the page leaves it out. `years_with_page` says which years have one, by `entered_until`, and `year_of_card` which one the first page leads to.
+
+`did_you_know` in `analytics/did_you_know.py` gives the sentence of the day. `Finds` has a method for each kind, which takes its numbers from the class of the page it leads to, such as `Studios.rooms`. `in_turn` puts all of them in an order without two of a kind next to each other, and the day is the place in it. A new kind needs such a method, a function for its sentence, and a line in `Finds.all`.
 
 `forgotten` in `analytics/forgotten.py` chooses the record below the cards. `Forgotten.all` finds which can be it, with their reasons. A new reason needs a line there, and one in `home.html`.
 

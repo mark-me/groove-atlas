@@ -11,6 +11,7 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - [**Search from every page**](../user/home.md#search): **Search** in the bar, or the key ++slash++, finds your artists, records, people, songs, labels, instruments, studios and pressing plants. No load is needed, except for the studios and the plants if your last one was before v0.19.0 ([#397](https://github.com/mark-me/groove-atlas/issues/397)).
+- [**Did you know?**](../user/home.md#did-you-know), on the first page: each day one sentence about your own collection, with its covers and the way to the page it comes from ([#398](https://github.com/mark-me/groove-atlas/issues/398)).
 
 ### 🔄 Changed
 

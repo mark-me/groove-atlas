@@ -160,6 +160,20 @@ class People(DBStorage):
         self._add_pictures([person])
         return person | {"qty_records": len(ids), "qty_artists": self.read_sql(sql).item()}
 
+    def without_own_record(self) -> list:
+        """Who plays on albums by others, and has none under their own name.
+
+        Returns:
+            list: Each their `id_artist`, `name_artist`, and the `records` of others that they play on, as `person` has them.
+        """
+        own = set(self.read_sql("SELECT DISTINCT id_artist FROM release_artists")["id_artist"])
+        people = {}
+        for credit in self._worked():
+            if credit["plays"] and not credit["is_own"] and credit["id_artist"] not in own:
+                person = people.setdefault(credit["id_artist"], {"id_artist": credit["id_artist"], "name_artist": credit["name_artist"], "records": set()})
+                person["records"].add(credit["id_release"])
+        return list(people.values())
+
     def _on_several(self) -> list:
         """Who is on several records of others, those on the most first, each with their `credits`."""
         people = {}

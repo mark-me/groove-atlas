@@ -47,6 +47,7 @@ SCREENS = {
     "open-stars": ("/?missed=release-70000", "#universe"),
     "growth": ("/?until=2021", "#universe"),
     "just-in": ("/", "#just-in"),
+    "did-you-know": ("/", "#did-you-know"),
     "forgotten": ("/", "#forgotten"),
     "search": ("/people", None),
     "artists": ("/artists?genre=Rock", None),
@@ -103,7 +104,7 @@ TYPED = {"search": "night"}
 # The screens that show a real collection when there is one, and where they are in it. Not those with
 # what it is worth, nor the settings
 OWN = {
-    "universe": "/", "galaxy": "/?album=1993722", "growth": "/?until=2021", "just-in": "/", "forgotten": "/", "search": "/people",
+    "universe": "/", "galaxy": "/?album=1993722", "growth": "/?until=2021", "just-in": "/", "did-you-know": "/", "forgotten": "/", "search": "/people",
     "artists": "/artists?genre=Rock",
     "records": "/collection_items?genre=Rock&style=Folk+Rock", "artist": "/artist/36665", "around": "/artist/36665#around",
     "work": "/artist/36665", "discover": "/discover", "radar": "/discover", "stack": "/discover",
