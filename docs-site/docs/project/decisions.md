@@ -28,7 +28,7 @@ A decision that a test checks names the test. The others are checked when a chan
 
 ### D3 · One owner, and guests who look {#d3}
 
-**Decided:** An installation shows one collection, of one Discogs account. It has one owner, with at most one password. The owner can set a second one, which all guests share: with that they look around, have a journey of their own and make sets, and change nothing else. What a guest may open is on a list, and the rest is closed. Until v0.24.0 is there, the app has the one password only.
+**Decided:** An installation shows one collection, of one Discogs account. It has one owner, with at most one password. The owner can set a second one, which all guests share: with that they look around, have a journey of their own and make sets, and change nothing else. What a guest may open is on a list, and the rest is closed.
 
 **Why:** It is an app to run at home, for one collection. At home there are guests, who should be able to enjoy it without being able to start a load or change the settings.
 

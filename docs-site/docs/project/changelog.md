@@ -8,7 +8,13 @@ What changed for who uses the app, the newest first.
 
 **Do I have to load my collection again?** Only when a release says so, in a block at its top. Without [a load](../user/connect-discogs.md#load) you keep all you had, and only what the block names is not there yet. Did you skip releases? Then the blocks of those count too, and one load is enough for all of them.
 
-## 🚧 Unreleased
+## 📦 v0.24.0 {#v0240}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2027-01-01
+
+With guests: let others look around in your collection, without giving them the keys.
 
 ### ✨ Added
 

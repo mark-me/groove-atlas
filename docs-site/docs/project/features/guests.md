@@ -6,7 +6,7 @@ icon: lucide/users
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Done | [#478](https://github.com/mark-me/groove-atlas/issues/478) | [Logging in](login.md) · [Settings in the app](settings.md) · [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) · [A trip through time](trip.md) · [D3](../decisions.md#d3) |
+| [v0.24.0](../changelog.md#v0240) | Released | [#478](https://github.com/mark-me/groove-atlas/issues/478) | [Logging in](login.md) · [Settings in the app](settings.md) · [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) · [A trip through time](trip.md) · [D3](../decisions.md#d3) |
 
 ## Why
 
@@ -81,49 +81,13 @@ It keeps out who should not change things by accident or out of curiosity. It is
 - **A link or a QR code** that logs a guest in. It would be the password, on paper.
 - **Sets or a journey of one guest alone.**
 
-## Done when
+## How it is built {#how}
 
-- [x] With the password for guests every page opens that is on the list, and every other address is refused, checked by a test that goes through all addresses of the app
-- [x] An address that is on neither list fails a test, so a new one is closed until someone chooses
-- [x] A guest sees no value and no price, and no button that would be refused, checked by a test
-- [x] The two passwords cannot be the same, and the one for guests needs the one of the owner, checked by a test
-- [x] Changing one password ends the logins with that one only, checked by a test
-- [x] Without a password for guests nothing changes, checked by a test
-- [x] A guest who flies, sets a course, begins a new log or travels through time changes nothing in the files of the owner, and the other way round, checked by a test
-- [x] The card on **Home** and the road in the sky are of who looks, checked by a test
-- [x] A guest can make a set, and change and remove only sets of guests. The owner can do so with all, checked by a test
-- [x] Sets from before are of the owner, checked by a test
-- [x] The user guide and the developer guide describe all of it, with which files there are
+- **The passwords** are `password` and `guest_password` in `settings.yml`, both as a hash. A file with one for guests and none for the owner, or with twice the same, cannot be used and opens nothing.
+- **Who it is** is asked at one place: `is_guest()` in `login.py`, also for the templates. The cookie keeps the proof of the password that fitted, and each request compares it with both.
+- **What a guest may open** is `FOR_GUESTS` in `login.py`, and what they may send something to is `CHANGED_BY_GUESTS`. A test goes through all addresses of the app and wants each on one of the lists.
+- **The journeys** are in `journey-guests.yml`, `course-guests.yml` and `trip-guests.yml`, next to those of the owner. What reads and writes them is told whose it is, and has no default for it.
+- **A set of a guest** has `guests: true` in `sets.yml`. Whose it is is looked at while the file is locked, so it cannot change in between. A version from before loses the mark, and then the set is yours.
+- **No browser keeps a page** once there is a password for guests, so going back after another login shows nothing of the owner.
 
-## How it could be built {#how}
-
-No new load is needed. In three tasks, in this order, so that nothing is ever more open than it should be:
-
-1. **The password** ([#479](https://github.com/mark-me/groove-atlas/issues/479)): a guest looks, and changes nothing at all. Until the next two are there, the explorer shows a guest the ways without keeping a log, and sets can be read.
-2. **A journey of their own** ([#480](https://github.com/mark-me/groove-atlas/issues/480)).
-3. **Sets** ([#481](https://github.com/mark-me/groove-atlas/issues/481)).
-
-### The login {#how-login}
-
-- **`guest_password`** is a new setting in `settings.yml`, a hash like `password`, and also made into one when someone writes it there by hand (`_hide_password`). No variable of the environment: those are only for the first time ([D9](../decisions.md#d9)).
-- **A file with a password for guests and none for the owner** cannot be used, and opens nothing. Otherwise a mistake in the name of the one would make everybody the owner.
-- **An older version of the app** does not know the setting and refuses the file, as it does with any new setting. Say so in the changelog.
-- **`page` in `login.py`** checks the password against both, and always both, so that the time it takes says nothing. The cookie keeps the proof of the one that fitted (`_proof`). `ask_password` compares it with both, and sets on `g` whether it is a guest.
-- **Who it is** is asked at one place, such as `is_guest()` in `login.py`, also as a global for the templates. Without a login everybody is the owner.
-- **The lists** are next to `OPEN` in `login.py`: the addresses by the name of their function, with the methods. The test goes through `app.url_map`.
-- **A script that is refused** gets a 403 with a sentence, and not the 401 that loads the page again: that would go round for ever.
-
-### What is kept {#how-files}
-
-- **`journey.py`, `course.py` and `trip.py`** each have one file with a fixed name. Give a guest a file of their own next to it: `journey-guests.yml`, `course-guests.yml` and `trip-guests.yml`. `Choices` can do that as it is, with another name.
-- **Pass on whose it is**, as an argument from the page, and do not let those modules ask the login: what reads and writes a file should also work where nobody is logged in, as in a test or in the worker.
-- **Mind who else reads the logbook**: the card on **Home** and the road in the sky, in `analytics/stars.py`. Nothing that `keep` holds may depend on who looks.
-- **A set gets `guests: true`** when a guest made it. `_check` in `sets.py` builds each set from the fields it knows, so add it there, or the next change loses it. An older version does lose it. Then the set is yours, which closes more and not less.
-- **Each change of a set** goes by `change` or `track` in `sets_page.py`. Check there whose set it is, inside `changing`, so that it cannot change in between.
-
-### The pages {#how-pages}
-
-- **The buttons for albums** are in `macro_cards.html` for nearly all pages, so most of it is one condition.
-- **The menu** is made from `PARTS`. The tab **Value** is left out for a guest.
-- **Links to the settings** are in about ten templates, most by `way_out` of `macro_nothing.html`.
-- **Pages must not be kept by a browser** from one login to the next: after logging out and in as a guest, going back may not show a price.
+The [developer guide](../../developer/web-app.md) has the rest.
