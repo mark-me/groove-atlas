@@ -90,7 +90,7 @@ def test_a_record_is_found_by_the_title_of_any_pressing_and_an_artist_once(db, c
     assert client.get("/person/5").headers["Location"] == "/artist/5"
 
 
-def test_what_was_searched_for_is_marked_as_it_is_written():
+def test_what_was_searched_for_is_marked_as_it_is_written(app_dir):
     from app_explorer.analytics.search import _marked
 
     def marked(name: str, *words: str) -> str:

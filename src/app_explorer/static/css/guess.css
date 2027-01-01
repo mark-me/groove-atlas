@@ -1,0 +1,217 @@
+/* Guess the record: the cover or the two records, and next to it the question with four answers */
+/* Below the bar, which stays in view */
+#guess {
+    scroll-margin-top: 5rem;
+}
+
+.guess-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 1rem 0;
+}
+
+.guess {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1.25rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-night);
+    color: #F1F5F6;
+}
+
+.guess-records {
+    width: 100%;
+    max-width: 22rem;
+}
+
+.guess-records.is-two {
+    display: grid;
+    gap: 1rem;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.guess-records img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: .375rem;
+    object-fit: cover;
+}
+
+.guess-records b,
+.guess-records span {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.guess-records b {
+    margin-top: .5rem;
+}
+
+.guess-records span {
+    color: #C6D3D8;
+}
+
+/* The blur goes by the width of the picture, so a large screen does not show more of it */
+.guess-cover {
+    container-type: inline-size;
+    overflow: hidden;
+    border: 4px solid var(--groove-yellow);
+    border-radius: .625rem;
+    background: var(--groove-night);
+}
+
+.guess-cover img {
+    border-radius: 0;
+    transition: filter .8s;
+}
+
+.guess-cover .is-step-0 {
+    filter: blur(13cqw);
+}
+
+.guess-cover .is-step-1 {
+    filter: blur(8cqw);
+}
+
+.guess-cover .is-step-2 {
+    filter: blur(4.5cqw);
+}
+
+.guess-cover .is-step-3 {
+    filter: blur(2cqw);
+}
+
+.guess-question h2 {
+    margin: 0 0 .5rem;
+    font-size: clamp(1.375rem, 1rem + 1.4vw, 2rem);
+}
+
+.guess-question h2:focus {
+    outline: none;
+}
+
+.guess-says {
+    margin: 0 0 1rem;
+    font-size: 1.125rem;
+}
+
+.guess-says a {
+    color: inherit;
+}
+
+.guess-options {
+    display: grid;
+    gap: .75rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.guess-option {
+    display: block;
+    min-height: 3rem;
+    padding: .625rem 1.125rem;
+    border: 2px solid var(--groove-teal);
+    border-radius: var(--panel-corners);
+    color: inherit;
+    font-size: 1.125rem;
+    line-height: 1.35;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.guess-option:hover {
+    border-color: var(--groove-yellow);
+}
+
+a.guess-option:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.guess-option b,
+.guess-option span,
+.guess-option i {
+    display: block;
+}
+
+.guess-option span {
+    color: #C6D3D8;
+    font-size: 1rem;
+}
+
+.guess-option i {
+    font-size: 1rem;
+    font-style: normal;
+}
+
+.guess-option.is-right {
+    border-color: var(--groove-yellow);
+    background: var(--groove-yellow);
+    color: var(--groove-night);
+}
+
+.guess-option.is-right span {
+    color: inherit;
+}
+
+.guess-option.is-wrong {
+    border-color: var(--groove-coral);
+    border-style: dashed;
+}
+
+.guess-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin: 0 0 1rem;
+}
+
+.guess-score {
+    margin: 0;
+    color: #C6D3D8;
+}
+
+@media (min-width: 768px) {
+    .guess {
+        gap: 2rem;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .guess-records {
+        max-width: none;
+    }
+}
+
+/* On a television, to read from the couch */
+@media (min-width: 1600px) {
+    .guess {
+        font-size: 1.25rem;
+    }
+
+    .guess-option,
+    .guess-says {
+        font-size: 1.625rem;
+    }
+
+    .guess-option span,
+    .guess-option i,
+    .guess-buttons .pill {
+        font-size: 1.25rem;
+    }
+
+    .guess-question h2 {
+        font-size: 2.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guess-cover img {
+        transition: none;
+    }
+}
