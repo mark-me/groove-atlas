@@ -63,6 +63,7 @@ SCREENS = {
     "next": ("/where_next", None),
     "evening": ("/evening", ".evening"),
     "set": ("/set/1", None),
+    "explorer": ("/explore/artist/1", None),
     "how-long": ("/how_long", ".how-long"),
     "guess": ("/guess?game=5", ".guess"),
     "shop": ("/in_the_shop?q=lanterns", None),
@@ -112,7 +113,7 @@ OWN = {
     "artists": "/artists?genre=Rock",
     "records": "/collection_items?genre=Rock&style=Folk+Rock", "artist": "/artist/36665", "around": "/artist/36665#around",
     "work": "/artist/36665", "discover": "/discover", "radar": "/discover", "stack": "/discover", "next": "/where_next",
-    "evening": "/evening?from_q=Miles+Davis&to_q=Portishead", "set": "/set/1", "how-long": "/how_long?time=45", "guess": "/guess?game=5", "shop": "/in_the_shop?q=Tom+Waits", "song": "/song/my-funny-valentine", "record": "/collection_item/380464", "close": "/collection_item/380464", "label": "/label/281", "connections": "/connections?artist=36665",
+    "evening": "/evening?from_q=Miles+Davis&to_q=Portishead", "set": "/set/1", "explorer": "/explore/artist/36665", "how-long": "/how_long?time=45", "guess": "/guess?game=5", "shop": "/in_the_shop?q=Tom+Waits", "song": "/song/my-funny-valentine", "record": "/collection_item/380464", "close": "/collection_item/380464", "label": "/label/281", "connections": "/connections?artist=36665",
     "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "instruments": "/instruments",
     "instrument": "/instrument/vibraphone", "duos": "/duos", "person": "/person/20661",
     "career": "/person/20661", "scenes": "/scenes", "family": "/family/231577", "styles": "/styles?style=Hard+Bop",
@@ -618,6 +619,10 @@ def shoot(base: str, names: list, own: bool = False) -> None:
             page.wait_for_timeout(2500 if name == "load" else 300)
             if not answer.ok or errors:
                 raise SystemExit(f"{name}: {address} answers {answer.status}. {' '.join(errors)}")
+            if name == "explorer":
+                # The stars come after the page, and the planets grow after that
+                page.wait_for_selector("#sky:not([hidden])")
+                page.wait_for_timeout(3000)
             if chosen:
                 page.locator(chosen).first.click()
                 page.mouse.move(0, 0)

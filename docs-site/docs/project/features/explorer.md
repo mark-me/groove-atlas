@@ -243,7 +243,7 @@ What places like these share, such as filling the screen, the way back and the s
 - [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
 - [ ] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
 - [ ] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
-- [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
+- [x] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [x] Without WebGL or JavaScript the panel is there, and the ways are links
 - [ ] It moves smoothly on a phone of a few years old
@@ -261,7 +261,7 @@ Each part is a task and a pull request of its own, in this order.
 | [The stars in the load](https://github.com/mark-me/groove-atlas/issues/442) | The universe in the database | Done |
 | [The ways and their sentences](https://github.com/mark-me/groove-atlas/issues/443) | Five ways from any album, in words | Done |
 | [A place in the app, without a sky](https://github.com/mark-me/groove-atlas/issues/444) | Someone can travel, with the panel and links alone | Done |
-| [The sky and the flight](https://github.com/mark-me/groove-atlas/issues/445) | The stars, the planets and the movement | In the trial |
+| [The sky and the flight](https://github.com/mark-me/groove-atlas/issues/445) | The stars, the planets and the movement | Done |
 | [The sound](https://github.com/mark-me/groove-atlas/issues/446) | What you hear, and the crossing | In the trial |
 | [On a phone](https://github.com/mark-me/groove-atlas/issues/447) | The sky with four buttons | In the trial |
 
