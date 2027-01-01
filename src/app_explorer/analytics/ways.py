@@ -27,7 +27,7 @@ LABEL_ALBUMS = 12
 # An unknown signal is far away, and an album that some people have
 SIGNALS, SIGNAL_HAS = 12, 8
 # In which order the ways are told
-ORDER = {"person": 0, "song": 1, "studio": 1, "label": 1, "home": 2, "signal": 3}
+ORDER = {"course": -1, "person": 0, "song": 1, "studio": 1, "label": 1, "home": 2, "signal": 3}
 KINDS = tuple(ORDER)
 
 # What a way has of where it leads
@@ -81,7 +81,7 @@ class Ways(DBStorage):
             dict | None: The way, as in `from_album`. None when nothing of that kind ties them.
         """
         way = {**to, "kind": kind, "person": id_artist, "at": at, "is_hidden": False}
-        if kind in ("person", "home", "signal"):
+        if kind in ("course", "person", "home", "signal"):
             on = self._on([at, to], [id_artist or 0])
             own = {row["id_star"] for row in self.read_sql("SELECT id_star FROM star_person WHERE id_artist = :id", id=id_artist or 0).to_dicts()}
             did = [on.get((_key(album), id_artist)) or ("made" if album["id_star"] in own else None) for album in (at, to)]

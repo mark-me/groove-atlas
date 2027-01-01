@@ -6,7 +6,7 @@ icon: lucide/route
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.23.0](../roadmap.md#v0230) | Planned | [#433](https://github.com/mark-me/groove-atlas/issues/433) | [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) |
+| [v0.23.0](../roadmap.md#v0230) | In progress | [#433](https://github.com/mark-me/groove-atlas/issues/433) | [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) |
 
 ## Why
 
@@ -79,7 +79,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 - [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
 - [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
 - [ ] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track or more than one, checked by a test
-- [ ] A course leads to its goal when there is a way, and says so when there is none, checked by a test
+- [x] A course leads to its goal when there is a way, and says so when there is none, checked by a test
 - [ ] A record that is not yours goes in a set only after you allow it, as in [Sets](sets.md), checked by a test
 - [ ] Everything can be done with the keyboard, and it works on a screen of 360 pixels wide
 - [ ] The user guide describes it
@@ -96,7 +96,9 @@ A journey is a story of one record leading to the next, and so is an evening as 
 
 - **A course** goes along people and albums, where a person on many records costs more than one on few. Without that, each course goes by way of Bob Dylan. Albums with more than twelve of your artists do not count, other than the one of the goal.
 
-It takes up to two seconds in the trial, with 132,000 artists.
+In the app igraph finds it in 0.04 seconds, and 0.12 at most, with 132,000 artists and 60 courses tried. The graph is made in 0.2 seconds, once after each load. Most are of two jumps, and the longest of these was of four.
+
+- **The course has the first of the five ways**, so there are still five.
 
 ### The sets
 

@@ -137,7 +137,7 @@ def test_back_during_a_flight_breaks_it_off(node, back_to):
             ship: new Ship(), places: new Float32Array([0, 0, 0, 90, 5, 40, -60, 0, 20]), picture: {{ setWays: nothing, setVisited: nothing }},
             planets: [], ways: [], words: part(), goal: part(), labels: part(),
         }});
-        const place = (nth, album) => ({{ star: {{ nth, id: nth }}, album, planets: [], belt: [], ways: [], road: [] }});
+        const place = (nth, album) => ({{ star: {{ nth, id: nth }}, album, planets: [], belt: [], ways: [], road: [], course: [] }});
         sky.show(place(0, 'master-1'));
         sky.fly({{ star: 1, name: 'Other', why: 'A reason' }});
         for (let n = 0; n < 60; n++) sky.ship.step(FRAME);

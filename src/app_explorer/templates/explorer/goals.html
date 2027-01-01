@@ -1,0 +1,7 @@
+{# The artists that were searched for, to set a course to #}
+{% from 'macro_cards.html' import records %}
+{% if found %}
+<ul class="explorer-found">
+  {% for one in found %}<li><button type="button" data-goal="{{ one.id_star }}"><b>{{ one.name }}</b> <small>{{ records(one.qty_own) if one.qty_own else 'Not in your collection' }}</small></button></li>{% endfor %}
+</ul>
+{% elif text %}<p>No star is called “{{ text }}”.</p>{% endif %}

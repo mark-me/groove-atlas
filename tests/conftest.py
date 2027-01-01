@@ -65,7 +65,7 @@ def load(app_dir, monkeypatch):
 
     for file in app_dir.glob("collection*"):
         file.unlink()
-    for name in ("hidden.yml", "shopping.yml", "trip.yml", "sets.yml", "journey.yml"):
+    for name in ("hidden.yml", "shopping.yml", "trip.yml", "sets.yml", "journey.yml", "course.yml"):
         (app_dir / name).unlink(missing_ok=True)
     return run
 
@@ -83,6 +83,19 @@ def records(load, monkeypatch):
         load(*found)
 
     return run
+
+
+@pytest.fixture
+def apart(monkeypatch):
+    """The made-up records have a bass player, a label and the titles of their tracks in common. Here only what a test says."""
+    release = fake_discogs._release
+
+    def made(id_release: int) -> dict:
+        data = release(id_release)
+        data["tracklist"] = [{"position": "A1", "type_": "track", "title": f"Track of {id_release}", "duration": ""}]
+        return data | {"labels": data["labels"] if id_release in fake_discogs.LABELS else []}
+
+    monkeypatch.setattr(fake_discogs, "_release", made)
 
 
 @pytest.fixture

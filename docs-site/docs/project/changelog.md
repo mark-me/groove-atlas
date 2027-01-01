@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**Set a course**](../user/explorer.md#course) in the explorer: name an artist, also one you do not have, and the next step to them is one of the ways ([#465](https://github.com/mark-me/groove-atlas/issues/465)).
+
 ## 📦 v0.22.0 {#v0220}
 
 <span class="md-tag">Release</span>

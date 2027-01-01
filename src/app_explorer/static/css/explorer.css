@@ -141,7 +141,7 @@ main .explorer-album h2::before {
 }
 
 .way,
-.explorer-found a {
+.explorer-found :is(a, button) {
     display: block;
     min-height: 2.75rem;
     padding: .625rem 1rem;
@@ -149,6 +149,12 @@ main .explorer-album h2::before {
     border-radius: 1rem;
     color: inherit;
     text-decoration: none;
+}
+
+.explorer-found button {
+    width: 100%;
+    background: none;
+    text-align: left;
 }
 
 .way {
@@ -159,13 +165,38 @@ main .explorer-album h2::before {
     border-style: dashed;
 }
 
-:is(.way, .explorer-found a):hover {
+:is(.way, .explorer-found a, .explorer-found button):hover {
     border-color: var(--groove-yellow);
 }
 
-:is(.way, .explorer-found a, .explorer-planets a, .explorer-log summary):focus-visible {
+:is(.way, .explorer-found a, .explorer-found button, .explorer-planets a, .explorer-log summary):focus-visible {
     outline: 3px solid #FFFFFF;
     outline-offset: 2px;
+}
+
+.explorer small.is-course {
+    color: var(--groove-teal);
+}
+
+.explorer-course {
+    margin: .75rem 0;
+    padding-left: .75rem;
+    border-left: 3px solid var(--groove-teal);
+}
+
+/* The window to choose an artist in */
+.explorer-window {
+    width: min(32rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 1.25rem;
+    border: 1px solid var(--groove-line);
+    border-radius: var(--panel-corners);
+    background: var(--groove-panel);
+    color: inherit;
+}
+
+.explorer-window::backdrop {
+    background: #040B12B0;
 }
 
 .explorer .is-lit {
@@ -301,6 +332,11 @@ main .explorer-album h2::before {
     border-style: dashed;
     border-color: var(--groove-coral);
     color: var(--groove-coral);
+}
+
+.sky-way.is-course {
+    border-color: var(--groove-teal);
+    color: var(--groove-teal);
 }
 
 .sky-planet {
@@ -488,7 +524,8 @@ main .sky-flight h2::before {
     color: var(--bs-secondary-color);
 }
 
-.sound-problem {
+.sound-problem,
+.explorer-wrong {
     color: var(--groove-coral);
 }
 
