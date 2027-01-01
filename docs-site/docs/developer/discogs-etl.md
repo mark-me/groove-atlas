@@ -154,6 +154,7 @@ In this order:
 | `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
 | `DeriveFamilies` | `family`, `family_artist`, `family_person` and `family_tie`: [the families](#families), artists tied by members who went between them |
 | `DeriveSongs` | `song` and `song_track`: [the songs](#songs) that are there by more than one artist |
+| `DeriveStars` | `star`, `star_person`, `star_album` and `star_tie`: [the stars of the explorer](#stars), every artist with an album that one of yours is on |
 
 ### The names of one artist {#same-artist}
 
@@ -291,6 +292,17 @@ A family has the id of the artist with the most albums, and that of another arti
 2. **The writers**: those of the track, or else those named with the whole record. They are compared by their last names, as Discogs has "Rodgers & Hart" as someone else than each of them.
 3. **The songs**: albums that share a writer are one song. With one song of that title, the albums without a writer go below it; with several, they are a page by themselves.
 4. **By others**: only a song that two albums by different artists have is kept.
+
+### The stars of the explorer {#stars}
+
+`DeriveStars` makes them from `artist_masters` and the credits of your records, so it asks nothing of Discogs. `star_places.py` has the rules for where a star is, without a database. What they mean is in [the design](../project/features/explorer.md).
+
+1. **Who can be on an album** is in `star_person`: your artists, each with their star, and who plays on your records.
+2. **The albums** are in `star_album`, each at one star: that of the first of your artists it is by, or else of the name that Discogs has for it. An album by others comes without the number of its artist, so the number of a star is made of its name.
+3. **The ties** are in `star_tie`: who is on an album at the star of someone else. Who `plays` on it is that, whatever else they did.
+4. **The places**: your own artists by their galaxy on **Home**, all others in the direction of those they are tied to. A star that was there keeps its place, and its number. So the explorer and its logbook find everyone back after a load.
+
+Two loads of the same collection give exactly the same: what differs is chosen by the smallest, never by any, and what looks like chance follows from the number of the star. With 1,412 albums there are 133,000 stars, 416,000 albums and 441,000 ties, which takes about 6 seconds and 53 MB.
 
 ## 🌍 Asking Wikidata {#places}
 

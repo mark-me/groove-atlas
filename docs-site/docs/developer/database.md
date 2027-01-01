@@ -90,6 +90,10 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `family_tie` | On which albums of an artist a person of the family plays | [Families](../user/connections.md#families) |
 | `song` | The songs by more than one artist, with who wrote them (a name on each line), and the title as it is compared. `key` is what their address has | [Songs](../user/play.md#songs) |
 | `song_track` | The tracks that are one of those songs, on every pressing. `place` is that among the tracks of the release, `is_shown` the one that stands for its album | [Songs](../user/play.md#songs) |
+| `star` | The artists in the explorer, yours first (`nth`): with how many records of theirs you have, how many of your artists they are tied to, their year, their genre and their place. `id_star` follows from the name | The explorer |
+| `star_person` | Who can be on an album there, with the star that is their own. Of who only plays on your records that is none | The explorer |
+| `star_album` | The albums there, each at one star, by the `type` and the id at Discogs | The explorer |
+| `star_tie` | Who is on an album at the star of someone else, and as what (`kind`) | The explorer |
 
 How they are made is in [Loading from Discogs](discogs-etl.md#deriving).
 
