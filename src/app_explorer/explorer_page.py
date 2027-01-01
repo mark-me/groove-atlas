@@ -8,10 +8,10 @@ from app_explorer.analytics.sky import Sky
 from app_explorer.analytics.sound import Sound
 from app_explorer.analytics.stars import Stars
 from app_explorer.analytics.ways import KINDS, QTY_WAYS, Ways
+from app_explorer.asked_albums import album_at_discogs
 from app_explorer.course import CourseError, follow, load_course, set_course
 from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
-from app_explorer.settings import load_installation, load_settings
-from app_explorer.settings_page import discogs, use_keys
+from app_explorer.settings import load_installation
 from log_config import logging
 
 logger = logging.getLogger(__name__)
@@ -22,9 +22,6 @@ file_db = load_installation()["db_file"]
 QTY_STOPS = 50
 # How you can come to an album without a way that ties it. Another album of the same star is no stop of its own
 CHOSEN = ("start", "chosen", "back")
-
-# The videos that Discogs gave with an album, by its type and id, until the app starts again
-_videos = {}
 
 
 def is_part() -> bool:
@@ -146,18 +143,8 @@ def sound(type_album: str, id_album: int):
 
 
 def _ask_videos(type_album: str, id_album: int) -> list | None:
-    """Asks Discogs for the videos of an album, once for each. None when it does not answer."""
-    key = type_album, id_album
-    if key not in _videos:
-        use_keys(load_settings())
-        found = discogs.album(type_album, id_album)
-        if found is None:
-            return None
-        _videos[key] = [
-            {"url_video": video.get("uri"), "title": video.get("title"), "duration": video.get("duration")}
-            for video in found.get("videos") or [] if video.get("embed", True)
-        ]
-    return _videos[key]
+    found = album_at_discogs(type_album, id_album)
+    return found and found["videos"]
 
 
 @blueprint.route("/star/<int:id_star>", methods=["GET", "POST"])

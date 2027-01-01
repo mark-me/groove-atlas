@@ -6,11 +6,16 @@ from flask import Blueprint, abort, make_response, render_template, request, url
 
 from app_explorer import sets
 from app_explorer.analytics import Sets
+from app_explorer.analytics.sets import as_heard, heard_track
+from app_explorer.asked_albums import album_at_discogs
 from app_explorer.sets import GoneError, SetsError
 from app_explorer.settings import load_installation
 from log_config import logging
 
 logger = logging.getLogger(__name__)
+
+# No title of a video is longer
+MOST_LETTERS = 200
 
 blueprint = Blueprint("sets", __name__)
 
@@ -110,14 +115,16 @@ def track():
     """The window to choose a track in, and with POST what was chosen in it.
 
     Both have the record (`type` and `id`) and can have the `set`, and the track it goes `before` or the one it comes
-    `instead_of`. The window can have the `place` of the track to start with. POST has the `place` that was chosen, and
+    `instead_of`. The window can have the `place` of the track to start with, or the title of the video that was `heard` and how many
+    `seconds` that is: it then starts with the track that the title names, and has the video itself as the last choice. POST has the `place` that was chosen, and
     `allow` when a record that is not yours can be in this set from now on.
     """
     file_db, asked = _file_db(), request.values
     reader = Sets(file_db=file_db)
-    record = reader.record(asked.get("type", ""), asked.get("id", 0, type=int))
+    record = reader.record(asked.get("type", ""), asked.get("id", 0, type=int), album_at_discogs)
     if record is None:
-        abort(404)
+        return _answer("The tracks of this record cannot be had now, as Discogs does not answer or has none.", 404)
+    heard, found = _add_heard(record)
     there, place = list(reversed(sets.load_sets(file_db))), asked.get("place", type=int)
     id_set, instead_of = asked.get("set", type=int), asked.get("instead_of", type=int)
     if "set" not in asked:
@@ -141,11 +148,23 @@ def track():
             return render_template("sets/added.html", one=sets.set_of(file_db, id_set), track=new), 200, {"HX-Trigger": "set-changed"}
     if place is None and old:
         place = next((at for at, one in enumerate(record["tracks"]) if sets.same_track(one, old)), None)
+    if place is None:
+        place = found
     return render_template(
-        "sets/window.html", record=record, others=reader.by_same(record["type"], record["id"]), sets=there, id_set=id_set, place=place,
+        "sets/window.html", heard=heard, seconds=asked.get("seconds", type=int), found=found, record=record, others=reader.by_same(record["type"], record["id"]), sets=there, id_set=id_set, place=place,
         before=asked.get("before", type=int), instead_of=instead_of, old=old, problem=problem,
         needs_leave=not record["is_yours"] and not (chosen and chosen["others"]),
     )
+
+
+def _add_heard(record: dict) -> tuple[str, int | None]:
+    """Adds the video that was `heard` to the tracks to choose from. Gives its title, and the place of the track that it names."""
+    heard = request.values.get("heard", "").strip()[:MOST_LETTERS]
+    if not heard:
+        return "", None
+    found = heard_track(heard, record["tracks"], record["by"], record["title"])
+    record["tracks"].append(as_heard(heard, request.values.get("seconds", type=int), record))
+    return heard, found
 
 
 def _page(id_set: int, template: str):

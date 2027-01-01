@@ -1,4 +1,5 @@
 {% extends 'explorer/full.html' %}
+{% import 'sets/macro_sets.html' as set_macro with context -%}
 {% block inside %}
 {# What you hear, for sound.js. The video stays in view, as YouTube asks #}
 <section class="explorer-sound" id="sound" aria-label="What you hear" hidden>
@@ -8,6 +9,7 @@
   <p class="sound-buttons">
     <button type="button" class="pill" data-quiet>Quiet</button>
     <button type="button" class="pill" data-next hidden>Next</button>
+    <button type="button" class="pill" data-add hidden aria-label="Add what you hear to a set">Add to set</button>
     <label>Loudness <input type="range" min="0" max="100" step="5" /></label>
   </p>
 </section>
@@ -29,4 +31,5 @@
   <div id="goals" aria-live="polite"></div>
   <p class="explorer-wrong" id="course-problem" role="alert"></p>
   <p class="explorer-buttons"><button type="button" class="pill" data-close>Close</button></p>
-</dialog>{% endblock %}
+</dialog>
+{{ set_macro.window() }}{% endblock %}

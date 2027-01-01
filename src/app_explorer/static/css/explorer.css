@@ -681,6 +681,18 @@ main .sky-flight h2::before {
         display: none;
     }
 
+    /* Next to each other, below a video that can be no smaller */
+    .has-sky [data-sheet] .sound-buttons {
+        flex-wrap: nowrap;
+        gap: .25rem;
+    }
+
+    .has-sky [data-sheet] .sound-buttons .pill {
+        padding-right: .5rem;
+        padding-left: .5rem;
+        white-space: nowrap;
+    }
+
     /* Closed, once the track has faded */
     .has-sky [data-sheet] .explorer-sound.is-quiet:has(.sound-screen:empty) {
         width: auto;

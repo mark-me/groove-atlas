@@ -71,6 +71,15 @@ Is there an artist you want to get to? **Set a course**, below the ways, finds a
 - **No known way** means that nobody Discogs knows of ties the two, from where you are.
 - **When you arrive** it says in how many jumps. Going on ends the course, and **Drop the course** does that at any time.
 
+## 🎚️ Add to a set {#sets}
+
+A journey is one record leading to the next, and so is an evening behind the turntable. On your way you can put tracks in [your sets](play.md#sets).
+
+- **Add to a set**, at the album where you are, shows its tracks. The one you hear says so.
+- **Add to set**, at the sound, is for what you hear. That is often on another record than the one where you are, and it goes in with that record.
+- **Which track is it?** The title of a video is free text, so the window asks. The track it names is chosen already, and when that is not clear, none is. The last choice is the name of the video, for a track that is not on your pressing.
+- **A record you do not have** goes in once you allow that for the set, as one to find.
+
 ## 📱 On a phone {#phone}
 
 The sky fills the screen, with four buttons at the bottom.
@@ -79,6 +88,7 @@ The sky fills the screen, with four buttons at the bottom.
 - **Record** has the album where you are and the others of the artist.
 - **Ways** has the five ways, each with its reason, and your course.
 - **Menu** has the other buttons and the logbook.
+- **To a set** is for what you hear.
 - **Close video** gives its room to the sky. It is then silent too, as YouTube allows no sound without its picture. **Show video** brings it back, and your choice is kept.
 
 ## 📓 The logbook {#logbook}

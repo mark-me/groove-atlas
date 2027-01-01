@@ -270,15 +270,15 @@ def videos(app_dir):
 @pytest.fixture
 def asked(app_dir, monkeypatch):
     """What Discogs is asked for, and what it answers: `asked.answer`."""
-    from app_explorer import explorer_page
+    from app_explorer import asked_albums
 
     class Asked(list):
         answer = None
 
     asked = Asked()
-    monkeypatch.setattr(explorer_page, "_videos", {})
-    monkeypatch.setattr(explorer_page, "use_keys", lambda settings: None)
-    monkeypatch.setattr(explorer_page.discogs, "album", lambda *key: asked.append(key) or asked.answer)
+    monkeypatch.setattr(asked_albums, "_answers", {})
+    monkeypatch.setattr(asked_albums, "use_keys", lambda settings: None)
+    monkeypatch.setattr(asked_albums.discogs, "album", lambda *key: asked.append(key) or asked.answer)
     return asked
 
 
@@ -298,7 +298,7 @@ def test_of_an_artist_you_have_the_best_known_track_plays(universe, client, vide
     assert [track["id"] for track in found][0] == "ccccccccccc"
     # Each track once, and not the whole album
     assert not {"bbbbbbbbbbb", "ddddddddddd"} & {track["id"] for track in found}
-    assert found[0] | {"title": ""} == {"id": "ccccccccccc", "title": "", "start": 35, "album": "Fourth", "by": "Solo", "who": "Solo", "is_new": False}
+    assert found[0] | {"title": ""} == {"id": "ccccccccccc", "title": "", "start": 35, "album": "Fourth", "by": "Solo", "who": "Solo", "is_new": False, "type": "master", "id_album": 114, "seconds": 300}
     assert found[1]["start"] == 20 and asked == []
 
 

@@ -11,6 +11,7 @@ What changed for who uses the app, the newest first.
 ### ✨ Added
 
 - [**Set a course**](../user/explorer.md#course) in the explorer: name an artist, also one you do not have, and the next step to them is one of the ways ([#465](https://github.com/mark-me/groove-atlas/issues/465)).
+- [**Add to a set**](../user/explorer.md#sets) in the explorer: put a track of the album where you are, or the one you hear, in one of your sets. The window chooses the track that the title of the video names ([#466](https://github.com/mark-me/groove-atlas/issues/466)).
 
 ## 📦 v0.22.0 {#v0220}
 

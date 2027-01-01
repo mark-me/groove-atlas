@@ -5,6 +5,8 @@ import { narrow } from './sheets.js';
 
 const STEP = 60;
 const [QUIET, LOUD] = ['explorer-quiet', 'explorer-loud'];
+// The address of the window to choose the track in that a video is of
+const windowFor = ({ type, id_album: id, title, seconds }) => `/set_track?${new URLSearchParams({ type, id, heard: title, ...(seconds && { seconds }) })}`;
 const PROBLEMS = { late: PRESS_PLAY, fails: 'No track of this one plays here.', refuses: NO_TRUST };
 
 function element(kind, text) {
@@ -47,6 +49,12 @@ export class Sound {
             this.crossing.step(now - last);
             last = now;
         }, STEP);
+    }
+
+    // The window for an album, when what you hear is of that. Null when it is of another one
+    windowOf({ type, id }) {
+        const track = this.state?.isQuiet || this.isSecret ? null : this.state?.track;
+        return track && track.type === type && String(track.id_album) === id ? windowFor(track) : null;
     }
 
     // You go somewhere else
@@ -99,9 +107,13 @@ export class Sound {
         this.root.querySelector('.sound-track').replaceChildren(...words);
         this.root.querySelector('.sound-problem').textContent = PROBLEMS[problem] ?? '';
         this.root.querySelector('[data-next]').hidden = !hasNext;
+        const add = this.root.querySelector('[data-add]');
+        add.hidden = isQuiet || !track || this.isSecret;
+        if (track) add.dataset.setWindow = windowFor(track);
         this.root.classList.toggle('is-quiet', isQuiet);
         // On a phone the video takes the room of the sky, so there it goes too. YouTube allows no sound without it
         const [off, on] = narrow.matches ? ['Close video', 'Show video'] : ['Quiet', 'Sound on'];
         this.root.querySelector('[data-quiet]').textContent = isQuiet ? on : off;
+        add.textContent = narrow.matches ? 'To a set' : 'Add to set';
     }
 }
