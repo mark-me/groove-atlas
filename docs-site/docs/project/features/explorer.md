@@ -23,7 +23,7 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 ![A star in the middle with nine album covers on their orbits around it and a belt of dots outside them, five numbered ways leading off, and a panel with the album and the ways to go](../../images/sketches/explorer.webp){ loading=lazy }
 
 - **You land on an album.** A panel says what it is, whether you have it, and who is on it.
-- **From there about five ways lead on**, each with its reason: "Harvey Brooks plays on Bitches Brew, and on In My Own Time". One of them is an **unknown signal**, far away, that does not say who it is.
+- **From there about five ways lead on**, each with its reason: "Harvey Brooks plays bass on records by Miles Davis and by Karen Dalton". One of them is an **unknown signal**, far away, that does not say who it is.
 - **You hear where you are.** On the way, the one track becomes the other.
 - **Every star you were at stays lit**, with a line along the way you came.
 - **Keep this record** is for what you want to have. It comes home with you.
@@ -32,7 +32,7 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 - **See it all** shows the whole universe, with your records in its middle.
 - **The road travelled** shows your whole journey from a distance: a red line through the universe, along every star you were at, and next to it the logbook with the same stops as a list. Look around in it, go back to one of them, or go on where you were.
 
-![During a flight: the star it goes to has a ring with its name, and above it is the reason for this way](../../images/sketches/explorer-flight.webp){ loading=lazy }
+![During a flight: the star it goes to has a ring with its name, and below it is the sentence with what ties the two records, and their titles](../../images/sketches/explorer-flight.webp){ loading=lazy }
 
 ![The whole universe from a distance: a cloud of small stars in the colours of their genres, with the names of a few of your own artists in the middle](../../images/sketches/explorer-all.webp){ loading=lazy }
 
@@ -83,8 +83,47 @@ The pictures are of the trial with a real collection, and the covers are blurred
 
 - **Which people come first**: who is on few records tells more than who is on thousands, who plays tells more than who is only named, and an album with several of your artists on it comes before one with a single one. A part of it is chance, or it would always be the same five.
 - **Not where you were lately**, and each way to another artist. **Other ways** gives another five.
-- **The reason is true.** "Plays on" is only there when Discogs says that someone plays or sings ([D5](../decisions.md#d5)). For albums you do not have it does not say, so there it is "is credited on": that can also be the writer of a song.
+- **The reason is true**, and says no more than Discogs does: see [The sentences](#sentences).
 - **You choose, and the ship does not learn.** It has no idea of your taste, and does not try to have one.
+
+### The sentences {#sentences}
+
+The sentence is what you read during the flight, and what ties the two records. It is there as well at the ways, in the panel after the landing, and in the logbook, so it has to be clear in each place by itself.
+
+- **It names people, not titles**: who it is about, what they do, and whose records they are. The titles are on a line of their own under it, in italics: "From *Bitches Brew* to *In My Own Time*". A long title in the middle of a sentence hides where it begins and ends.
+- **It says what someone does**, when Discogs says so: "plays bass on", "sings on", "produced", "has a track on".
+
+**What the artists are to each other comes first**, and who happens to play on both after that:
+
+| What ties the artists | The sentence |
+| --------------------- | ------------ |
+| A group with the name of its leader | Gil Evans And His Orchestra is the group of Gil Evans |
+| Two names | Will Oldham and Bonnie "Prince" Billy are two names of the same artist |
+| One is in the other | Kristin Hersh has been in Throwing Muses |
+| Someone was in both | Kim Deal has been in both Pixies and The Breeders |
+
+The tie of the two records is then a second line, as the surprise: "Also: Milt Hinton plays bass on records by Gil Evans and by Gil Evans And His Orchestra". That line is not there when it is about someone the first one names already. Of more than two people who were in both, the sentence names two: first who a group is named after, then whom you have, then who is on most of your records. It is "has been in", as Discogs does not reliably say who still is.
+
+In the trial this is so for about one way in thirteen. All others have only the tie of the records:
+
+| What ties the records | The sentence |
+| -------------- | ------------ |
+| The same on both | Harvey Brooks plays bass on records by Miles Davis and by Karen Dalton |
+| Something else on each | Bennie Maupin plays bass clarinet on a record by Miles Davis, and tenor saxophone on one by Lee Morgan |
+| The artist you are at, as a guest | Chet Baker plays trumpet on a record by Lee Konitz |
+| A guest, and now their own record | Lee Morgan plays trumpet on a record by Art Blakey & The Jazz Messengers, and made this one |
+| A song, with a writer in common | … and … both recorded the song "…" |
+| A title, with the writer of one not known | Guns N' Roses and Bob Dylan both have a track called "Knockin' On Heaven's Door" |
+| A studio | Mitski and Tom Waits both recorded at Sunset Sound |
+| A label | Lou Reed and Throwing Muses both have a record on the label Sire |
+| An unknown signal, until you are there | John Cale produced a record there |
+
+- **"Is in the credits of"** is for when Discogs does not say what someone did, as for most records you do not have. On your own records it can often be "wrote a song on".
+- **When it is known for one of the two only** that someone plays an instrument, it says "is on records by" both.
+- **The same title with other writers is another song**, and no way.
+- **When someone is on another record by the artist** than the one you are at, the line with the titles has that record, and says "also by" the artist.
+- **Of a record by more than three names** the sentence has the first "and others".
+- **It is in the lower half of the picture**, clear of the star you fly to most of the time. While the two meet, the name at the star goes away, as the sentence has it too.
 
 ### The flight
 
@@ -105,7 +144,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **Only the place you chose last is heard.** An answer that comes in late, for a place you have left again, is dropped.
 - **Without a flight**, to another planet of the same star or with **Next**, the two cross in about four seconds.
 - **A track starts about half a minute in**, and a short one a little earlier, so the crossing is into the music and not into a silent beginning.
-- **Of an artist you have, their best known track** among the videos of your own records. **Of an album you do not have, a track of that album.** When there is no video of it, you hear who you travel along with, on a record of your own.
+- **Of an artist you have, their best known track** among the videos of your own records, whatever album of theirs you land on. A record by two artists counts for both: for Ben Webster that is one under the name of Gerry Mulligan. Without a video with your pressing, Discogs is asked for those of the album. **Of an album you do not have, a track of that album.** When there is no video of it, you hear who you travel along with, on a record of your own.
 - **Which one is the best known** Discogs does not say. What tells it is whether a single or an album has that name and how many people have it, and how many others play it. Live versions, whole albums and covers go to the end. For about 140 artists the track is in a list that comes with the app.
 - **The video stays in view**, as YouTube asks. **Quiet** turns the sound off, and that is kept.
 
@@ -170,9 +209,33 @@ A journey is a story of one record leading to the next, and so is an evening as 
 | Marking a star | It is a record that you want to have, not an artist |
 | Turning the old track down at departure, and the new one up on arrival | Two loose tracks with a gap. It has to be one movement, as the flight |
 | A crossing by the clock, that starts once the new track plays | It came too late: the old track was still loud halfway, and the two crossed around and after the arrival |
+| A reason with the titles of the albums in it, as "Gary Grant plays on All Maps Welcome, and on Random Access Memories" | It was right, but you had to know whose albums those are, and long titles ran through the sentence |
+| "Is credited on", "a guest on another album here", "Here is their own music" | Words of the data, not of a story |
+| Any tie as the reason, by chance | From Gil Evans to his own orchestra it said that Milt Hinton plays bass with both. True, and not why they belong together |
 | A logbook apart from the map | Twice the same journey, and a button more |
 | Adding what you hear to a set at once | The title of a video is not always that of a track, so the wrong name went in and could not be changed |
 | Flying to a light as soon as it is chosen | You end up with someone you did not mean |
+
+## Its place in the app {#place}
+
+This is advice, not decided yet.
+
+The pages of the app answer a question: you look something up, and go on. The explorer is somewhere you are for a while. [A trip through time](trip.md), [Guess the record](guess-the-record.md) and the turntable are like that too. So it is no page between the others, but a place with a door.
+
+- **It fills the screen**, without the menu. One button, and Escape when nothing is open, leads back to the page you came from. It remembers where you were.
+- **The doors are where you get curious**, more than in a menu: **Fly from here** on the page of an artist and of a record, at a star of [the universe](universe.md) on **Home**, and in [the search](search-everywhere.md). On **Home** there is also **Go on with your journey** once there is one.
+- **It leads back into the app as well**: from a star to the page of the artist, from a planet to that of the record, and **Keep this record** puts it on [In the shop](in-the-shop.md).
+- **The menu of v0.20.0 stays as it is.** [Play](play.md) has its five tabs, and that is the most.
+- **Two universes stay two.** On **Home** a star is an album of yours: that is home, seen from above. Here a star is an artist, and you leave. It needs a name of its own; "The explorer" will do until there is a better one.
+- **Sets do not belong to the explorer only.** Someone who never flies wants to put an evening together too, from the page of a record or from [An evening](an-evening.md). So they are a part of the app, and the explorer is one way to fill them.
+
+It is too much for one release. In this order each is of use by itself:
+
+1. **Sets and the turntable**, with **Add to a set** on the page of a record. It needs no universe, and nothing of Discogs.
+2. **The explorer**: the flight, the ways with their sentences, the sound, the logbook and **Keep this record**.
+3. **The road travelled**, a course, and adding to a set on your way.
+
+What places like these share, such as filling the screen, the way back and the sound that goes on, is best made once, with the first of them that needs it.
 
 ## Not included
 
@@ -185,8 +248,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 ## Open questions
 
 - **Does it keep pulling?** The first journeys felt like travelling and led to music worth keeping. Whether that is still so after ten of them decides if it is built.
-- **Where is it in the menu?** [Play](play.md) has its five tabs, which is the most. The advice is no tab: a way out from the universe on **Home**, and from the page of an artist, to a page that fills the screen.
-- **Two universes?** On **Home** a star is an album, and here an artist. The advice is to let the one lead to the other, and to give this one a name of its own.
+- **Does it ask too much of Discogs?** Landing on an album you do not have is one question. Whether that fits the terms belongs with [#361](https://github.com/mark-me/groove-atlas/issues/361).
 - **A small collection**: from how many records is there enough around it?
 - **Records to find in a set**: should they go on the list of [In the shop](in-the-shop.md) by themselves? Advice: no, offer it with one button.
 - **On a phone** the panel and the video leave little of the sky.
@@ -194,6 +256,10 @@ A journey is a story of one record leading to the next, and so is an evening as 
 ## Done when
 
 - [ ] Every way has a reason that is right, checked by a test
+- [ ] Each kind of way gives its sentence of [the table](#sentences), also when a role or a writer is not known, checked by a test
+- [ ] When the artists themselves are tied, that is the first line, and the tie of the records the second, checked by a test
+- [ ] At an artist you have, a track of a record of yours plays when there is one, also when theirs is the second name on it, checked by a test
+- [ ] The sentence of an unknown signal does not give away its name, checked by a test
 - [ ] No artist is there twice under the ways, and none where you are, checked by a test
 - [ ] A star has the same place after a load that added others, checked by a test
 - [ ] The logbook and what you kept are there after a load, checked by a test
@@ -242,6 +308,26 @@ It belongs at the end of a load, with the rest that is derived.
 - **The trial numbers its stars in their order, and scatters them by chance.** Both change with a load. In the app the number and the scatter have to follow from the name, or the logbook leads to someone else.
 - **A place in the picture**: the direction is half that of the artist with the most ties and half the mean of all, or who knows many is always in the middle. The distance shrinks with the number of ties to the power 0.62.
 - **A course** goes along people and albums, where a person on many records costs more than one on few. Without that, each course goes by way of Bob Dylan. Albums with more than twelve of your artists do not count, other than the one of the goal.
+
+### The words
+
+- **What someone plays** is in the roles of `release_credits` and `release_track_artists`. `instruments.py` knows which are instruments; take the one that is there most often. In the trial it was known for nine in ten of those on your own records.
+- **What artists are to each other** is in `artist_members`, `artist_groups` and `artist_aliases`. A load has them for the artists you have only, so between two artists you do not have it is not known.
+- **An album has one star in the trial**, the first name on it. In the app `release_artists` has all. Of 735 artists in the collection 134 had no track of their own before the second name counted too, and 58 after that. Those have no video with the pressing, and not all have one with the album.
+- **Who wrote a song**: `wrote()` in `roles.py`, and the last names as in [The same song](same-song.md).
+- **Keep what ties them, not only the sentence**: the person, what they do on each record and both records. Then the wording can change without a journey that is stored being left with the old one. The trial stores the sentence.
+
+| Tried on 1,831 ways from 370 records | |
+| ------------------------------------ | --- |
+| Length of a sentence, in the middle | 78 characters |
+| 95 in 100 are shorter than | 116 characters |
+| With "is in the credits of" | 6 in 10 |
+
+| Pairs of records with a track of the same title | |
+| ----------------------------------------------- | --- |
+| The same song, by a writer in common | 772 |
+| A writer not known | 3,269 |
+| Another song | 13 |
 
 ### The picture
 
