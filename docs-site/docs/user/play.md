@@ -6,13 +6,13 @@ icon: lucide/play
 
 **What shall I play?** All of **Play** is about records you have. It does not play them: that is up to you and your turntable. It has five tabs:
 
-- **[An evening](#evening)** goes from one artist to another.
+- **[An evening](#evening)** goes from one artist to another, or has [your own sets](#sets).
 - **[How long?](#how-long)** finds a record for the time you have.
 - **[Songs](#songs)** has the songs you have by more than one artist.
 - **[A trip through time](#trip)** has one record for each year of your music.
 - **[Guess the record](#guess)** is a game for when there are guests.
 
-With few records, an evening, a time or a trip cannot always be made. Then that tab is not there.
+With few records, a time or a trip cannot always be made. Then that tab is not there. Without an evening from one artist to another, its tab has only your sets.
 
 ## 🌙 An evening of records {#evening}
 
@@ -26,6 +26,23 @@ Choose the artist to start with and the one to end with, and the tab **An evenin
 - **No evening?** Often nothing else of yours is close to the records of one of the two. Choose someone else.
 - **Before you choose**, it has the evening of today, between two artists you have many albums of.
 - **Keep it**: the address has the two artists, and gives the same evening until a load.
+
+## 🎛️ Your sets {#sets}
+
+**Your sets**, at the top of **An evening**, are evenings behind your own turntable, track by track. The app makes the list; you play the records.
+
+- **Add a track** by looking for it in the set, or with **Add to a set** on the page of a record.
+- **The order is yours**: drag a track by the dots in front of it, or choose **Earlier** or **Later**. **Change** puts another track in its place.
+- **Records you do not have** can be in it when you turn on **Also records I do not have**. They are marked **to find**.
+- **At the turntable** is the list for the evening itself, large, with the records to take from your shelf. Tick off what you have played. The ticks are gone when you close the page.
+
+Your sets are in [`sets.yml`](installation.md#storage), next to your collection. A load leaves them alone.
+
+### What a set says {#set-says}
+
+- **When it ends** follows from when it starts. A time with "±" is about right: of some tracks only the length of a video is known, and without any a track counts as four minutes.
+- **Between two tracks** is what ties their records, such as "Wilbur Ware plays bass on both". Discogs seldom says who is on one track.
+- **Something in between** looks for records of yours that are tied to both.
 
 ## ⏱️ How long do you have? {#how-long}
 

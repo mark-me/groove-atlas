@@ -123,14 +123,14 @@ def test_only_times_that_something_fits_are_there(shelf, client):
     assert shown(client.get("/how_long?time=30&without=3001-x").text) == {3001: "29 minutes"}
 
 
-def test_each_has_a_tab_when_it_is_there(shelf, client):
+def test_it_has_a_tab_of_its_own(shelf, client):
     db = shelf({3000 + i: ([500 + i], [("1", "43:00")]) for i in range(5)})
     db.execute_sql("DELETE FROM album_close")
 
-    # Too few records are close for an evening
-    assert client.get("/evening").location == "/how_long"
+    # Too few records are close for an evening, which then has your sets
+    assert client.get("/evening").location == "/sets"
     page = client.get("/how_long").text
-    assert re.search(r'<a href="/how_long"[^>]*aria-current="page"', page) and '<a href="/evening"' not in page.partition('class="part-tabs"')[2].partition("</nav>")[0]
+    assert re.search(r'<a href="/how_long"[^>]*aria-current="page"', page)
 
     for i in range(4):
         db.execute_sql(f"INSERT INTO album_close VALUES ({3000 + i}, {3001 + i}, 1, [], ['Rock'], [])")

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/television.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sets.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pressing.css') }}" />
 <script type="module" src="{{ url_for('static', filename='record.js') }}"></script>
 {% if station %}<p class="opener-back"><a href="{{ url_for('collection_items', genre=station.genre, style=station.style) }}">‹ Back to {{ station.name }}</a></p>{% endif %}
@@ -91,7 +92,7 @@
 </section>
 {% endif %}
 
-{{ record_macro.tracks(turntable, goes_on) }}
+{{ record_macro.tracks(turntable, goes_on, ('release', item.id_release)) }}
 
 {% if close %}
 <section id="close" class="record-part">

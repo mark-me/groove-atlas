@@ -1,0 +1,2 @@
+{# The two ways to an evening. With too few records for the first there are only the sets, and no choice #}
+{% macro switch(shown) %}{% if has_evening() %}<nav class="scenes-switch" aria-label="Ways to choose what to play">{% for endpoint, name in (('evening', 'From one to another'), ('sets.every', 'Your sets')) %}<a class="pill{{ ' is-on' if endpoint == shown }}" href="{{ url_for(endpoint) }}"{% if endpoint == shown %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>{% endif %}{% endmacro %}

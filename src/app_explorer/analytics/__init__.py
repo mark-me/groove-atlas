@@ -35,6 +35,7 @@ from .radar import QTY_PHONE, radar
 from .ring import PHONE, WIDE
 from .scenes import Scenes
 from .search import QTY_OVER, search
+from .sets import Sets
 from .songs import Songs
 from .second_record import QTY_SECOND, second_record
 from .shop import Shop

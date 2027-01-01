@@ -1,0 +1,5 @@
+<div data-added>
+  <h2 id="set-window-title">In {{ one.name }}</h2>
+  <p role="status"><b>{{ track.title }}</b> is in it, with {{ one.tracks|length }} track{{ 's' if one.tracks|length != 1 }} in all.</p>
+  <p class="set-buttons"><button type="button" class="pill is-main" data-close autofocus>Go on</button> <a class="pill" href="{{ url_for('sets.one', id_set=one.id) }}">Open the set</a></p>
+</div>

@@ -1,0 +1,8 @@
+{% import 'sets/macro_sets.html' as set_macro with context -%}
+{% if found %}
+<ul class="set-found">
+  {% for record in found %}
+  <li><button type="button" {{ set_macro.opens('release', record.id_release, set=id_set, before=key) }}><b>{{ record.title }}</b><span>{{ record.by }}</span><small>{% if record.ties[0] == record.ties[1] and record.ties[0].endswith(' on both') %}{{ record.ties[0]|replace(' on both', ' on all three') }}.{% else %}{{ record.ties[0] }}. Then: {{ record.ties[1] }}.{% endif %}</small></button></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="small">Nothing of yours is tied to both. Put something else here, or leave it: a leap can be good too.</p>{% endif %}

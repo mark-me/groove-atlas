@@ -1,0 +1,20 @@
+{% import 'sets/macro_sets.html' as set_macro with context -%}
+{% if found.tracks or found.records %}
+{% if found.tracks %}
+<h3>Tracks</h3>
+<ul class="set-found">
+  {% for track in found.tracks %}
+  <li><button type="button" {{ set_macro.opens(track.type, track.id, set=id_set, place=track.place) }}><b>{{ track.title }}</b><span>{{ track.by }}, {{ track.record }}</span></button></li>
+  {% endfor %}
+</ul>
+{% if found.more %}<p class="small">And {{ found.more }} more. Add a word of the artist or the record.</p>{% endif %}
+{% endif %}
+{% if found.records %}
+<h3>Records</h3>
+<ul class="set-found">
+  {% for record in found.records %}
+  <li><button type="button" {{ set_macro.opens('release', record.id_release, set=id_set) }}><b>{{ record.title }}</b><span>{{ record.by }}{% if record.year %}, {{ record.year }}{% endif %}</span></button></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% elif found.text|length > 1 %}<p>Nothing of yours has “{{ found.text }}”.</p>{% endif %}

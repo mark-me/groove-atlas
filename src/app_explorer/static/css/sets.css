@@ -1,0 +1,437 @@
+/* Sets: the list, a set with its tracks, the window to choose one, and the list at the turntable */
+.set-list,
+.set-tracks,
+.set-found,
+.set-stage :is(ol, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.set-list {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+
+.set-list li {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    position: relative;
+    padding: 1rem;
+    border-radius: var(--panel-corners);
+    background: var(--groove-panel);
+    overflow-wrap: anywhere;
+}
+
+.set-list a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* The whole card is the link */
+.set-list a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+}
+
+.set-list li:focus-within {
+    outline: 3px solid #FFFFFF;
+}
+
+.set-list span,
+.set-what span,
+.set-when span,
+.set-found span,
+.set-found small {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.set-covers {
+    display: grid;
+    flex-shrink: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: .375rem;
+    background: var(--groove-dusk);
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+}
+
+.set-covers img {
+    width: 100%;
+    height: 2.25rem;
+    object-fit: cover;
+}
+
+.set-page {
+    display: grid;
+    gap: 2rem;
+}
+
+.set-page > * {
+    min-width: 0;
+}
+
+.set-about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.set-about .is-wide {
+    flex: 1 1 14rem;
+}
+
+.set-sum {
+    margin: 1rem 0;
+}
+
+.set-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.set-problem {
+    padding: .5rem 1rem;
+    border-left: 4px solid var(--groove-coral);
+}
+
+.set-problem[hidden] {
+    display: none;
+}
+
+.set-track {
+    display: grid;
+    gap: .25rem .75rem;
+    align-items: center;
+    padding: .625rem .875rem .625rem .25rem;
+    border: 1px solid transparent;
+    border-radius: .75rem;
+    background: var(--groove-panel);
+    grid-template-columns: 1.75rem 3.5rem minmax(0, 1fr) auto;
+}
+
+.set-track img {
+    border-radius: .25rem;
+    object-fit: cover;
+}
+
+.set-what {
+    overflow-wrap: anywhere;
+}
+
+.set-what .set-find {
+    color: var(--groove-coral);
+}
+
+.set-when {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.set-do {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    grid-column: 3 / -1;
+}
+
+/* The dots to drag by. The place to take hold of is larger than they are */
+.set-grip {
+    display: grid;
+    align-self: stretch;
+    min-height: 2.75rem;
+    cursor: grab;
+    place-items: center;
+    touch-action: none;
+    user-select: none;
+}
+
+.set-grip::before {
+    width: 14px;
+    height: 21px;
+    background: radial-gradient(circle, var(--bs-secondary-color) 1.5px, transparent 2px) 0 0 / 7px 7px;
+    content: "";
+}
+
+.set-track:has(.set-grip:hover) {
+    border-color: var(--groove-teal);
+}
+
+.set-track.is-dragged {
+    position: relative;
+    z-index: 2;
+    border-color: var(--groove-yellow);
+    pointer-events: none;
+}
+
+.set-track.is-after {
+    box-shadow: 0 -4px 0 var(--groove-yellow);
+}
+
+.set-track.is-before {
+    box-shadow: 0 4px 0 var(--groove-yellow);
+}
+
+.set-small {
+    min-height: 2.75rem;
+    padding: .25rem .625rem;
+    border: 0;
+    border-radius: .5rem;
+    background: none;
+    color: var(--bs-link-color);
+    font-size: .875rem;
+}
+
+.set-small:hover {
+    text-decoration: underline;
+}
+
+.set-small:disabled {
+    opacity: .45;
+    text-decoration: none;
+}
+
+.set-small:focus-visible,
+.set-found button:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: -1px;
+}
+
+.set-tie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-left: 1.125rem;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--groove-coral);
+    font-size: .9375rem;
+}
+
+.set-tie.is-none {
+    border-left-style: dashed;
+    border-color: var(--groove-line);
+    color: var(--bs-secondary-color);
+}
+
+.set-between {
+    flex-basis: 100%;
+}
+
+.set-between:not(:empty) {
+    padding-bottom: .75rem;
+}
+
+.set-end {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.25rem;
+}
+
+.set-search h3,
+.set-window h3 {
+    margin: 1rem 0 .5rem;
+    font-size: 1rem;
+}
+
+.set-found {
+    display: grid;
+    gap: .375rem;
+}
+
+.set-found button {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .5rem .875rem;
+    border: 1px solid var(--groove-line);
+    border-radius: .75rem;
+    background: none;
+    color: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.set-found button:hover {
+    border-color: var(--groove-yellow);
+}
+
+.set-window {
+    width: min(38rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 1.25rem;
+    border: 2px solid var(--groove-teal);
+    border-radius: var(--panel-corners);
+    background: var(--groove-panel);
+    color: var(--bs-body-color);
+    overscroll-behavior: contain;
+}
+
+.set-window::backdrop {
+    background: rgb(6 25 28 / 75%);
+}
+
+.set-window h2 {
+    font-size: 1.5rem;
+}
+
+.set-choose {
+    max-height: 40dvh;
+    padding: 4px;
+    overflow-y: auto;
+}
+
+.set-choose label {
+    display: grid;
+    gap: .625rem;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-bottom: .25rem;
+    padding: .25rem .75rem;
+    border: 1px solid var(--groove-line);
+    border-radius: .75rem;
+    overflow-wrap: anywhere;
+    grid-template-columns: auto 2rem minmax(0, 1fr) auto;
+}
+
+.set-choose label:has(:checked) {
+    border-color: var(--groove-yellow);
+}
+
+.set-choose label:has(:focus-visible) {
+    outline: 3px solid #FFFFFF;
+}
+
+.set-choose i {
+    color: var(--bs-secondary-color);
+    font-style: normal;
+}
+
+.set-choose b {
+    font-weight: 400;
+}
+
+.set-window :is(details, .set-which, .set-leave) {
+    display: block;
+    margin: .75rem 0;
+}
+
+.set-window summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--bs-link-color);
+}
+
+.set-window details ul {
+    max-height: 30dvh;
+    padding: 4px;
+    overflow-y: auto;
+}
+
+/* At the turntable there is only the list: it has to be read from a few steps away */
+body:has(.set-stage) > :is(header, footer) {
+    display: none;
+}
+
+.part-tabs:has(~ .set-stage) {
+    display: none;
+}
+
+.set-stage {
+    font-size: clamp(1.125rem, 2.2vw, 1.75rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.set-stage .set-buttons {
+    font-size: 1rem;
+}
+
+.set-stage ol label {
+    display: grid;
+    gap: .25rem 1.25rem;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--groove-line);
+    cursor: pointer;
+    grid-template-columns: auto 4.5rem minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.set-stage label span span {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: .8em;
+}
+
+.set-stage time {
+    color: var(--groove-yellow);
+    font-variant-numeric: tabular-nums;
+}
+
+.set-stage input {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.set-stage label:has(:checked) {
+    opacity: .5;
+}
+
+.set-stage section {
+    margin-top: 1.5rem;
+    font-size: .8em;
+}
+
+@media (max-width: 575.98px) {
+    .set-do {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+    }
+
+    .set-stage ol label {
+        grid-template-columns: auto 3.5rem minmax(0, 1fr);
+    }
+
+    .set-stage ol label > span:last-child {
+        grid-column: 3;
+    }
+}
+
+@media (min-width: 992px) {
+    .set-page {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+    }
+}
+
+@media print {
+    body:has(.set-stage) {
+        background: #FFFFFF;
+    }
+
+    .set-stage,
+    .set-stage * {
+        color: #000000 !important;
+    }
+
+    .set-stage {
+        font-size: 12pt;
+    }
+
+    .set-stage :is(.set-buttons, input) {
+        display: none;
+    }
+
+    .set-stage li {
+        break-inside: avoid;
+    }
+}

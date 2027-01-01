@@ -1,5 +1,6 @@
 {% import 'people/macro_people.html' as people_macro -%}
 {% from 'macro_help.html' import what -%}
+{% import 'sets/macro_sets.html' as set_macro with context -%}
 
 {# What someone plays, each with a link to the page of the instrument #}
 {% macro plays(parts) -%}
@@ -93,10 +94,11 @@
 {% endmacro %}
 
 {# A turntable per side, and the videos that belong to no track #}
-{% macro tracks(turntable, goes_on=()) %}
+{% macro tracks(turntable, goes_on=(), to_set=none) %}
 {% if turntable.sides or turntable.videos %}
 <section id="tracks" class="record-part">
   <h2>{{ 'Tracks' if turntable.sides else 'Videos' }}</h2>
+  {% if to_set and turntable.sides %}<p><button type="button" class="pill" {{ set_macro.opens(*to_set) }}>Add to a set</button></p>{{ set_macro.window() }}{% endif %}
   <div class="turntable">
   {# Beside the sides and not in one: a video that moves in the page starts again #}
   {% if turntable.videos or turntable.sides|map(attribute='tracks')|sum(start=[])|selectattr('videos')|list %}{{ television(goes_on) }}{% endif %}

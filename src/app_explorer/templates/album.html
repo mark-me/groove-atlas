@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/opener.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/television.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sets.css') }}" />
 <script type="module" src="{{ url_for('static', filename='record.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
 
@@ -52,5 +53,5 @@
 </section>
 {% endif %}
 
-{{ record_macro.tracks(turntable) }}
+{{ record_macro.tracks(turntable, to_set=(listed.type, listed.id)) }}
 {% endblock %}
