@@ -6,11 +6,11 @@ icon: lucide/factory
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.19.0](../roadmap.md#v0190) | Done | [#391](https://github.com/mark-me/groove-atlas/issues/391) | [Where a record was recorded](studios.md) · [Where your music comes from](places.md) · [What is special about your pressing](pressing.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.19.0](../changelog.md#v0190) | Released | [#391](https://github.com/mark-me/groove-atlas/issues/391) | [User guide](../../user/connections.md#plants) · [Where a record was recorded](studios.md) · [Where your music comes from](places.md) · [What is special about your pressing](pressing.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
-**Places** shows in which countries your records were pressed. Discogs often knows the factory too, and those tell a story of their own: Haarlem in the seventies and eighties, and the plants of the return of vinyl after 2010.
+**Places** showed in which countries your records were pressed. Discogs often knows the factory too, and those tell a story of their own: Haarlem in the seventies and eighties, and the plants of the return of vinyl after 2010.
 
 ## What you see
 
@@ -41,16 +41,7 @@ The picture is a mock-up with a real collection.
 - **Who cut or mastered it.** The people are under [the sound and the look](makers.md).
 - **What a plant is known for.**
 
-## Done when
-
-- [x] The numbers and the years follow the rules above, checked by a test
-- [x] The picture has a list with the same numbers, for who does not see it
-- [x] With a database from before this load, the page works and says what to do, checked by a test
-- [x] The page of a record leads to its plant
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 From the same table as [the studios](studios.md), `release_companies`. The places of the lines and the dots are worked out in `analytics/plants.py`.
 

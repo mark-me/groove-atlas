@@ -6,11 +6,11 @@ icon: lucide/mic
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.19.0](../roadmap.md#v0190) | Done | [#389](https://github.com/mark-me/groove-atlas/issues/389) | [Where your music comes from](places.md) · [A new page for a record](record-page.md) · [The people behind the sound and the look](makers.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.19.0](../changelog.md#v0190) | Released | [#389](https://github.com/mark-me/groove-atlas/issues/389) | [User guide](../../user/connections.md#studios) · [Where your music comes from](places.md) · [A new page for a record](record-page.md) · [The people behind the sound and the look](makers.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
-Fourteen albums of one collection were made in the same room in Englewood Cliffs, and ten in a hall by the Wall in Berlin. A studio has a sound, and people choose records by it. The app names who recorded a record, but not where.
+Fourteen albums of one collection were made in the same room in Englewood Cliffs, and ten in a hall by the Wall in Berlin. A studio has a sound, and people choose records by it. The app named who recorded a record, but not where.
 
 ## What you see
 
@@ -42,16 +42,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **When it was recorded.** Some notes of Discogs say so, in free text: a day was found for 112 of 1,483 records.
 - **Albums you do not have.**
 
-## Done when
-
-- [x] A load stores the studios of each record, and one that is stopped and goes on has them all, checked by a test
-- [x] Recorded and only mixed are apart, and an album counts once for each studio, checked by a test
-- [x] With a database from before this load, the pages work and say what to do, checked by a test
-- [x] The page of a record leads to its studios
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 Discogs gives it with each release, under `companies`. A load asks for all your releases anyway, so it takes no request more, and the first load after the update has everything. They are in `release_companies`, with the release, the number and name of the company, and what it did. Each load replaces them, also for a record that it has already. [The pressing plants](plants.md) come from the same table.
 
