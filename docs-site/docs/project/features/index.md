@@ -102,9 +102,9 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.21.0](../changelog.md#v0210) | [Guess the record: who plays what](guess-roles.md) | Released | [#440](https://github.com/mark-me/groove-atlas/issues/440) |
 | [v0.22.0](../changelog.md#v0220) | [Explore from your own records](explorer.md) | Released | [#432](https://github.com/mark-me/groove-atlas/issues/432) |
 | [v0.23.0](../changelog.md#v0230) | [The road travelled](road-travelled.md) | Released | [#433](https://github.com/mark-me/groove-atlas/issues/433) |
-| [v0.24.0](../roadmap.md#v0240) | [A password for guests](guests.md) | Done | [#478](https://github.com/mark-me/groove-atlas/issues/478) |
-| [v0.24.0](../roadmap.md#v0240) | [What is new, after an update](whats-new.md) | Done | [#486](https://github.com/mark-me/groove-atlas/issues/486) |
-| [v0.24.0](../roadmap.md#v0240) | [What a new load brings](load-brings.md) | Done | [#495](https://github.com/mark-me/groove-atlas/issues/495) |
+| [v0.24.0](../changelog.md#v0240) | [A password for guests](guests.md) | Released | [#478](https://github.com/mark-me/groove-atlas/issues/478) |
+| [v0.24.0](../changelog.md#v0240) | [What is new, after an update](whats-new.md) | Released | [#486](https://github.com/mark-me/groove-atlas/issues/486) |
+| [v0.24.0](../changelog.md#v0240) | [What a new load brings](load-brings.md) | Released | [#495](https://github.com/mark-me/groove-atlas/issues/495) |
 | [v0.25.0](../roadmap.md#v0250) | [Ways to who you have, and to who you do not](whose-ways.md) | Planned | [#497](https://github.com/mark-me/groove-atlas/issues/497) |
 | [v0.25.0](../roadmap.md#v0250) | [Which ways?](which-ways.md) | Planned | [#498](https://github.com/mark-me/groove-atlas/issues/498) |
 | [v0.25.0](../roadmap.md#v0250) | [What a journey brought](journey-brought.md) | Planned | [#499](https://github.com/mark-me/groove-atlas/issues/499) |

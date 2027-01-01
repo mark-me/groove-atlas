@@ -6,14 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.24.0 · With guests {#v0240}
-
-Let others look around in your collection, without giving them the keys. No new load is needed.
-
-- ✅ **A password for guests**: they look, travel and make sets, and change nothing else · [Design](features/guests.md) · [#478](https://github.com/mark-me/groove-atlas/issues/478)
-- ✅ **What is new, after an update**: a window with the changelog of the release, once, for the owner · [Design](features/whats-new.md) · [#486](https://github.com/mark-me/groove-atlas/issues/486)
-- ✅ **What a new load brings**: the settings say what waits for a load, until it is done · [Design](features/load-brings.md) · [#495](https://github.com/mark-me/groove-atlas/issues/495)
-
 ## v0.25.0 · Choose your way {#v0250}
 
 Further with the explorer: where a line leads, which ones you want to see, and what it brought. No new load is needed.

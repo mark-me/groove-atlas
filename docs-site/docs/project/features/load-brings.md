@@ -6,7 +6,7 @@ icon: lucide/package-plus
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Done | [#495](https://github.com/mark-me/groove-atlas/issues/495) | [What is new, after an update](whats-new.md) · [Loading a collection](loading.md) · [Settings in the app](settings.md) · [New after an update, without a load](new-without-a-load.md) |
+| [v0.24.0](../changelog.md#v0240) | Released | [#495](https://github.com/mark-me/groove-atlas/issues/495) | [What is new, after an update](whats-new.md) · [Loading a collection](loading.md) · [Settings in the app](settings.md) · [New after an update, without a load](new-without-a-load.md) |
 
 ## Why
 
@@ -43,10 +43,10 @@ On the tab **Loading** of the settings, above **Load now**:
 - **What a load brings that is not of a release**, such as new records.
 - **Something that needs the setting for Wikidata**, when that is off. The words of the changelog say that it does.
 
-## Done when
+## How it is built {#how}
 
-- [x] **Loading** says for which releases a new load is needed, with the words of the changelog, until a load of that version has succeeded
-- [x] A load that stopped, or went on from an older version, does not count, checked by a test
-- [x] A database from before says by its tables how old its last load is, checked by a test
-- [x] A guest never sees it, and neither does who runs from source, checked by a test
-- [x] The guides describe it
+- **A load keeps the version that began it** in the table `load_version`, in the copy that it works in. So the pages see it once the load is done.
+- **For a load from before v0.24.0** the newest table that came with a release that needed a load tells how old it is. A test checks that each such release has one.
+- **The text** comes from the changelog in the image: `load_brings.js` shows the blocks about a load of each release after that of the last load. It reads the changelog with `changelog.js`, as the window with what is new does.
+
+The [developer guide](../../developer/web-app.md#whats-new) has the rest.
