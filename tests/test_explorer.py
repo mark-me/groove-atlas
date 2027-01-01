@@ -204,7 +204,7 @@ def test_where_you_were_lately_is_no_way(universe, fly):
 
 
 def test_the_doors_are_there_only_when_there_is_a_journey(universe, client, query):
-    galaxy = client.get("/?album=14").text
+    galaxy = client.get("/galaxies?album=14").text
     found = client.get("/search?q=solo").text
 
     for page in (client.get("/artist/5").text, found):
@@ -218,7 +218,7 @@ def test_an_artist_without_a_way_has_no_door(load, client, monkeypatch):
     monkeypatch.setattr(fake_discogs, "DISCOGRAPHY", [fake_discogs._by_solo(114, "Fourth")])
     load(14)
 
-    for address in ("/artist/5", "/collection_item/14", "/?album=14", "/search?q=solo"):
+    for address in ("/artist/5", "/collection_item/14", "/galaxies?album=14", "/search?q=solo"):
         assert "Fly from here" not in client.get(address).text
     assert client.get("/explore/artist/5").status_code == 404
     assert "nowhere to fly to yet" in client.get("/explore/").text

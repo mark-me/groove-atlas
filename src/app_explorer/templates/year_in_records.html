@@ -82,7 +82,7 @@
   {% set galaxy = found.galaxy %}
   <section id="galaxy">
     <h2><em>{{ galaxy.name }}</em> grew the most</h2>
-    <p>{{ galaxy.part }}% of what came in is in <a href="{{ url_for('home', galaxy=galaxy.id_galaxy) }}">this galaxy</a>, against {{ galaxy.part_before }}% the year before.</p>
+    <p>{{ galaxy.part }}% of what came in is in <a href="{{ url_for('galaxies', galaxy=galaxy.id_galaxy) }}">this galaxy</a>, against {{ galaxy.part_before }}% the year before.</p>
     {{ row(galaxy.records[:qty_galaxy]) }}
     {% if galaxy.records|length > qty_galaxy %}<details><summary>And {{ galaxy.records|length - qty_galaxy }} more</summary>{{ row(galaxy.records[qty_galaxy:]) }}</details>{% endif %}
   </section>

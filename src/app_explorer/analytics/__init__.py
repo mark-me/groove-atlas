@@ -15,7 +15,7 @@ from .evening import Evening
 from .families import Families
 from .figures import Figures, rays
 from .guess import COVER, guess
-from .home import first_page
+from .home import first_page, galaxies_page
 from .how_long import FIRST, TIMES, HowLong
 from .instruments import QTY_LISTED, Instruments
 from .keep_playing import goes_on_with, videos_of

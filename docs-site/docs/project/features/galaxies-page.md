@@ -6,7 +6,7 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#500](https://github.com/mark-me/groove-atlas/issues/500) | [A universe with an overview](universe.md) · [Explore from your own records](explorer.md) |
+| [v0.25.0](../roadmap.md#v0250) | Done | [#500](https://github.com/mark-me/groove-atlas/issues/500) | [A universe with an overview](universe.md) · [Explore from your own records](explorer.md) |
 
 ## Why
 
@@ -36,14 +36,14 @@ What else the picture does has a place elsewhere: the search, what is close to a
 
 ## Done when
 
-- [ ] Home has no galaxies, and everything else is there in the same order, checked by a test
-- [ ] **Galaxies** has all that the picture on Home did, with and without JavaScript, checked by a test
-- [ ] An old address with `galaxy`, `album`, `artist`, `missed` or `until` leads to the same view on the new page, checked by a test
-- [ ] Without galaxies there is no tab and Home says why, checked by a test
-- [ ] The links of the year in records and of a career go to the new page, checked by a test
-- [ ] Guests can open it, and nobody gets in without a login, checked by a test
-- [ ] Home opens faster than before, measured after a start of the app
-- [ ] The guide has a page for it, old links into the guide still work, and the screenshots are new
+- [x] Home has no galaxies, and everything else is there in the same order, checked by a test
+- [x] **Galaxies** has all that the picture on Home did, with and without JavaScript, checked by a test
+- [x] An old address with `galaxy`, `album`, `artist`, `missed` or `until` leads to the same view on the new page, checked by a test
+- [x] Without galaxies there is no tab and Home says why, checked by a test
+- [x] The links of the year in records and of a career go to the new page, checked by a test
+- [x] Guests can open it, and nobody gets in without a login, checked by a test
+- [x] Home opens faster than before, measured after a start of the app
+- [x] The guide has a page for it, old links into the guide still work, and the screenshots are new
 
 ## How it could be built {#how}
 

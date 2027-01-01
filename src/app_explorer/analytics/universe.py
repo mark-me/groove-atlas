@@ -37,6 +37,10 @@ class Universe(DBStorage):
         """Whether a load has divided the albums. In a database from before that it has not."""
         return self.table_exists("album_place")
 
+    def are_there(self) -> bool:
+        """Whether there are albums to show in galaxies."""
+        return self.is_there() and bool(self.read_sql("SELECT EXISTS (FROM album_place WHERE id_galaxy IS NOT NULL)").item())
+
     def galaxies(self) -> list:
         """The galaxies, the largest first.
 

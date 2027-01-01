@@ -27,6 +27,7 @@ nav = [
     { "Exploring Your Collection" = [
       { "Overview" = "user/exploring.md" },
       { "Home" = "user/home.md" },
+      { "Galaxies" = "user/galaxies.md" },
       { "Collection" = [
         { "Artists and Records" = "user/collection.md" },
         { "Years, Value and Rare" = "user/figures.md" },

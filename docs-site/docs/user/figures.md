@@ -38,7 +38,7 @@ Choose a year in one of the two pictures to see its records below it.
 
 - **What came in**, as a stack of covers for each month.
 - **Who and what was new**: the artists you had nothing by before that year, and the styles no album had. A group named after someone you had already is not new.
-- **The galaxy that grew the most**: the one of [your universe](home.md#universe) that got a larger part of this year than of the year before.
+- **The galaxy that grew the most**: the one of [your galaxies](galaxies.md) that got a larger part of this year than of the year before.
 - **The record that brought the most artists together.** Who plays on it, also plays on albums by those artists, and no earlier record of yours tied them to this one.
 - **The oldest and the newest music**, by the year of the music.
 - **Birthdays**: which of your albums turn 25, 50, 75 or 100 in the next year.

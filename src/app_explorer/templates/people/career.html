@@ -15,7 +15,7 @@
     </div>
     {% for track in career.tracks %}
     <div class="tape-track" role="group" aria-label="{{ track.name }}">
-      <div class="tape-name"><div><a href="{{ url_for('home', galaxy=track.id_galaxy, artist=who) }}" title="{{ track.name }}">{{ track.name }}</a><small>{{ track.galaxy }}</small></div></div>
+      <div class="tape-name"><div><a href="{{ url_for('galaxies', galaxy=track.id_galaxy, artist=who) }}" title="{{ track.name }}">{{ track.name }}</a><small>{{ track.galaxy }}</small></div></div>
       <div class="tape-lane">
         {% for block in track.blocks %}
         {% set by = (block.artists|unique|join(', ')) ~ ' · ' ~ block.year %}

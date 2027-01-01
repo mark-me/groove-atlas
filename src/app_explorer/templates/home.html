@@ -3,10 +3,6 @@
 {% from 'macro_help.html' import what -%}
 {% from 'people/macro_people.html' import to_person -%}
 
-{% macro to_come() %}{% if universe.qty_to_come %} Of {{ '{:,}'.format(universe.qty_to_come) }} more that you miss the details are not there yet: each load gets some.{% endif %}{% endmacro %}
-
-{% macro album(id_release) %}<a href="/collection_item/{{ id_release }}">{{ universe.albums[id_release] }}</a>{% endmacro %}
-
 {# The picture of a card is what is between the tags of the call. The link of the title is over all of it #}
 {% macro card(head, title, address, text, more, more_address, elsewhere=false) %}
 <li>
@@ -50,7 +46,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
 <h1 class="visually-hidden">Groove Atlas: the music around your collection</h1>
 <div class="first">
-  {% if not universe %}<img src="/static/images/banner.svg" class="img-fluid rounded w-100 mb-4" alt="" width="1200" height="300" />{% endif %}
+  {% if not has_galaxies %}<img src="/static/images/banner.svg" class="img-fluid rounded w-100 mb-4" alt="" width="1200" height="300" />{% endif %}
   {# Filters while you type, and with Enter #}
   <form action="{{ url_for('home') }}" role="search">
     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -59,71 +55,12 @@
     {# On a phone, as there you are in a shop #}
     <a class="pill to-shop" href="{{ url_for('in_the_shop') }}">In the shop</a>
   </form>
-  {# Empty without a space or a line, as style.css then shows the universe #}
+  {# Empty without a space or a line, as style.css then shows the rest of the page #}
   <div id="found">{% if found %}{% include 'home_found.html' %}{% endif %}</div>
-  {% if universe %}
-  {% include 'universe.html' %}
-  {% elif needs_load %}
+  {% if needs_load %}
   <p class="text-center mb-0" id="needs-load">Your albums are not in galaxies yet. The next load puts them there{% if not is_guest() %}: start one at <a href="{{ url_for('settings.page') }}">Settings</a>{% endif %}.</p>
   {% endif %}
 </div>
-
-{% if universe %}
-<section id="about-universe" class="mb-4">
-  <p class="small text-body-secondary mt-3 mb-2" id="universe-about">
-    {%- if look.galaxy %}Each group has its styles and its main artists below it. In its middle are the albums most like the others, and a faint star around it is an outsider. Choose a star to see what it is close to.{% if look.has_missed %} An open circle is an album you miss, next to those of yours it belongs with.{{ to_come() }}{% endif %}{% if look.galaxy.name %} All of them are <a href="#galaxy-{{ look.galaxy.id_galaxy }}">in the list</a>.{% endif %}
-    {%- elif look.step %}Bright stars are the albums you had by then, and coral ones came in that year. The galaxies are those of now. What you sold is not in it, as Discogs does not list it any more.
-    {%- else %}A star is an album. Albums are together when they share musicians, or have styles that often go together in your collection. A faint star is an outsider: it has little in common with the others. Choose a galaxy to see the groups in it, or a star to see what the album is close to.
-      {%- if universe.bundles and not look.artist %}<span class="universe-has-lines"> A bundle of lines is one album that ties two galaxies nearly by itself: each line goes to an album it shares a player with.</span>{% endif %}
-    {%- endif %}</p>
-  <details id="universe-list">
-    <summary>As a list</summary>
-    {% if universe.bundles %}
-      <h2 class="h6 mt-3">What ties the galaxies</h2>
-      <ul class="universe-ties">
-        {% for bundle in universe.bundles %}
-        <li>
-          <div data-ties="{{ bundle.id_release }}" data-ends="{% for id_other, _ in bundle.to %}{{ id_other }}{% if not loop.last %} {% endif %}{% endfor %}">
-            <p>{{ album(bundle.id_release) }} ties “{{ bundle.names[0] }}” to “{{ bundle.names[1] }}”. {{ bundle.to|length }} of the {{ bundle.qty_ties }} ties between them go through this album:</p>
-            <ul>{% for id_other, people in bundle.to %}<li>{{ album(id_other) }}{% if people %} <span class="text-body-secondary">through {{ people|join(', ') }}</span>{% endif %}</li>{% endfor %}</ul>
-          </div>
-          <button type="button" class="pill" hidden>Show it in the picture</button>
-        </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    {% for galaxy in universe.galaxies %}
-      <h2 class="h6 mt-4" id="galaxy-{{ galaxy.id_galaxy }}" tabindex="-1">{{ galaxy.name or 'Your albums' }} <span class="text-body-secondary">{{ galaxy.about }}</span></h2>
-      {% for group in galaxy.groups %}
-        {% if galaxy.groups|length > 1 %}<h3 class="small text-body-secondary mt-2 mb-1">{{ group.about }}</h3>{% endif %}
-        <ul class="universe-list">{% for id_release in group.core + group.outsiders %}<li>{{ album(id_release) }}</li>{% endfor %}</ul>
-      {% endfor %}
-    {% endfor %}
-    <div id="universe-missed-list">
-    {% if universe.missed %}
-      <h2 class="h6 mt-4">What you miss</h2>
-      <p>The albums you miss that fit best in each galaxy, one of an artist at most.{{ to_come() }}</p>
-      {% for galaxy in universe.galaxies if galaxy.id_galaxy in universe.missed %}
-      <h3 class="small text-body-secondary mt-2 mb-1">{{ galaxy.name or 'Your albums' }}</h3>
-      <ul class="universe-ties">
-        {% for one in universe.missed[galaxy.id_galaxy] %}
-        <li>
-          <p><a href="{{ url_for('album', type_album=one.type, id_album=one.id) }}">{{ one.by }} – {{ one.title }}{% if one.year %} ({{ one.year }}){% endif %}</a> belongs with:</p>
-          <ul>{% for other in one.next_to %}<li>{{ album(other.id_release) }} <span class="text-body-secondary">{{ other.reasons|join(' · ') }}</span></li>{% endfor %}</ul>
-          <a class="pill" href="/?galaxy={{ galaxy.id_galaxy }}&amp;missed={{ one.key }}">Show it in the picture</a>
-        </li>
-        {% endfor %}
-      </ul>
-      {% endfor %}
-    {% endif %}
-    </div>
-    {% if universe.loose %}
-      <h2 class="h6 mt-4">In no galaxy</h2>
-      <ul class="universe-list">{% for id_release in universe.loose %}<li>{{ album(id_release) }}</li>{% endfor %}</ul>
-    {% endif %}
-  </details>
-</section>
-{% endif %}
 
 {% if year_card %}
 <section id="year-card" class="year-card mb-4">

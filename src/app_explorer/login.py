@@ -26,7 +26,7 @@ WITHOUT_SETTINGS = OPEN - {"login.page"}
 
 # What a guest may open. What is not here is closed to them, so a new address is too until someone chooses
 FOR_GUESTS = {
-    "home", "home_search", "search_over", "universe_artists", "help.page", "about.page", "login.logout",
+    "home", "home_search", "galaxies", "search_over", "universe_artists", "help.page", "about.page", "login.logout",
     "artists", "artists_all", "artists_search", "artists_more", "artist",
     "collection_items", "collection_items_all", "collection_items_search", "collection_items_more", "collection_item", "record_videos", "label",
     "figures", "year_in_records", "figures_rare",

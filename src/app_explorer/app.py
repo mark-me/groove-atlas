@@ -72,6 +72,7 @@ from app_explorer.analytics import (
     first_of_station,
     COVER,
     first_page,
+    galaxies_page,
     galaxies_of,
     goes_on_with,
     guess,
@@ -107,6 +108,7 @@ from app_explorer.analytics import (
     worth_finding,
     years_with_page,
     Trip,
+    Universe,
     trip,
     YEARS,
 )
@@ -156,15 +158,16 @@ def _has(kind) -> bool:
 
 
 # The tabs that are only there with something to show: without a scene or a family there is none for them, with few
-# styles none for the map, and with few records none for a time or for a trip
-TABS_WITH = {"scenes": (Scenes, Families), "styles": (Styles,), "how_long": (HowLong,), "trip_through_time": (Trip,)}
+# styles none for the map, with few records none for a time or for a trip, and without albums or before a load with them no galaxies
+TABS_WITH = {"galaxies": (Universe,), "scenes": (Scenes, Families), "styles": (Styles,), "how_long": (HowLong,), "trip_through_time": (Trip,)}
 
 
 def tabs_of(part) -> list:
     """The tabs to show of a part of the menu. One alone is not shown, and a page outside the parts has none."""
-    if part is None or len(part.tabs) < 2:
+    if part is None:
         return []
-    return [tab for tab in part.tabs if may_open(tab.endpoint) and (tab.endpoint not in TABS_WITH or any(_has(kind) for kind in TABS_WITH[tab.endpoint]))]
+    tabs = [tab for tab in part.tabs if may_open(tab.endpoint) and (tab.endpoint not in TABS_WITH or any(_has(kind) for kind in TABS_WITH[tab.endpoint]))]
+    return tabs if len(tabs) > 1 else []
 
 
 def is_looked_for(album: dict) -> bool:
@@ -262,30 +265,29 @@ def offline():
     return app.send_static_file("offline.html")
 
 
+# What an address of the first page could have of the galaxies, which are now a page of their own
+OF_GALAXIES = ("galaxy", "album", "artist", "missed", "until")
+
+
 @app.route("/")
 @app.route("/home")
 def home():
     """Home page.
 
-    This route renders the collection as a universe, and below it a card for each part of the app
-    with something of today. With a text to search for (`q`), what was found takes their place, or all
+    This route renders a card for each part of the app with something of today. With a text to search for (`q`), what was found takes their place, or all
     of one kind (`kind`, such as `songs`).
-    The query can also have the `galaxy` to open, the `album` to show a card of, the name of an
-    `artist` to light up, the album you miss (`missed`, such as `master-123`) to show a card of, the
-    year `until` which to show how the collection grew, the record that may be forgotten to show
-    `another` one than, or the key of what you may not know (`find`) to show another one than, empty to have it worked out.
+    The query can also have the record that may be forgotten to show `another` one than, or the key of what you may
+    not know (`find`) to show another one than, empty to have it worked out. What an address from before
+    v0.25.0 has of the galaxies leads to their own page.
     """
+    if kept := {name: request.args[name] for name in OF_GALAXIES if name in request.args}:
+        return redirect(url_for("galaxies", **kept))
     return render_template(
         "home.html",
         **first_page(
             file_db,
             today(),
             is_guest(),
-            galaxy=request.args.get("galaxy", type=int),
-            album=request.args.get("album", type=int),
-            artist=request.args.get("artist", ""),
-            until=request.args.get("until", type=int),
-            missed=request.args.get("missed", ""),
             another=request.args.get("another", type=int),
             find=request.args.get("find"),
         ),
@@ -294,11 +296,32 @@ def home():
     )
 
 
+@app.route("/galaxies")
+def galaxies():
+    """The albums as stars, those that belong together in a galaxy.
+
+    The query can have the `galaxy` to open, the `album` to show a card of, the name of an `artist` to light up, the
+    album you miss (`missed`, such as `master-123`) to show a card of, or the year `until` which to show how the collection grew.
+    """
+    return render_template(
+        "galaxies.html",
+        **galaxies_page(
+            file_db,
+            galaxy=request.args.get("galaxy", type=int),
+            album=request.args.get("album", type=int),
+            artist=request.args.get("artist", ""),
+            until=request.args.get("until", type=int),
+            missed=request.args.get("missed", ""),
+        ),
+        title="Galaxies",
+    )
+
+
 @app.route("/home_search")
 def home_search():
     """What the search on the home page finds, for the page to show while you type.
 
-    Without a text (`q`) it is empty, which brings the universe back.
+    Without a text (`q`) it is empty, which brings the rest of the page back.
     """
     found = search(file_db, request.args.get("q", ""))
     answer = make_response(render_template("home_found.html", found=found) if found else "")
@@ -315,7 +338,7 @@ def search_over():
 
 @app.route("/universe_artists")
 def universe_artists():
-    """HTMX: the names to choose from while you type who to light up in the universe (`artist`)."""
+    """HTMX: the names to choose from while you type who to light up in the galaxies (`artist`)."""
     return render_template("universe_artists.html", names=names_like(file_db, request.args.get("artist", "")))
 
 

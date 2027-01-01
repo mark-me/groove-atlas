@@ -13,7 +13,7 @@ Further with the explorer: where a line leads, which ones you want to see, and w
 - ✅ **Ways to who you have**: broad and cream, or thin and blue-grey, and the numbers only where the keys are · [Design](features/whose-ways.md) · [#497](https://github.com/mark-me/groove-atlas/issues/497)
 - ✅ **Which ways?**: all of them, only what is new to you, or only to your own artists · [Design](features/which-ways.md) · [#498](https://github.com/mark-me/groove-atlas/issues/498)
 - ✅ **What a journey brought**: the albums you found and do not have, also before a new log throws them away · [Design](features/journey-brought.md) · [#499](https://github.com/mark-me/groove-atlas/issues/499)
-- **A page for the galaxies**: next to Home, which then opens with what is new and where you are · [Design](features/galaxies-page.md) · [#500](https://github.com/mark-me/groove-atlas/issues/500)
+- ✅ **A page for the galaxies**: next to Home, which then opens with what is new and where you are · [Design](features/galaxies-page.md) · [#500](https://github.com/mark-me/groove-atlas/issues/500)
 
 ## v0.26.0 · What is on the record {#v0260}
 

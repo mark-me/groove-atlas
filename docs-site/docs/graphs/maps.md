@@ -11,9 +11,9 @@ A graph has no places. It says who is tied to whom, not where anyone is. Every p
 | Picture | What a place says | What it does not say |
 | ------- | ----------------- | -------------------- |
 | [The network around one artist](../project/features/network-page.md) | On the ring: tied to who is in the middle. Behind it: one step further | Where on the ring someone is |
-| [The universe](../project/features/universe.md) | Which galaxy and which group. In the middle of a group: the most typical | How far two galaxies are apart |
+| [The galaxies](../project/features/universe.md) | Which galaxy and which group. In the middle of a group: the most typical | How far two galaxies are apart |
 | [A map of styles](../project/features/style-map.md) | The closer, the more family | Left, right, above and below |
-| [What you miss](../user/home.md#open-stars) | Near the albums it is the most like | How good it is |
+| [What you miss](../user/galaxies.md#open-stars) | Near the albums it is the most like | How good it is |
 
 ## 🌻 Stars in a galaxy {#sunflower}
 
@@ -45,6 +45,6 @@ The picture is done, and it looks convincing. That is the moment to be careful.
 
 ## 🚪 From here {#from-here}
 
-- **In the app**: [The universe](../user/home.md#universe), [the map of styles](../user/connections.md#styles) and [the network around one artist](../user/connections.md#connections).
-- **In the code**: [Web App](../developer/web-app.md) has how the network is drawn, [the universe](../project/features/universe.md#build) how the stars get their places, and [the map of styles](../developer/discogs-etl.md#styles) the springs.
+- **In the app**: [The galaxies](../user/galaxies.md), [the map of styles](../user/connections.md#styles) and [the network around one artist](../user/connections.md#connections).
+- **In the code**: [Web App](../developer/web-app.md) has how the network is drawn, [the galaxies](../project/features/universe.md#build) how the stars get their places, and [the map of styles](../developer/discogs-etl.md#styles) the springs.
 - **Next**: [What a graph can and cannot say](trust.md)

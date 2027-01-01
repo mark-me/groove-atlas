@@ -149,7 +149,7 @@ In this order:
 | `DeriveArtistNetwork` | The network behind [Connections](../user/connections.md#connections): `artist_vertex` and `artist_edge` |
 | `DeriveAlike` | `album_close`: the albums [closest to each other](#alike), with why |
 | `DeriveStyleMap` | `style_place` and `style_line`: [the map of styles](#styles) |
-| `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the first page |
+| `DeriveUniverse` | `album_place`, `galaxy` and `galaxy_line`: [the galaxies](#galaxies) the albums are in, for the page **Galaxies** |
 | `DeriveOpenStars` | `open_star` and `open_star_next`: [where the albums you miss belong](#open-stars) in those galaxies |
 | `DeriveScenes` | `scene`, `scene_person` and `scene_album`: [the scenes](#scenes), people who kept playing together |
 | `DeriveFamilies` | `family`, `family_artist`, `family_person` and `family_tie`: [the families](#families), artists tied by members who went between them |
@@ -230,7 +230,7 @@ The 4,000 were drawn from the 1,412, with repeats. The memory is that of the who
 
 ### Where the albums you miss belong {#open-stars}
 
-`open_stars.py` works it out, and `DeriveOpenStars` reads and stores. It runs after the galaxies and moves nothing of them. [The first page](../user/home.md#open-stars) shows it.
+`open_stars.py` works it out, and `DeriveOpenStars` reads and stores. It runs after the galaxies and moves nothing of them. [The galaxies](../user/galaxies.md#open-stars) show it.
 
 1. **Which albums**: what is missed by an artist of the collection ([D4](../project/decisions.md#d4)) and has [its details](#albums). Who is on it follows from its tracks, as Discogs has no other credits for an album.
 2. **How alike** each is to every album of the collection, as it would be if it were there. What is rare is that of the collection, so a missed album changes nothing for the others.

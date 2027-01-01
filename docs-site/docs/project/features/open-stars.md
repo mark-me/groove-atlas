@@ -6,7 +6,7 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../changelog.md#v0110) | Released | [#224](https://github.com/mark-me/groove-atlas/issues/224) | [User guide](../../user/home.md#open-stars) · [Your collection as a universe](universe.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Close to it](close-to-it.md) |
+| [v0.11.0](../changelog.md#v0110) | Released | [#224](https://github.com/mark-me/groove-atlas/issues/224) | [User guide](../../user/galaxies.md#open-stars) · [Your collection as a universe](universe.md) · [Details of the albums you miss](album-details.md) · [A page for an album you miss](album-you-miss.md) · [Not for me](not-for-me.md) · [Close to it](close-to-it.md) |
 
 ## Why
 

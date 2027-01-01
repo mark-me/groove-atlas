@@ -10,7 +10,7 @@ Each **star** is an artist. Those you have are lit. Around them is everyone who 
 
 ## 🚪 Leaving {#leave}
 
-Choose **Fly from here** on the page of an artist or of a record, at an album in [the universe](home.md#universe), or next to an artist in [the search](home.md#search). Once you are on your way, **Home** has **Go on with your journey**.
+Choose **Fly from here** on the page of an artist or of a record, at an album in [the galaxies](galaxies.md), or next to an artist in [the search](home.md#search). Once you are on your way, **Home** has **Go on with your journey**.
 
 - **No button?** Then nobody on that artist's records is on an album by someone else, as far as Discogs says.
 - **After an update** the stars are there after the next load.

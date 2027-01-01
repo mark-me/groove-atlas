@@ -380,8 +380,7 @@ body:has(.htmx-request) .waiting g {
     outline-offset: -3px;
 }
 
-/* On the first page, what was found takes the place of the universe and of the cards */
-#found:not(:empty) ~ #universe,
+/* On the first page, what was found takes the place of the cards */
 .first:has(#found:not(:empty)) ~ section {
     display: none;
 }
