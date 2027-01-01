@@ -6,7 +6,7 @@ icon: lucide/pen-line
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Planned | [#455](https://github.com/mark-me/groove-atlas/issues/455) | [The same song by others](same-song.md) · [The people behind the sound and the look](makers.md) · [A new page for a person](person-page.md) · [Search from every page](search-everywhere.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.25.0](../roadmap.md#v0250) | Planned | [#455](https://github.com/mark-me/groove-atlas/issues/455) | [The same song by others](same-song.md) · [The people behind the sound and the look](makers.md) · [A new page for a person](person-page.md) · [Search from every page](search-everywhere.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -88,7 +88,7 @@ No new load is needed. `release_track_artists` says who wrote a track, by its po
 | Writers that are only named with a whole record | 291 |
 | Songs | 7,845, of which 1,030 by several artists |
 
-- **Keep the answer until the next load**, with `keep`. Working it all out took 2.8 seconds in a trial that was not made to be fast, so look at the time: the page has to be there at once. When it stays too slow it belongs at the end of a load, next to `derive_songs`. Then it takes a load, and the page says so until then.
+- **Keep the answer until the next load**, with `keep`. Working it all out took 2.8 seconds in a trial that was not made to be fast, so look at the time: the page has to be there at once. When it stays too slow it belongs at the end of a load, next to `derive_songs`. With [New after an update, without a load](new-without-a-load.md), in the same release, that takes no load either.
 - **Take the tracks of an album from all its pressings together**, and count the album once.
 - **Do not split a pair by the last name alone.** That made Cole Porter a writer of "Soul Man", by way of "Hayes & Porter", and gave songs by George Gershwin to Don George. "Courtney Taylor-Taylor" is one person. The song in common solved all of these, and left 10 pairs that are two people.
 - **In "George & Ira Gershwin"** the first one has the last name of the second.
