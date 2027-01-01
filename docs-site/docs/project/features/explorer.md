@@ -74,7 +74,22 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **Which people come first**: who is on few records tells more than who is on thousands, who plays tells more than who is only named, and an album with several of your artists on it comes before one with a single one. A part of it is chance, or it would always be the same five.
 - **Not where you were lately**, and each way to another artist. **Other ways** gives another five.
 - **The reason is true**, and says no more than Discogs does: see [The sentences](#sentences).
+- **An artist without any way** has no **Fly from here**, and is not among those to begin with. In the tried collection that is so for 7 of 735: small groups nobody of whom is on another record. When only the album you would land on has no way, it is another one of theirs.
+- **Of two ways by the same person the second waits** until nobody else has one. In a small collection most still go along one person.
 - **You choose, and the ship does not learn.** It has no idea of your taste, and does not try to have one.
+
+### How many records it takes {#small}
+
+There is no least number: with five records there are thousands of stars and five ways nearly everywhere. What grows with the collection is the variety, in how many people the five ways go along. So the explorer is there as soon as one of your artists has a way.
+
+| Albums | Dark stars | Five ways | People in five ways | All along one person |
+| ------ | ---------- | --------- | ------------------- | -------------------- |
+| 5 | 1,600 to 2,600 | always | 1.1 to 1.6 | 6 to 9 in 10 |
+| 25 | 10,000 to 12,800 | 96% | 2.0 | 5 in 10 |
+| 100 | 31,700 to 38,400 | 99% | 2.9 | 2 in 10 |
+| 1,412 | 132,000 | 99% | 3.7 | 2 in 10 |
+
+Measured with parts of one collection, chosen at random, and journeys of twelve stops in each.
 
 ### The sentences {#sentences}
 
@@ -209,7 +224,6 @@ What places like these share, such as filling the screen, the way back and the s
 ## Open questions
 
 - **Does it ask too much of Discogs?** Landing on an album you do not have is one question. Whether that fits the terms belongs with [#361](https://github.com/mark-me/groove-atlas/issues/361).
-- **A small collection**: from how many records is there enough around it?
 
 ## Done when
 
@@ -220,6 +234,9 @@ What places like these share, such as filling the screen, the way back and the s
 - [ ] The sentence of an unknown signal does not give away its name, checked by a test
 - [ ] No artist is there twice under the ways, and none where you are, checked by a test
 - [ ] A star has the same place after a load that added others, checked by a test
+- [ ] Two loads of the same collection give the same universe, checked by a test
+- [ ] An artist without a way has no **Fly from here**, checked by a test
+- [ ] With five records there is a journey to make, checked by a test
 - [ ] The logbook and what you kept are there after a load, checked by a test
 - [ ] A record you keep is on the list of **In the shop**, checked by a test
 - [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
@@ -245,17 +262,39 @@ No new load is needed. `artist_masters` has for each of your artists every album
 | Dark stars with a single tie | about 82,700 |
 | Albums | 416,349 |
 | Ties of a person to an album | about 442,000 |
-| Time to work it all out | half a minute |
-| The file with all stars, for the browser | 2 MB |
-| Finding the ways from an album | at most a quarter of a second |
 | Dark albums with a video at Discogs | 24 of 35 |
 
-It belongs at the end of a load, with the rest that is derived.
+### In the load {#load}
+
+It belongs at the end of a load, with the rest that is derived, and asks nothing of Discogs. Three tables are enough, next to what there is:
+
+| Table | One row for each | Rows |
+| ----- | ---------------- | ---- |
+| `star` | artist: its name, number of your records, ties, year, genre and place | 133,000 |
+| `star_album` | album: whose star it belongs to, title, year, cover, how many have it, and whether it is yours | 416,000 |
+| `star_tie` | person on an album by someone else, and as what | 441,000 |
+
+| Tried in DuckDB, on a database of 254 MB | |
+| ---------------------------------------- | --- |
+| Time to make them | 4 seconds, and 6 with at most 600 MB of memory for DuckDB |
+| Room | 53 MB |
+| The ways from an album, straight from the tables | 25 ms, 39 at most |
+| The albums of a star | 13 ms |
+| Looking for a name among all stars | 18 ms |
+| Memory this takes in the app | under 40 MB |
+| All stars for the browser, 16 bits for each number and gzip | 0.8 MB |
+
+- **The app keeps none of it in memory.** The trial does, and takes half a gigabyte for it. Straight from the tables it is fast enough.
+- **The number of a star follows from its name**: the first 52 bits of the MD5 of it in small letters, which JavaScript can hold as a number. So the logbook finds an artist back after a load, also when you have bought a record of theirs since. Two artists you have with the same name use the full name of Discogs, such as "Nirvana (2)".
+- **Keep the place of each star that was there**, as `derive_universe.py` does for the universe on **Home**, and only work it out for new ones. Without that, 5 in 100 moved visibly after a load with 60 more records.
+- **A star can go**, 276 of them in that same load, mostly as its albums turn out to be those of someone you now have. The logbook keeps the name of each stop, and one that is gone has no **Fly**.
+- **Choose by a fixed order, never just any row**, such as for the spelling of a name. `any_value` gave a few other stars each time. With `min` two loads of the same collection are exactly the same.
+- **The ways are chosen in the app**, not in the load, as chance has a part in them.
 
 ### What to look out for
 
 - **A dark star has no number.** `artist_masters` only has the name of whose album it is, so a star is a name. Discogs writes some names in more than one way, with a `*` behind a variation: those are two stars now and then, and two namesakes are one. The number comes when you land on it, with the answer of Discogs.
-- **The trial numbers its stars in their order, and scatters them by chance.** Both change with a load. In the app the number and the scatter have to follow from the name, or the logbook leads to someone else.
+- **The trial numbers its stars in their order, and scatters them by chance.** Both change with a load. In the app both follow from the name, see [In the load](#load), or the logbook leads to someone else.
 - **A place in the picture**: the direction is half that of the artist with the most ties and half the mean of all, or who knows many is always in the middle. The distance shrinks with the number of ties to the power 0.62.
 
 ### The words
