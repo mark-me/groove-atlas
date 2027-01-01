@@ -14,11 +14,13 @@ What comes of a journey. No new load is needed.
 
 ## v0.24.0 · What is on the record {#v0240}
 
-Back at your own shelf: the songs and the sides. No new load is needed.
+Back at your own shelf: the songs and the sides. And a load that asks less, and is needed less often. No new load is needed.
 
 - **Who wrote your music**: the writers of your songs as a shelf of songbooks, and what they wrote on their page · [Design](features/writers.md) · [#455](https://github.com/mark-me/groove-atlas/issues/455)
 - **Which side?**: one side to put on, by what is on it · [Design](features/which-side.md) · [#456](https://github.com/mark-me/groove-atlas/issues/456)
 - **Who plays on this side**: below the tracks of a side, for the records of which Discogs says so · [Design](features/on-this-side.md) · [#457](https://github.com/mark-me/groove-atlas/issues/457)
+- **New after an update, without a load**: what the app works out itself is there half a minute after an update · [Design](features/new-without-a-load.md) · [#470](https://github.com/mark-me/groove-atlas/issues/470)
+- **Fewer questions to Discogs**: one for each record instead of two, and a count of those it refuses · [Design](features/fewer-questions.md) · [#471](https://github.com/mark-me/groove-atlas/issues/471)
 
 ## Not planned yet {#not-planned}
 

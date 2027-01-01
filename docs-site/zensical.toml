@@ -173,6 +173,8 @@ nav = [
         { "How Many Backups to Keep" = "project/features/backups.md" },
         { "Say When a Load Is Done" = "project/features/load-message.md" },
         { "Keep the Answers of Discogs" = "project/features/keep-the-answers.md" },
+        { "New After an Update, Without a Load" = "project/features/new-without-a-load.md" },
+        { "Fewer Questions to Discogs" = "project/features/fewer-questions.md" },
       ] },
     ] },
     { "Known Issues" = "project/known-issues.md" },

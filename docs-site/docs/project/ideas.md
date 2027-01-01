@@ -20,6 +20,11 @@ Most of these use what a load already stores, and no page shows. Where one needs
 
 - **The printed atlas**: your collection as a booklet, in a PDF: a chapter for each galaxy with its map, the band families, and an index of your records. With the drawings of the app itself, and without covers.
 
+## Loading {#loading}
+
+- **An even pace**: a load asks a few things fast and then waits, and gets about half of what Discogs allows. One question a second could make it up to twice as fast. It waits for the count of [Fewer questions to Discogs](features/fewer-questions.md#pace).
+- **Long lists spread out**: a load refreshes the releases of 50 artists, whatever their length. In one load that took 1,312 questions, of which 760 for ten of them. With a number of questions instead of artists, each load takes about as long.
+
 ## Together with other apps
 
 - **To Sleeve & Shelf**: a link from a record to its place there. Groove Atlas then still does not know where a record stands ([D1](decisions.md#d1)); it only knows the way to the app that does.
