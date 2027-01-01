@@ -126,6 +126,9 @@ The pictures are of the trial with a real collection, and the covers are blurred
 
 A journey is a story of one record leading to the next, and so is an evening as a DJ. The owner plays from records, so the app makes the list and plays nothing. [An evening](an-evening.md) is something else: there the app chooses seven whole records between two artists.
 
+- **A set is for your own records.** For each set you can choose **Also records I do not have**. Without that, a record you do not have says so and offers to allow it there and then. What is in a set already stays when you turn it off.
+- **There are three ways to choose a track**: look for it in the set, or on your way at the album or at the sound.
+- **Looking for it** goes by title, record or artist, through your own records only. Records come first, and open to their tracks. A record you do not have you travel to.
 - **Add to a set**, on the album you are at, shows its tracks with side and length. Choosing one puts it in the set, choosing it again takes it out. The one you hear says so.
 - **Add to set**, at the sound, takes what you hear. That is often a track of another record than the one you are at, and it goes in with that record.
 - **You have as many sets as you like, each with a name.** The first begins as "Evening of" and the day. What you add goes to the set you had open last. Deleting a set with tracks asks first.
@@ -133,7 +136,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 - **When it ends** follows from when it starts and how long the tracks are. A length with "±" is that of the video of that track, for when Discogs has none. Without either, a track counts as four minutes. The set says how many those are, and then "ends around".
 - **Between two tracks is what ties their records**: someone who is on both, the same song, room or small label. It is a tie of the records, as Discogs seldom says who is on one track. Without one it says "No known tie", and nothing more: a leap can be good.
 - **Something in between** looks for up to four records of yours that are tied to both sides, each by another artist. You choose a track, and it goes there. Only yours, so it asks nothing of Discogs.
-- **Records you do not have can be in it.** They are marked **to find**.
+- **Records you do not have** are marked **to find**.
 - **The map shows the set as a violet line**, whole where there is a tie and dotted where there is none. Everything of [the road travelled](#the-road-travelled) works there too, also going on where you were.
 - **At the turntable** is the list for the evening itself, large enough to read from a distance: when each track starts, what it is, and the record, side and track. Below it are the records to take from your shelf, and those to find first. You can print and copy it.
 - **Your own pressing counts**: vinyl first, then the one with every length, then the one you had first.
@@ -194,6 +197,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 - [ ] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
 - [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
 - [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
+- [ ] A new set takes only your own records until you choose otherwise, checked by a test
 - [ ] The times of a set add up, also past midnight and with lengths that are not known, checked by a test
 - [ ] A set is there after a load, also when a record in it has left the collection
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
