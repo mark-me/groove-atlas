@@ -1,0 +1,13 @@
+{% extends 'layout.html' %}
+{% from 'macro_cards.html' import records, years -%}
+
+{% block content %}
+<p><a href="{{ url_for('places', _anchor='plants') }}">← All plants</a></p>
+<h1>{{ plant.name }}</h1>
+<p>{{ records(plant.records|length) }} of yours {{ 'was' if plant.records|length == 1 else 'were' }} pressed here{% if plant.years %}, {{ years(*plant.years) if plant.years[0] == plant.years[1] else 'from ' ~ years(*plant.years) }}{% endif %}.</p>
+<ul class="covers">
+  {% for record in plant.records %}
+  <li><a href="{{ url_for('collection_item', id_release=record.id_release) }}"><img src="{{ record.url_cover or '/static/icons/vinyl-record.svg' }}" width="176" height="176" loading="lazy" alt="" />{{ record.title }}</a><span>{{ [record.by, 'pressed in %s'|format(record.year) if record.year]|select|join(', ') }}</span></li>
+  {% endfor %}
+</ul>
+{% endblock %}

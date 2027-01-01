@@ -10,6 +10,8 @@ from .keep import keep
 
 # So many records of a kind are shown at first
 QTY_SHOWN = 18
+# "Manufactured By" and "Made By" can be a company without a press
+PRESSED_BY = "Pressed By"
 # What Discogs says of a pressing that is not from the time of the music
 LATER = {"Reissue", "Repress", "Unofficial Release"}
 
@@ -50,8 +52,8 @@ class Pressings(DBStorage):
 
         Returns:
             dict: What is special `in_words`, None when nothing is; whether it `is_from_then`; its `colour` in words, how it
-                is `drawn`, its `weight` and what else Discogs says (`others`), and the `year`, the `country` and the names of who it was pressed
-                `by`. What is not known is None.
+                is `drawn`, its `weight` and what else Discogs says (`others`), and the `year`, the `country` and who it was pressed
+                `by`, each an `id_plant` and a `name`. What is not known is None.
         """
         known = self._pressings().get(id_release)
         found = known or pressing([])
@@ -59,8 +61,8 @@ class Pressings(DBStorage):
         about = rows[0] if rows else {"year": None, "country": None}
         by = []
         if self.table_exists("release_companies"):
-            sql = "SELECT DISTINCT name_company FROM release_companies WHERE id_release = :id AND role = 'Pressed By' ORDER BY 1"
-            by = [plain_name(name) for name in self.read_sql(sql, id=id_release)["name_company"]]
+            sql = f"SELECT id_company, MAX(name_company) AS name FROM release_companies WHERE id_release = :id AND role = '{PRESSED_BY}' GROUP BY 1 ORDER BY 2"
+            by = [{"id_plant": row["id_company"], "name": plain_name(row["name"])} for row in self.read_sql(sql, id=id_release).to_dicts()]
         return about | {
             "in_words": in_words(found),
             "is_from_then": known is not None and about["year"] is not None and about["year"] == year_music and not found["terms"] & LATER,
@@ -92,21 +94,34 @@ class Pressings(DBStorage):
         return {id_release: pressing(some) for id_release, some in formats.items()}
 
     def _records(self, ids: list) -> list:
-        sql = f"""
-            SELECT ci.id_release, ANY_VALUE(ci.title) AS title, ANY_VALUE(COALESCE(NULLIF(ci.url_cover, ''), ci.url_thumbnail)) AS url_cover,
-                LIST(DISTINCT a.name_artist ORDER BY a.name_artist) FILTER (a.name_artist IS NOT NULL) AS artists
-            FROM collection_items ci
-            LEFT JOIN release_artists ra ON ra.id_release = ci.id_release
-            LEFT JOIN artist a ON a.id_artist = ra.id_artist
-            WHERE ci.id_release IN ({', '.join(map(str, ids))}) GROUP BY ci.id_release
-        """
         pressings = self._pressings()
         records = [
-            {
-                "id_release": row["id_release"], "title": row["title"], "url_cover": row["url_cover"],
-                "by": ", ".join(plain_name(name) for name in row["artists"] or []),
-                **{name: pressings[row["id_release"]][name] for name in ("colour", "drawn", "is_vinyl")},
-            }
-            for row in self.read_sql(sql).to_dicts()
-        ]  # fmt: skip
+            record | {name: pressings[record["id_release"]][name] for name in ("colour", "drawn", "is_vinyl")} for record in records_of(self, ids)
+        ]
         return sorted(records, key=lambda one: (not one["by"], one["by"].casefold(), one["title"].casefold(), one["id_release"]))
+
+
+def records_of(db: DBStorage, ids: list) -> list:
+    """What the pages show of records by themselves, each pressing apart.
+
+    Args:
+        db (DBStorage): The database to look in.
+        ids (list): The ids of the releases.
+
+    Returns:
+        list: Those in the collection, each an `id_release`, `title`, `url_cover`, the names it is `by`, and the `year` of the
+            pressing, None when that is not known.
+    """
+    if not ids:
+        return []
+    sql = f"""
+        SELECT ci.id_release, ANY_VALUE(ci.title) AS title, ANY_VALUE(COALESCE(NULLIF(ci.url_cover, ''), ci.url_thumbnail)) AS url_cover,
+            COALESCE(NULLIF(ANY_VALUE(r.year), 0), NULLIF(ANY_VALUE(ci.year_released), 0)) AS year,
+            LIST(DISTINCT a.name_artist ORDER BY a.name_artist) FILTER (a.name_artist IS NOT NULL) AS artists
+        FROM collection_items ci
+        LEFT JOIN release r ON r.id_release = ci.id_release
+        LEFT JOIN release_artists ra ON ra.id_release = ci.id_release
+        LEFT JOIN artist a ON a.id_artist = ra.id_artist
+        WHERE ci.id_release IN ({', '.join(map(str, ids))}) GROUP BY ci.id_release
+    """
+    return [row | {"by": ", ".join(plain_name(name) for name in row.pop("artists") or [])} for row in db.read_sql(sql).to_dicts()]

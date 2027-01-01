@@ -6,7 +6,7 @@ icon: lucide/factory
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.19.0](../roadmap.md#v0190) | Planned | [#391](https://github.com/mark-me/groove-atlas/issues/391) | [Where a record was recorded](studios.md) · [Where your music comes from](places.md) · [What is special about your pressing](pressing.md) · [The year of the music and of the pressing](two-years.md) |
+| [v0.19.0](../roadmap.md#v0190) | Done | [#391](https://github.com/mark-me/groove-atlas/issues/391) | [Where a record was recorded](studios.md) · [Where your music comes from](places.md) · [What is special about your pressing](pressing.md) · [The year of the music and of the pressing](two-years.md) |
 
 ## Why
 
@@ -43,16 +43,16 @@ The picture is a mock-up with a real collection.
 
 ## Done when
 
-- [ ] The numbers and the years follow the rules above, checked by a test
-- [ ] The picture has a list with the same numbers, for who does not see it
-- [ ] With a database from before this load, the page works and says what to do, checked by a test
-- [ ] The page of a record leads to its plant
-- [ ] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] The numbers and the years follow the rules above, checked by a test
+- [x] The picture has a list with the same numbers, for who does not see it
+- [x] With a database from before this load, the page works and says what to do, checked by a test
+- [x] The page of a record leads to its plant
+- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 
-From the same table as [the studios](studios.md), so it is best built after those.
+From the same table as [the studios](studios.md), `release_companies`. The places of the lines and the dots are worked out in `analytics/plants.py`.
 
 | Tried on 1,483 records | |
 | ---------------------- | --- |

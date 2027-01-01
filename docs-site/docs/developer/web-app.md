@@ -39,8 +39,9 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/songs`, `/song/<key>` | The songs by more than one artist, with `q=` for a part of a title, and the page of one. The key is its title, with who wrote it when there is another song with that title |
 | `/families`, `/family/<id>` | The same for the band families, by the id of the first artist. `who=` is who is chosen on the map. Without a scene, `/scenes` leads to `/families` |
 | `/styles` | The map of styles. `style=` is the one that is chosen, with below the map what ties it to its family |
-| `/places` | The map of where the artists come from, when that is [turned on](../user/settings.md#places). The script `places.js` goes by `place=`, the number of a place at Wikidata, and by the layer in the address. Below it are the studios with several albums: the first, or with `studios=all` all of them |
+| `/places` | The map of where the artists come from, when that is [turned on](../user/settings.md#places). The script `places.js` goes by `place=`, the number of a place at Wikidata, and by the layer in the address. Below it are the studios with several albums: the first, or with `studios=all` all of them. Then come the pressing plants through the years: the first, or with `plants=all` all of them |
 | `/studio/<id>` | A studio or a hall, by its number as a label at Discogs, with the albums that were recorded and only mixed there |
+| `/plant/<id>` | A pressing plant, by its number as a label at Discogs, with the records it made by the year of the pressing |
 | `/person/<id_artist>` | Someone on the records, or a redirect to `/artist/<id_artist>` when they have that page |
 | `/figures` | How many records are from each year, and were added in each. `music=` shows the records with music from a year, 0 for those without one; `added=` those added in a year |
 | `/figures/year/<year>` | What a year brought. Not found for a year in which the collection was being entered, or one that is still to come |
@@ -157,7 +158,7 @@ uv run --group screenshots python docs-site/screenshots.py --collection collecti
 - **A new one** gets a line in `SCREENS`, and a place in the guide, written as the others there.
 - **One of them** again: `--only <name>`. Without a real collection, this also makes one of `OWN` with the made-up one, to see how it looks.
 
-They come along with the help, so together they stay below 2 MB. `tests/test_screenshots.py` checks that, and that each one is made by the script, kept and shown.
+They come along with the help, so together they stay below 2.5 MB. `tests/test_screenshots.py` checks that, and that each one is made by the script, kept and shown.
 
 ## 🔎 Queries {#queries}
 

@@ -36,6 +36,10 @@
     margin: 0;
 }
 
+.your-pressing dd a {
+    color: inherit;
+}
+
 .special {
     margin-top: 2.5rem;
     /* Below the menu, which stays at the top */

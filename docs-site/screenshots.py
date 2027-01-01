@@ -35,7 +35,7 @@ from urllib.parse import parse_qs, urlsplit
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "docs" / "images" / "screens"
-MAX_TOTAL = 2 * 1024 * 1024
+MAX_TOTAL = 5 * 1024 * 1024 // 2
 WIDTH, HEIGHT = 1280, 800
 API = "https://api.discogs.com"
 PICTURES = "https://pictures.example"
@@ -78,6 +78,7 @@ SCREENS = {
     "styles": ("/styles?style=Folk+Rock", None),
     "places": ("/places?place=Q2&pressed=1", None),
     "studios": ("/places", "#studios"),
+    "plants": ("/places", "#plants"),
     "special": ("/figures/rare", "#special"),
     "figures": ("/figures", "#music .figures-sky"),
     "reissues": ("/figures", "#reissues .figures-sky"),
@@ -107,7 +108,7 @@ OWN = {
     "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "instruments": "/instruments",
     "instrument": "/instrument/vibraphone", "duos": "/duos", "person": "/person/20661",
     "career": "/person/20661", "scenes": "/scenes", "family": "/family/231577", "styles": "/styles?style=Hard+Bop",
-    "places": "/places?place=Q1297&pressed=1", "studios": "/places", "figures": "/figures",
+    "places": "/places?place=Q1297&pressed=1", "studios": "/places", "plants": "/places", "figures": "/figures",
     "reissues": "/figures", "year": "/figures/year/2026", "trip": "/trip?year=1973",
 }
 OWN_CHOSEN = {"stack": "#look-through"}

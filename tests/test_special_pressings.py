@@ -159,7 +159,7 @@ def test_the_page_of_a_record_says_what_is_special(load, client, pressed_as, mon
 
     page = client.get("/collection_item/12").text
     assert "This one is numbered, a limited edition, made for Record Store Day and on coloured vinyl." in page
-    for fact in ("Blue Translucent", "180 grams, which is heavy vinyl", "1990, Netherlands", "GZ Media", "Gatefold"):
+    for fact in ("Blue Translucent", "180 grams, which is heavy vinyl", "1990, Netherlands", '<a href="/plant/5">GZ Media</a>', "Gatefold"):
         assert f"<dd>{fact}</dd>" in page
     assert "This one is in mono." in client.get("/collection_item/13").text
     # Nothing special leaves the sentence out, and the facts stay

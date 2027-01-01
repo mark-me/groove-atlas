@@ -1,6 +1,6 @@
 {% extends 'layout.html' %}
 {% from 'macro_help.html' import what -%}
-{% from 'macro_cards.html' import albums -%}
+{% from 'macro_cards.html' import albums, records -%}
 {% from 'macro_nothing.html' import nothing, way_out -%}
 
 {% macro artist(one) %}<a href="{{ url_for('artist', id_artist=one.id) }}">{{ one.name }}</a>{% endmacro %}
@@ -10,6 +10,7 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/places.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/studios.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/plants.css') }}" />
 <h1 class="h3">Where your music comes from {{ what('places') }}</h1>
 {% if not is_on %}
 {% call nothing('globe') %}
@@ -111,5 +112,42 @@
   {% endif %}
   {% endif %}
 </section>
+
+<section id="plants" class="studios">
+  <h2 class="h4">The pressing plants {{ what('plants') }}</h2>
+  {% if not plants.has_looked %}
+  <p>The next load brings the plants that pressed your records.</p>
+  {% elif not plants.qty %}
+  <p>Discogs does not say for any of your records who pressed it.</p>
+  {% else %}
+  <p class="places-about">{{ '{:,}'.format(plants.qty) }} {{ 'plant' if plants.qty == 1 else 'plants' }}, on {{ '{:,}'.format(plants.qty_records) }} of your {{ records(plants.qty_all) }}.{% if plants.qty_records < plants.qty_all %} Of the others Discogs does not say who pressed them.{% endif %} A larger dot is a year with more of them.</p>
+  <div class="plants" tabindex="0" role="region" aria-label="The plants through the years">
+    <ol>
+      {% for plant in plants.plants %}
+      <li>
+        <div class="plants-name"><a href="{{ url_for('plant', id_plant=plant.id_plant) }}">{{ plant.name }}</a><span>{{ records(plant.qty) }}</span></div>
+        {# The table below has the same #}
+        <div class="plants-years" aria-hidden="true">
+          {%- if plant.dots %}<i class="plants-line" style="left: {{ plant.dots[0].x }}%; right: {{ 100 - plant.dots[-1].x }}%"></i>{% endif %}
+          {%- for dot in plant.dots %}<i class="plants-dot" style="left: {{ dot.x }}%; width: {{ dot.size }}px" title="{{ dot.year }}: {{ records(dot.qty) }}"></i>{% endfor -%}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="plants-axis" aria-hidden="true"><div class="plants-years">{% for line in plants.years %}<span style="left: {{ line.x }}%">{{ line.year }}</span>{% endfor %}</div></div>
+  </div>
+  <details class="places-list">
+    <summary>As a table</summary>
+    <div class="table-responsive plants-table">
+      <table class="table table-sm">
+        <thead><tr><th>Plant</th><th class="text-end">Records</th><th>By year</th></tr></thead>
+        {% for plant in plants.plants %}<tr><td>{{ plant.name }}</td><td class="text-end">{{ '{:,}'.format(plant.qty) }}</td><td>{% for dot in plant.dots %}{{ dot.year }}: {{ dot.qty }}{% if not loop.last or plant.qty_undated %}, {% endif %}{% endfor %}{% if plant.qty_undated %}no year: {{ plant.qty_undated }}{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </details>
+  {% if plants.qty > plants.plants|length %}<p><a class="pill" href="{{ url_for('places', plants='all', _anchor='plants') }}">Show all {{ '{:,}'.format(plants.qty) }} plants</a></p>{% endif %}
+  {% endif %}
+</section>
 {% endblock %}
-{% block provided %}{% if map or studios.qty %}{{ super() }}{% endif %}{% endblock %}
+{% block provided %}{% if map or studios.qty or plants.qty %}{{ super() }}{% endif %}{% endblock %}

@@ -248,3 +248,21 @@ After an update, the studios come with the next load.
 ### The page of a studio {#studio}
 
 Your albums that were recorded there, in the order of the music, and below them those that were only mixed there. [The page of a record](collection.md#record) leads to it too.
+
+### The pressing plants {#plants}
+
+Who made the record itself? Below the studios is a line for each of the plants with the most of your records. Each dot is a year, larger with more records. Plants of the same time are near each other, so you see the factories of the seventies go, and those of the return of vinyl come.
+
+![Lines through the years, one for each pressing plant, with larger dots after 2010](../images/screens/plants.webp){ .screenshot loading=lazy }
+
+- **The year** is that of the pressing, not of the music. A record without one counts, and has no dot.
+- **Each record counts**, also two pressings of one album, and CDs too.
+- **A plant is what Discogs makes it**: a company that changed its name can be here twice.
+- **As a table** has the same in numbers.
+- **Of many records Discogs does not know it.** The top says of how many it does.
+
+After an update, the plants come with the next load.
+
+### The page of a plant {#plant}
+
+Your records that were pressed there, by the year of the pressing. **Your pressing** on [the page of a record](collection.md#record) leads to it too.

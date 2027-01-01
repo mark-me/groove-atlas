@@ -24,6 +24,7 @@ ADDRESSES = {
     "/instruments": ("Connections", "People"),
     "/duos": ("Connections", "People"),
     "/places?studios=all": ("Connections", "Places"),
+    "/places?plants=all": ("Connections", "Places"),
     "/connections": ("Connections", "Network"),
     "/connections?artist=1&steps=2": ("Connections", "Network"),
     "/people?q=a": ("Connections", "People"),

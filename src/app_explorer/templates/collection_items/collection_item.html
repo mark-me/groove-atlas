@@ -50,7 +50,7 @@
         {% if pressed.colour %}<dt>Colour</dt><dd>{{ pressed.colour }}</dd>{% endif %}
         {% if pressed.weight %}<dt>Weight</dt><dd>{{ pressed.weight }} grams{% if pressed.weight >= 180 %}, which is heavy vinyl{% endif %}</dd>{% endif %}
         {% if pressed.year or pressed.country %}<dt>Pressed</dt><dd>{{ [pressed.year, pressed.country]|select|join(', ') }}</dd>{% endif %}
-        {% if pressed.by %}<dt>By</dt><dd>{{ pressed.by|join(', ') }}</dd>{% endif %}
+        {% if pressed.by %}<dt>By</dt><dd>{% for one in pressed.by %}<a href="{{ url_for('plant', id_plant=one.id_plant) }}">{{ one.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
         {% if pressed.others %}<dt>Discogs says</dt><dd>{{ pressed.others }}</dd>{% endif %}
       </dl>
     </section>

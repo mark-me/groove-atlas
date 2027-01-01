@@ -1,0 +1,125 @@
+/* The pressing plants through the years. analytics/plants.py says where each dot is */
+.plants {
+    border: 1px solid var(--groove-line);
+    border-radius: var(--panel-corners);
+    background: var(--groove-night);
+    overflow-x: auto;
+}
+
+.plants:focus-visible {
+    outline: 3px solid var(--groove-cream);
+    outline-offset: 2px;
+}
+
+.plants ol {
+    min-width: 52rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plants li,
+.plants-axis {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: center;
+}
+
+.plants li + li {
+    border-top: 1px solid var(--groove-line);
+}
+
+/* Stays in view while the years move sideways */
+.plants-name {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    height: 100%;
+    min-height: 3rem;
+    flex-direction: column;
+    justify-content: center;
+    padding: .25rem .75rem .25rem 1rem;
+    background: var(--groove-night);
+    font-size: .9375rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.plants-name a {
+    color: #F1F5F6;
+    text-decoration: none;
+}
+
+.plants-name a:hover {
+    text-decoration: underline;
+}
+
+.plants-name span {
+    color: var(--bs-secondary-color);
+    font-size: .8125rem;
+}
+
+.plants-years {
+    position: relative;
+    height: 2.875rem;
+}
+
+.plants-line,
+.plants-dot {
+    position: absolute;
+    top: 50%;
+}
+
+.plants-line {
+    height: 3px;
+    background: var(--groove-teal);
+    translate: 0 -50%;
+}
+
+.plants-dot {
+    border: 1px solid var(--groove-night);
+    border-radius: 50%;
+    aspect-ratio: 1;
+    background: var(--groove-yellow);
+    translate: -50% -50%;
+}
+
+.plants-axis {
+    min-width: 52rem;
+    border-top: 1px solid var(--groove-line);
+}
+
+.plants-axis .plants-years {
+    grid-column: 2;
+    height: 1.75rem;
+}
+
+.plants-axis span {
+    position: absolute;
+    top: .25rem;
+    color: var(--bs-secondary-color);
+    font-size: .8125rem;
+    translate: -50%;
+}
+
+.places-list > .plants-table {
+    columns: auto;
+}
+
+@media (max-width: 575.98px) {
+    .plants ol,
+    .plants-axis {
+        min-width: 42rem;
+    }
+
+    .plants li,
+    .plants-axis {
+        grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+
+    .plants-name {
+        padding-left: .625rem;
+        font-size: .875rem;
+    }
+}
