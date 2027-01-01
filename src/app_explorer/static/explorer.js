@@ -1,5 +1,7 @@
 // The explorer: each place you choose comes on the page without loading it anew, and is a stop of the logbook.
-// Without this the links work too, and the logbook stays as it is
+// Without this the links work too, and the logbook stays as it is. Behind it is the sky, when the browser can draw it
+import { Sky } from './sky.js';
+
 const place = document.getElementById('place');
 const leave = document.getElementById('leave');
 const ASK = { 'X-Groove-Atlas': '1' };
@@ -7,6 +9,8 @@ const ASK = { 'X-Groove-Atlas': '1' };
 let chosen = 0;
 // The stops are kept one after the other
 let keeping = Promise.resolve();
+let sky = null;
+const seeAll = document.getElementById('see-all');
 
 // Back leads to the page someone came from, also after going from star to star
 const from = document.referrer && new URL(document.referrer);
@@ -25,12 +29,14 @@ function say(text) {
 }
 
 // Gives the page what is at an address. Only then it becomes a stop, if that is what was chosen: of two quick
-// choices the first is none
-async function go(address, isStop, focus) {
+// choices the first is none. With a `trip` the ship flies there, and the page is asked for meanwhile
+async function go(address, isStop, focus, trip = null) {
     const nth = ++chosen;
     const hadLog = document.getElementById('log')?.open;
     place.setAttribute('aria-busy', 'true');
     let problem = 'The app cannot be reached. You are still where you were.';
+    const flight = sky && trip && sky.here?.star.nth !== trip.star ? sky.fly(trip) : null;
+    if (flight) place.hidden = true;
     try {
         const answer = await fetch(address, { headers: ASK });
         if (nth !== chosen) return;
@@ -41,8 +47,12 @@ async function go(address, isStop, focus) {
             throw new Error(problem);
         }
         const text = await answer.text();
+        await flight;
         if (nth !== chosen) return;
         place.innerHTML = text;
+        place.hidden = false;
+        lookAround(false);
+        place.querySelector('.explorer-panel').scrollTop = 0;
         document.getElementById('explorer-problem')?.remove();
         // The address is that of the place alone: how you came there is in the logbook
         const { type, id, name } = place.querySelector('[data-star]').dataset;
@@ -51,13 +61,17 @@ async function go(address, isStop, focus) {
         else if (location.search) history.replaceState(null, '', plain);
         document.title = `Groove Atlas - ${name} - The explorer`;
         ready();
+        sky?.show(here());
         if (hadLog && focus !== 'star' && document.getElementById('log')) document.getElementById('log').open = true;
         const target = document.getElementById(focus);
         target?.focus({ preventScroll: focus === 'star' });
         if (focus === 'star') scrollTo(0, 0);
-        if (isStop) keeping = keeping.then(() => nth === chosen && keep(address, nth));
+        if (isStop) keeping = keeping.then(() => nth === chosen && keep(answer.url, nth));
     } catch {
-        if (nth === chosen) say(problem);
+        if (nth !== chosen) return;
+        if (flight) sky.goBack();
+        place.hidden = false;
+        say(problem);
     } finally {
         if (nth === chosen) place.removeAttribute('aria-busy');
     }
@@ -82,6 +96,30 @@ async function keep(address, nth) {
     } catch {
         if (nth === chosen) say('This stop is not in the logbook, as the app cannot be reached.');
     }
+}
+
+const here = () => JSON.parse(document.getElementById('sky-here').textContent);
+
+// All there is, without the panel, or where you are
+function lookAround(isAll) {
+    if (!sky) return;
+    seeAll.setAttribute('aria-pressed', isAll);
+    sky.seeAll(isAll);
+    if (place) place.hidden = isAll;
+}
+
+// What was chosen in the sky
+function travel({ way, album, star }) {
+    if (way !== undefined) place.querySelectorAll('.way')[way]?.click();
+    else if (album) go(`/explore/${album.type}/${album.id}?kind=chosen`, true, 'star');
+    else if (place) go(`/explore/star/${star.id}?kind=chosen`, true, 'star', { star: star.nth, name: star.name, why: `You chose ${star.name} yourself` });
+    else location.assign(`/explore/star/${star.id}?kind=start`);
+}
+
+// Where a link in the panel leads, for the flight. None for another album of the same star
+function tripOf(link) {
+    if (link.classList.contains('way')) return here().ways[[...place.querySelectorAll('.way')].indexOf(link)];
+    return link.dataset.back ? { star: Number(link.dataset.back), name: link.textContent, why: `Back to ${link.textContent}` } : null;
 }
 
 function ready() {
@@ -113,7 +151,8 @@ if (place) {
         const isPart = 'again' in link.dataset || 'log' in link.dataset;
         if (!isPart && !new URL(link.href).searchParams.has('kind')) return;
         event.preventDefault();
-        go(link.href, !isPart, 'again' in link.dataset ? 'other-ways' : 'log' in link.dataset ? 'log-title' : 'star');
+        if (sky?.isFlying) return;
+        go(link.href, !isPart, 'again' in link.dataset ? 'other-ways' : 'log' in link.dataset ? 'log-title' : 'star', isPart ? null : tripOf(link));
     });
     // Back and forward in the browser show a place again, and are no stop
     addEventListener('popstate', () => go(location.pathname + location.search, false, 'star'));
@@ -124,6 +163,11 @@ document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if (event.key === 'Escape') {
         // With something open it only closes that
+        if (sky?.isFlying) return;
+        if (seeAll.getAttribute('aria-pressed') === 'true') {
+            seeAll.click();
+            return;
+        }
         const open = document.querySelector('.explorer-log[open]');
         if (open) {
             open.open = false;
@@ -131,7 +175,20 @@ document.addEventListener('keydown', event => {
         } else if (!document.querySelector('dialog[open], :popover-open')) location.assign(leave.href);
         return;
     }
-    if (isField(event.target) || !place) return;
+    if (isField(event.target) || !place || place.hidden) return;
     if (/^[1-5]$/.test(event.key)) place.querySelectorAll('.way')[event.key - 1]?.click();
     else if (event.key.toLowerCase() === 'o') document.getElementById('other-ways')?.click();
 });
+
+// The panel is there at once, and the sky when all stars are
+const root = document.getElementById('sky');
+Sky.on(root, travel).then(found => {
+    if (!found) return;
+    sky = found;
+    root.hidden = false;
+    document.documentElement.classList.add('has-sky');
+    if (!place) return;
+    sky.show(here());
+    seeAll.hidden = false;
+    seeAll.addEventListener('click', () => { if (!sky.isFlying) lookAround(seeAll.getAttribute('aria-pressed') !== 'true'); });
+}).catch(error => console.warn('The sky cannot be drawn', error));

@@ -22,6 +22,21 @@ You land on an album. The page says what it is, whether you have it and who is o
 
 **Albums here** has up to nine others of the same artist, those you have first. **One from the other…** picks one for you from the rest.
 
+## 🌌 The sky {#sky}
+
+![A star in the middle with its album covers on orbits around it, lines to the stars you can go to, and on the right the panel with the album and the ways](../images/screens/explorer.webp){ .screenshot loading=lazy }
+
+Around the page are all the stars. Yours are lit, in the colour of their genre. The newest music is at the top, and who shares records with many of your artists is close to home.
+
+- **The planets** are the albums, the oldest closest to the star. The cream orbits are of albums you have, and the yellow one is where you are.
+- **The dots around them** are the other albums. Choose one to land on it.
+- **The lines** are the ways. Choose a name to fly there.
+- **Look around** by dragging, and scroll or pinch to come closer.
+- **Another light** first says who it is. **Fly** takes you there.
+- **See it all** shows the whole universe, with the way you came.
+
+If your device asks for less movement, you are there without a flight. When the browser cannot draw the sky, the page has everything too.
+
 ## 🧭 Where to? {#ways}
 
 About five ways lead on, each to another artist and each with its reason, such as "Harvey Brooks plays bass on records by Miles Davis and by Karen Dalton".

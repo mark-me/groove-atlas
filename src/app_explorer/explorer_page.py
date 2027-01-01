@@ -1,7 +1,9 @@
 """The explorer: from your own records to the artists around them, one way at a time."""
 
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
 
+from app_explorer.analytics.reasons import shown
+from app_explorer.analytics.sky import Sky
 from app_explorer.analytics.stars import Stars
 from app_explorer.analytics.ways import KINDS, Ways
 from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
@@ -76,14 +78,44 @@ def place(type_album: str, id_album: int):
     shown = stars.logbook(stops, None if "log" in request.args else QTY_STOPS)
     again = request.args.get("again", 0, type=int)
     before = [stop["star"] for stop in (stops[:-1] if is_last else stops)]
+    leads = ways.from_album(found["album"], before, again)
     return render_template(
         "explorer/place_alone.html" if is_part() else "explorer/place.html",
-        **found,
+        **found, sky=_for_the_sky(found, leads, stars.road(stops)),
         came=came or (shown[0] if is_last and shown[0]["why"] else None),
-        ways=ways.from_album(found["album"], before, again),
+        ways=leads,
         again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
         title=f"{found['star']['name']} - The explorer",
     )
+
+
+@blueprint.route("/sky")
+def sky():
+    """For the script: what there is to know of the stars before it draws them, as `Sky.about` gives it."""
+    return Sky(file_db).about() if Stars(file_db).are_there() else abort(404)
+
+
+@blueprint.route("/stars")
+def all_stars():
+    """For the script: all stars. The address has their version, so a browser can keep them until there are others."""
+    if not Stars(file_db).are_there():
+        abort(404)
+    reader = Sky(file_db)
+    is_this = request.args.get("v") == reader.about()["version"]
+    return Response(
+        reader.stars(), mimetype="application/octet-stream",
+        headers={"Content-Encoding": "gzip", "Cache-Control": "private, max-age=31536000, immutable" if is_this else "no-store"},
+    )
+
+
+@blueprint.route("/light/<int:nth>")
+def light(nth: int):
+    """For the script: who a star is, by its place in the list (`nth`)."""
+    stars = Stars(file_db)
+    star = stars.light(nth) if stars.table_exists("star") else None
+    if star is None:
+        abort(404)
+    return jsonify({"nth": star["nth"], "id": star["id_star"], "name": star["name"], "qty": star["qty_own"], "year": star["year"]})
 
 
 @blueprint.route("/star/<int:id_star>", methods=["GET", "POST"])
@@ -143,6 +175,32 @@ def _way_here(ways: Ways, to: dict, last: dict | None) -> dict | None:
     is_other = last and last["star"] == at["id_star"] and (last["type"], last["id"]) != (at["type"], at["id_album"])
     return {name: came[name] for name in ("kind", "near", "tie", "why", "also")} | {
         "at": _kept(at) | ({"also_by": at["name"]} if is_other else {}), "to": _kept(to),
+    }
+
+
+def _for_the_sky(found: dict, ways: list, road: list) -> dict:
+    """What the script needs to draw a place, and to fly on from it. A star is its place in the list there."""
+    album = found["album"]
+
+    def is_here(one: dict) -> bool:
+        return (one["type"], one["id_album"]) == (album["type"], album["id_album"])
+
+    return {
+        "star": {"nth": found["star"]["nth"], "id": found["star"]["id_star"]}, "album": f"{album['type']}-{album['id_album']}",
+        "planets": [
+            {"type": one["type"], "id": one["id_album"], "title": one["title"], "year": one["year"], "own": one["is_own"], "thumb": one["url_thumb"], "isHere": is_here(one)}
+            for one in found["planets"]
+        ],
+        "belt": [[one["type"], one["id_album"], one["year"], one["is_own"]] for one in found["belt"]],
+        "ways": [
+            {
+                "star": way["nth"], "kind": way["kind"], "from": way["at"]["title"], "also_by": None if is_here(way["at"]) else shown(album["name"]),
+                # Who an unknown signal is shows only on arrival
+                **({"isHidden": True, "why": way["hint"]} if way["is_hidden"] else {"name": way["name"], "why": way["why"], "also": way["also"], "to": way["title"]}),
+            }
+            for way in ways
+        ],
+        "road": road,
     }
 
 
