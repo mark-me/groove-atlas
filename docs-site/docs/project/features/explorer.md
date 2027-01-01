@@ -25,17 +25,17 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 - **You land on an album.** A panel says what it is, whether you have it, and who is on it.
 - **From there about five ways lead on**, each with its reason: "Harvey Brooks plays on Bitches Brew, and on In My Own Time". One of them is an **unknown signal**, far away, that does not say who it is.
 - **You hear where you are.** On the way, the one track becomes the other.
-- **Every star you were at stays lit**, with a line along the way you came. The **logbook** has the whole journey.
+- **Every star you were at stays lit**, with a line along the way you came.
 - **Keep this record** is for what you want to have. It comes home with you.
 - **Set a course** finds a way to an artist you name. You do not need one: you can also just travel.
 - **See it all** shows the whole universe, with your records in its middle.
-- **The road travelled** shows your whole journey from a distance: a red line through the universe, along every star you were at. Look around in it, go back to one of them, or go on where you were.
+- **The road travelled** shows your whole journey from a distance: a red line through the universe, along every star you were at, and next to it the logbook with the same stops as a list. Look around in it, go back to one of them, or go on where you were.
 
 ![During a flight: the star it goes to has a ring with its name, and above it is the reason for this way](../../images/sketches/explorer-flight.webp){ loading=lazy }
 
 ![The whole universe from a distance: a cloud of small stars in the colours of their genres, with the names of a few of your own artists in the middle](../../images/sketches/explorer-all.webp){ loading=lazy }
 
-![The road travelled: a red line through the dimmed universe along the sixteen stars of a journey, with their names, the present star in yellow, and a panel with Earlier, Later and Go on](../../images/sketches/explorer-road.webp){ loading=lazy }
+![The road travelled: a red line through the dimmed universe along the sixteen stars of a journey, with their names, the present star in yellow, and a panel with Go on, Earlier and Later above the logbook](../../images/sketches/explorer-road.webp){ loading=lazy }
 
 The pictures are of the trial with a real collection, and the covers are blurred.
 
@@ -103,12 +103,17 @@ The pictures are of the trial with a real collection, and the covers are blurred
 
 ### The road travelled
 
-- **The whole road fits in view.** The ship moves back to the side from which it is largest, clear of the panels.
+- **It is the map and the logbook in one.** The list has every stop, the last one first, with why you went there and where you kept a record. Above it is how many stars you were at, how many of them outside your collection, and how many records you kept.
+- **The list and the map go together.** Choosing a line shows its star on the map, and choosing a star marks its line in the list. The line to that stop and the one from it turn yellow.
+- **A star you were at more than once** stands for the last time: that line is marked, and the star says how often you were there. Each line in the list is its own visit, and **Earlier** and **Later** go on from that one.
+- **The whole road fits in view.** The ship moves back to the side from which it is largest, next to the panel.
 - **Only where you were is bright**, with its name; the star you are at now is yellow. All others step back, but stay: you see where in the universe you were, and where not yet.
-- **A whole line is a way you took, a dotted one a course you set yourself**, also when you went back. Older parts are dimmer. Where you began anew, there is no line.
+- **A whole line is a way you took, a dotted one a course you set yourself**, also when you went back. The last 25 flights are the brightest. On a long journey the older ones are only a trace, or the middle becomes one white spot. Where you began anew, there is no line.
 - **Choosing a star says why you went there** and on which album you were, with **Fly** to go back to it. You land on that same album, and it is a flight as any other.
 - **Earlier** and **Later** follow the road stop by stop.
 - **Go on** brings you back to what you left: the same star, album, ways and view. The button itself and Escape do the same. Looking at the road changes nothing in the journey, and the music plays on.
+- **Begin a new log** is at the end of the list, and asks first. What you kept stays.
+- **On a phone** the map is above and the list below it.
 - **It is there from the second star on.**
 
 ### What stays
@@ -133,6 +138,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 | Marking a star | It is a record that you want to have, not an artist |
 | Turning the old track down at departure, and the new one up on arrival | Two loose tracks with a gap. It has to be one movement, as the flight |
 | A crossing by the clock, that starts once the new track plays | It came too late: the old track was still loud halfway, and the two crossed around and after the arrival |
+| A logbook apart from the map | Twice the same journey, and a button more |
 | Flying to a light as soon as it is chosen | You end up with someone you did not mean |
 
 ## Not included
@@ -147,7 +153,6 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **Where is it in the menu?** [Play](play.md) has its five tabs, which is the most. The advice is no tab: a way out from the universe on **Home**, and from the page of an artist, to a page that fills the screen.
 - **Two universes?** On **Home** a star is an album, and here an artist. The advice is to let the one lead to the other, and to give this one a name of its own.
 - **A small collection**: from how many records is there enough around it?
-- **The logbook and the road travelled** tell the same journey, one as a list and one as a map. Advice: make them one in the app, with the list next to the map. That also saves a button.
 - **On a phone** the panel and the video leave little of the sky.
 
 ## Done when
@@ -161,7 +166,8 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - [ ] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
 - [ ] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
 - [ ] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
-- [ ] The whole road is in view, on a wide screen and on a phone
+- [ ] The whole road is in view, on a wide screen and on a phone, also with 300 stops
+- [ ] Choosing a stop in the list and on the map gives the same, and its line is in view
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [ ] Without WebGL or JavaScript the panel is there, and the ways are links
