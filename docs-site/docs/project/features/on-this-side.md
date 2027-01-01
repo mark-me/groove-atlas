@@ -6,7 +6,7 @@ icon: lucide/users
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#457](https://github.com/mark-me/groove-atlas/issues/457) | [A new page for a record](record-page.md) · [Which side?](which-side.md) · [Guess the record: who plays what](guess-roles.md) · [D5](../decisions.md#d5) |
+| [v0.26.0](../roadmap.md#v0260) | Planned | [#457](https://github.com/mark-me/groove-atlas/issues/457) | [A new page for a record](record-page.md) · [Which side?](which-side.md) · [Guess the record: who plays what](guess-roles.md) · [D5](../decisions.md#d5) |
 
 ## Why
 

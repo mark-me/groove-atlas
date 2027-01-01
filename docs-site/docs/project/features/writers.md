@@ -6,7 +6,7 @@ icon: lucide/pen-line
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#455](https://github.com/mark-me/groove-atlas/issues/455) | [The same song by others](same-song.md) · [The people behind the sound and the look](makers.md) · [A new page for a person](person-page.md) · [Search from every page](search-everywhere.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.26.0](../roadmap.md#v0260) | Planned | [#455](https://github.com/mark-me/groove-atlas/issues/455) | [The same song by others](same-song.md) · [The people behind the sound and the look](makers.md) · [A new page for a person](person-page.md) · [Search from every page](search-everywhere.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
