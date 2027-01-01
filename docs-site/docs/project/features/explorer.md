@@ -42,8 +42,6 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 
 ![The window of Add to set: Which track is it, the tracks of Kind Of Blue with So What chosen, and a link to another record by Miles Davis](../../images/sketches/explorer-track.webp){ loading=lazy }
 
-![The same set at the turntable: large, with the time each track starts, the artist, the record, the side and the track](../../images/sketches/explorer-turntable.webp){ loading=lazy }
-
 The pictures are of the trial with a real collection, and the covers are blurred.
 
 ## Rules
@@ -176,7 +174,7 @@ A journey is a story of one record leading to the next, and so is an evening as 
 
 ### What stays
 
-- **The logbook, what you kept and your sets** are in a file next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
+- **The logbook and what you kept** are in a file next to the database, as with [Not for me](not-for-me.md), and your sets in [the one they have already](sets.md#what-stays). A load and an update leave both alone, and they are the same on each device.
 - **A record you keep** is on the list of [In the shop](in-the-shop.md), and nowhere else. Nothing changes at Discogs ([D2](../decisions.md#d2)).
 - **An artist you buy a record of** is lit by the next load, and the logbook still knows them.
 

@@ -124,7 +124,7 @@ It is a tie of their records, as Discogs seldom says who is on one track. The fi
 
 ## How it could be built {#how}
 
-There is a working version of all of this, with tests, both guides and no new library, made on the main branch of 1 January 2027. Start from that, and not from this page: what is left is to fit it to what v0.20.0 changed. It is one pull request, as the parts are of little use without each other.
+There is a working version of all of this, with tests, both guides and no new library, made on the main branch of 1 January 2027. It is not in this repository: the owner has it, as a patch. Start from that, as what is left is to fit it to what v0.20.0 changed. Without it, this section says how it is made. It is one pull request, as the parts are of little use without each other.
 
 ### The parts
 
@@ -168,8 +168,8 @@ The set that changed last is at the end, so "the last one" needs no date. `key` 
 ### With the menu of v0.20.0
 
 - **Your sets is a choice in the tab An evening**, which is then in **Play**. No sixth tab: five is the most.
-- **How long?** has its own tab by then, so the choices there are **From one to another** and **Your sets**.
-- **The tab An evening is always there** from now on. With too few records for an evening it opens **Your sets**, and the page that said there were too few goes.
+- **The choices in An evening** are then **From one to another** and **Your sets**. **By the time you have** is the tab **How long?** by then, which has no sets.
+- **The tab An evening is always there** from now on. With too few records for an evening it opens **Your sets**, and the page that said there were too few goes. What [An evening](an-evening.md) says of the tab changes with it.
 
 ### What to look out for
 
