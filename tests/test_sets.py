@@ -276,7 +276,7 @@ def test_a_voice_is_not_played(tie, name, words):
     assert tie(players=({3}, {3}), plays={(0, 3): {name}, (1, 3): {name}}) == f"Cat {words} on both"
 
 
-def test_with_too_few_records_for_an_evening_the_tab_has_your_sets(client, monkeypatch):
+def test_with_too_few_records_for_an_evening_the_tab_has_your_sets(shelf, client, monkeypatch):
     from app_explorer.analytics import Evening
 
     monkeypatch.setattr(Evening, "are_there", lambda self: False)
