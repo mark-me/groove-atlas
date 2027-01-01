@@ -363,6 +363,8 @@ def test_a_page_does_not_wait_long_for_discogs(app_dir, monkeypatch):
     from app_explorer.discogs_extractor import Discogs
 
     discogs = Discogs(str(app_dir / "secrets.yml"), "", "key", "secret")
+    assert discogs.album("master", 1) is None
+    discogs.user_secrets_file.write_secrets({"name": "N", "user": "u", "token": "its token", "secret": "s", "key": "key"})
     clients = []
 
     def refresh(model):
@@ -373,6 +375,7 @@ def test_a_page_does_not_wait_long_for_discogs(app_dir, monkeypatch):
     problems = [HTTPError("Too many", 429), ConnectionError(), HTTPError("Gone", 404)]
 
     assert [discogs.album("master", 1) for _ in range(3)] == [{}, None, None]
-    assert not any(client.backoff_enabled for client in clients)
+    # With the access of the owner, as a load
+    assert not any(client.backoff_enabled for client in clients) and clients[0]._fetcher.client.resource_owner_key == "its token"
     discogs.use_keys(None, None)
     assert discogs.album("master", 1) is None and len(clients) == 3

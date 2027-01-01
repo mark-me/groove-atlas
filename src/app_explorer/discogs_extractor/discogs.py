@@ -195,11 +195,16 @@ class Discogs:
             id_album (int): Its id at Discogs, among those of that type.
 
         Returns:
-            dict | None: What Discogs has of it, empty when it does not have the album. None when it does not answer now.
+            dict | None: What Discogs has of it, empty when it does not have the album. None when it does not answer now, or the app has no access.
         """
-        if not self.has_keys():
+        try:
+            if not self.check_user_tokens():
+                return None
+        except OSError as e:
+            logger.warning(f"Cannot read the access to Discogs: {e.strerror}")
             return None
-        client = self._client()
+        # A load has a client of its own, in the worker
+        client = self.client_discogs
         client.set_timeout(*TIMEOUTS_EXTRA)
         # When Discogs wants fewer questions, this is one to leave out
         client.backoff_enabled = False
