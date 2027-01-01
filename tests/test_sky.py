@@ -32,7 +32,7 @@ def node(tmp_path):
     """Runs a script with the modules, and gives what it says."""
     # Node takes a file for a module by its package
     (tmp_path / "package.json").write_text('{"type": "module"}')
-    for name in ("ship.js", "orbits.js", "sky.js", "sky_picture.js", "sheets.js"):
+    for name in ("ship.js", "orbits.js", "sky.js", "sky_picture.js", "sheets.js", "road_view.js"):
         (tmp_path / name).write_text((STATIC / name).read_text())
 
     def run(script: str):
@@ -134,7 +134,7 @@ def test_back_during_a_flight_breaks_it_off(node, back_to):
         const nothing = () => {{}}, part = () => ({{ hidden: false, append: nothing, replaceChildren: nothing, lastChild: {{}} }});
         globalThis.document = {{ createElement: part }};
         const sky = Object.assign(Object.create(Sky.prototype), {{
-            ship: new Ship(), places: new Float32Array([0, 0, 0, 90, 5, 40, -60, 0, 20]), picture: {{ setWays: nothing, setVisited: nothing }},
+            ship: new Ship(), places: new Float32Array([0, 0, 0, 90, 5, 40, -60, 0, 20]), picture: {{ setWays: nothing, setRoad: nothing, setVisited: nothing }},
             planets: [], ways: [], words: part(), goal: part(), labels: part(),
         }});
         const place = (nth, album) => ({{ star: {{ nth, id: nth }}, album, planets: [], belt: [], ways: [], road: [], course: [] }});
