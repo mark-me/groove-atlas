@@ -82,6 +82,7 @@ nav = [
         { "A Menu That Follows Your Questions" = "project/features/find-your-way.md" },
         { "The Menu and the Foot" = "project/features/menu.md" },
         { "About, and a Smaller Foot" = "project/features/about.md" },
+        { "What Is New, After an Update" = "project/features/whats-new.md" },
         { "Settings in the App" = "project/features/settings.md" },
         { "Logging In" = "project/features/login.md" },
         { "A Password for Guests" = "project/features/guests.md" },
