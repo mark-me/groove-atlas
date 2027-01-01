@@ -18,6 +18,14 @@ What comes of a journey. No new load is needed.
 
 - **The road travelled**: your journey as a line through the universe, a course to an artist you name, and tracks for a set on your way · [Design](features/road-travelled.md) · [#433](https://github.com/mark-me/groove-atlas/issues/433)
 
+## v0.24.0 · What is on the record {#v0240}
+
+Back at your own shelf: the songs and the sides. No new load is needed.
+
+- **Who wrote your music**: the writers of your songs as a shelf of songbooks, and what they wrote on their page · [Design](features/writers.md) · [#455](https://github.com/mark-me/groove-atlas/issues/455)
+- **Which side?**: one side to put on, by what is on it · [Design](features/which-side.md) · [#456](https://github.com/mark-me/groove-atlas/issues/456)
+- **Who plays on this side**: below the tracks of a side, for the records of which Discogs says so · [Design](features/on-this-side.md) · [#457](https://github.com/mark-me/groove-atlas/issues/457)
+
 ## Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:

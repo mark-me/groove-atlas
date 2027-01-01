@@ -16,6 +16,10 @@ Most of these use what a load already stores, and no page shows. Where one needs
 
 - **An evening on a word**: your songs with "blues", "night" or "street" in the title, as a list to play. Of the titles in one collection 409 have "blues" and 129 "night". It can use what [Songs](features/same-song.md) has.
 
+## To keep or to give
+
+- **The printed atlas**: your collection as a booklet, in a PDF: a chapter for each galaxy with its map, the band families, and an index of your records. With the drawings of the app itself, and without covers.
+
 ## Together with other apps
 
 - **To Sleeve & Shelf**: a link from a record to its place there. Groove Atlas then still does not know where a record stands ([D1](decisions.md#d1)); it only knows the way to the app that does.
