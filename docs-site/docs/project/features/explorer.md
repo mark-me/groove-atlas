@@ -29,10 +29,13 @@ You leave from an artist you have. Every **star is an artist**, and every **plan
 - **Keep this record** is for what you want to have. It comes home with you.
 - **Set a course** finds a way to an artist you name. You do not need one: you can also just travel.
 - **See it all** shows the whole universe, with your records in its middle.
+- **The road travelled** shows your whole journey from a distance: a red line through the universe, along every star you were at. Look around in it, go back to one of them, or go on where you were.
 
 ![During a flight: the star it goes to has a ring with its name, and above it is the reason for this way](../../images/sketches/explorer-flight.webp){ loading=lazy }
 
 ![The whole universe from a distance: a cloud of small stars in the colours of their genres, with the names of a few of your own artists in the middle](../../images/sketches/explorer-all.webp){ loading=lazy }
+
+![The road travelled: a red line through the dimmed universe along the sixteen stars of a journey, with their names, the present star in yellow, and a panel with Earlier, Later and Go on](../../images/sketches/explorer-road.webp){ loading=lazy }
 
 The pictures are of the trial with a real collection, and the covers are blurred.
 
@@ -98,6 +101,16 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **Which one is the best known** Discogs does not say. What tells it is whether a single or an album has that name and how many people have it, and how many others play it. Live versions, whole albums and covers go to the end. For about 140 artists the track is in a list that comes with the app.
 - **The video stays in view**, as YouTube asks. **Quiet** turns the sound off, and that is kept.
 
+### The road travelled
+
+- **The whole road fits in view.** The ship moves back to the side from which it is largest, clear of the panels.
+- **Only where you were is bright**, with its name; the star you are at now is yellow. All others step back, but stay: you see where in the universe you were, and where not yet.
+- **A whole line is a way you took, a dotted one a course you set yourself**, also when you went back. Older parts are dimmer. Where you began anew, there is no line.
+- **Choosing a star says why you went there** and on which album you were, with **Fly** to go back to it. You land on that same album, and it is a flight as any other.
+- **Earlier** and **Later** follow the road stop by stop.
+- **Go on** brings you back to what you left: the same star, album, ways and view. The button itself and Escape do the same. Looking at the road changes nothing in the journey, and the music plays on.
+- **It is there from the second star on.**
+
 ### What stays
 
 - **The logbook and what you kept** are in a file next to the database, as with [Not for me](not-for-me.md). A load and an update leave it alone, and it is the same on each device.
@@ -134,6 +147,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - **Where is it in the menu?** [Play](play.md) has its five tabs, which is the most. The advice is no tab: a way out from the universe on **Home**, and from the page of an artist, to a page that fills the screen.
 - **Two universes?** On **Home** a star is an album, and here an artist. The advice is to let the one lead to the other, and to give this one a name of its own.
 - **A small collection**: from how many records is there enough around it?
+- **The logbook and the road travelled** tell the same journey, one as a list and one as a map. Advice: make them one in the app, with the list next to the map. That also saves a button.
 - **On a phone** the panel and the video leave little of the sky.
 
 ## Done when
@@ -146,6 +160,8 @@ The pictures are of the trial with a real collection, and the covers are blurred
 - [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
 - [ ] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
 - [ ] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
+- [ ] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
+- [ ] The whole road is in view, on a wide screen and on a phone
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
 - [ ] Without WebGL or JavaScript the panel is there, and the ways are links
@@ -190,6 +206,12 @@ WebGL without a library is enough: one buffer with all stars, one for the belt, 
 - **The eye goes in a straight line to where it will hang**, on the side it comes from. The direction it looks in turns separately, so it never flies through the star.
 - **Of quick choices only the last counts**, as answers can come back in another order.
 - **A test with a clock of its own**, sixty steps a second, finds a jolt that you see and that a slow browser hides.
+
+### The road
+
+- **Store the album with each stop**, and whether the way was chosen or set as a course. The line and the way back both need it.
+- **A line in WebGL is one pixel wide.** The trial draws the road five times, a pixel apart. A strip of triangles is better.
+- **The side to look from**: try 48 directions, work out for each how far the ship has to go back for all stops to fit, and take the nearest.
 
 ### The sound
 
