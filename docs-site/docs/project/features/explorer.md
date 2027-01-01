@@ -105,6 +105,7 @@ The pictures are of the trial with a real collection, and the covers are blurred
 
 - **It is the map and the logbook in one.** The list has every stop, the last one first, with why you went there and where you kept a record. Above it is how many stars you were at, how many of them outside your collection, and how many records you kept.
 - **The list and the map go together.** Choosing a line shows its star on the map, and choosing a star marks its line in the list. The line to that stop and the one from it turn yellow.
+- **A star you were at more than once** stands for the last time: that line is marked, and the star says how often you were there. Each line in the list is its own visit, and **Earlier** and **Later** go on from that one.
 - **The whole road fits in view.** The ship moves back to the side from which it is largest, next to the panel.
 - **Only where you were is bright**, with its name; the star you are at now is yellow. All others step back, but stay: you see where in the universe you were, and where not yet.
 - **A whole line is a way you took, a dotted one a course you set yourself**, also when you went back. The last 25 flights are the brightest. On a long journey the older ones are only a trace, or the middle becomes one white spot. Where you began anew, there is no line.
