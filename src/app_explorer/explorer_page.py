@@ -1,6 +1,6 @@
 """The explorer: from your own records to the artists around them, one way at a time."""
 
-from flask import Blueprint, Response, abort, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, jsonify, make_response, redirect, render_template, request, url_for
 
 from app_explorer.analytics.course import Course
 from app_explorer.analytics.reasons import shown
@@ -8,7 +8,7 @@ from app_explorer.analytics.road import Road
 from app_explorer.analytics.sky import Sky
 from app_explorer.analytics.sound import Sound
 from app_explorer.analytics.stars import Stars
-from app_explorer.analytics.ways import KINDS, QTY_WAYS, Ways
+from app_explorer.analytics.ways import KINDS, ONLY, QTY_WAYS, Ways
 from app_explorer.asked_albums import album_at_discogs
 from app_explorer.course import CourseError, follow, load_course, set_course
 from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
@@ -25,6 +25,8 @@ file_db = load_installation()["db_file"]
 QTY_STOPS = 50
 # How you can come to an album without a way that ties it. Another album of the same star is no stop of its own
 CHOSEN = ("start", "chosen", "back")
+# The cookie with which ways this browser wants to see, and how long it stays, in seconds
+COOKIE_ONLY, YEAR = "explorer-only", 365 * 24 * 3600
 
 
 def is_part() -> bool:
@@ -69,7 +71,8 @@ def place(type_album: str, id_album: int):
     """An album at its star, with the ways on. With POST it becomes a stop of the logbook.
 
     The address can have how you came: the `kind` of way, the `person` who ties the two records or the `name` of what does, and the album
-    it started `at`. What it says of that is worked out again. `again` is how many times other ways were asked for.
+    it started `at`. What it says of that is worked out again. `again` is how many times other ways were asked for, and `only` which ways
+    this browser wants from now on.
     """
     stars, ways = Stars(file_db), Ways(file_db)
     found = stars.place(type_album, id_album) if stars.table_exists("star") else None
@@ -94,19 +97,34 @@ def place(type_album: str, id_album: int):
     shown = stars.logbook(stops, None if "log" in request.args else QTY_STOPS)
     again = request.args.get("again", 0, type=int)
     before = [stop["star"] for stop in (stops[:-1] if is_last else stops)]
-    leads = ways.from_album(found["album"], before, again)
+    only = _only()
+    leads = ways.from_album(found["album"], before, again, only)
+    # When there is nothing else either, another choice is no way out
+    has_others = bool(only and not leads and ways.from_album(found["album"], before))
     course, way = _course_from(found["album"], len(stops) + (not is_last))
     if way:
         # The next step of the course is one of the ways, and the first
         leads = [way, *(one for one in leads if one["id_star"] != way["id_star"])][:QTY_WAYS]
-    return render_template(
+    answer = make_response(render_template(
         "explorer/place_alone.html" if is_part() else "explorer/place.html",
         **found, sky=_for_the_sky(found, leads, stars.road(stops)) | {"course": course["places"] if course else []}, course=course,
         came=came or (shown[0] if is_last and shown[0]["why"] else None),
-        ways=leads,
+        ways=leads, only=only, has_others=has_others,
         has_road=len({stop["star"] for stop in stops}) > 1, again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
         title=f"{found['star']['name']} - The explorer",
-    )
+    ))
+    if "only" in request.args:
+        answer.set_cookie(
+            COOKIE_ONLY, only or "all", max_age=YEAR, path=blueprint.url_prefix, secure=current_app.session_interface.get_cookie_secure(current_app),
+            httponly=True, samesite="Lax",
+        )
+    return answer
+
+
+def _only() -> str | None:
+    """Which ways to show, a key of `ONLY`: what the address asks for, or what this browser chose before. None for all ways."""
+    asked = request.args.get("only", request.cookies.get(COOKIE_ONLY))
+    return asked if asked in ONLY else None
 
 
 @blueprint.route("/road")

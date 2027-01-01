@@ -10,6 +10,10 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ✨ Added
+
+- Choose [which ways](../user/explorer.md#ways) the explorer shows: **All ways**, only what is **New to me**, or only **To my own** artists ([#498](https://github.com/mark-me/groove-atlas/issues/498)).
+
 ### 🔄 Changed
 
 - In [the sky of the explorer](../user/explorer.md#sky) you see where a way goes: a broad cream line leads to an artist you have, and a thin blue-grey one to an artist you do not have. The names there have no number any more. The number is a key of your keyboard, and is now only in the panel, drawn as a key ([#497](https://github.com/mark-me/groove-atlas/issues/497)).

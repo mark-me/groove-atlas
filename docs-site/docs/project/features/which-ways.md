@@ -6,7 +6,7 @@ icon: lucide/signpost
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Planned | [#498](https://github.com/mark-me/groove-atlas/issues/498) | [Explore from your own records](explorer.md) · [Ways to who you have](whose-ways.md) |
+| [v0.25.0](../roadmap.md#v0250) | Done | [#498](https://github.com/mark-me/groove-atlas/issues/498) | [Explore from your own records](explorer.md) · [Ways to who you have](whose-ways.md) |
 
 ## Why
 
@@ -39,13 +39,13 @@ Tried on 120 albums of one collection, half of them by artists that are not in i
 
 ## Done when
 
-- [ ] With **New to me** no way goes to an artist you have, and with **To my own** each one does, checked by a test
-- [ ] The step of a course is there with each choice, checked by a test
-- [ ] Someone on hundreds of albums does not hide the few that fit, checked by a test
-- [ ] The choice stays after a flight and after the browser was closed, and **Other ways** keeps to it
-- [ ] Without a way it says so, and how to go on, checked by a test
-- [ ] It works without JavaScript, with the keyboard, and at 360 pixels wide
-- [ ] The guide has it
+- [x] With **New to me** no way goes to an artist you have, and with **To my own** each one does, checked by a test
+- [x] The step of a course is there with each choice, checked by a test
+- [x] Someone on hundreds of albums does not hide the few that fit, checked by a test
+- [x] The choice stays after a flight and after the browser was closed, and **Other ways** keeps to it
+- [x] Without a way it says so, and how to go on, checked by a test
+- [x] It works without JavaScript, with the keyboard, and at 360 pixels wide
+- [x] The guide has it
 
 ## How it could be built {#how}
 

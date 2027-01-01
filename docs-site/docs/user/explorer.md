@@ -60,6 +60,7 @@ About five ways lead on, each to another artist and each with its reason, such a
 
 - **A way goes by** someone who is on both records, or by a song, a studio or a label that both have.
 - **An unknown signal** is far away, and does not say who it is until you are there.
+- **Which ones?** **New to me** shows only ways to artists you do not have, and **To my own** only those to artists you have. **All ways** has both. Your browser keeps the choice. The next step of [your course](#course) is always there.
 - **Other ways** gives another five. Where you were lately is not among them.
 - **"Is in the credits of"** means that Discogs does not say what someone did.
 - **A cream edge** is on the ways to an artist you have.

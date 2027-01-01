@@ -738,6 +738,17 @@ main .sky-flight h2::before {
         padding: .75rem;
     }
 
+    /* All three next to each other */
+    .explorer-buttons.which-ways {
+        flex-wrap: nowrap;
+        gap: .375rem;
+    }
+
+    .which-ways .pill {
+        padding-inline: .625rem;
+        font-size: .875rem;
+    }
+
     [data-sheet=ways] .way {
         padding: .375rem .75rem .375rem 2rem;
         line-height: 1.35;

@@ -289,3 +289,27 @@ def test_a_way_that_was_chosen_is_worked_out_again(load, ways, lists):
     # What someone made up in the address ties nothing
     assert ways.tie("person", 3, here, ways.album("master", 301)) is None
     assert ways.tie("song", None, here, ways.album("master", 301)) is None
+
+
+def test_a_choice_goes_only_to_who_you_have_or_only_to_the_others(load, ways, lists):
+    # Solo is on records by others, and on one by The Duo, of whom you have another
+    lists({5: [*((f"Dark {n}", 300 + n, "Appearance") for n in range(9)), ("The Duo", 320, "Appearance")]})
+    load(11, 14)
+    here = ways.album("master", 114)
+    of = {only: [way for again in range(5) for way in ways.from_album(here, again=again, only=only)] for only in ("mine", "new")}
+
+    assert of["mine"] and all(way["is_yours"] and not way["is_hidden"] for way in of["mine"])
+    assert len(of["new"]) == 25 and not any(way["is_yours"] for way in of["new"])
+
+
+def test_someone_on_hundreds_of_albums_does_not_hide_the_few_that_fit(load, ways, lists, monkeypatch):
+    from app_explorer.analytics import ways as module
+
+    # Two albums of each person are looked at, and Solo is on forty by others
+    monkeypatch.setattr(module, "QTY_EACH", 2)
+    lists({5: [*((f"Dark {n}", 300 + n, "Appearance") for n in range(40)), ("The Duo", 390, "Appearance")]})
+    load(11, 14)
+    here = ways.album("master", 114)
+
+    for again in range(10):
+        assert [way["name"] for way in ways.from_album(here, again=again, only="mine")] == ["The Duo"]

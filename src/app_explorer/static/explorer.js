@@ -52,7 +52,7 @@ async function go(address, isStop, focus, trip = null) {
     let problem = 'The app cannot be reached. You are still where you were.';
     const before = placeOf(place);
     const flight = sky && trip && sky.here?.star.nth !== trip.star ? sky.fly(trip) : null;
-    // Other ways and all stops of the logbook are on the same place
+    // Other ways, another choice of them and all stops of the logbook are on the same place
     const isElsewhere = focus === 'star';
     if (isElsewhere) sound?.leave();
     if (flight) {
@@ -223,11 +223,11 @@ if (place) {
         const link = event.target.closest('a');
         // In another tab, or a page of the app itself
         if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const isPart = 'again' in link.dataset || 'log' in link.dataset;
+        const isPart = ['again', 'log', 'only'].some(name => name in link.dataset);
         if (!isPart && !new URL(link.href).searchParams.has('kind')) return;
         event.preventDefault();
         if (sky?.isFlying) return;
-        go(link.href, !isPart, 'again' in link.dataset ? 'other-ways' : 'log' in link.dataset ? 'log-title' : 'star', isPart ? null : tripOf(link));
+        go(link.href, !isPart, 'again' in link.dataset ? 'other-ways' : 'log' in link.dataset ? 'log-title' : 'only' in link.dataset ? 'ways-of' : 'star', isPart ? null : tripOf(link));
     });
     goals.addEventListener('click', event => {
         const goal = event.target.closest('[data-goal]');
