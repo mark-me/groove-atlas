@@ -11,8 +11,8 @@ function element(kind, text) {
 }
 
 // Whom you hear, and which track of which album it is
-function wordsOf({ title, album, by, who, is_new: isNew }) {
-    const words = ['You hear ', element('b', who)];
+function wordsOf({ title, album, by, who, is_new: isNew }, isQuiet) {
+    const words = [isQuiet ? 'With the sound on you hear ' : 'You hear ', element('b', who)];
     if (who !== by) words.push(', on a record by ', element('b', by));
     if (isNew) words.push(', new to you');
     return [...words, element('small', `${title} · ${isNew ? '' : 'your own '}${album}`)];
@@ -97,7 +97,7 @@ export class Sound {
         this.state = state;
         const { track, problem, isQuiet, hasNext } = state;
         this.root.hidden = false;
-        const words = this.isSecret ? ['You hear the unknown signal'] : track ? wordsOf(track) : ['There is nothing to hear here'];
+        const words = this.isSecret ? [isQuiet ? 'On your way to an unknown signal' : 'You hear the unknown signal'] : track ? wordsOf(track, isQuiet) : ['There is nothing to hear here'];
         this.root.querySelector('.sound-track').replaceChildren(...words);
         this.root.querySelector('.sound-problem').textContent = PROBLEMS[problem] ?? '';
         this.root.querySelector('[data-next]').hidden = !hasNext;
