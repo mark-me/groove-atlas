@@ -6,11 +6,11 @@ icon: lucide/search
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.20.0](../roadmap.md#v0200) | Done | [#397](https://github.com/mark-me/groove-atlas/issues/397) | [A new first page](home-page.md) · [In the shop](in-the-shop.md) · [Who plays what](instruments.md) · [Where a record was recorded](studios.md) · [The menu gets a part for playing](play.md) |
+| [v0.20.0](../changelog.md#v0200) | Released | [#397](https://github.com/mark-me/groove-atlas/issues/397) | [User guide](../../user/home.md#search) · [A new first page](home-page.md) · [In the shop](in-the-shop.md) · [Who plays what](instruments.md) · [Where a record was recorded](studios.md) · [The menu gets a part for playing](play.md) |
 
 ## Why
 
-There is one search, on **Home**, for artists, records, people and labels. The app has more to find by now: songs, and soon instruments, studios and pressing plants. Who is on another page first has to go back to **Home**, or has to know in which tab something is.
+There was one search, on **Home**, for artists, records, people and labels. The app had more to find by then: songs, instruments, studios and pressing plants. Who was on another page first had to go back to **Home**, or had to know in which tab something was.
 
 ## What you see
 
@@ -41,17 +41,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Text in notes and credits**, such as "recorded in one night".
 - **A field in the bar** with the answers below it. It was tried: the bar is full already, and on a phone there is no room for it.
 
-## Done when
-
-- [x] Each of the eight kinds is found and leads to its own page, checked by a test
-- [x] Words in any order, capitals, accents and signs give the same answer, checked by a test
-- [x] An exact name comes first, checked by a test
-- [x] With a database from before v0.19.0 it works without studios and plants, checked by a test
-- [x] The place you came from has the focus again after closing, and a screen reader says how many were found
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 `analytics/search.py` makes one list of all names, once for each load, and keeps it in memory. It serves the window and the search on **Home**. The first search after a load takes a second or two, and each one after that a few milliseconds.
 

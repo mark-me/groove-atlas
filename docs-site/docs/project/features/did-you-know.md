@@ -6,11 +6,11 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.20.0](../roadmap.md#v0200) | Done | [#398](https://github.com/mark-me/groove-atlas/issues/398) | [A new first page](home-page.md) · [A record you may have forgotten](forgotten-record.md) · [The same song by others](same-song.md) · [Duos](duos.md) · [D1](../decisions.md#d1) |
+| [v0.20.0](../changelog.md#v0200) | Released | [#398](https://github.com/mark-me/groove-atlas/issues/398) | [User guide](../../user/home.md#did-you-know) · [A new first page](home-page.md) · [A record you may have forgotten](forgotten-record.md) · [The same song by others](same-song.md) · [Duos](duos.md) · [D1](../decisions.md#d1) |
 
 ## Why
 
-The app knows things about your collection that you do not: that you have a song by eleven artists, or that two men played together for six of them. Each is on a page that you have to open with that question in mind. Nobody asks a question they do not have.
+The app knows things about your collection that you do not: that you have a song by eleven artists, or that two men played together for six of them. Each was only on a page that you had to open with that question in mind. Nobody asks a question they do not have.
 
 ## What you see
 
@@ -59,17 +59,7 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 - **Keeping which you have seen.**
 - **One line below the search**, without covers. It was tried, and is soon overlooked.
 
-## Done when
-
-- [x] Each kind has its lowest number, and gives the same number as the page it leads to, checked by a test
-- [x] The find of a day is the same all day, and another the next day, checked by a test
-- [x] One, two and many are written right for each kind, checked by a test
-- [x] With too few finds, and with a database from before v0.19.0, **Home** works, checked by a test
-- [x] **Home** does not become slower by it
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 No new load is needed. `analytics/did_you_know.py` takes the numbers from what the pages count themselves, so a find and its page cannot differ. All finds are made once for each load and kept in memory; the day is the place in their order. That takes a second or so, so the first visit to **Home** after a load does not wait for it: the page asks for the card once it is there.
 

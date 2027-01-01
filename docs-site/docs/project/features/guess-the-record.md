@@ -6,7 +6,7 @@ icon: lucide/circle-help
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.20.0](../roadmap.md#v0200) | Done | [#400](https://github.com/mark-me/groove-atlas/issues/400) | [Watch on a television](television.md) · [The people behind your records](people.md) · [The menu gets a part for playing](play.md) · [D5](../decisions.md#d5) |
+| [v0.20.0](../changelog.md#v0200) | Released | [#400](https://github.com/mark-me/groove-atlas/issues/400) | [User guide](../../user/play.md#guess) · [Watch on a television](television.md) · [The people behind your records](people.md) · [The menu gets a part for playing](play.md) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -49,17 +49,7 @@ The pictures are mock-ups with a real collection. In the second one the covers a
 - **Sound.** The app plays no music by itself, and the videos at Discogs show the title.
 - **A clock.**
 
-## Done when
-
-- [x] Each question has one right answer, checked by a test
-- [x] The four records are by four artists, checked by a test
-- [x] Nobody but the right one plays on both, checked by a test
-- [x] What is in the page does not give the answer away to who reads along, such as the text with the picture
-- [x] It can be read and played on a television from the couch
-- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 No new load is needed. `analytics/guess.py` makes the questions on the server. A game is a number, and that with the number of the question decides which one it is. So the address holds all of a game: the kind, the question, how sharp the cover is, the answer and the points. Nothing has to be kept, and it works without JavaScript. With it only the game on the page is replaced.
 
