@@ -12,7 +12,13 @@ What comes of a journey. No new load is needed.
 
 - **The road travelled**: your journey as a line through the universe, a course to an artist you name, and tracks for a set on your way · [Design](features/road-travelled.md) · [#433](https://github.com/mark-me/groove-atlas/issues/433)
 
-## v0.24.0 · What is on the record {#v0240}
+## v0.24.0 · With guests {#v0240}
+
+Let others look around in your collection, without giving them the keys. No new load is needed.
+
+- **A password for guests**: they look, travel and make sets, and change nothing else · [Design](features/guests.md) · [#478](https://github.com/mark-me/groove-atlas/issues/478)
+
+## v0.25.0 · What is on the record {#v0250}
 
 Back at your own shelf: the songs and the sides. And a load that asks less, and is needed less often. No new load is needed.
 

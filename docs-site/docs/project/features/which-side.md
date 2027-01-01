@@ -6,7 +6,7 @@ icon: lucide/disc-3
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Planned | [#456](https://github.com/mark-me/groove-atlas/issues/456) | [How long do you have?](how-long.md) · [A new page for a record](record-page.md) · [The same song by others](same-song.md) · [Who plays on this side](on-this-side.md) · [D1](../decisions.md#d1) |
+| [v0.25.0](../roadmap.md#v0250) | Planned | [#456](https://github.com/mark-me/groove-atlas/issues/456) | [How long do you have?](how-long.md) · [A new page for a record](record-page.md) · [The same song by others](same-song.md) · [Who plays on this side](on-this-side.md) · [D1](../decisions.md#d1) |
 
 ## Why
 

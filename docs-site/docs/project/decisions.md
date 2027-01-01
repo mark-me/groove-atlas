@@ -26,13 +26,13 @@ A decision that a test checks names the test. The others are checked when a chan
 
 **Rules out:** adding, removing or rating records from the app; editing what came from Discogs, as the next load would not know about it.
 
-### D3 · One owner, at most one password {#d3}
+### D3 · One owner, and guests who look {#d3}
 
-**Decided:** An installation shows one collection, of one Discogs account. It has one password for every page, or none.
+**Decided:** An installation shows one collection, of one Discogs account. It has one owner, with at most one password. The owner can set a second one, which all guests share: with that they look around, have a journey of their own and make sets, and change nothing else. What a guest may open is on a list, and the rest is closed. Until v0.24.0 is there, the app has the one password only.
 
-**Why:** It is an app to run at home, for one collection.
+**Why:** It is an app to run at home, for one collection. At home there are guests, who should be able to enjoy it without being able to start a load or change the settings.
 
-**Rules out:** user accounts and roles; more than one collection in one installation.
+**Rules out:** user names, accounts, and more roles than these two; more than one collection in one installation; something that guests can do because nobody thought of closing it.
 
 **Checked by:** `tests/test_login.py`, `test_a_password_closes_every_address`.
 

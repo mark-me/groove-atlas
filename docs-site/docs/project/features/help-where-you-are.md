@@ -6,7 +6,7 @@ icon: lucide/life-buoy
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.24.0](../roadmap.md#v0240) | Planned | [#473](https://github.com/mark-me/groove-atlas/issues/473) | [Help on the page itself](help-on-the-page.md) · [When there is nothing to show](nothing-to-show.md) · [A guide that follows the app](guide-that-follows.md) · [Explore from your own records](explorer.md) · [New after an update, without a load](new-without-a-load.md) |
+| [v0.25.0](../roadmap.md#v0250) | Planned | [#473](https://github.com/mark-me/groove-atlas/issues/473) | [Help on the page itself](help-on-the-page.md) · [When there is nothing to show](nothing-to-show.md) · [A guide that follows the app](guide-that-follows.md) · [Explore from your own records](explorer.md) · [New after an update, without a load](new-without-a-load.md) |
 
 ## Why
 
