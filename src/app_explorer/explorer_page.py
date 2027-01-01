@@ -4,10 +4,12 @@ from flask import Blueprint, Response, abort, redirect, render_template, request
 
 from app_explorer.analytics.reasons import shown
 from app_explorer.analytics.sky import Sky
+from app_explorer.analytics.sound import Sound
 from app_explorer.analytics.stars import Stars
 from app_explorer.analytics.ways import KINDS, Ways
 from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
-from app_explorer.settings import load_installation
+from app_explorer.settings import load_installation, load_settings
+from app_explorer.settings_page import discogs, use_keys
 from log_config import logging
 
 logger = logging.getLogger(__name__)
@@ -18,6 +20,9 @@ file_db = load_installation()["db_file"]
 QTY_STOPS = 50
 # How you can come to an album without a way that ties it. Another album of the same star is no stop of its own
 CHOSEN = ("start", "chosen", "back")
+
+# The videos that Discogs gave with an album, by its type and id, until the app starts again
+_videos = {}
 
 
 def is_part() -> bool:
@@ -114,6 +119,33 @@ def light(nth: int):
     stars = Stars(file_db)
     star = stars.light(nth) if stars.table_exists("star") else None
     return {"nth": nth, "id": star["id_star"], "name": star["name"], "qty": star["qty_own"], "year": star["year"]} if star else abort(404)
+
+
+@blueprint.route("/sound/<any(master, release):type_album>/<int:id_album>")
+def sound(type_album: str, id_album: int):
+    """For the script: the tracks of a place, as `Sound.at` gives them.
+
+    The address can have the `person` who ties it to the album before, and `album` when the album itself was chosen.
+    """
+    album = Ways(file_db).album(type_album, id_album) if Stars(file_db).table_exists("star") else None
+    if album is None:
+        abort(404)
+    return {"tracks": Sound(file_db, _ask_videos).at(album, request.args.get("person", type=int), "album" in request.args)}
+
+
+def _ask_videos(type_album: str, id_album: int) -> list | None:
+    """Asks Discogs for the videos of an album, once for each. None when it does not answer."""
+    key = type_album, id_album
+    if key not in _videos:
+        use_keys(load_settings())
+        found = discogs.album(type_album, id_album)
+        if found is None:
+            return None
+        _videos[key] = [
+            {"url_video": video.get("uri"), "title": video.get("title"), "duration": video.get("duration")}
+            for video in found.get("videos") or [] if video.get("embed", True)
+        ]
+    return _videos[key]
 
 
 @blueprint.route("/star/<int:id_star>", methods=["GET", "POST"])

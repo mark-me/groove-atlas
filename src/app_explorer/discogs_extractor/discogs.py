@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from discogs_client import Client
-from discogs_client.exceptions import DiscogsAPIError
+from discogs_client import Client, models
+from discogs_client.exceptions import DiscogsAPIError, HTTPError
 from requests.exceptions import RequestException
 
 from db_operations import DBStorage
@@ -22,6 +22,9 @@ from .progress import Progress
 from .schema import create_tables
 
 logger = logging.getLogger(__name__)
+
+# In seconds, for what a page can do without: to make a connection, and for the answer. The app shows one page at a time
+TIMEOUTS_EXTRA = (3, 5)
 
 
 class Discogs:
@@ -183,6 +186,32 @@ class Discogs:
         self.user_secrets_file.write_secrets(dict_secrets=access)
         logger.info(f"Connected and written user credentials of {user.name}.")
         return True
+
+    def album(self, type_album: str, id_album: int) -> dict | None:
+        """Asks Discogs for an album, once and without waiting long, as a page can do without it.
+
+        Args:
+            type_album (str): `master`, or `release` for what came out in one version only.
+            id_album (int): Its id at Discogs, among those of that type.
+
+        Returns:
+            dict | None: What Discogs has of it, empty when it does not have the album. None when it does not answer now.
+        """
+        if not self.has_keys():
+            return None
+        client = self._client()
+        client.set_timeout(*TIMEOUTS_EXTRA)
+        # When Discogs wants fewer questions, this is one to leave out
+        client.backoff_enabled = False
+        album = (models.Master if type_album == "master" else models.Release)(client, {"id": id_album})
+        try:
+            album.refresh()
+        except (DiscogsAPIError, RequestException, ValueError) as e:
+            if isinstance(e, HTTPError) and e.status_code == 404:
+                return {}
+            logger.warning(f"Discogs does not give {type_album} {id_album}: {type(e).__name__}")
+            return None
+        return album.data
 
     def start_ETL(self, progress: Progress, with_wikidata: bool = False) -> dict:
         """Loads the collection and derives the rest.

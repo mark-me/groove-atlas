@@ -2,6 +2,8 @@
 const TURN = Math.PI * 2;
 // How far the ship hangs from a star, and how far all is seen from
 export const CLOSE = 11, FAR = 900;
+// It waits at most so many milliseconds for the sound, in open space: from this part of the flight it goes down to this pace
+const [WAITS, SLOWS, LEAST] = [5000, .25, .06];
 // The height from which it looks at a star, in radians
 const LOOKS_DOWN = .52;
 
@@ -65,7 +67,7 @@ export class Ship {
         const back = backwards(side, LOOKS_DOWN);
         this.toTurn = this.turning = 0;
         this.flight = {
-            from, to: star.map((value, axis) => value + back[axis] * CLOSE), star: [...star], onArrival, part: 0,
+            from, to: star.map((value, axis) => value + back[axis] * CLOSE), star: [...star], onArrival, part: 0, pace: 1, waited: 0, isWaiting: false,
             time: this.isCalm ? 1 : 6500 + Math.min(4000, far * 10), up: Math.min(45, far * .1),
             yawFrom: this.yaw, yawTo: this.yaw + turned(side - this.yaw), pitchFrom: this.pitch,
         };
@@ -106,7 +108,11 @@ export class Ship {
     _fly(time) {
         const flight = this.flight;
         // A window that was away for a while does not skip the flight
-        flight.part = Math.min(1, flight.part + Math.min(250, time) / flight.time);
+        const passed = Math.min(250, time);
+        const pace = flight.isWaiting && flight.waited < WAITS ? between(LEAST, (.5 - flight.part) / SLOWS, 1) : 1;
+        flight.pace += (pace - flight.pace) * Math.min(1, passed * .0025);
+        flight.waited += passed * (1 - flight.pace);
+        flight.part = Math.min(1, flight.part + passed * flight.pace / flight.time);
         const way = eased(flight.part);
         const eye = flight.from.map((value, axis) => mix(value, flight.to[axis], way) + (axis === 1 ? Math.sin(Math.PI * way) * flight.up : 0));
         const back = eye.map((value, axis) => value - flight.star[axis]);

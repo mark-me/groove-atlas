@@ -12,6 +12,7 @@ What changed for who uses the app, the newest first.
 
 - [**The explorer**](../user/explorer.md): go from one of your records to the artists around it, one way at a time, each with what ties the two records. **Fly from here** is on the page of an artist and of a record, in the universe and in the search, and the logbook keeps where you went ([#444](https://github.com/mark-me/groove-atlas/issues/444)). The stars are there after the next load.
 - [**The sky**](../user/explorer.md#sky) of the explorer: fly from star to star, with the albums of an artist as planets on their orbits. **See it all** shows the whole universe and the way you came ([#445](https://github.com/mark-me/groove-atlas/issues/445)).
+- [**What you hear**](../user/explorer.md#sound) in the explorer: each place has its own track, and on the way the one becomes the other. It plays by YouTube, and **Quiet** turns it off ([#446](https://github.com/mark-me/groove-atlas/issues/446)).
 
 ## 📦 v0.21.0 {#v0210}
 

@@ -1,6 +1,7 @@
 // The explorer: each place you choose comes on the page without loading it anew, and is a stop of the logbook.
 // Without this the links work too, and the logbook stays as it is. Behind it is the sky, when the browser can draw it
 import { Sky } from './sky.js';
+import { Sound } from './sound.js';
 
 const place = document.getElementById('place');
 const leave = document.getElementById('leave');
@@ -10,6 +11,7 @@ let chosen = 0;
 // The stops are kept one after the other
 let keeping = Promise.resolve();
 let sky = null;
+const sound = place && Sound.on(document.getElementById('sound'), () => sky?.flight ?? null);
 const seeAll = document.getElementById('see-all');
 
 // Back leads to the page someone came from, also after going from star to star
@@ -35,7 +37,11 @@ async function go(address, isStop, focus, trip = null) {
     const hadLog = document.getElementById('log')?.open;
     place.setAttribute('aria-busy', 'true');
     let problem = 'The app cannot be reached. You are still where you were.';
+    const before = placeOf(place);
     const flight = sky && trip && sky.here?.star.nth !== trip.star ? sky.fly(trip) : null;
+    // Other ways and all stops of the logbook are on the same place
+    const isElsewhere = focus === 'star';
+    if (isElsewhere) sound?.leave();
     if (flight) place.hidden = true;
     try {
         const answer = await fetch(address, { headers: ASK });
@@ -47,6 +53,11 @@ async function go(address, isStop, focus, trip = null) {
             throw new Error(problem);
         }
         const text = await answer.text();
+        if (nth !== chosen) return;
+        if (isElsewhere) {
+            const next = placeOf(new DOMParser().parseFromString(text, 'text/html'));
+            sound?.go({ ...next, person: new URL(answer.url).searchParams.get('person'), isAlbum: next.star === before.star, isSecret: !!flight && !!trip.isHidden });
+        }
         await flight;
         if (nth !== chosen) return;
         place.innerHTML = text;
@@ -62,6 +73,7 @@ async function go(address, isStop, focus, trip = null) {
         document.title = `Groove Atlas - ${name} - The explorer`;
         ready();
         sky?.show(here());
+        sound?.land();
         if (hadLog && focus !== 'star' && document.getElementById('log')) document.getElementById('log').open = true;
         const target = document.getElementById(focus);
         target?.focus({ preventScroll: focus === 'star' });
@@ -70,6 +82,7 @@ async function go(address, isStop, focus, trip = null) {
     } catch {
         if (nth !== chosen) return;
         if (flight) sky.goBack();
+        if (isElsewhere) sound?.goBack();
         place.hidden = false;
         say(problem);
     } finally {
@@ -97,6 +110,9 @@ async function keep(address, nth) {
         if (nth === chosen) say('This stop is not in the logbook, as the app cannot be reached.');
     }
 }
+
+// Which star and album a page is of
+const placeOf = page => ({ ...page.querySelector('[data-star]').dataset });
 
 const here = () => JSON.parse(document.getElementById('sky-here').textContent);
 
@@ -142,6 +158,7 @@ if (place) {
     ready();
     // A door of the app, such as Fly from here: that place is a stop too
     if (new URLSearchParams(location.search).has('kind')) go(location.pathname + location.search, true, 'star');
+    else sound?.go(placeOf(place));
     place.addEventListener('click', event => {
         const begin = event.target.closest('#begin-log');
         if (begin) return void beginAgain(begin);
@@ -185,6 +202,7 @@ const root = document.getElementById('sky');
 Sky.on(root, travel).then(found => {
     if (!found) return;
     sky = found;
+    sky.screen = document.getElementById('sound');
     root.hidden = false;
     document.documentElement.classList.add('has-sky');
     if (!place) return;
