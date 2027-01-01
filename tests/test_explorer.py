@@ -1,0 +1,240 @@
+"""Tests for the explorer as a place in the app: where its doors are, what is at a star, and the logbook."""
+
+import re
+
+import fake_discogs
+import pytest
+import yaml
+
+ASK = {"X-Groove-Atlas": "1"}
+# Where the door on the page of Solo leads to
+START = "/explore/master/114?kind=start"
+
+
+@pytest.fixture
+def universe(load, monkeypatch):
+    """Solo (5) has release 14, and is on an album by each of these."""
+    rows = [fake_discogs._by_solo(300 + n, f"Album {n}", role="Appearance", artist=f"Dark {n}", has=10 + n) for n in range(8)]
+    rows += [fake_discogs._by_solo(400 + n, f"Second {n}", role="Appearance", artist="Dark 0", has=5) for n in range(2)]
+    monkeypatch.setattr(fake_discogs, "LISTS", {5: rows})
+    monkeypatch.setattr(fake_discogs, "DISCOGRAPHY", rows)
+    load(14)
+
+
+@pytest.fixture
+def log(app_dir):
+    """The stops in the file."""
+    return lambda: yaml.safe_load((app_dir / "journey.yml").read_text()) or []
+
+
+@pytest.fixture
+def fly(client):
+    """Goes to an address as the script does, and gives the part of the page."""
+
+    def go(address: str) -> str:
+        answer = client.post(address, headers=ASK, follow_redirects=True)
+        assert answer.status_code == 200 and "<html" not in answer.text
+        return answer.text
+
+    return go
+
+
+def ways(page: str) -> list:
+    return [address.replace("&amp;", "&") for address in re.findall(r'class="way [^"]*" href="([^"]*)"', page)]
+
+
+def star(page: str) -> str:
+    return re.search(r'<h1 id="star"[^>]*>(.*?)</h1>', page)[1]
+
+
+def test_someone_can_travel_by_the_links_alone(universe, client, app_dir):
+    page = client.get("/explore/artist/5", follow_redirects=True).text
+
+    assert star(page) == "Solo" and "<html" in page and "You have it" in page
+    there = client.get(ways(page)[0]).text
+    assert star(there).startswith("Dark") and "You do not have it" in there
+    assert "Solo is in the credits of a record by Dark" in there and re.search(r"From <cite>.*?</cite> to <cite>Album \d</cite>", there)
+    # Only the script keeps a logbook, as a link changes nothing
+    assert not (app_dir / "journey.yml").exists()
+
+
+def test_each_way_that_is_chosen_is_a_stop(universe, client, fly, log):
+    page = fly(START)
+    page = fly(ways(page)[0])
+    name = star(page)
+
+    first, second = log()
+    assert (first["name"], first["kind"]) == ("Solo", "start") and "tie" not in first
+    assert second["name"] == name and second["kind"] in ("person", "signal")
+    assert second["tie"] == {"kind": "person", "who": "Solo", "did": ["made", "credit"], "by": ["Solo", name]}
+    assert second["at"] == {"type": "master", "id": 114, "title": "Fourth"}
+    # The place by itself knows from the logbook how you came, and the door of the explorer leads there
+    again = client.get("/explore/", follow_redirects=True).text
+    assert star(again) == name and "Solo is in the credits of" in again and "You are here" in again
+    assert f"You are at {name}" in client.get("/").text
+
+
+def test_another_album_of_the_star_is_no_new_stop_and_leaves_why_you_came(universe, client, fly, log):
+    fly(START)
+    fly("/explore/master/300?kind=person&person=5&at=master-114")
+    page = fly("/explore/master/400?kind=chosen")
+
+    assert [stop["id"] for stop in log()] == [114, 400]
+    assert log()[1]["to"] == {"type": "master", "id": 300, "title": "Album 0"}
+    # The tie is about the album of before
+    assert "to <cite>Album 0</cite>" in page and "<h2>Second 0</h2>" in page
+
+
+def test_the_titles_say_when_someone_is_on_another_album_of_the_artist(universe, fly):
+    fly("/explore/master/400?kind=start")
+    page = fly("/explore/master/114?kind=person&person=5&at=master-300")
+
+    assert "From <cite>Album 0</cite>, also by Dark 0, to <cite>" in page
+
+
+def test_what_someone_makes_up_in_the_address_is_not_kept(universe, fly, log):
+    fly("/explore/master/300?kind=person&person=99&at=master-114")
+    fly("/explore/master/301?kind=nonsense&at=x-y")
+
+    assert [(stop["kind"], "tie" in stop) for stop in log()] == [("chosen", False), ("chosen", False)]
+
+
+@pytest.mark.parametrize("address", ["/explore/master/999", "/explore/star/1", "/explore/artist/999", "/explore/record/999", "/explore/other/300"])
+def test_what_is_no_star_is_not_found(universe, client, address):
+    assert client.get(address).status_code == 404
+
+
+def test_the_rest_of_an_address_goes_no_further(universe, client):
+    answer = client.get("/explore/artist/5?type_album=release&_external=1&kind=back")
+
+    assert answer.headers["Location"] == "/explore/master/114?kind=start"
+
+
+def test_a_signal_does_not_say_who_it_is(universe, client):
+    page = client.get("/explore/artist/5", follow_redirects=True).text
+
+    signal = re.search(r'<a class="way is-signal" href="([^"]*)">(.*?)</a>', page, re.S)
+    assert "An unknown signal" in signal[2] and "Dark" not in signal[2] and "Album" not in signal[2]
+
+
+def test_other_ways_are_no_stop(universe, client, fly, log):
+    fly(START)
+    page = client.get("/explore/master/114?again=1", headers=ASK).text
+
+    assert "again=2" in page and len(log()) == 1
+
+
+def test_where_you_were_lately_is_no_way(universe, fly):
+    page = fly(START)
+    at = re.search(r"/explore/(\w+/\d+)", ways(page)[0])[1]
+    fly(ways(page)[0])
+    page = fly(START)
+
+    assert ways(page) and not any(at in way for way in ways(page))
+
+
+def test_the_doors_are_there_only_when_there_is_a_journey(universe, client, query):
+    galaxy = client.get("/?album=14").text
+    found = client.get("/search?q=solo").text
+
+    for page in (client.get("/artist/5").text, found):
+        assert "/explore/artist/5" in page
+    for page in (client.get("/collection_item/14").text, galaxy):
+        assert "/explore/record/14" in page
+
+
+def test_an_artist_without_a_way_has_no_door(load, client, monkeypatch):
+    monkeypatch.setattr(fake_discogs, "LISTS", {5: [fake_discogs._by_solo(114, "Fourth")]})
+    monkeypatch.setattr(fake_discogs, "DISCOGRAPHY", [fake_discogs._by_solo(114, "Fourth")])
+    load(14)
+
+    for address in ("/artist/5", "/collection_item/14", "/?album=14", "/search?q=solo"):
+        assert "Fly from here" not in client.get(address).text
+    assert client.get("/explore/artist/5").status_code == 404
+    assert "nowhere to fly to yet" in client.get("/explore/").text
+
+
+def test_before_the_first_load_with_stars_it_says_so(universe, client, app_dir):
+    from db_operations import DBStorage
+
+    db = DBStorage(str(app_dir / "collection.db"))
+    for table in ("star", "star_album", "star_person", "star_tie"):
+        db.execute_sql(f"DROP TABLE {table}")
+
+    assert "The next load puts them in their place" in client.get("/explore/").text
+    assert client.get("/explore/master/114").status_code == 404
+    assert "Fly from here" not in client.get("/artist/5").text + client.get("/collection_item/14").text
+
+
+def test_you_choose_where_to_begin(universe, client):
+    page = client.get("/explore/").text
+    found = client.get("/explore/?begin=1&q=dark+3", headers=ASK).text
+
+    assert "Where do you leave from?" in page and "<b>Solo</b>" in page
+    assert "<html" not in found and re.findall(r"<b>(.*?)</b>", found) == ["Dark 3"]
+    assert "No star is called “zzz”" in client.get("/explore/?q=zzz").text
+    # What is no word at all finds nothing, and the text is only text
+    assert "No star is called “%&lt;”" in client.get("/explore/?q=%25<").text
+
+
+def test_the_logbook_is_there_after_a_load_and_begins_anew_when_you_ask(universe, client, fly, log, load):
+    fly(START)
+    fly("/explore/master/300?kind=person&person=5&at=master-114")
+    before = log()
+    load(14)
+
+    assert log() == before
+    assert star(client.get("/explore/", follow_redirects=True).text) == "Dark 0"
+    client.post("/album/master/300/look_for", headers=ASK)
+    assert "on your list" in client.get("/explore/master/300").text
+    assert client.post("/explore/begin").status_code == 403
+    assert client.post("/explore/begin", headers=ASK).json == {"success": True}
+    assert log() == [] and "Dark 0" in client.get("/in_the_shop").text
+
+
+def test_a_stop_that_is_no_star_any_more_cannot_be_chosen(universe, client, fly, app_dir):
+    fly(START)
+    stops = yaml.safe_load((app_dir / "journey.yml").read_text())
+    gone = {"star": 7, "type": "master", "id": 7, "name": "Gone", "title": "Lost", "tie": {"kind": "person"}, "near": "x"}
+    (app_dir / "journey.yml").write_text(yaml.safe_dump([gone, *stops]))
+
+    page = client.get("/explore/master/114").text
+    assert "<b>Gone</b> <small>No longer a star</small>" in page and "You chose this one yourself" in page
+    # Ending there, the journey begins anew instead of with an error
+    (app_dir / "journey.yml").write_text(yaml.safe_dump([gone]))
+    assert "Where do you leave from?" in client.get("/explore/").text
+
+
+@pytest.mark.parametrize("text", ["{not yaml", "a: 1", "- {star: x, type: master, id: 1}"])
+def test_a_file_that_cannot_be_used_stays_as_it_is(universe, client, app_dir, text):
+    file = app_dir / "journey.yml"
+    file.write_text(text)
+
+    page = client.post("/explore/master/300?kind=start", headers=ASK)
+
+    assert page.status_code == 200 and "cannot be used" in page.text and star(page.text) == "Dark 0"
+    assert client.post("/explore/begin", headers=ASK).status_code == 409
+    assert client.get("/").status_code == 200 and "cannot be used" in client.get("/explore/").text
+    assert file.read_text() == text
+
+
+def test_the_logbook_shows_fifty_stops_and_all_when_asked(universe, client, app_dir):
+    stop = {"type": "master", "id": 300, "name": "Dark", "title": "Album"}
+    (app_dir / "journey.yml").write_text(yaml.safe_dump([stop | {"star": n} for n in range(60)]))
+
+    page, whole = client.get("/explore/master/114").text, client.get("/explore/master/114?log=1").text
+
+    assert re.findall(r'<li[^>]* value="(\d+)"', page)[::49] == ["60", "11"] and "All 60 stops" in page
+    assert len(re.findall(r'<li[^>]* value="\d+"', whole)) == 60 and "All 60 stops" not in whole
+
+
+def test_an_album_by_someone_else_says_whose_it_is_on_the_list(universe, client, app_dir):
+    client.post("/album/master/300/look_for", headers=ASK)
+
+    assert yaml.safe_load((app_dir / "shopping.yml").read_text())[0]["by"] == "Dark 0"
+
+
+def test_it_fills_the_screen_with_one_way_back(universe, client):
+    page = client.get("/explore/master/114").text
+
+    assert "site-header" not in page and "foot-link" not in page and 'id="leave" href="/home"' in page

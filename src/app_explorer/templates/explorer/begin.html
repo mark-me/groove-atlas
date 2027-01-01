@@ -1,0 +1,16 @@
+{% extends 'explorer/full.html' %}
+{% from 'macro_cards.html' import provided -%}
+{% block inside %}
+<section class="explorer-panel is-alone" aria-labelledby="begin">
+  <h1 id="begin">Where do you leave from?</h1>
+  <p>Each star is an artist. Those you have are lit. Around them are all who made an album with one of them on it.</p>
+  {% if wrong %}{% include 'explorer/wrong.html' %}{% endif %}
+  <form action="{{ url_for('explorer.page') }}" role="search">
+    <input type="hidden" name="begin" value="1" />
+    <input class="form-control" type="search" name="q" value="{{ text }}" placeholder="Or another artist" aria-label="Another artist" autocomplete="off" hx-get="{{ url_for('explorer.page') }}" hx-include="closest form" hx-headers='{"X-Groove-Atlas": "1"}' hx-trigger="input changed delay:300ms" hx-target="#found" hx-sync="this:replace" />
+  </form>
+  <div id="found" aria-live="polite">{% include 'explorer/found.html' %}</div>
+  {% if has_journey %}<p><a href="{{ url_for('explorer.page') }}">Go on with your journey</a></p>{% endif %}
+  {{ provided('https://www.discogs.com/') }}
+</section>
+{% endblock %}

@@ -112,8 +112,10 @@ from app_explorer.analytics import (
 )
 from app_explorer.about import blueprint as about_page, data_at
 from app_explorer.analytics import year_in_records as story_of
+from app_explorer.analytics.stars import Stars
 from app_explorer.choices import ChoicesError
 from app_explorer.currency import other_than_account, symbol
+from app_explorer.explorer_page import blueprint as explorer
 from app_explorer.help import blueprint as help_pages
 from app_explorer.hidden import HiddenError, bring_back, hide
 from app_explorer.label_choice import LabelsError, turn_off, turn_on
@@ -140,6 +142,7 @@ app = Flask(
 # First, so nothing is answered before someone is logged in
 add_login(app, file_db)
 app.register_blueprint(about_page)
+app.register_blueprint(explorer)
 app.register_blueprint(help_pages)
 app.register_blueprint(sets_page)
 app.register_blueprint(settings_page)
@@ -190,6 +193,7 @@ app.jinja_env.globals.update(
 COLLECTION_PAGES = PAGES | {
     "home_search", "search_over", "artists_search", "artists_more", "in_the_shop_search", "songs_search", "collection_items_search", "collection_items_more", "discover_more",
     "universe_artists", "record_videos", "sets.find", "sets.between", "sets.track", "sets.change",
+    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record",
 }
 
 # On the page of a record: how many that are like it, and that you miss by its artist
@@ -433,6 +437,7 @@ def artist(id_artist):
         made=person["made"] if person else [],
         career=galaxies_of(file_db, id_artist, person),
         has_connections=artists.has_connections(id_artist=id_artist),
+        can_fly=id_artist in Stars(file_db=file_db).of_artists(),
         in_scenes=Scenes(file_db=file_db).of_person(id_artist),
         comes_from=Places(file_db=file_db).of_artist(id_artist) if is_on else None,
         who_played=WhoPlayed(file_db=file_db).of_band(id_artist, with_kinds=is_on),
@@ -498,6 +503,7 @@ def collection_item(id_release: int):
         makers=People(file_db=file_db).makers_of(id_release),
         studios=Studios(file_db=file_db).of_record(id_release),
         in_scenes=Scenes(file_db=file_db).of_record(id_release),
+        can_fly=Stars(file_db=file_db).of_record(id_release) is not None,
         turntable=sides([track | {"song": songs.get(place)} for place, track in enumerate(release["tracks"])], release["videos"]),
         pressings=record.pressings(),
         pressed=Pressings(file_db=file_db).of_record(id_release, release["year_music"]),

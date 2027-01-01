@@ -236,16 +236,16 @@ What places like these share, such as filling the screen, the way back and the s
 - [x] No artist is there twice under the ways, and none where you are, checked by a test
 - [x] A star has the same place after a load that added others, checked by a test
 - [x] Two loads of the same collection give the same universe, checked by a test
-- [ ] An artist without a way has no **Fly from here**, checked by a test
+- [x] An artist without a way has no **Fly from here**, checked by a test
 - [x] With five records there is a journey to make, checked by a test
-- [ ] The logbook is there after a load, checked by a test
-- [ ] A record you look for is on the list of **In the shop**, checked by a test
+- [x] The logbook is there after a load, checked by a test
+- [x] A record you look for is on the list of **In the shop**, checked by a test
 - [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
 - [ ] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
 - [ ] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
 - [ ] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
 - [ ] Everything can be done with the keyboard, and with a screen reader from the panel alone
-- [ ] Without WebGL or JavaScript the panel is there, and the ways are links
+- [x] Without WebGL or JavaScript the panel is there, and the ways are links
 - [ ] It moves smoothly on a phone of a few years old
 - [ ] On a phone every way can be read and chosen, nothing lies over the video, and closing it leaves no sound and no player, also when it does not play yet
 - [ ] The user guide describes it
@@ -254,13 +254,13 @@ What places like these share, such as filling the screen, the way back and the s
 
 ### In parts {#parts}
 
-Each part is a task and a pull request of its own, in this order. Of the third there is a draft. It is not in this repository: the owner has it, as a patch. Start from that.
+Each part is a task and a pull request of its own, in this order.
 
 | Part | What it gives | State |
 | ---- | ------------- | ----- |
 | [The stars in the load](https://github.com/mark-me/groove-atlas/issues/442) | The universe in the database | Done |
 | [The ways and their sentences](https://github.com/mark-me/groove-atlas/issues/443) | Five ways from any album, in words | Done |
-| [A place in the app, without a sky](https://github.com/mark-me/groove-atlas/issues/444) | Someone can travel, with the panel and links alone | A draft, not tested |
+| [A place in the app, without a sky](https://github.com/mark-me/groove-atlas/issues/444) | Someone can travel, with the panel and links alone | Done |
 | [The sky and the flight](https://github.com/mark-me/groove-atlas/issues/445) | The stars, the planets and the movement | In the trial |
 | [The sound](https://github.com/mark-me/groove-atlas/issues/446) | What you hear, and the crossing | In the trial |
 | [On a phone](https://github.com/mark-me/groove-atlas/issues/447) | The sky with four buttons | In the trial |

@@ -1,0 +1,85 @@
+{# What is where you are: the star, the album, the ways on, and the logbook. explorer.js puts another one in its place #}
+{% from 'macro_cards.html' import look_for_it, provided -%}
+{% set item = {'type': album.type, 'id': album.id_album, 'title': album.title} %}
+
+{# The address of a way, with what it has to be worked out again from #}
+{% macro to(way) -%}
+  {{ url_for('explorer.place', type_album=way.type, id_album=way.id_album, kind=way.kind, person=way.person, name=way.tie.name, at='%s-%s'|format(way.at.type, way.at.id_album)) }}
+{%- endmacro %}
+
+{# From which album to which #}
+{% macro from_to(way) -%}
+  {% if way.at and way.to %}<span class="way-titles">From <cite>{{ way.at.title }}</cite>{% if way.at.also_by %}, also by {{ way.at.also_by }},{% endif %} to <cite>{{ way.to.title }}</cite></span>{% endif %}
+{%- endmacro %}
+
+<section class="explorer-panel" aria-labelledby="star" data-star="{{ star.id_star }}" data-type="{{ album.type }}" data-id="{{ album.id_album }}" data-name="{{ star.name }}">
+  {% if wrong %}{% include 'explorer/wrong.html' %}{% endif %}
+  <p class="explorer-kind">{{ 'One of yours' if star.qty_own else 'Not in your collection' }}</p>
+  <h1 id="star" tabindex="-1">{{ star.name }}</h1>
+  {% if came and came.why %}
+  <p class="explorer-why">{{ came.why }}{% if came.also %}<span>Also: {{ came.also }}</span>{% endif %}{{ from_to(came) }}</p>
+  {% endif %}
+  <p class="explorer-about">
+    {%- if star.year %}Around {{ star.year }} · {% endif %}{% if star.genre %}{{ star.genre if star.qty_own else 'by its neighbours: ' ~ star.genre }} · {% endif -%}
+    {{ '{:,}'.format(qty) }} known {{ 'album' if qty == 1 else 'albums' }}{% if star.qty_own and star.id_artist %} · <a href="{{ url_for('artist', id_artist=star.id_artist) }}">Open the artist</a>{% endif %}</p>
+
+  <div class="explorer-album">
+    <img src="{{ album.url_thumb or '/static/icons/vinyl-record.svg' }}" width="112" height="112" alt="" />
+    <div>
+      <h2>{{ album.title }}</h2>
+      <p>{{ [album.year, 'You have it' if album.is_own else 'You do not have it']|select|join(' · ') }}</p>
+      {% if album.people %}<p>With {{ album.people|join(', ') }}{% if album.qty_more %} and {{ album.qty_more }} more{% endif %}</p>{% endif %}
+    </div>
+  </div>
+  <p class="explorer-buttons">
+    {% if album.id_release %}<a class="pill" href="{{ url_for('collection_item', id_release=album.id_release) }}">Open the record</a>
+    {% else %}{{ look_for_it(item) }} <a class="pill" href="{{ url_for('album', type_album=album.type, id_album=album.id_album) }}">About this album</a>{% endif %}
+  </p>
+
+  <h2 id="ways-of">Where to?</h2>
+  {% if ways %}
+  <ol class="explorer-ways" aria-labelledby="ways-of">
+    {% for way in ways %}
+    <li><a class="way is-{{ way.kind }}" href="{{ to(way) }}">
+      <b>{{ 'An unknown signal' if way.is_hidden else way.name }}</b>{% if way.is_yours and not way.is_hidden %} <small class="is-lit">You have this one</small>{% endif %}
+      <span>{% if way.is_hidden %}{{ way.hint }}{% if way.year %}, from around {{ way.year }}{% endif %}{% else %}{{ way.why }}{% if way.also %}. Also: {{ way.also }}{% endif %}{% endif %}</span>
+      {% if not way.is_hidden %}<span class="way-titles"><cite>{{ way.title }}</cite>{% if way.year %}, {{ way.year }}{% endif %}</span>{% endif %}
+    </a></li>
+    {% endfor %}
+  </ol>
+  <p class="explorer-buttons"><a class="pill" id="other-ways" data-again href="{{ url_for('explorer.place', type_album=album.type, id_album=album.id_album, again=again + 1) }}">Other ways</a></p>
+  {% else %}
+  <p>Nothing leads on from here. Choose another album of {{ star.name }}, or go back.</p>
+  {% endif %}
+
+  {% if planets|length > 1 %}
+  <h2 id="planets-of">Albums here</h2>
+  <ul class="explorer-planets" aria-labelledby="planets-of">
+    {% for one in planets|sort(attribute='title')|sort(attribute='is_own', reverse=true) %}
+    <li><a href="{{ url_for('explorer.place', type_album=one.type, id_album=one.id_album, kind='chosen') }}"{% if (one.type, one.id_album) == (album.type, album.id_album) %} aria-current="true"{% endif %}{% if one.is_own %} class="is-own"{% endif %} title="{{ one.title }}{% if one.year %}, {{ one.year }}{% endif %}"><img src="{{ one.url_thumb or '/static/icons/vinyl-record.svg' }}" width="56" height="56" loading="lazy" alt="{{ one.title }}{% if one.year %}, {{ one.year }}{% endif %}{% if one.is_own %}, you have it{% endif %}" /></a></li>
+    {% endfor %}
+  </ul>
+  {% if belt %}{% set one = belt|random %}<p class="explorer-buttons"><a class="pill" href="{{ url_for('explorer.place', type_album=one.type, id_album=one.id_album, kind='chosen') }}">One from the other {{ '{:,}'.format(belt|length) }}</a></p>{% endif %}
+  {% endif %}
+
+  {% if log %}
+  <details class="explorer-log" id="log">
+    <summary id="log-title">Logbook <small>{{ '{:,}'.format(qty_stops) }} {{ 'stop' if qty_stops == 1 else 'stops' }}</small></summary>
+    <ol>
+      {% for stop in log %}
+      <li{% if stop.is_kept %} class="is-kept"{% endif %} value="{{ stop.nth }}">
+        {% if stop.nth == qty_stops and is_last %}<b>{{ stop.name }}</b> <small class="is-lit">You are here</small>
+        {% elif stop.is_there %}<a href="{{ url_for('explorer.place', type_album=stop.type, id_album=stop.id, kind='back') }}">{{ stop.name }}</a>
+        {% else %}<b>{{ stop.name }}</b> <small>No longer a star</small>{% endif %}
+        <span>{{ stop.why or ('You left from here' if stop.kind == 'start' else 'You came back here' if stop.kind == 'back' else 'You chose this one yourself') }}</span>
+        <span class="way-titles"><cite>{{ stop.title }}</cite>{% if stop.is_kept %} · on your list{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if qty_stops > log|length %}<p><a class="pill" data-log href="{{ url_for('explorer.place', type_album=album.type, id_album=album.id_album, log=1) }}">All {{ '{:,}'.format(qty_stops) }} stops</a></p>{% endif %}
+    <p class="explorer-buttons"><a class="pill" href="{{ url_for('explorer.page', begin=1) }}">Leave from somewhere else</a> <button type="button" class="pill" id="begin-log" data-begin="{{ url_for('explorer.begin') }}" hidden>Begin a new log</button></p>
+  </details>
+  {% endif %}
+  <noscript><p>Without JavaScript the logbook does not keep where you go. The address of this page has it.</p></noscript>
+  {{ provided('https://www.discogs.com/%s/%s'|format(album.type, album.id_album)) }}
+</section>

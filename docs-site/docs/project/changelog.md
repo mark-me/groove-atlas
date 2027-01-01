@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**The explorer**](../user/explorer.md): go from one of your records to the artists around it, one way at a time, each with what ties the two records. **Fly from here** is on the page of an artist and of a record, in the universe and in the search, and the logbook keeps where you went ([#444](https://github.com/mark-me/groove-atlas/issues/444)). The stars are there after the next load.
+
 ## 📦 v0.21.0 {#v0210}
 
 <span class="md-tag">Release</span>

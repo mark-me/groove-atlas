@@ -28,7 +28,7 @@ def headings(page: str) -> list:
 def test_each_screen_has_its_part_of_the_guide(navigation):
     screens = {page for part in navigation.PARTS for tab in part.tabs for page in (tab.endpoint, *tab.pages)}
 
-    assert set(navigation.GUIDE) == screens | {"about.page", "settings.loading", "settings.discogs", "settings.password"}
+    assert set(navigation.GUIDE) == screens | {"about.page", "explorer.page", "explorer.place", "settings.loading", "settings.discogs", "settings.password"}
 
 
 def test_the_page_and_the_heading_are_there(navigation):

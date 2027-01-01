@@ -34,6 +34,7 @@ nav = [
       { "Play" = "user/play.md" },
       { "Discover" = "user/discover.md" },
       { "Connections" = "user/connections.md" },
+      { "The Explorer" = "user/explorer.md" },
     ] },
     { "Settings" = "user/settings.md" },
     { "When Something Goes Wrong" = "user/troubleshooting.md" },

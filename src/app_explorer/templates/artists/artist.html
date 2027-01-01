@@ -82,7 +82,7 @@
         <div id="profile" class="artist-profile">{{ artist.profile }}</div>
         <button id="profile-more" type="button" class="artist-more" aria-controls="profile" aria-expanded="false" hidden>More</button>
       {% endif %}
-      {% if has_connections %}<div class="opener-buttons"><a href="{{ url_for('connections', artist=artist.id_artist) }}" class="pill is-main">Connections</a></div>{% endif %}
+      {% if has_connections or can_fly %}<div class="opener-buttons">{% if has_connections %}<a href="{{ url_for('connections', artist=artist.id_artist) }}" class="pill is-main">Connections</a>{% endif %}{% if can_fly %}<a href="{{ url_for('explorer.artist', id_artist=artist.id_artist) }}" class="pill">Fly from here</a>{% endif %}</div>{% endif %}
       {{ card_macro.provided('https://www.discogs.com/artist/%s'|format(artist.id_artist)) }}
     </div>
   </header>

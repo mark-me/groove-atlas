@@ -1,0 +1,164 @@
+"""The explorer: from your own records to the artists around them, one way at a time."""
+
+from flask import Blueprint, abort, redirect, render_template, request, url_for
+
+from app_explorer.analytics.stars import Stars
+from app_explorer.analytics.ways import KINDS, Ways
+from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
+from app_explorer.settings import load_installation
+from log_config import logging
+
+logger = logging.getLogger(__name__)
+blueprint = Blueprint("explorer", __name__, url_prefix="/explore")
+file_db = load_installation()["db_file"]
+
+# So many stops of the logbook are shown at once
+QTY_STOPS = 50
+# How you can come to an album without a way that ties it. Another album of the same star is no stop of its own
+CHOSEN = ("start", "chosen", "back")
+
+
+def is_part() -> bool:
+    """Whether the script asks, which puts only the place on the page."""
+    return "X-Groove-Atlas" in request.headers
+
+
+def _journey() -> tuple[list, str | None]:
+    """The stops so far, and what is wrong with the file."""
+    try:
+        return load_journey(file_db), None
+    except JourneyError as e:
+        return [], str(e)
+
+
+@blueprint.route("/")
+def page():
+    """Where you are on your journey, or where to begin. With `begin` in the address you choose again."""
+    stars = Stars(file_db)
+    if not stars.are_there():
+        return render_template("explorer/none.html", has_looked=stars.table_exists("star"), title="The explorer")
+    stops, wrong = _journey()
+    if stops and "begin" not in request.args:
+        last = stops[-1]
+        found = (last["type"], last["id"]) if Ways(file_db).album(last["type"], last["id"]) else stars.first_album(last["star"])
+        if found:
+            return redirect(url_for("explorer.place", type_album=found[0], id_album=found[1]))
+    text = request.args.get("q", "").strip()
+    answer = {"text": text, "found": stars.find(text) if text else stars.begin(), "has_journey": bool(stops), "wrong": wrong}
+    if is_part():
+        return render_template("explorer/found.html", **answer)
+    return render_template("explorer/begin.html", **answer, title="The explorer")
+
+
+@blueprint.route("/<any(master, release):type_album>/<int:id_album>", methods=["GET", "POST"])
+def place(type_album: str, id_album: int):
+    """An album at its star, with the ways on. With POST it becomes a stop of the logbook.
+
+    The address can have how you came: the `kind` of way, the `person` who ties the two records or the `name` of what does, and the album
+    it started `at`. What it says of that is worked out again. `again` is how many times other ways were asked for.
+    """
+    stars, ways = Stars(file_db), Ways(file_db)
+    found = stars.place(type_album, id_album) if stars.table_exists("star") else None
+    if found is None:
+        abort(404)
+    stops, wrong = _journey()
+    came = _way_here(ways, found["album"], stops[-1] if stops else None)
+    if request.method == "POST":
+        try:
+            add_stop(file_db, _stop(found["album"], came))
+            stops, wrong = _journey()
+        except JourneyError as e:
+            wrong = str(e)
+        except OSError as e:
+            logger.error(f"Cannot write journey.yml: {e}")
+            wrong = "It cannot be written. The log says why."
+    is_last = bool(stops) and stops[-1]["star"] == found["star"]["id_star"]
+    shown = stars.logbook(stops, None if "log" in request.args else QTY_STOPS)
+    again = request.args.get("again", 0, type=int)
+    before = [stop["star"] for stop in (stops[:-1] if is_last else stops)]
+    return render_template(
+        "explorer/place_alone.html" if is_part() else "explorer/place.html",
+        **found,
+        came=came or (shown[0] if is_last and shown[0]["why"] else None),
+        ways=ways.from_album(found["album"], before, again),
+        again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
+        title=f"{found['star']['name']} - The explorer",
+    )
+
+
+@blueprint.route("/star/<int:id_star>", methods=["GET", "POST"])
+def star(id_star: int):
+    """Leads to an album of a star, with the `kind` in the address."""
+    return _lead_to(Stars(file_db).first_album(id_star), kind=request.args.get("kind"))
+
+
+@blueprint.route("/artist/<int:id_artist>")
+def artist(id_artist: int):
+    """Leads from the page of an artist to their star."""
+    stars = Stars(file_db)
+    id_star = stars.of_artists().get(id_artist)
+    return _lead_to(stars.first_album(id_star) if id_star is not None else None, kind="start")
+
+
+@blueprint.route("/record/<int:id_release>")
+def record(id_release: int):
+    """Leads from the page of a record to its album at its star."""
+    return _lead_to(Stars(file_db).of_record(id_release), kind="start")
+
+
+@blueprint.route("/begin", methods=["POST"])
+def begin():
+    """Begins a new logbook. What you look for in a shop stays on that list."""
+    try:
+        begin_again(file_db)
+    except JourneyError as e:
+        logger.error(f"Cannot use journey.yml: {e}")
+        return {"problem": "The file journey.yml cannot be used, so nothing has changed. Load this page again to see what is wrong in it."}, 409
+    except OSError as e:
+        logger.error(f"Cannot write journey.yml: {e}")
+        return {"problem": "The app cannot write journey.yml, so nothing has changed. The log says why."}, 500
+    return {"success": True}
+
+
+def _lead_to(album: tuple | None, **more):
+    if album is None:
+        abort(404)
+    # 307 leaves a POST what it is
+    return redirect(url_for("explorer.place", type_album=album[0], id_album=album[1], **more), code=307 if request.method == "POST" else 302)
+
+
+def _way_here(ways: Ways, to: dict, last: dict | None) -> dict | None:
+    """What ties this album to the one you came from, None for one you chose yourself.
+
+    It has the album it started `at` and the one it led `to`, both as the logbook keeps them. The first has the name of the artist (`also_by`) when
+    it is another album of theirs than the `last` stop.
+    """
+    kind, (type_at, _, id_at) = request.args.get("kind"), request.args.get("at", "").partition("-")
+    if kind not in KINDS or type_at not in ("master", "release") or not id_at.isdecimal():
+        return None
+    at = ways.album(type_at, int(id_at))
+    came = ways.tie(kind, request.args.get("person", type=int), at, to, request.args.get("name")) if at else None
+    if came is None:
+        return None
+    is_other = last and last["star"] == at["id_star"] and (last["type"], last["id"]) != (at["type"], at["id_album"])
+    return {name: came[name] for name in ("kind", "near", "tie", "why", "also")} | {
+        "at": _kept(at) | ({"also_by": at["name"]} if is_other else {}), "to": _kept(to),
+    }
+
+
+def _kept(album: dict) -> dict:
+    return {"type": album["type"], "id": album["id_album"], "title": album["title"]}
+
+
+def _stop(album: dict, came: dict | None) -> dict:
+    """An album as a line of the logbook."""
+    kind = request.args.get("kind")
+    stop = {
+        "star": album["id_star"], "name": album["name"], "type": album["type"], "id": album["id_album"], "title": album["title"],
+        "kind": came["kind"] if came else kind if kind in CHOSEN else "chosen",
+    }
+    if came:
+        stop |= {name: came[name] for name in ("tie", "at", "to")}
+        if came["near"]:
+            stop["near"] = came["near"]
+    return stop

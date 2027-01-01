@@ -1,0 +1,7 @@
+{# The artists to begin with, or those that were searched for #}
+{% from 'macro_cards.html' import records %}
+{% if found %}
+<ul class="explorer-found">
+  {% for one in found %}<li><a href="{{ url_for('explorer.star', id_star=one.id_star, kind='start') }}"><b>{{ one.name }}</b> <small>{{ records(one.qty_own) if one.qty_own else 'Not in your collection' }}</small></a></li>{% endfor %}
+</ul>
+{% else %}<p>No star is called “{{ text }}”.</p>{% endif %}

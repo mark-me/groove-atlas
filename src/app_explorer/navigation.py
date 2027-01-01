@@ -116,6 +116,9 @@ GUIDE = {
     "figures_value": "figures/#value",
     "figures_rare": "figures/#rare",
     "about.page": "exploring/#about",
+    # A place that fills the screen, outside the menu
+    "explorer.page": "explorer/",
+    "explorer.place": "explorer/#star",
     # A tab of the settings page
     "settings.loading": "settings/#loading",
     "settings.discogs": "settings/#discogs",

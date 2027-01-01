@@ -17,6 +17,7 @@ A **?** next to a part of a page says what that part is, on the page itself: wha
 | [**Play**](play.md) | What shall I play? | [An evening](play.md#evening), a record for [the time you have](play.md#how-long), [songs](play.md#songs) by several artists, [a trip through time](play.md#trip) and [a game](play.md#guess) |
 | [**Discover**](discover.md){#discover} | What do I miss? | An album [worth finding](discover.md#today), [the radar](discover.md#radar), and [a stack](discover.md#stack) to look through, and [In the shop](discover.md#shop) |
 | [**Connections**](connections.md) | Who belongs with whom? | [Network](connections.md#connections){#connections} and [People](connections.md#people){#people} |
+| [**The explorer**](explorer.md), from **Fly from here** | Where does it lead? | From one of your records to artists around it, one way at a time |
 | [**Settings**](settings.md) | How do I want it to work? | Loading, the currency and messages |
 
 ## 👆 How to read a picture {#reading}

@@ -1,0 +1,224 @@
+/* The explorer: a place that fills the screen, with what is at a star and the ways on */
+body:has(.explorer) {
+    background: var(--groove-night);
+}
+
+.explorer {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding-bottom: 3rem;
+    overflow-wrap: anywhere;
+}
+
+.explorer-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    gap: .5rem;
+    justify-content: space-between;
+    padding: .75rem 0;
+    background: var(--groove-night);
+}
+
+.explorer-problem {
+    padding: .75rem 1rem;
+    border: 1px solid var(--groove-coral);
+    border-radius: .75rem;
+}
+
+.explorer-panel {
+    padding: 1.25rem;
+    border: 1px solid var(--groove-line);
+    border-radius: var(--panel-corners);
+    background: var(--groove-panel);
+}
+
+.explorer-place[aria-busy] .explorer-panel {
+    opacity: .6;
+}
+
+.explorer-panel h1:focus {
+    outline: none;
+}
+
+.explorer-panel > h2 {
+    margin: 1.75rem 0 .75rem;
+    font-size: 1.25rem;
+}
+
+.explorer-kind {
+    margin: 0;
+    color: var(--groove-teal);
+    font-size: .875rem;
+}
+
+.explorer-why {
+    margin: .75rem 0;
+    padding-left: .75rem;
+    border-left: 3px solid var(--groove-coral);
+}
+
+.explorer-why span,
+.way span,
+.explorer-log li span {
+    display: block;
+}
+
+.way-titles,
+.explorer-about,
+.explorer-album p,
+.explorer-log span,
+.explorer-log small,
+.explorer-found small {
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.explorer-album {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    margin: 1rem 0;
+}
+
+.explorer-album img {
+    border-radius: .375rem;
+    object-fit: cover;
+}
+
+.explorer-album h2 {
+    margin: 0 0 .25rem;
+    font-size: 1.25rem;
+}
+
+/* The line before a heading is for a part of a page, and this is the name of an album */
+main .explorer-album h2::before {
+    display: none;
+}
+
+.explorer-album p {
+    margin: 0;
+}
+
+.explorer-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+    margin: .75rem 0;
+}
+
+.explorer-ways,
+.explorer-planets,
+.explorer-found {
+    display: grid;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.explorer-ways {
+    counter-reset: way;
+}
+
+/* The number is the key that chooses it */
+.explorer-ways li {
+    position: relative;
+    counter-increment: way;
+}
+
+.explorer-ways li::before {
+    position: absolute;
+    top: .625rem;
+    left: 1rem;
+    color: var(--groove-yellow);
+    font-weight: 700;
+    content: counter(way);
+    pointer-events: none;
+}
+
+.way,
+.explorer-found a {
+    display: block;
+    min-height: 2.75rem;
+    padding: .625rem 1rem;
+    border: 1px solid var(--groove-line);
+    border-radius: 1rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.way {
+    padding-left: 2.5rem;
+}
+
+.way.is-signal {
+    border-style: dashed;
+}
+
+:is(.way, .explorer-found a):hover {
+    border-color: var(--groove-yellow);
+}
+
+:is(.way, .explorer-found a, .explorer-planets a, .explorer-log summary):focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.explorer .is-lit {
+    color: var(--groove-yellow);
+}
+
+.explorer-planets {
+    grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
+}
+
+.explorer-planets img {
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--groove-teal);
+    border-radius: 50%;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.explorer-planets .is-own img {
+    border-color: var(--groove-cream);
+}
+
+.explorer-planets [aria-current] img {
+    border-color: var(--groove-yellow);
+    box-shadow: 0 0 0 2px var(--groove-yellow);
+}
+
+.explorer-log {
+    margin-top: 1.5rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--groove-line);
+}
+
+.explorer-log summary {
+    min-height: 2.75rem;
+    padding-top: .625rem;
+    font-weight: 600;
+}
+
+.explorer-log li {
+    margin-bottom: .75rem;
+}
+
+.explorer-log li > :is(a, b) {
+    display: inline-block;
+    padding: .125rem 0;
+}
+
+.explorer-log .is-kept::marker {
+    color: var(--groove-yellow);
+}
+
+.explorer form {
+    margin: 1rem 0;
+}

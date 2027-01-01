@@ -73,10 +73,13 @@ def in_words(tie: dict | None) -> str:
         tie (dict | None): Its `kind`, whom it is `by` and what else belongs to that kind. None without a tie.
 
     Returns:
-        str: The sentence, without a stop at the end. Empty without a tie, or for a kind of a later version.
+        str: The sentence, without a stop at the end. Empty without a tie, for a kind of a later version, and for one that
+            lacks something, as the logbook is a file that someone can change.
     """
-    tell = _SENTENCES.get(tie["kind"]) if tie else None
-    return tell(tie) if tell else ""
+    try:
+        return _SENTENCES[tie["kind"]](tie) if tie else ""
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+        return ""
 
 
 def _person(tie: dict) -> str:
@@ -151,7 +154,7 @@ def reasons(near: dict | None, tie: dict | None) -> dict:
     first, then = in_words(near), in_words(tie)
     if not first:
         return {"why": then, "also": None}
-    return {"why": first, "also": then if then and not (tie.get("who") and tie["who"] in first) else None}
+    return {"why": first, "also": then if then and not (tie["kind"] == "person" and tie["who"] in first) else None}
 
 
 def signal(tie: dict) -> str:
