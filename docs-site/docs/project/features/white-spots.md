@@ -22,6 +22,10 @@ On a phone there are two covers next to each other:
 
 ![The same on a phone](../../images/sketches/white-spots-phone.webp){ loading=lazy width=300 }
 
+They are on [the map of styles](style-map.md) too, in **Connections**, so you see what each relates to. An open circle is a white spot, with a dashed line to the styles it is close to. Choosing one lights those up, and below the map are the albums to begin with:
+
+![The map of styles with open circles between the dots. Free Jazz is chosen, with lines to Post Bop and Modal, and below the map three albums to begin with](../../images/sketches/white-spots-map.webp){ loading=lazy }
+
 The pictures are of a working trial with a real collection. The covers are blurred.
 
 ## Rules
@@ -36,6 +40,9 @@ The pictures are of a working trial with a real collection. The covers are blurr
 - **Three albums** for each, the best known, one per artist first. An album is in one spot.
 - **Six spots** are shown, and a line opens the others, 24 in all.
 - **A style you have** opens your records of it.
+- **On the map** are the same spots, 24 at most, each at the free place nearest to the middle of what it is close to. No style moves for them, and no name is over another. One without room is only in the list.
+- **See it on the map** is with each spot in the list. It is not there when there is no map, as with fewer than four styles on three albums.
+- **All of them as a list**, below the map, has the white spots too, with what they are close to.
 - **Only albums with [their details](album-details.md)**, as the styles come from those. Each load fetches more.
 - **Not for me** and **Look for it** are with each album.
 
@@ -44,19 +51,12 @@ The pictures are of a working trial with a real collection. The covers are blurr
 - **Styles nobody in your collection plays**: the app knows only what your artists made. Going further is for [Explore from your own records](explorer.md).
 - **Genres, countries and decades** as white spots.
 
-## Open questions
-
-Should they be on [the map of styles](style-map.md) too? As open circles, next to the styles they are close to:
-
-![The map of styles with open circles between the dots: Avant-garde Jazz next to Post Bop and Modal, Honky Tonk next to Country, and Krautrock with a line to Experimental](../../images/sketches/white-spots-map.webp){ loading=lazy }
-
-The advice is to build the list first, as it says what to begin with. The map can follow with the same data: choosing a circle then leads to its spot in the list.
-
 ## Done when
 
 - [ ] A style on two of your albums at most, next to one you have a lot of, is a white spot, and one on three is not, checked by a test
 - [ ] What Discogs calls a style and is no sound, such as Interview, is left out, checked by a test
 - [ ] An album is in one spot, and one artist does not fill a spot when there are others, checked by a test
+- [ ] The white spots are on the map of styles without a name over another, and choosing one shows its albums and lights up what it is close to, checked by a test
 - [ ] Without any details of missed albums the page says why it is empty, checked by a test
 - [ ] It works with the keyboard, and fits a screen of 360 pixels wide
 - [ ] The user guide and the developer guide describe it
@@ -66,6 +66,7 @@ The advice is to build the list first, as it says what to begin with. The map ca
 It is in the working version of [One record, one chance](one-record.md#how), and in the same pull request.
 
 - **Not by the kinship of the map of styles.** That goes by your own albums alone, and a style on one of them is then close to whatever else is on that one: Smooth Jazz came out next to Big Band, and Klezmer next to Lo-Fi. With the missed albums in the count that is gone.
+- **The place on the map** is found when the page is asked for, by `spots_on_map` in `analytics/styles.py`. The load knows nothing of the white spots.
 - **It takes 0.3 seconds**, and is kept until something changes.
 
 What it found in a collection of 1,412 albums, with the details of 1,473 missed ones: 26 white spots, among them Free Jazz (none, next to Post Bop and Modal), Krautrock (none, next to Experimental), Celtic (none, next to Folk Rock and Punk) and Honky Tonk (none, next to Country).
