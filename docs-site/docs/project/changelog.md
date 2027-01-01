@@ -15,6 +15,10 @@ What changed for who uses the app, the newest first.
 - [**A password for guests**](../user/settings.md#guests): who logs in with it looks through your collection, and changes nothing of yours. They see no prices and no settings. Set it on the tab **Password** of the settings ([#479](https://github.com/mark-me/groove-atlas/issues/479)). Guests have [a journey of their own](../user/settings.md#guest-journey) in the explorer and through time, so yours stays where it was ([#480](https://github.com/mark-me/groove-atlas/issues/480)), and make [sets of their own](../user/settings.md#guest-sets) next to yours ([#481](https://github.com/mark-me/groove-atlas/issues/481)). When you go back to an older version after that, take the line `guest_password` out of `settings.yml` first: that version does not know it, and opens nothing.
 - [**What is new, after an update**](../user/installation.md#update): the first page you open on a new version tells what came in, and whether you have to load your collection again. **What is new in it** on **About** opens it again ([#486](https://github.com/mark-me/groove-atlas/issues/486)).
 
+### 🩹 Fixed
+
+- There is sound in [the explorer](../user/explorer.md#sound) again. Since v0.22.0 it said **There is nothing to hear here** at nearly every star ([#493](https://github.com/mark-me/groove-atlas/issues/493)).
+
 ## 📦 v0.23.0 {#v0230}
 
 <span class="md-tag">Release</span>
