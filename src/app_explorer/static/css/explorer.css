@@ -604,7 +604,7 @@ main .sky-flight h2::before {
     }
 
     [data-sheet=ways] .way {
-        padding: .375rem .75rem;
+        padding: .375rem .75rem .375rem 2rem;
         line-height: 1.35;
     }
 
