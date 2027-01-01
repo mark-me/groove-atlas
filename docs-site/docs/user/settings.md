@@ -10,7 +10,7 @@ icon: lucide/settings
 
 | Tab | What you do there |
 | ---- | ----------------- |
-| [**Loading**](#loading) | Load your collection now or let a load start by itself, choose whether it looks up where your artists come from, and get a message when it is done |
+| [**Loading**](#loading) | Load your collection now or let a load start by itself, choose whether it looks up where your artists come from, get a message when it is done, and choose how many backups stay |
 | [**Discogs**](#discogs) | Give access to your account, fill in the key and secret and the address of the app, and choose the currency |
 | [**Password**](#password) | Set the password, change it or remove it |
 
@@ -62,6 +62,19 @@ A load that is interrupted and goes on by itself sends nothing until it is done.
 !!! note "Your own ntfy server"
     Use its address instead, with `https://` when it has that. For a topic that needs an access token, put the token in front, after a colon: `https://:tk_yourtoken@ntfy.example.org/groove-atlas`.
 
+### 🗄️ Backups {#backups}
+
+Before each new load the app copies the database, so you can [go back](troubleshooting.md#restore) when a load went wrong. **Backups** shows which copies there are, how much room they take together, and how much is free on the disk.
+
+**Keep the last** says how many stay: 3, 5, 10 or 20. It is five until you choose.
+
+- **One for each day.** When you load more than once on a day, the first stays, which is how it was before all of them. The newest stays next to it until a later day has one.
+- **A lower number counts from the next load on.** The oldest then go, once the new backup is whole.
+- **Only the app's own backups go**, by their name: `collection_`, the date and the time. Anything else in the folder stays.
+- **With too little room** for a backup and the copy that a load works in, the load does not begin. The page says how much it needs, and your collection stays as it is.
+
+In [the file](#file) it can be any number from 1 on: `backups: "7"`.
+
 ## 🔗 Discogs {#discogs}
 
 - **The access** to your account, and the key and secret that the app has for it. See [Give access](connect-discogs.md#access).
@@ -92,6 +105,7 @@ The page keeps your settings in `/data/groove-atlas/settings.yml`, next to your 
 | `currency` | [The currency](#currency) for the prices |
 | `load_at` | When a load [starts by itself](#schedule) |
 | `ntfy_url` | Where [a message](#message) about a load goes |
+| `backups` | [How many backups](#backups) stay, between quotes. Five without it |
 | `places` | `wikidata` to look up [where your artists come from, and which albums are studio albums](#places) |
 
 To change one, open the file as the user `root`, and put the value after the name, a colon and a space:

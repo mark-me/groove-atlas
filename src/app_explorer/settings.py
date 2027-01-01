@@ -34,7 +34,12 @@ REMARKS = {
     "# Nothing here: no messages",
     "places": "Where the app finds where your artists come from, and which of their albums are studio albums:\n"
     "# wikidata, which then gets their numbers at Discogs. Nothing here: neither is looked up",
+    "backups": "How many backups of the collection stay, one for each day there was a load: a number between quotes,\n"
+    "# such as '10'. Nothing here: 5",
 }
+
+# How many backups stay when the owner has not chosen, and what the page has to choose from
+BACKUPS, BACKUPS_CHOICES = 5, (3, 5, 10, 20)
 
 # The one source of places there is
 WIKIDATA = "wikidata"
@@ -99,6 +104,20 @@ def load_settings() -> dict:
 def asks_wikidata(settings: Mapping) -> bool:
     """Whether the owner lets the app ask Wikidata, where the artists come from and what kind their albums are, and show it."""
     return settings["places"] == WIKIDATA
+
+
+def backups_to_keep(settings: Mapping) -> int:
+    """How many backups stay.
+
+    Raises:
+        ValueError: If the setting is no number from 1 on.
+    """
+    chosen = settings["backups"]
+    if not chosen:
+        return BACKUPS
+    if not (chosen.isascii() and chosen.isdigit() and int(chosen) >= 1):
+        raise ValueError(f"{chosen} is not a number from 1 on")
+    return int(chosen)
 
 
 def save_settings(**changes) -> None:

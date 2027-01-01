@@ -105,7 +105,7 @@ Everything is in `/data/groove-atlas` on the host.
 | `settings.yml` | [Your settings](settings.md#file). The password is a hash; the key of Discogs and the address for messages are plain text |
 | `secrets.yml` | The access token for your Discogs account, as plain text |
 | `session.key` | The key that keeps you logged in, when there is a password |
-| `backup/` | Copies of the database from before a load. Of the older ones, one per week, month and year stays. This is how to [go back to one](troubleshooting.md#restore) |
+| `backup/` | Copies of the database from before a load. Those of the last five days with a load stay, or [as many as you choose](settings.md#backups). This is how to [go back to one](troubleshooting.md#restore) |
 | `redis/` | The data of Redis |
 
 !!! warning "Before you open the app to the internet"

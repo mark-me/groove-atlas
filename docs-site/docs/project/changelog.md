@@ -8,11 +8,16 @@ What changed for who uses the app, the newest first.
 
 ## 🚧 Unreleased
 
+### ⚠️ Update notes
+
+- **The first load after this update removes older backups**: it keeps those of the last five days on which there was a load. To keep others, put them in another folder first, or choose [a higher number](../user/settings.md#backups) before you load ([#392](https://github.com/mark-me/groove-atlas/issues/392)).
+
 ### ✨ Added
 
 - [**Made in the same room**](../user/connections.md#studios), on **Places**: the studios and halls where your albums were recorded, each with a page, and on the page of a record where it was recorded and mixed. It comes with the next load ([#389](https://github.com/mark-me/groove-atlas/issues/389)).
 - [**Special pressings**](../user/figures.md#special), on **Rare and wanted**: your records on coloured vinyl, numbered, in mono, or special in another way. On the page of a record, **Your pressing** says what is special about it, and the record that comes out of the cover has its own colour. It comes with the next load ([#390](https://github.com/mark-me/groove-atlas/issues/390)).
 - [**The pressing plants**](../user/connections.md#plants), on **Places**: who pressed your records, through the years, each with a page. The page of a record leads to its plant. It comes with the next load ([#391](https://github.com/mark-me/groove-atlas/issues/391)).
+- [**Backups**](../user/settings.md#backups), in the settings under **Loading**: which there are, how much room they take and how many the app keeps. That was up to 21, and is five now unless you choose another number. Without room for a load it does not begin, and says how much it needs ([#392](https://github.com/mark-me/groove-atlas/issues/392)).
 
 ## 📦 v0.18.0 {#v0180}
 

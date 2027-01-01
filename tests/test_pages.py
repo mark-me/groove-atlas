@@ -1,15 +1,12 @@
-"""Tests for the pages, the settings they use and the backups."""
+"""Tests for the pages and the settings they use."""
 
-import os
 import re
-import time
 from types import SimpleNamespace
 
 import pytest
 from fake_discogs import UNKNOWN_RELEASE
 
 from db_operations import DBStorage
-from utils.backup_cleaner import BackupCleaner
 
 
 def test_a_search_with_an_apostrophe_finds_the_artist(load, client):
@@ -199,19 +196,3 @@ def test_no_load_runs_when_the_worker_does_not_answer(settings_page, client, mon
     monkeypatch.setattr(settings_page.celery_app.control, "broadcast", lambda *args, **kwargs: None)
 
     assert client.get("/task_etl_id").json["task_id"] is None
-
-
-def test_old_backups_go_and_recent_ones_and_other_files_stay(tmp_path):
-    day = 24 * 3600
-    for age in range(0, 800, 2):
-        file = tmp_path / f"collection_{age:03}.db"
-        file.touch()
-        os.utime(file, (time.time() - age * day,) * 2)
-    (tmp_path / "notes.txt").touch()
-    os.utime(tmp_path / "notes.txt", (0, 0))
-
-    BackupCleaner(dir_backup=str(tmp_path)).clean_old_backups()
-
-    left = {file.name for file in tmp_path.iterdir()}
-    assert {"collection_000.db", "collection_002.db", "collection_004.db", "notes.txt"} <= left
-    assert 10 < len(left) < 40

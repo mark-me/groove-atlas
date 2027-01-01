@@ -8,7 +8,7 @@ from werkzeug.security import check_password_hash
 
 from app_explorer.currency import CURRENCIES, chosen_currency
 from app_explorer.schedule import DATES, DAYS, next_load
-from app_explorer.settings import WIKIDATA, asks_wikidata
+from app_explorer.settings import BACKUPS, BACKUPS_CHOICES, WIKIDATA, asks_wikidata, backups_to_keep
 
 
 def discogs(form: Mapping, settings: dict) -> tuple[dict, dict]:
@@ -62,6 +62,15 @@ def places(form: Mapping, settings: dict) -> tuple[dict, dict]:
     return {"places": WIKIDATA if form.get("places") else None}, {}
 
 
+def backups(form: Mapping, settings: dict) -> tuple[dict, dict]:
+    """How many backups stay."""
+    keep = _text(form, "keep")
+    # Also the one of now, which its owner can have written in the file
+    if keep not in {*map(str, BACKUPS_CHOICES), settings["backups"]}:
+        return {}, {"keep": "Choose one of the list."}
+    return {"backups": keep}, {}
+
+
 def address(form: Mapping, settings: dict) -> tuple[dict, dict]:
     """The address of the app."""
     url = _text(form, "url").rstrip("/")
@@ -86,7 +95,7 @@ def password(form: Mapping, settings: dict) -> tuple[dict, dict]:
 
 # The forms of the page. Each gives what changes, and per field why it cannot be saved
 FORMS = {
-    "discogs": discogs, "loading": loading, "places": places, "messages": messages, "address": address, "password": password,
+    "discogs": discogs, "loading": loading, "places": places, "backups": backups, "messages": messages, "address": address, "password": password,
 }  # fmt: skip
 
 
@@ -98,7 +107,7 @@ def shown(settings: Mapping) -> dict:
 
     Returns:
         dict: What is chosen and what there is to choose from, when the `next_load` starts by itself,
-            and `load_at_wrong` or `currency_wrong` for what someone wrote in the file with a mistake.
+            and `load_at_wrong`, `currency_wrong` or `backups_wrong` for what someone wrote in the file with a mistake.
     """
     page = {
         "has_password": bool(settings["password"]),
@@ -119,6 +128,11 @@ def shown(settings: Mapping) -> dict:
         page["currency"] = chosen_currency(settings["currency"])
     except ValueError:
         page["currency_wrong"] = True
+    try:
+        page["keep"] = backups_to_keep(settings)
+    except ValueError:
+        page |= {"keep": BACKUPS, "backups_wrong": True}
+    page["keep_choices"] = sorted({*BACKUPS_CHOICES, page["keep"]})
     return page | _moment(settings["load_at"], page["next_load"])
 
 

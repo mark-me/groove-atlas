@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from 'macro_cards.html' import day -%}
 
 {% macro discogs() %}
   <section id="discogs">
@@ -40,6 +41,20 @@
     <h2 class="h4">Messages</h2>
     <p>The app can send a message to your phone when a load is done, or has stopped and waits for you. It uses <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a> for that.</p>
     {% include 'settings/messages.html' %}
+  </section>
+  <section id="backups">
+    <h2 class="h4">Backups</h2>
+    <p>Before each load the app copies the database, so <a href="/help/user/troubleshooting/#restore" target="groove-atlas-help">you can go back</a> to how it was.</p>
+    {% if config.no_room %}<p class="text-warning">{{ config.no_room }} Make room first, for example by removing old backups.</p>{% endif %}
+    {% include 'settings/backups.html' %}
+    {% if config.backups %}
+    <p class="mt-3 mb-2">Now <b>{{ config.backups|length }} {{ 'backup' if config.backups|length == 1 else 'backups' }}</b>, together {{ config.backups_size }}. There is {{ config.free }} free.</p>
+    <ul class="settings-backups">
+      {% for backup in config.backups %}<li><span>{{ day(backup.at) }}, {{ backup.at.strftime('%H:%M') }}{% if loop.first and not loop.last %} <small>the last</small>{% endif %}</span><span>{{ backup.size }}</span></li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-3 mb-0">There are none yet: the first comes with the next load of a collection that is there. There is {{ config.free }} free.</p>
+    {% endif %}
   </section>
 {% endmacro %}
 

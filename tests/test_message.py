@@ -125,3 +125,13 @@ def test_a_message_that_cannot_be_sent_does_not_change_the_load(load, query, ntf
     lines = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR and "Cannot send a message" in r.getMessage()]
     assert len(lines) == 2
     assert not any(secret in line for line in lines for secret in ("secret", "topic"))
+
+
+def test_a_load_without_room_says_that_and_not_that_it_stopped(load, ntfy, monkeypatch):
+    load(11)
+    monkeypatch.setattr("utils.manage_db.shutil.disk_usage", lambda path: Mock(free=0))
+
+    with pytest.raises(Exception, match="too little room"):
+        load(11)
+
+    assert ntfy.texts[1:] == ["Your collection is not loaded: there is too little room on the disk. The settings of the app say how much it needs."]
