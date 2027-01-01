@@ -12,6 +12,7 @@ from app_explorer.analytics.ways import KINDS, QTY_WAYS, Ways
 from app_explorer.asked_albums import album_at_discogs
 from app_explorer.course import CourseError, follow, load_course, set_course
 from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
+from app_explorer.login import is_guest
 from app_explorer.sets import SetsError, load_sets
 from app_explorer.settings import load_installation
 from log_config import logging
@@ -32,7 +33,9 @@ def is_part() -> bool:
 
 
 def _journey() -> tuple[list, str | None]:
-    """The stops so far, and what is wrong with the file."""
+    """The stops so far, and what is wrong with the file. A guest has none."""
+    if is_guest():
+        return [], None
     try:
         return load_journey(file_db), None
     except JourneyError as e:
@@ -71,7 +74,7 @@ def place(type_album: str, id_album: int):
         abort(404)
     stops, wrong = _journey()
     came = _way_here(ways, found["album"], stops[-1] if stops else None)
-    if request.method == "POST":
+    if request.method == "POST" and not is_guest():
         try:
             add_stop(file_db, _stop(found["album"], came))
             stops, wrong = _journey()
@@ -244,6 +247,8 @@ def _course_from(album: dict, qty_stops: int) -> tuple[dict | None, dict | None]
     The first has the `name` of where it goes to, how many jumps that is from here (`qty`), None without a known way, the `places` of those stars for the
     sky, and once you are there in how many `jumps` that was. Or only what is `wrong` with the file.
     """
+    if is_guest():
+        return None, None
     try:
         goal = load_course(file_db)
     except CourseError as e:

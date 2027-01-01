@@ -25,7 +25,7 @@ discogs = Discogs(file_secrets="/data/secrets.yml", file_db=file_db, consumer_ke
 
 
 # The tabs of the page, and the forms on each
-TABS = {"loading": ("loading", "places", "messages", "backups"), "discogs": ("discogs", "address"), "password": ("password",)}
+TABS = {"loading": ("loading", "places", "messages", "backups"), "discogs": ("discogs", "address"), "password": ("password", "guests")}
 
 
 def use_keys(settings: dict) -> None:
@@ -112,7 +112,7 @@ def save(part: str):
     # Those of before, so it is known which key the access of now belongs to
     use_keys(settings)
     changes, errors = FORMS[part](request.form, settings)
-    if "current" in errors:
+    if "current" in errors or "guest_current" in errors:
         logger.warning("Someone tried to change the password with a wrong one")
     if not errors:
         try:

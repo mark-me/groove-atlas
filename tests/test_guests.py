@@ -1,0 +1,286 @@
+"""Tests for the password for guests: what it opens, what stays closed, and what its pages leave out."""
+
+import re
+from collections import Counter
+
+import fake_discogs
+import pytest
+import yaml
+from werkzeug.exceptions import HTTPException
+from werkzeug.routing import RequestRedirect
+from werkzeug.security import check_password_hash, generate_password_hash
+
+ASK = {"X-Groove-Atlas": "1"}
+PAGE = {"Accept": "text/html,application/xhtml+xml"}
+OWNER, GUEST = "sésame", "come in"
+# The hashes are slow to make on purpose
+HASHED = {name: generate_password_hash(name) for name in (OWNER, GUEST)}
+# What an address needs to be one of the app, by the name in its rule
+FILLED = {"int": "1", "any": "master", "path": "user/", "string": "1", "default": "1"}
+
+
+@pytest.fixture
+def both(settings):
+    """An app with both passwords."""
+    settings(password=HASHED[OWNER], guest_password=HASHED[GUEST])
+
+
+@pytest.fixture
+def come_in(web, both):
+    """A browser that is logged in with a password."""
+
+    def log_in(password: str = GUEST):
+        browser = web.app.test_client()
+        assert browser.post("/login", data={"password": password}).status_code == 302
+        return browser
+
+    return log_in
+
+
+@pytest.fixture
+def guest(come_in):
+    return come_in()
+
+
+@pytest.fixture
+def save(client):
+    return lambda browser=client, **form: browser.post("/config/guests", data=form, headers=ASK)
+
+
+@pytest.fixture
+def universe(monkeypatch):
+    """Solo, of record 14, is on albums by others, so there are ways on from there."""
+    rows = [fake_discogs._by_solo(300 + n, f"Album {n}", role="Appearance", artist=f"Dark {n}", has=10 + n) for n in range(5)]
+    monkeypatch.setattr(fake_discogs, "LISTS", {5: rows})
+    monkeypatch.setattr(fake_discogs, "DISCOGRAPHY", rows)
+
+
+def read() -> dict:
+    from app_explorer.settings import load_settings
+
+    return load_settings()
+
+
+def address_of(rule) -> str:
+    """An address that fits a rule of the app."""
+
+    def fill(part) -> str:
+        kind, _, _ = part[1].rpartition(":")
+        name, _, choices = kind.partition("(")
+        return choices.rstrip(")").split(",")[0] if name == "any" else FILLED[name or "default"]
+
+    return re.sub(r"<([^>]+)>", fill, rule.rule)
+
+
+def test_every_address_is_on_one_of_the_lists(web):
+    """Someone chose for each whether it is for guests. One that is on neither is closed to them."""
+    from app_explorer.login import CHANGED_BY_GUESTS, FOR_GUESTS, FOR_THE_OWNER, OPEN
+
+    lists = Counter([*OPEN, *FOR_GUESTS, *FOR_THE_OWNER])
+    assert {rule.endpoint for rule in web.app.url_map.iter_rules()} == set(lists)
+    assert set(lists.values()) == {1}
+    assert CHANGED_BY_GUESTS <= FOR_GUESTS
+
+
+def test_a_guest_is_refused_what_is_not_on_the_list(web, guest):
+    from app_explorer.login import CHANGED_BY_GUESTS, FOR_GUESTS, OPEN
+
+    tried = set()
+    for rule in web.app.url_map.iter_rules():
+        if rule.endpoint in OPEN:
+            continue
+        for method in rule.methods - {"HEAD", "OPTIONS"}:
+            if rule.endpoint in (FOR_GUESTS if method == "GET" else CHANGED_BY_GUESTS):
+                continue
+            answer = guest.open(address_of(rule), method=method, headers=ASK)
+            assert answer.status_code == 403 and answer.json == {"problem": "This is for the owner, so nothing has changed."}, rule
+            tried.add((rule.endpoint, method))
+    assert {("settings.page", "GET"), ("settings.give_access", "GET"), ("settings.accept_user_token", "GET"), ("figures_value", "GET"), ("label", "POST"), ("change_choice", "POST")} <= tried
+
+
+def test_an_address_of_the_owner_leads_a_guest_on(guest):
+    answer = guest.get("/config", headers=PAGE)
+    assert answer.status_code == 403
+    assert "This is for the owner" in answer.text and 'href="/home"' in answer.text and 'action="/logout"' in answer.text
+    # HTMX shows what it gets, where the button was
+    asked = guest.post("/sets", headers=ASK | {"HX-Request": "true"})
+    assert (asked.status_code, asked.text, asked.mimetype) == (403, "This is for the owner, so nothing has changed.", "text/plain")
+    assert guest.get("/nowhere", headers=PAGE).status_code == 404
+
+
+def test_a_guest_reaches_all_that_is_for_them_and_sees_nothing_else(web, universe, load, come_in, app_dir):
+    """Follows the links of the pages from the first one on. None of them leads to what would be refused."""
+    from app_explorer.login import CHANGED_BY_GUESTS, FOR_GUESTS, OPEN
+    from app_explorer.sets import add_track
+
+    load(11, 12, 13, 14, 15)
+    track = {"type": "release", "id": 14, "title": "One", "by": "Solo", "record": "Fourth", "position": "A1", "seconds": 60, "is_estimate": False}
+    add_track(str(app_dir / "collection.db"), None, track, name="An evening")
+    owner, guest = come_in(OWNER), come_in()
+    assert owner.post("/album/master/301/look_for", headers=ASK).status_code in (200, 404)
+    to, seen, visited = web.app.url_map.bind("localhost"), set(), Counter()
+    todo = ["/home", to.build("figures_rare"), to.build("in_the_shop"), "/explore/artist/5"]
+    while todo:
+        address = todo.pop(0)
+        endpoint, _ = to.match(address.partition("?")[0], method="GET")
+        if address in seen or visited[endpoint] >= 4:
+            continue
+        seen.add(address)
+        visited[endpoint] += 1
+        answer = guest.get(address, headers=PAGE)
+        if answer.status_code == 302:
+            # An album without details is a page at Discogs
+            todo += [answer.location] * answer.location.startswith("/")
+            continue
+        assert answer.status_code == 200, address
+        if answer.mimetype != "text/html":
+            continue
+        page = answer.text
+        assert not re.search(r"data-(hide|bring-back|look-for|found|begin|set-window)=", page) and "Lowest price" not in page, address
+        for name, found in re.findall(r'\b(href|action|hx-get|hx-post|data-[\w-]+)="(/[^"#]*)', page):
+            found = found.replace("&amp;", "&")
+            if found.startswith(("/help", "//")):
+                continue
+            changes = name == "hx-post" or found == "/logout"
+            try:
+                leads_to, _ = to.match(found.partition("?")[0], method="POST" if changes else "GET")
+            except (HTTPException, RequestRedirect):
+                raise AssertionError(f"{address} leads to {found}, which is not there") from None
+            assert leads_to in (CHANGED_BY_GUESTS if changes else FOR_GUESTS | OPEN), f"{address} leads to {found}"
+            if not changes and leads_to in FOR_GUESTS and name != "data-copy":
+                todo.append(found)
+    assert {"artist", "collection_item", "discover", "sets.one", "sets.turntable", "explorer.place", "about.page", "figures_rare", "in_the_shop", "label"} <= set(visited)
+
+
+def test_the_menu_says_who_it_is(guest, come_in):
+    page, mine = guest.get("/about").text, come_in(OWNER).get("/about").text
+    assert ">Guest<" in page and "Log out" in page and "/config" not in page
+    assert ">Guest<" not in mine and "/config" in mine
+
+
+def test_there_is_no_price_for_a_guest(load, query, come_in, app_dir):
+    from db_operations import DBStorage
+
+    load(14, 15)
+    DBStorage(str(app_dir / "collection.db")).execute_sql(
+        "INSERT INTO release_stats (id_release, dt_loaded, qty_want, qty_has, qty_for_sale, amt_price_lowest, currency) "
+        "VALUES (14, now()::TIMESTAMP + INTERVAL 1 DAY, 900, 10, 7, 54.5, 'EUR')"
+    )
+    mine, theirs = (come_in(name).get("/figures/rare").text for name in (OWNER, GUEST))
+    assert "54.50" in mine and "Lowest price" in mine and ">Value</a>" in mine
+    assert "54" not in re.sub(r'="[^"]*"', "", theirs) and "Lowest price" not in theirs and ">Value</a>" not in theirs
+    assert "7 for sale" in theirs and "900 want it" in theirs
+
+
+def test_about_does_not_tell_a_guest_the_settings(settings, come_in):
+    pages = []
+    for places, ntfy_url in ((None, None), ("wikidata", "https://ntfy.sh/topic")):
+        settings(places=places, ntfy_url=ntfy_url)
+        pages.append(come_in().get("/about").text)
+    assert pages[0] == pages[1] and "When the owner has it on" in pages[0]
+
+
+def test_a_guest_travels_without_a_logbook(universe, load, app_dir, come_in):
+    load(14)
+    owner, guest = come_in(OWNER), come_in()
+    assert owner.post("/explore/master/114?kind=start", headers=ASK, follow_redirects=True).status_code == 200
+    before = (app_dir / "journey.yml").read_bytes()
+
+    page = guest.post("/explore/master/114?kind=start", headers=ASK, follow_redirects=True)
+
+    assert page.status_code == 200 and 'id="star"' in page.text and "Logbook" not in page.text and "Set a course" not in page.text
+    assert (app_dir / "journey.yml").read_bytes() == before and not (app_dir / "course.yml").exists()
+    assert "Go on with your journey" in owner.get("/").text and "Go on with your journey" not in guest.get("/").text
+    # Nor does it say where the owner is
+    assert "Where do you leave from?" in guest.get("/explore/", follow_redirects=True).text
+
+
+def test_another_password_ends_only_the_logins_with_that_one(settings, come_in):
+    owner, guest = come_in(OWNER), come_in()
+    settings(guest_password=generate_password_hash("another"))
+    assert (owner.get("/about").status_code, guest.get("/about").status_code) == (200, 401)
+
+    guest.post("/login", data={"password": "another"})
+    settings(password=generate_password_hash("mine"))
+    assert (owner.get("/about").status_code, guest.get("/about").status_code) == (401, 200)
+
+
+def test_without_a_password_for_guests_it_is_as_it_was(settings, client):
+    settings(password=HASHED[OWNER])
+    assert client.post("/login", data={"password": ""}).status_code == client.post("/login", data={"password": GUEST}).status_code == 401
+    client.post("/login", data={"password": OWNER})
+    page = client.get("/about")
+    assert "/config" in page.text and "Cache-Control" not in page.headers and "historyCacheSize" not in page.text
+
+    settings(password=None)
+    client.post("/logout")
+    assert "/config" in client.get("/about").text
+
+
+def test_a_browser_keeps_no_page_from_one_login_to_the_next(guest, come_in):
+    for browser in (guest, come_in(OWNER)):
+        page = browser.get("/about")
+        assert page.headers["Cache-Control"] == "no-store" and '"historyCacheSize": 0' in page.text
+
+
+def test_the_owner_sets_changes_and_removes_it(settings, web, client, save):
+    settings(password=HASHED[OWNER])
+    client.post("/login", data={"password": OWNER})
+    assert "Let guests in" in client.get("/config/password").text
+
+    save(guest_current=OWNER, guest_new=GUEST)
+    assert check_password_hash(read()["guest_password"], GUEST)
+    page = client.get("/config/password").text
+    assert "Let no guests in any more" in page and GUEST not in page and read()["guest_password"] not in page
+
+    save(guest_current=OWNER, unset="1")
+    assert read()["guest_password"] is None and read()["password"] == HASHED[OWNER]
+
+
+@pytest.mark.parametrize(("form", "field", "problem"), [
+    ({"guest_current": GUEST, "guest_new": "x"}, "guest_current", "That is not your own password."),
+    ({"guest_new": "x"}, "guest_current", "That is not your own password."),
+    ({"guest_current": "wrong", "unset": "1"}, "guest_current", "That is not your own password."),
+    ({"guest_current": OWNER, "guest_new": " "}, "guest_new", "Fill in a password."),
+    ({"guest_current": OWNER, "guest_new": OWNER}, "guest_new", "This is your own password."),
+])  # fmt: skip
+def test_what_cannot_be_the_password_for_guests_is_refused(come_in, save, form, field, problem):
+    answer = save(come_in(OWNER), **form)
+    assert f'id="{field}-problem"' in answer.text and problem in answer.text
+    assert read()["guest_password"] == HASHED[GUEST]
+
+
+def test_the_two_cannot_be_the_same_the_other_way_round_either(come_in):
+    form = {"current": OWNER, "new": GUEST, "again": GUEST}
+    assert "Guests have this one" in come_in(OWNER).post("/config/password", data=form, headers=ASK).text
+    assert read()["password"] == HASHED[OWNER]
+
+
+def test_it_goes_with_the_password_of_the_owner(come_in):
+    owner = come_in(OWNER)
+    assert "That for guests then goes too" in owner.get("/config/password").text
+    owner.post("/config/password", data={"current": OWNER, "unset": "1"}, headers=ASK)
+    assert read()["password"] is None and read()["guest_password"] is None
+
+
+def test_it_needs_a_password_of_the_owner(settings, client, save):
+    settings(password=None)
+    assert "First set a password of your own" in client.get("/config/password").text and 'id="form-guests"' not in client.get("/config/password").text
+    save(guest_new=GUEST)
+    assert read()["guest_password"] is None
+
+
+@pytest.mark.parametrize(("password", "says"), [(None, "no password"), (GUEST, "are the same")])
+def test_a_file_in_which_nobody_would_be_a_guest_opens_nothing(settings, client, password, says):
+    settings(password=password, guest_password=GUEST)
+    answer = client.get("/about", headers=PAGE)
+    assert answer.status_code == 503 and says in answer.text
+
+
+def test_one_that_is_written_in_the_file_becomes_a_hash(settings, app_dir, web):
+    settings(password=HASHED[OWNER], guest_password=GUEST)
+    browser = web.app.test_client()
+    browser.post("/login", data={"password": GUEST})
+    assert ">Guest<" in browser.get("/about").text
+    kept = yaml.safe_load((app_dir / "settings.yml").read_text())
+    assert check_password_hash(kept["guest_password"], GUEST) and kept["password"] == HASHED[OWNER]

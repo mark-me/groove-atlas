@@ -6,14 +6,15 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/sets.css') }}" />
 <p><a href="{{ url_for('sets.every') }}">Your sets</a></p>
 <div class="set-page">
-<section id="set" data-id="{{ one.id }}" data-move="{{ url_for('sets.change', id_set=one.id, action='move') }}" hx-get="{{ url_for('sets.one', id_set=one.id) }}" hx-trigger="set-changed from:body" hx-select="#set" hx-swap="outerHTML" hx-disinherit="*">
-  <h1 class="visually-hidden">{{ one.name }}</h1>
+<section id="set" data-id="{{ one.id }}"{% if can_change %} data-move="{{ url_for('sets.change', id_set=one.id, action='move') }}"{% endif %} hx-get="{{ url_for('sets.one', id_set=one.id) }}" hx-trigger="set-changed from:body" hx-select="#set" hx-swap="outerHTML" hx-disinherit="*">
+  {% if not can_change %}<h1 class="h3">{{ one.name }}</h1>
+  {% else %}<h1 class="visually-hidden">{{ one.name }}</h1>
   <div class="set-about">
     <label class="is-wide">Name <input class="form-control" name="name" value="{{ one.name }}" maxlength="80" autocomplete="off" {{ set_macro.change('about', one.id) }} hx-trigger="change" /></label>
     <label>Starts <input class="form-control" type="time" name="starts" value="{{ one.starts }}" {{ set_macro.change('about', one.id) }} hx-trigger="change" /></label>
-  </div>
+  </div>{% endif %}
   {% if one.tracks %}
-  <p class="set-sum"><b>{{ 'Ends around' if one.is_about else 'Ends at' }} {{ one.ends }}</b>. {{ set_macro.about(one) }}.
+  <p class="set-sum">{% if not can_change %}Starts at {{ one.starts }}. {% endif %}<b>{{ 'Ends around' if one.is_about else 'Ends at' }} {{ one.ends }}</b>. {{ set_macro.about(one) }}.
     {%- if one.qty_unknown %} Of {{ one.qty_unknown }} the length is not known: {{ 'it counts' if one.qty_unknown == 1 else 'they count' }} as four minutes.{% endif %} {{ what('set-says') }}</p>
   <p class="set-buttons">
     <a class="pill is-main" href="{{ url_for('sets.turntable', id_set=one.id) }}">At the turntable</a>
@@ -24,12 +25,12 @@
     {% for track in one.tracks %}
     {% if track.tie is not none %}
     <li class="set-tie{{ ' is-none' if not track.tie }}" data-between="{{ track.key }}"><span>{{ track.tie or 'No known tie' }}</span>
-      <button type="button" class="set-small" hx-get="{{ url_for('sets.between', id_set=one.id, key=track.key) }}" hx-target="next .set-between" aria-label="Something in between, before {{ track.title }}">Something in between</button>
-      <div class="set-between"></div>
+      {% if can_change %}<button type="button" class="set-small" hx-get="{{ url_for('sets.between', id_set=one.id, key=track.key) }}" hx-target="next .set-between" aria-label="Something in between, before {{ track.title }}">Something in between</button>
+      <div class="set-between"></div>{% endif %}
     </li>
     {% endif %}
     <li class="set-track" data-key="{{ track.key }}" data-place="{{ loop.index0 }}">
-      <span class="set-grip" aria-hidden="true"></span>
+      {% if can_change %}<span class="set-grip" aria-hidden="true"></span>{% endif %}
       {{ set_macro.cover(track, 56) }}
       <div class="set-what">
         <b>{{ track.title }}</b>
@@ -37,21 +38,22 @@
         {% if not track.id_release %}<span class="set-find">To find: you do not have this record</span>{% endif %}
       </div>
       <div class="set-when"><b>{{ '±' if track.is_about }}{{ track.begins }}</b><span>{% if track.length %}{{ '±' if track.is_estimate }}{{ track.length }}{% else %}length not known{% endif %}</span></div>
-      <div class="set-do">
+      {% if can_change %}<div class="set-do">
         <button type="button" class="set-small" data-focus="earlier-{{ track.key }}" {{ set_macro.change('move', one.id, {'key': track.key, 'to': loop.index0 - 1}) }} aria-label="Earlier: {{ track.title }}"{{ ' disabled' if loop.first }}>Earlier</button>
         <button type="button" class="set-small" data-focus="later-{{ track.key }}" {{ set_macro.change('move', one.id, {'key': track.key, 'to': loop.index0 + 1}) }} aria-label="Later: {{ track.title }}"{{ ' disabled' if loop.last }}>Later</button>
         <button type="button" class="set-small" {{ set_macro.opens(track.type, track.id, set=one.id, instead_of=track.key) }} aria-label="Change {{ track.title }}">Change</button>
         <button type="button" class="set-small" data-focus="out-{{ track.key }}" {{ set_macro.change('take_out', one.id, {'key': track.key}) }} aria-label="Take out {{ track.title }}">Take out</button>
-      </div>
+      </div>{% endif %}
     </li>
     {% endfor %}
   </ol>
-  {% if not one.tracks %}<p>Nothing in it yet. Look for a track, or choose <b>Add to a set</b> on the page of a record.</p>{% endif %}
-  <p class="set-end">
+  {% if not one.tracks %}<p>Nothing in it yet.{% if can_change %} Look for a track, or choose <b>Add to a set</b> on the page of a record.{% endif %}</p>{% endif %}
+  {% if can_change %}<p class="set-end">
     <label><input type="checkbox" name="others" value="1"{{ ' checked' if one.others }} {{ set_macro.change('about', one.id) }} hx-trigger="change" hx-vals='js:{others: event.target.checked ? "1" : "0"}' /> Also records I do not have</label>
     <button type="button" class="set-small" hx-post="{{ url_for('sets.change', id_set=one.id, action='delete') }}" hx-headers='{"X-Groove-Atlas": "1"}'{% if one.tracks %} hx-confirm="Delete {{ one.name }}, with its {{ one.tracks|length }} tracks?"{% endif %}>Delete this set</button>
-  </p>
+  </p>{% endif %}
 </section>
+{% if can_change %}
 {# Beside what is changed, so what was typed stays #}
 <section class="set-search" aria-labelledby="set-search-title">
   <h2 id="set-search-title">Add a track</h2>
@@ -59,6 +61,7 @@
          hx-get="{{ url_for('sets.find') }}" hx-vals='{"set": {{ one.id }}}' hx-trigger="input changed delay:250ms" hx-target="#set-found" hx-sync="this:replace" />
   <div id="set-found" role="status"></div>
 </section>
+{% endif %}
 </div>
-{{ set_macro.window() }}
+{% if can_change %}{{ set_macro.window() }}{% endif %}
 {% endblock %}

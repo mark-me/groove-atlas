@@ -1,0 +1,12 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <div class="among-boomerangs">
+    <div class="login card m-auto w-100 p-4">
+      <h2>This is for the owner</h2>
+      <p>You are here as a guest. You can look around, and this is not a part of that.</p>
+      <a href="{{ url_for('home') }}" class="pill is-main align-self-start">Home</a>
+      <form method="post" action="{{ url_for('login.logout') }}" class="mt-3"><button type="submit" class="pill">Log out</button></form>
+    </div>
+  </div>
+{% endblock %}
+{% block provided %}{% endblock %}

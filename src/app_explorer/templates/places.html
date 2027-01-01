@@ -15,13 +15,13 @@
 {% if not is_on %}
 {% call nothing('globe') %}
 <p>Discogs does not say where an artist was born, or a group was formed. Wikidata does, for most of them.</p>
-<p>{{ way_out(url_for('settings.page', tab='loading', _anchor='places'), 'Turn it on in the settings') }}</p>
+{% if not is_guest() %}<p>{{ way_out(url_for('settings.page', tab='loading', _anchor='places'), 'Turn it on in the settings') }}</p>{% endif %}
 {% endcall %}
-<p class="places-about">When you turn that on, Wikidata gets the numbers that your artists have at Discogs, and nothing about you.</p>
+{% if not is_guest() %}<p class="places-about">When you turn that on, Wikidata gets the numbers that your artists have at Discogs, and nothing about you.</p>{% endif %}
 {% elif not map %}
 {% call nothing('globe') %}
 <p>The next load asks Wikidata where your artists come from. After that they are here, on a map.</p>
-<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>
+{% if not is_guest() %}<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>{% endif %}
 {% endcall %}
 {% else %}
 {% set qty = map.places|map(attribute='artists')|map('length')|sum %}

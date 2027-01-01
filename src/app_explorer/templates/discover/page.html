@@ -58,7 +58,7 @@
             <button type="button" class="pill is-main" id="stack-next" hidden>Next</button>
             {% set album = found.best[first - 1] %}
             <a class="pill" id="one-open" {{ to_missed(album) }}>Open it</a>
-            <button type="button" class="pill not-for-me" id="one-hide" data-hide="{{ url_for('album', type_album=album.type, id_album=album.id) }}" data-title="{{ album.title }}">Not for me</button>
+            {% if not is_guest() %}<button type="button" class="pill not-for-me" id="one-hide" data-hide="{{ url_for('album', type_album=album.type, id_album=album.id) }}" data-title="{{ album.title }}">Not for me</button>{% endif %}
           </div>
           <p id="stack-left" role="status"></p>
           {% if radars.wide %}
@@ -82,7 +82,7 @@
       <p>Nothing by your artists fits this.</p>
       <p>{{ way_out(url_for('discover', all=chosen.all), 'Show everything') }}</p>
       {% elif hidden %}
-      <p>There is nothing left that you miss by your artists. What you chose <b>Not for me</b> for is below.</p>
+      <p>There is nothing left that you miss by your artists.{% if not is_guest() %} What you chose <b>Not for me</b> for is below.{% endif %}</p>
       {% else %}
       <p>There is nothing that you miss by your artists.</p>
       {% endif %}
@@ -90,7 +90,7 @@
     {% endif %}
   </div>
   {% if nearly %}{{ nearly_complete(nearly, qty_nearly) }}{% endif %}
-  {% if hidden %}
+  {% if hidden and not is_guest() %}
     <details id="hidden" class="mt-4">
       <summary>You chose Not for me for {{ '{:,}'.format(hidden|length) }}</summary>
       <ul class="hidden-albums">

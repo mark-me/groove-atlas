@@ -108,12 +108,15 @@ export class Sound {
         this.root.querySelector('.sound-problem').textContent = PROBLEMS[problem] ?? '';
         this.root.querySelector('[data-next]').hidden = !hasNext;
         const add = this.root.querySelector('[data-add]');
-        add.hidden = isQuiet || !track || this.isSecret;
-        if (track) add.dataset.setWindow = windowFor(track);
+        // A guest has no such button
+        if (add) {
+            add.hidden = isQuiet || !track || this.isSecret;
+            if (track) add.dataset.setWindow = windowFor(track);
+            add.textContent = narrow.matches ? 'To a set' : 'Add to set';
+        }
         this.root.classList.toggle('is-quiet', isQuiet);
         // On a phone the video takes the room of the sky, so there it goes too. YouTube allows no sound without it
         const [off, on] = narrow.matches ? ['Close video', 'Show video'] : ['Quiet', 'Sound on'];
         this.root.querySelector('[data-quiet]').textContent = isQuiet ? on : off;
-        add.textContent = narrow.matches ? 'To a set' : 'Add to set';
     }
 }

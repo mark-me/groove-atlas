@@ -3,6 +3,6 @@
 <section class="explorer-panel is-alone">
   <h1>The explorer</h1>
   {% if has_looked %}<p>Nobody on your records is on an album by someone else, as far as Discogs knows. So there is nowhere to fly to yet.</p>
-  {% else %}<p>The stars are not there yet. The next load puts them in their place: start one at <a href="{{ url_for('settings.page') }}">Settings</a>.</p>{% endif %}
+  {% else %}<p>The stars are not there yet. The next load puts them in their place{% if not is_guest() %}: start one at <a href="{{ url_for('settings.page') }}">Settings</a>{% endif %}.</p>{% endif %}
 </section>
 {% endblock %}

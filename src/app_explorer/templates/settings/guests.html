@@ -1,0 +1,11 @@
+{% import 'settings/macros.html' as form with context %}
+{{ form.form_tag("guests") }}
+  <input type="text" name="username" value="Groove Atlas" autocomplete="username" hidden>
+  {# No "again", as it is shown: it is there to be given to others #}
+  {{ form.field(errors, "guest_current", "Your own password", type="password", autocomplete="current-password") }}
+  {{ form.field(errors, "guest_new", "New password for guests" if config.has_guests else "Password for guests", hint="Guests who are logged in then have to do so again. You do not." if config.has_guests else "") }}
+  {{ form.save(errors, saved, "guests", "Change it" if config.has_guests else "Let guests in") }}
+  {% if config.has_guests %}
+  <div class="settings-save"><button type="submit" name="unset" value="1" class="pill">Let no guests in any more</button></div>
+  {% endif %}
+</form>

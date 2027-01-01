@@ -63,6 +63,12 @@
     <h2 class="h4">Password</h2>
     {% include 'settings/password.html' %}
   </section>
+  <section id="guests">
+    <h2 class="h4">A password for guests</h2>
+    <p>Who logs in with this one looks around in all you have. They change nothing of yours, and see no prices. Everyone you give it to has the same one.</p>
+    {% if config.has_password %}{% include 'settings/guests.html' %}
+    {% else %}<p class="text-body-secondary mb-0">First set a password of your own. Without that, everybody is the owner.</p>{% endif %}
+  </section>
 {% endmacro %}
 
 {% block content %}

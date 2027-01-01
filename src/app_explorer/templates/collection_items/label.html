@@ -6,7 +6,7 @@
 
 {# The button to begin or to stop. With one id for both the focus stays on it #}
 {% macro choose(what, text) %}
-<p><button type="button" class="pill" id="label-choice" hx-post="{{ url_for('label', id_label=label.id_label) }}" hx-vals='{"missing": "{{ what }}"}' hx-headers='{"X-Groove-Atlas": "1"}' hx-target="#missing" hx-select="#missing" hx-swap="outerHTML" hx-sync="this:drop">{{ text }}</button></p>
+{% if not is_guest() %}<p><button type="button" class="pill" id="label-choice" hx-post="{{ url_for('label', id_label=label.id_label) }}" hx-vals='{"missing": "{{ what }}"}' hx-headers='{"X-Groove-Atlas": "1"}' hx-target="#missing" hx-select="#missing" hx-swap="outerHTML" hx-sync="this:drop">{{ text }}</button></p>{% endif %}
 {% endmacro %}
 
 {% macro covers(albums) %}
@@ -102,7 +102,8 @@
   <p class="person-more" hidden><button type="button" class="pill">Show more</button></p>
 </section>
 
-{# hidden.js and the button replace this part #}
+{# hidden.js and the button replace this part. A guest gets what the owner asked for, and does not ask #}
+{% if not is_guest() or (missing.is_on and missing.is_chosen) %}
 <section id="missing" class="record-part" data-missed hx-history="false">
   <h2>What you miss of it {{ what('label-missing') }}</h2>
   {% if not_changed %}<p class="label-problem" role="alert">The app cannot change labels.yml, so nothing has changed. The log says why.</p>{% endif %}
@@ -114,7 +115,7 @@
   {{ choose('show', 'Show what I miss') }}
   {% else %}
     {% if not missing.is_asked %}
-    <p>The next load asks Wikidata what {{ label.name }} released. After that it is here. <a href="{{ url_for('settings.page', tab='loading') }}">Go to the load</a>.</p>
+    <p>The next load asks Wikidata what {{ label.name }} released. After that it is here.{% if not is_guest() %} <a href="{{ url_for('settings.page', tab='loading') }}">Go to the load</a>.{% endif %}</p>
     {% elif not missing.is_known %}
     <p>Wikidata has no studio albums of this label. That is often so for a label of reissues.</p>
     {% elif not (missing.new or missing.have) %}
@@ -127,6 +128,7 @@
     {{ choose('stop', 'Stop showing') }}
   {% endif %}
 </section>
+{% endif %}
 
 {% if label.near %}
 <section id="near" class="record-part">

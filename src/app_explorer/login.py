@@ -1,4 +1,4 @@
-"""Logging in with the one password of the app, on a page of its own."""
+"""Logging in with the password of the owner or the one for guests, on a page of its own, and what a guest may open."""
 
 import datetime
 import functools
@@ -8,11 +8,11 @@ import os
 import secrets
 from pathlib import Path
 
-from flask import Blueprint, Flask, Response, current_app, redirect, render_template, request, session, url_for
+from flask import Blueprint, Flask, Response, current_app, g, redirect, render_template, request, session, url_for
 from flask.sessions import SecureCookieSessionInterface
 from werkzeug.security import check_password_hash
 
-from app_explorer.settings import SettingsError, load_settings
+from app_explorer.settings import PASSWORDS, SettingsError, load_settings
 from log_config import logging
 
 logger = logging.getLogger(__name__)
@@ -23,6 +23,27 @@ blueprint = Blueprint("login", __name__)
 OPEN = {"static", "login.page", "serve_manifest", "serve_sw", "offline"}
 # Of those, what does not need the settings
 WITHOUT_SETTINGS = OPEN - {"login.page"}
+
+# What a guest may open. What is not here is closed to them, so a new address is too until someone chooses
+FOR_GUESTS = {
+    "home", "home_search", "search_over", "universe_artists", "help.page", "about.page", "login.logout",
+    "artists", "artists_all", "artists_search", "artists_more", "artist",
+    "collection_items", "collection_items_all", "collection_items_search", "collection_items_more", "collection_item", "record_videos", "label",
+    "figures", "year_in_records", "figures_rare",
+    "evening", "how_long", "songs", "songs_search", "song", "guess_the_record",
+    "sets.every", "sets.one", "sets.turntable",
+    "discover", "discover_more", "album", "where_next", "in_the_shop", "in_the_shop_search",
+    "connections", "people", "person", "instruments", "instrument", "duos", "scenes", "scene", "families", "family", "styles", "places", "studio", "plant",
+    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound", "explorer.road",
+}
+# Of those, what they may also send something to. The others only show, such as the page of a label. The explorer keeps no logbook for a guest
+CHANGED_BY_GUESTS = {"login.logout", "explorer.place", "explorer.star"}
+# What is for the owner alone. Nothing reads this but the test that wants every address to be on one of the lists
+FOR_THE_OWNER = {
+    "figures_value", "trip_through_time", "change_choice", "sets.change", "sets.find", "sets.between", "sets.track", "explorer.course", "explorer.begin",
+    "settings.page", "settings.save", "settings.try_message", "settings.give_access", "settings.accept_user_token",
+    "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task",
+}
 
 STAYS_LOGGED_IN = datetime.timedelta(days=30)
 
@@ -57,8 +78,30 @@ def add_login(app: Flask, file_db: str) -> None:
     )
     app.secret_key = secret_key(Path(file_db).parent / "session.key")
     app.session_interface = Sessions()
-    app.jinja_env.globals["can_log_out"] = lambda: bool(load_settings()["password"])
+    app.jinja_env.globals.update(can_log_out=lambda: bool(load_settings()["password"]), is_guest=is_guest, may_open=may_open, has_guests=has_guests)
     app.register_blueprint(blueprint)
+
+
+def is_guest() -> bool:
+    """Whether who asks for this page logged in with the password for guests. Without any password everybody is the owner."""
+    return g.get("is_guest", False)
+
+
+def has_guests() -> bool:
+    """Whether the settings have a password for guests, so the next one at this browser can be someone else."""
+    return g.get("has_guests", False)
+
+
+def may_open(endpoint: str) -> bool:
+    """Whether a link or a button to a page is for who asks.
+
+    Args:
+        endpoint (str): The name of the function of the page.
+
+    Returns:
+        bool: False for a guest when it is for the owner alone.
+    """
+    return not is_guest() or endpoint in FOR_GUESTS
 
 
 def secret_key(file: Path) -> str:
@@ -123,21 +166,27 @@ def _way_back(address: str | None) -> str:
 
 @blueprint.before_app_request
 def ask_password():
-    """Leads to the login page who is not logged in, when the settings have a password.
+    """Leads to the login page who is not logged in, when the settings have a password, and keeps a guest to what is for guests.
 
     Without settings that can be read nobody knows whether there is one, so then nothing opens.
     """
     if request.endpoint in WITHOUT_SETTINGS:
         return None
     try:
-        password = load_settings()["password"]
+        settings = load_settings()
     except SettingsError as e:
         logger.error(f"No page is shown, as settings.yml cannot be used. {e}")
         return render_template("settings_wrong.html", problem=str(e)), 503
-    if not password or request.endpoint in OPEN:
+    if not settings["password"] or request.endpoint in OPEN:
         return None
-    if hmac.compare_digest(session.get("login", ""), _proof(password, current_app.secret_key)):
+    g.has_guests = bool(settings["guest_password"])
+    # Always both, so the time that it takes does not say which one it was
+    is_owner, g.is_guest = (_has_proof(settings[name]) for name in PASSWORDS)
+    if is_owner:
+        g.is_guest = False
         return None
+    if g.is_guest:
+        return None if _is_for_guests() else _refuse()
     if request.method == "GET" and "text/html" in request.headers.get("Accept", ""):
         way_back = request.full_path if request.query_string else request.path
         return redirect(url_for("login.page", next=way_back))
@@ -145,21 +194,53 @@ def ask_password():
     return Response("Not logged in", 401, {"HX-Refresh": "true"})
 
 
+def _has_proof(password_hash: str | None) -> bool:
+    """Whether this browser logged in with a password, None for one that there is not."""
+    return bool(password_hash) and hmac.compare_digest(session.get("login", ""), _proof(password_hash, current_app.secret_key))
+
+
+def _is_for_guests() -> bool:
+    """Whether what is asked for is for guests. An address that is not there gives the same answer as for the owner."""
+    if request.endpoint is None:
+        return True
+    shows = request.method in ("GET", "HEAD", "OPTIONS")
+    return request.endpoint in (FOR_GUESTS if shows else CHANGED_BY_GUESTS)
+
+
+def _refuse():
+    """Says to a guest that something is for the owner. Not with the 401 that has a page load again, as that would never end."""
+    if request.method == "GET" and "text/html" in request.headers.get("Accept", "") and "HX-Request" not in request.headers:
+        return render_template("for_the_owner.html", title="For the owner"), 403
+    text = "This is for the owner, so nothing has changed."
+    # HTMX shows what it gets, and the other scripts read the problem
+    return (text, 403, {"Content-Type": "text/plain; charset=utf-8"}) if "HX-Request" in request.headers else ({"problem": text}, 403)
+
+
+@blueprint.after_app_request
+def keep_no_page(answer: Response) -> Response:
+    """With a password for guests no browser keeps a page: going back after a guest logged in would show one of the owner."""
+    if has_guests() and "Cache-Control" not in answer.headers:
+        answer.headers["Cache-Control"] = "no-store"
+    return answer
+
+
 @blueprint.route("/login", methods=["GET", "POST"])
 def page():
     """The login page, and what it sends."""
-    password = load_settings()["password"]
+    settings = load_settings()
     way_back = _way_back(request.args.get("next"))
-    if not password:
+    if not settings["password"]:
         return redirect(way_back)
     if request.method == "GET":
         return render_template("login.html", wrong=False)
     given = request.form.get("password", "")
-    if not check_password_hash(password, given):
+    # Always both, as above. Without one for guests the other is checked twice
+    fits = [check_password_hash(settings[name] or settings["password"], given) and bool(settings[name]) for name in PASSWORDS]
+    if not any(fits):
         logger.warning("Someone tried to log in with a wrong password")
         return render_template("login.html", wrong=True), 401
     session.permanent = True
-    session["login"] = _proof(password, current_app.secret_key)
+    session["login"] = _proof(settings[PASSWORDS[fits.index(True)]], current_app.secret_key)
     return redirect(way_back)
 
 

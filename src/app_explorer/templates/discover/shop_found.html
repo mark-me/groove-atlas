@@ -34,7 +34,7 @@
       <p>{{ album.by }}{% if album.year %}, {{ album.year }}{% endif %}</p>
       {% if album.is_hidden %}
       <p>You chose Not for me for it</p>
-      <button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=album.type, id_album=album.id) }}">Bring back<span class="visually-hidden">: {{ album.title }}</span></button>
+      {% if not is_guest() %}<button type="button" class="pill not-for-me" data-bring-back="{{ url_for('album', type_album=album.type, id_album=album.id) }}">Bring back<span class="visually-hidden">: {{ album.title }}</span></button>{% endif %}
       {% else %}
       {% for reason in album.reasons %}
       <p>{% if reason.kind == 'wanted' %}{{ on_wantlist() }}

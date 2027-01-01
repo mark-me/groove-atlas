@@ -64,7 +64,7 @@
   {% if universe %}
   {% include 'universe.html' %}
   {% elif needs_load %}
-  <p class="text-center mb-0" id="needs-load">Your albums are not in galaxies yet. The next load puts them there: start one at <a href="{{ url_for('settings.page') }}">Settings</a>.</p>
+  <p class="text-center mb-0" id="needs-load">Your albums are not in galaxies yet. The next load puts them there{% if not is_guest() %}: start one at <a href="{{ url_for('settings.page') }}">Settings</a>{% endif %}.</p>
   {% endif %}
 </div>
 

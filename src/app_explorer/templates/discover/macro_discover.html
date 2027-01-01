@@ -160,12 +160,13 @@
 
 {# Who is nearly complete, or how to find out #}
 {% macro nearly_complete(nearly, shown) %}
+{% if nearly.is_on or not is_guest() %}
 <section id="nearly" class="nearly" aria-labelledby="nearly-head">
   <h2 id="nearly-head">Nearly complete {{ what('nearly') }}</h2>
   {% if not nearly.is_on %}
   <p>Wikidata knows which albums are studio albums, so the app can say of whom you miss only a few. <a href="{{ url_for('settings.page', tab='loading', _anchor='places') }}">Turn it on in the settings</a>.</p>
   {% elif not nearly.is_asked %}
-  <p>The next load asks Wikidata which albums are studio albums. After that the artists of whom you miss only a few are here. <a href="{{ url_for('settings.page', tab='loading') }}">Go to the load</a>.</p>
+  <p>The next load asks Wikidata which albums are studio albums. After that the artists of whom you miss only a few are here.{% if not is_guest() %} <a href="{{ url_for('settings.page', tab='loading') }}">Go to the load</a>.{% endif %}</p>
   {% else %}
   <p>The artists of whom you miss one to three studio albums. It goes by what Wikidata knows, and that is not every album.</p>
   <ul class="nearly-artists">{% for artist in nearly.artists[:shown] %}{{ nearly_one(artist) }}{% endfor %}</ul>
@@ -177,4 +178,5 @@
   {% endif %}
   {% endif %}
 </section>
+{% endif %}
 {% endmacro %}

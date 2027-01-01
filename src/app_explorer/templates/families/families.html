@@ -27,7 +27,7 @@
 <p>{{ read_about('family', 'What makes a family') }}</p>
 {% else %}
 <p>Nobody has looked for the families in your collection yet. The next load does.</p>
-<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>
+{% if not is_guest() %}<p>{{ way_out(url_for('settings.page', tab='loading'), 'Go to the load') }}</p>{% endif %}
 {% endif %}
 {% endcall %}
 {% endif %}

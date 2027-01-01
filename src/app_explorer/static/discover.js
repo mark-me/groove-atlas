@@ -32,7 +32,7 @@ function show(wanted) {
         open.target = link.target;
         open.rel = link.rel;
         const hide = get('one-hide');
-        hide.dataset.hide = one.dataset.hideAddress;
+        if (hide) hide.dataset.hide = one.dataset.hideAddress;
         hide.dataset.title = link.textContent;
         // So the cover is there when it is its turn
         ones[place]?.querySelector('img').setAttribute('loading', 'eager');
