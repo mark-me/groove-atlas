@@ -6,7 +6,13 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.22.0 {#v0220}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2027-01-01
+
+Into the universe: a place to travel from your own records to music you do not have. It needs one load, which works out the stars at its end.
 
 ### ✨ Added
 

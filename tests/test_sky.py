@@ -1,6 +1,6 @@
 """Tests for the sky of the explorer: what the server sends of it, and how the ship moves.
 
-Node runs the modules ship.js and orbits.js, with a clock that only goes on when the test says so.
+Node runs the modules, mostly ship.js and orbits.js, with a clock that only goes on when the test says so.
 """
 
 import gzip
@@ -32,7 +32,7 @@ def node(tmp_path):
     """Runs a script with the modules, and gives what it says."""
     # Node takes a file for a module by its package
     (tmp_path / "package.json").write_text('{"type": "module"}')
-    for name in ("ship.js", "orbits.js"):
+    for name in ("ship.js", "orbits.js", "sky.js", "sky_picture.js", "sheets.js"):
         (tmp_path / name).write_text((STATIC / name).read_text())
 
     def run(script: str):
@@ -123,6 +123,33 @@ def test_a_new_choice_during_a_flight_goes_on_from_where_it_is(node):
     """)
 
     assert found["jump"] < 0.5 and found["called"] == ["second"]
+
+
+@needs_node
+@pytest.mark.parametrize("back_to", [0, 2])
+def test_back_during_a_flight_breaks_it_off(node, back_to):
+    found = node(f"""
+        globalThis.matchMedia = () => ({{ matches: false }});
+        const {{ Sky }} = await import(process.argv[1] + '/sky.js');
+        const nothing = () => {{}}, part = () => ({{ hidden: false, append: nothing, replaceChildren: nothing, lastChild: {{}} }});
+        globalThis.document = {{ createElement: part }};
+        const sky = Object.assign(Object.create(Sky.prototype), {{
+            ship: new Ship(), places: new Float32Array([0, 0, 0, 90, 5, 40, -60, 0, 20]), picture: {{ setWays: nothing, setVisited: nothing }},
+            planets: [], ways: [], words: part(), goal: part(), labels: part(),
+        }});
+        const place = (nth, album) => ({{ star: {{ nth, id: nth }}, album, planets: [], belt: [], ways: [], road: [] }});
+        sky.show(place(0, 'master-1'));
+        sky.fly({{ star: 1, name: 'Other', why: 'A reason' }});
+        for (let n = 0; n < 60; n++) sky.ship.step(FRAME);
+        const wasFlying = sky.isFlying;
+        // Another album, of the star it left or of a third one
+        sky.show(place({back_to}, 'master-2'));
+        for (let n = 0; n < 900; n++) sky.ship.step(FRAME);
+        say({{ wasFlying, isFlying: sky.isFlying, far: far(sky.ship.focus, sky.at({back_to})), hidden: [sky.words.hidden, sky.goal.hidden] }});
+    """)
+
+    assert found["wasFlying"] and not found["isFlying"]
+    assert found["far"] < 0.01 and found["hidden"] == [True, True]
 
 
 @needs_node

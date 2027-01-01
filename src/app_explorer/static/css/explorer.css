@@ -38,7 +38,7 @@ body:has(.explorer) {
     opacity: .6;
 }
 
-.explorer-panel h1:focus {
+.explorer-panel :is(h1, #ways-of):focus {
     outline: none;
 }
 
@@ -445,10 +445,6 @@ main .sky-flight h2::before {
 }
 
 /* What you hear, at the bottom on the left */
-#ways-of:focus {
-    outline: none;
-}
-
 .explorer-sound {
     margin-bottom: 1rem;
     padding: .75rem;
@@ -673,7 +669,6 @@ main .sky-flight h2::before {
         translate: -50%;
     }
 
-    .has-sky [data-sheet] + .explorer-problem,
     .has-sky [data-sheet] .explorer-problem {
         top: auto;
         right: .5rem;

@@ -93,7 +93,8 @@ async function go(address, isStop, focus, trip = null) {
         if (isStop) keeping = keeping.then(() => nth === chosen && keep(answer.url, nth));
     } catch {
         if (nth !== chosen) return;
-        if (flight) sky.goBack();
+        // Also when an earlier choice had it leave
+        if (flight || sky?.isFlying) sky.goBack();
         if (isElsewhere) sound?.goBack();
         place.hidden = false;
         say(problem);
