@@ -14,7 +14,16 @@ Let others look around in your collection, without giving them the keys. No new 
 - ✅ **What is new, after an update**: a window with the changelog of the release, once, for the owner · [Design](features/whats-new.md) · [#486](https://github.com/mark-me/groove-atlas/issues/486)
 - ✅ **What a new load brings**: the settings say what waits for a load, until it is done · [Design](features/load-brings.md) · [#495](https://github.com/mark-me/groove-atlas/issues/495)
 
-## v0.25.0 · What is on the record {#v0250}
+## v0.25.0 · Choose your way {#v0250}
+
+Further with the explorer: where a line leads, which ones you want to see, and what it brought. No new load is needed.
+
+- **Ways to who you have**: broad and cream, or thin and blue-grey, and the numbers only where the keys are · [Design](features/whose-ways.md) · [#497](https://github.com/mark-me/groove-atlas/issues/497)
+- **Which ways?**: all of them, only what is new to you, or only to your own artists · [Design](features/which-ways.md) · [#498](https://github.com/mark-me/groove-atlas/issues/498)
+- **What a journey brought**: the albums you found and do not have, also before a new log throws them away · [Design](features/journey-brought.md) · [#499](https://github.com/mark-me/groove-atlas/issues/499)
+- **A page for the galaxies**: next to Home, which then opens with what is new and where you are · [Design](features/galaxies-page.md) · [#500](https://github.com/mark-me/groove-atlas/issues/500)
+
+## v0.26.0 · What is on the record {#v0260}
 
 Back at your own shelf: the songs and the sides. And a load that asks less, and is needed less often. No new load is needed.
 
