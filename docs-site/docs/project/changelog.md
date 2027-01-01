@@ -12,10 +12,11 @@ What changed for who uses the app, the newest first.
 
 - [**Search from every page**](../user/home.md#search): **Search** in the bar, or the key ++slash++, finds your artists, records, people, songs, labels, instruments, studios and pressing plants. No load is needed, except for the studios and the plants if your last one was before v0.19.0 ([#397](https://github.com/mark-me/groove-atlas/issues/397)).
 - [**Did you know?**](../user/home.md#did-you-know), on the first page: each day one sentence about your own collection, with its covers and the way to the page it comes from ([#398](https://github.com/mark-me/groove-atlas/issues/398)).
-- [**Guess the record**](../user/discover.md#guess), under **Discover**: a game with your own records, for when there are guests. Which record is behind the blurred cover, and who plays on both ([#400](https://github.com/mark-me/groove-atlas/issues/400)).
+- [**Guess the record**](../user/play.md#guess), under **Play**: a game with your own records, for when there are guests. Which record is behind the blurred cover, and who plays on both ([#400](https://github.com/mark-me/groove-atlas/issues/400)).
 
 ### 🔄 Changed
 
+- The menu has a part [**Play**](../user/play.md), for "What shall I play?": **An evening**, **How long?**, **Songs**, **A trip through time** and **Guess the record**. **Discover** keeps what you miss and **In the shop**. All addresses stay the same ([#399](https://github.com/mark-me/groove-atlas/issues/399)).
 - The search on [**Home**](../user/home.md#search) finds songs, instruments, studios and pressing plants too. It looks at the start of each word, and no longer in the middle of one ([#397](https://github.com/mark-me/groove-atlas/issues/397)).
 
 ## 📦 v0.19.0 {#v0190}
@@ -54,7 +55,7 @@ Listen closer: how your records sound, and who makes that sound.
 
 - [**Who plays what**](../user/connections.md#instruments), under **By instrument** on **People**: your collection by instrument, on a stage and as a list. Each has a page with who plays it and on which of your albums, and the page of a record leads to it. No load is needed ([#380](https://github.com/mark-me/groove-atlas/issues/380)).
 - [**Duos**](../user/connections.md#duos), on **People**: who played together for three of your artists or more, each with what they play and the covers. No load is needed ([#381](https://github.com/mark-me/groove-atlas/issues/381)).
-- [**How long do you have?**](../user/discover.md#how-long), under **By the time you have** on **An evening**: three of your records that fit the time there is, from one side to an hour and a quarter. No load is needed ([#382](https://github.com/mark-me/groove-atlas/issues/382)).
+- [**How long do you have?**](../user/play.md#how-long), under **By the time you have** on **An evening**: three of your records that fit the time there is, from one side to an hour and a quarter. No load is needed ([#382](https://github.com/mark-me/groove-atlas/issues/382)).
 
 ### 🩹 Fixed
 
@@ -75,8 +76,8 @@ Worth celebrating: reasons to take a record off the shelf today.
 
 ### ✨ Added
 
-- [**A trip through time**](../user/figures.md#trip), from **Years**, has one record for each year of your music. You go on to the next year when you want to, and the first page says where you are. No load is needed ([#366](https://github.com/mark-me/groove-atlas/issues/366)).
-- [**Songs**](../user/discover.md#songs), a tab of **Discover**, has the songs you have by more than one artist, and on which albums. On the page of a record, **on 3 more** behind a track leads to it ([#365](https://github.com/mark-me/groove-atlas/issues/365)).
+- [**A trip through time**](../user/play.md#trip), from **Years**, has one record for each year of your music. You go on to the next year when you want to, and the first page says where you are. No load is needed ([#366](https://github.com/mark-me/groove-atlas/issues/366)).
+- [**Songs**](../user/play.md#songs), a tab of **Discover**, has the songs you have by more than one artist, and on which albums. On the page of a record, **on 3 more** behind a track leads to it ([#365](https://github.com/mark-me/groove-atlas/issues/365)).
 - [**Birthdays**](../user/figures.md#birthdays): **Years** has the albums of which the music turns 25, 50, 75 or 100 this year, and the first page has [one of them](../user/home.md#today) every other day. No load is needed ([#356](https://github.com/mark-me/groove-atlas/issues/356)).
 
 ### 🩹 Fixed
@@ -124,7 +125,7 @@ Off the shelf: what to play from what you have, and who ties it together.
 ### ✨ Added
 
 - [**Families**](../user/connections.md#families), on the tab **Scenes**, shows which of your bands and artists belong together as members went from one to another. Each family is a map, and choosing someone says on which of your albums they play ([#341](https://github.com/mark-me/groove-atlas/issues/341)).
-- [**An evening**](../user/discover.md#evening), a new tab of **Discover**, makes an evening of seven of your records: you choose the artist to start with and the one to end with, and each record has something of the one before. No load is needed, but one since v0.14.0 finds more evenings ([#342](https://github.com/mark-me/groove-atlas/issues/342)).
+- [**An evening**](../user/play.md#evening), a new tab of **Discover**, makes an evening of seven of your records: you choose the artist to start with and the one to end with, and each record has something of the one before. No load is needed, but one since v0.14.0 finds more evenings ([#342](https://github.com/mark-me/groove-atlas/issues/342)).
 - [**When did you last play this one?**](../user/home.md#forgotten), on the first page, shows a record you may have forgotten and why it is this one, another each day. No load is needed ([#343](https://github.com/mark-me/groove-atlas/issues/343)).
 
 ### 🔄 Changed

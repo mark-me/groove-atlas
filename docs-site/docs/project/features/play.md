@@ -6,7 +6,7 @@ icon: lucide/menu
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.20.0](../roadmap.md#v0200) | Planned | [#399](https://github.com/mark-me/groove-atlas/issues/399) | [One place for your collection](collection-menu.md) · [A menu that follows your questions](find-your-way.md) · [How long do you have?](how-long.md) · [A trip through time](trip.md) · [Guess the record](guess-the-record.md) |
+| [v0.20.0](../roadmap.md#v0200) | Done | [#399](https://github.com/mark-me/groove-atlas/issues/399) | [One place for your collection](collection-menu.md) · [A menu that follows your questions](find-your-way.md) · [How long do you have?](how-long.md) · [A trip through time](trip.md) · [Guess the record](guess-the-record.md) |
 
 ## Why
 
@@ -34,7 +34,7 @@ The picture is a mock-up. What it calls new has a new place in the menu.
 
 - **Only the place in the menu changes.** What is on the pages stays, and so do their addresses: a bookmark of `/evening` or `/trip` works.
 - **How long?** is the choice **By the time you have** of [How long do you have?](how-long.md), which gets a tab of its own. Its address stays the one it gets in v0.18.0.
-- **Play opens on An evening.**
+- **Play opens on An evening**, or on the next tab when the records are too few for one.
 - **Years keeps its way to the trip**, as that is where you see the years.
 - **Five tabs stays the most** a part has.
 - **The choices inside a tab stay there**: by instrument and duos in **People**, band families in **Scenes**, studios and plants in **Places**. The search finds what is in them.
@@ -49,14 +49,16 @@ The picture is a mock-up. What it calls new has a new place in the menu.
 
 ## Done when
 
-- [ ] Each page is in the part of the table, and the menu and the tab show where you are, checked by a test
-- [ ] Every address that worked still works, checked by a test
-- [ ] No part has more than five tabs, checked by a test
-- [ ] Help on each page leads to the right place of the guide, checked by a test
-- [ ] The bar fits, or folds away, at every width from 360 pixels
-- [ ] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] Each page is in the part of the table, and the menu and the tab show where you are, checked by a test
+- [x] Every address that worked still works, checked by a test
+- [x] No part has more than five tabs, checked by a test
+- [x] Help on each page leads to the right place of the guide, checked by a test
+- [x] The bar fits, or folds away, at every width from 360 pixels
+- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 
-`navigation.py` holds the menu, the tabs and where the guide describes each page. Best built last in the release, as the pages it moves then exist, and [Guess the record](guess-the-record.md) has its place at once.
+`navigation.py` holds the menu, the tabs and where the guide describes each page. `TABS_WITH` in `app.py` leaves out **An evening**, **How long?** and **A trip through time** when the collection has too little for them. The menu keeps leading to `/evening`, which goes on to **How long?** when there is no evening.
+
+The guide has a page **Play**. What moved there is still named on the page where it was, with its old heading, so a link to it leads on.

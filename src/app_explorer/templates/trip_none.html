@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+{% from 'macro_nothing.html' import nothing, way_out -%}
+
+{% block content %}
+<h1 class="visually-hidden">A trip through time</h1>
+{% call nothing('stars') %}
+<p>A trip needs music from {{ qty_years }} different years or more, as far as Discogs has the year.</p>
+<p>{{ way_out(url_for('collection_items'), 'To your records') }}</p>
+{% endcall %}
+{% endblock %}
+{% block provided %}{% endblock %}

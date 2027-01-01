@@ -2,12 +2,9 @@
 {% from 'macro_help.html' import what -%}
 {% from 'macro_cards.html' import albums -%}
 {% from 'macro_nothing.html' import nothing, way_out -%}
-{% import 'discover/macro_evening.html' as evening_macro with context -%}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/scenes.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/how_long.css') }}" />
-{{ evening_macro.switch('how_long') }}
 {% if times %}
 <section class="how-long" aria-labelledby="how-long-title">
   <h1 id="how-long-title">How long do you have? {{ what('how-long') }}</h1>

@@ -101,7 +101,9 @@ from app_explorer.analytics import (
     works,
     worth_finding,
     years_with_page,
+    Trip,
     trip,
+    YEARS,
 )
 from app_explorer.about import blueprint as about_page, data_at
 from app_explorer.analytics import year_in_records as story_of
@@ -142,8 +144,8 @@ def _has(kind) -> bool:
 
 
 # The tabs that are only there with something to show: without a scene or a family there is none for them, with few
-# styles none for the map, and with few records none for an evening, unless there is one that fits a time
-TABS_WITH = {"scenes": (Scenes, Families), "styles": (Styles,), "evening": (Evening, HowLong)}
+# styles none for the map, and with few records none for an evening, for a time or for a trip
+TABS_WITH = {"scenes": (Scenes, Families), "styles": (Styles,), "evening": (Evening,), "how_long": (HowLong,), "trip_through_time": (Trip,)}
 
 
 def tabs_of(part) -> list:
@@ -166,7 +168,6 @@ app.jinja_env.globals.update(
     menu_parts=PARTS, place=place, guide=guide, help_about=help_about,
     has_collection=lambda: Path(file_db).exists(),
     data_at=data_at, tabs_of=tabs_of, has_scenes=lambda: _has(Scenes), has_families=lambda: _has(Families),
-    has_evening=lambda: _has(Evening), has_how_long=lambda: _has(HowLong),
 )
 app.jinja_env.filters["plain_name"] = plain_name
 app.jinja_env.filters["money"] = money
@@ -880,7 +881,7 @@ def trip_through_time():
             wrong = "cannot be written"
     found = trip(file_db, year, request.args.get("another", 0, type=int))
     if found is None:
-        abort(404)
+        return render_template("trip_none.html", qty_years=YEARS, title="A trip through time")
     answer = make_response(render_template("trip.html", trip=found, wrong=wrong, title="A trip through time"))
     if request.method == "POST":
         # Without the year, what is kept is there again after going back

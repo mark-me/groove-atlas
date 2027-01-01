@@ -12,7 +12,7 @@ The app has grown. This makes what is in it easy to find, and to come across. No
 
 - ✅ **Search from every page**: also for songs, instruments, studios and pressing plants · [Design](features/search-everywhere.md) · [#397](https://github.com/mark-me/groove-atlas/issues/397)
 - ✅ **Did you know?**: each day something about your own collection, on Home · [Design](features/did-you-know.md) · [#398](https://github.com/mark-me/groove-atlas/issues/398)
-- **The menu gets a part for playing**: all that helps to choose a record in one place · [Design](features/play.md) · [#399](https://github.com/mark-me/groove-atlas/issues/399)
+- ✅ **The menu gets a part for playing**: all that helps to choose a record in one place · [Design](features/play.md) · [#399](https://github.com/mark-me/groove-atlas/issues/399)
 - ✅ **Guess the record**: a game with your own records, for when there are guests · [Design](features/guess-the-record.md) · [#400](https://github.com/mark-me/groove-atlas/issues/400)
 
 ## v0.21.0 · Behind the turntable {#v0210}
