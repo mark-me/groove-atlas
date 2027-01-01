@@ -71,6 +71,6 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## How it could be built {#how}
 
-No new load is needed. `analytics/did_you_know.py` takes the numbers from what the pages count themselves, so a find and its page cannot differ. All finds are made once for each load and kept in memory; the day is the place in their order. The first visit to **Home** after a load takes a second or two longer by it, and those after that do not.
+No new load is needed. `analytics/did_you_know.py` takes the numbers from what the pages count themselves, so a find and its page cannot differ. All finds are made once for each load and kept in memory; the day is the place in their order. That takes a second or so, so the first visit to **Home** after a load does not wait for it: the page asks for the card once it is there.
 
 On a collection of 1,412 albums there are 214, enough for seven months: 75 songs, 43 studios, 41 duos, 37 instruments, 10 people, 4 pressing plants and 4 special pressings. Each was compared with its page.

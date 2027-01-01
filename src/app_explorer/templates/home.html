@@ -151,7 +151,17 @@
 </section>
 {% endif %}
 
-{% if find %}
+{% if find.is_to_come %}
+{# The first time after a load or a start of the app. The page asks for it once it is there, and without JavaScript the link does #}
+{% set address = url_for('home', find='') %}
+<section id="did-you-know" class="find mb-4" hx-get="{{ address }}" hx-trigger="load" hx-select="#did-you-know" hx-swap="outerHTML">
+  <div>
+    <h2>Did you know?</h2>
+    <p class="find-of">Looking for what stands out in your collection…</p>
+    <noscript><p><a class="pill is-main" href="{{ address }}#did-you-know">Show me</a></p></noscript>
+  </div>
+</section>
+{% elif find %}
 <section id="did-you-know" class="find mb-4">
   <div>
     <h2>Did you know? {{ what('did-you-know') }}</h2>

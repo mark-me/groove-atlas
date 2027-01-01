@@ -12,7 +12,7 @@ from app_explorer.instruments import SECTION_OF, key_of
 
 from .duos import QTY_PER_PAGE, Duos, one_after_another
 from .instruments import Instruments
-from .keep import keep
+from .keep import is_kept, keep
 from .people import People
 from .plants import Plants
 from .pressings import Pressings, records_of
@@ -47,16 +47,20 @@ def did_you_know(file_db: str, day: dt.date, not_this: str | None = None) -> dic
         file_db (str): The database.
         day (dt.date): The day.
         not_this (str | None): The `key` of the find to give another than, at random, and of another kind as long as there is one.
+            Empty for that of the day.
 
     Returns:
         dict | None: The find, as `Finds.all` gives it, with the first of its `records` by year instead of all. None when
-            there are fewer than `QTY_LEAST`.
+            there are fewer than `QTY_LEAST`. Only `is_to_come` when nobody asked and the finds of this load are not worked
+            out yet, as that takes longer than the page.
     """
+    if not_this is None and not is_kept("did you know", file_db):
+        return {"is_to_come": True}
     finds = keep("did you know", file_db, lambda: in_turn(Finds(file_db).all()))
     if len(finds) < QTY_LEAST:
         return None
     find = finds[day.toordinal() % len(finds)]
-    if not_this is not None:
+    if not_this:
         kind = next((one["kind"] for one in finds if one["key"] == not_this), None)
         find = random.choice([one for one in finds if one["kind"] != kind] or [one for one in finds if one["key"] != not_this])
     return find | {"records": keep("covers of a find", file_db, lambda: _covers(file_db, find["records"]), find["key"])}

@@ -187,3 +187,30 @@ def test_with_three_artists_there_is_no_game(shelf, client):
 
     page = client.get("/guess").text
     assert "The game needs records by four artists or more." in page and 'id="guess"' not in page
+
+
+def test_records_by_several_artists_do_not_hide_that_there_are_four(shelf, ask):
+    # The first one is by three of the four, so counting from there finds two
+    shelf((10, [501, 502, 503], 1970, []), (11, [501], 1970, []), (12, [502], 1970, []), (13, [503], 1970, []), (14, [504], 1970, []))
+
+    seen = {ask("cover", number)["records"][0]["id_release"] for number in range(4)}
+    # That one has only one other to choose from, and is no question
+    assert seen == {11, 12, 13, 14}
+    assert all(len(ask("cover", number)["options"]) == 4 for number in range(20))
+
+
+def test_two_records_by_one_title_are_not_both_in_it(shelf, ask, execute):
+    shelf(*[(10 + i, [501 + i], 1970, []) for i in range(5)])
+    execute("UPDATE collection_items SET title = 'Greatest Hits' WHERE id_release IN (10, 11)")
+
+    for number in range(10):
+        names = [option["name"] for option in ask("cover", number)["options"]]
+        assert len(names) == 4 == len(set(names))
+
+
+def test_a_game_goes_on_while_a_load_puts_others_in_place(shelf, ask, monkeypatch):
+    shelf(*ROWS)
+    assert ask("cover")
+    monkeypatch.setattr(sys.modules["app_explorer.analytics.guess"], "records_of", lambda file_db: {})
+
+    assert ask("cover") and ask("both")

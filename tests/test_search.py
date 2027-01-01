@@ -1,5 +1,6 @@
 """Tests for the search from every page: what it finds, in which order, and where that leads."""
 
+import html
 import re
 
 import pytest
@@ -113,7 +114,9 @@ def test_nothing_found_leads_to_the_shop(db, client, text):
 
     assert 'data-said="Nothing found"' in page and "<b>x" not in page
     link = re.search(r'href="(/in_the_shop\?q=[^"]+)"', page)[1]
-    assert 'name="q"' in client.get(link.replace("&amp;", "&")).text
+    shop = client.get(html.unescape(link)).text
+    field = re.search(r'<input[^>]*name="q"[^>]*>', shop.partition("<main")[2])[0]
+    assert html.unescape(re.search(r'value="([^"]*)"', field)[1]) == text
 
 
 def test_it_says_how_many_and_nothing_without_a_text(db, client):

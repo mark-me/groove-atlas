@@ -73,6 +73,12 @@ def part(page: str) -> str:
     return page.partition('<section id="did-you-know"')[2].partition("</section>")[0]
 
 
+def first(client) -> str:
+    """The first page, after it has asked for what it did not wait for."""
+    client.get("/?find=")
+    return client.get("/").text
+
+
 def says(page: str) -> str | None:
     found = re.search(r'<p class="find-says">(.*?)</p>', part(page))
     return html.unescape(found[1]) if found else None
@@ -198,7 +204,7 @@ def test_it_is_the_same_all_day_and_another_the_next(load, client, web, some, mo
     seen = []
     for days in range(13):
         monkeypatch.setattr(web, "today", lambda days=days: DAY + dt.timedelta(days))
-        seen.append(says(client.get("/").text))
+        seen.append(says(first(client)))
         assert says(client.get("/").text) == seen[-1]
     assert len(set(seen[:12])) == 12
     assert seen[12] == seen[0]
@@ -207,7 +213,7 @@ def test_it_is_the_same_all_day_and_another_the_next(load, client, web, some, mo
 def test_another_one_is_of_another_kind(load, client, some):
     load(11, 12)
     some(song=6, duo=6)
-    page = client.get("/").text
+    page = first(client)
 
     for _ in range(12):
         address = html.unescape(re.search(r'id="another-find" href="([^"#]*)#did-you-know"', part(page))[1])
@@ -227,11 +233,11 @@ def test_with_one_kind_another_one_is_never_the_same(load, client, some):
 def test_with_too_few_finds_it_is_not_there(load, client, some):
     load(11, 12)
     some(song=9)
-    assert says(client.get("/").text) is None
+    assert says(first(client)) is None
 
     load(11, 12, 13)
     some(song=10)
-    assert says(client.get("/").text)
+    assert says(first(client))
 
 
 def test_the_page_shows_where_it_is_from_and_the_covers(shelf, client, monkeypatch):
@@ -241,7 +247,7 @@ def test_the_page_shows_where_it_is_from_and_the_covers(shelf, client, monkeypat
     monkeypatch.setattr(did_you_know, "QTY_LEAST", 1)
     shelf()
 
-    text = part(client.get("/").text)
+    text = part(first(client))
 
     assert re.search(r'<a class="pill is-main" href="/[^"]+">Show me</a>', text)
     assert re.search(r'<p class="find-of">From [A-Z]', text)
@@ -256,4 +262,23 @@ def test_a_database_of_before_the_companies_has_none_about_them(shelf, finds, cl
     db.execute_sql("ALTER TABLE release_formats DROP COLUMN terms")
 
     assert set(finds()) == {"instrument", "person"}
-    assert client.get("/").status_code == 200
+    assert client.get("/?find=").status_code == client.get("/").status_code == 200
+
+
+def test_the_first_page_does_not_wait_for_it_after_a_load(load, client, monkeypatch):
+    from app_explorer.analytics.did_you_know import Finds
+
+    def fail(self):
+        raise AssertionError("It is worked out while the page waits")
+
+    load(11, 12)
+    with monkeypatch.context() as patch:
+        patch.setattr(Finds, "all", fail)
+        text = part(client.get("/").text)
+
+    assert 'hx-trigger="load"' in text and 'hx-get="/home?find="' in text
+    # Without JavaScript it is a link
+    assert 'href="/home?find=#did-you-know"' in text
+    # Here there are too few, so what the page gets is nothing
+    assert 'id="did-you-know"' not in client.get("/home?find=").text
+    assert 'id="did-you-know"' not in client.get("/").text
