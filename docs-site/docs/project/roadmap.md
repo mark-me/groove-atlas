@@ -17,6 +17,7 @@ What comes of a journey. No new load is needed.
 Let others look around in your collection, without giving them the keys. No new load is needed.
 
 - **A password for guests**: they look, travel and make sets, and change nothing else · [Design](features/guests.md) · [#478](https://github.com/mark-me/groove-atlas/issues/478)
+- **What is new, after an update**: a window with the changelog of the release, once, for the owner · [Design](features/whats-new.md) · [#486](https://github.com/mark-me/groove-atlas/issues/486)
 
 ## v0.25.0 · What is on the record {#v0250}
 
