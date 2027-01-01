@@ -37,3 +37,11 @@ def test_an_answer_of_before_and_after_a_load_is_worked_out_again(keep, load):
 def test_many_at_once_and_more_than_are_kept(keep):
     with ThreadPoolExecutor(8) as pool:
         assert list(pool.map(lambda i: keep(lambda: i % 40, i % 40), range(400))) == [i % 40 for i in range(400)]
+
+    # What is kept is not worked out again, also when many ask for it at once
+    for i in range(4):
+        keep(lambda i=i: i, "kept", i)
+    made = []
+    with ThreadPoolExecutor(8) as pool:
+        assert list(pool.map(lambda i: keep(lambda: made.append(i), "kept", i % 4), range(100))) == [i % 4 for i in range(100)]
+    assert not made
