@@ -6,7 +6,7 @@ icon: lucide/route
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.23.0](../roadmap.md#v0230) | Done | [#433](https://github.com/mark-me/groove-atlas/issues/433) | [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) |
+| [v0.23.0](../changelog.md#v0230) | Released | [#433](https://github.com/mark-me/groove-atlas/issues/433) | [User guide](../../user/explorer.md#road) · [Explore from your own records](explorer.md) · [Sets, and the turntable](sets.md) |
 
 ## Why
 
@@ -72,17 +72,6 @@ A journey is a story of one record leading to the next, and so is an evening as 
 | ----- | ------- |
 | A logbook apart from the map | Twice the same journey, and a button more |
 | Adding what you hear to a set at once | The title of a video is not always that of a track, so the wrong name went in and could not be changed |
-
-## Done when
-
-- [x] After the road travelled, **Go on** gives the same star, album, ways and view as before, and nothing is added to the logbook
-- [x] The whole road is in view, on a wide screen and on a phone, also with 300 stops
-- [x] Choosing a stop in the list and on the map gives the same, and its line is in view
-- [x] **Add to set** chooses the right track for titles with the artist, a year or "Official Audio" in them, and none for a title that names no track or more than one, checked by a test
-- [x] A course leads to its goal when there is a way, and says so when there is none, checked by a test
-- [x] A record that is not yours goes in a set only after you allow it, as in [Sets](sets.md), checked by a test
-- [x] Everything can be done with the keyboard, and it works on a screen of 360 pixels wide
-- [x] The user guide describes it
 
 ## How it is built {#how}
 

@@ -21,7 +21,7 @@
   <p class="explorer-why">{{ came.why }}{% if came.also %}<span>Also: {{ came.also }}</span>{% endif %}{{ from_to(came) }}</p>
   {% endif %}
   {% if course and course.jumps is not none and not course.wrong %}
-  <p class="explorer-course">You have arrived at <b>{{ course.name }}</b>, in {{ course.jumps }} {{ 'jump' if course.jumps == 1 else 'jumps' }}.</p>
+  <p class="explorer-course">{% if course.jumps %}You have arrived at <b>{{ course.name }}</b>, in {{ course.jumps }} {{ 'jump' if course.jumps == 1 else 'jumps' }}.{% else %}You are at <b>{{ course.name }}</b> already.{% endif %}</p>
   {% endif %}
   <p class="explorer-about">
     {%- if star.year %}Around {{ star.year }} · {% endif %}{% if star.genre %}{{ star.genre if star.qty_own else 'by its neighbours: ' ~ star.genre }} · {% endif -%}
