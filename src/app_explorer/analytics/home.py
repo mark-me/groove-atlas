@@ -25,12 +25,13 @@ from .year_in_records import year_of_card
 MOST = 12
 
 
-def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int | None = None, artist: str = "", until: int | None = None, missed: str = "", another: int | None = None, find: str | None = None) -> dict:
+def first_page(file_db: str, day: dt.date, guests: bool, galaxy: int | None = None, album: int | None = None, artist: str = "", until: int | None = None, missed: str = "", another: int | None = None, find: str | None = None) -> dict:
     """What the first page shows on a day.
 
     Args:
         file_db (str): The database.
         day (dt.date): The day.
+        guests (bool): Whether a guest asks, who has a trip and a journey of their own.
         galaxy (int | None): The galaxy to open.
         album (int | None): The release of the album to show a card of.
         artist (str): The name of the artist to light up.
@@ -60,8 +61,8 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         "needs_load": found is None and not Universe(file_db=file_db).is_there(),
         "cards": shown,
         "birthday": birthday,
-        "trip": on_the_way(file_db),
-        "journey": journey_of(file_db),
+        "trip": on_the_way(file_db, guests),
+        "journey": journey_of(file_db, guests),
         "year_card": keep("year_card", file_db, lambda: year_of_card(file_db, day), day),
         "just_in": new,
         "find": did_you_know(file_db, day, find),

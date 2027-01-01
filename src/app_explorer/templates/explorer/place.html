@@ -23,7 +23,7 @@
   <button type="button" data-sheet="ways" aria-pressed="false">Ways</button>
   <button type="button" data-sheet="menu" aria-pressed="false">Menu</button>
 </nav>
-{% if may_open('explorer.course') %}<dialog id="course" class="explorer-window" aria-labelledby="course-title">
+<dialog id="course" class="explorer-window" aria-labelledby="course-title">
   <h2 id="course-title">Set a course</h2>
   <p>Where do you want to go? You do not need one: you can also just travel.</p>
   <form role="search">
@@ -32,5 +32,5 @@
   <div id="goals" aria-live="polite"></div>
   <p class="explorer-wrong" id="course-problem" role="alert"></p>
   <p class="explorer-buttons"><button type="button" class="pill" data-close>Close</button></p>
-</dialog>{% endif %}
+</dialog>
 {% if may_open('sets.track') %}{{ set_macro.window() }}{% endif %}{% endblock %}

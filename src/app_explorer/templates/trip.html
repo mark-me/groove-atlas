@@ -14,7 +14,7 @@
 <p id="trip-said" class="visually-hidden" role="status">{{ trip.year }}: {{ by(trip.record) }}</p>
 <div id="trip" class="trip">
   {% if trip.problem or wrong %}
-  <div class="alert alert-warning" role="alert">{% if trip.problem %}Where you were is not here, as the file <code>trip.yml</code> cannot be used. {{ trip.problem }} The app leaves the file as it is.{% else %}The file <code>trip.yml</code> {{ wrong }}, so the app does not keep that you are here.{% endif %}</div>
+  <div class="alert alert-warning" role="alert">{% if trip.problem %}Where you were is not here, as the file <code>trip{{ '-guests' if is_guest() }}.yml</code> cannot be used. {{ trip.problem }} The app leaves the file as it is.{% else %}The file <code>trip{{ '-guests' if is_guest() }}.yml</code> {{ wrong }}, so the app does not keep that you are here.{% endif %}</div>
   {% endif %}
   <section class="trip-now" aria-label="The year you are at">
     <a href="{{ url_for('collection_item', id_release=trip.record.id_release) }}" tabindex="-1" aria-hidden="true"><img src="{{ trip.record.url_cover or '/static/icons/vinyl-record.svg' }}" width="432" height="432" alt="" /></a>

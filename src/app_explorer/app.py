@@ -272,23 +272,20 @@ def home():
     year `until` which to show how the collection grew, the record that may be forgotten to show
     `another` one than, or the key of what you may not know (`find`) to show another one than, empty to have it worked out.
     """
-    shown = first_page(
-        file_db,
-        today(),
-        galaxy=request.args.get("galaxy", type=int),
-        album=request.args.get("album", type=int),
-        artist=request.args.get("artist", ""),
-        until=request.args.get("until", type=int),
-        missed=request.args.get("missed", ""),
-        another=request.args.get("another", type=int),
-        find=request.args.get("find"),
-    )
-    if is_guest():
-        # Both are of the owner
-        shown |= {"trip": None, "journey": None}
     return render_template(
         "home.html",
-        **shown,
+        **first_page(
+            file_db,
+            today(),
+            is_guest(),
+            galaxy=request.args.get("galaxy", type=int),
+            album=request.args.get("album", type=int),
+            artist=request.args.get("artist", ""),
+            until=request.args.get("until", type=int),
+            missed=request.args.get("missed", ""),
+            another=request.args.get("another", type=int),
+            find=request.args.get("find"),
+        ),
         qty_just_in=QTY_JUST_IN,
         found=search(file_db, request.args.get("q", ""), kind=request.args.get("kind")),
     )
@@ -881,7 +878,7 @@ def figures():
         years_with_page=years_with_page(file_db, today()),
         birthdays=birthdays(file_db, records_of(file_db), today().year),
         this_year=today().year,
-        trip=trip(file_db) if may_open("trip_through_time") else None,
+        trip=trip(file_db, is_guest()),
         title="Years",
     )
 
@@ -890,21 +887,21 @@ def figures():
 def trip_through_time():
     """A trip through time: a record for each year of music.
 
-    The query can have another `year` than the one the owner is at, and `another` record of it. With POST the `year` is
-    kept, for the next time. Without the script of the app only the address has it.
+    The query can have another `year` than the one you are at, and `another` record of it. With POST the `year` is
+    kept, for the next time, and apart for guests. Without the script of the app only the address has it.
     """
     year, wrong = request.values.get("year", type=int), None
     if request.method == "POST":
         if year is None:
             abort(400)
         try:
-            go_to_year(file_db, year)
+            go_to_year(file_db, is_guest(), year)
         except TripError:
             wrong = "cannot be used"
         except OSError as e:
-            logger.error(f"Cannot write trip.yml: {e}")
+            logger.error(f"Cannot write where someone is on the trip: {e}")
             wrong = "cannot be written"
-    found = trip(file_db, year, request.args.get("another", 0, type=int))
+    found = trip(file_db, is_guest(), year, request.args.get("another", 0, type=int))
     if found is None:
         return render_template("trip_none.html", qty_years=YEARS, title="A trip through time")
     answer = make_response(render_template("trip.html", trip=found, wrong=wrong, title="A trip through time"))

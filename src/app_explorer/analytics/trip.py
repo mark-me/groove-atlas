@@ -14,12 +14,13 @@ from .tuner import records_of
 YEARS = 10
 
 
-def trip(file_db: str, year: int | None = None, another: int = 0) -> dict | None:
-    """The trip, and where the owner is on it.
+def trip(file_db: str, guests: bool, year: int | None = None, another: int = 0) -> dict | None:
+    """The trip, and where who asks is on it.
 
     Args:
         file_db (str): The database.
-        year (int | None): The year to show, None for the one the owner is at.
+        guests (bool): Whether a guest asks, and not the owner.
+        year (int | None): The year to show, None for the one they are at.
         another (int): How many records of the year to go on: 0 for the one that stands for it.
 
     Returns:
@@ -33,7 +34,7 @@ def trip(file_db: str, year: int | None = None, another: int = 0) -> dict | None
     problem = None
     if year is None:
         try:
-            year = year_of_trip(file_db)
+            year = year_of_trip(file_db, guests)
         except TripError as e:
             problem = str(e)
     years = list(found)
@@ -51,15 +52,15 @@ def trip(file_db: str, year: int | None = None, another: int = 0) -> dict | None
     }
 
 
-def on_the_way(file_db: str) -> dict | None:
-    """The trip for the first page: only once the owner has gone on, and until the last year."""
+def on_the_way(file_db: str, guests: bool) -> dict | None:
+    """The trip for the first page: only once who asks has gone on, and until the last year."""
     try:
-        if year_of_trip(file_db) is None:
+        if year_of_trip(file_db, guests) is None:
             return None
     except TripError:
         # The page of the trip says what is wrong
         return None
-    found = trip(file_db)
+    found = trip(file_db, guests)
     return found if found and found["behind"] and found["next"] else None
 
 

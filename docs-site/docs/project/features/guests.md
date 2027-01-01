@@ -89,8 +89,8 @@ It keeps out who should not change things by accident or out of curiosity. It is
 - [x] The two passwords cannot be the same, and the one for guests needs the one of the owner, checked by a test
 - [x] Changing one password ends the logins with that one only, checked by a test
 - [x] Without a password for guests nothing changes, checked by a test
-- [ ] A guest who flies, sets a course, begins a new log or travels through time changes nothing in the files of the owner, and the other way round, checked by a test
-- [ ] The card on **Home** and the road in the sky are of who looks, checked by a test
+- [x] A guest who flies, sets a course, begins a new log or travels through time changes nothing in the files of the owner, and the other way round, checked by a test
+- [x] The card on **Home** and the road in the sky are of who looks, checked by a test
 - [ ] A guest can make a set, and change and remove only sets of guests. The owner can do so with all, checked by a test
 - [ ] Sets from before are of the owner, checked by a test
 - [ ] The user guide and the developer guide describe all of it, with which files there are

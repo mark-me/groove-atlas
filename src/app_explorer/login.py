@@ -30,17 +30,17 @@ FOR_GUESTS = {
     "artists", "artists_all", "artists_search", "artists_more", "artist",
     "collection_items", "collection_items_all", "collection_items_search", "collection_items_more", "collection_item", "record_videos", "label",
     "figures", "year_in_records", "figures_rare",
-    "evening", "how_long", "songs", "songs_search", "song", "guess_the_record",
+    "evening", "how_long", "songs", "songs_search", "song", "trip_through_time", "guess_the_record",
     "sets.every", "sets.one", "sets.turntable",
     "discover", "discover_more", "album", "where_next", "in_the_shop", "in_the_shop_search",
     "connections", "people", "person", "instruments", "instrument", "duos", "scenes", "scene", "families", "family", "styles", "places", "studio", "plant",
-    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound", "explorer.road",
+    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound", "explorer.road", "explorer.course", "explorer.begin",
 }
-# Of those, what they may also send something to. The others only show, such as the page of a label. The explorer keeps no logbook for a guest
-CHANGED_BY_GUESTS = {"login.logout", "explorer.place", "explorer.star"}
+# Of those, what they may also send something to. The others only show, such as the page of a label. What they change is of guests: none of it is in a file of the owner
+CHANGED_BY_GUESTS = {"login.logout", "trip_through_time", "explorer.place", "explorer.star", "explorer.course", "explorer.begin"}
 # What is for the owner alone. Nothing reads this but the test that wants every address to be on one of the lists
 FOR_THE_OWNER = {
-    "figures_value", "trip_through_time", "change_choice", "sets.change", "sets.find", "sets.between", "sets.track", "explorer.course", "explorer.begin",
+    "figures_value", "change_choice", "sets.change", "sets.find", "sets.between", "sets.track",
     "settings.page", "settings.save", "settings.try_message", "settings.give_access", "settings.accept_user_token",
     "settings.start_ETL", "settings.get_task_ETL_id", "settings.start_simulate_ETL", "settings.check_task",
 }

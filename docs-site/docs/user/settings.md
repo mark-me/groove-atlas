@@ -100,9 +100,8 @@ Do others want to look through your records? Set a second password under **A pas
 | | You | A guest |
 | - | --- | ------- |
 | Look at everything, search, have an evening put together, play the quiz | ✓ | ✓ |
-| Go from star to star in the explorer | ✓ | ✓, without a logbook or a course |
+| Go from star to star in the explorer, set a course, and go through time | ✓ | ✓, [on a journey of their own](#guest-journey) |
 | Your sets | ✓ | To look at, also **At the turntable** |
-| A trip through time | ✓ | — |
 | **Not for me**, **Look for it** and **Found it**, and choosing what you miss of a label | ✓ | — |
 | What the collection is worth, and prices | ✓ | — |
 | Loads, settings, and the access to Discogs | ✓ | — |
@@ -114,6 +113,10 @@ Do others want to look through your records? Set a second password under **A pas
 - **All guests share it**, so the app does not know who of them is who.
 
 Forgot which one you gave them? Nobody can read it back, so set another one.
+
+#### 🚀 A journey of their own {#guest-journey}
+
+Guests have one [logbook](explorer.md#logbook) together, with its own [course](explorer.md#course), and a year of their own on [the trip through time](play.md#trip). Wherever they land, and also when they begin a new log, yours stays as it was. You do not see theirs, and they do not see yours. **Go on with your journey** on **Home** is of who looks.
 
 ## 📄 The file with settings {#file}
 

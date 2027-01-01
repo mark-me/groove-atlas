@@ -171,10 +171,10 @@ class Stars(DBStorage):
         ]
 
 
-def journey_of(file_db: str) -> dict | None:
-    """The journey for the first page: where you are, by the `name` of the star and the `title` of the album, and how many stops that took (`qty`)."""
+def journey_of(file_db: str, guests: bool) -> dict | None:
+    """The journey for the first page, of the owner or of the guests: where you are, by the `name` of the star and the `title` of the album, and how many stops that took (`qty`)."""
     try:
-        stops = load_journey(file_db)
+        stops = load_journey(file_db, guests)
     except JourneyError:
         # The explorer says what is wrong
         return None

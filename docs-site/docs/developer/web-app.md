@@ -126,6 +126,7 @@ With a `guest_password` in the settings there is a second password, on the same 
 - **A new address needs a place on a list.** On none it is closed to guests, and `tests/test_guests.py` fails.
 - **What is refused** gives a page that says so, or for a script a 403 with a `problem`. It is no 401, as the script would then load its page again, without end.
 - **Leave out of a page what a guest would be refused**: `may_open("name")` for a link or a button to an address, and `is_guest()` for the rest, such as a price. The same test follows the links of all pages as a guest, and fails at one that leads to what is closed.
+- **A journey, a course and a trip** are in two files each: that of the owner, and one of all guests, such as `journey-guests.yml`. `of_each` in `choices.py` makes both. The functions that read and write them want to know which (`guests`), and the page tells them with `is_guest()`, as they also have to work where nobody is logged in. What `keep` holds never depends on who looks.
 - **No page is kept by the browser** as soon as there is a password for guests. Each answer then has `Cache-Control: no-store`, and HTMX keeps no pages either. Otherwise going back could show a guest a page of the owner.
 
 ## ⚙️ The settings {#settings}

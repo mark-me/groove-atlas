@@ -1,6 +1,7 @@
 """Tests for the password for guests: what it opens, what stays closed, and what its pages leave out."""
 
 import re
+import sys
 from collections import Counter
 
 import fake_discogs
@@ -136,12 +137,12 @@ def test_a_guest_reaches_all_that_is_for_them_and_sees_nothing_else(web, univers
         if answer.mimetype != "text/html":
             continue
         page = answer.text
-        assert not re.search(r"data-(hide|bring-back|look-for|found|begin|set-window)=", page) and "Lowest price" not in page, address
+        assert not re.search(r"data-(hide|bring-back|look-for|found|set-window)=", page) and "Lowest price" not in page, address
         for name, found in re.findall(r'\b(href|action|hx-get|hx-post|data-[\w-]+)="(/[^"#]*)', page):
             found = found.replace("&amp;", "&")
             if found.startswith(("/help", "//")):
                 continue
-            changes = name == "hx-post" or found == "/logout"
+            changes = name in ("hx-post", "data-begin") or found == "/logout"
             try:
                 leads_to, _ = to.match(found.partition("?")[0], method="POST" if changes else "GET")
             except (HTTPException, RequestRedirect):
@@ -180,19 +181,65 @@ def test_about_does_not_tell_a_guest_the_settings(settings, come_in):
     assert pages[0] == pages[1] and "When the owner has it on" in pages[0]
 
 
-def test_a_guest_travels_without_a_logbook(universe, load, app_dir, come_in):
+def kept(app_dir) -> dict:
+    """What is in the files with a journey, a course and a trip, of the owner and of the guests."""
+    return {file.name: file.read_text() for name in ("journey", "course", "trip") for file in app_dir.glob(f"{name}*.yml")}
+
+
+def travel(browser) -> None:
+    """Lands at Solo, flies on, sets a course to a star two steps away and goes on with the trip through time."""
+    page = browser.post("/explore/master/114?kind=start", headers=ASK, follow_redirects=True).text
+    way = re.search(r'class="way [^"]*" href="([^"]*)"', page)[1].replace("&amp;", "&")
+    assert browser.post(way, headers=ASK).status_code == 200
+    star = re.search(r'data-star="(\d+)"', page)[1]
+    assert browser.post("/explore/course", data={"star": star}, headers=ASK).json == {"success": True}
+    assert browser.post("/trip", data={"year": 1967}, headers=ASK).status_code == 200
+
+
+@pytest.fixture
+def few_years(web, monkeypatch):
+    """A trip with the one year there is."""
+    monkeypatch.setattr(sys.modules["app_explorer.analytics.trip"], "YEARS", 1)
+
+
+@pytest.mark.parametrize(("first", "then"), [(OWNER, GUEST), (GUEST, OWNER)])
+def test_a_journey_of_one_changes_nothing_of_the_other(universe, few_years, load, app_dir, come_in, first, then):
     load(14)
-    owner, guest = come_in(OWNER), come_in()
-    assert owner.post("/explore/master/114?kind=start", headers=ASK, follow_redirects=True).status_code == 200
-    before = (app_dir / "journey.yml").read_bytes()
+    one, other = come_in(first), come_in(then)
+    travel(one)
+    before = kept(app_dir)
+    assert set(before) == {f"{name}{'-guests' * (first == GUEST)}.yml" for name in ("journey", "course", "trip")}
 
-    page = guest.post("/explore/master/114?kind=start", headers=ASK, follow_redirects=True)
+    # Where the one is, the other does not see
+    page, home = other.get("/explore/master/114").text, other.get("/").text
+    assert "Logbook" not in page and "On your course" not in page and "Drop the course" not in page
+    assert 'id="journey-card"' not in home and 'id="journey-card"' in one.get("/").text
+    assert "Where do you leave from?" in other.get("/explore/", follow_redirects=True).text
+    assert "data-road" not in page
 
-    assert page.status_code == 200 and 'id="star"' in page.text and "Logbook" not in page.text and "Set a course" not in page.text
-    assert (app_dir / "journey.yml").read_bytes() == before and not (app_dir / "course.yml").exists()
-    assert "Go on with your journey" in owner.get("/").text and "Go on with your journey" not in guest.get("/").text
-    # Nor does it say where the owner is
-    assert "Where do you leave from?" in guest.get("/explore/", follow_redirects=True).text
+    travel(other)
+    other.post("/explore/begin", headers=ASK)
+    assert {name: text for name, text in kept(app_dir).items() if name in before} == before
+    assert "Logbook" in one.get("/explore/", follow_redirects=True).text
+
+
+def test_guests_go_on_together(universe, few_years, load, come_in):
+    load(14)
+    travel(come_in())
+    other = come_in()
+    assert 'id="journey-card"' in other.get("/").text and "2 stops" in other.get("/").text
+    assert "Logbook" in other.get("/explore/", follow_redirects=True).text
+
+
+def test_a_file_of_guests_that_cannot_be_used_is_named(universe, few_years, load, app_dir, come_in):
+    load(14)
+    guest, owner = come_in(), come_in(OWNER)
+    for name in ("journey", "course", "trip"):
+        (app_dir / f"{name}-guests.yml").write_text("no list")
+    page, trip = guest.get("/explore/master/114").text, guest.get("/trip").text
+    assert "<code>journey-guests.yml</code>" in page and "<code>course-guests.yml</code>" in page and "<code>trip-guests.yml</code>" in trip
+    assert "journey-guests.yml" in guest.post("/explore/begin", headers=ASK).json["problem"]
+    assert "cannot be used" not in owner.get("/explore/master/114").text + owner.get("/trip").text
 
 
 def test_another_password_ends_only_the_logins_with_that_one(settings, come_in):
