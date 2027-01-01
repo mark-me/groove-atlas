@@ -72,6 +72,7 @@ def words(web):
         (("Trumpet", "made"), "Ann plays trumpet on a record by Miles Davis, and made this one"),
         (("made", "Trumpet"), "Ann plays trumpet on a record by Karen Dalton"),
         (("Hammond Organ", "credit"), "Ann plays Hammond organ on a record by Miles Davis, and is in the credits of one by Karen Dalton"),
+        (("Human Beatbox", "Jew's Harp"), "Ann does the beatbox on a record by Miles Davis, and plays Jew's harp on one by Karen Dalton"),
         # What they play is known of one only
         (("plays", "Bass"), "Ann is on records by Miles Davis and by Karen Dalton"),
         (("plays", "Vocals"), "Ann is on records by Miles Davis and by Karen Dalton"),
@@ -123,6 +124,35 @@ def test_what_the_artists_are_to_each_other(web, one, other, sentence):
 
     # Zoe is one of yours
     assert in_words(nearness(one, other, members, {"will oldham": {"Palace"}}, lambda name: (name != "Zoe",))) == sentence
+
+
+def test_namesakes_are_not_the_same_person(web):
+    from app_explorer.analytics.reasons import in_words, nearness
+
+    members = {"duke": {"Bill Berry", "Sam (2)"}, "r.e.m.": {"Bill Berry (2)"}, "big star (3)": {"Sam (2)"}}
+
+    def say(one: str, other: str) -> str:
+        return in_words(nearness(one, other, members, {"palace (2)": {"Will (4)"}}, lambda name: (name,)))
+
+    assert say("Duke", "R.E.M.") == ""
+    assert say("Bill Berry", "R.E.M.") == "" and say("Bill Berry", "Duke") == "Bill Berry has been in Duke"
+    # The number is never said
+    assert say("Duke", "Big Star (3)") == "Sam has been in both Duke and Big Star"
+    assert say("Palace (2)", "Will (4)") == "Palace and Will are two names of the same artist" and say("Palace", "Will") == ""
+
+
+def test_a_star_of_yours_is_known_by_its_whole_name(load, ways, app_dir):
+    load(11, 14)
+    db = DBStorage(str(app_dir / "collection.db"))
+    db.execute_sql("UPDATE artist SET name_artist = 'Solo (2)' WHERE id_artist = 5")
+    db.execute_sql("DELETE FROM artist_members")
+    db.execute_sql("DELETE FROM artist_groups")
+    db.execute_sql("INSERT INTO artist_groups (id_artist, name_group) VALUES (5, 'The Crew')")
+
+    assert ways.near("Solo", "The Crew") == {"kind": "member", "by": ["Solo", "The Crew"]}
+    # Who is no star of yours has no number, so of a group with one nothing is said
+    db.execute_sql("UPDATE artist_groups SET name_group = 'The Crew (2)'")
+    assert ways.near("Solo", "The Crew") is None
 
 
 def test_what_the_artists_are_comes_first_and_who_is_on_both_second(web):

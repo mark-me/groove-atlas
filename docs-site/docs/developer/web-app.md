@@ -247,6 +247,12 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `HowLong` in `analytics/how_long.py` finds [the records that fit a time](../project/features/how-long.md). It adds up the lengths in `release_tracks`, for each album those of the first pressing that has them all, and keeps the result until the database changes.
 
+The ways of [the explorer](../project/features/explorer.md) have no page yet. They come from [the stars](discogs-etl.md#stars) that a load derives:
+
+- `Ways.from_album` in `analytics/ways.py` gives the ways on from an album, each to another artist. `_Search` looks for them one kind after the other, in `run`. Chance has a part in it, by the album and by how many times other ways were asked for, so the same page has the same ways. `Ways.tie` works out one way again, so an address needs to hold only who or what ties the two.
+- `analytics/reasons.py` has the sentences, without a database. A tie is a dictionary with its `kind` and whom it is `by`, and `in_words` makes the sentence of it: another kind needs a line in `_SENTENCES`. It is the tie that is to be kept, so the words can change.
+- What two artists are to each other goes by their whole names, with the number that Discogs gives to namesakes: the Bill Berry who was with Duke Ellington is not the one of R.E.M. A star has its name without that number, so `Ways.near` looks up that of your artists, and says nothing when it is not sure.
+
 The [sets](../project/features/sets.md) are in `sets.yml`, by `app_explorer/sets.py`, which knows nothing of the collection. `Sets` in `analytics/sets.py` adds what the pages show: the times, what ties two records, the search, and what fits in between. Its `_Shelf` has all tracks and ties in memory, and is kept until the database changes; `_Shelf.tie` says which tie comes first. `sets_page.py` has the routes. `static/sets.js` fills the window, a `<dialog>` that each page with a button **Add to a set** has once, by the macro `window`. A change answers with the whole page, of which HTMX takes `#set`; the event `set-changed` makes that part ask for itself again after the window has added a track.
 
 The album next to the radar and the one on top of the stack are the same HTML, one item per release, of which `static/discover.js` shows one. The buttons below it get the address of that one. Without the script the first is there, and a circle opens its album.

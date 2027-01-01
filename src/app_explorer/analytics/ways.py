@@ -6,7 +6,6 @@ from collections import Counter, defaultdict
 
 from app_explorer.instruments import played
 from app_explorer.missing import SQL_STAR_ALBUM
-from app_explorer.names import plain_name
 from app_explorer.roles import plays, wrote
 from db_operations import DBStorage
 
@@ -177,28 +176,35 @@ class Ways(DBStorage):
     def near(self, one: str, other: str) -> dict | None:
         """What ties two artists themselves, by their names: a star of whom you have nothing has no number at Discogs."""
         known = keep("star_kin", self.file_db, self._read_kin)
-        return nearness(shown(one), shown(other), known["members"], known["aliases"], lambda name: (name not in known["yours"], -known["qty"][name]))
+        one, other = (known["whole"].get(name.lower(), name) for name in (one, other))
+        return nearness(one, other, known["members"], known["aliases"], lambda name: (shown(name) not in known["yours"], -known["qty"][shown(name)]))
 
     def _read_kin(self) -> dict:
-        """Who has been in which group and who has more names, as far as Discogs says it of your artists."""
+        """Who has been in which group and who has more names, as far as Discogs says it of your artists.
+
+        All by their whole names. A star has its name without the number, so `whole` has that of the stars of yours.
+        """
         members, aliases = defaultdict(set), defaultdict(set)
         sql = """
             SELECT g.name_group, a.name_artist FROM artist_groups g INNER JOIN artist a USING (id_artist)
             UNION SELECT a.name_artist, m.name_member FROM artist_members m INNER JOIN artist a USING (id_artist)
         """
         for group, person in self.read_sql(sql).iter_rows():
-            members[shown(group).lower()].add(shown(person))
+            members[group.lower()].add(person)
         for name, other in self.read_sql("SELECT a.name_artist, l.name_alias FROM artist_aliases l INNER JOIN artist a USING (id_artist)").iter_rows():
-            aliases[shown(name).lower()].add(shown(other))
+            aliases[name.lower()].add(other)
         sql = """
             SELECT p.name, p.id_star IS NOT NULL AS is_yours, COUNT(a.id_album) AS qty FROM star_person p
             LEFT JOIN star_tie t ON t.id_artist = p.id_artist AND t.kind = 'plays' LEFT JOIN star_album a ON a.type = t.type AND a.id_album = t.id_album AND a.is_own
             GROUP BY ALL
         """
-        rows = self.read_sql(sql).rows()
+        rows, qty = self.read_sql(sql).rows(), Counter()
+        for name, _, albums in rows:
+            qty[shown(name)] += albums
+        whole = self.read_sql("SELECT LOWER(p.name), a.name_artist FROM star_person p INNER JOIN artist a USING (id_artist) WHERE p.id_star IS NOT NULL").rows()
         return {
-            "members": dict(members), "aliases": dict(aliases), "yours": {plain_name(name) for name, is_yours, _ in rows if is_yours},
-            "qty": Counter({name: qty for name, _, qty in rows}),
+            "members": dict(members), "aliases": dict(aliases), "yours": {shown(name) for name, is_yours, _ in rows if is_yours},
+            "qty": qty, "whole": dict(whole),
         }
 
     def _did(self, pairs: set) -> dict:

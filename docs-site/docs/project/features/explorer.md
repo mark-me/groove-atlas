@@ -228,16 +228,16 @@ What places like these share, such as filling the screen, the way back and the s
 
 ## Done when
 
-- [ ] Every way has a reason that is right, checked by a test
-- [ ] Each kind of way gives its sentence of [the table](#sentences), also when a role or a writer is not known, checked by a test
-- [ ] When the artists themselves are tied, that is the first line, and the tie of the records the second, checked by a test
+- [x] Every way has a reason that is right, checked by a test
+- [x] Each kind of way gives its sentence of [the table](#sentences), also when a role or a writer is not known, checked by a test
+- [x] When the artists themselves are tied, that is the first line, and the tie of the records the second, checked by a test
 - [ ] At an artist you have, a track of a record of yours plays when there is one, also when theirs is the second name on it, checked by a test
-- [ ] The sentence of an unknown signal does not give away its name, checked by a test
-- [ ] No artist is there twice under the ways, and none where you are, checked by a test
+- [x] The sentence of an unknown signal does not give away its name, checked by a test
+- [x] No artist is there twice under the ways, and none where you are, checked by a test
 - [x] A star has the same place after a load that added others, checked by a test
 - [x] Two loads of the same collection give the same universe, checked by a test
 - [ ] An artist without a way has no **Fly from here**, checked by a test
-- [ ] With five records there is a journey to make, checked by a test
+- [x] With five records there is a journey to make, checked by a test
 - [ ] The logbook is there after a load, checked by a test
 - [ ] A record you look for is on the list of **In the shop**, checked by a test
 - [ ] Without an answer of Discogs or YouTube you can travel on, checked by a test
@@ -254,12 +254,12 @@ What places like these share, such as filling the screen, the way back and the s
 
 ### In parts {#parts}
 
-Each part is a task and a pull request of its own, in this order. Of the second there is a version with its tests, and of the third a draft. Those are not in this repository: the owner has them, as patches. Start from those.
+Each part is a task and a pull request of its own, in this order. Of the third there is a draft. It is not in this repository: the owner has it, as a patch. Start from that.
 
 | Part | What it gives | State |
 | ---- | ------------- | ----- |
 | [The stars in the load](https://github.com/mark-me/groove-atlas/issues/442) | The universe in the database | Done |
-| [The ways and their sentences](https://github.com/mark-me/groove-atlas/issues/443) | Five ways from any album, in words | Ready |
+| [The ways and their sentences](https://github.com/mark-me/groove-atlas/issues/443) | Five ways from any album, in words | Done |
 | [A place in the app, without a sky](https://github.com/mark-me/groove-atlas/issues/444) | Someone can travel, with the panel and links alone | A draft, not tested |
 | [The sky and the flight](https://github.com/mark-me/groove-atlas/issues/445) | The stars, the planets and the movement | In the trial |
 | [The sound](https://github.com/mark-me/groove-atlas/issues/446) | What you hear, and the crossing | In the trial |
@@ -323,6 +323,7 @@ It belongs at the end of a load, with the rest that is derived, and asks nothing
 - **What artists are to each other** is in `artist_members`, `artist_groups` and `artist_aliases`. A load has them for the artists you have only, so between two artists you do not have it is not known.
 - **An album has one star in the trial**, the first name on it. In the app `release_artists` has all. Of 735 artists in the collection 134 had no track of their own before the second name counted too, and 58 after that. Those have no video with the pressing, and not all have one with the album.
 - **Who wrote a song**: `wrote()` in `roles.py`, and the last names as in [The same song](same-song.md).
+- **Namesakes are not one person.** By the name alone, Bill Berry would have been in both the orchestra of Duke Ellington and R.E.M. In the tried collection that goes wrong for 291 pairs of groups, so it is compared with the number that Discogs gives to a namesake.
 - **Keep what ties them, not only the sentence**: the person, what they do on each record and both records. Then the wording can change without a journey that is stored being left with the old one. The trial stores the sentence.
 
 | Tried on 1,831 ways from 370 records | |

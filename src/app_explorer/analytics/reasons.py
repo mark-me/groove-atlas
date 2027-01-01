@@ -6,7 +6,7 @@ has the new ones too.
 
 import re
 
-from app_explorer.instruments import SECTION_OF
+from app_explorer.instruments import SECTION_OF, VOICES, in_a_sentence
 from app_explorer.names import plain_name
 
 # What someone did for an album. An instrument has its own name, and who `made` it has it as an album of their own
@@ -14,11 +14,8 @@ _DID = {
     "plays": "plays on", "is": "is on", "credit": "is in the credits of", "track": "has a track on", "producer": "produced",
     "remix": "has a remix on", "mix": "mixed", "wrote": "wrote a song on", "made": "made",
 }
-_VOICES = {"Backing Vocals": "sings backing vocals on", "Rap": "raps on", "Whistling": "whistles on"}
 # What nobody plays
-_NO_INSTRUMENT = {"Human Beatbox", "Loops", "Sampler", "Handclaps", "Electronics", "Drum Machine", "Vocoder"}
-# Instruments with a name in them
-_NAMED = re.compile(r"\b(hammond|fender rhodes|wurlitzer|moog|ondes martenot|jew's|french|english)\b")
+_NO_INSTRUMENT = {"Loops", "Sampler", "Handclaps", "Electronics", "Drum Machine", "Vocoder"}
 # A group with the name of who leads it: "Gil Evans And His Orchestra", "The Bill Evans Trio"
 _GROUP_OF = re.compile(
     r"(?:(?:and|&) (?:his|her|the|their) .+|(?:new |big |jazz |blues |all[- ]star )*(?:solo|duo|trio|quartet|quartette|quintet|sextet|septet|octet"
@@ -35,7 +32,7 @@ def is_played(instrument: str) -> bool:
 
 # "The Hollies have", and "The Duo has"
 _MANY = re.compile(r"the .+[^s]s", re.IGNORECASE)
-_OF_MANY = {"is": "are", "has": "have", "plays": "play", "sings": "sing", "raps": "rap", "whistles": "whistle"}
+_OF_MANY = {"is": "are", "has": "have", "plays": "play", "sings": "sing", "raps": "rap", "whistles": "whistle", "does": "do"}
 
 
 def verb(did: str, who: str = "") -> str:
@@ -53,8 +50,8 @@ def _verb(did: str) -> str:
     if did in _DID:
         return _DID[did]
     if SECTION_OF.get(did) == "Voices":
-        return _VOICES.get(did, "sings on")
-    return f"plays {_NAMED.sub(lambda name: name[1].title().replace("'S", "'s"), did.lower())} on"
+        return f"{VOICES.get(did, 'sings')} on"
+    return f"plays {in_a_sentence(did)} on"
 
 
 def short(name: str) -> str:
@@ -165,8 +162,11 @@ def signal(tie: dict) -> str:
 def nearness(one: str, other: str, members: dict, aliases: dict, rank) -> dict | None:
     """What ties two artists themselves.
 
+    They are compared by their whole names, with the number that tells namesakes apart at Discogs: the Bill Berry who was with
+    Duke Ellington is not the one of R.E.M.
+
     Args:
-        one (str): The name of the one you leave.
+        one (str): The name of the one you leave, as Discogs has it.
         other (str): The name of the one you go to.
         members (dict): The names of who has been in a group, by its name in small letters.
         aliases (dict): The other names of an artist, by their name in small letters.
@@ -175,21 +175,21 @@ def nearness(one: str, other: str, members: dict, aliases: dict, rank) -> dict |
     Returns:
         dict | None: The tie as `in_words` takes it, None without one.
     """
-    a, b = one.lower(), other.lower()
-    for person, group in ((one, other), (other, one)):
+    a, b, by = one.lower(), other.lower(), [shown(one), shown(other)]
+    for person, group in (by, by[::-1]):
         if leads(person, group):
             return {"kind": "group", "by": [person, group]}
     if b in _small(aliases.get(a, ())) or a in _small(aliases.get(b, ())):
-        return {"kind": "names", "by": [one, other]}
+        return {"kind": "names", "by": by}
     for person, group in ((one, other), (other, one)):
         if person.lower() in _small(members.get(group.lower(), ())):
-            return {"kind": "member", "by": [person, group]}
+            return {"kind": "member", "by": [shown(person), shown(group)]}
     both = members.get(a, set()) & members.get(b, set())
     if not both:
         return None
     # Who a group is named after says the most
-    who = sorted(both, key=lambda name: (name not in one and name not in other, *rank(name), name))
-    return {"kind": "both", "who": who[:2], "qty": len(who), "by": [one, other]}
+    who = sorted(both, key=lambda name: (not any(shown(name) in group for group in by), *rank(name), name))
+    return {"kind": "both", "who": [shown(name) for name in who[:2]], "qty": len(who), "by": by}
 
 
 def _small(names) -> set:
