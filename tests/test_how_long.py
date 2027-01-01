@@ -130,12 +130,12 @@ def test_each_has_a_tab_when_it_is_there(shelf, client):
     # Too few records are close for an evening
     assert client.get("/evening").location == "/how_long"
     page = client.get("/how_long").text
-    assert re.search(r'<a href="/how_long"[^>]*aria-current="page"', page) and '<a href="/evening"' not in page.partition('class="part-tabs"')[2]
+    assert re.search(r'<a href="/how_long"[^>]*aria-current="page"', page) and '<a href="/evening"' not in page.partition('class="part-tabs"')[2].partition("</nav>")[0]
 
     for i in range(4):
         db.execute_sql(f"INSERT INTO album_close VALUES ({3000 + i}, {3001 + i}, 1, [], ['Rock'], [])")
     for path in ("/evening", "/how_long"):
-        page = client.get(path).text.partition('class="part-tabs"')[2]
+        page = client.get(path).text.partition('class="part-tabs"')[2].partition("</nav>")[0]
         assert '<a href="/evening"' in page and '<a href="/how_long"' in page
 
 

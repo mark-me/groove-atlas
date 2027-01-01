@@ -155,13 +155,14 @@ def test_a_file_that_cannot_be_written_says_so(ten, client, web, monkeypatch):
 def test_with_fewer_than_ten_years_there_is_no_trip(shelf, client):
     shelf(*[(id_, [500 + id_], 1960 + id_) for id_ in range(1, 10)])
 
-    assert client.get("/trip").status_code == 404
+    page = client.get("/trip")
+    assert page.status_code == 200 and "A trip needs music from 10 different years or more" in page.text
     assert 'id="to-trip"' not in client.get("/figures").text
     assert '<a href="/trip"' not in client.get("/songs").text
 
 
 def test_it_is_a_tab_of_play(ten, client):
-    assert '<a href="/trip"' in client.get("/songs").text
+    assert '<a href="/trip"' in client.get("/songs").text.partition('class="part-tabs"')[2].partition("</nav>")[0]
 
 
 def test_years_leads_to_the_trip(ten, client):

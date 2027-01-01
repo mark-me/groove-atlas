@@ -55,7 +55,7 @@ def test_help_opens_the_guide_at_the_screen_you_are_on(load, settings_page, clie
         "/": "home/", "/artist/1": "collection/#artists-page", "/collection_item/12": "collection/#record",
         "/person/3": "connections/#person", "/figures/value": "figures/#value", "/config": "settings/#loading",
         "/config/discogs": "settings/#discogs", "/config/password": "settings/#password",
-        "/about": "exploring/#about",
+        "/about": "exploring/#about", "/how_long": "play/#how-long", "/songs": "play/#songs", "/trip": "play/#trip", "/guess": "play/#guess",
     }.items():
         assert f'href="/help/user/{part}" target="groove-atlas-help"' in client.get(address).text
 

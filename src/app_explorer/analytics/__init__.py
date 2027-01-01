@@ -40,7 +40,7 @@ from .shop import Shop
 from .studios import Studios
 from .styles import Styles
 from .today import Today
-from .trip import Trip, trip
+from .trip import YEARS, Trip, trip
 from .tuner import artists_of, line_up, records_of, sounds_like, station_of, Tuner
 from .turntable import sides
 from .universe import Universe, universe

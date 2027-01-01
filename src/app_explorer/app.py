@@ -103,6 +103,7 @@ from app_explorer.analytics import (
     years_with_page,
     Trip,
     trip,
+    YEARS,
 )
 from app_explorer.about import blueprint as about_page, data_at
 from app_explorer.analytics import year_in_records as story_of
@@ -880,7 +881,7 @@ def trip_through_time():
             wrong = "cannot be written"
     found = trip(file_db, year, request.args.get("another", 0, type=int))
     if found is None:
-        abort(404)
+        return render_template("trip_none.html", qty_years=YEARS, title="A trip through time")
     answer = make_response(render_template("trip.html", trip=found, wrong=wrong, title="A trip through time"))
     if request.method == "POST":
         # Without the year, what is kept is there again after going back
