@@ -6,12 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.22.0 · Into the universe {#v0220}
-
-A place to travel from your own records to music you do not have. It needs one load, which works out the universe at its end.
-
-- ✅ **Explore from your own records**: fly from star to star along the people on your records, and hear where you are · [Design](features/explorer.md) · [#432](https://github.com/mark-me/groove-atlas/issues/432)
-
 ## v0.23.0 · The road travelled {#v0230}
 
 What comes of a journey. No new load is needed.

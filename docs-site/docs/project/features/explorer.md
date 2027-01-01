@@ -6,9 +6,9 @@ icon: lucide/rocket
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.22.0](../roadmap.md#v0220) | Done | [#432](https://github.com/mark-me/groove-atlas/issues/432) | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [The road travelled](road-travelled.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
+| [v0.22.0](../changelog.md#v0220) | Released | [#432](https://github.com/mark-me/groove-atlas/issues/432) | [User guide](../../user/explorer.md) · [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [The road travelled](road-travelled.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
 
-There is a working trial on a real collection of 1,412 albums, outside this repository. This page holds what it taught, so that building it does not have to find that out again. It grows with the trial. After about ten journeys it still keeps pulling, which decided that it is built.
+A working trial on a real collection of 1,412 albums came first, outside this repository. This page holds what it taught. After about ten journeys it still kept pulling, which decided that it was built.
 
 ## Why
 
@@ -217,7 +217,7 @@ What places like these share, such as filling the screen, the way back and the s
 
 ## Not included
 
-- **All artists of Discogs.** Only who shares a record with one of yours. In the trial that is 132,000 artists, and further out there is nothing yet: see [How it could be built](#how).
+- **All artists of Discogs.** Only who shares a record with one of yours. In the trial that is 132,000 artists, and further out there is nothing yet: see [How it is built](#how).
 - **The map of your journey, setting a course, and sets on your way**: those come with [The road travelled](road-travelled.md).
 - **Recommendations**, and a ship that knows your taste.
 - **Travelling together**, or sending a journey to someone.
@@ -225,32 +225,9 @@ What places like these share, such as filling the screen, the way back and the s
 ## Open questions
 
 - **Does it ask too much of Discogs?** Landing on an album you do not have is one question. Whether that fits the terms belongs with [#361](https://github.com/mark-me/groove-atlas/issues/361).
+- **Does it move smoothly on a phone of a few years old?** Not tried on a real one yet. In a browser that was slowed down six times the page needs 5 ms for a picture in flight and 13 ms at a star, and there are 16 for it at 60 a second.
 
-## Done when
-
-- [x] Every way has a reason that is right, checked by a test
-- [x] Each kind of way gives its sentence of [the table](#sentences), also when a role or a writer is not known, checked by a test
-- [x] When the artists themselves are tied, that is the first line, and the tie of the records the second, checked by a test
-- [x] At an artist you have, a track of a record of yours plays when there is one, also when theirs is the second name on it, checked by a test
-- [x] The sentence of an unknown signal does not give away its name, checked by a test
-- [x] No artist is there twice under the ways, and none where you are, checked by a test
-- [x] A star has the same place after a load that added others, checked by a test
-- [x] Two loads of the same collection give the same universe, checked by a test
-- [x] An artist without a way has no **Fly from here**, checked by a test
-- [x] With five records there is a journey to make, checked by a test
-- [x] The logbook is there after a load, checked by a test
-- [x] A record you look for is on the list of **In the shop**, checked by a test
-- [x] Without an answer of Discogs or YouTube you can travel on, checked by a test
-- [x] The track you leave gets softer from the departure, and the new one is at its full strength on arrival
-- [x] A track that is slow, that fails or that comes in for an earlier choice is checked with a player of the test
-- [x] The camera makes no jump between two frames, also on arrival, checked with a clock of the test
-- [x] Everything can be done with the keyboard, and with a screen reader from the panel alone
-- [x] Without WebGL or JavaScript the panel is there, and the ways are links
-- [ ] It moves smoothly on a phone of a few years old. Not tried on a real one yet. In a browser that was slowed down six times the page needs 5 ms for a picture in flight and 13 ms at a star, and there are 16 for it at 60 a second
-- [x] On a phone every way can be read and chosen, nothing lies over the video, and closing it leaves no sound and no player, also when it does not play yet
-- [x] The user guide describes it
-
-## How it could be built {#how}
+## How it is built {#how}
 
 ### In parts {#parts}
 
