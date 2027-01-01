@@ -97,8 +97,8 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.20.0](../changelog.md#v0200) | [The menu gets a part for playing](play.md) | Released | [#399](https://github.com/mark-me/groove-atlas/issues/399) |
 | [v0.20.0](../changelog.md#v0200) | [Guess the record](guess-the-record.md) | Released | [#400](https://github.com/mark-me/groove-atlas/issues/400) |
 | [v0.21.0](../roadmap.md#v0210) | [Sets, and the turntable](sets.md) | Planned | [#428](https://github.com/mark-me/groove-atlas/issues/428) |
-| [v0.21.0](../roadmap.md#v0210) | [One record, one chance](one-record.md) | Planned | [#437](https://github.com/mark-me/groove-atlas/issues/437) |
-| [v0.21.0](../roadmap.md#v0210) | [White spots](white-spots.md) | Planned | [#438](https://github.com/mark-me/groove-atlas/issues/438) |
+| [v0.21.0](../roadmap.md#v0210) | [One record, one chance](one-record.md) | Done | [#437](https://github.com/mark-me/groove-atlas/issues/437) |
+| [v0.21.0](../roadmap.md#v0210) | [White spots](white-spots.md) | Done | [#438](https://github.com/mark-me/groove-atlas/issues/438) |
 | [v0.21.0](../roadmap.md#v0210) | [Guess the record: who plays what](guess-roles.md) | Done | [#440](https://github.com/mark-me/groove-atlas/issues/440) |
 | [v0.22.0](../roadmap.md#v0220) | [Explore from your own records](explorer.md) | Planned | [#432](https://github.com/mark-me/groove-atlas/issues/432) |
 | [v0.23.0](../roadmap.md#v0230) | [The road travelled](road-travelled.md) | Planned | [#433](https://github.com/mark-me/groove-atlas/issues/433) |

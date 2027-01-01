@@ -148,6 +148,14 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.second_record.second_record
+    options:
+      heading_level: 3
+
+::: app_explorer.analytics.white_spots.white_spots
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.label_missing.label_missing
     options:
       heading_level: 3

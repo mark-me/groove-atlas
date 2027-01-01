@@ -142,3 +142,19 @@
 .styles-list span {
     color: var(--bs-secondary-color);
 }
+
+/* A white spot is open, as all that you do not have is, with a dashed line to what it is close to */
+.styles-sky .is-spot circle {
+    fill: var(--groove-night);
+    stroke: #F1F5F6;
+    stroke-width: 1.8;
+    stroke-dasharray: 2.6 2.2;
+}
+
+.styles-sky .is-spot.is-chosen circle {
+    stroke: var(--groove-coral);
+}
+
+.styles-sky .to-spot {
+    stroke-dasharray: 3 4;
+}

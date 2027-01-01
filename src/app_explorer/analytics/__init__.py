@@ -36,9 +36,10 @@ from .ring import PHONE, WIDE
 from .scenes import Scenes
 from .search import QTY_OVER, search
 from .songs import Songs
+from .second_record import QTY_SECOND, second_record
 from .shop import Shop
 from .studios import Studios
-from .styles import Styles
+from .styles import Styles, spots_on_map
 from .today import Today
 from .trip import YEARS, Trip, trip
 from .tuner import artists_of, line_up, records_of, sounds_like, station_of, Tuner
@@ -46,6 +47,7 @@ from .turntable import sides
 from .universe import Universe, universe
 from .value import Value, money, signed, wave, way
 from .wanted import Wanted, queues
+from .white_spots import QTY_SPOTS, white_spots
 from .who_played import WhoPlayed
 from .works import by_decade, choose_work, works
 from .worth_finding import reasons, worth_finding

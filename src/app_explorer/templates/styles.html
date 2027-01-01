@@ -1,6 +1,7 @@
 {% extends 'layout.html' %}
 {% from 'macro_help.html' import what -%}
 {% import 'macro_cards.html' as card_macro -%}
+{% from 'discover/macro_spot.html' import spot_one with context -%}
 
 {# The same page with a style chosen. The id brings back the focus #}
 {% macro choose(name) -%}
@@ -17,24 +18,36 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/radar.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/next.css') }}" />
+<script type="module" src="{{ url_for('static', filename='hidden.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='styles.js') }}"></script>
 <h1 class="h3">Styles {{ what('styles') }}</h1>
 {% if map %}
 {% set shown = 6 %}
 <p class="styles-about">The closer two styles are, the more they share albums and artists in your collection. A larger dot is on more of your albums. Choose one to see its family, and below the map the albums that tie them.
-  {%- if map.qty_off %} {{ '{:,}'.format(map.qty_off) }} {{ 'style is' if map.qty_off == 1 else 'styles are' }} on fewer than three of your albums, so not on the map.{% endif %}</p>
-<div id="styles" hx-target="#styles" hx-select="#styles" hx-swap="outerHTML show:none" hx-push-url="true" hx-sync="this:replace">
-  {% if asked and not chosen %}<p role="status">{{ asked }} is not on the map.</p>{% endif %}
+  {%- if map.qty_off %} {{ '{:,}'.format(map.qty_off) }} {{ 'style is' if map.qty_off == 1 else 'styles are' }} on fewer than three of your albums, so not on the map.{% endif %}
+  {%- if spots %} An open circle is a <a href="{{ url_for('where_next', _anchor='spots') }}">white spot</a>: a style you hardly have, next to what you have a lot of.{% endif %}</p>
+<div id="styles" data-missed hx-target="#styles" hx-select="#styles" hx-swap="outerHTML show:none" hx-push-url="true" hx-sync="this:replace">
+  {% if asked and not chosen and not spot %}<p role="status">{{ asked }} is not on the map.</p>{% endif %}
   <div class="styles-sky" tabindex="-1">
-    <svg viewBox="{{ map.box|join(' ') }}" role="group" aria-label="The map of styles"{% if chosen %} class="has-chosen"{% endif %}>
+    <svg viewBox="{{ map.box|join(' ') }}" role="group" aria-label="The map of styles"{% if chosen or spot %} class="has-chosen"{% endif %}>
       <g aria-hidden="true">
         {% for line in map.lines %}<line x1="{{ line.from.x }}" y1="{{ line.from.y }}" x2="{{ line.to.x }}" y2="{{ line.to.y }}"{% if chosen and chosen.name in line.ends %} class="is-lit"{% endif %} />{% endfor %}
+        {% for one in spots %}{% for style in one.to %}<line x1="{{ one.x }}" y1="{{ one.y }}" x2="{{ style.x }}" y2="{{ style.y }}" class="to-spot{% if one == spot %} is-lit{% endif %}" />{% endfor %}{% endfor %}
       </g>
       {% for style in map.styles %}
-      <a id="style-{{ loop.index }}" {{ choose(style.name) }} aria-label="{{ style.name }}, {{ card_macro.albums(style.qty) }}" class="{{ 'is-chosen' if style == chosen else 'is-lit' if chosen and style.name in chosen.family }}{{ ' is-small' if style.is_small }}"{% if style == chosen %} aria-current="true"{% endif %}>
+      <a id="style-{{ loop.index }}" {{ choose(style.name) }} aria-label="{{ style.name }}, {{ card_macro.albums(style.qty) }}" class="{{ 'is-chosen' if style == chosen else 'is-lit' if chosen and style.name in chosen.family or spot and style in spot.to }}{{ ' is-small' if style.is_small }}"{% if style == chosen %} aria-current="true"{% endif %}>
         <rect x="{{ style.x - 51 }}" y="{{ style.y - 9 }}" width="102" height="26" rx="6" />
         <circle cx="{{ style.x }}" cy="{{ style.y }}" r="{{ style.r }}" />
         <text x="{{ style.x }}" y="{{ style.y + 17 }}">{{ style.name }}</text>
+      </a>
+      {% endfor %}
+      {% for one in spots %}
+      <a id="spot-{{ loop.index }}" {{ choose(one.name) }} aria-label="{{ one.name }}, a white spot, close to {{ one.near|map(attribute='name')|join(', ') }}" class="is-spot{% if one == spot %} is-chosen{% endif %}"{% if one == spot %} aria-current="true"{% endif %}>
+        <rect x="{{ one.x - 51 }}" y="{{ one.y - 9 }}" width="102" height="26" rx="6" />
+        <circle cx="{{ one.x }}" cy="{{ one.y }}" r="5" />
+        <text x="{{ one.x }}" y="{{ one.y + 17 }}">{{ one.name }}</text>
       </a>
       {% endfor %}
     </svg>
@@ -68,11 +81,21 @@
   </section>
   {% endif %}
 
+  {% if spot %}
+  <section class="styles-chosen" id="spots" aria-labelledby="chosen">
+    <h2 id="chosen" tabindex="-1">{{ spot.name }}</h2>
+    <ul class="nearly-artists">{{ spot_one(spot) }}</ul>
+  </section>
+  {% endif %}
+
   <details class="styles-list">
     <summary>All of them as a list</summary>
     <ul>
       {% for style in map.styles|sort(attribute='name') %}
       <li><a {{ choose(style.name) }}>{{ style.name }}</a> <span>{{ card_macro.albums(style.qty) }}{% if style.family %}, close to {{ style.family|join(', ') }}{% endif %}</span></li>
+      {% endfor %}
+      {% for one in spots|sort(attribute='name') %}
+      <li><a {{ choose(one.name) }}>{{ one.name }}</a> <span>a white spot, close to {{ one.near|map(attribute='name')|join(', ') }}</span></li>
       {% endfor %}
     </ul>
   </details>

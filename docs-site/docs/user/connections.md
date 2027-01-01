@@ -203,11 +203,14 @@ A record has two or three styles at Discogs, and nothing says that Hard Bop is n
 
 - **A larger dot** is on more of your albums. On the map is a style that is on three or more of them, and the text above it says how many are not.
 - **A line** goes from each style to the three it is the closest to. One without family is at the bottom.
+- **An open circle** is a [white spot](discover.md#spots): a style you hardly have, with a dashed line to what you have a lot of and it is close to.
 - **Left, right, above and below** mean nothing: only how close two styles are does.
 
 ### Choose a style {#style}
 
 Choose a style to light up its family. Below the map are then, for each of those, the albums that have both, and the artists with albums of either one. **Its artists** and **Its records** open the station of the style on [the tuner](collection.md#tuner).
+
+Of a white spot, the albums to begin with are below the map.
 
 **All of them as a list**, below the map, has every style with its family. On a phone the map moves sideways.
 

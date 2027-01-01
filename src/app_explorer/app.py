@@ -86,18 +86,23 @@ from app_explorer.analytics import (
     radars,
     rays,
     records_of,
+    QTY_SECOND,
+    QTY_SPOTS,
     Scenes,
+    second_record,
     Studios,
     Styles,
     search,
     sides,
     signed,
     sounds_like,
+    spots_on_map,
     stairs,
     station_of,
     videos_of,
     wave,
     way,
+    white_spots,
     works,
     worth_finding,
     years_with_page,
@@ -561,6 +566,15 @@ def discover():
         qty_per_artist=QTY_PER_ARTIST,
         qty_phone=QTY_PHONE,
         title="Discover",
+    )
+
+
+@app.route("/where_next")
+def where_next():
+    """Where next?: who deserves a second record, and the styles that the collection hardly has."""
+    return render_template(
+        "discover/next.html",
+        second=second_record(file_db), qty_second=QTY_SECOND, spots=white_spots(file_db), qty_spots=QTY_SPOTS, has_map=Styles(file_db=file_db).are_there(), title="Where next?",
     )
 
 
@@ -1121,17 +1135,23 @@ def family(id_artist: int):
 
 @app.route("/styles")
 def styles():
-    """The map of styles. With `style=` one is chosen, and what ties it to its family is below the map."""
+    """The map of styles. With `style=` one is chosen, and what ties it to its family is below the map.
+
+    The white spots are on it too. Of one that is chosen, the albums to begin with are below the map.
+    """
     db = Styles(file_db=file_db)
     found, name = db.map(), request.args.get("style")
     chosen = next((style for style in found["styles"] if style["name"] == name), None) if found else None
+    spots = spots_on_map(found, white_spots(file_db)) if found else []
     return render_template(
         "styles.html",
         map=found,
         chosen=chosen,
         ties=db.ties(name, chosen["family"]) if chosen else [],
+        spots=spots,
+        spot=next((spot for spot in spots if spot["name"] == name), None),
         asked=name,
-        title=f"{name} on the map of styles" if chosen else "Styles",
+        title=f"{name} on the map of styles" if chosen or name in {spot["name"] for spot in spots} else "Styles",
     )
 
 
