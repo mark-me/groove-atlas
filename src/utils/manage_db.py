@@ -1,10 +1,10 @@
 """The copy that a load works in, and the backups."""
 
+import datetime as dt
 import fcntl
 import json
 import os
 import shutil
-import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -13,12 +13,42 @@ from sqlalchemy.exc import DBAPIError
 from db_operations import DBStorage, close_database
 from log_config import logging
 
-from .backup_cleaner import BackupCleaner
+from .backups import Backups
 
 logger = logging.getLogger(__name__)
 
 # In the copy that is loaded into: the parts of the collection that this load has finished
 TABLE_DONE = "load_done"
+# A load needs room for a backup and for the copy that it works in, which grows a little
+ROOM = 2.1
+
+
+class NoRoomError(Exception):
+    """There is too little room for a load. The text says how much it needs."""
+
+
+def no_room(room: dict) -> str:
+    """Says how much room is missing.
+
+    Args:
+        room (dict): How much there is, as `ManageDB.room` gives it.
+    """
+    return (
+        f"There is too little room on the disk. A load needs {in_words(room['needs'])}, for a backup and for the copy it works in, "
+        f"and {in_words(room['free'])} is free."
+    )
+
+
+def in_words(size: int) -> str:
+    """A size as people read it, such as 267 MB or 1.3 GB.
+
+    Args:
+        size (int): The size in bytes.
+    """
+    if size >= 999_500_000:
+        size_gb = size / 1e9
+        return f"{size_gb:,.1f} GB" if size_gb < 100 else f"{size_gb:,.0f} GB"
+    return f"{max(round(size / 1e6), 1) if size else 0} MB"
 
 
 class ManageDB:
@@ -199,19 +229,46 @@ class ManageDB:
         os.replace(self._db_load, self._db_path)
         self.set_times_continued(0)
 
-    def create_backup(self) -> None:
-        """Creates a backup of the database.
+    @property
+    def backups(self) -> Backups:
+        """The backups of the database."""
+        return Backups(f"{self._db_dir}/backup", name=self._db_file)
+
+    def room(self) -> dict:
+        """How much room a new load has.
+
+        Returns:
+            dict: How many bytes are `free`, with those that the load frees itself, how many it `needs`, and whether that
+                `is_enough`. A first load has nothing to copy, so it needs none.
+        """
+        needs = int(os.path.getsize(self._db_path) * ROOM) if self._exists else 0
+        free = shutil.disk_usage(self._db_dir or ".").free
+        # What is left of an earlier copy or backup is written over
+        leftovers = (self._db_load, self._db_new, f"{self._db_dir}/backup/{self._db_file}.part")
+        free += sum(os.path.getsize(path) for path in leftovers if os.path.exists(path))
+        return {"free": free, "needs": needs, "is_enough": free >= needs}
+
+    def create_backup(self, keep: int | None) -> None:
+        """Creates a backup of the database, and then removes the ones there are too many of.
 
         This method creates a timestamped backup of the database file in a 'backup' directory
-        within the database's directory. Old backups are cleaned up based on a retention policy.
+        within the database's directory.
+
+        Args:
+            keep (int | None): Of how many days a backup stays. None to remove nothing.
+
+        Raises:
+            NoRoomError: If there is too little room for the load. Nothing has changed then.
         """
+        room = self.room()
+        if not room["is_enough"]:
+            raise NoRoomError(no_room(room))
         if self._exists:
-            dir_backup = f"{self._db_dir}/backup"
-            if not os.path.exists(dir_backup):
-                os.makedirs(dir_backup)
-            file_backup = f"{dir_backup}/{self._db_file}_" + time.strftime("%Y%m%d_%H%M%S") + ".db"
+            backups = self.backups
+            backups.folder.mkdir(parents=True, exist_ok=True)
             # Only a whole backup gets the name of one; what is left of another is written over
-            file_new = f"{dir_backup}/{self._db_file}.part"
+            file_new = f"{backups.folder}/{self._db_file}.part"
             shutil.copyfile(self._db_path, file_new)
-            os.replace(file_new, file_backup)
-            BackupCleaner(dir_backup=dir_backup).clean_old_backups()
+            os.replace(file_new, backups.path_at(dt.datetime.now()))
+            if keep is not None:
+                backups.clean(keep)

@@ -52,10 +52,10 @@ Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootst
 | `/config/try_message` | POST: sends a test message |
 | `/discogs_access` | Leads to Discogs, to give the app access |
 | `/receive-token` | Where Discogs sends the user back with a verifier |
-| `/discogs_etl` | With POST: starts a load, or returns the id of the one that runs |
+| `/discogs_etl` | With POST: starts a load, or returns the id of the one that runs. Without room for a load, the `problem` |
 | `/simulate_etl` | With POST: starts a fake load |
 | `/task_etl_id` | The id of the running load |
-| `/check_task/<task_id>` | Its state and progress |
+| `/check_task/<task_id>` | Its state and progress, or the `problem` for which it did not begin |
 | `/manifest.json`, `/service-worker.js`, `/offline.html` | Installing as an app, and the offline page |
 | `/about` | What the app is, when the last load was, where the data is from and what leaves the computer. It works without a collection |
 | `/help/`, and what is under it | The [help](#help) |

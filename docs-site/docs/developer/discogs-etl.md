@@ -26,7 +26,9 @@ flowchart TB
 
 `ManageDB` copies `collection.db` to `collection_load.db`, and in the end moves that to the place of the database, in one step. `ETLCollection` extracts and `DiscogsDerive` derives. After an error or a stop, the next load goes on in the unfinished copy.
 
-The backup comes before the copy, as a load that finds a copy does not make one. A backup gets its name once it is whole, so half of one never looks like a backup.
+The backup comes before the copy, as a load that finds a copy does not make one. A backup gets its name once it is whole, so half of one never looks like a backup. Only then does `Backups` in `utils/backups.py` remove the ones there are [too many of](../user/settings.md#backups).
+
+`ManageDB.room` says whether the disk has room for both. Without it the load raises `NoRoomError` before it makes either, and the owner gets a message of its own. The settings page asks the same before it starts a load. A load that goes on has its copy already, so it is not asked.
 
 The first load has no database to copy or back up, and starts with an empty one.
 

@@ -34,6 +34,15 @@ def say_stopped(address: str | None, record: int | None = None, total: int | Non
     _send(address, text, tag="warning")
 
 
+def say_no_room(address: str | None) -> None:
+    """Says that a load did not begin, as the disk is too full for it.
+
+    Args:
+        address (str | None): The address of the topic. Nothing is sent without one.
+    """
+    _send(address, "Your collection is not loaded: there is too little room on the disk. The settings of the app say how much it needs.", tag="warning")
+
+
 def say_test(address: str | None) -> str | None:
     """Sends a message to try the address.
 

@@ -112,7 +112,7 @@ The network is made at the end of a load. Load your collection again when the la
 
 ## ⏪ Going back to an earlier collection {#restore}
 
-Before each new load, the app copies the database to the folder `backup`. To go back to one of those:
+Before each new load, the app copies the database to the folder `backup`. It keeps those of the last five days with a load, or [as many as you choose](settings.md#backups). To go back to one of those:
 
 1. Stop the app:
 

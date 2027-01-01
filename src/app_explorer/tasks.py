@@ -13,12 +13,12 @@ from app_explorer.celery_config import celery_app
 from app_explorer.currency import chosen_currency
 from app_explorer.discogs_extractor import Discogs
 from app_explorer.discogs_extractor.progress import Progress
-from app_explorer.message import say_done, say_stopped
+from app_explorer.message import say_done, say_no_room, say_stopped
 from app_explorer.schedule import next_load
-from app_explorer.settings import SettingsError, asks_wikidata, load_settings
+from app_explorer.settings import SettingsError, asks_wikidata, backups_to_keep, load_settings
 from app_explorer.task_simulator import TaskSimulator
 from log_config import logging
-from utils import ManageDB
+from utils import ManageDB, NoRoomError
 
 logger = logging.getLogger(__name__)
 
@@ -161,7 +161,7 @@ def discogs_etl(self, state: str | None = None):
     2. Initializes the Discogs extractor.
     3. Starts the ETL process.
     4. Replaces the original database with the loaded copy.
-    5. Tells the owner that it is done, or that it has stopped and waits.
+    5. Tells the owner that it is done, that it has stopped and waits, or that there is no room for it.
 
     Args:
         self: The Celery task instance.
@@ -182,6 +182,10 @@ def discogs_etl(self, state: str | None = None):
                 logger.info("Another load is running, or came before this one")
                 return {"skipped": True}
             result = _load(self, config, db)
+    except NoRoomError as e:
+        logger.error(f"The load does not begin. {e}")
+        say_no_room(config["ntfy_url"])
+        raise
     except Exception:
         # One that goes on by itself is not over yet
         if not db.was_interrupted():
@@ -192,6 +196,15 @@ def discogs_etl(self, state: str | None = None):
     return result
 
 
+def _backups(config: dict) -> int | None:
+    """How many backups stay. With a mistake in the setting none is removed, as that cannot be made good."""
+    try:
+        return backups_to_keep(config)
+    except ValueError as e:
+        logger.error(f"No backup is removed, backups in settings.yml is wrong: {e}")
+        return None
+
+
 def _load(task, config: dict, db: ManageDB) -> dict:
     """Does what `discogs_etl` describes, once it is the only load."""
     continued = db.can_resume()
@@ -199,7 +212,7 @@ def _load(task, config: dict, db: ManageDB) -> dict:
         logger.info("Going on with the load that did not finish")
     else:
         # First, as a load that finds a copy goes on in it, without making a backup
-        db.create_backup()
+        db.create_backup(keep=_backups(config))
         db.create_load_copy()
     db.set_failed(False)
     with_wikidata = asks_wikidata(config)
