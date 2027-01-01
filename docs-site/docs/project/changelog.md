@@ -6,7 +6,13 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
-## 🚧 Unreleased
+## 📦 v0.23.0 {#v0230}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2027-01-01
+
+What comes of a journey: where you have been, a way to where you want to go, and tracks for an evening. No new load is needed after the one of v0.22.0.
 
 ### ✨ Added
 

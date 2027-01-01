@@ -6,12 +6,6 @@ icon: lucide/map
 
 What comes next, per release. Each line links to its design and its issue; ✅ marks a line on the main branch. What has been released is in the [changelog](changelog.md), ideas not planned yet are under [ideas](ideas.md).
 
-## v0.23.0 · The road travelled {#v0230}
-
-What comes of a journey. No new load is needed.
-
-- ✅ **The road travelled**: your journey as a line through the universe, a course to an artist you name, and tracks for a set on your way · [Design](features/road-travelled.md) · [#433](https://github.com/mark-me/groove-atlas/issues/433)
-
 ## v0.24.0 · What is on the record {#v0240}
 
 Back at your own shelf: the songs and the sides. And a load that asks less, and is needed less often. No new load is needed.
