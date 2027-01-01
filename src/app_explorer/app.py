@@ -2,6 +2,7 @@
 
 import datetime
 import os
+import random
 from pathlib import Path
 
 from flask import (
@@ -69,9 +70,11 @@ from app_explorer.analytics import (
     browse,
     choose_work,
     first_of_station,
+    COVER,
     first_page,
     galaxies_of,
     goes_on_with,
+    guess,
     label_missing,
     last_step,
     line_up,
@@ -610,6 +613,24 @@ def how_long():
         abort(404)
     before = {int(id_) for id_ in request.args.get("without", "").split("-") if id_.isdecimal()}
     return render_template("discover/how_long.html", times=times, time=time, found=db.three(time, before), title="How long do you have?")
+
+
+@app.route("/guess")
+def guess_the_record():
+    """Guess the record. The query has all there is to know of a game, so nothing is kept.
+
+    That is the `kind` of question, the `game`, a number that decides the questions, the `number` of the question, the
+    `step` of the cover, the `answer` by its place, and the `points` before it. Without a `game` a new one begins.
+    """
+    number = {name: request.args.get(name, 0, type=int) for name in ("number", "step", "points")}
+    game = request.args.get("game", type=int)
+    return render_template(
+        "discover/guess.html",
+        question=guess(
+            file_db, request.args.get("kind", COVER), random.randrange(1_000_000) if game is None else game, answer=request.args.get("answer", type=int), **number,
+        ),
+        title="Guess the record",
+    )
 
 
 @app.route("/in_the_shop")

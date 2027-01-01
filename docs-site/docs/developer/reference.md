@@ -56,6 +56,10 @@ The classes, from the docstrings in the code.
     options:
       heading_level: 3
 
+::: app_explorer.analytics.guess.guess
+    options:
+      heading_level: 3
+
 ::: app_explorer.analytics.forgotten.forgotten
     options:
       heading_level: 3

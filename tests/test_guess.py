@@ -1,0 +1,189 @@
+"""Tests for the game with the covers and the players of the collection."""
+
+import html
+import re
+import sys
+
+import pytest
+
+from db_operations import DBStorage
+
+
+@pytest.fixture
+def ask(app_dir):
+    from app_explorer.analytics import guess
+
+    return lambda kind, number=0, **asked: guess(str(app_dir / "collection.db"), kind, 5, number, **asked)
+
+
+@pytest.fixture
+def execute(app_dir):
+    return lambda sql: DBStorage(str(app_dir / "collection.db")).execute_sql(sql)
+
+
+@pytest.fixture
+def shelf(records, execute):
+    """Loads records: an id, its artists, its year, and who plays on it."""
+
+    def run(*rows: tuple) -> None:
+        records(*[(id_release, by, ["Rock"], on) for id_release, by, _, on in rows])
+        for table in ("artist_masters", "artist_members", "artist_groups", "release_track_artists"):
+            execute(f"DELETE FROM {table}")
+        for id_release, _, year, _ in rows:
+            execute(f"UPDATE collection_items SET year_released = {year}, url_cover = 'https://pictures.example/{id_release}.jpg' WHERE id_release = {id_release}")
+            execute(f"UPDATE release SET year = {year} WHERE id_release = {id_release}")
+
+    return run
+
+
+# Six artists, of whom 501 has two records. 601 plays for 501 and 502, and the others on one each
+ROWS = (
+    (10, [501], 1970, [601, 611, 612]), (11, [502], 1972, [601, 613, 614]), (12, [503], 1974, [615]), (13, [504], 1976, [616]),
+    (14, [505], 1999, []), (15, [501], 1971, [601, 617]), (16, [506], 1975, []),
+)  # fmt: skip
+
+
+def test_a_cover_has_one_right_answer_and_four_artists(shelf, ask):
+    shelf(*ROWS)
+
+    for number in range(40):
+        question = ask("cover", number, answer=0)
+        [record] = question["records"]
+        options = question["options"]
+        assert len(options) == 4 == len({option["by"] for option in options})
+        assert [i for i, option in enumerate(options) if option["name"] == record["title"]] == [question["right"]]
+        # The one from 1999 is from another time, and only has others to choose from
+        if record["id_release"] != 14:
+            assert "Record 14" not in {option["name"] for option in options}
+
+
+def test_without_enough_of_that_time_the_others_are_from_another(shelf, ask):
+    shelf(*[(10 + i, [501 + i], 1950 + 20 * i, []) for i in range(4)])
+
+    assert all(len(ask("cover", number)["options"]) == 4 for number in range(4))
+
+
+def test_a_record_by_nobody_in_particular_is_not_in_it(shelf, ask):
+    shelf(*ROWS, (17, [194], 1973, [618]))
+
+    for number in range(20):
+        question = ask("cover", number)
+        assert "Record 17" not in {option["name"] for option in question["options"]} | {question["records"][0]["title"]}
+
+
+def test_a_group_named_after_someone_is_no_other_artist(shelf, ask, execute):
+    shelf(*[(10 + i, [501 + i], 1970, []) for i in range(4)])
+    assert ask("cover")
+    execute("UPDATE artist SET name_artist = 'The Player 501 Quintet', is_group = 1 WHERE id_artist = 502")
+    execute("INSERT INTO artist_members (id_artist, id_member, name_member) VALUES (502, 501, 'Player 501')")
+
+    assert ask("cover") is None
+
+
+def test_the_best_known_covers_are_in_it(shelf, ask, execute, monkeypatch):
+    monkeypatch.setattr(sys.modules["app_explorer.analytics.guess"], "QTY_COVERS", 2)
+    shelf(*ROWS)
+    execute("UPDATE release_stats SET qty_has = id_release")
+    # Without a cover there is nothing to see
+    execute("UPDATE collection_items SET url_cover = NULL, url_thumbnail = NULL WHERE id_release = 16")
+
+    assert {ask("cover", number)["records"][0]["id_release"] for number in range(6)} == {14, 15}
+
+
+def test_only_the_right_one_plays_on_both(shelf, ask):
+    shelf(*ROWS)
+    on = {id_release: set(who) for id_release, _, _, who in ROWS}
+
+    for game in range(10):
+        question = ask("both", game, answer=0)
+        one, other = (record["id_release"] for record in question["records"])
+        people = [option["id_artist"] for option in question["options"]]
+        assert len(people) == 4 == len(set(people))
+        assert [id_ for id_ in people if id_ in on[one] & on[other]] == [601] == [people[question["right"]]]
+        assert all(id_ in on[one] ^ on[other] for id_ in people if id_ != 601)
+        # Not two by the same artist
+        assert {one, other} != {10, 15}
+
+
+def test_an_artist_or_a_member_is_no_answer(shelf, ask, execute):
+    shelf(*ROWS)
+    # 601 is in the band 502, so plays on no two records by others
+    execute("INSERT INTO artist_members (id_artist, id_member, name_member) VALUES (502, 601, 'Player 601')")
+
+    question = ask("both")
+
+    # Then there is only the other kind
+    assert question["kinds"] == ["cover"] and question["kind"] == "cover"
+
+
+def test_no_question_comes_back_before_all_have_been_there(shelf, ask):
+    shelf(*ROWS)
+
+    seen = [ask("cover", number)["records"][0]["id_release"] for number in range(14)]
+    assert sorted(seen[:7]) == [row[0] for row in ROWS] == sorted(seen[7:])
+
+
+def test_the_points_are_those_of_the_step(shelf, ask):
+    shelf(*ROWS)
+    right = ask("cover", answer=0)["right"]
+    wrong = (right + 1) % 4
+
+    assert [ask("cover", step=step, answer=right, points=10)["points"] for step in range(4)] == [14, 13, 12, 11]
+    assert ask("cover", answer=wrong, points=10)["points"] == ask("cover", points=10)["points"] == 10
+    assert [ask("cover", step=step)["has_sharper"] for step in range(4)] == [True, True, True, False]
+    assert ask("both", answer=ask("both", answer=0)["right"])["points"] == 1
+
+
+def test_the_page_does_not_give_the_answer_away(shelf, client, ask):
+    shelf(*ROWS)
+
+    for kind in ("cover", "both"):
+        before = client.get(f"/guess?kind={kind}&game=5").text
+        part = before.partition('<div id="guess">')[2].partition("</section>")[0]
+        options = ask(kind)["options"]
+        # Each is there once, and no link leads to a record or a person
+        assert [part.count(f"<b>{option['name']}</b>") for option in options] == [1] * 4
+        assert "/collection_item/" not in part and "/person/" not in part and "right" not in part
+        assert ask(kind)["right"] is None
+    cover = client.get("/guess?game=5").text
+    assert 'alt="A blurred cover"' in cover and "is-step-0" in cover
+
+
+def test_a_game_goes_on_by_its_links(shelf, client, ask):
+    shelf(*ROWS)
+
+    def link(page: str, id_: str) -> str:
+        return html.unescape(re.search(rf'id="{id_}" href="([^"#]*)#guess"', page)[1])
+
+    page = client.get(link(client.get("/guess?game=5").text, "guess-sharper")).text
+    assert "Now worth 3 points." in page and "is-step-1" in page
+    right = ask("cover", answer=0)["right"]
+    page = client.get(link(page, f"guess-option-{right}")).text
+    assert "Right, 3 points." in " ".join(page.split()) and "Your answer, and right" in page and "is-sharp" in page
+    assert "3 points after 1 question." in page and "guess-sharper" not in page
+    page = client.get(link(page, "guess-next")).text
+    assert "3 points after 1 question." in page and "is-step-0" in page
+
+    wrong = client.get(f"/guess?game=5&answer={(right + 1) % 4}").text
+    assert "This is the one" in wrong and ">Your answer<" in wrong and "0 points after 1 question." in wrong
+
+
+@pytest.mark.parametrize("asked", ["game=-3&number=-1", "step=99", "answer=9", "kind=other", "game=x&number=x&points=-5", "number=999999999"])
+def test_an_address_that_nobody_gave_still_has_a_question(shelf, client, asked):
+    shelf(*ROWS)
+
+    page = client.get(f"/guess?{asked}")
+    assert page.status_code == 200 and 'id="guess-option-3"' in page.text
+
+
+def test_each_visit_is_another_game(shelf, client):
+    shelf(*ROWS)
+
+    assert len({re.search(r"game=(\d+)", client.get("/guess").text)[1] for _ in range(5)}) > 1
+
+
+def test_with_three_artists_there_is_no_game(shelf, client):
+    shelf(*ROWS[:3])
+
+    page = client.get("/guess").text
+    assert "The game needs records by four artists or more." in page and 'id="guess"' not in page
