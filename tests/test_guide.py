@@ -55,7 +55,7 @@ def test_help_opens_the_guide_at_the_screen_you_are_on(load, settings_page, clie
         "/": "home/", "/artist/1": "collection/#artists-page", "/collection_item/12": "collection/#record",
         "/person/3": "connections/#person", "/figures/value": "figures/#value", "/config": "settings/#loading",
         "/config/discogs": "settings/#discogs", "/config/password": "settings/#password",
-        "/about": "exploring/#about",
+        "/about": "exploring/#about", "/how_long": "play/#how-long", "/songs": "play/#songs", "/trip": "play/#trip", "/guess": "play/#guess",
     }.items():
         assert f'href="/help/user/{part}" target="groove-atlas-help"' in client.get(address).text
 
@@ -70,3 +70,9 @@ def test_a_link_to_the_one_page_of_before_leads_on(heading):
     page, target = next((page, target) for page, target, id_ in links if id_ == heading)
 
     assert not target or target in headings(page)
+
+
+@pytest.mark.parametrize(("page", "heading"), [("discover", "evening"), ("discover", "how-long"), ("discover", "songs"), ("discover", "song"), ("figures", "trip")])
+def test_a_link_to_what_moved_to_play_leads_on(page, heading):
+    assert re.search(rf"\]\(play\.md#{heading}\)\{{#{heading}\}}", (USER / f"{page}.md").read_text())
+    assert heading in headings("play")

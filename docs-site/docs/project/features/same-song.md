@@ -6,7 +6,7 @@ icon: lucide/music
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.17.0](../changelog.md#v0170) | Released | [#365](https://github.com/mark-me/groove-atlas/issues/365) | [User guide](../../user/discover.md#songs) · [A new page for a record](record-page.md) · [An evening of records](an-evening.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.17.0](../changelog.md#v0170) | Released | [#365](https://github.com/mark-me/groove-atlas/issues/365) | [User guide](../../user/play.md#songs) · [A new page for a record](record-page.md) · [An evening of records](an-evening.md) · [D1](../decisions.md#d1) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 

@@ -6,7 +6,7 @@ icon: lucide/milestone
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.17.0](../changelog.md#v0170) | Released | [#366](https://github.com/mark-me/groove-atlas/issues/366) | [User guide](../../user/figures.md#trip) · [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) · [Records with a birthday](birthdays.md) · [D1](../decisions.md#d1) |
+| [v0.17.0](../changelog.md#v0170) | Released | [#366](https://github.com/mark-me/groove-atlas/issues/366) | [User guide](../../user/play.md#trip) · [Through the years](through-the-years.md) · [The year of the music and of the pressing](two-years.md) · [Records with a birthday](birthdays.md) · [D1](../decisions.md#d1) |
 
 ## Why
 
