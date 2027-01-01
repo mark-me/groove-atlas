@@ -77,6 +77,7 @@ SCREENS = {
     "family": ("/family/2", None),
     "styles": ("/styles?style=Folk+Rock", None),
     "places": ("/places?place=Q2&pressed=1", None),
+    "studios": ("/places", "#studios"),
     "figures": ("/figures", "#music .figures-sky"),
     "reissues": ("/figures", "#reissues .figures-sky"),
     "year": ("/figures/year/2026", "#came-in"),
@@ -105,12 +106,12 @@ OWN = {
     "way": "/connections?q=PJ+Harvey&to_q=Johnny+Cash", "people": "/people", "instruments": "/instruments",
     "instrument": "/instrument/vibraphone", "duos": "/duos", "person": "/person/20661",
     "career": "/person/20661", "scenes": "/scenes", "family": "/family/231577", "styles": "/styles?style=Hard+Bop",
-    "places": "/places?place=Q1297&pressed=1", "figures": "/figures",
+    "places": "/places?place=Q1297&pressed=1", "studios": "/places", "figures": "/figures",
     "reissues": "/figures", "year": "/figures/year/2026", "trip": "/trip?year=1973",
 }
 OWN_CHOSEN = {"stack": "#look-through"}
 # A part that is as long as the work of an artist shows its beginning only
-CUT_OFF = {"work"}
+CUT_OFF = {"work": HEIGHT, "studios": 478}
 # Where the covers and faces of a real collection come from. Discogs gives them for personal use, so of each
 # only this many patches of colour are left on a side: enough to see that it is a cover, too few to know which
 DISCOGS_PICTURES = "https://i.discogs.com"
@@ -591,7 +592,7 @@ def shoot(base: str, names: list, own: bool = False) -> None:
             new, file = io.BytesIO(), OUT / f"{name}.webp"
             shot = Image.open(io.BytesIO(data)).convert("RGB")
             if own and name in CUT_OFF:
-                shot = shot.crop((0, 0, shot.width, min(shot.height, HEIGHT)))
+                shot = shot.crop((0, 0, shot.width, min(shot.height, CUT_OFF[name])))
             shot.save(new, "WEBP", quality=82, method=6)
             if not looks_the_same(new, file):
                 file.write_bytes(new.getvalue())

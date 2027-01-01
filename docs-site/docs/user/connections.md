@@ -230,3 +230,21 @@ Where was the music on your shelf born? The map has a dot where someone was born
 Discogs does not say where someone comes from. [Wikidata](https://www.wikidata.org), of the foundation behind Wikipedia, does. The app only asks there when you choose so in [the settings](settings.md#places); the next load then gets the places. The page of an artist says it from then on too.
 
 Of a group Wikidata often has the country only. Is something wrong or missing? Anyone can improve it there. A load asks again for an artist after half a year.
+
+### Made in the same room {#studios}
+
+A room has a sound. Below the map are the studios and halls where the most of your albums were recorded, each with covers and how many more were only mixed there. This comes from Discogs, so it is there without Wikidata too.
+
+![Cards of studios, each with how many of your albums were recorded there and five of their covers](../images/screens/studios.webp){ .screenshot loading=lazy }
+
+- **With two albums or more** a studio is here. One with a single album is on the page of that record.
+- **A studio is what Discogs makes it.** One with two names is here twice, and a concert hall counts as well.
+- **An album counts once** for each of its studios, with what is known of any pressing you have.
+- **Mastering** is not in it, as that was seldom done where the music was played.
+- **Of many albums Discogs does not say it.** The top says of how many it does.
+
+After an update, the studios come with the next load.
+
+### The page of a studio {#studio}
+
+Your albums that were recorded there, in the order of the music, and below them those that were only mixed there. [The page of a record](collection.md#record) leads to it too.

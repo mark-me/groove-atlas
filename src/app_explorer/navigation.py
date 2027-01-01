@@ -55,7 +55,7 @@ PARTS = (
             Tab("People", "people", ("person", "instruments", "instrument", "duos")),
             Tab("Scenes", "scenes", ("scene", "families", "family")),
             Tab("Styles", "styles"),
-            Tab("Places", "places"),
+            Tab("Places", "places", ("studio",)),
         ),
     ),
 )
@@ -92,6 +92,7 @@ GUIDE = {
     "family": "connections/#families",
     "styles": "connections/#styles",
     "places": "connections/#places",
+    "studio": "connections/#studio",
     "figures": "figures/#years",
     "year_in_records": "figures/#year-in-records",
     "trip_through_time": "figures/#trip",
@@ -157,6 +158,7 @@ HELP = {
     "family": ("What makes a family", "connections/#family"),
     "styles": ("The map of styles", "connections/#styles"),
     "places": ("Where your music comes from", "connections/#places"),
+    "studios": ("Made in the same room", "connections/#studios"),
 }
 
 

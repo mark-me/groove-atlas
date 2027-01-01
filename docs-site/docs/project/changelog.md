@@ -6,6 +6,12 @@ icon: lucide/history
 
 What changed for who uses the app, the newest first.
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- [**Made in the same room**](../user/connections.md#studios), on **Places**: the studios and halls where your albums were recorded, each with a page, and on the page of a record where it was recorded and mixed. It comes with the next load ([#389](https://github.com/mark-me/groove-atlas/issues/389)).
+
 ## 📦 v0.18.0 {#v0180}
 
 <span class="md-tag">Release</span>

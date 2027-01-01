@@ -21,6 +21,9 @@ TABLES = {
     "dt_loaded TIMESTAMP",
     "release_formats": "id_release BIGINT, name_format VARCHAR, qty_format VARCHAR, "
     "dt_loaded TIMESTAMP",
+    # Who did something for the record that is no artist: a studio, a pressing plant. `role` is what Discogs calls
+    # it, such as "Recorded At". Each load stores it again
+    "release_companies": "id_release BIGINT, id_company BIGINT, name_company VARCHAR, role VARCHAR, dt_loaded TIMESTAMP",
     "release_genres": "id_release BIGINT, name_genre VARCHAR, dt_loaded TIMESTAMP",
     "release_styles": "id_release BIGINT, name_style VARCHAR, dt_loaded TIMESTAMP",
     "release_credits": "id_release BIGINT, name_artist VARCHAR, role VARCHAR, id_artist BIGINT, "

@@ -6,7 +6,7 @@ icon: lucide/mic
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.19.0](../roadmap.md#v0190) | Planned | [#389](https://github.com/mark-me/groove-atlas/issues/389) | [Where your music comes from](places.md) · [A new page for a record](record-page.md) · [The people behind the sound and the look](makers.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.19.0](../roadmap.md#v0190) | Done | [#389](https://github.com/mark-me/groove-atlas/issues/389) | [Where your music comes from](places.md) · [A new page for a record](record-page.md) · [The people behind the sound and the look](makers.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 ## Why
 
@@ -16,7 +16,7 @@ Fourteen albums of one collection were made in the same room in Englewood Cliffs
 
 - **On the page of a record**: where it was recorded, and where it was mixed. Each name leads to the page of that studio.
 - **The page of a studio**: your albums that were recorded there, in the order of the music, and below them those that were only mixed there.
-- **Where it was recorded**, on **Places**: a card for each of the studios with the most of your albums, with covers, and how many more were only mixed there.
+- **Made in the same room**, on **Places**: a card for each of the studios with the most of your albums, with covers, and how many more were only mixed there.
 
 ![Six cards of studios, the first Van Gelder Studio in Englewood Cliffs with 14 albums, and below them the page of that studio with its albums from 1960 on](../../images/sketches/studios.webp){ loading=lazy }
 
@@ -44,16 +44,16 @@ The picture is a mock-up with a real collection, and its covers are blurred.
 
 ## Done when
 
-- [ ] A load stores the studios of each record, and one that is stopped and goes on has them all, checked by a test
-- [ ] Recorded and only mixed are apart, and an album counts once for each studio, checked by a test
-- [ ] With a database from before this load, the pages work and say what to do, checked by a test
-- [ ] The page of a record leads to its studios
-- [ ] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
-- [ ] The user guide describes it
+- [x] A load stores the studios of each record, and one that is stopped and goes on has them all, checked by a test
+- [x] Recorded and only mixed are apart, and an album counts once for each studio, checked by a test
+- [x] With a database from before this load, the pages work and say what to do, checked by a test
+- [x] The page of a record leads to its studios
+- [x] It works with the keyboard, without JavaScript and on a screen of 360 pixels wide
+- [x] The user guide describes it
 
 ## How it could be built {#how}
 
-Discogs gives it with each release, under `companies`. A load asks for all your releases anyway, so it takes no request more, and the first load after the update has everything. It needs a table of its own, with the release, the number and name of the company, and what it did. [The pressing plants](plants.md) come from the same table.
+Discogs gives it with each release, under `companies`. A load asks for all your releases anyway, so it takes no request more, and the first load after the update has everything. They are in `release_companies`, with the release, the number and name of the company, and what it did. Each load replaces them, also for a record that it has already. [The pressing plants](plants.md) come from the same table.
 
 | Tried on 1,412 albums | |
 | --------------------- | --- |

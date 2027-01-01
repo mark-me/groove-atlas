@@ -39,6 +39,8 @@ LISTS = {}
 MASTERS, ADDED = {}, {}
 # The labels of a release, each an id, a name and a number, when they are not the usual one
 LABELS = {}
+# Who did something for a release and is no artist, each an id, a name and what it did
+COMPANIES = {}
 
 
 def _by_solo(id_: int, title: str, kind: str = "master", role: str = "Main", has: int | None = None, artist: str = "Solo") -> dict:
@@ -110,6 +112,10 @@ def _release(id_release: int) -> dict:
         "genres": genres,
         "labels": [
             {"id": id_, "name": name, "catno": catno, "resource_url": ""} for id_, name, catno in LABELS.get(id_release, [(1, "Label", "none")])
+        ],
+        "companies": [
+            {"id": id_, "name": name, "catno": "", "entity_type": "23", "entity_type_name": role, "resource_url": ""}
+            for id_, name, role in COMPANIES.get(id_release, [])
         ],
         "formats": [{"name": "Vinyl", "qty": "1", "descriptions": ["LP"]}],
         "tracklist": [
