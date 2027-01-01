@@ -31,6 +31,7 @@
     {% for label in item.labels %}{% set _ = facts.append(record_macro.on_label(label)) %}{% endfor %}
     {% if facts %}<p>{{ facts|unique|join(' · ') }}</p>{% endif %}
     {{ scene_macro.belongs_to(in_scenes) }}
+    {% if can_fly %}<div class="opener-buttons"><a href="{{ url_for('explorer.record', id_release=item.id_release) }}" class="pill">Fly from here</a></div>{% endif %}
   </div>
   <div class="opener-on">
     {% if item.genres or item.styles %}

@@ -30,6 +30,7 @@ Nothing in mind? The pages of artists and records each open with [one of today](
 | What else did the members of this band do? | **Offshoots** on [the band's page](collection.md#artists-page) |
 | Who sounds like this, and is on my shelves already? | **Similar artists** on [the artist's page](collection.md#artists-page) |
 | How do these two know each other? | [Connections](connections.md#connections), and then **The way from … to** |
+| What is out there that I do not know? | [The explorer](explorer.md): **Fly from here** on the page of an artist |
 | Who is that drummer, and what else of mine are they on? | **People** on the record's page, or [People](connections.md#people) under **Connections** |
 | What shall I play tonight? | [Records](collection.md#collection-items): the one of today, or a station on [the tuner](collection.md#tuner) |
 

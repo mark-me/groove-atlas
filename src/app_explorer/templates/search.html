@@ -11,7 +11,7 @@
         {% if kind.key in ('artists', 'records') %}<img src="{{ one.picture or ('/static/images/default_artist.png' if kind.key == 'artists' else '/static/icons/vinyl-record.svg') }}"{% if kind.key == 'artists' %} class="is-face"{% endif %} width="48" height="48" loading="lazy" alt="" />{% endif %}
         <span><b>{{ search.marked(one) }}</b>{% if one.about %}<small>{{ one.about }}</small>{% endif %}</span>
         <small>{{ search.how_many(kind.key, one) }}</small>
-      </a></li>
+      </a>{% if one.can_fly %}<a class="search-fly" href="{{ url_for('explorer.artist', id_artist=one.id) }}">Fly from here<span class="visually-hidden">: {{ one.name }}</span></a>{% endif %}</li>
       {% endfor %}
     </ul>
   </section>

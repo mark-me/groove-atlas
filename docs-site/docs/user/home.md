@@ -15,6 +15,7 @@ icon: lucide/house
 - **Type the start of a word, or of several**, in any order: "gelder hack" finds the studio of Van Gelder in Hackensack. Capitals, accents and signs do not matter.
 - **The best match comes first**: what has exactly that name, then what starts with it, then what is on the most of your albums.
 - **You see four of each kind.** Choose the heading for all of them.
+- **Fly from here** next to an artist leads into [the explorer](explorer.md).
 - **With the keyboard**: the arrows go through the list, ++enter++ opens the first or the chosen one, and ++escape++ closes the search.
 - **Nothing found?** Then you can look for the same text under [In the shop](discover.md#shop), which also knows the albums you miss.
 

@@ -8,6 +8,7 @@ from db_operations import DBStorage
 from .keep import keep
 from .releases import Release
 from .search import best_first
+from .stars import Stars
 from .universe import about, universe
 
 # A galaxy that is opened is drawn as large as it fits: with fewer albums than this larger, up to so many times
@@ -153,7 +154,7 @@ def _about(group: dict) -> str:
 
 
 def _card(file_db: str, records: dict, id_release: int, place: tuple | None) -> dict:
-    """An album, with what is `close` to it and, for one that has little in common with the others, `why`."""
+    """An album, with what is `close` to it, whether you can leave from it in the explorer (`can_fly`) and, for one that has little in common with the others, `why`."""
     record = records[id_release]
     why = None
     if place is None:
@@ -162,4 +163,4 @@ def _card(file_db: str, records: dict, id_release: int, place: tuple | None) -> 
         why = "An outsider: it has little in common with the others here."
     if why and not record["styles"]:
         why += " Discogs has no style for it, which is nearly always the reason."
-    return record | {"why": why, "close": Release(id_release=id_release, file_db=file_db).close(records)}
+    return record | {"why": why, "close": Release(id_release=id_release, file_db=file_db).close(records), "can_fly": Stars(file_db).of_record(id_release) is not None}

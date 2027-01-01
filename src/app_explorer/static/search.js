@@ -18,7 +18,8 @@ function open() {
 const isField = target => target.matches?.('input, textarea, select, [contenteditable]');
 
 if (panel?.showModal) {
-    document.querySelector('.search-open').addEventListener('click', event => {
+    // The explorer has no bar, only the key
+    document.querySelector('.search-open')?.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         open();

@@ -141,6 +141,14 @@
 </section>
 {% endif %}
 
+{% if journey %}
+<section id="journey-card" class="year-card mb-4">
+  <h2>You are at {{ journey.name }}</h2>
+  <p>With <cite>{{ journey.title }}</cite>, after {{ journey.qty }} {{ 'stop' if journey.qty == 1 else 'stops' }} from your own records.</p>
+  <a class="pill is-main" href="{{ url_for('explorer.page') }}">Go on with your journey</a>
+</section>
+{% endif %}
+
 {% if just_in %}
 <section id="just-in" class="just-in mb-4">
   <h2>Just in {{ what('just-in') }}</h2>

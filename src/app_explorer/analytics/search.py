@@ -10,6 +10,7 @@ from .label_names import labels_of
 from .people import People
 from .plants import Plants
 from .songs import Songs
+from .stars import Stars
 from .studios import Studios
 from .tuner import Tuner, artists_of, records_of
 
@@ -101,12 +102,14 @@ def _names(file_db: str) -> dict:
     Returns:
         dict: Each has an `id` for the address of its page, its `name`, the `titles` it is found by, as `folded` gives them with a space
             in front, on how many albums it is (`qty`; for a plant how many records it pressed), what else to say `about` it, and its `picture`, None without one.
+            An artist has whether the explorer can leave from them too (`can_fly`).
     """
     records = records_of(file_db)
     artists = artists_of(records)
     Tuner(file_db=file_db).add_pictures(artists)
+    doors = Stars(file_db).of_artists()
     found = {
-        "artists": [_one(one["id_artist"], one["name"], one["qty"], picture=one["url_image"]) for one in artists],
+        "artists": [_one(one["id_artist"], one["name"], one["qty"], picture=one["url_image"]) | {"can_fly": one["id_artist"] in doors} for one in artists],
         "records": [
             _one(
                 id_release, one["title"], 1, picture=one["url_cover"], titles=one["titles"],

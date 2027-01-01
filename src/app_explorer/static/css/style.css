@@ -271,7 +271,7 @@ body:has(.htmx-request) .waiting g {
     font-weight: inherit;
 }
 
-.pill:is(.not-for-me, .look-for):not(.opener .pill, .shop .pill) {
+.pill:is(.not-for-me, .look-for):not(.opener .pill, .shop .pill, .explorer .pill) {
     min-height: 2rem;
     margin-top: .375rem;
     padding: .125rem .75rem;
@@ -840,4 +840,38 @@ p .several { display: inline; }
     padding: 0;
     background: none;
     color: var(--groove-yellow);
+}
+
+/* In the search: an artist has a way into the explorer next to it */
+#search-found li:has(.search-fly) {
+    display: flex;
+    gap: .25rem;
+    align-items: center;
+}
+
+#search-found li:has(.search-fly) > a:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+#search-found li .search-fly {
+    color: var(--groove-teal);
+    font-size: .875rem;
+    white-space: nowrap;
+}
+
+/* On a phone there is no room for it next to the name */
+@media (max-width: 575.98px) {
+    #search-found li:has(.search-fly) {
+        flex-wrap: wrap;
+        gap: 0;
+    }
+
+    #search-found li:has(.search-fly) > a:first-child {
+        flex-basis: 100%;
+    }
+
+    #search-found li .search-fly {
+        margin: -.5rem 0 0 3.875rem;
+    }
 }

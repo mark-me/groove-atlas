@@ -133,7 +133,7 @@
       {% for one in card.close %}<li><a href="/?album={{ one.id_release }}{{ kept_artist }}">{{ universe.albums[one.id_release] }}</a><span class="text-body-secondary">{{ one.reasons|join(' · ') }}</span></li>{% endfor %}
     </ul>
     {% endif %}
-    <p class="mb-0 mt-2"><a class="pill" href="/collection_item/{{ card.id_release }}">Open the record</a></p>
+    <p class="mb-0 mt-2"><a class="pill" href="/collection_item/{{ card.id_release }}">Open the record</a>{% if card.can_fly %} <a class="pill" href="{{ url_for('explorer.record', id_release=card.id_release) }}">Fly from here</a>{% endif %}</p>
   </section>
   {% endif %}
 </div>

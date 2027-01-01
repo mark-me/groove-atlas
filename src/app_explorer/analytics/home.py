@@ -14,6 +14,7 @@ from .look import look
 from .open_stars import OpenStars
 from .people import People
 from .today import Today
+from .stars import journey_of
 from .trip import on_the_way
 from .tuner import Tuner, records_of
 from .universe import Universe, about, universe
@@ -41,7 +42,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
     Returns:
         dict: The `universe`, as `picture` gives it, what to show of it, as `look` gives it, whether it still `needs_load`, the `cards`,
             the album with a `birthday` that takes the place of the card `year` each other day, the year to look back on
-            (`year_card`), the `trip` through time for who is on it, the newest albums (`just_in`), what you may not know (`find`), and the record that may be `forgotten`.
+            (`year_card`), the `trip` through time and the `journey` of the explorer for who is on it, the newest albums (`just_in`), what you may not know (`find`), and the record that may be `forgotten`.
     """
     # Working it out takes a few times as long as the page. The picture is the same every day
     found = keep("universe", file_db, lambda: picture(file_db))
@@ -60,6 +61,7 @@ def first_page(file_db: str, day: dt.date, galaxy: int | None = None, album: int
         "cards": shown,
         "birthday": birthday,
         "trip": on_the_way(file_db),
+        "journey": journey_of(file_db),
         "year_card": keep("year_card", file_db, lambda: year_of_card(file_db, day), day),
         "just_in": new,
         "find": did_you_know(file_db, day, find),

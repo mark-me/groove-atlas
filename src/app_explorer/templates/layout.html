@@ -52,6 +52,8 @@
                 </a>
               </li>
     {% endmacro %}
+    {# A place that fills the screen has neither this nor the footer: explorer/full.html #}
+    {% block header %}
     <header class="site-header sticky-top">
       <nav class="navbar navbar-expand-xl navbar-dark" aria-label="Main">
         <div class="container-fluid">
@@ -87,6 +89,7 @@
         </div>
       </nav>
     </header>
+    {% endblock %}
     <main role="main" class="container {% block above %}mt-4{% endblock %}">
       <div class="row">
         <div class="col-md-12">
@@ -138,10 +141,12 @@
       <div id="help-text"></div>
       <a id="help-more" target="groove-atlas-help">Read on in the guide</a>
     </div>
+    {% block footer %}
     <footer class="text-body-secondary text-center small py-3 mt-auto">
       {{ year() }} • Groove Atlas • <span class="visually-hidden">Version</span> {{ app_version }} •
       <a class="foot-link" href="{{ url_for('about.page') }}"{% if request.endpoint == 'about.page' %} aria-current="page"{% endif %}>About</a>
     </footer>
+    {% endblock %}
 
 </body>
 </html>

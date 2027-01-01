@@ -4,7 +4,7 @@ icon: lucide/app-window
 
 # Web App
 
-The Flask app is in `src/app_explorer/app.py`, with the routes of the collection. Four parts have a module of their own, each a blueprint: `about.py` for [About and the line of Discogs](#discogs), `settings_page.py` for the [settings](#settings), the access to Discogs and the load, `login.py` for the [login](#login), and `help.py` for the [help](#help). A route reads the address and gives the answer; what the page shows is worked out in [`analytics/`](#queries).
+The Flask app is in `src/app_explorer/app.py`, with the routes of the collection. Some parts have a module of their own, each a blueprint, such as `about.py` for [About and the line of Discogs](#discogs), `settings_page.py` for the [settings](#settings), the access to Discogs and the load, `login.py` for the [login](#login), and `help.py` for the [help](#help). A route reads the address and gives the answer; what the page shows is worked out in [`analytics/`](#queries).
 
 Its pages are Jinja templates with Bootstrap; the search fields use HTMX. Bootstrap, HTMX and Font Awesome come from a CDN, each in a [fixed version](checks.md#cdn).
 
@@ -247,7 +247,12 @@ The colours of the pictures have a name in `static/css/style.css`, such as `--gr
 
 `HowLong` in `analytics/how_long.py` finds [the records that fit a time](../project/features/how-long.md). It adds up the lengths in `release_tracks`, for each album those of the first pressing that has them all, and keeps the result until the database changes.
 
-The ways of [the explorer](../project/features/explorer.md) have no page yet. They come from [the stars](discogs-etl.md#stars) that a load derives:
+[The explorer](../project/features/explorer.md) is a place that fills the screen: `explorer/full.html` leaves out the menu and the foot of `layout.html`. `explorer_page.py` has its addresses, all below `/explore`. It reads [the stars](discogs-etl.md#stars) that a load derives:
+
+- `Stars.place` in `analytics/stars.py` gives all there is at an album. `explorer/place_alone.html` is that as a page, also by itself: a question with the header `X-Groove-Atlas` gets only that part, which `static/explorer.js` puts in the place of the one before. The links work without the script.
+- The address of a way has its `kind`, who or what ties the two, and the album it started `at`. The server works the tie out again, so what someone makes up in an address is not kept.
+- The logbook is in `journey.yml`, by `app_explorer/journey.py`. A stop comes with a POST, which the script sends once the place is on the page and still the one that was chosen. So of two quick choices the first is no stop, and a link by itself changes nothing. Another album of the same star takes the place of the stop, and leaves what tied the two records.
+- `Stars.of_artists` says who has a door, **Fly from here**. It is kept until the next load, as every page of an artist and the search ask for it.
 
 - `Ways.from_album` in `analytics/ways.py` gives the ways on from an album, each to another artist. `_Search` looks for them one kind after the other, in `run`. Chance has a part in it, by the album and by how many times other ways were asked for, so the same page has the same ways. `Ways.tie` works out one way again, so an address needs to hold only who or what ties the two.
 - `analytics/reasons.py` has the sentences, without a database. A tie is a dictionary with its `kind` and whom it is `by`, and `in_words` makes the sentence of it: another kind needs a line in `_SENTENCES`. It is the tie that is to be kept, so the words can change.

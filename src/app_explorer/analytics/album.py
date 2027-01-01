@@ -34,7 +34,9 @@ class Album(DBStorage):
         """
         sql = """
             SELECT am.type, am.id_master AS id, MAX(am.title) AS title,
-                LIST(DISTINCT a.name_artist ORDER BY a.name_artist) FILTER (am.role = 'Main') AS artists
+                LIST(DISTINCT a.name_artist ORDER BY a.name_artist) FILTER (am.role = 'Main') AS artists,
+                -- Of an album by someone else, which one of yours is on
+                MIN(am.name_artist) AS name_other
             FROM artist_masters am LEFT JOIN artist a ON a.id_artist = am.id_artist
             WHERE am.type = :type AND am.id_master = :id GROUP BY am.type, am.id_master
         """
@@ -46,7 +48,8 @@ class Album(DBStorage):
         add_addresses(rows, set())
         add_wanted(rows, self)
         for row in rows:
-            row["by"] = ", ".join(plain_name(name) for name in row.pop("artists") or [])
+            other = row.pop("name_other", None)
+            row["by"] = ", ".join(plain_name(name) for name in row.pop("artists") or filter(None, [other]))
         return rows[0] if rows else None
 
     def is_hidden(self) -> bool:
