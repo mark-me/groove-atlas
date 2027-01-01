@@ -17,6 +17,8 @@ NO_NAMES = ("various", "various artists", "unknown artist", "artist unknown", "u
 KINDS = {"Appearance": "credit", "TrackAppearance": "track", "Producer": "producer", "Co-producer": "producer", "Remix": "remix", "Mixed by": "mix"}
 # The year of an artist of whom no year is known: that of no time in particular, in the middle of the height
 YEAR_UNKNOWN = 1980
+# The albums are made so many at a time. All at once took 2.5 GB of memory, which a small server does not have
+AT_ONCE = 50_000
 
 # A name as it is shown: without the number of a namesake, and the * that Discogs puts behind a variation
 SQL_PLAIN = r"TRIM(RTRIM(REGEXP_REPLACE(COALESCE({name}, '?'), ' \(\d+\)', '', 'g'), '*'))"
@@ -65,7 +67,7 @@ class DeriveStars(DBStorage):
             self._albums(con)
             self._ties(con)
             self._stars(con, had)
-            for name_table in ("star_last", "star_listed", "star_plays"):
+            for name_table in ("star_last", "star_plays"):
                 con.execute(text(f"DROP TABLE IF EXISTS {name_table}"))
 
     def _last(self, con: Connection) -> bool:
@@ -101,22 +103,36 @@ class DeriveStars(DBStorage):
         """))
 
     def _albums(self, con: Connection) -> None:
-        """Makes star_album: each album at the star of the first artist it is by, with whether it is yours."""
-        # Always the smallest of what differs, and never just any: two loads have to give the same
+        """Makes star_album: each album at the star of the first artist it is by, with whether it is yours. In parts, in the order of the ids."""
         con.execute(text("""
-            CREATE TEMP TABLE star_listed AS
-            SELECT am.id_artist, am.type, am.id_master AS id_album, am.role, MIN(am.title) AS title, MIN(am.name_artist) AS name_artist,
-                MAX(am.year) AS year, MIN(NULLIF(am.url_thumb, '')) AS url_thumb, MAX(COALESCE(am.qty_has, 0)) AS qty_has
-            FROM artist_masters am INNER JOIN star_person p ON p.id_artist = am.id_artist AND p.id_star IS NOT NULL
-            WHERE am.role != 'UnofficialRelease' GROUP BY ALL
+            CREATE TABLE star_album (type VARCHAR, id_album BIGINT, id_star BIGINT, name_star VARCHAR, title VARCHAR, year BIGINT, url_thumb VARCHAR, qty_has BIGINT, is_own BOOLEAN)
         """))
+        for type_album in ("master", "release"):
+            # The first album of each part, in the order of their ids
+            sql = f"""
+                SELECT id_master FROM (SELECT DISTINCT id_master FROM artist_masters WHERE type = :type)
+                QUALIFY ROW_NUMBER() OVER (ORDER BY id_master) % {AT_ONCE} = 0 ORDER BY id_master
+            """
+            starts = [0, *con.execute(text(sql), {"type": type_album}).scalars(), 2**62]
+            for start, end in zip(starts, starts[1:], strict=False):
+                self._some_albums(con, {"type": type_album, "start": start, "end": end})
+
+    def _some_albums(self, con: Connection, part: dict) -> None:
+        """Adds the albums of one `type` with an id from `start` until `end` to star_album."""
         names = ", ".join(f"'{name}'" for name in NO_NAMES)
+        # Always the smallest of what differs, and never just any: two loads have to give the same
         con.execute(text(f"""
-            CREATE TABLE star_album AS
-            WITH own_release AS (
+            INSERT INTO star_album
+            WITH list AS (
+                SELECT am.id_artist, am.type, am.id_master AS id_album, am.role, MIN(am.title) AS title, MIN(am.name_artist) AS name_artist,
+                    MAX(am.year) AS year, MIN(NULLIF(am.url_thumb, '')) AS url_thumb, MAX(COALESCE(am.qty_has, 0)) AS qty_has
+                FROM artist_masters am INNER JOIN star_person p ON p.id_artist = am.id_artist AND p.id_star IS NOT NULL
+                WHERE am.role != 'UnofficialRelease' AND am.type = :type AND am.id_master >= :start AND am.id_master < :end GROUP BY ALL
+            ), own_release AS (
                 SELECT id_release, one.type, one.id_album, ci.title, COALESCE(NULLIF(ci.url_cover, ''), ci.url_thumbnail) AS url_thumb,
                     NULLIF(ci.year_released, 0) AS year, ci.date_added
                 FROM collection_items ci INNER JOIN {SQL_STAR_ALBUM} one USING (id_release)
+                WHERE one.type = :type AND one.id_album >= :start AND one.id_album < :end
             ), own AS (
                 SELECT o.type, o.id_album, ARG_MIN(p.id_star, (o.date_added, o.id_release, ra.rowid)) AS id_star,
                     ARG_MIN(o.title, (o.date_added, o.id_release)) AS title, ARG_MIN(o.url_thumb, (o.date_added, o.id_release)) AS url_thumb,
@@ -126,7 +142,7 @@ class DeriveStars(DBStorage):
                 GROUP BY o.type, o.id_album
             ), by_name AS (
                 SELECT l.*, {plain('l.name_artist')} AS name, p.id_star AS id_star_own
-                FROM star_listed l INNER JOIN star_person p ON p.id_artist = l.id_artist
+                FROM list l INNER JOIN star_person p ON p.id_artist = l.id_artist
             ), listed AS (
                 SELECT b.type, b.id_album, b.title, b.year, b.url_thumb, b.qty_has,
                     IF(b.role = 'Main', NULL, b.name) AS name,
@@ -143,7 +159,7 @@ class DeriveStars(DBStorage):
                 COALESCE(l.qty_has, 0) AS qty_has, own.id_star IS NOT NULL AS is_own
             FROM listed l FULL JOIN own ON own.type = l.type AND own.id_album = l.id_album
             ORDER BY type, id_album
-        """))
+        """), part)
 
     def _ties(self, con: Connection) -> None:
         """Makes star_tie: who is on an album at the star of someone else, and as what. Who plays on it is that, whatever else they did."""
@@ -160,7 +176,7 @@ class DeriveStars(DBStorage):
                 SELECT one.type, one.id_album, c.id_artist, 'plays' AS kind, 0 AS nth
                 FROM credit c INNER JOIN star_plays USING (role) INNER JOIN {SQL_STAR_ALBUM} one USING (id_release)
                 UNION ALL
-                SELECT type, id_album, id_artist, CASE role {kinds} ELSE 'credit' END, 1 FROM star_listed WHERE role != 'Main'
+                SELECT type, id_master, id_artist, CASE role {kinds} ELSE 'credit' END, 1 FROM artist_masters WHERE role NOT IN ('Main', 'UnofficialRelease')
             )
             SELECT t.type, t.id_album, t.id_artist, ARG_MIN(t.kind, (t.nth, t.kind)) AS kind
             FROM tie t INNER JOIN star_album a USING (type, id_album) INNER JOIN star_person p ON p.id_artist = t.id_artist

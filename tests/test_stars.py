@@ -84,6 +84,43 @@ def test_two_loads_of_the_same_collection_give_the_same_universe(load, query, ap
     assert [query(f"SELECT * FROM {name}") for name in tables] == first
 
 
+def test_albums_made_in_parts_are_the_same(load, query, app_dir, monkeypatch):
+    from app_explorer.discogs_extractor import derive_stars
+
+    load(11, 12, 14)
+    whole = query("SELECT * FROM star_album"), query("SELECT * FROM star_tie")
+
+    monkeypatch.setattr(derive_stars, "AT_ONCE", 1)
+    derive_stars.DeriveStars(str(app_dir / "collection.db")).process()
+
+    assert len(whole[0]) > 2
+    assert (query("SELECT * FROM star_album"), query("SELECT * FROM star_tie")) == whole
+
+
+@pytest.mark.parametrize("step", ["_albums", "_ties", "_stars"])
+def test_a_load_that_stops_halfway_leaves_the_universe_of_before(load, query, monkeypatch, step):
+    from app_explorer.discogs_extractor.derive_stars import DeriveStars
+
+    tables = ("star", "star_person", "star_album", "star_tie")
+    load(11, 14)
+    before = [query(f"SELECT * FROM {name}") for name in tables]
+
+    def stop(*_):
+        raise RuntimeError("stopped")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(DeriveStars, step, stop)
+        with pytest.raises(RuntimeError):
+            load(11, 12, 14, 16)
+    assert [query(f"SELECT * FROM {name}") for name in tables] == before
+
+    # The one that goes on has the places of before too
+    load(11, 12, 14, 16)
+    after = {row[0]: row for row in query(PLACES)}
+    assert len(after) > len(before[0])
+    assert all(after[row[1]][1:] == row[-3:] for row in before[0])
+
+
 def test_a_star_stays_where_it_is_when_a_load_adds_others(load, query, lists):
     lists({5: [_by("Dark", 301)], 2: [_by("Dark", 302)]})
     load(14)

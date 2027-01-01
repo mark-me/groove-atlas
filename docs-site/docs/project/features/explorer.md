@@ -6,7 +6,7 @@ icon: lucide/rocket
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.22.0](../roadmap.md#v0220) | Planned | [#432](https://github.com/mark-me/groove-atlas/issues/432) | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [The road travelled](road-travelled.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
+| [v0.22.0](../roadmap.md#v0220) | In progress | [#432](https://github.com/mark-me/groove-atlas/issues/432) | [Your collection as a universe](universe.md) · [An artist as a solar system](solar-system.md) · [Connections along albums](along-albums.md) · [In the shop](in-the-shop.md) · [Keep playing](keep-playing.md) · [The road travelled](road-travelled.md) · [Sets, and the turntable](sets.md) · [D2](../decisions.md#d2) · [D5](../decisions.md#d5) |
 
 There is a working trial on a real collection of 1,412 albums, outside this repository. This page holds what it taught, so that building it does not have to find that out again. It grows with the trial. After about ten journeys it still keeps pulling, which decided that it is built.
 
@@ -234,8 +234,8 @@ What places like these share, such as filling the screen, the way back and the s
 - [ ] At an artist you have, a track of a record of yours plays when there is one, also when theirs is the second name on it, checked by a test
 - [ ] The sentence of an unknown signal does not give away its name, checked by a test
 - [ ] No artist is there twice under the ways, and none where you are, checked by a test
-- [ ] A star has the same place after a load that added others, checked by a test
-- [ ] Two loads of the same collection give the same universe, checked by a test
+- [x] A star has the same place after a load that added others, checked by a test
+- [x] Two loads of the same collection give the same universe, checked by a test
 - [ ] An artist without a way has no **Fly from here**, checked by a test
 - [ ] With five records there is a journey to make, checked by a test
 - [ ] The logbook is there after a load, checked by a test
@@ -254,11 +254,11 @@ What places like these share, such as filling the screen, the way back and the s
 
 ### In parts {#parts}
 
-Each part is a task and a pull request of its own, in this order. The first two are ready with their tests and the developer guide, and of the third there is a draft. They are not in this repository: the owner has them, as patches. Start from those.
+Each part is a task and a pull request of its own, in this order. Of the second there is a version with its tests, and of the third a draft. Those are not in this repository: the owner has them, as patches. Start from those.
 
 | Part | What it gives | State |
 | ---- | ------------- | ----- |
-| [The stars in the load](https://github.com/mark-me/groove-atlas/issues/442) | The universe in the database | Ready |
+| [The stars in the load](https://github.com/mark-me/groove-atlas/issues/442) | The universe in the database | Done |
 | [The ways and their sentences](https://github.com/mark-me/groove-atlas/issues/443) | Five ways from any album, in words | Ready |
 | [A place in the app, without a sky](https://github.com/mark-me/groove-atlas/issues/444) | Someone can travel, with the panel and links alone | A draft, not tested |
 | [The sky and the flight](https://github.com/mark-me/groove-atlas/issues/445) | The stars, the planets and the movement | In the trial |
@@ -305,6 +305,7 @@ It belongs at the end of a load, with the rest that is derived, and asks nothing
 - **The number of a star follows from its name**: the first 52 bits of the MD5 of it in small letters, which JavaScript can hold as a number. So the logbook finds an artist back after a load, also when you have bought a record of theirs since. Of two artists you have with the same name, the second gets the number of its name with its id behind it.
 - **Keep the place of each star that was there**, as `derive_universe.py` does for the universe on **Home**, and only work it out for new ones. Without that, 5 in 100 moved visibly after a load with 60 more records.
 - **A star can go**, 276 of them in that same load, mostly as its albums turn out to be those of someone you now have. The logbook keeps the name of each stop, and one that is gone has no **Fly**.
+- **Make the albums in parts.** All at once took 2.5 GB of memory, and the load would stop at its end on a small server. In parts of 50,000 it gives exactly the same, and 300 MB is enough for DuckDB.
 - **Write many rows by way of an Arrow table**, registered in DuckDB. Row by row the 133,000 stars took 30 seconds.
 - **A load keeps no place of an artist on Home**, only of an album. The place of your own artist follows from the galaxy of their albums there.
 - **Choose by a fixed order, never just any row**, such as for the spelling of a name. `any_value` gave a few other stars each time. With `min` two loads of the same collection are exactly the same.

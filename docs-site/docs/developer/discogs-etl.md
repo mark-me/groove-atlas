@@ -302,7 +302,7 @@ A family has the id of the artist with the most albums, and that of another arti
 3. **The ties** are in `star_tie`: who is on an album at the star of someone else. Who `plays` on it is that, whatever else they did.
 4. **The places**: your own artists by their galaxy on **Home**, all others in the direction of those they are tied to. A star that was there keeps its place, and its number. So the explorer and its logbook find everyone back after a load.
 
-Two loads of the same collection give exactly the same: what differs is chosen by the smallest, never by any, and what looks like chance follows from the number of the star. With 1,412 albums there are 133,000 stars, 416,000 albums and 441,000 ties, which takes about 6 seconds and 53 MB.
+Two loads of the same collection give exactly the same: what differs is chosen by the smallest, never by any, and what looks like chance follows from the number of the star. With 1,412 albums there are 133,000 stars, 416,000 albums and 441,000 ties, which takes about 6 seconds and 53 MB. The albums are made in parts (`AT_ONCE`), as all at once took 2.5 GB of memory; now 300 MB is enough for DuckDB.
 
 ## 🌍 Asking Wikidata {#places}
 
