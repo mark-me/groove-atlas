@@ -53,7 +53,8 @@ export class Crossing {
         this.track = this._choose();
         const flight = this.flying();
         if (this.track && this.track.id === this.now?.track.id) {
-            // The same track goes on
+            // The same track goes on, or stays as silent as it was
+            if (this.now.isDead) this.problem = 'late';
             if (flight && this.now.by !== flight) this.now.stays = flight;
             this._settled();
         } else if (this.track && !this.isQuiet) {
