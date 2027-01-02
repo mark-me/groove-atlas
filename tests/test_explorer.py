@@ -255,7 +255,9 @@ def test_before_the_first_load_with_stars_it_says_so(universe, client, app_dir):
     for table in ("star", "star_album", "star_person", "star_tie"):
         db.execute_sql(f"DROP TABLE {table}")
 
-    assert "The next load puts them in their place" in client.get("/explore/").text
+    page = client.get("/explore/").text
+    assert "The next load puts them in their place" in page and '<h1 class="explorer-title">Galactic Groove</h1>' in page
+    assert "<title>Groove Atlas - Galactic Groove</title>" in page
     assert client.get("/explore/master/114").status_code == 404
     assert "Fly from here" not in client.get("/artist/5").text + client.get("/collection_item/14").text
 
@@ -355,6 +357,22 @@ def test_the_tab_goes_on_where_you_are_and_is_no_stop(universe, client, fly, log
     answer = client.get("/explore/", follow_redirects=True)
 
     assert answer.request.path == "/explore/master/301" and log() == before
+
+
+def test_the_explorer_has_a_name_and_the_app_keeps_its_own(universe, client, app_dir):
+    begin = client.get("/explore/").text
+    there = client.get(START).text
+
+    assert re.search(r'<h1 class="explorer-title">Galactic Groove</h1>\s*<h2 id="begin">Where do you leave from\?</h2>', begin)
+    assert "<title>Groove Atlas - Galactic Groove</title>" in begin and "<title>Groove Atlas - Solo - Galactic Groove</title>" in there
+    # In the bar it is no heading, and not where it is large already
+    assert '<span class="explorer-name">Galactic Groove</span>' in there and "explorer-name" not in begin
+    for page in (begin, there):
+        assert re.search(r'id="leave" href="/home">.*</i> Groove Atlas</a>', page) and page.count("<h1") == 1
+    # After a flight the script says it
+    script = client.get("/static/explorer.js").text
+    assert "document.title = `Groove Atlas - ${name} - Galactic Groove`" in script
+    assert ">Explorer</a>" in client.get("/").text
 
 
 def test_without_stars_there_is_no_tab(universe, client, query, app_dir):

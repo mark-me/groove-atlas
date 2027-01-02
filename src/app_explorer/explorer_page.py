@@ -23,6 +23,8 @@ file_db = load_installation()["db_file"]
 
 # So many stops of the logbook are shown at once
 QTY_STOPS = 50
+# What the explorer is called, as a place. In a sentence it is "the explorer"
+NAME = "Galactic Groove"
 # How you can come to an album without a way that ties it. Another album of the same star is no stop of its own
 CHOSEN = ("start", "chosen", "back")
 # The cookie with which ways this browser wants to see, and how long it stays, in seconds
@@ -52,7 +54,7 @@ def page():
     """Where you are on your journey, or where to begin. With `begin` in the address you choose again."""
     stars = Stars(file_db)
     if not stars.are_there():
-        return render_template("explorer/none.html", has_looked=stars.table_exists("star"), title="The explorer")
+        return render_template("explorer/none.html", has_looked=stars.table_exists("star"), title=NAME)
     stops, wrong = _journey()
     if stops and "begin" not in request.args:
         last = stops[-1]
@@ -63,7 +65,7 @@ def page():
     answer = {"text": text, "found": stars.find(text) if text else stars.begin(), "has_journey": bool(stops), "wrong": wrong}
     if is_part():
         return render_template("explorer/found.html", **answer)
-    return render_template("explorer/begin.html", **answer, title="The explorer")
+    return render_template("explorer/begin.html", **answer, title=NAME)
 
 
 @blueprint.route("/<any(master, release):type_album>/<int:id_album>", methods=["GET", "POST"])
@@ -111,7 +113,7 @@ def place(type_album: str, id_album: int):
         came=came or (shown[0] if is_last and shown[0]["why"] else None),
         ways=leads, only=only, has_others=has_others, songs=ways.songs(found["album"], shared),
         has_road=len({stop["star"] for stop in stops}) > 1, again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
-        title=f"{found['star']['name']} - The explorer",
+        title=f"{found['star']['name']} - {NAME}",
     ))
     if "only" in request.args:
         answer.set_cookie(
