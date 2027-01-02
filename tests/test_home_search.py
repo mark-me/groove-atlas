@@ -50,8 +50,8 @@ def test_the_address_brings_back_what_was_found(load, client):
 
     assert address == "/home?q=second"
     assert 'value="second"' in page and 'href="/collection_item/12"' in page
-    # The universe is there too, for when the field is emptied
-    assert 'id="universe"' in page
+    # The cards are there too, for when the field is emptied
+    assert 'id="today"' in page
 
 
 def test_the_best_match_comes_first():
