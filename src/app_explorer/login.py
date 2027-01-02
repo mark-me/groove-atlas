@@ -34,7 +34,7 @@ FOR_GUESTS = {
     "sets.every", "sets.one", "sets.turntable", "sets.change", "sets.find", "sets.between", "sets.track",
     "discover", "discover_more", "album", "where_next", "in_the_shop", "in_the_shop_search",
     "connections", "people", "person", "instruments", "instrument", "duos", "scenes", "scene", "families", "family", "styles", "places", "studio", "plant",
-    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound", "explorer.road", "explorer.course", "explorer.begin",
+    "explorer.page", "explorer.place", "explorer.star", "explorer.artist", "explorer.record", "explorer.sky", "explorer.all_stars", "explorer.light", "explorer.sound", "explorer.road", "explorer.brought", "explorer.course", "explorer.begin",
 }
 # Of those, what they may also send something to. The others only show, such as the page of a label. What they change is of guests: `sets.py` refuses the sets of the owner,
 # and the rest is in files of their own

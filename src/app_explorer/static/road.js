@@ -12,17 +12,20 @@ export class Road {
         Object.assign(this, { root, sky, fly, onOpen, onClose, say });
         this.isOpen = false;
         this.asked = 0;
+        // What is on your list is in the stops too, so after a change those are asked for again
+        document.addEventListener('shop:changed', () => { this.isOld = true; });
         root.addEventListener('click', event => {
             const line = event.target.closest('[data-stop]');
             if (line) this.choose(Number(line.dataset.stop));
             else if (event.target.closest('[data-step]')) this._step(Number(event.target.closest('[data-step]').dataset.step));
             else if (event.target.closest('[data-go-on]')) this.close(true);
+            else if (event.target.closest('[data-show]')) this.show(event.target.closest('[data-show]').dataset.show);
         });
         root.addEventListener('change', event => { if (event.target.matches('[data-road-of]')) this.open(event.target.value, true); });
     }
 
     // With a number it is the line of that set
-    async open(set = '', isOther = false) {
+    async open(set = '', isOther = false, part = 'stops') {
         const mine = ++this.asked;
         try {
             const answer = await fetch(`/explore/road?${new URLSearchParams(set ? { set } : {})}`, { headers: ASK });
@@ -39,6 +42,7 @@ export class Road {
         const { stops, isSet } = JSON.parse(this.root.querySelector('#road-stops').textContent);
         this.stops = stops;
         this.at = null;
+        this.isOld = false;
         this.isSet = isSet;
         if (!this.isOpen) this.onOpen();
         this.isOpen = true;
@@ -46,16 +50,38 @@ export class Road {
         this.root.scrollTop = 0;
         this.sky.showRoad(stops, isSet, this.root, at => this.choose(at));
         this._steps();
-        this.root.querySelector(isOther ? '[data-road-of]' : '[data-go-on]').focus({ preventScroll: true });
+        if (part !== 'stops') this.show(part);
+        else this.root.querySelector(isOther ? '[data-road-of]' : '[data-go-on]').focus({ preventScroll: true });
+    }
+
+    // The stops, or the albums you came by and do not have
+    show(part) {
+        // Without any there is only the one list
+        if (!this.root.querySelector(`[data-show="${part}"]`)) return;
+        if (this.isOld && part === 'stops') {
+            this.open().then(() => this.root.querySelector('[data-show=stops]')?.focus({ preventScroll: true }));
+            return;
+        }
+        for (const list of this.root.querySelectorAll('[data-part]')) list.hidden = list.dataset.part !== part;
+        for (const button of this.root.querySelectorAll('[data-show]')) {
+            const isOn = button.dataset.show === part;
+            button.setAttribute('aria-pressed', isOn);
+            button.classList.toggle('is-on', isOn);
+            if (isOn) button.focus({ preventScroll: true });
+        }
     }
 
     choose(at) {
         const stop = this.stops[at], isHere = stop.place !== null && stop.place === this.sky.here.star.nth;
         this.at = at;
-        this.root.querySelector('[aria-current]')?.removeAttribute('aria-current');
-        const line = this.root.querySelector(`[data-stop="${at}"]`);
-        line.setAttribute('aria-current', 'true');
-        line.scrollIntoView({ block: 'nearest' });
+        // An album that is new to you is in both lists, and one of them is in view
+        for (const line of this.root.querySelectorAll('[data-stop]')) {
+            if (Number(line.dataset.stop) !== at) line.removeAttribute('aria-current');
+            else {
+                line.setAttribute('aria-current', 'true');
+                line.scrollIntoView({ block: 'nearest' });
+            }
+        }
         const qty = this.stops.filter(one => one.place === stop.place).length;
         const words = element('span');
         words.append(element('b', stop.name), element('small', isHere && !this.isSet ? 'You are here' : stop.why), element('small', stop.title));

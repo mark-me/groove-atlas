@@ -1,0 +1,5 @@
+{# What is in the window of Begin a new log, for explorer.js #}
+{% from 'explorer/macro_brought.html' import albums with context -%}
+{% set left = brought|length if is_guest() else brought|rejectattr('is_kept')|list|length -%}
+<p>The stops of this journey go. {% if left %}You found {{ '{:,}'.format(left) }} {{ 'album' if left == 1 else 'albums' }} that {{ 'is' if left == 1 else 'are' }} not {{ 'in this collection' if is_guest() else 'on your list' }}, and {{ 'that one goes' if left == 1 else 'those go' }} too.{% elif not is_guest() %}What you look for stays on your list.{% endif %}</p>
+{% if left %}<div data-brought hidden>{{ albums(brought, false) }}</div>{% endif %}

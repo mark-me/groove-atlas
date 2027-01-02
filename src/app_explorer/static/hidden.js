@@ -71,6 +71,7 @@ async function list(address, title, isOn, isWanted = false) {
         button.classList.toggle('is-on-list', isOn);
         button.firstElementChild.textContent = isOn ? 'On your list' : 'Look for it';
     });
+    document.dispatchEvent(new CustomEvent('shop:changed'));
     undo.dataset.title = title;
     say(isOn ? `${title} is on your list.` : isWanted ? `${title} is off your own list. It is still on your wantlist at Discogs.` : `${title} is off your list.`,
         address, isOn ? 'found' : 'look_for');

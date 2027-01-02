@@ -1,6 +1,7 @@
 """The road travelled: a journey, or a set, as a line through all stars with a list next to it."""
 
 from app_explorer.missing import SQL_STAR_ALBUM
+from app_explorer.shopping import shopping_keys
 from db_operations import DBStorage
 
 from .reasons import shown
@@ -39,6 +40,28 @@ class Road(DBStorage):
             "stops": found, "qty_stars": len(stars), "qty_others": sum(not is_yours for is_yours in stars.values()),
             "flights": sum(stop.get("kind") != "start" for stop in stops), "qty_kept": len({(one["type"], one["id"]) for one in found if one["is_kept"]}),
         }
+
+    def brought(self, stops: list) -> list:
+        """The albums that you came by on a journey and do not have.
+
+        Args:
+            stops (list): The stops, as `journey.py` has them.
+
+        Returns:
+            list: Each album once, the last one first: its `type`, `id`, `title`, `year` and `url_thumb`, the `name` of the star, whether you have anything
+                else by them (`is_yours`), the number of the last stop there (`nth`), and whether it `is_kept` for the shop.
+        """
+        last = {(stop["type"], stop["id"]): nth for nth, stop in enumerate(stops, start=1)}
+        if not last:
+            return []
+        listed = ", ".join(f"('{'master' if type_album == 'master' else 'release'}', {int(id_album)})" for type_album, id_album in last)
+        sql = f"""
+            SELECT a.type, a.id_album AS id, a.title, a.year, a.url_thumb, s.name, s.qty_own > 0 AS is_yours
+            FROM star_album a INNER JOIN star s USING (id_star) WHERE (a.type, a.id_album) IN ({listed}) AND NOT a.is_own
+        """
+        kept = shopping_keys(self.file_db)
+        found = [row | {"nth": last[row["type"], row["id"]], "is_kept": (row["type"], row["id"]) in kept} for row in self.read_sql(sql).to_dicts()]
+        return sorted(found, key=lambda row: -row["nth"])
 
     def of_set(self, one: dict) -> dict:
         """The line of a set along its artists.

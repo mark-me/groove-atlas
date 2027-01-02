@@ -140,8 +140,15 @@ def road():
         sets = []
     asked, reader = request.args.get("set", type=int), Road(file_db)
     one = next((one for one in sets if one["id"] == asked), None)
-    found = reader.of_set(one) if one else reader.of_journey(_journey()[0])
-    return render_template("explorer/road.html", road=found, is_set=one is not None, sets=sets)
+    stops = [] if one else _journey()[0]
+    found = reader.of_set(one) if one else reader.of_journey(stops)
+    return render_template("explorer/road.html", road=found, is_set=one is not None, sets=sets, brought=reader.brought(stops))
+
+
+@blueprint.route("/brought")
+def brought():
+    """For the script: what goes when you begin a new log, with the albums that you came by and do not have."""
+    return render_template("explorer/begin_again.html", brought=Road(file_db).brought(_journey()[0])) if Stars(file_db).are_there() else abort(404)
 
 
 @blueprint.route("/sky")

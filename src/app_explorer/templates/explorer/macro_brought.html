@@ -1,0 +1,12 @@
+{% from 'macro_cards.html' import look_for_it with context -%}
+{# The albums of a journey that you do not have. On the road each leads to its stop on the map #}
+{% macro albums(brought, is_on_road) %}
+<ul class="brought">
+  {% for one in brought %}
+  <li>{% if is_on_road %}<button type="button" class="brought-album" data-stop="{{ one.nth - 1 }}">{% else %}<div class="brought-album">{% endif %}
+    <img src="{{ one.url_thumb or '/static/icons/vinyl-record.svg' }}" width="56" height="56" loading="lazy" alt="" />
+    <span><cite>{{ one.title }}</cite><small>{{ one.name }}{% if one.year %}, {{ one.year }}{% endif %} · stop {{ one.nth }}</small>{% if not one.is_yours %}<small>Nothing of theirs yet</small>{% endif %}</span>
+  {% if is_on_road %}</button>{% else %}</div>{% endif %}{{ look_for_it(one) }}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}

@@ -108,7 +108,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.25.0](../roadmap.md#v0250) | [Ways to who you have, and to who you do not](whose-ways.md) | Done | [#497](https://github.com/mark-me/groove-atlas/issues/497) |
 | [v0.25.0](../roadmap.md#v0250) | [Which ways?](which-ways.md) | Done | [#498](https://github.com/mark-me/groove-atlas/issues/498) |
 | [v0.25.0](../roadmap.md#v0250) | [Songs that others have too](shared-songs.md) | Planned | [#507](https://github.com/mark-me/groove-atlas/issues/507) |
-| [v0.25.0](../roadmap.md#v0250) | [What a journey brought](journey-brought.md) | Planned | [#499](https://github.com/mark-me/groove-atlas/issues/499) |
+| [v0.25.0](../roadmap.md#v0250) | [What a journey brought](journey-brought.md) | Done | [#499](https://github.com/mark-me/groove-atlas/issues/499) |
 | [v0.25.0](../roadmap.md#v0250) | [A page of their own for the galaxies](galaxies-page.md) | Planned | [#500](https://github.com/mark-me/groove-atlas/issues/500) |
 | [v0.25.0](../roadmap.md#v0250) | [The explorer in the menu](explorer-tab.md) | Planned | [#503](https://github.com/mark-me/groove-atlas/issues/503) |
 | [v0.25.0](../roadmap.md#v0250) | [Galactic Groove, the name of the explorer](galactic-groove.md) | Planned | [#509](https://github.com/mark-me/groove-atlas/issues/509) |
