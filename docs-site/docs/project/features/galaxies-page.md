@@ -6,7 +6,7 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Done | [#500](https://github.com/mark-me/groove-atlas/issues/500) | [A universe with an overview](universe.md) · [Explore from your own records](explorer.md) |
+| [v0.25.0](../changelog.md#v0250) | Released | [#500](https://github.com/mark-me/groove-atlas/issues/500) | [A universe with an overview](universe.md) · [Explore from your own records](explorer.md) |
 
 ## Why
 
@@ -34,25 +34,10 @@ What else the picture does has a place elsewhere: the search, what is close to a
 - **A card for the explorer on Home**. **Go on with your journey** stays as it is.
 - **The galaxies in the sky of the explorer**. First see whether you miss them there.
 
-## Done when
+## How it is built {#how}
 
-- [x] Home has no galaxies, and everything else is there in the same order, checked by a test
-- [x] **Galaxies** has all that the picture on Home did, with and without JavaScript, checked by a test
-- [x] An old address with `galaxy`, `album`, `artist`, `missed` or `until` leads to the same view on the new page, checked by a test
-- [x] Without galaxies there is no tab and Home says why, checked by a test
-- [x] The links of the year in records and of a career go to the new page, checked by a test
-- [x] Guests can open it, and nobody gets in without a login, checked by a test
-- [x] Home opens faster than before, measured after a start of the app
-- [x] The guide has a page for it, old links into the guide still work, and the screenshots are new
+- **The page** is `/galaxies`, with `galaxies_page` in `analytics/home.py`. An address of Home that has something of the galaxies leads there.
+- **The tab** is there when `Universe.are_there` says so. `tabs_of` counts the tabs after leaving some out, so one alone is not shown.
+- **The guide** has the page `galaxies.md`, and the headings of before are still in `home.md`, for who has an old link.
 
-## How it could be built {#how}
-
-No new load is needed.
-
-- **The route** `/galaxies` takes `galaxy`, `album`, `artist`, `missed` and `until` from `home`. With one of those `home` leads there with a redirect, with the same query. `q`, `kind`, `another` and `find` stay at Home.
-- **`first_page` in `analytics/home.py`** keeps the cards, and the picture with `look` goes into a function of its own. `needs_load` is for both.
-- **The templates**: `#about-universe` and the include of `universe.html` move from `home.html`. Addresses that begin with `/?` are in `universe.html`, `home.html`, `universe.js` and `look.py`, and `url_for('home', galaxy=…)` in `year_in_records.html` and `people/career.html`. Look for both.
-- **The styles**: `#found:not(:empty) ~ #universe` in `style.css` hides the picture during a search. The rest of `.first` is for the search and the picture together.
-- **The menu**: a second `Tab` in the part Home of `navigation.py`, and `galaxies` in `TABS_WITH` of `app.py`. `tabs_of` looks at how many tabs a part has before it leaves some out, so without galaxies Home would show one tab alone: count after.
-- **For guests** the page has to be on the list of what they may open, as everything that is not is closed.
-- **The guide**: the part on the universe in `home.md` becomes a page `galaxies.md`. `GUIDE` and the texts behind a **?** in `navigation.py` point to it. Keep the headings of `home.md` that other pages link to, or change those links.
+The [developer guide](../../developer/web-app.md) has the rest.

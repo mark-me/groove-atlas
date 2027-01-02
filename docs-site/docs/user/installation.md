@@ -68,7 +68,7 @@ docker compose up -d
 - **Guests** do not see it: it waits for you.
 - **After your first installation** there is none, as everything is new then. Nor after going back to an older version.
 
-`latest` is the newest release. To stay on one, put its version in `docker-compose.yml`, such as `ghcr.io/mark-me/groove-atlas:0.24.0`; the [versions](https://github.com/mark-me/groove-atlas/pkgs/container/groove-atlas) are on GitHub. A restart interrupts a load that is running; it [goes on](connect-discogs.md#resume) by itself afterwards.
+`latest` is the newest release. To stay on one, put its version in `docker-compose.yml`, such as `ghcr.io/mark-me/groove-atlas:0.25.0`; the [versions](https://github.com/mark-me/groove-atlas/pkgs/container/groove-atlas) are on GitHub. A restart interrupts a load that is running; it [goes on](connect-discogs.md#resume) by itself afterwards.
 
 ### From before v0.17.0 {#to-docker-folder}
 

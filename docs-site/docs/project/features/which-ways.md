@@ -6,7 +6,7 @@ icon: lucide/signpost
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Done | [#498](https://github.com/mark-me/groove-atlas/issues/498) | [Explore from your own records](explorer.md) · [Ways to who you have](whose-ways.md) |
+| [v0.25.0](../changelog.md#v0250) | Released | [#498](https://github.com/mark-me/groove-atlas/issues/498) | [Explore from your own records](explorer.md) · [Ways to who you have](whose-ways.md) |
 
 ## Why
 
@@ -37,21 +37,10 @@ Tried on 120 albums of one collection, half of them by artists that are not in i
 - **A choice by genre or by years**. One choice that always gives something is enough to begin with.
 - **The same for See it all**: there you can already see who is lit.
 
-## Done when
+## How it is built {#how}
 
-- [x] With **New to me** no way goes to an artist you have, and with **To my own** each one does, checked by a test
-- [x] The step of a course is there with each choice, checked by a test
-- [x] Someone on hundreds of albums does not hide the few that fit, checked by a test
-- [x] The choice stays after a flight and after the browser was closed, and **Other ways** keeps to it
-- [x] Without a way it says so, and how to go on, checked by a test
-- [x] It works without JavaScript, with the keyboard, and at 360 pixels wide
-- [x] The guide has it
+- **`Ways.from_album`** gets `only`, a key of `ONLY`. Each question to the database keeps to it before it takes a few of many, as those few could all be of the other kind.
+- **The choice** is in the cookie `explorer-only` of `/explore`, which the answer to one of the three links sets. So it works without JavaScript too, and the address does not have it.
+- **Choosing one** is no stop: the same place is asked for again.
 
-## How it could be built {#how}
-
-No new load is needed.
-
-- **`Ways.from_album`** gets `only`: `mine`, `new` or None. `_Search` keeps to it in `_rows`, `_home` and `_shared`.
-- **In `_rows` it goes before the count**: `QTY_EACH` albums of each person are looked at, so filter on `star.qty_own` first. `qty_albums` stays that of all their albums, as the score uses it. `_shared` has the same: filter before chance picks one.
-- **A cookie** `explorer-only` for `/explore` holds the choice, so the server has it with each place, without the address. Without JavaScript the buttons are links with `only` in the address, and the answer sets the cookie. An unknown value is **All ways**.
-- **Choosing one** is no stop: ask for the same place again, with the focus on the heading, as `steer` does for a course.
+The [developer guide](../../developer/web-app.md) has the rest.
