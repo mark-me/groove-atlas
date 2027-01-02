@@ -217,3 +217,11 @@ export function projected(matrix, [x, y, z], width, height) {
         deep,
     ];
 }
+
+// Where a line from a place in view to another one is going on the screen, in pixels: to that place, or when that is behind
+// the ship to the point where the line passes it. That is how the lines are drawn too: sky_picture.js
+export function lineTo(matrix, from, to, width, height) {
+    const near = projected(matrix, from, width, height)[2], deep = projected(matrix, to, width, height)[2], least = .1;
+    const part = deep < least && near > least ? (near - least) / (near - deep) : 1;
+    return projected(matrix, from.map((value, axis) => value + (to[axis] - value) * part), width, height).slice(0, 2);
+}

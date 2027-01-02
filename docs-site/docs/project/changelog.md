@@ -21,6 +21,10 @@ What changed for who uses the app, the newest first.
 - The galaxies have [a page of their own](../user/galaxies.md), the tab **Galaxies** next to Home. Home opens faster, with the search and what there is today. An address of a galaxy that you kept leads there ([#500](https://github.com/mark-me/groove-atlas/issues/500)).
 - In [the sky of the explorer](../user/explorer.md#sky) you see where a way goes: a broad cream line leads to an artist you have, and a thin blue-grey one to an artist you do not have. The names there have no number any more. The number is a key of your keyboard, and is now only in the panel, drawn as a key ([#497](https://github.com/mark-me/groove-atlas/issues/497)).
 
+### 🩹 Fixed
+
+- In the sky of the explorer, the name of a way to a star behind you is now where its line leaves the screen. It was on the other side ([#502](https://github.com/mark-me/groove-atlas/issues/502)).
+
 ## 📦 v0.24.0 {#v0240}
 
 <span class="md-tag">Release</span>
