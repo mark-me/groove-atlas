@@ -318,10 +318,13 @@ def _way_here(ways: Ways, to: dict, last: dict | None) -> dict | None:
     if came["person"] is not None and came["tie"]["did"][1] == "credit" and (there := _did_there(to, came["person"])):
         tie = came["tie"] | {"did": [came["tie"]["did"][0], there["did"]], "there": {"title": there["title"], "qty": there["qty"]}}
         came |= {"tie": tie} | reasons(came["near"], tie)
-    is_other = last and last["star"] == at["id_star"] and (last["type"], last["id"]) != (at["type"], at["id_album"])
-    return {name: came[name] for name in ("kind", "near", "tie", "why", "also")} | {
-        "at": _kept(at) | ({"also_by": at["name"]} if is_other else {}), "to": _kept(to),
-    }
+    begins = _kept(at)
+    if last and last["star"] == to["id_star"]:
+        # You are there already, and Discogs told more since: the way began where it did
+        begins |= {"also_by": by} if (by := last.get("at", {}).get("also_by")) else {}
+    elif last and last["star"] == at["id_star"] and (last["type"], last["id"]) != (at["type"], at["id_album"]):
+        begins["also_by"] = at["name"]
+    return {name: came[name] for name in ("kind", "near", "tie", "why", "also")} | {"at": begins, "to": _kept(to)}
 
 
 def _for_the_sky(found: dict, ways: list, road: list) -> dict:
