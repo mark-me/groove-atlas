@@ -84,7 +84,7 @@ export class Road {
         }
         const qty = this.stops.filter(one => one.place === stop.place).length;
         const words = element('span');
-        words.append(element('b', stop.name), element('small', isHere && !this.isSet ? 'You are here' : stop.why), element('small', stop.title));
+        words.append(element('b', stop.name), element('small', isHere && !this.isSet ? 'You are here' : stop.why), ...(stop.says ? [element('small', `“${stop.says}”`)] : []), element('small', stop.title));
         if (qty > 1) words.append(element('small', this.isSet ? `${qty} tracks from here` : `You were here ${qty} times`));
         // For who has no mouse the same two are below the list
         const go = () => isHere ? this.close(true) : this.fly(stop, this.isSet);

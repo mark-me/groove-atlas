@@ -3,13 +3,15 @@
 from flask import Blueprint, Response, abort, current_app, jsonify, make_response, redirect, render_template, request, url_for
 
 from app_explorer.analytics.course import Course
-from app_explorer.analytics.reasons import shown
+from app_explorer.analytics.credited import on_album
+from app_explorer.analytics.own_way import next_lines, says
+from app_explorer.analytics.reasons import reasons, shown
 from app_explorer.analytics.road import Road
 from app_explorer.analytics.sky import Sky
 from app_explorer.analytics.sound import Sound
 from app_explorer.analytics.stars import Stars
 from app_explorer.analytics.ways import KINDS, ONLY, QTY_WAYS, Ways
-from app_explorer.asked_albums import album_at_discogs
+from app_explorer.asked_albums import album_at_discogs, told_before
 from app_explorer.course import CourseError, follow, load_course, set_course
 from app_explorer.journey import JourneyError, add_stop, begin_again, load_journey
 from app_explorer.login import is_guest
@@ -73,7 +75,7 @@ def place(type_album: str, id_album: int):
     """An album at its star, with the ways on. With POST it becomes a stop of the logbook.
 
     The address can have how you came: the `kind` of way, the `person` who ties the two records or the `name` of what does, and the album
-    it started `at`. What it says of that is worked out again. `again` is how many times other ways were asked for, and `only` which ways
+    it started `at`. What it says of that is worked out again. Or the `line` that was said when there was no reason. `again` is how many times other ways were asked for, and `only` which ways
     this browser wants from now on.
     """
     stars, ways = Stars(file_db), Ways(file_db)
@@ -109,7 +111,7 @@ def place(type_album: str, id_album: int):
         leads = [way, *(one for one in leads if one["id_star"] != way["id_star"])][:QTY_WAYS]
     answer = make_response(render_template(
         "explorer/place_alone.html" if is_part() else "explorer/place.html",
-        **found, sky=_for_the_sky(found, leads, stars.road(stops)) | {"course": course["places"] if course else []}, course=course,
+        **found, sky=_for_the_sky(found, leads, stars.road(stops)) | {"course": course["places"] if course else [], "lines": next_lines(stops, request.args.get("line"))}, course=course,
         came=came or (shown[0] if is_last and shown[0]["why"] else None),
         ways=leads, only=only, has_others=has_others, songs=ways.songs(found["album"], shared),
         has_road=len({stop["star"] for stop in stops}) > 1, again=again, log=shown, qty_stops=len(stops), is_last=is_last, wrong=wrong,
@@ -186,12 +188,21 @@ def light(nth: int):
 def sound(type_album: str, id_album: int):
     """For the script: the tracks of a place, as `Sound.at` gives them.
 
-    The address can have the `person` who ties it to the album before, and `album` when the album itself was chosen.
+    The address can have the `person` who ties it to the album before, and `album` when the album itself was chosen. With it goes whether the answer of Discogs
+    `tells` what that person did there, as the place then has another sentence.
     """
     album = Ways(file_db).album(type_album, id_album) if Stars(file_db).table_exists("star") else None
     if album is None:
         abort(404)
-    return jsonify({"tracks": Sound(file_db, _ask_videos).at(album, request.args.get("person", type=int), "album" in request.args)})
+    person = request.args.get("person", type=int)
+    tracks = Sound(file_db, _ask_videos).at(album, person, "album" in request.args)
+    return jsonify({"tracks": tracks, "tells": _did_there(album, person) is not None})
+
+
+def _did_there(album: dict, person: int | None) -> dict | None:
+    """What someone did on an album that you do not have, when Discogs was asked for it already. Of your own the app knows it."""
+    told = None if album["is_own"] else told_before(album["type"], album["id_album"])
+    return on_album(told["credits"].get(person)) if told else None
 
 
 def _ask_videos(type_album: str, id_album: int) -> list | None:
@@ -201,8 +212,8 @@ def _ask_videos(type_album: str, id_album: int) -> list | None:
 
 @blueprint.route("/star/<int:id_star>", methods=["GET", "POST"])
 def star(id_star: int):
-    """Leads to an album of a star, with the `kind` in the address."""
-    return _lead_to(Stars(file_db).first_album(id_star), kind=request.args.get("kind"))
+    """Leads to an album of a star, with the `kind` and the `line` in the address."""
+    return _lead_to(Stars(file_db).first_album(id_star), kind=request.args.get("kind"), line=request.args.get("line"))
 
 
 @blueprint.route("/artist/<int:id_artist>")
@@ -304,10 +315,16 @@ def _way_here(ways: Ways, to: dict, last: dict | None) -> dict | None:
     came = ways.tie(kind, request.args.get("person", type=int), at, to, request.args.get("name")) if at else None
     if came is None:
         return None
-    is_other = last and last["star"] == at["id_star"] and (last["type"], last["id"]) != (at["type"], at["id_album"])
-    return {name: came[name] for name in ("kind", "near", "tie", "why", "also")} | {
-        "at": _kept(at) | ({"also_by": at["name"]} if is_other else {}), "to": _kept(to),
-    }
+    if came["person"] is not None and came["tie"]["did"][1] == "credit" and (there := _did_there(to, came["person"])):
+        tie = came["tie"] | {"did": [came["tie"]["did"][0], there["did"]], "there": {"title": there["title"], "qty": there["qty"]}}
+        came |= {"tie": tie} | reasons(came["near"], tie)
+    begins = _kept(at)
+    if last and last["star"] == to["id_star"]:
+        # You are there already, and Discogs told more since: the way began where it did
+        begins |= {"also_by": by} if (by := last.get("at", {}).get("also_by")) else {}
+    elif last and last["star"] == at["id_star"] and (last["type"], last["id"]) != (at["type"], at["id_album"]):
+        begins["also_by"] = at["name"]
+    return {name: came[name] for name in ("kind", "near", "tie", "why", "also")} | {"at": begins, "to": _kept(to)}
 
 
 def _for_the_sky(found: dict, ways: list, road: list) -> dict:
@@ -351,4 +368,6 @@ def _stop(album: dict, came: dict | None) -> dict:
         stop |= {name: came[name] for name in ("tie", "at", "to")}
         if came["near"]:
             stop["near"] = came["near"]
+    elif says(stop["kind"], request.args.get("line")):
+        stop["line"] = request.args["line"]
     return stop

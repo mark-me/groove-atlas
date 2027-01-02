@@ -34,7 +34,7 @@ def test_a_password_closes_every_address(web, closed):
     assert closed.get(NOWHERE).status_code == 401
 
 
-def test_what_is_open_says_nothing_about_the_collection():
+def test_what_is_open_says_nothing_about_the_collection(app_dir):
     from app_explorer.login import OPEN
 
     assert OPEN == {"static", "login.page", "serve_manifest", "serve_sw", "offline"}

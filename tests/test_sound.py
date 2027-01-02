@@ -249,6 +249,7 @@ def test_a_place_without_a_track_is_silent(node):
 def universe(load, monkeypatch):
     """Solo (5) has release 14, and is on albums by others."""
     rows = [fake_discogs._by_solo(300 + n, f"Album {n}", role="Appearance", artist=f"Dark {n}", has=10 + n) for n in range(4)]
+    rows.append(fake_discogs._by_solo(400, "Second", role="Appearance", artist="Dark 0", has=5))
     monkeypatch.setattr(fake_discogs, "LISTS", {5: rows})
     monkeypatch.setattr(fake_discogs, "DISCOGRAPHY", rows)
     load(14)
@@ -322,7 +323,7 @@ def test_the_list_of_best_known_tracks_comes_first(universe, client, videos, ask
     assert [track["id"] for track in tracks(client, "master/114")][:3] == ["ddddddddddd", "ccccccccccc", "aaaaaaaaaaa"]
 
 
-def test_every_artist_on_the_list_has_a_track():
+def test_every_artist_on_the_list_has_a_track(app_dir):
     from app_explorer.analytics.sound import _best_known
 
     best = _best_known()
@@ -394,3 +395,54 @@ def test_a_page_does_not_wait_long_for_discogs(app_dir, monkeypatch):
     assert not any(client.backoff_enabled for client in clients) and clients[0]._fetcher.client.resource_owner_key == "its token"
     discogs.use_keys(None, None)
     assert discogs.album("master", 1) is None and len(clients) == 3
+
+
+def test_what_discogs_tells_on_the_way_is_said_after_landing_and_kept(universe, client, asked, app_dir):
+    import yaml
+
+    ask = {"X-Groove-Atlas": "1"}
+    asked.answer = {"videos": [], "tracklist": [
+        {"position": str(nth), "title": title, "extraartists": [{"id": 5, "name": "Solo", "role": "Written-By"}]} for nth, title in enumerate(("Misty", "Later"), 1)
+    ]}
+    client.post("/explore/master/114?kind=start", headers=ask)
+    way = "/explore/master/301?kind=person&person=5&at=master-114"
+
+    # Before the answer, and after it. The stop is the same one
+    first = client.post(way, headers=ask).text
+    sound = client.get("/explore/sound/master/301?person=5").json
+    then = client.post(way, headers=ask).text
+    stops = yaml.safe_load((app_dir / "journey.yml").read_text())
+
+    assert "Solo wrote" not in first and sound["tells"] is True
+    said = "Solo wrote “Misty” and 1 more on this record"
+    assert then.count(said) == 2 and asked == [("master", 301)]
+    assert len(stops) == 2 and stops[1]["tie"]["did"] == ["made", "wrote"] and stops[1]["tie"]["there"] == {"title": "Misty", "qty": 2}
+    # Another album there leaves it as it is, and opening it again asks nothing
+    client.post("/explore/master/302?kind=chosen", headers=ask)
+    assert said in client.get("/explore/road", headers=ask).text and len(asked) == 1
+
+
+def test_a_late_answer_keeps_that_the_way_began_at_another_album(universe, client, asked, app_dir):
+    import yaml
+
+    ask = {"X-Groove-Atlas": "1"}
+    asked.answer = {"videos": [], "tracklist": [{"position": "1", "title": "Misty", "extraartists": [{"id": 5, "name": "Solo", "role": "Written-By"}]}]}
+    client.post("/explore/master/400?kind=start", headers=ask)
+    way = "/explore/master/301?kind=person&person=5&at=master-300"
+
+    first = client.post(way, headers=ask).text
+    client.get("/explore/sound/master/301?person=5")
+    then = client.post(way, headers=ask).text
+    stop = yaml.safe_load((app_dir / "journey.yml").read_text())[-1]
+
+    assert "also by Dark 0" in first and "also by Dark 0" in then
+    assert stop["at"]["also_by"] == "Dark 0" and stop["tie"]["there"] == {"title": "Misty", "qty": 1}
+
+
+@pytest.mark.parametrize("answer", [None, {}, {"tracklist": [{"title": "Misty", "extraartists": [{"id": 9, "role": "Guitar"}, {"id": 5, "role": "Photography By"}]}]}])
+def test_without_an_answer_about_them_the_sentence_stays(universe, client, asked, answer):
+    asked.answer = answer
+    sound = client.get("/explore/sound/master/301?person=5").json
+
+    assert sound["tells"] is False
+    assert "Solo is named on a record by" in client.get("/explore/master/301?kind=person&person=5&at=master-114").text
