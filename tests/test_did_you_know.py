@@ -94,7 +94,8 @@ def test_each_kind_gives_the_number_of_its_page(shelf, finds, client, web, monke
 
     found = finds()
 
-    texts = {kind: [find["text"] for find in some] for kind, some in found.items()}
+    # As many albums each, so the database gives them in any order
+    texts = {kind: sorted(find["text"] for find in some) for kind, some in found.items()}
     plays_on = "plays on six of your albums by others, and you have none under their own name."
     assert texts == {
         "song": ["You have “Night And Day” by six artists."],
