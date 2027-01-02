@@ -190,7 +190,7 @@ main .explorer-album h2::before {
     border-color: var(--groove-yellow);
 }
 
-:is(.way, .explorer-found a, .explorer-found button, .explorer-planets a, .explorer-log summary):focus-visible {
+:is(.way, .explorer-found a, .explorer-found button, .explorer-planets a, .explorer-log summary, .explorer-songs summary):focus-visible {
     outline: 3px solid #FFFFFF;
     outline-offset: 2px;
 }
@@ -252,10 +252,34 @@ main .explorer-album h2::before {
     border-top: 1px solid var(--groove-line);
 }
 
-.explorer-log summary {
+.explorer-log summary,
+.explorer-songs summary {
     min-height: 2.75rem;
     padding-top: .625rem;
     font-weight: 600;
+}
+
+.explorer-songs {
+    margin: .5rem 0;
+}
+
+.explorer-songs small {
+    color: var(--bs-secondary-color);
+}
+
+.explorer-songs ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.explorer-songs li {
+    padding: .5rem 0;
+    border-top: 1px solid var(--groove-line);
+}
+
+.explorer-songs .explorer-buttons {
+    margin: .25rem 0 0;
 }
 
 .explorer-log li {

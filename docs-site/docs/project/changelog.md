@@ -14,6 +14,7 @@ What changed for who uses the app, the newest first.
 
 - Choose [which ways](../user/explorer.md#ways) the explorer shows: **All ways**, only what is **New to me**, or only **To my own** artists ([#498](https://github.com/mark-me/groove-atlas/issues/498)).
 - [What a journey brought](../user/explorer.md#brought): **New to you**, on the road travelled, shows the albums where you landed and that you do not have. **Begin a new log** says how many of those are not on your list yet, before they are gone ([#499](https://github.com/mark-me/groove-atlas/issues/499)).
+- [Songs that others have too](../user/explorer.md#songs): at an album in the explorer, each of its songs that another artist of yours has too, with a way to all of them ([#507](https://github.com/mark-me/groove-atlas/issues/507)).
 - [The explorer](../user/explorer.md#leave) is a tab of Home, also for guests. Without a journey you choose there who to leave from, and with one you go on where you were ([#503](https://github.com/mark-me/groove-atlas/issues/503)).
 
 ### 🔄 Changed

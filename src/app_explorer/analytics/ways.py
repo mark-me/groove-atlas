@@ -10,7 +10,7 @@ from app_explorer.roles import plays, wrote
 from db_operations import DBStorage
 
 from .keep import keep
-from .reasons import is_played, nearness, reasons, shown, signal
+from .reasons import in_words, is_played, nearness, reasons, shown, signal
 from .studios import RECORDED
 
 QTY_WAYS = 5
@@ -29,6 +29,8 @@ SIGNALS, SIGNAL_HAS = 12, 8
 # In which order the ways are told
 ORDER = {"course": -1, "person": 0, "song": 1, "studio": 1, "label": 1, "home": 2, "signal": 3}
 KINDS = tuple(ORDER)
+# So many artists of a song that others have too
+QTY_ARTISTS = 6
 # Which stars the ways may lead to: those of artists you have, or the others
 ONLY = {"mine": True, "new": False}
 
@@ -44,7 +46,7 @@ class Ways(DBStorage):
         sql = f"SELECT {SQL_TO} FROM star_album a INNER JOIN star s USING (id_star) WHERE a.type = :type AND a.id_album = :id"
         return next(iter(self.read_sql(sql, type=type_album, id=id_album).to_dicts()), None)
 
-    def from_album(self, here: dict, before: list = (), again: int = 0, only: str | None = None) -> list:
+    def from_album(self, here: dict, before: list = (), again: int = 0, only: str | None = None, shared: list | None = None) -> list:
         """The ways on from an album.
 
         Chance has a part in it, or it would always be the same five. That of one album is the same until `again` changes,
@@ -55,6 +57,7 @@ class Ways(DBStorage):
             before (list): The stars of the journey so far, the last one at the end.
             again (int): How many times other ways were asked for.
             only (str | None): A key of `ONLY`, for ways to those stars alone.
+            shared (list | None): What `shared` gives for this album, when that was asked already.
 
         Returns:
             list: The ways, each to another artist: where it leads to, as `album` gives it, its `kind`, a key of `ORDER`,
@@ -62,10 +65,11 @@ class Ways(DBStorage):
                 same artist, the ties `near` and `tie`, and the sentences `why`, `also` and, when it `is_hidden`, the `hint`.
         """
         before, found = list(before)[-BEFORE:], []
+        shared = self.shared(here) if shared is None else shared
         # In a small universe everyone can have been there lately, and then back is a way too
         for lately in (before[-LATELY:], []):
             chance = random.Random(f"{here['type']}/{here['id_album']}/{again}")
-            found = found or _Search(self, here, chance, {here["id_star"], *lately}, set(before), ONLY.get(only)).run()
+            found = found or _Search(self, here, chance, {here["id_star"], *lately}, set(before), ONLY.get(only), shared).run()
         self._add_reasons(here, found)
         found = [way for way in found if way["why"]]
         return sorted(found, key=lambda way: ORDER[way["kind"]])
@@ -92,7 +96,7 @@ class Ways(DBStorage):
                 return None
             way["did"] = did
         else:
-            shared = [row for row in self._shared(at, {}) if row["kind"] == kind and _key(row) == _key(to)]
+            shared = [row for row in self.shared(at) if row["kind"] == kind and _key(row) == _key(to)]
             if not shared:
                 return None
             way["tie"] = _shared_tie(next((row for row in shared if row["name_shared"] == name), shared[0]), at, to)
@@ -122,27 +126,57 @@ class Ways(DBStorage):
         sql = f"SELECT type, id_album, id_artist, kind FROM star_tie WHERE (type, id_album) IN ({_listed(albums)}) AND id_artist IN ({_ids(people)})"
         return {(_key(row), row["id_artist"]): row["kind"] for row in self.read_sql(sql).to_dicts()}
 
-    def _shared(self, here: dict, without) -> list:
-        """The albums of others with a song, a studio or a label of this one. Only records of yours have those."""
+    def songs(self, here: dict, shared: list) -> list:
+        """The songs of an album that others of your artists have too, each with a way to all of those.
+
+        Args:
+            here (dict): The album, as `album` gives it.
+            shared (list): What `shared` gives for it.
+
+        Returns:
+            list: The songs in the order of the record, each with its `name`, its `key`, how many artists there are besides those (`qty_more`), and
+                the `artists` by name. Of each that is their album with the song that most people have, as `album` gives it, with what
+                a way has: the `kind`, the `person`, where it starts `at`, the `tie` and the sentence `why`.
+        """
+        found = defaultdict(dict)
+        for row in shared:
+            if row["kind"] == "song":
+                stars = found[row["place_song"], row["name_shared"], row["key_song"]]
+                if row["id_star"] not in stars or row["qty_has"] > stars[row["id_star"]]["qty_has"]:
+                    stars[row["id_star"]] = row
+        songs = []
+        for (_, name, key), stars in sorted(found.items()):
+            artists = []
+            for row in sorted(stars.values(), key=lambda row: (row["name"].casefold(), row["id_star"]))[:QTY_ARTISTS]:
+                tie = _shared_tie(row, here, row)
+                artists.append(row | {"person": None, "at": here, "tie": tie, "why": in_words(tie)})
+            songs.append({"name": name, "key": key, "artists": artists, "qty_more": len(stars) - len(artists)})
+        return songs
+
+    def shared(self, here: dict) -> list:
+        """The albums of others with a song, a studio or a label of this one (`name_shared`). Only records of yours have those.
+
+        A song has its place on this album and its key too: `place_song` and `key_song`.
+        """
         if not here["is_own"]:
             return []
         parts = []
         if self.table_exists("song_track"):
             parts.append("""
-                SELECT 'song' AS kind, s.title AS name, b.type, b.id_album, one.is_known AND two.is_known AS is_known
+                SELECT 'song', s.title, b.type, b.id_album, one.is_known AND two.is_known, one.place, s.key
                 FROM song_track one INNER JOIN mine ON mine.id_release = one.id_release INNER JOIN song s ON s.id_song = one.id_song
                 INNER JOIN song_track two ON two.id_song = one.id_song INNER JOIN own b ON b.id_release = two.id_release
             """)
         if self.table_exists("release_companies"):
             parts.append(f"""
-                SELECT 'studio', MIN(two.name_company), b.type, b.id_album, true
+                SELECT 'studio', MIN(two.name_company), b.type, b.id_album, true, NULL, NULL
                 FROM release_companies one INNER JOIN mine ON mine.id_release = one.id_release
                 INNER JOIN release_companies two ON two.id_company = one.id_company AND two.role IN {RECORDED}
                 INNER JOIN own b ON b.id_release = two.id_release
                 WHERE one.id_company > 0 AND one.role IN {RECORDED} GROUP BY two.id_company, b.type, b.id_album
             """)
         parts.append(f"""
-            SELECT 'label', MIN(two.name_label), b.type, b.id_album, true
+            SELECT 'label', MIN(two.name_label), b.type, b.id_album, true, NULL, NULL
             FROM release_labels one INNER JOIN mine ON mine.id_release = one.id_release
             INNER JOIN release_labels two ON two.id_label = one.id_label INNER JOIN own b ON b.id_release = two.id_release
             WHERE one.id_label > 0 AND one.name_label NOT ILIKE 'not on label%' AND one.id_label IN (
@@ -150,13 +184,14 @@ class Ways(DBStorage):
             ) GROUP BY two.id_label, b.type, b.id_album
         """)
         sql = f"""
-            WITH own AS {SQL_STAR_ALBUM}, mine AS (SELECT id_release FROM own WHERE type = :type AND id_album = :id), shared AS ({' UNION ALL '.join(parts)})
-            SELECT shared.kind, shared.name AS name_shared, BOOL_OR(shared.is_known) AS is_known, {SQL_TO}
+            WITH own AS {SQL_STAR_ALBUM}, mine AS (SELECT id_release FROM own WHERE type = :type AND id_album = :id),
+            shared (kind, name, type, id_album, is_known, place, key) AS ({' UNION ALL '.join(parts)})
+            SELECT shared.kind, shared.name AS name_shared, BOOL_OR(shared.is_known) AS is_known,
+                MIN(shared.place) AS place_song, ARG_MIN(shared.key, shared.place) AS key_song, {SQL_TO}
             FROM shared INNER JOIN star_album a USING (type, id_album) INNER JOIN star s USING (id_star)
             WHERE a.id_star != :id_star GROUP BY ALL ORDER BY shared.kind, name_shared, a.type, a.id_album
         """
-        rows = self.read_sql(sql, type=here["type"], id=here["id_album"], id_star=here["id_star"]).to_dicts()
-        return [row for row in rows if row["id_star"] not in without]
+        return self.read_sql(sql, type=here["type"], id=here["id_album"], id_star=here["id_star"]).to_dicts()
 
     def _add_reasons(self, here: dict, ways: list) -> None:
         """Adds what ties them, and the sentences."""
@@ -239,9 +274,9 @@ class Ways(DBStorage):
 class _Search:
     """One search for ways. It keeps which artists have one, as each way leads to another."""
 
-    def __init__(self, ways: Ways, here: dict, chance: random.Random, used: set, lately: set, is_yours: bool | None) -> None:
+    def __init__(self, ways: Ways, here: dict, chance: random.Random, used: set, lately: set, is_yours: bool | None, shared: list) -> None:
         self.ways, self.here, self.chance, self.used, self.lately = ways, here, chance, used, lately
-        self.found, self.told = [], set()
+        self.shared, self.found, self.told = shared, [], set()
         # For SQL, before it takes a few of many: those could all be of the other kind
         self.is_yours, self.fits = is_yours, "true" if is_yours is None else f"s.qty_own {'>' if is_yours else '='} 0"
 
@@ -328,8 +363,8 @@ class _Search:
     def _shared(self) -> None:
         """One way by a song, a studio or a label."""
         by = defaultdict(list)
-        for row in self.ways._shared(self.here, self.used):
-            if self.is_yours in (None, row["is_yours"]):
+        for row in self.shared:
+            if row["id_star"] not in self.used and self.is_yours in (None, row["is_yours"]):
                 by[row["kind"], row["name_shared"]].append(row)
         if by:
             row = self.chance.choice(by[self.chance.choice(list(by))])

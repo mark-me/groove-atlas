@@ -151,6 +151,30 @@ def test_the_choice_of_ways_stays_in_this_browser(universe, client, log, app_dir
     assert len(_names(client.get("/explore/master/301?only=all").text)) > 1 and len(_names(client.get("/explore/master/301").text)) > 1
 
 
+def test_a_song_that_others_have_too_is_a_way_to_them(records, client, fly, log):
+    # The made-up records have the titles of their tracks in common
+    records((21, [1], ["Rock"], []), (22, [5], ["Rock"], []))
+    # Also when you only want to see who you do not have
+    page = fly("/explore/master/121?kind=start&only=new")
+
+    songs = re.search(r'<details class="explorer-songs".*?</details>', page, re.S)[0]
+    assert " open" not in songs.split(">")[0] and "Songs here that others have too" in songs
+    address, name = re.search(r'href="([^"]*kind=song[^"]*)">(.*?)</a>', songs).groups()
+    there = fly(address.replace("&amp;", "&"))
+
+    assert name == star(there) == "Solo"
+    assert re.search(r'class="explorer-why">The Duo and Solo both (recorded the song|have a track called) “', there)
+    assert log()[-1]["kind"] == "song" and log()[-1]["tie"]["by"] == ["The Duo", "Solo"]
+
+
+def test_without_a_song_of_others_there_is_no_line_for_them(universe, client, fly):
+    yours = fly(START)
+    other = fly(ways(yours)[0])
+
+    assert "You do not have it" in other
+    assert "explorer-songs" not in yours + other
+
+
 def test_what_is_no_choice_is_all_ways(universe, client):
     client.set_cookie("explorer-only", "nonsense", path="/explore")
 
