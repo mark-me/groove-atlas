@@ -394,3 +394,37 @@ def test_a_page_does_not_wait_long_for_discogs(app_dir, monkeypatch):
     assert not any(client.backoff_enabled for client in clients) and clients[0]._fetcher.client.resource_owner_key == "its token"
     discogs.use_keys(None, None)
     assert discogs.album("master", 1) is None and len(clients) == 3
+
+
+def test_what_discogs_tells_on_the_way_is_said_after_landing_and_kept(universe, client, asked, app_dir):
+    import yaml
+
+    ask = {"X-Groove-Atlas": "1"}
+    asked.answer = {"videos": [], "tracklist": [
+        {"position": str(nth), "title": title, "extraartists": [{"id": 5, "name": "Solo", "role": "Written-By"}]} for nth, title in enumerate(("Misty", "Later"), 1)
+    ]}
+    client.post("/explore/master/114?kind=start", headers=ask)
+    way = "/explore/master/301?kind=person&person=5&at=master-114"
+
+    # Before the answer, and after it. The stop is the same one
+    first = client.post(way, headers=ask).text
+    sound = client.get("/explore/sound/master/301?person=5").json
+    then = client.post(way, headers=ask).text
+    stops = yaml.safe_load((app_dir / "journey.yml").read_text())
+
+    assert "Solo wrote" not in first and sound["tells"] is True
+    said = "Solo wrote “Misty” and 1 more on this record"
+    assert then.count(said) == 2 and asked == [("master", 301)]
+    assert len(stops) == 2 and stops[1]["tie"]["did"] == ["made", "wrote"] and stops[1]["tie"]["there"] == {"title": "Misty", "qty": 2}
+    # Another album there leaves it as it is, and opening it again asks nothing
+    client.post("/explore/master/302?kind=chosen", headers=ask)
+    assert said in client.get("/explore/road", headers=ask).text and len(asked) == 1
+
+
+@pytest.mark.parametrize("answer", [None, {}, {"tracklist": [{"title": "Misty", "extraartists": [{"id": 9, "role": "Guitar"}, {"id": 5, "role": "Photography By"}]}]}])
+def test_without_an_answer_about_them_the_sentence_stays(universe, client, asked, answer):
+    asked.answer = answer
+    sound = client.get("/explore/sound/master/301?person=5").json
+
+    assert sound["tells"] is False
+    assert "Solo is named on a record by" in client.get("/explore/master/301?kind=person&person=5&at=master-114").text

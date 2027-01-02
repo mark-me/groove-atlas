@@ -19,6 +19,7 @@ What changed for who uses the app, the newest first.
 
 ### 🔄 Changed
 
+- [The sentences of the explorer](../user/explorer.md#ways) say more. Of who is only named on a record, you read who they are by what they do on yours, and after landing what they did there when Discogs tells. A band is spoken of as a band. And when you go [your own way](../user/explorer.md#own-way), there is a line for the occasion ([#515](https://github.com/mark-me/groove-atlas/issues/515)).
 - [The explorer](../user/explorer.md) has a name: **Galactic Groove**. The app is still Groove Atlas, and the tab is still **Explorer** ([#509](https://github.com/mark-me/groove-atlas/issues/509)).
 - The galaxies have [a page of their own](../user/galaxies.md), the tab **Galaxies** next to Home. Home opens faster, with the search and what there is today. An address of a galaxy that you kept leads there ([#500](https://github.com/mark-me/groove-atlas/issues/500)).
 - In [the sky of the explorer](../user/explorer.md#sky) you see where a way goes: a broad cream line leads to an artist you have, and a thin blue-grey one to an artist you do not have. The names there have no number any more. The number is a key of your keyboard, and is now only in the panel, drawn as a key ([#497](https://github.com/mark-me/groove-atlas/issues/497)).

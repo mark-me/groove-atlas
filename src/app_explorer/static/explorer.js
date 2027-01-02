@@ -44,6 +44,8 @@ function say(text) {
 // Gives the page what is at an address. Only then it becomes a stop, if that is what was chosen: of two quick
 // choices the first is none. With a `trip` the ship flies there, and the page is asked for meanwhile
 async function go(address, isStop, focus, trip = null) {
+    // The logbook keeps which line was said
+    if (trip?.line?.key) address += `&line=${trip.line.key}`;
     const nth = ++chosen;
     // It makes room for where you go: a flight leaves from there
     road?.close(!trip);
@@ -54,6 +56,7 @@ async function go(address, isStop, focus, trip = null) {
     const flight = sky && trip && sky.here?.star.nth !== trip.star ? sky.fly(trip) : null;
     // Other ways, another choice of them and all stops of the logbook are on the same place
     const isElsewhere = focus === 'star';
+    let told = null, hasTold = false;
     if (isElsewhere) sound?.leave();
     if (flight) {
         place.hidden = true;
@@ -74,7 +77,8 @@ async function go(address, isStop, focus, trip = null) {
             const next = placeOf(new DOMParser().parseFromString(text, 'text/html'));
             // At the star where you were it is the album that you chose, and not the artist
             const isAlbum = next.star === before.star && `${next.type}-${next.id}` !== `${before.type}-${before.id}`;
-            sound?.go({ ...next, person: new URL(answer.url).searchParams.get('person'), isAlbum, isSecret: !!flight && !!trip.isHidden });
+            told = sound?.go({ ...next, person: new URL(answer.url).searchParams.get('person'), isAlbum, isSecret: !!flight && !!trip.isHidden });
+            told?.then(() => { hasTold = true; });
         }
         await flight;
         if (nth !== chosen) return;
@@ -104,7 +108,12 @@ async function go(address, isStop, focus, trip = null) {
             document.getElementById('where').textContent = `You are at ${name}, with ${place.querySelector('.explorer-album h2').textContent}`;
         }
         if (focus === 'star') scrollTo(0, 0);
-        if (isStop) keeping = keeping.then(() => nth === chosen && keep(answer.url, nth));
+        if (isStop) {
+            const asStop = () => { keeping = keeping.then(() => nth === chosen && keep(answer.url, nth)); };
+            asStop();
+            // Discogs answered only after the landing, and says what someone did here
+            if (!hasTold) told?.then(tells => { if (tells && nth === chosen) asStop(); });
+        }
     } catch {
         if (nth !== chosen) return;
         // Also when an earlier choice had it leave
@@ -126,6 +135,8 @@ async function keep(address, nth) {
         if (nth !== chosen) return;
         const wrong = now.querySelector('.explorer-panel > .alert'), log = now.getElementById('log'), before = document.getElementById('log');
         if (wrong && !place.querySelector('.explorer-panel > .alert')) place.querySelector('.explorer-panel').prepend(wrong);
+        const why = now.querySelector('.explorer-why'), whyBefore = place.querySelector('.explorer-why');
+        if (why && whyBefore) whyBefore.replaceWith(why);
         if (!log) return;
         log.open = before?.open ?? false;
         const hasFocus = before?.contains(document.activeElement);
@@ -156,16 +167,19 @@ function lookAround(isAll) {
 function travel({ way, album, star }) {
     if (way !== undefined) place.querySelectorAll('.way')[way]?.click();
     else if (album) go(`/explore/${album.type}/${album.id}?kind=chosen`, true, 'star');
-    else if (place) go(`/explore/star/${star.id}?kind=chosen`, true, 'star', { star: star.nth, name: star.name, why: `You chose ${star.name} yourself` });
+    else if (place) go(`/explore/star/${star.id}?kind=chosen`, true, 'star', { star: star.nth, name: star.name, why: `You chose ${star.name} yourself`, line: here().lines.chosen });
     else location.assign(`/explore/star/${star.id}?kind=start`);
 }
 
 // Where a link in the panel leads, for the flight. None for another album of the same star
 function tripOf(link) {
-    if (link.classList.contains('way')) return here().ways[[...place.querySelectorAll('.way')].indexOf(link)];
+    if (link.classList.contains('way')) {
+        const way = here().ways[[...place.querySelectorAll('.way')].indexOf(link)];
+        return way?.isHidden ? { ...way, line: here().lines.signal } : way;
+    }
     // A song that they have too
     if (link.dataset.fly) return { star: Number(link.dataset.fly), kind: 'song', name: link.textContent, why: link.dataset.why, from: place.querySelector('.explorer-album h2').textContent, to: link.dataset.to };
-    return link.dataset.back ? { star: Number(link.dataset.back), name: link.textContent, why: `Back to ${link.textContent}` } : null;
+    return link.dataset.back ? { star: Number(link.dataset.back), name: link.textContent, why: `Back to ${link.textContent}`, line: here().lines.back } : null;
 }
 
 function ready() {
@@ -318,7 +332,7 @@ function addRoad() {
     let scrolled = 0;
     road = new Road(root, sky, {
         say,
-        fly: (stop, isSet) => go(`/explore/${stop.type}/${stop.id}?kind=back`, true, 'star', { star: stop.place, name: stop.name, why: `${isSet ? 'For your set: ' : 'Back to '}${stop.name}` }),
+        fly: (stop, isSet) => go(`/explore/${stop.type}/${stop.id}?kind=back`, true, 'star', { star: stop.place, name: stop.name, why: `${isSet ? 'For your set: ' : 'Back to '}${stop.name}`, line: isSet ? null : here().lines.back }),
         onOpen() {
             scrolled = place.querySelector('.explorer-panel').scrollTop;
             seeAll.setAttribute('aria-pressed', false);

@@ -70,19 +70,21 @@ export class Sound {
         this.crossing.goBack();
     }
 
-    // Asks what there is to hear at an album. An answer for a place that you have left again does not count
+    // Asks what there is to hear at an album. An answer for a place that you have left again does not count. Gives whether it
+    // tells what who you travel along with did there
     async go({ type, id, person, isAlbum, isSecret = false }) {
         const mine = ++this.asked;
         const more = new URLSearchParams({ ...(person && { person }), ...(isAlbum && { album: 1 }) });
-        let tracks = [];
+        let tracks = [], tells = false;
         try {
             const answer = await fetch(`/explore/sound/${type}/${id}?${more}`, { headers: { 'X-Groove-Atlas': '1' } });
-            if (answer.ok) ({ tracks } = await answer.json());
+            if (answer.ok) ({ tracks, tells } = await answer.json());
         } catch { /* Then there is nothing to hear */ }
         if (mine !== this.asked) return;
         // Who an unknown signal is, shows on arrival
         this.isSecret = isSecret && !this.hasLanded;
         this.crossing.give(tracks);
+        return tells;
     }
 
     land() {

@@ -1,5 +1,6 @@
 {# What is where you are: the star, the album, the ways on, and the logbook. explorer.js puts another one in its place #}
 {% from 'macro_cards.html' import look_for_it, provided -%}
+{% from 'explorer/macro_own_way.html' import own_way -%}
 {% import 'sets/macro_sets.html' as set_macro with context -%}
 {% set item = {'type': album.type, 'id': album.id_album, 'title': album.title} %}
 
@@ -99,7 +100,7 @@
         {% if stop.nth == qty_stops and is_last %}<b>{{ stop.name }}</b> <small class="is-lit">You are here</small>
         {% elif stop.is_there %}<a href="{{ url_for('explorer.place', type_album=stop.type, id_album=stop.id, kind='back') }}" data-back="{{ stop.place }}">{{ stop.name }}</a>
         {% else %}<b>{{ stop.name }}</b> <small>No longer a star</small>{% endif %}
-        <span>{{ stop.why or ('You left from here' if stop.kind == 'start' else 'You came back here' if stop.kind == 'back' else 'You chose this one yourself') }}</span>
+        {{ own_way(stop.why or ('You left from here' if stop.kind == 'start' else 'You came back here' if stop.kind == 'back' else 'You chose this one yourself'), stop.says) }}
         <span class="way-titles"><cite>{{ stop.title }}</cite>{% if stop.kind == 'course' %} · on your course{% endif %}{% if stop.is_kept %} · on your list{% endif %}</span>
       </li>
       {% endfor %}

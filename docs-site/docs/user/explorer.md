@@ -62,11 +62,16 @@ About five ways lead on, each to another artist and each with its reason, such a
 - **An unknown signal** is far away, and does not say who it is until you are there.
 - **Which ones?** **New to me** shows only ways to artists you do not have, and **To my own** only those to artists you have. **All ways** has both. Your browser keeps the choice. The next step of [your course](#course) is always there.
 - **Other ways** gives another five. Where you were lately is not among them.
-- **"Is in the credits of"** means that Discogs does not say what someone did.
+- **"Is named on"** means that Discogs does not say what for. Then you read who it is, by what they do the most on your own records: "Jimmy Johnson, who plays guitar on your records, is also named on one by J.J. Cale". That is no proof of what they did on the other one.
+- **After you land** it can say what they did there, such as "Lester Young wrote “Lester Leaps In”, which is on this record". Discogs tells that along with the videos of an album that you do not have. When it does not, the sentence stays as it was.
 - **A cream edge** is on the ways to an artist you have.
 - **With the keyboard**, ++1++ to ++5++ choose a way: the key is next to it. ++o++ gives other ways.
 
 The explorer does not learn your taste, and recommends nothing. You choose.
+
+### Your own way {#own-way}
+
+Choose a star yourself, or go back to one, and nothing ties the two. Then you read a line for the occasion, such as "A leap in the dark", and below it what happened. An unknown signal has such a line too, above the sentence of its tie. The [logbook](#logbook) and [the road travelled](#road) keep the line.
 
 ### Songs that others have too {#songs}
 

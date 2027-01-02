@@ -4,13 +4,13 @@ import math
 import random
 from collections import Counter, defaultdict
 
-from app_explorer.instruments import played
 from app_explorer.missing import SQL_STAR_ALBUM
-from app_explorer.roles import plays, wrote
+from app_explorer.roles import wrote
 from db_operations import DBStorage
 
+from .credited import did_most, parts_of
 from .keep import keep
-from .reasons import in_words, is_played, nearness, reasons, shown, signal
+from .reasons import in_words, is_group, nearness, reasons, shown, signal
 from .studios import RECORDED
 
 QTY_WAYS = 5
@@ -24,6 +24,8 @@ FEW = 3
 COMPILATION = 8
 # A label with more of your albums says nothing
 LABEL_ALBUMS = 12
+# Names that are on a label and are that of a whole company, in small letters. That two records have one says nothing
+COMPANIES = r"\b(music group|records group|label group|group international|music international|music entertainment|recordings,? inc|records,? inc)\b"
 # An unknown signal is far away, and an album that some people have
 SIGNALS, SIGNAL_HAS = 12, 8
 # In which order the ways are told
@@ -179,7 +181,7 @@ class Ways(DBStorage):
             SELECT 'label', MIN(two.name_label), b.type, b.id_album, true, NULL, NULL
             FROM release_labels one INNER JOIN mine ON mine.id_release = one.id_release
             INNER JOIN release_labels two ON two.id_label = one.id_label INNER JOIN own b ON b.id_release = two.id_release
-            WHERE one.id_label > 0 AND one.name_label NOT ILIKE 'not on label%' AND one.id_label IN (
+            WHERE one.id_label > 0 AND one.name_label NOT ILIKE 'not on label%' AND NOT REGEXP_MATCHES(LOWER(one.name_label), '{COMPANIES}') AND one.id_label IN (
                 SELECT l.id_label FROM release_labels l INNER JOIN own USING (id_release) GROUP BY l.id_label HAVING COUNT(DISTINCT (own.type, own.id_album)) <= {LABEL_ALBUMS}
             ) GROUP BY two.id_label, b.type, b.id_album
         """)
@@ -198,18 +200,36 @@ class Ways(DBStorage):
         people = {way["person"] for way in ways if way["person"] is not None}
         names = {row["id_artist"]: row["name"] for row in self.read_sql(f"SELECT id_artist, name FROM star_person WHERE id_artist IN ({_ids(people)})").to_dicts()}
         did = self._did({(_key(album), way["person"]) for way in ways if way["person"] is not None for album in (way["at"], way) if album["is_own"]})
+        groups = set(self.read_sql(f"SELECT DISTINCT id_artist FROM artist_members WHERE id_artist IN ({_ids(people)})")["id_artist"])
         for way in ways:
             if way["person"] is not None:
                 one, other = way.pop("did")
-                way["tie"] = {
-                    "kind": "person", "who": shown(names.get(way["person"], "?")), "by": [shown(here["name"]), shown(way["name"])],
-                    "did": [
-                        did.get((_key(album), way["person"]), what) if what in ("plays", "credit") else what for album, what in ((way["at"], one), (way, other))
-                    ],
-                }
+                both = [did.get((_key(album), way["person"]), what) if what in ("plays", "credit") else what for album, what in ((way["at"], one), (way, other))]
+                who = shown(names.get(way["person"], "?"))
+                way["tie"] = {"kind": "person", "who": who, "by": [shown(here["name"]), shown(way["name"])], "did": both}
+                # Only what there is to say, as the logbook keeps it
+                if "credit" in both and (known := self.known_for().get(way["person"])):
+                    way["tie"]["known_for"] = known
+                if is_group(who) or way["person"] in groups:
+                    way["tie"]["is_group"] = True
             way["near"] = self.near(here["name"], way["name"])
             way |= reasons(way["near"], way["tie"])
             way["hint"] = signal(way["tie"]) if way["is_hidden"] else None
+
+    def known_for(self) -> dict:
+        """What the people around your artists do the most on records of yours, by their id: as `did_most` gives it. Who did nothing it can name is not in it."""
+        return keep("star_known_for", self.file_db, self._read_known_for)
+
+    def _read_known_for(self) -> dict:
+        sql = f"""
+            SELECT c.id_artist, c.role, COUNT(DISTINCT (own.type, own.id_album)) AS qty FROM (
+                SELECT id_release, id_artist, role FROM release_credits UNION ALL SELECT id_release, id_artist, role FROM release_track_artists
+            ) c INNER JOIN {SQL_STAR_ALBUM} own USING (id_release) WHERE c.id_artist IN (SELECT id_artist FROM star_person) GROUP BY ALL
+        """
+        roles = defaultdict(dict)
+        for person, role, qty in self.read_sql(sql).iter_rows():
+            roles[person][role] = qty
+        return {person: did for person, of in roles.items() if (did := did_most(of))}
 
     def near(self, one: str, other: str) -> dict | None:
         """What ties two artists themselves, by their names: a star of whom you have nothing has no number at Discogs."""
@@ -263,8 +283,8 @@ class Ways(DBStorage):
             key = (type_album, id_album), person
             if wrote(role):
                 is_writer.add(key)
-            if plays(role):
-                qty[key].update(["plays"] if not played(role) else [one for one in played(role) if is_played(one)] or ["plays"])
+            if parts := parts_of(role):
+                qty[key].update(parts)
         found = dict.fromkeys(is_writer, "wrote")
         for key, parts in qty.items():
             found[key] = min(parts, key=lambda part: (part == "plays", -parts[part], part))

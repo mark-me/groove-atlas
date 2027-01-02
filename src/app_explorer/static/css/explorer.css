@@ -259,6 +259,12 @@ main .explorer-album h2::before {
     font-weight: 600;
 }
 
+/* A line for a moment without a reason, and what happened below it. On the page that comes first, for who hears it */
+.own-way {
+    display: flex !important;
+    flex-direction: column-reverse;
+}
+
 .explorer-songs {
     margin: .5rem 0;
 }

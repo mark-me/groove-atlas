@@ -12,7 +12,7 @@ from .stars import Stars
 class Road(DBStorage):
     """Gives the stops of a line through the stars.
 
-    Each stop has the `place` of its star in the list of all, None when it is no star any more, the `name`, the sentence `why`, the `title` of the
+    Each stop has the `place` of its star in the list of all, None when it is no star any more, the `name`, the sentence `why`, what it `says` without a reason, None with one or without a line for it, the `title` of the
     album with its `type` and `id` for the address, and the `line` that leads to it: "way" for what ties the two, "jump" for what you chose yourself,
     and None where there is none.
     """
@@ -31,7 +31,7 @@ class Road(DBStorage):
         for stop in reversed(Stars(self.file_db).logbook(stops)):
             is_line = before is not None and before["place"] is not None and stop["place"] is not None and stop.get("kind") != "start"
             why = stop["why"] or {"start": "You left from here", "back": "You came back here"}.get(stop.get("kind"), "You chose this one yourself")
-            before = {name: stop[name] for name in ("nth", "place", "name", "title", "type", "id", "is_kept", "is_yours")} | {
+            before = {name: stop[name] for name in ("nth", "place", "name", "says", "title", "type", "id", "is_kept", "is_yours")} | {
                 "why": why, "line": ("way" if "tie" in stop else "jump") if is_line else None,
             }
             found.append(before)

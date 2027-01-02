@@ -112,6 +112,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.25.0](../roadmap.md#v0250) | [A page of their own for the galaxies](galaxies-page.md) | Done | [#500](https://github.com/mark-me/groove-atlas/issues/500) |
 | [v0.25.0](../roadmap.md#v0250) | [The explorer in the menu](explorer-tab.md) | Done | [#503](https://github.com/mark-me/groove-atlas/issues/503) |
 | [v0.25.0](../roadmap.md#v0250) | [Galactic Groove, the name of the explorer](galactic-groove.md) | Done | [#509](https://github.com/mark-me/groove-atlas/issues/509) |
+| [v0.25.0](../roadmap.md#v0250) | [Better words on the way](better-words.md) | Done | [#515](https://github.com/mark-me/groove-atlas/issues/515) |
 | [v0.26.0](../roadmap.md#v0260) | [Who wrote your music](writers.md) | Planned | [#455](https://github.com/mark-me/groove-atlas/issues/455) |
 | [v0.26.0](../roadmap.md#v0260) | [Which side?](which-side.md) | Planned | [#456](https://github.com/mark-me/groove-atlas/issues/456) |
 | [v0.26.0](../roadmap.md#v0260) | [Who plays on this side](on-this-side.md) | Planned | [#457](https://github.com/mark-me/groove-atlas/issues/457) |
@@ -119,7 +120,6 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.26.0](../roadmap.md#v0260) | [Fewer questions to Discogs](fewer-questions.md) | Planned | [#471](https://github.com/mark-me/groove-atlas/issues/471) |
 | [v0.26.0](../roadmap.md#v0260) | [Help that knows where you are](help-where-you-are.md) | Planned | [#473](https://github.com/mark-me/groove-atlas/issues/473) |
 | [v0.26.0](../roadmap.md#v0260) | [Quiz: how good is your score](quiz.md) | Planned | [#475](https://github.com/mark-me/groove-atlas/issues/475) |
-| [v0.26.0](../roadmap.md#v0260) | [Better words on the way](better-words.md) | Planned | [#515](https://github.com/mark-me/groove-atlas/issues/515) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
