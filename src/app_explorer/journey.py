@@ -34,7 +34,7 @@ def load_journey(file_db: str, guests: bool) -> list:
     Returns:
         list: The stops, the last one at the end. Each has the `star` with its `name`, the `type`, the `id` and the `title` of the album you are at
             there, and the `kind` of way it came by. After a way it has what tied the two: the ties `near` and `tie` of `reasons.py`, and the albums it
-            went from (`at`) and `to`. That last one stays when you land on another album of the same star.
+            went from (`at`) and `to`. That last one stays when you land on another album of the same star. Without a way it can have a `line` of `own_way.py`.
 
     Raises:
         JourneyError: If the file cannot be used.
@@ -44,6 +44,8 @@ def load_journey(file_db: str, guests: bool) -> list:
 
 def add_stop(file_db: str, guests: bool, stop: dict) -> None:
     """Adds a stop. Another album of the same star takes the place of the one you were at, as you have not left.
+
+    The same one again is for what Discogs told since of who led there: that comes along with the tie.
 
     Args:
         file_db (str): The database that the file is next to.
@@ -56,7 +58,9 @@ def add_stop(file_db: str, guests: bool, stop: dict) -> None:
     """
     with _files[guests].changing(file_db) as stops:
         if stops and stops[-1]["star"] == stop["star"]:
-            stops[-1] = stops[-1] | {name: stop[name] for name in ("type", "id", "title")}
+            last, tie = stops[-1], stop.get("tie", {})
+            is_told = "there" in tie and last["id"] == stop["id"] and last.get("at") == stop["at"] and last.get("tie", {}).get("who") == tie["who"]
+            stops[-1] = last | {name: stop[name] for name in ("type", "id", "title")} | ({"tie": tie} if is_told else {})
         else:
             stops.append(stop)
 

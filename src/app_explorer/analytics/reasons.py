@@ -11,16 +11,15 @@ from app_explorer.names import plain_name
 
 # What someone did for an album. An instrument has its own name, and who `made` it has it as an album of their own
 _DID = {
-    "plays": "plays on", "is": "is on", "credit": "is in the credits of", "track": "has a track on", "producer": "produced",
+    "plays": "plays on", "is": "is on", "credit": "is named on", "track": "has a track on", "producer": "produced",
     "remix": "has a remix on", "mix": "mixed", "wrote": "wrote a song on", "made": "made",
 }
 # What nobody plays
 _NO_INSTRUMENT = {"Loops", "Sampler", "Handclaps", "Electronics", "Drum Machine", "Vocoder"}
 # A group with the name of who leads it: "Gil Evans And His Orchestra", "The Bill Evans Trio"
-_GROUP_OF = re.compile(
-    r"(?:(?:and|&) (?:his|her|the|their) .+|(?:new |big |jazz |blues |all[- ]star )*(?:solo|duo|trio|quartet|quartette|quintet|sextet|septet|octet"
-    r"|nonet|tentet|orchestra|band|group|ensemble|experience|combo|workshop|all[- ]stars)s?)$"
-)
+_KINDS = r"duo|trio|quartet|quartette|quintet|sextet|septet|octet|nonet|tentet|orchestra|band|group|ensemble|experience|combo|workshop|all[- ]stars"
+_WITH = r"(?:and|&) (?:his|her|the|their) .+"
+_GROUP_OF = re.compile(rf"(?:{_WITH}|(?:new |big |jazz |blues |all[- ]star )*(?:solo|{_KINDS})s?)$")
 # Of a record by more names than this only the first is said
 MOST_NAMES = 3
 
@@ -30,20 +29,32 @@ def is_played(instrument: str) -> bool:
     return instrument not in _NO_INSTRUMENT
 
 
-# "The Hollies have", and "The Duo has"
-_MANY = re.compile(r"the .+[^s]s", re.IGNORECASE)
+# "The Hollies have" and "Gene Vincent & His Blue Caps have", and "The Duo has"
+_MANY = re.compile(r"(?:the|.+ (?:and|&) (?:his|her|the|their)) .+[^s]s", re.IGNORECASE)
+_GROUP = re.compile(rf".+ (?:{_WITH}|(?:{_KINDS})s?)", re.IGNORECASE)
 _OF_MANY = {"is": "are", "has": "have", "plays": "play", "sings": "sing", "raps": "rap", "whistles": "whistle", "does": "do"}
 
 
-def verb(did: str, who: str = "") -> str:
+def is_group(name: str) -> bool:
+    """Whether a name says that it is of a group, and not of one person."""
+    return bool(_MANY.fullmatch(name) or _GROUP.fullmatch(name))
+
+
+def verb(did: str, who: str = "", of_group: bool = False) -> str:
     """What someone did for an album, for between their name and whose it is.
 
     Args:
         did (str): An instrument of `instruments.py`, or a key of `_DID`.
         who (str): Their name, as that of a group can ask for "have".
+        of_group (bool): Whether it is a group, which does not write a song by itself.
     """
-    first, _, rest = _verb(did).partition(" ")
-    return f"{_OF_MANY.get(first, first) if _MANY.fullmatch(who) else first} {rest}".strip()
+    first, _, rest = ("has a song on" if of_group and did == "wrote" else _verb(did)).partition(" ")
+    return f"{_of(who, first)} {rest}".strip()
+
+
+def _of(who: str, word: str) -> str:
+    """A word such as "has", as it is said of them."""
+    return _OF_MANY.get(word, word) if _MANY.fullmatch(who) else word
 
 
 def _verb(did: str) -> str:
@@ -84,13 +95,44 @@ def in_words(tie: dict | None) -> str:
 
 def _person(tie: dict) -> str:
     """Of someone who is on both records, with what they `did` on each."""
-    who, (one, other) = tie["who"], tie["did"]
+    if "there" in tie:
+        return _on_this(tie)
+    one, other = tie["did"]
     a, b = (short(name) for name in tie["by"])
-    if one == "made":
-        return f"{who} {verb(other, who)} a record by {b}"
     if other == "made":
-        return f"{who} {verb(one, who)} a record by {a}, and made this one"
-    first, then = verb(one, who), verb(other, who)
+        return f"{_on_one(tie, one, f'by {a}')}. This one is their own"
+    if one == "made" or (one == other == "credit" and tie.get("known_for")):
+        return _on_one(tie, other, f"by {b}")
+    return _on_two(tie, a, b)
+
+
+def _on_one(tie: dict, did: str, whose: str) -> str:
+    """What someone did on one record. Of a credit that does not say what for, who they are by what they do on records of yours."""
+    who, of_group, known = tie["who"], tie.get("is_group", False), tie.get("known_for")
+    if did == "credit" and known:
+        does = {"wrote": f"{_of(who, 'has')} songs on your records" if of_group else "wrote songs on your records", "producer": "produced records of yours"}
+        return f"{who}, who {does.get(known) or f'{verb(known, who)} your records'}, {_of(who, 'is')} also named on {'a record' if whose == 'there' else 'one'} {whose}"
+    if did == "wrote" and of_group:
+        return f"A song by {who} is on a record {whose}"
+    return f"{who} {verb(did, who)} a record {whose}"
+
+
+def _on_this(tie: dict) -> str:
+    """What someone did on the record where you are, as Discogs told on the way: on which track, and on how many more."""
+    who, did, of_group, there = tie["who"], tie["did"][1], tie.get("is_group", False), tie["there"]
+    title, more = there["title"], there["qty"] - 1
+    if not title:
+        return f"{who} {verb(did, who, of_group)} this record"
+    if did == "wrote" and of_group:
+        return f"“{title}” and {more} more by {who} are on this record" if more > 0 else f"“{title}” by {who} is on this record"
+    return f"{who} {'wrote' if did == 'wrote' else verb(did, who)} “{title}”" + (f" and {more} more on this record" if more > 0 else ", which is on this record")
+
+
+def _on_two(tie: dict, a: str, b: str) -> str:
+    who, (one, other), of_group = tie["who"], tie["did"], tie.get("is_group", False)
+    if of_group and one == other == "wrote":
+        return f"Songs by {who} are on records by {a} and by {b}"
+    first, then = verb(one, who, of_group), verb(other, who, of_group)
     if first != then and "plays" in (one, other) and all(did == "plays" or did in SECTION_OF for did in (one, other)):
         # Of one of them it is not known what they play
         first = then = verb("is", who)
@@ -109,12 +151,12 @@ def _song(tie: dict) -> str:
 
 def _studio(tie: dict) -> str:
     a, b = (short(name) for name in tie["by"])
-    return f"{a} and {b} both recorded at {tie['name']}"
+    return f"{a} and {b} both recorded at {plain_name(tie['name'])}"
 
 
 def _label(tie: dict) -> str:
     a, b = (short(name) for name in tie["by"])
-    return f"{a} and {b} both have a record on the label {tie['name']}"
+    return f"{a} and {b} both have a record on the label {plain_name(tie['name'])}"
 
 
 def _both(tie: dict) -> str:
@@ -159,7 +201,7 @@ def reasons(near: dict | None, tie: dict | None) -> dict:
 
 def signal(tie: dict) -> str:
     """What is said of an unknown signal: who is there and what they do, and not whose star it is."""
-    return f"{tie['who']} {verb(tie['did'][1], tie['who'])} a record there"
+    return _on_one(tie, tie["did"][1], "there")
 
 
 def nearness(one: str, other: str, members: dict, aliases: dict, rank) -> dict | None:

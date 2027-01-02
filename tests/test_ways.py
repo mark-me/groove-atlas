@@ -47,8 +47,8 @@ def words(web):
     """The sentence of a tie."""
     from app_explorer.analytics.reasons import in_words
 
-    def say(who: str, *did: str, by: tuple = ("Miles Davis", "Karen Dalton")) -> str:
-        return in_words({"kind": "person", "who": who, "did": list(did), "by": list(by)})
+    def say(who: str, *did: str, by: tuple = ("Miles Davis", "Karen Dalton"), **more) -> str:
+        return in_words({"kind": "person", "who": who, "did": list(did), "by": list(by)} | more)
 
     return say
 
@@ -58,9 +58,9 @@ def words(web):
     [
         (("Bass", "Bass"), "Ann plays bass on records by Miles Davis and by Karen Dalton"),
         (("Bass Clarinet", "Tenor Saxophone"), "Ann plays bass clarinet on a record by Miles Davis, and tenor saxophone on one by Karen Dalton"),
-        (("Trumpet", "made"), "Ann plays trumpet on a record by Miles Davis, and made this one"),
+        (("Trumpet", "made"), "Ann plays trumpet on a record by Miles Davis. This one is their own"),
         (("made", "Trumpet"), "Ann plays trumpet on a record by Karen Dalton"),
-        (("Hammond Organ", "credit"), "Ann plays Hammond organ on a record by Miles Davis, and is in the credits of one by Karen Dalton"),
+        (("Hammond Organ", "credit"), "Ann plays Hammond organ on a record by Miles Davis, and is named on one by Karen Dalton"),
         (("Human Beatbox", "Jew's Harp"), "Ann does the beatbox on a record by Miles Davis, and plays Jew's harp on one by Karen Dalton"),
         # What they play is known of one only
         (("plays", "Bass"), "Ann is on records by Miles Davis and by Karen Dalton"),
@@ -69,7 +69,7 @@ def words(web):
         (("Vocals", "Backing Vocals"), "Ann sings on a record by Miles Davis, and sings backing vocals on one by Karen Dalton"),
         (("producer", "track"), "Ann produced a record by Miles Davis, and has a track on one by Karen Dalton"),
         (("wrote", "mix"), "Ann wrote a song on a record by Miles Davis, and mixed one by Karen Dalton"),
-        (("credit", "remix"), "Ann is in the credits of a record by Miles Davis, and has a remix on one by Karen Dalton"),
+        (("credit", "remix"), "Ann is named on a record by Miles Davis, and has a remix on one by Karen Dalton"),
     ],
 )
 def test_each_thing_someone_does_has_its_sentence(words, did, sentence):
@@ -80,11 +80,120 @@ def test_a_group_has_a_plural_when_its_name_has(words):
     assert words("The Hollies", "track", "track") == "The Hollies have a track on records by Miles Davis and by Karen Dalton"
     assert words("The Boss", "track", "track").startswith("The Boss has")
     assert words("Gil Evans", "track", "track").startswith("Gil Evans has")
+    assert words("Gene Vincent & His Blue Caps", "track", "track").startswith("Gene Vincent & His Blue Caps have")
+    assert words("The Dave Brubeck Quartet", "track", "track").startswith("The Dave Brubeck Quartet has")
+
+
+@pytest.mark.parametrize(
+    ("did", "known_for", "sentence"),
+    [
+        (("credit", "credit"), "wrote", "Ann, who wrote songs on your records, is also named on one by Karen Dalton"),
+        (("made", "credit"), "Guitar", "Ann, who plays guitar on your records, is also named on one by Karen Dalton"),
+        (("credit", "made"), "Vocals", "Ann, who sings on your records, is also named on one by Miles Davis. This one is their own"),
+        (("made", "credit"), "producer", "Ann, who produced records of yours, is also named on one by Karen Dalton"),
+        (("made", "credit"), None, "Ann is named on a record by Karen Dalton"),
+        (("credit", "credit"), None, "Ann is named on records by Miles Davis and by Karen Dalton"),
+        # Of a record of yours it is known what they did there
+        (("Bass", "credit"), "Bass", "Ann plays bass on a record by Miles Davis, and is named on one by Karen Dalton"),
+    ],
+)
+def test_what_someone_did_on_your_records_is_not_said_of_the_other_one(words, did, known_for, sentence):
+    assert words("Ann", *did, known_for=known_for) == sentence
+
+
+@pytest.mark.parametrize(
+    ("did", "there", "is_group", "sentence"),
+    [
+        ("wrote", ("Misty", 1), False, "Ann wrote “Misty”, which is on this record"),
+        ("wrote", ("Misty", 3), False, "Ann wrote “Misty” and 2 more on this record"),
+        ("wrote", (None, 0), False, "Ann wrote a song on this record"),
+        ("Guitar", ("Misty", 1), False, "Ann plays guitar on “Misty”, which is on this record"),
+        ("Guitar", (None, 0), False, "Ann plays guitar on this record"),
+        ("producer", ("Misty", 2), False, "Ann produced “Misty” and 1 more on this record"),
+        ("wrote", ("Misty", 1), True, "“Misty” by Ann is on this record"),
+        ("wrote", ("Misty", 2), True, "“Misty” and 1 more by Ann are on this record"),
+    ],
+)
+def test_after_landing_it_says_what_they_did_there(words, did, there, is_group, sentence):
+    assert words("Ann", "credit", did, there=dict(zip(("title", "qty"), there, strict=True)), is_group=is_group) == sentence
+
+
+@pytest.mark.parametrize(
+    ("did", "sentence"),
+    [
+        (("made", "wrote"), "A song by Sebadoh is on a record by Karen Dalton"),
+        (("wrote", "made"), "A song by Sebadoh is on a record by Miles Davis. This one is their own"),
+        (("wrote", "wrote"), "Songs by Sebadoh are on records by Miles Davis and by Karen Dalton"),
+        (("track", "wrote"), "Sebadoh has a track on a record by Miles Davis, and has a song on one by Karen Dalton"),
+    ],
+)
+def test_a_group_does_not_write_a_song_by_itself(words, did, sentence):
+    assert words("Sebadoh", *did, is_group=True) == sentence
+
+
+def test_a_name_can_say_that_it_is_a_group(web):
+    from app_explorer.analytics.reasons import is_group
+
+    groups = "The Hollies", "Gil Evans And His Orchestra", "The Dave Brubeck Quartet", "Smokey Robinson & The Miracles"
+    assert all(is_group(name) for name in groups)
+    assert not any(is_group(name) for name in ("Gil Evans", "The Boss", "Solo", "Han Solo", "Sebadoh", "Simon & Garfunkel"))
+
+
+@pytest.mark.parametrize(
+    ("roles", "did"),
+    [
+        ({"Written-By": 9, "Producer": 4, "Guitar": 1}, "Guitar"),
+        ({"Guitar": 1, "Lead Vocals": 3}, "Vocals"),
+        ({"Written-By": 9, "Producer": 4}, "producer"),
+        ({"Written-By": 1, "Performer": 3}, "wrote"),
+        ({"Performer": 1}, "plays"),
+        ({"Photography By": 3}, None),
+        ({}, None),
+    ],
+)
+def test_playing_comes_before_producing_and_that_before_writing(web, roles, did):
+    from app_explorer.analytics.credited import did_most
+
+    assert did_most(roles) == did
+
+
+def test_of_an_album_the_tracks_of_what_they_did_count(web):
+    from app_explorer.analytics.credited import on_album
+
+    assert on_album([("Written-By", "One"), ("Written-By", "Two"), ("Written-By", "One")]) == {"did": "wrote", "title": "One", "qty": 2}
+    assert on_album([("Written-By", "One"), ("Guitar", "Two")]) == {"did": "Guitar", "title": "Two", "qty": 1}
+    assert on_album([("Guitar", None), ("Guitar", "Two")]) == {"did": "Guitar", "title": None, "qty": 0}
+    assert on_album([("Liner Notes", None)]) is on_album([]) is on_album(None) is None
+
+
+def test_no_number_of_discogs_is_in_a_sentence(web):
+    from app_explorer.analytics.reasons import in_words
+
+    for kind, said in (("label", "the label Joker"), ("studio", "recorded at Joker")):
+        assert in_words({"kind": kind, "name": "Joker (2)", "by": ["A", "B"]}).endswith(said)
+
+
+def test_what_is_on_your_records_says_who_someone_is(records, ways, lists):
+    lists({5: [("Dark 0", 300, "Appearance")]})
+    records((21, [5], ["Rock"], [5]))
+    (way,) = (way for way in ways("master", 121) if way["person"] == 5)
+
+    assert way["tie"]["known_for"] == ways.known_for()[5] == "Drums" and way["tie"]["did"][1] == "credit"
+    assert "Solo, who plays drums on your records, is also named on " in (way["hint"] or way["why"])
+    assert "is_group" not in way["tie"]
+
+
+def test_discogs_can_say_that_it_is_a_group(load, ways, lists, app_dir):
+    lists({5: [("Dark 0", 300, "Appearance")]})
+    load(14)
+    DBStorage(str(app_dir / "collection.db")).execute_sql("INSERT INTO artist_members (id_artist, id_member, name_member) VALUES (5, 900, 'Ann')")
+
+    assert [way["tie"]["is_group"] for way in ways("master", 114) if way["person"] == 5] == [True]
 
 
 def test_of_a_record_by_many_only_the_first_is_named(words):
-    assert words("Ann", "credit", "made", by=("A, B, C, D", "Ann")) == "Ann is in the credits of a record by A and others, and made this one"
-    assert "by A, B, C, and" in words("Ann", "credit", "made", by=("A, B, C", "Ann"))
+    assert words("Ann", "credit", "made", by=("A, B, C, D", "Ann")) == "Ann is named on a record by A and others. This one is their own"
+    assert "by A, B, C. This" in words("Ann", "credit", "made", by=("A, B, C", "Ann"))
 
 
 @pytest.mark.parametrize(
@@ -177,12 +286,13 @@ def test_a_guest_leads_to_their_own_music(load, ways, records):
     [home] = by_kind(ways("master", 121), "home")
 
     assert (home["name"], home["id_album"]) == ("Solo", 122)
-    assert home["why"] == "Solo plays drums on a record by The Duo, and made this one"
+    assert home["why"] == "Solo plays drums on a record by The Duo. This one is their own"
 
 
 def test_a_song_a_studio_and_a_label_lead_to_another_record(records, ways, monkeypatch, app_dir):
     monkeypatch.setattr(fake_discogs, "COMPANIES", {21: [(70, "Sunset Sound", "Recorded At")], 25: [(70, "Sunset Sound", "Recorded At")], 24: [(70, "Sunset Sound", "Mixed At")]})
-    monkeypatch.setattr(fake_discogs, "LABELS", {21: [(80, "Sire", "1")], 23: [(80, "Sire", "2")], 25: [(81, "A", "1")], 24: [(82, "Not On Label", "3")]})
+    # A name of a whole company says nothing
+    monkeypatch.setattr(fake_discogs, "LABELS", {21: [(80, "Sire", "1"), (83, "Universal Music Group International", "1")], 23: [(80, "Sire", "2"), (83, "Universal Music Group International", "2")], 25: [(81, "A", "1")], 24: [(82, "Not On Label", "3")]})
     records((21, [1], ["Rock"], []), (23, [5], ["Rock"], []), (24, [7], ["Rock"], []), (25, [4], ["Rock"], []))
     here = ways.album("master", 121)
     DBStorage(str(app_dir / "collection.db")).execute_sql("DELETE FROM song_track")
@@ -281,7 +391,7 @@ def test_an_unknown_signal_does_not_give_away_its_name(load, ways, lists):
 
     [signal] = by_kind(ways("master", 114), "signal")
 
-    assert signal["is_hidden"] and signal["hint"] == "Solo is in the credits of a record there"
+    assert signal["is_hidden"] and signal["hint"] == "Solo is named on a record there"
     assert signal["name"] not in signal["hint"] and signal["name"] in signal["why"]
 
 

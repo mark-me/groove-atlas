@@ -6,7 +6,7 @@ icon: lucide/message-circle
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.26.0](../roadmap.md#v0260) | Planned | [#515](https://github.com/mark-me/groove-atlas/issues/515) | [Explore from your own records](explorer.md) · [The road travelled](road-travelled.md) · [Galactic Groove](galactic-groove.md) |
+| [v0.25.0](../roadmap.md#v0250) | Done | [#515](https://github.com/mark-me/groove-atlas/issues/515) | [Explore from your own records](explorer.md) · [The road travelled](road-travelled.md) · [Galactic Groove](galactic-groove.md) |
 
 ## Why
 
@@ -75,15 +75,15 @@ Some moments have no reason to tell. Those get a line with a wink, in large lett
 
 ## Done when
 
-- [ ] On the way, the sentence says what someone did on your records, and not that they did it on the other one too, checked by a test
-- [ ] After landing it says what they did there when the answer of Discogs has it, with no question more than now, checked by a test
-- [ ] The logbook keeps that, and a journey of before can still be read, checked by a test
-- [ ] Without an answer the sentence of before stays, checked by a test
-- [ ] A group is spoken of as a group, also when only Discogs says that it is one, checked by a test
-- [ ] No number of Discogs is in a sentence, and no way goes by a label of a whole company, checked by a test
-- [ ] A star you chose yourself, a way back and an unknown signal have a line of the lists, never the same twice in a row, and the plain sentence below it, checked by a test
-- [ ] The logbook shows the same line again, also after a load and on another device, checked by a test
-- [ ] The user guide says what the explorer does and does not know of a credit
+- [x] On the way, the sentence says what someone did on your records, and not that they did it on the other one too, checked by a test
+- [x] After landing it says what they did there when the answer of Discogs has it, with no question more than now, checked by a test
+- [x] The logbook keeps that, and a journey of before can still be read, checked by a test
+- [x] Without an answer the sentence of before stays, checked by a test
+- [x] A group is spoken of as a group, also when only Discogs says that it is one, checked by a test
+- [x] No number of Discogs is in a sentence, and no way goes by a label of a whole company, checked by a test
+- [x] A star you chose yourself, a way back and an unknown signal have a line of the lists, never the same twice in a row, and the plain sentence below it, checked by a test
+- [x] The logbook shows the same line again, also after a load and on another device, checked by a test
+- [x] The user guide says what the explorer does and does not know of a credit
 
 ## How it could be built {#how}
 

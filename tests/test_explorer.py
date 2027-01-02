@@ -53,7 +53,7 @@ def test_someone_can_travel_by_the_links_alone(universe, client, app_dir):
     assert star(page) == "Solo" and "<html" in page and "You have it" in page
     there = client.get(ways(page)[0]).text
     assert star(there).startswith("Dark") and "You do not have it" in there
-    assert "Solo is in the credits of a record by Dark" in there and re.search(r"From <cite>.*?</cite> to <cite>Album \d</cite>", there)
+    assert "Solo is named on a record by Dark" in there and re.search(r"From <cite>.*?</cite> to <cite>Album \d</cite>", there)
     # Only the script keeps a logbook, as a link changes nothing
     assert not (app_dir / "journey.yml").exists()
 
@@ -70,7 +70,7 @@ def test_each_way_that_is_chosen_is_a_stop(universe, client, fly, log):
     assert second["at"] == {"type": "master", "id": 114, "title": "Fourth"}
     # The place by itself knows from the logbook how you came, and the door of the explorer leads there
     again = client.get("/explore/", follow_redirects=True).text
-    assert star(again) == name and "Solo is in the credits of" in again and "You are here" in again
+    assert star(again) == name and "Solo is named on a record by" in again and "You are here" in again
     assert f"You are at {name}" in client.get("/").text
 
 

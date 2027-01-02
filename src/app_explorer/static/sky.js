@@ -166,11 +166,17 @@ export class Sky {
     }
 
     // Flies to a star. Says on the way what ties the two, and gives a promise for when it is there
-    fly({ star, name, kind, why, also, from, also_by: alsoBy, to, isHidden }) {
+    fly({ star, name, kind, why, also, from, also_by: alsoBy, to, isHidden, line }) {
         this.chosen = null;
         this.endRoad(false);
         this.seeAll(false);
-        const words = [element('p', 'explorer-kind', ALONG[kind] ?? 'On your way'), element('h2', '', why)];
+        const words = [element('p', 'explorer-kind', ALONG[kind] ?? 'On your way')];
+        if (line) {
+            // What happened comes first for who hears it, and the line for who sees it
+            const both = element('div', 'own-way');
+            both.append(element('p', '', why), element('h2', '', line.text));
+            words.push(both);
+        } else words.push(element('h2', '', why));
         if (also) words.push(element('p', '', `Also: ${also}`));
         if (from) {
             const titles = element('p', 'way-titles');

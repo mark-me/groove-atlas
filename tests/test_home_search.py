@@ -54,7 +54,7 @@ def test_the_address_brings_back_what_was_found(load, client):
     assert 'id="today"' in page
 
 
-def test_the_best_match_comes_first():
+def test_the_best_match_comes_first(app_dir):
     from app_explorer.analytics.search import best_first
 
     names = ["African Head", "American", "Can", "Tin Can", "Vatican"]

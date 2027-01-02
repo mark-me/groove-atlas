@@ -1,9 +1,10 @@
 {% from 'explorer/macro_brought.html' import albums with context -%}
+{% from 'explorer/macro_own_way.html' import own_way -%}
 {# The road travelled, for road.js: the list next to the line through the stars. Of a journey the last stop is first, and a set goes as it is played #}
 {% macro line(stop, nth) %}
 <li value="{{ stop.nth }}"><button type="button" data-stop="{{ nth }}"{% if stop.is_kept %} class="is-kept"{% endif %}>
   <b>{{ stop.title if is_set else stop.name }}</b>{% if is_set %} <small>{{ 'around ' if stop.is_about }}{{ stop.begins }}</small>{% elif stop.place is none %} <small>No longer a star</small>{% elif stop.is_kept %} <small class="is-lit">On your list</small>{% endif %}
-  <span>{% if is_set %}{{ stop.name }}, {{ stop.record }}{% else %}{{ stop.why }}{% endif %}</span>
+  {% if is_set %}<span>{{ stop.name }}, {{ stop.record }}</span>{% else %}{{ own_way(stop.why, stop.says) }}{% endif %}
   {% if is_set %}{% if nth %}<span>{{ stop.why or 'No known tie' }}</span>{% endif %}{% else %}<span class="way-titles"><cite>{{ stop.title }}</cite></span>{% endif %}
 </button></li>
 {% endmacro %}

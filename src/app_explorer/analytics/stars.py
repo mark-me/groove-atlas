@@ -7,6 +7,7 @@ from app_explorer.shopping import shopping_keys
 from db_operations import DBStorage
 
 from .keep import keep
+from .own_way import says
 from .reasons import reasons
 from .ways import Ways
 
@@ -155,7 +156,7 @@ class Stars(DBStorage):
             qty (int | None): How many to give, counted from the last. None for all.
 
         Returns:
-            list: Each stop with its number (`nth`), the `place` of its star in the list of all, the sentences `why` and `also`, whether you have the artist by now (`is_yours`), whether
+            list: Each stop with its number (`nth`), the `place` of its star in the list of all, the sentences `why` and `also`, the line for a moment without a reason (`says`), whether you have the artist by now (`is_yours`), whether
                 the star is still there (`is_there`), and whether the album is on your list (`is_kept`).
         """
         shown = list(enumerate(stops, start=1))[-(qty or len(stops)) :]
@@ -165,7 +166,7 @@ class Stars(DBStorage):
         kept = shopping_keys(self.file_db)
         return [
             stop | reasons(stop.get("near"), stop.get("tie")) | {
-                "nth": nth, "place": places.get(stop["star"]), "is_yours": stars.get(stop["star"], False), "is_there": stop["star"] in stars, "is_kept": (stop["type"], stop["id"]) in kept,
+                "says": says(stop.get("kind"), stop.get("line")), "nth": nth, "place": places.get(stop["star"]), "is_yours": stars.get(stop["star"], False), "is_there": stop["star"] in stars, "is_kept": (stop["type"], stop["id"]) in kept,
             }
             for nth, stop in reversed(shown)
         ]
