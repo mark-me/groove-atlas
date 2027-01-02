@@ -6,7 +6,7 @@ icon: lucide/rocket
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Done | [#503](https://github.com/mark-me/groove-atlas/issues/503) | [Explore from your own records](explorer.md) · [A page of their own for the galaxies](galaxies-page.md) · [A password for guests](guests.md) |
+| [v0.25.0](../changelog.md#v0250) | Released | [#503](https://github.com/mark-me/groove-atlas/issues/503) | [Explore from your own records](explorer.md) · [A page of their own for the galaxies](galaxies-page.md) · [A password for guests](guests.md) |
 
 ## Why
 
@@ -32,21 +32,9 @@ Home has the tabs **Home**, **Galaxies** and **Explorer**. The last one opens th
 - **A card on Home** for who has no journey yet: the tab is enough.
 - **A part of its own in the menu**, next to Play and Discover.
 
-## Done when
+## How it is built {#how}
 
-- [x] **Explorer** is the last tab of Home, for the owner and for guests, checked by a test
-- [x] Without stars there is no tab, checked by a test
-- [x] Without a journey it opens where you choose who to leave from, and with one where you are, each with their own journey, checked by a test
-- [x] **Groove Atlas** and ++escape++ lead back to the page where you chose the tab
-- [x] The tabs fit a screen of 360 pixels wide, and work with the keyboard
-- [x] The guide says how to get there from the menu, also for guests
+- **The tab** is in `navigation.py`, and there when `Stars.are_there` says so.
+- **The explorer has no tabs itself**: the row is a block of `layout.html` that `explorer/full.html` leaves empty.
 
-## How it could be built {#how}
-
-No new load is needed. Build it after [the page for the galaxies](galaxies-page.md), which gives Home its tabs and has `tabs_of` count them after leaving some out.
-
-- **`navigation.py`**: `Tab("Explorer", "explorer.page")` as the last of the part Home. Its other pages have no menu, so they need no place there. `test_navigation.py` has the explorer under `others`: take `explorer.page` out.
-- **`TABS_WITH` in `app.py`** asks whether a table has something. For the stars it is `Stars.are_there`, which is what the page itself goes by.
-- **Guests** may open all of it already: `FOR_GUESTS` in `login.py`.
-- **The way back** works by itself: `explorer.js` keeps the page you came from.
-- **The guide**: "Leaving" in `explorer.md`, and the tabs in `home.md`.
+The [developer guide](../../developer/web-app.md) has the rest.

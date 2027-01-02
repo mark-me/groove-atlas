@@ -16,7 +16,7 @@ YEAR_MIDDLE, PER_YEAR = 1978, 0.9
 
 @dataclass
 class Lit:
-    """Your own artists, sorted by their `ids`. `galaxies` is where most of their albums are on Home, ALONE without one."""
+    """Your own artists, sorted by their `ids`. `galaxies` is where most of their albums are, ALONE without one."""
 
     ids: np.ndarray
     years: np.ndarray
@@ -58,7 +58,7 @@ def _round_the_middle(galaxies: list, lines: dict) -> list:
 
 
 def places_of_lit(lit: Lit, lines: dict) -> np.ndarray:
-    """Where your own artists are: those of one galaxy on Home are together, with the newest music on top.
+    """Where your own artists are: those of one galaxy are together, with the newest music on top.
 
     Args:
         lit (Lit): Your own artists.

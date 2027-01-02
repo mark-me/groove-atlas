@@ -6,7 +6,7 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Done | [#509](https://github.com/mark-me/groove-atlas/issues/509) | [Explore from your own records](explorer.md) · [The explorer in the menu](explorer-tab.md) · [The look of the app](look.md) |
+| [v0.25.0](../changelog.md#v0250) | Released | [#509](https://github.com/mark-me/groove-atlas/issues/509) | [Explore from your own records](explorer.md) · [The explorer in the menu](explorer-tab.md) · [The look of the app](look.md) |
 
 ## Why
 
@@ -33,21 +33,9 @@ The app is an atlas: you look things up in it. The explorer is something else, a
 - **A logo of its own.**
 - **Older pages**: the changelog and the designs of what was released keep "the explorer".
 
-## Done when
+## How it is built {#how}
 
-- [x] The page where you choose who to leave from has **Galactic Groove** above its question, for the owner and for guests, checked by a test
-- [x] The name is in the bar on a wide screen, and the bar still fits at 360 pixels wide
-- [x] The title of each page of the explorer ends with the name, also after a flight, checked by a test
-- [x] The page without stars has the name, checked by a test
-- [x] The tab is still called **Explorer**, and every address is as it was, checked by a test
-- [x] The guide says at once that Galactic Groove is the explorer, and its old links still work
+- **The name** is `NAME` in `explorer_page.py`, and once in `explorer.js`, which sets the title after a flight.
+- **In the bar** it is a block of `explorer/full.html` that only the page of a place fills: on the others it is the heading.
 
-## How it could be built {#how}
-
-No new load is needed.
-
-- **`explorer/begin.html`**: the name becomes the `h1`, and the question an `h2` that labels the section. `none.html` has "The explorer" as its `h1`.
-- **`explorer/full.html`** has the bar. Hide the name there on the page to leave from, where it is large already, and below the width at which the panel becomes a sheet.
-- **The title** is in `explorer_page.py` three times, and once in `explorer.js`, which sets it after a flight.
-- **The guide**: `explorer.md` gets the title "Galactic Groove, the Explorer". The file keeps its name and its anchors. Name it once in `index.md` and `exploring.md` too.
-- **The README and the screenshots** of the explorer show the bar, so make those again together with the others of this release.
+The [developer guide](../../developer/web-app.md) has the rest.

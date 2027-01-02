@@ -6,7 +6,7 @@ icon: lucide/package-open
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Done | [#499](https://github.com/mark-me/groove-atlas/issues/499) | [The road travelled](road-travelled.md) · [In the shop](in-the-shop.md) · [Explore from your own records](explorer.md) |
+| [v0.25.0](../changelog.md#v0250) | Released | [#499](https://github.com/mark-me/groove-atlas/issues/499) | [The road travelled](road-travelled.md) · [In the shop](in-the-shop.md) · [Explore from your own records](explorer.md) |
 
 ## Why
 
@@ -39,20 +39,10 @@ With **Show them** you see them first.
 - **All albums you passed**: the logbook does not keep them, and a list of everything is no harvest.
 - **A page of its own** or something to share. First see whether it is used.
 
-## Done when
+## How it is built {#how}
 
-- [x] **New to you** has each album of the logbook that you do not have once, the last one first, checked by a test
-- [x] An album you have is not in it, and one that is no longer among the stars does no harm, checked by a test
-- [x] **Begin a new log** says how many are not on your list, and shows them when asked, checked by a test
-- [x] Guests see theirs, without the button, checked by a test
-- [x] With the keyboard and a screen reader you can change between the two lists, and it fits 360 pixels wide
-- [x] The guide has it, with a blurred screenshot
+- **`Road.brought`** in `analytics/road.py` gives the albums of the stops that you do not have. Nothing new is kept.
+- **On the road** both lists are in the answer, and `road.js` shows one of them.
+- **The question before a new log** is a window, filled from `/explore/brought` each time it opens, so the number is right after **Look for it**. Without a sky it shows the list itself.
 
-## How it could be built {#how}
-
-No new load is needed, and nothing new is kept.
-
-- **`Road.brought(stops)`**, next to `of_journey`: the albums of the stops in `star_album` that are not `is_own`, with the name of the star, and `is_kept` from `shopping_keys`. `road.html` shows them with `look_for_it` of `macro_cards.html`.
-- **Both lists are in the answer**, and `road.js` shows one of them. `hidden.js`, which listens to the button, is on the page already.
-- **The number for the question** goes with the page, next to `data-begin`. `beginAgain` in `explorer.js` is a `confirm` now, which has no third button: use the kind of window of `#course`. It is asked from the logbook and from the road, so count again after **Look for it**.
-- **Without a sky** there is no road: there **Show them** opens the same list in the window.
+The [developer guide](../../developer/web-app.md) has the rest.

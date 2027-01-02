@@ -6,7 +6,7 @@ icon: lucide/spline
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Done | [#497](https://github.com/mark-me/groove-atlas/issues/497) | [Explore from your own records](explorer.md) · [Which ways?](which-ways.md) |
+| [v0.25.0](../changelog.md#v0250) | Released | [#497](https://github.com/mark-me/groove-atlas/issues/497) | [Explore from your own records](explorer.md) · [Which ways?](which-ways.md) |
 
 ## Why
 
@@ -37,20 +37,10 @@ The names in the sky have no number any more. In the panel the number is drawn a
 
 - **Another line for each kind of way**, such as a song or a studio: the panel says it in words.
 
-## Done when
+## How it is built {#how}
 
-- [x] A way to an artist you have is broad and cream with a filled name, and another one thin and blue-grey, checked by a test
-- [x] What the sky gets of an unknown signal does not say whether you have it, checked by a test
-- [x] The names in the sky have no number, the panel shows it as a key, and the keys still work
-- [x] On a device without a mouse or a keyboard the panel has no numbers
-- [x] The names can be read on the sky, at 360 pixels wide too, with enough contrast
-- [x] The guide has the lines and the keys, and the screenshot is new
+- **What the sky gets of a way** has `isYours`, from `_for_the_sky` in `explorer_page.py`, and never for an unknown signal.
+- **The broad lines** go through `strip` and `setRoad` in `sky.js`, as those of the road travelled do: a line of WebGL is one pixel wide.
+- **The keys** are only in the style of the panel, and left out with `@media (hover: none)`.
 
-## How it could be built {#how}
-
-No new load is needed.
-
-- **`_for_the_sky` in `explorer_page.py`** gives each way `isYours`: `is_yours`, and never for a hidden one.
-- **`sky.js`**: a line of WebGL is one pixel, so the broad ones go through `strip` and `setRoad`, as those of the road travelled. That buffer is free as long as no road is open. Empty it while you fly.
-- **The colours** are `YOURS` for the one, and for the other a lighter `NOT_YOURS`: about `[.5, .8, .86]`, as a thin line in the colour of the orbits is hard to see.
-- **The keys** are `.explorer-ways li::before`, hidden with `@media (hover: none)`.
+The [developer guide](../../developer/web-app.md) has the rest.

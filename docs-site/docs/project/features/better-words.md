@@ -6,7 +6,7 @@ icon: lucide/message-circle
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.25.0](../roadmap.md#v0250) | Done | [#515](https://github.com/mark-me/groove-atlas/issues/515) | [Explore from your own records](explorer.md) · [The road travelled](road-travelled.md) · [Galactic Groove](galactic-groove.md) |
+| [v0.25.0](../changelog.md#v0250) | Released | [#515](https://github.com/mark-me/groove-atlas/issues/515) | [Explore from your own records](explorer.md) · [The road travelled](road-travelled.md) · [Galactic Groove](galactic-groove.md) |
 
 ## Why
 
@@ -85,17 +85,11 @@ Some moments have no reason to tell. Those get a line with a wink, in large lett
 - [x] The logbook shows the same line again, also after a load and on another device, checked by a test
 - [x] The user guide says what the explorer does and does not know of a credit
 
-## How it could be built {#how}
+## How it is built {#how}
 
-No new load is needed: what is kept is what ties two records, and not the sentence.
+- **`analytics/credited.py`** says what someone did the most, by the roles of Discogs: on your records for `Ways.known_for`, and on one album for the answer of Discogs.
+- **The tie** has that as `known_for`, and has `is_group` for a group. `analytics/reasons.py` makes the sentences of it.
+- **After landing** the stop is written again when Discogs answered later. It is the same stop, with in its tie what someone did `there`. Nothing more is asked.
+- **The lines** are in `analytics/own_way.py`. The page has the next one ready for each moment, and the stop keeps its short name as `line`.
 
-Three pull requests that can be made apart from each other: the credits, the groups with the small things, and the lines of your own way.
-
-- **`analytics/reasons.py`** has all sentences. `_DID` has `credit`, and `_person` puts the two halves together. Give the tie what someone does on your records (`known_for`), which `Ways._did` works out now for albums of yours: the same query for all of them together. Keep it with `keep()`, as it is the same until the next load.
-- **After landing**: `album_at_discogs` in `asked_albums.py` keeps the videos and the tracks of the answer. Add the credits: for each person their role and the titles, from `extraartists` of the tracks and of the album. `roles.py` says what a role is: `wrote`, `plays`, `is_producer`, and `instruments.py` which instrument.
-- **When it comes**: the page is there before Discogs answers. `/explore/sound/…` gives the tracks then, so let it give the sentence too, and have `explorer.js` put it in place of the other. A change that is read aloud again is a nuisance: no `aria-live` on it.
-- **In the logbook**: `did` of the last stop, with the titles, through `journey.py`. A `did` it does not know gives an empty sentence already.
-- **Groups**: `artist_members` has who has members, only for artists of yours. `verb` takes the name alone now: give it whether it is a group as well. `_MANY` stays for the others.
-- **The lines** are a list for each moment, in a module of its own, each with a fixed short name. The stop keeps that name as `line` and not its text, so a line can be reworded, and one that is gone falls back on the plain sentence. Choose it on the server when the stop is made: `explorer.js` needs it at the start of a flight, so let the page have the next line ready for each moment.
-- **The sentences that go**: "You chose … yourself" in `explorer.js` and "You chose this one yourself" in `road.py` and `place_alone.html` become the line below.
-- **Labels**: `shown` in `reasons.py` takes the number off a name, and `_label` does not use it.
+The [developer guide](../../developer/web-app.md) has the rest.
