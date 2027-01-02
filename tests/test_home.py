@@ -128,10 +128,10 @@ def test_the_page_is_worked_out_once_until_the_collection_or_the_day_changes(loa
     assert asked[2:] == [DAY + dt.timedelta(1)]
 
 
-def test_what_was_found_is_before_the_sky_and_the_cards(load, client):
+def test_what_was_found_is_before_the_cards(load, client):
     load(12, 14)
 
     page = client.get("/?q=second").text
 
-    # style.css hides both as long as something is in it
-    assert page.index('id="found-records"') < page.index('id="universe"') < page.index('id="today"')
+    # style.css hides those as long as something is in it
+    assert page.index('id="found-records"') < page.index('id="today"')

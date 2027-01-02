@@ -46,7 +46,7 @@ def tracks(page: str) -> list:
     found = []
     for track in page.partition('id="career"')[2].partition("</section>")[0].split('class="tape-track"')[1:]:
         blocks = re.findall(r'href="/collection_item/(\d+)".*?data-about="([^"]*)"', track)
-        name = re.search(r'href="/(?:home)?\?galaxy=(\d+)[^"]*"[^>]*>([^<]*)</a><small>([^<]*)', track)
+        name = re.search(r'href="/galaxies\?galaxy=(\d+)[^"]*"[^>]*>([^<]*)</a><small>([^<]*)', track)
         found.append((*name.groups(), [int(id_) for id_, _ in blocks], [about for _, about in blocks]))
     return found
 
