@@ -43,8 +43,8 @@ def test_a_part_of_the_menu_has_a_page_of_the_same_name(navigation):
     for part in navigation.PARTS:
         pages = {navigation.GUIDE[tab.endpoint].partition("/")[0] for tab in part.tabs}
 
-        # The numbers of the collection have a page of their own below it, at the address they had, and so have the galaxies
-        assert pages == {part.label.lower()} | {"Collection": {"figures"}, "Home": {"galaxies"}}.get(part.label, set())
+        # The numbers of the collection have a page of their own below it, at the address they had, and so have the galaxies and the explorer
+        assert pages == {part.label.lower()} | {"Collection": {"figures"}, "Home": {"galaxies", "explorer"}}.get(part.label, set())
 
 
 def test_help_opens_the_guide_at_the_screen_you_are_on(load, settings_page, client, monkeypatch):

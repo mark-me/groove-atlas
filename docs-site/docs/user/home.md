@@ -27,6 +27,8 @@ icon: lucide/house
 
 Your collection as stars has [a page of its own](galaxies.md), the tab **Galaxies** next to Home. It was on the first page until v0.25.0, and an address that you kept from then still works. There are [an open galaxy](galaxies.md#galaxy){#galaxy}, [what you miss](galaxies.md#open-stars){#open-stars} and your collection [through the years](galaxies.md#growth){#growth}.
 
+The third tab, **Explorer**, goes [from your records to the music around them](explorer.md).
+
 From 1 December until 31 January, the first page also leads to [your year in records](figures.md#year-in-records).
 
 ## ✨ Just in {#just-in}

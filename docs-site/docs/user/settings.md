@@ -119,7 +119,7 @@ Forgot which one you gave them? Nobody can read it back, so set another one.
 
 #### 🚀 A journey of their own {#guest-journey}
 
-Guests have one [logbook](explorer.md#logbook) together, with its own [course](explorer.md#course), and a year of their own on [the trip through time](play.md#trip). Wherever they land, and also when they begin a new log, yours stays as it was. You do not see theirs, and they do not see yours. **Go on with your journey** on **Home** is of who looks.
+They begin at the tab **Explorer** of **Home**. Guests have one [logbook](explorer.md#logbook) together, with its own [course](explorer.md#course), and a year of their own on [the trip through time](play.md#trip). Wherever they land, and also when they begin a new log, yours stays as it was. You do not see theirs, and they do not see yours. **Go on with your journey** on **Home** is of who looks.
 
 #### 💿 Sets of guests {#guest-sets}
 

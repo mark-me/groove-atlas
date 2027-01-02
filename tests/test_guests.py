@@ -155,6 +155,18 @@ def test_a_guest_reaches_all_that_is_for_them_and_sees_nothing_else(web, univers
     assert {"artist", "collection_item", "discover", "sets.one", "sets.turntable", "explorer.place", "about.page", "figures_rare", "in_the_shop", "label"} <= set(visited)
 
 
+def test_the_tab_of_the_explorer_leads_each_to_their_own_journey(universe, load, come_in):
+    load(14)
+    owner, guest = come_in(OWNER), come_in()
+    for who in (owner, guest):
+        assert '<a href="/explore/">Explorer</a>' in who.get("/home", headers=PAGE).text
+    assert owner.post("/explore/master/301?kind=start", headers=ASK).status_code == 200
+
+    assert owner.get("/explore/", headers=PAGE).location == "/explore/master/301"
+    # Who has no journey yet chooses who to leave from
+    assert "Where do you leave from?" in guest.get("/explore/", headers=PAGE).text
+
+
 def test_the_menu_says_who_it_is(guest, come_in):
     page, mine = guest.get("/about").text, come_in(OWNER).get("/about").text
     assert "</i>Guest<" in page and "Log out" in page and "/config" not in page
