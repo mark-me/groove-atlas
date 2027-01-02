@@ -23,6 +23,7 @@ Most of these use what a load already stores, and no page shows. Where one needs
 ## The explorer
 
 - **Your galaxies in the sky**: choose one of [the galaxies](features/galaxies-page.md) and its stars light up, so you see which of your worlds you have not been to. First see whether they are missed there.
+- **Ways by a sample**: from De La Soul to who they sampled, and on to who else did. Discogs knows too little of it: in one collection 19 records have a credit with a sample, and of an album you do not have the app only knows who is in the credits. So it needs another source, such as MusicBrainz or WhoSampled. Whether those have enough, and allow it, is still to be found out.
 
 ## Loading {#loading}
 

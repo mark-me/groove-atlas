@@ -149,6 +149,7 @@ nav = [
         { "Galactic Groove, the Name of the Explorer" = "project/features/galactic-groove.md" },
         { "The Explorer in the Menu" = "project/features/explorer-tab.md" },
         { "Songs That Others Have Too" = "project/features/shared-songs.md" },
+        { "Better Words on the Way" = "project/features/better-words.md" },
         { "Ways to Who You Have, and to Who You Do Not" = "project/features/whose-ways.md" },
         { "What a Journey Brought" = "project/features/journey-brought.md" },
         { "Which Ways?" = "project/features/which-ways.md" },

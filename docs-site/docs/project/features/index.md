@@ -119,6 +119,7 @@ In the navigation the features are in groups, by the part of the app they belong
 | [v0.26.0](../roadmap.md#v0260) | [Fewer questions to Discogs](fewer-questions.md) | Planned | [#471](https://github.com/mark-me/groove-atlas/issues/471) |
 | [v0.26.0](../roadmap.md#v0260) | [Help that knows where you are](help-where-you-are.md) | Planned | [#473](https://github.com/mark-me/groove-atlas/issues/473) |
 | [v0.26.0](../roadmap.md#v0260) | [Quiz: how good is your score](quiz.md) | Planned | [#475](https://github.com/mark-me/groove-atlas/issues/475) |
+| [v0.26.0](../roadmap.md#v0260) | [Better words on the way](better-words.md) | Planned | [#515](https://github.com/mark-me/groove-atlas/issues/515) |
 | [v0.7.0](../changelog.md#v070) | [A menu that follows your questions](find-your-way.md) | Released | [#130](https://github.com/mark-me/groove-atlas/issues/130) |
 | [v0.7.0](../changelog.md#v070) | [The page of an artist in parts](artist-page-in-parts.md) | Released | [#131](https://github.com/mark-me/groove-atlas/issues/131) |
 | [v0.7.0](../changelog.md#v070) | [A guide that follows the app](guide-that-follows.md) | Released | [#132](https://github.com/mark-me/groove-atlas/issues/132) |
