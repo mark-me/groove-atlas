@@ -73,7 +73,7 @@ def test_an_artist_shows_genres_and_styles_and_a_picture_when_there_is_none(load
     ("name", "plain"),
     [("Max (2)", "Max"), ("Max (2) & Ann (13)", "Max & Ann"), ("Sunn O)))", "Sunn O)))"), ("(Hed) P.E.", "(Hed) P.E."), (None, "?")],
 )
-def test_the_number_of_a_namesake_is_not_part_of_the_name(name, plain):
+def test_the_number_of_a_namesake_is_not_part_of_the_name(name, plain, app_dir):
     from app_explorer.names import plain_name
 
     assert plain_name(name) == plain
