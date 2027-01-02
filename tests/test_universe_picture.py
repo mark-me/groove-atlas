@@ -110,8 +110,8 @@ def test_a_database_that_no_load_has_divided_says_so(load, client, db):
     home, page = client.get("/").text, client.get("/galaxies").text
 
     assert "banner.svg" in home and 'id="needs-load"' in home and 'id="today"' in home
-    # No tab leads there, and who kept the address reads the same
-    assert 'href="/galaxies"' not in home and "part-tabs" not in home
+    # No tab leads there, only to the explorer, and who kept the address reads the same
+    assert 'href="/galaxies"' not in home and '>Explorer</a>' in home
     assert 'id="needs-load"' in page and 'id="universe"' not in page
 
 
