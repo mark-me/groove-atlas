@@ -91,6 +91,6 @@ The record is found. But a record does not walk from one corner to the other. So
 
 ## 🚪 From here {#from-here}
 
-- **In the app**: [The universe](../user/home.md#universe) on the first page shows the galaxies and what ties them, and each opens in its groups.
+- **In the app**: The page [Galaxies](../user/galaxies.md) shows them and what ties them, and each opens in its groups.
 - **In the code**: [The galaxies](../developer/discogs-etl.md#galaxies) has how the albums are divided, and [the design](../project/features/universe.md#tried) what was tried.
 - **Next**: [People and time](people.md)

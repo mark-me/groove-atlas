@@ -1,4 +1,4 @@
-"""Tests for the first page: the collection as a universe, with a star for each album."""
+"""Tests for the page of the galaxies, with a star for each album, and for what the first page says of them."""
 
 import re
 
@@ -44,7 +44,7 @@ def part(page: str, start: str, end: str) -> str:
 
 
 def ids(text: str) -> list:
-    return [int(id_) for id_ in re.findall(r'href="/(?:collection_item/|\?album=)(\d+)"', text)]
+    return [int(id_) for id_ in re.findall(r'href="/(?:collection_item/|galaxies\?album=)(\d+)"', text)]
 
 
 def made_up(*sizes: int, name: str = "Someone") -> list:
@@ -61,7 +61,7 @@ def made_up(*sizes: int, name: str = "Someone") -> list:
 
 
 def test_every_album_is_a_star_once_and_is_in_the_list(two_galaxies, client):
-    page = client.get("/").text
+    page = client.get("/galaxies").text
     picture, listed = part(page, 'class="universe"', 'id="universe-tip"'), part(page, 'id="galaxy-4"', "</details>")
 
     assert sorted(ids(picture)) == sorted(ids(listed)) == list(range(3000, 3007))
@@ -70,21 +70,21 @@ def test_every_album_is_a_star_once_and_is_in_the_list(two_galaxies, client):
     assert ids(part(page, 'id="galaxy-7"', "<h2")) == [3003, 3004, 3006]
     assert ids(part(page, "In no galaxy", "</details>")) == [3005]
     assert re.findall(r'data-star="(\d+)" class="is-faint"', picture) == ["3002"]
-    assert re.findall(r'class="universe-loose is-faint" href="/\?album=(\d+)"', picture) == ["3005"]
+    assert re.findall(r'class="universe-loose is-faint" href="/galaxies\?album=(\d+)"', picture) == ["3005"]
     assert '<a href="/collection_item/3000">Player 100 – Record 3000 (1990)</a>' in listed
 
 
 def test_a_galaxy_has_its_name_and_opens(two_galaxies, client):
-    page = client.get("/").text
+    page = client.get("/galaxies").text
 
-    names = re.findall(r'class="universe-name" href="/\?([^"]+)" data-galaxy="\d"><b>([^<]+)</b> <span>([^<]+)</span>', page)
+    names = re.findall(r'class="universe-name" href="/galaxies\?([^"]+)" data-galaxy="\d"><b>([^<]+)</b> <span>([^<]+)</span>', page)
     assert names == [("galaxy=4", "Around Ann &amp; Co &amp; Bob", "Bop ·\N{NO-BREAK SPACE}3"), ("galaxy=7", "Around Max", "Dub, Roots ·\N{NO-BREAK SPACE}3")]
     # Its part of the list is there from the galaxy that is open
-    assert 'href="#galaxy-4"' in client.get("/?galaxy=4").text and 'id="galaxy-4"' in page
+    assert 'href="#galaxy-4"' in client.get("/galaxies?galaxy=4").text and 'id="galaxy-4"' in page
 
 
 def test_what_ties_two_galaxies_is_a_bundle_and_in_the_list(two_galaxies, client):
-    page = client.get("/").text
+    page = client.get("/galaxies").text
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", part(page, 'data-ends="', "</ul>").partition(">")[2]))
 
     assert 'data-ties="3001" data-ends="3003 3006"' in page
@@ -97,7 +97,7 @@ def test_what_ties_two_galaxies_is_a_bundle_and_in_the_list(two_galaxies, client
 
 def test_a_small_collection_is_one_galaxy_without_a_name(load, client):
     load(11, 12, 13)
-    page = client.get("/").text
+    page = client.get("/galaxies").text
 
     assert 'aria-label="Your albums"' in page and 'class="universe-name"' not in page
     assert sorted(ids(part(page, 'class="universe"', 'id="universe-tip"'))) == [11, 12, 13]
@@ -105,21 +105,43 @@ def test_a_small_collection_is_one_galaxy_without_a_name(load, client):
 
 def test_a_database_that_no_load_has_divided_says_so(load, client, db):
     load(11, 12)
+    assert 'href="/galaxies"' in client.get("/").text and "banner.svg" not in client.get("/").text
     db().execute_sql("DROP TABLE album_place")
-    page = client.get("/").text
+    home, page = client.get("/").text, client.get("/galaxies").text
 
-    assert "banner.svg" in page and 'id="needs-load"' in page and 'id="universe"' not in page
-    assert 'id="today"' in page
+    assert "banner.svg" in home and 'id="needs-load"' in home and 'id="today"' in home
+    # No tab leads there, and who kept the address reads the same
+    assert 'href="/galaxies"' not in home and "part-tabs" not in home
+    assert 'id="needs-load"' in page and 'id="universe"' not in page
 
 
 def test_without_records_there_is_a_first_page(load, client, db):
     load(17)
     for table in ("album_place", "galaxy", "galaxy_line"):
         db().execute_sql(f"DELETE FROM {table}")
-    page = client.get("/")
+    home, page = client.get("/"), client.get("/galaxies")
 
-    assert page.status_code == 200 and "banner.svg" in page.text
-    assert 'id="universe"' not in page.text and 'id="needs-load"' not in page.text
+    assert home.status_code == page.status_code == 200 and "banner.svg" in home.text
+    assert 'id="needs-load"' not in home.text + page.text and 'href="/galaxies"' not in home.text
+    assert 'id="universe"' not in page.text
+
+
+def test_home_has_the_rest_in_the_same_order_and_no_galaxies(two_galaxies, client):
+    page = client.get("/").text
+
+    assert 'class="universe' not in page and "universe.js" not in page and "data-star" not in page and 'id="about-universe"' not in page
+    parts = re.findall(r'id="(search-home|found|trip-card|journey-card|just-in|did-you-know|today|forgotten)"', page)
+    assert parts == [one for one in ("search-home", "found", "trip-card", "journey-card", "just-in", "did-you-know", "today", "forgotten") if one in parts]
+    assert {"search-home", "found", "today"} <= set(parts)
+    # And the galaxies have nothing of that
+    assert 'id="today"' not in client.get("/galaxies").text
+
+
+@pytest.mark.parametrize("query", ["galaxy=4", "album=3000", "artist=Player+100", "missed=master-9000", "until=2020", "galaxy=4&artist=Player+200"])
+def test_an_address_of_before_leads_to_the_same_on_the_new_page(two_galaxies, client, query):
+    for page in ("/", "/home"):
+        answer = client.get(f"{page}?{query}")
+        assert answer.status_code == 302 and answer.headers["Location"] == f"/galaxies?{query}"
 
 
 @pytest.mark.parametrize(("sizes", "loose", "name"), [

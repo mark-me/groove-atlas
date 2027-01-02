@@ -6,7 +6,7 @@ icon: lucide/orbit
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.10.0](../changelog.md#v0100) | Released | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [User guide](../../user/home.md#universe) · [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
+| [v0.10.0](../changelog.md#v0100) | Released | [#202](https://github.com/mark-me/groove-atlas/issues/202) | [User guide](../../user/galaxies.md#galaxies) · [Your collection as a starry sky](starry-sky.md) · [A new first page](home-page.md) · [Close to it](close-to-it.md) · [Scenes](scenes.md) · [Connections](connections.md) · [D4](../decisions.md#d4) · [D5](../decisions.md#d5) |
 
 It was tried on a real collection of 1,412 albums, with a sketch of the page: see [What was tried](#tried). It takes the place of the starry sky on the first page, and of its list of artists by genre: two pictures of the same collection ask for a choice nobody needs, and **Artists** can filter by genre.
 

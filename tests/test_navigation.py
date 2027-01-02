@@ -7,9 +7,11 @@ import pytest
 
 # Every address of a page in v0.6.0, with the part and the tab it is in now
 ADDRESSES = {
-    "/": ("Home", None),
-    "/home": ("Home", None),
-    "/?q=band": ("Home", None),
+    "/": ("Home", "Home"),
+    "/home": ("Home", "Home"),
+    "/?q=band": ("Home", "Home"),
+    "/galaxies": ("Home", "Galaxies"),
+    "/?galaxy=1": ("Home", "Galaxies"),
     "/artists": ("Collection", "Artists"),
     "/artists_all": ("Collection", "Artists"),
     "/artist/1": ("Collection", "Artists"),

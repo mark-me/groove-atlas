@@ -164,7 +164,7 @@ function tie(bundle, from = null) {
     stars.forEach(star => star.classList.remove('is-open'));
     card.lastElementChild.replaceChildren(...bundles[bundle].cloneNode(true).childNodes);
     // Here an album leads to its place in the picture
-    card.querySelectorAll('a').forEach(album => { album.href = `/?album=${album.getAttribute('href').split('/').at(-1)}`; });
+    card.querySelectorAll('a').forEach(album => { album.href = `/galaxies?album=${album.getAttribute('href').split('/').at(-1)}`; });
     card.scrollTop = 0;
     // On the side where the most of it is not
     if (!places) measure();
@@ -266,7 +266,7 @@ function showYear(number) {
         const galaxy = universe.querySelector(`[data-galaxy="${text.dataset.of}"] span`);
         if (galaxy) galaxy.textContent = text.textContent;
     });
-    history.replaceState(history.state, '', `/?until=${number}`);
+    history.replaceState(history.state, '', `/galaxies?until=${number}`);
 }
 
 function pause() {
@@ -363,7 +363,7 @@ function setUpList() {
         button.hidden = false;
         button.addEventListener('click', () => {
             // Its albums are in two galaxies
-            if (get('universe-all') || get('universe-unlit')) go('/', show);
+            if (get('universe-all') || get('universe-unlit')) go('/galaxies', show);
             else show();
         });
     });
@@ -377,7 +377,7 @@ document.addEventListener('click', event => {
         get('universe-list').open = true;
         document.querySelector(address).focus({ preventScroll: true });
     }
-    if (event.defaultPrevented || !link.closest('#universe, #universe-missed-list') || link.closest('[data-star]') || !/^\/(\?|$)/.test(address)) return;
+    if (event.defaultPrevented || !link.closest('#universe, #universe-missed-list') || link.closest('[data-star]') || !/^\/galaxies(\?|$)/.test(address)) return;
     event.preventDefault();
     pause();
     if (link.id === 'universe-years') go(address, () => get('universe-until').focus({ preventScroll: true }));
@@ -398,7 +398,7 @@ document.addEventListener('submit', event => {
     if (!form) return;
     event.preventDefault();
     const asked = [...new FormData(form)].filter(([, value]) => value.trim());
-    go(asked.length ? `/?${new URLSearchParams(asked)}` : '/');
+    go(asked.length ? `/galaxies?${new URLSearchParams(asked)}` : '/galaxies');
 });
 document.addEventListener('input', event => {
     if (event.target.id !== 'universe-artist') return;

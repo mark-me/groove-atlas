@@ -46,7 +46,7 @@ def tracks(page: str) -> list:
     found = []
     for track in page.partition('id="career"')[2].partition("</section>")[0].split('class="tape-track"')[1:]:
         blocks = re.findall(r'href="/collection_item/(\d+)".*?data-about="([^"]*)"', track)
-        name = re.search(r'href="/(?:home)?\?galaxy=(\d+)[^"]*"[^>]*>([^<]*)</a><small>([^<]*)', track)
+        name = re.search(r'href="/galaxies\?galaxy=(\d+)[^"]*"[^>]*>([^<]*)</a><small>([^<]*)', track)
         found.append((*name.groups(), [int(id_) for id_, _ in blocks], [about for _, about in blocks]))
     return found
 
@@ -60,7 +60,7 @@ def test_the_page_of_a_person_has_a_track_for_each_galaxy(played, client):
     assert first[4][0] == "Drums. What ties it to the 2 others here: Bop (on 2)."
     # The one in no galaxy
     assert "1 album is not on it" in page
-    assert client.get("/?galaxy=4&artist=Player+200").status_code == client.get("/collection_item/3000").status_code == 200
+    assert client.get("/galaxies?galaxy=4&artist=Player+200").status_code == client.get("/collection_item/3000").status_code == 200
 
 
 def test_what_a_block_says_when_there_is_no_role_or_reason(played, client):

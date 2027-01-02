@@ -41,7 +41,7 @@ def plain(html: str) -> str:
 
 
 def stars(page: str, class_name: str = "") -> set:
-    found = re.findall(r'<a (?:class="([^"]*)" )?href="/\?album=(\d+)[^"]*" data-star="\d+"(?: data-step="\d+")?(?: class="([^"]*)")?', page)
+    found = re.findall(r'<a (?:class="([^"]*)" )?href="/galaxies\?album=(\d+)[^"]*" data-star="\d+"(?: data-step="\d+")?(?: class="([^"]*)")?', page)
     return {int(id_) for before, id_, after in found if class_name in f"{before} {after}"}
 
 
@@ -96,7 +96,7 @@ def test_what_turned_is_the_start_next_to_all_after_it(growth):
 
 
 def test_a_year_shows_what_there_was_by_then(grown, client):
-    page = client.get("/?until=2020").text
+    page = client.get("/galaxies?until=2020").text
 
     assert stars(page, "is-new") == {3020, 3021}
     assert stars(page, "is-later") == set(range(3022, 3052))
@@ -108,7 +108,7 @@ def test_a_year_shows_what_there_was_by_then(grown, client):
 
 
 def test_the_page_says_what_changed_and_which_galaxy_stands_out(grown, client):
-    page = client.get("/?until=2019").text
+    page = client.get("/galaxies?until=2019").text
 
     assert "“Around Max &amp; Lee” was 10% of your albums at the start, and 90% of those that came later. “Around Ann &amp; Bob” was 90%" in plain(page.partition('id="universe-turned"')[2].partition("</p>")[0].partition(">")[2])
     assert stars(page, "is-new") == set(range(3000, 3020))
@@ -116,7 +116,7 @@ def test_the_page_says_what_changed_and_which_galaxy_stands_out(grown, client):
 
 
 def test_the_numbers_of_the_years_add_up_to_the_universe_and_to_figures(grown, client):
-    page = client.get("/?until=2022").text
+    page = client.get("/galaxies?until=2022").text
     steps = [plain(step) for step in re.findall(r'<li data-number="\d+">\s*<p>(.*?)</p>', page, re.DOTALL)]
     per_year = {int(year): int(new) for step in steps for year, new in re.findall(r"^(\d{4}): (\d+) new", step)}
 
@@ -129,17 +129,17 @@ def test_the_numbers_of_the_years_add_up_to_the_universe_and_to_figures(grown, c
 
 @pytest.mark.parametrize(("asked", "number"), [("1900", 2019), ("3000", 2022)])
 def test_a_year_that_is_not_there_is_the_closest(grown, client, asked, number):
-    assert f'value="{number}" aria-label="Year"' in client.get(f"/?until={asked}").text
+    assert f'value="{number}" aria-label="Year"' in client.get(f"/galaxies?until={asked}").text
 
 
 def test_there_is_a_button_only_with_enough_after_the_start_and_nothing_chosen(grown, client):
-    assert 'id="universe-years" href="/?until=2019"' in client.get("/").text
-    for address in ("/?galaxy=4", "/?album=3000", "/?artist=Player+100"):
+    assert 'id="universe-years" href="/galaxies?until=2019"' in client.get("/galaxies").text
+    for address in ("/galaxies?galaxy=4", "/galaxies?album=3000", "/galaxies?artist=Player+100"):
         page = client.get(f"{address}&until=2020").text
         assert 'id="universe-years"' not in page and 'id="universe-until"' not in page
 
     grown.execute_sql("UPDATE collection_items SET date_added = '2020-03-01T00:00:00-08:00' WHERE id_release < 3030")
-    page = client.get("/?until=2020").text
+    page = client.get("/galaxies?until=2020").text
     assert 'id="universe-years"' not in page and 'id="universe-until"' not in page
 
 
@@ -153,4 +153,4 @@ def test_an_album_without_a_day_was_there_at_the_start(growth):
 
 def test_a_loose_album_without_a_day_was_there_at_the_start_too(grown, client):
     grown.execute_sql("UPDATE collection_items SET date_added = NULL WHERE id_release = 3051")
-    assert 3051 not in stars(client.get("/?until=2020").text, "is-later")
+    assert 3051 not in stars(client.get("/galaxies?until=2020").text, "is-later")

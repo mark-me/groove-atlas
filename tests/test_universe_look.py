@@ -42,7 +42,7 @@ def picture(page: str) -> str:
 
 
 def stars(page: str, class_name: str = "") -> list:
-    found = re.findall(r'<a (?:class="([^"]*)" )?href="/\?album=(\d+)[^"]*" data-star="\d+"(?: class="([^"]*)")?', picture(page))
+    found = re.findall(r'<a (?:class="([^"]*)" )?href="/galaxies\?album=(\d+)[^"]*" data-star="\d+"(?: class="([^"]*)")?', picture(page))
     return sorted(int(id_) for before, id_, after in found if class_name in f"{before} {after}")
 
 
@@ -59,13 +59,13 @@ def card(page: str) -> str:
 
 
 def test_an_open_galaxy_has_its_groups_and_only_its_own_albums(divided, client):
-    page = client.get("/?galaxy=4").text
+    page = client.get("/galaxies?galaxy=4").text
 
     assert stars(page) == [3000, 3001, 3002, 3003]
     assert stars(page, "is-faint") == [3002]
     assert names(page) == ["Bop Ann &amp; Co · 3", "Dub Lee · 1"]
     assert "Around Ann &amp; Co &amp; Bob Bop · 4, half of them from 1980–1990" in plain(page.partition('id="universe-where"')[2].partition("</p>")[0].partition(">")[2])
-    assert 'id="universe-all" href="/"' in page
+    assert 'id="universe-all" href="/galaxies"' in page
     # What ties it to another one is not in it
     assert "universe-lines" not in page
     # The list still has everything
@@ -73,16 +73,16 @@ def test_an_open_galaxy_has_its_groups_and_only_its_own_albums(divided, client):
 
 
 def test_an_album_opens_its_galaxy_with_a_card(divided, client):
-    page = client.get("/?album=3003").text
+    page = client.get("/galaxies?album=3003").text
 
     assert stars(page) == [3000, 3001, 3002, 3003] and stars(page, "is-open") == [3003]
     assert '<a href="/collection_item/3003">Record 3003</a>' in card(page)
     # Closing it stays in the galaxy, so the address says which one that is
-    assert re.search(r'id="universe-close"[^>]* href="/\?galaxy=4"', page)
+    assert re.search(r'id="universe-close"[^>]* href="/galaxies\?galaxy=4"', page)
 
 
 def test_the_card_of_an_outsider_says_that_it_is_one_and_why(divided, client):
-    outsider, loose, other = (card(client.get(f"/?album={id_}").text) for id_ in (3002, 3005, 3000))
+    outsider, loose, other = (card(client.get(f"/galaxies?album={id_}").text) for id_ in (3002, 3005, 3000))
 
     assert "An outsider: it has little in common with the others here. Discogs has no style for it" in outsider
     assert "It fits in no galaxy" in loose and "Discogs has no style for it" in loose
@@ -90,7 +90,7 @@ def test_the_card_of_an_outsider_says_that_it_is_one_and_why(divided, client):
 
 
 def test_a_loose_album_has_its_card_between_the_galaxies(divided, client):
-    page = client.get("/?album=3005").text
+    page = client.get("/galaxies?album=3005").text
 
     assert len(stars(page)) == 6 and stars(page, "is-open") == [3005]
     assert 'id="universe-all"' not in page
@@ -100,13 +100,13 @@ def test_what_is_close_leads_on_within_the_universe(divided, client, db):
     db("DELETE FROM album_close")
     db("INSERT INTO album_close VALUES (3000, 3004, 0, ['Zoe'], [], [])")
 
-    assert '<a href="/?album=3004">Player 104 – Record 3004 (1990)</a>' in card(client.get("/?album=3000").text)
-    assert "Both with Zoe" in card(client.get("/?album=3000").text)
+    assert '<a href="/galaxies?album=3004">Player 104 – Record 3004 (1990)</a>' in card(client.get("/galaxies?album=3000").text)
+    assert "Both with Zoe" in card(client.get("/galaxies?album=3000").text)
 
 
 @pytest.mark.parametrize("name", ["Player 200", "player 200", " Player 200 "])
 def test_an_artist_lights_up_in_all_galaxies(divided, client, name):
-    page = client.get("/", query_string={"artist": name}).text
+    page = client.get("/galaxies", query_string={"artist": name}).text
 
     # On two albums in one galaxy, and on one that is in none
     assert stars(page, "is-lit") == [3000, 3003, 3005]
@@ -115,31 +115,31 @@ def test_an_artist_lights_up_in_all_galaxies(divided, client, name):
 
 
 def test_the_artist_stays_lit_in_a_galaxy_and_on_the_way_back(divided, client):
-    page = client.get("/?galaxy=4&artist=Player+200").text
+    page = client.get("/galaxies?galaxy=4&artist=Player+200").text
 
     assert stars(page, "is-lit") == [3000, 3003]
     assert names(page) == ["Bop 1 of 3", "Dub 1 of 1"]
-    assert 'id="universe-all" href="/?artist=Player%20200"' in page
-    assert 'href="/?album=3000&amp;artist=Player%20200"' in page
-    assert re.search(r'id="universe-close"[^>]* href="/\?galaxy=4&amp;artist=Player%20200"', client.get("/?album=3000&artist=Player+200").text)
+    assert 'id="universe-all" href="/galaxies?artist=Player%20200"' in page
+    assert 'href="/galaxies?album=3000&amp;artist=Player%20200"' in page
+    assert re.search(r'id="universe-close"[^>]* href="/galaxies\?galaxy=4&amp;artist=Player%20200"', client.get("/galaxies?album=3000&artist=Player+200").text)
 
 
 def test_who_made_an_album_lights_up_too(divided, client):
-    assert stars(client.get("/?artist=Player+104").text, "is-lit") == [3004]
+    assert stars(client.get("/galaxies?artist=Player+104").text, "is-lit") == [3004]
 
 
 def test_a_name_that_is_on_no_album_says_so(divided, client):
-    page = client.get("/", query_string={"artist": '<b>"x&y'}).text
+    page = client.get("/galaxies", query_string={"artist": '<b>"x&y'}).text
 
     assert "Nobody on your albums is called “&lt;b&gt;&#34;x&amp;y”" in page and "<b>&#34;" not in page
     assert stars(page, "is-lit") == [] and "has-lit" not in page
     # In an address too
-    assert 'href="/?album=3000&amp;artist=%3Cb%3E%22x%26y"' in page
+    assert 'href="/galaxies?album=3000&amp;artist=%3Cb%3E%22x%26y"' in page
 
 
 @pytest.mark.parametrize("query", ["galaxy=99", "album=99", "galaxy=x", "album=x&galaxy=", "artist="])
 def test_what_is_not_there_any_more_gives_all_galaxies(divided, client, query):
-    answer = client.get(f"/?{query}")
+    answer = client.get(f"/galaxies?{query}")
 
     assert answer.status_code == 200 and len(stars(answer.text)) == 6
     assert 'id="universe-all"' not in answer.text and 'id="universe-album"' not in answer.text
@@ -156,7 +156,7 @@ def test_the_names_to_choose_from(divided, client):
 
 def test_a_collection_that_is_one_group_has_nothing_to_open(load, client):
     load(11, 12, 13)
-    page = client.get("/?album=12").text
+    page = client.get("/galaxies?album=12").text
 
     assert stars(page) == [11, 12, 13] and stars(page, "is-open") == [12]
     assert 'id="universe-all"' not in page and "/collection_item/12" in card(page)
@@ -166,5 +166,5 @@ def test_a_database_without_galaxies_ignores_what_to_look_at(load, client, db):
     load(11)
     db("DROP TABLE album_place")
 
-    assert client.get("/?album=11&galaxy=1&amp;artist=x").status_code == 200
+    assert client.get("/galaxies?album=11&galaxy=1&amp;artist=x").status_code == 200
     assert client.get("/universe_artists?artist=x").text.strip() == ""

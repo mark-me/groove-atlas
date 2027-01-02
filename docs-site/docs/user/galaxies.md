@@ -1,0 +1,74 @@
+---
+icon: lucide/orbit
+---
+
+# Galaxies
+
+**Which worlds is my collection made of?** And how did those grow, and what ties them? It is the second tab of Home.
+
+To see where your records lead to, outside your collection, there is [the explorer](explorer.md).
+
+## 🌌 The galaxies {#galaxies}
+
+Every album you have is a star, and albums that belong together are a galaxy: they share musicians, or have styles that often go together in your collection.
+
+![The page Galaxies: the albums as stars in galaxies, each with its name and styles, with thin lines between them](../images/screens/universe.webp){ .screenshot loading=lazy }
+
+- **A galaxy** is named after the two artists with the most albums in it. Below that are the styles that are more common there than in the rest of your collection, and how many albums it has. [Choose one](#galaxy) to see what is in it.
+- **Point at a star** to read which album it is, and choose it for [its card](#galaxy). See [how to read a picture](exploring.md#reading).
+- **A faint star** is an outsider: it has little in common with the others. In a ring around a group it is with those it is closest to. Between the galaxies it fits nowhere.
+
+## 🔦 Find your way {#find}
+
+- **A bundle of thin lines** is one album that ties two galaxies nearly by itself. Each line goes to an album it shares a player with. Choose a bundle to light up its albums, with a card that names them and says through whom. Escape, the cross or an empty place ends it.
+- **Light up an artist**: type a name, and the albums they are on turn coral, with how many there are in each galaxy. It finds everyone who plays, sings, arranges, conducts or produces, not only who a record is by. **Show everything again** ends it.
+- **As a list** below the picture has what ties the galaxies, and every album by galaxy and group. On a phone there are no lines, and **Show it in the picture** in the list lights up the same albums.
+
+You have an album in more than one pressing? It is one star, for the one you added first.
+
+A load makes the galaxies. With only a few albums they are all in one, without a name. A later load gives new albums a place and leaves the others where they are, until more than one in twenty is new: then everything is divided again. After an update from a version without galaxies, Home asks for a load, and there is no tab **Galaxies** yet.
+
+## 🔭 In a galaxy {#galaxy}
+
+![An open galaxy: its name and styles above it, the albums as larger stars, and the card of the album that was chosen with what is close to it](../images/screens/galaxy.webp){ .screenshot loading=lazy }
+
+A galaxy opens in groups of up to five, each with its styles and its two main artists below it. The most typical albums are in the middle of a group. **All galaxies** or Escape goes back.
+
+Choosing a star shows a card with the album and [what is close to it](collection.md#record), and why. Choose one of those to go there, also in another galaxy, and walk on from album to album. The card of an outsider says that it is one. **Open the record** leads to its page.
+
+The galaxy, the album and the artist that is lit up are in the address, so your browser's back button returns to them and you can bookmark them.
+
+## ✨ What you miss {#open-stars}
+
+![An open galaxy with open circles between the stars; one is chosen, with lines to the albums it belongs with, and a card that says why](../images/screens/open-stars.webp){ .screenshot loading=lazy }
+
+The open circles in a galaxy are albums you miss that belong there, each near the albums of yours it is the most like. The name of a galaxy says how many it has.
+
+Choose one, and lines go to the albums it belongs with. The card says why for each, such as someone who plays on both or a style they share. **Open the album** leads to [its page](discover.md#album), and [**Not for me**](discover.md#not-for-me) hides it: the next one takes its place.
+
+### Which ones you see {#open-stars-which}
+
+- **Which ones**: at most twelve in a galaxy, those that fit best with your albums by *others*, and one of an artist. They are by artists you have something of, as in [Discover](discover.md).
+- **What you miss**, above the picture, takes them away and brings them back. The browser remembers it.
+- **Not there yet**: a load gets the details of some of the albums you miss, and without those the app cannot place them. Below the picture it says how many are still to come.
+- **As a list** has them all, with what they belong with.
+
+An album you buy becomes a star of its own with the next load. After an update from a version without open stars, they come with the next load too.
+
+## 🌱 Through the years {#growth}
+
+![The galaxies in 2021: the albums there were by then are bright, those of that year coral and later ones dim, with a slider for the year below it](../images/screens/growth.webp){ .screenshot loading=lazy }
+
+**Through the years**, above the picture, shows how your collection grew. The slider has a step for each year, and **Play** goes through them by itself. Bright stars are the albums you had by then, coral ones came in that year, and dim ones came later. Below each galaxy is how many albums it had, and how many of those were new.
+
+### How it counts {#growth-counts}
+
+- **An album came** on the day you added its first record at Discogs.
+- **At the start** is everything up to the last day on which you entered many records at once, as those dates do not say when you got them. A large purchase much later is not part of it.
+- **What changed the most** is above the picture: the galaxy that got a larger part of what came later than it had at the start, and the one that got a smaller part. Below the slider it says when a galaxy got clearly more of a year than of the other years.
+- **The numbers of each year** has it all as a list, with a link to the records of a year in [Years](figures.md#years). That is about when you added them, and counts records: a second pressing of an album is one more there, and not here.
+- **What you sold** is not in it, as Discogs does not list it any more. And the galaxies are those of now.
+
+The button is there when thirty albums or more came after the start, over at least a year. **As it is now** or Escape goes back. If your device asks for less motion there is no **Play**.
+
+How the app finds what belongs together is explained on the website, in [From Alike to Galaxies](https://mark-me.github.io/groove-atlas/graphs/galaxies/).

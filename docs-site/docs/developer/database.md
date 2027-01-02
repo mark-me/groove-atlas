@@ -76,10 +76,10 @@ In `artist_aliases`, `artist_members` and `artist_groups`, `id_artist` is the ar
 | `artist_vertex` | The artists in the network, with the number of their records | **Connections** |
 | `artist_edge` | The ties between them: a row per kind and record, the lower id first | **Connections** |
 | `album_close` | Per record the albums that are the closest to it, with the people and styles they share | **Close to it**, **Keep playing** and **An evening** |
-| `album_place` | Per album its galaxy, its group, and its place in that from the middle. `id_album` is the master, or minus the release without one; a loose one has no galaxy | [The first page](../user/home.md#universe) |
-| `galaxy` | The galaxies, and with an `id_group` their groups: artists, styles, years and size | [The first page](../user/home.md#universe) |
-| `galaxy_line` | The lines from an album that ties two galaxies, one per album at the other end | [The first page](../user/home.md#universe) |
-| `open_star` | The missed albums that fit best in each galaxy, with their group. `type` and `id_album` as in `album`, `place` 0 fits best | [The first page](../user/home.md#open-stars) |
+| `album_place` | Per album its galaxy, its group, and its place in that from the middle. `id_album` is the master, or minus the release without one; a loose one has no galaxy | [The galaxies](../user/galaxies.md#galaxies) |
+| `galaxy` | The galaxies, and with an `id_group` their groups: artists, styles, years and size | [The galaxies](../user/galaxies.md#galaxies) |
+| `galaxy_line` | The lines from an album that ties two galaxies, one per album at the other end | [The galaxies](../user/galaxies.md#galaxies) |
+| `open_star` | The missed albums that fit best in each galaxy, with their group. `type` and `id_album` as in `album`, `place` 0 fits best | [The galaxies](../user/galaxies.md#open-stars) |
 | `open_star_next` | Per open star the albums of the collection it belongs with (`id_other`, as in `album_place`), with the people and styles they share | As `open_star` |
 | `style_place` | Where each style is on the map, and the number of its albums | [Styles](../user/connections.md#styles) |
 | `style_line` | The styles that are the closest family, and how much | [Styles](../user/connections.md#styles) |

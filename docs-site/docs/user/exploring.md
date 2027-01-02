@@ -10,7 +10,7 @@ A **?** next to a part of a page says what that part is, on the page itself: wha
 
 | Menu | Question | What is there |
 | ---- | -------- | ------------- |
-| [**Home**](home.md) | Where do I start? | [Search](home.md#search), [the universe](home.md#universe){#sky} and [something of today](home.md#today) |
+| [**Home**](home.md) | Where do I start? | [Search](home.md#search), [something of today](home.md#today) and [your albums in galaxies](galaxies.md){#sky} |
 | [**Collection**](collection.md) | What do I have? | [Artists](collection.md#artists){#artists} and [Records](collection.md#collection-items){#collection-items}, each with one of today and [the tuner](collection.md#tuner) |
 | | [An artist's page](collection.md#artists-page){#artists-page} | [Everything they made](collection.md#work){#works}: what you have and [what you miss](collection.md#work){#not-in-your-collection}, [Around the artist](collection.md#around){#around} and [Also appears on](collection.md#also-appears-on){#also-appears-on} |
 | | [Years, value and rare](figures.md){#figures} | [Years](figures.md#years){#years}, [Value](figures.md#value){#value} and [Rare and wanted](figures.md#rare){#rare}: what your collection says |
@@ -22,7 +22,7 @@ A **?** next to a part of a page says what that part is, on the page itself: wha
 
 ## 👆 How to read a picture {#reading}
 
-The universe, the radar and the pictures of **Years** and **Value** work in the same way.
+The galaxies, the radar and the pictures of **Years** and **Value** work in the same way.
 
 - **With a mouse**, point at a part to read what it is, and choose it to open it.
 - **On a touch screen**, tap once to read it. Where it opens something, tap again.

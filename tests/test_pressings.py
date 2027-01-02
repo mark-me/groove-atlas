@@ -195,4 +195,4 @@ def test_two_copies_of_one_pressing_are_one_with_two_copies(collection, client):
 
 def test_an_album_you_have_leads_to_the_pressing_you_added_first(collection, client):
     assert client.get("/album/master/900").location == f"/collection_item/{CD}"
-    assert client.get("/?album=" + str(CD)).status_code == 200
+    assert client.get("/galaxies?album=" + str(CD)).status_code == 200

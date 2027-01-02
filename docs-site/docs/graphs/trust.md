@@ -65,5 +65,5 @@ What the app cannot say is whether you will hear it. It only knows where to look
 ## 🚪 From here {#from-here}
 
 - **In the app**: something odd on a page? See [When Something Goes Wrong](../user/troubleshooting.md).
-- **In the code**: what was tried, with the numbers, is in the designs of [the universe](../project/features/universe.md#tried), [careers](../project/features/career.md#how) and [what you miss](../project/features/open-stars.md#how). What is known to be wrong is in [Known Issues](../project/known-issues.md).
+- **In the code**: what was tried, with the numbers, is in the designs of [the galaxies](../project/features/universe.md#tried), [careers](../project/features/career.md#how) and [what you miss](../project/features/open-stars.md#how). What is known to be wrong is in [Known Issues](../project/known-issues.md).
 - **Back to** [the start of the story](index.md)

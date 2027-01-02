@@ -34,7 +34,7 @@ class Part:
 
 
 PARTS = (
-    Part("Home", "house", (Tab("Home", "home"),)),
+    Part("Home", "house", (Tab("Home", "home"), Tab("Galaxies", "galaxies"))),
     Part(
         "Collection",
         "record-vinyl",
@@ -77,6 +77,7 @@ PAGES = frozenset(name for part in PARTS for tab in part.tabs for name in (tab.e
 # Where the user guide describes each screen: its page there, and the heading
 GUIDE = {
     "home": "home/",
+    "galaxies": "galaxies/",
     "artists": "collection/#artists",
     "artists_all": "collection/#artists",
     "artist": "collection/#artists-page",
@@ -128,10 +129,10 @@ GUIDE = {
 # What a ? on a page explains: the name of the part, and the heading or the point of the guide that is
 # about it. The panel shows that text and no more, so it is 150 words at most
 HELP = {
-    "universe": ("The universe", "home/#universe"),
-    "galaxy": ("In a galaxy", "home/#galaxy"),
-    "open-stars": ("What you miss", "home/#open-stars"),
-    "growth": ("Through the years", "home/#growth"),
+    "galaxies": ("The galaxies", "galaxies/#galaxies"),
+    "galaxy": ("In a galaxy", "galaxies/#galaxy"),
+    "open-stars": ("What you miss", "galaxies/#open-stars"),
+    "growth": ("Through the years", "galaxies/#growth"),
     "just-in": ("Just in", "home/#just-in"),
     "did-you-know": ("Did you know?", "home/#did-you-know"),
     "forgotten": ("When did you last play this one?", "home/#forgotten"),

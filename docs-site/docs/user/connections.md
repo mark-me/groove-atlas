@@ -115,7 +115,7 @@ The top says on how many of your albums by others someone is, what they mostly d
 
 ![The page of a person: what they mostly do and between which years, and a track for each galaxy they played in](../images/screens/person.webp){ .screenshot loading=lazy }
 
-- **Through the galaxies** has a track for each [galaxy](home.md#universe) someone played in, with a block for each album of yours, at its year. So you see who stayed in one corner, who left it, and who went back and forth. See [below](#career).
+- **Through the galaxies** has a track for each [galaxy](galaxies.md#galaxies) someone played in, with a block for each album of yours, at its year. So you see who stayed in one corner, who left it, and who went back and forth. See [below](#career).
 - **On your albums by others** has the covers of those albums, by the year of the music, with what they did on each.
 - **Behind the sound and the look** has the albums they worked on without playing. See [below](#made).
 - **For which labels** names the labels with the most of those albums, from two albums on. Choose one for [its page](collection.md#label).

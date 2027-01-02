@@ -6,7 +6,7 @@ icon: lucide/sprout
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v0.11.0](../changelog.md#v0110) | Released | [#223](https://github.com/mark-me/groove-atlas/issues/223) | [User guide](../../user/home.md#growth) · [Your collection as a universe](universe.md) · [Through the years](through-the-years.md) |
+| [v0.11.0](../changelog.md#v0110) | Released | [#223](https://github.com/mark-me/groove-atlas/issues/223) | [User guide](../../user/galaxies.md#growth) · [Your collection as a universe](universe.md) · [Through the years](through-the-years.md) |
 
 ## Why
 
